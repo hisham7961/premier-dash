@@ -9,7 +9,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
 import FactList from '../../components/legal/FactList.vue';
-import GateLine from '../../components/legal/guardrails/GateLine.vue';
+import GateLine from '../../components/marks/GateLine.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';

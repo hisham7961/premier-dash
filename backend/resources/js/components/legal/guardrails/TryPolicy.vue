@@ -150,6 +150,6 @@ const notes = computed(() => ['dry_run_changes_nothing', 'dry_run_reads_today', 
 .try summary { width: fit-content; min-height: 44px; padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); cursor: pointer; }
 .try summary:hover { color: var(--text); }
 /* What came of them as one bar: solid as it was, hatched as it would have been. */
-.mix { display: flex; gap: 3px; block-size: 10px; min-inline-size: 8rem; margin-block-start: var(--space-2); }
+.mix { display: flex; gap: var(--space-1); block-size: 10px; min-inline-size: 8rem; margin-block-start: var(--space-2); }
 .mix > * { flex: 1 1 0; }
 </style>

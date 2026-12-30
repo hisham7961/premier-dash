@@ -5,7 +5,7 @@
  * What already waits stands in the queue before the gate, a bead for each, and a bead opens the operation it stands for. Words beside
  * the line say the same, so that nothing here is read from a colour alone.
  */
-import GateLine from './GateLine.vue';
+import GateLine from '../../marks/GateLine.vue';
 import { useI18n } from '../../../i18n/index.js';
 import { useGuardrailWords } from '../../../composables/useGuardrailWords.js';
 
@@ -47,7 +47,7 @@ const FIT = 6;
 .lane__name span, .lane__policy { display: block; color: var(--text-2); overflow-wrap: anywhere; }
 
 .lane__bead { display: grid; place-items: center; inline-size: 26px; block-size: 44px; }
-.lane__bead::before { content: ''; box-sizing: border-box; inline-size: 20px; block-size: 20px; border: 3px solid var(--surface); border-radius: 50%; background: var(--text); transition: transform var(--time-quick) var(--ease); }
+.lane__bead::before { content: ''; box-sizing: border-box; inline-size: 20px; block-size: 20px; border: 3px solid var(--surface); border-radius: 50%; background: var(--text); transition: transform var(--time-quick) var(--spring); }
 .lane__bead:hover::before, .lane__bead:focus-visible::before { transform: scale(1.3); }
 
 .lane__word { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); font-weight: var(--weight-name); }

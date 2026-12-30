@@ -304,7 +304,7 @@ const any = (label) => ({ value: '', label });
 </template>
 
 <style scoped>
-.count { margin: 0; font-size: var(--type-7); font-weight: var(--weight-figure); line-height: 1; }
+.count { margin: 0; font-size: var(--type-7); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .quiet { margin: 0; color: var(--text-2); }
 p.quiet, .none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .if { margin: var(--space-6) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
@@ -319,7 +319,7 @@ a.name:hover { text-decoration: underline; text-underline-offset: 4px; }
 .under { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
 .link { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
 .cell { display: inline-block; }
-.inset { padding-inline: var(--table-inset, 0px); }
+.inset { padding-inline: var(--table-inset); }
 .to-do { margin: 0 0 var(--space-5); max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
 @media (max-width: 640px) { .cell { text-align: end; } }
 </style>

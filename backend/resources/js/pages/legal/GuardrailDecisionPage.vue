@@ -9,7 +9,7 @@
 import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AnswerDialog from '../../components/legal/guardrails/AnswerDialog.vue';
-import GateLine from '../../components/legal/guardrails/GateLine.vue';
+import GateLine from '../../components/marks/GateLine.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import HowReached from '../../components/legal/guardrails/HowReached.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -150,7 +150,7 @@ async function takeBack() {
               <UiButton v-if="mayAskMore" variant="ghost" :loading="asking.busy.value" @click="askMore">{{ t('legal.guardrail.askMore') }}</UiButton>
             </div>
           </Tile>
-          <SinceThen v-else-if="isMore" :grips="grips" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @take-back="askToTakeBack" @changed="resource.load()" />
+          <SinceThen v-else-if="isMore" :grips="grips" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
           <Tile v-else hue="sky" :title="t('legal.guardrail.whatWasDone')" :grips="grips">
             <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
           </Tile>
@@ -159,7 +159,7 @@ async function takeBack() {
           <Tile hue="sky" :title="t('legal.guardrail.whatWasDone')">
             <dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
           </Tile>
-          <SinceThen v-if="signals && isMore" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @take-back="askToTakeBack" @changed="resource.load()" />
+          <SinceThen v-if="signals && isMore" :decision="decision" :notes="saysOf" :may-ask="mayAskMore && !signals" :asking="asking.busy.value" :may-take-back="mayTakeBack" @ask="askMore" @takeBack="askToTakeBack" @changed="resource.load()" />
         </template>
       </Gripping>
 
@@ -192,7 +192,7 @@ async function takeBack() {
 :deep(.tile__body > .gate) { flex: 1 1 auto; }
 .who { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 /* The one that waits, before the gate. */
-.stands { inline-size: 34px; block-size: 34px; margin: 5px 10px; border-radius: 50%; background: var(--text); }
+.stands { box-sizing: border-box; inline-size: 44px; block-size: 44px; margin-inline: var(--space-1); border: 5px solid transparent; border-radius: 50%; background: var(--text) padding-box; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .facts dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }

@@ -192,7 +192,7 @@ const round = computed(() => ({
         instead: answer.value.assumed_answers.length > 0 && mayEdit.value,
     } : {},
 }));
-const heard = { do: (what) => { doing.value = what; }, changed: () => record.load(), removed: () => router.push({ name: 'legal.simulator' }) };
+const gone = () => router.push({ name: 'legal.simulator' });
 
 /* A run kept before an answer said what happens to profit has nothing to be compared with word for word. */
 const cameToTheSame = computed(() => ({ true: 'same', false: 'different' }[past.data.value?.meta.reproduced_exactly] ?? 'earlierForm'));
@@ -233,7 +233,7 @@ function written(saved) {
             <RefusalNote :reasons="again.refusals.value" />
           </Tile>
         </template>
-        <ScenarioPieces v-if="isMine" :names="['plan']" :scenario="scenario" :may-edit="mayEdit" v-on="heard" />
+        <ScenarioPieces v-if="isMine" :names="['plan']" :scenario="scenario" :may-edit="mayEdit" @do="doing = $event" @changed="record.load()" @removed="gone" />
       </Gripping>
 
       <AlertBanner
@@ -250,10 +250,10 @@ function written(saved) {
         <template #coming="{ state, closed, again: retry }"><PageComing :state="state" :told="closed" form="step" @retry="retry" /></template>
         <Gripping form="step" :wide="7">
           <template #lead="{ grips }"><ScenarioAnswer :answer="answer" :catalogue="catalogue" :reader="reader" :also="also" :grips="grips" /></template>
-          <template #beside="{ grips }"><ScenarioPieces :names="pieces.slice(0, 1)" v-bind="round" :grips="grips" v-on="heard" /></template>
-          <template v-if="pieces.length > 1" #default><ScenarioPieces :names="pieces.slice(1, 2)" v-bind="round" v-on="heard" /></template>
+          <template #beside="{ grips }"><ScenarioPieces :names="pieces.slice(0, 1)" v-bind="round" :grips="grips" @do="doing = $event" @changed="record.load()" @removed="gone" /></template>
+          <template v-if="pieces.length > 1" #default><ScenarioPieces :names="pieces.slice(1, 2)" v-bind="round" @do="doing = $event" @changed="record.load()" @removed="gone" /></template>
         </Gripping>
-        <TileGrid v-if="following.length > 0"><ScenarioPieces :names="following" v-bind="round" :wide="wide" v-on="heard" /></TileGrid>
+        <TileGrid v-if="following.length > 0"><ScenarioPieces :names="following" v-bind="round" :wide="wide" @do="doing = $event" @changed="record.load()" @removed="gone" /></TileGrid>
 
         <p v-if="noFigures" class="quiet">{{ noFigures }}</p>
         <ContestedRules :rules="answer.contested_rules" />

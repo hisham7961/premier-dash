@@ -69,11 +69,11 @@ const pointed = computed(() => props.rows.find(({ id }) => id === near.value) ??
 .thread__name { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 /* The thread runs from edge to edge; the beads lie on it. */
 .thread__line { position: relative; min-block-size: 44px; }
-.thread__line::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 20px; block-size: 4px; border-radius: var(--corner-pill); background: linear-gradient(to left, var(--hue), var(--hue-deep)); opacity: 0.45; }
+.thread__line::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 20px; block-size: 4px; border-radius: var(--corner-pill); background: var(--hue); opacity: 0.45; }
 .thread__stage { position: relative; display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
 .bead { display: grid; place-items: center start; inline-size: 40px; block-size: 44px; border-radius: var(--corner-pill); transition: opacity var(--time-quick), transform var(--time-quick); }
 .bead i { inline-size: 28px; block-size: 28px; border-radius: var(--corner-pill); background-color: var(--hue); }
-.bead i.hatched { background-color: var(--ink-ground, var(--tile)); --hatch-line: var(--hue-lit); }
+.bead i.hatched { background-color: var(--tile); --hatch-line: var(--hue-lit); }
 .bead--adopted i { inline-size: 36px; block-size: 36px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 34%, transparent); }
 .bead.is-near { transform: scale(1.15); }
 .bead.is-aside { opacity: 0.45; }

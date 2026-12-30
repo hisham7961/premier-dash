@@ -23,7 +23,7 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 
 - `legal.simulator`: `scenario/ScenarioRoads.vue` leads (three threads from draft to plan), the one to move on with on lime, a bench at the foot of the window from the first tick. The kinds of scenario are asked for in three columns.
 - `legal.scenario`: `ScenarioAnswer.vue` leads (bars that begin where the one before ends, or a bead a duty, from `lib/scenarioDrawing.js`), `ScenarioPieces.vue` draws what stands round it (questions, plan, supposed, unknown), one sheet with the rest.
-- `legal.guardrails`, `legal.guardrail-policy`, `legal.guardrail-decision`, `legal.guardrail-policy-write`: one sign on all four, `guardrails/GateLine.vue` (`GateLanes.vue` for several). Hatched is what does not hold yet.
+- `legal.guardrails`, `legal.guardrail-policy`, `legal.guardrail-decision`, `legal.guardrail-policy-write`: one sign on all four, `marks/GateLine.vue` (`guardrails/GateLanes.vue` for several). Hatched is what does not hold yet.
 - `legal.governance`: `governance/DecisionsInTime.vue` leads (`lib/decisionsInTime.js` lays the days out).
 - `components/legal/FormFields.vue`: the fold over the rest of a form names what it begins with.
 - `layout/Gripping.vue`: the room a piece keeps clear of over the lead lets a press through to the lead.

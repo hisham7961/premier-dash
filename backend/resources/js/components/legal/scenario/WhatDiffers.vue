@@ -22,6 +22,6 @@ const { t, tn } = useI18n();
 </template>
 
 <style scoped>
-.same { padding-inline: var(--table-inset, 0px); }
+.same { padding-inline: var(--table-inset); }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 </style>

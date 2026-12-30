@@ -27,7 +27,7 @@ defineProps({
 .gate--held { --hue: var(--orchid); }
 .gate--blocked { --hue: var(--coral); }
 .gate--big { --thick: 26px; --post: 18px; --hole: 27px; flex: 1 1 auto; min-block-size: 132px; max-block-size: 236px; margin-block: auto; }
-.gate__line { position: absolute; inset-inline: 0; inset-block-start: calc(50% - var(--thick) / 2); block-size: var(--thick); border-radius: calc(var(--thick) / 2); background: var(--hue); transform-origin: 0 50%; animation: gate-runs var(--time-slow) var(--ease) backwards; }
+.gate__line { position: absolute; inset-inline: 0; inset-block-start: calc(50% - var(--thick) / 2); block-size: var(--thick); border-radius: calc(var(--thick) / 2); background: var(--hue); transform-origin: 0 50%; animation: gate-runs var(--time-slow) var(--spring) backwards; }
 [dir='rtl'] .gate__line { transform-origin: 100% 50%; }
 .gate--open .gate__line { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 7px); }
 .gate--held .gate__line, .gate--blocked .gate__line { inset-inline-end: calc(100% - var(--at)); border-end-end-radius: 0; border-start-end-radius: 0; }

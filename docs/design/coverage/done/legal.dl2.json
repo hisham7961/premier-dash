@@ -80,17 +80,6 @@
       "on": "2026-12-30"
     }
   },
-  "part:legal/guardrails/GateLine": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "One line at one gate in four ways, hatched where nothing holds yet; the sign that all four pages of the guardrails share."
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
   "part:legal/guardrails/HowReached": {
     "rethought": {
       "by": "dl2",
@@ -151,6 +140,17 @@
       "by": "dl2",
       "on": "2026-12-30",
       "why": "One cell for every table of an answer: a name with its terms under it, an answer as a word, a figure. It was looked at on the sheet of seven kinds of scenario and holds there as it is."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/GateLine": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One line at one gate in four ways, passing, marked, stopped for a person and ended, hatched where nothing holds yet; the sign that all four pages of the guardrails share, small in rows and large where it leads."
     },
     "seen": {
       "by": "dl2",

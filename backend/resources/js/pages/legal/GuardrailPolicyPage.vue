@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
-import GateLine from '../../components/legal/guardrails/GateLine.vue';
+import GateLine from '../../components/marks/GateLine.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OutcomeChip from '../../components/legal/guardrails/OutcomeChip.vue';
