@@ -82,6 +82,7 @@ test('what waits says everything the answer binds, and the answer goes with it',
     for (const words of ['Waits for an answer', 'Budget', 'Answers for it', 'Not certain', 'Holds until']) assert.ok(page.text().includes(words), words);
     assert.ok(buttons(page).includes('Approve') && buttons(page).includes('Refuse'));
     for (const act of ['Judge', 'Ask for approval', 'Go back a stage']) assert.ok(!buttons(page).includes(act), act);
+    assert.ok(page.text().includes(waits.next_step ?? 'Nothing is planned'), 'what is planned stays to be read while the answer is awaited');
     page.close();
     assert.equal(waits.stage.value, 'awaiting_approval');
 

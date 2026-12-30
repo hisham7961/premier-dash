@@ -47,6 +47,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatFacts, formatList, formatNumber } from '../../lib/format.js';
+import { glide } from '../../lib/motion.js';
 import { mattersOf } from '../../lib/qualityMatters.js';
 
 const { t, tn, locale } = useI18n();
@@ -160,7 +161,7 @@ async function read(row) {
     await nextTick();
     chosen.value = row.id;
     await nextTick();
-    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: glide() });
 }
 
 /** How many of the confirmed ones are how bad, in words. */

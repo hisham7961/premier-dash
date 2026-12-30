@@ -13,6 +13,7 @@ import Tile from '../../components/layout/Tile.vue';
 import { dayIn, formatDate, formatList, formatNumber, formatTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { logAbout, logSays } from '../../lib/advice.js';
+import { glide } from '../../lib/motion.js';
 import { myEngagement as api } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useMyEngagement } from '../../composables/useMyEngagement.js';
@@ -51,7 +52,7 @@ const days = computed(() => {
 });
 const counts = computed(() => days.value.map(({ day, ...sides }) => ({ day, ...Object.fromEntries(SIDES.map(([side]) => [side, sides[side].reduce((sum, { times }) => sum + times.length, 0)])) })));
 const latest = computed(() => SIDES.map(([side, hue]) => ({ side, hue, row: rows.value.find((row) => row.side === side) })).filter(({ row }) => row));
-const show = (day) => document.getElementById(`day-${day}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+const show = (day) => document.getElementById(`day-${day}`)?.scrollIntoView({ block: 'start', behavior: glide() });
 </script>
 
 <template>

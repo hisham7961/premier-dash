@@ -98,7 +98,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `enterprise/blocks/TableBlock.vue` with codes of the sources; half the window of `enterprise/excellence` on the first day.
 - The black leads of `/enterprise/technology` and `/enterprise/treasury` are more than half empty at 1440.
 - `conflict` brings its first figure late (426 of 900 px, 569 of 844), and the invented world has no contradiction: it is seen in the pictures of `dn2` and in the tests.
-- The app's `enterprise_page.dart` ends a sentence in the name of a company with two stops.
+- **What no reason explains** (30 December, 22:11 UTC; `node tools/lines.mjs enterprise` in a tree's root, twenty minutes): 854 of 874 openings are whole. Left: `enterprise` 4 lines (how sure a matter is, and how the figures are worked out; the words stand behind their presses), `agreements` 40 (the old choice of days, companies and tax, which nothing on the page follows: with the page `dn3` builds), `commerce`, `marketing` and `messages` one field each (the states are presses with their counts now), `keeping` one table, `matches` four names of a choice (`dn2` says in which companies it is one, instead of the same name twice), `tolerances` two of a table (eight kinds without an approved amount are named beside one another under one line, each a press that opens its own).
 
 ## The app (`rp0`)
 

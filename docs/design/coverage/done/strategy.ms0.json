@@ -15,6 +15,40 @@
       "phonesheet:Asks.answer": "All that waits for a word of this reader in one sheet, each lesson with its two answers"
     }
   },
+  "phone:AnalysesScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What have we looked at, by which method, and what waits for my word?",
+      "leads": "The seven methods as seven shapes in one dark field, whole where one is in use and hollow where none is; under it, on lime, how many suggestions wait and in which analysis.",
+      "why": "Nobody comes here for a table of names. They come to see from which sides the company was looked at, and what the figures suggested since. A press on a method leaves only its analyses in the list, so the drawing is the way in as well."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:KindShape": "A shape of its own for each of the seven methods, the same as on the web, so that a row is known before its name is read."
+    }
+  },
+  "phone:AnalysisScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What does this analysis say, and what do I make of what the figures suggest?",
+      "leads": "The analysis drawn as its method is thought: places as fields of colour with a ball for every point by its weight, products on the matrix, names on the map, cases side by side, options beside the cash; then one suggestion at a time on lime, to keep or to leave out.",
+      "why": "The list of points gave every kind the same face. Drawn by its method it is read in one look, and a suggestion is answered one after another where the thumb is, with what it rests on a press away. What the law says, how it began and what was replaced stand folded under it."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:DrawnLead": "One drawing for each of the four methods that have figures. What stands in for a market share is a ring and never a whole ball, and what could not be drawn says why in its place.",
+      "phonepart:CaseFigures": "The figures of one case beside what it was, in the fold of the case they belong to.",
+      "phonepart:OwnBooks": "What the company's own books can say of the products stands apart from the matrix, because it says nothing about a market."
+    }
+  },
   "phone:BriefScreen": {
     "rethought": {
       "by": "ms0",
@@ -469,6 +503,43 @@
       }
     }
   },
+  "phone:strategy/spend/BudgetScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "May the research go on this month, and does a budget wait for me?",
+      "leads": "What is left of the money of the month as one figure over a room that empties, with each day of the month under it; on lime the budget that waits with its reason and both answers, or the pause that holds the work.",
+      "why": "Money, limits, work, sources and pauses stood as equal cards. The two things somebody comes for are now read without scrolling. Below them the limits stand in the order in which they will be reached, each with its bar, and the rest opens in its row."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:Title": {
+        "words": "The question before a budget is approved, refused, taken back or ended names what is about to be done and asks for a note only.",
+        "looked": "opened by the acts of a budget in the widget tests of the page"
+      },
+      "phonesheet:advice.acceptTitle": {
+        "words": "Asks once before another model is put first, and names it.",
+        "looked": "opened by Ask it first in the widget tests of the page"
+      },
+      "phonesheet:still.pauseBody": {
+        "words": "Says what a pause stops and what goes on, and asks why.",
+        "looked": "opened by Pause for every company in the widget tests of the page"
+      },
+      "phonepart:RoomLeft": "The money left as a room, whole at the first of the month. Nothing is drawn where no budget holds.",
+      "phonepart:LimitsPanel": "The limit that is reached first stands first; each opens to what is expected and how that was worked out.",
+      "phonepart:WorkPanel": "What was read and answered, counted, in one panel instead of a card for each.",
+      "phonepart:SourcesPanel": "The sources by the pages they gave, each with its own bounds inside its row.",
+      "phonepart:BudgetsPart": "Budgets that hold, that wait for somebody else and that are over, in one panel; what a budget is for opens in its row.",
+      "phonepart:WaitingBudget": "The one that waits for this reader stands on lime with who asked, why, and two answers of the same width.",
+      "phonepart:EveryCompany": "What holds for every company stands last and only for those who set it.",
+      "phonepart:ModelAdvice": "A proposed model with what it was measured on, and one act.",
+      "phonepart:PausesPart": "A pause is the first thing said while it holds, with its reason and the act that ends it; without one it is a quiet row.",
+      "phonepart:SaidFigure": "A count with words between its digits reads the way of the language."
+    }
+  },
   "phonepart:AboutSession": {
     "rethought": {
       "by": "ms0",
@@ -727,6 +798,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "What is past its day, or the gravest of the reader's own, is one matter on lime with the way to its page"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:MarkField": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "One field for every drawing of names between two axes: a name stands beside its ball and moves aside where another is, a press reads one out, and a ring says that its place is not certain."
     },
     "seen": {
       "by": "ms0",
