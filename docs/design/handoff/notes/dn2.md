@@ -23,3 +23,4 @@ Not begun: `connectors`, `connector.version`, `connector.writing`. They were onl
 - `calledBy(written, name)` takes no language; a third word becomes the name.
 - What ends an account stands in the menu "More: NAME" of the bar, never in sight beside the first two acts.
 - States nobody can have here (rights beyond, a budget, a new version, a storage, an unknown word, rows not taken in) are looked at with the answers of the tests: `node /tmp/premier-v4/tmp/shots/dn2/states/look.mjs OUT.jpg 'NAME|/enterprise/integrations/accounts/1|ar-light-1440|BUTTON;BUTTON|FILE.mjs'`, with `rich.mjs`, `stor.mjs`, `runs.mjs` beside it as files; the accounts 1 to 14 of the tests are one for each state.
+- RUN 52745754067: account. Not read yet, nor are the three runs before it.
