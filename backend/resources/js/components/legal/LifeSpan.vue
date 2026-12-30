@@ -2,7 +2,8 @@
 /*
  * The life of a paper or an agreement as one band from its first day to its last: what of it is over is solid and quiet, what is left
  * has the colour of how near the end is, and today stands on it. One that is over runs past its end in coral. A first day nobody wrote
- * down is hatched, for the band then does not begin where the paper did.
+ * down is hatched, for the band then does not begin where the paper did. What was closed before its last day (`over`) is not late: the
+ * day it was closed stands on it, and the days that did not come are hatched.
  *
  *     <LifeSpan from="2025-06-11" to="2027-06-11" :marks="[{ key, on, name }]" />
  */
@@ -25,10 +26,12 @@ const props = defineProps({
     lastName: { type: String, default: null },
     /** The day that stands on it, where that is not today: a page that shows an earlier one. */
     on: { type: String, default: null },
+    /** The day it was closed on, before its last one or on it. */
+    over: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
-const shown = computed(() => props.on ?? today());
+const shown = computed(() => props.over ?? props.on ?? today());
 const left = computed(() => daysBetween(shown.value, props.to));
 /** Without a first day it begins a year before whichever comes first, today or its end. */
 const first = computed(() => props.from ?? `${Number((props.to < shown.value ? props.to : shown.value).slice(0, 4)) - 1}${(props.to < shown.value ? props.to : shown.value).slice(4)}`);
@@ -44,7 +47,7 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
   <div class="life">
     <div class="life__band" aria-hidden="true">
       <Stretch v-if="spent > 0" class="life__part" :look="from ? 'full' : 'unknown'" hue="graphite" :style="{ insetInlineStart: 0, inlineSize: `calc(${spent}% - 3px)` }" />
-      <Stretch v-if="left > 0" class="life__part" :hue="hue" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(to) - spent}% - 3px)` }" />
+      <Stretch v-if="left > 0" class="life__part" :look="over ? 'unknown' : 'full'" :hue="hue" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(to) - spent}% - 3px)` }" />
       <Stretch v-if="left < 0" class="life__part" hue="coral" :style="{ insetInlineStart: `calc(${spent}% + 3px)`, inlineSize: `calc(${at(shown) - spent}% - 3px)` }" />
       <i v-for="one in flags" :key="one.key" class="life__flag" :style="{ insetInlineStart: `${one.at}%` }" />
       <i class="life__now" :style="{ insetInlineStart: `calc(${at(shown)}% - 3px)` }" />
@@ -52,7 +55,7 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
     <dl class="life__days">
       <div v-if="from"><dt>{{ firstName ?? t('legal.folder.issuedOn') }}</dt><dd>{{ isolateFigures(formatDate(from, locale)) }}</dd></div>
       <div v-for="one in marks" :key="one.key"><dt>{{ one.name }}</dt><dd>{{ isolateFigures(formatDate(one.on, locale)) }}</dd></div>
-      <div class="life__last"><dt>{{ lastName ?? t('legal.folder.endsOn') }}</dt><dd>{{ isolateFigures(formatDate(to, locale)) }}</dd></div>
+      <div class="life__last" :style="left < 0 ? { '--past': `${100 - spent}%` } : null"><dt>{{ lastName ?? t('legal.folder.endsOn') }}</dt><dd>{{ isolateFigures(formatDate(to, locale)) }}</dd></div>
     </dl>
   </div>
 </template>
@@ -65,5 +68,6 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
 .life__days { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .life__days dt { color: var(--text-3); }
 .life__days dd { margin: 0; font-weight: var(--weight-name); }
-.life__last { margin-inline-start: auto; }
+/* The last day is named where it lies: a band that ran past it goes on beyond its name. */
+.life__last { margin-inline: auto min(var(--past, 0%), calc(100% - 15rem)); }
 </style>
