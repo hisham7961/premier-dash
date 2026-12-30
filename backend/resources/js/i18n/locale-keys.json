@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35472,
-    "web_count": 32686,
+    "count": 35474,
+    "web_count": 32688,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -30246,6 +30246,7 @@
         "workforce.academy.lessons.act.cause",
         "workforce.academy.lessons.act.causeNote",
         "workforce.academy.lessons.act.change",
+        "workforce.academy.lessons.act.changeTitle",
         "workforce.academy.lessons.act.decided",
         "workforce.academy.lessons.act.decidedOn",
         "workforce.academy.lessons.act.end",
@@ -34690,6 +34691,7 @@
         "workforce.studio.templates.of.role",
         "workforce.studio.templates.open",
         "workforce.studio.templates.rename",
+        "workforce.studio.templates.renameBody",
         "workforce.studio.templates.reopen.act",
         "workforce.studio.templates.reopen.body",
         "workforce.studio.templates.reopen.done",

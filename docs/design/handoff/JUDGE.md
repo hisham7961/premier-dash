@@ -12,6 +12,7 @@ Ask of each page:
 3. Is it whole? Read `whole.md`, and every reason in `docs/design/coverage/known/CENTER.KEY.json`: open the page and see with your own eyes that what the reason says is so. A pattern that could hide a real loss is narrowed by you or goes back.
 4. Does it work: press the main act, a filter, one dialog; with a reader of fewer rights; empty, failed, waiting.
 5. Is a figure that is missing, estimated or stale said to be so?
+6. Does each test the piece touched ask as much as before? In the tree of the piece `git log -p --first-parent --no-merges --since=3.days -- '*.test.mjs' '*_test.dart'` shows them: new words for words that changed is right, an expectation that lets more through is not. There the page gives way, and the test is put back as it was.
 
 You may mend yourself, at once and in a commit of its own, whatever takes a few minutes. The rest that does not pass you mend as well, page by page, unless it needs a page built from the start: then it goes back in your report. What you changed is seen again before you close it; the pages you closed yourself after a large change are named in the report, so that somebody else looks once more.
 

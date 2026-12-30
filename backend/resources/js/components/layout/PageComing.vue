@@ -6,7 +6,8 @@
  *
  *     <PageComing v-if="blocked || (state === 'loading' && !payload)" :state="state" form="step" :rows="[196, 206]" @retry="load" />
  *
- * A page that begins with one list over its whole width has `form="whole"`: that list, and no window before it.
+ * A page that begins with one list over its whole width has `form="whole"`: that list, and no window before it. One on which something
+ * is written, with whom or what comes of it on black beside it, has `form="paper"`, and says how wide that side is in `--coming-side`.
  *
  * `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
  */
@@ -34,6 +35,19 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 <template>
   <div v-if="state === 'loading' && form === 'whole'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Piece class="coming__wide coming__wide--rows" aria-hidden="true"><i class="coming__name" /><i v-for="n in 6" :key="n" class="coming__bar" :style="{ inlineSize: `${100 - (n % 3) * 12}%`, '--n': n }" /></Piece>
+  </div>
+  <div v-else-if="state === 'loading' && form === 'paper'" class="coming coming--paper state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
+    <Piece class="coming__sheet" aria-hidden="true">
+      <i class="coming__name" /><i class="coming__figure coming__figure--small" />
+      <div v-for="n in 4" :key="n" class="coming__ask" :style="{ '--n': n }"><i class="coming__line" /><i class="coming__bar" /></div>
+    </Piece>
+    <div class="coming__side" aria-hidden="true">
+      <Piece hue="ink" class="coming__who">
+        <div><i class="coming__face" /><p><i class="coming__bar" /><i class="coming__line" /></p></div>
+        <i class="coming__line" /><i class="coming__bar" /><i class="coming__bar coming__bar--short" />
+      </Piece>
+      <Piece class="coming__small"><i class="coming__name" /><i class="coming__line" /><i class="coming__line" /></Piece>
+    </div>
   </div>
   <div v-else-if="state === 'loading'" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Gripping :form="form" :wide="wide" :reach="reach" :rows="rows">
@@ -79,6 +93,17 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 .is-gripping.gripping--step .coming__beside > .coming__bar { inline-size: calc(100% - var(--reach)); margin-inline-start: auto; }
 .is-gripping.gripping--step .coming__beside > .coming__bar--short { inline-size: calc((100% - var(--reach)) * 0.6); }
 .is-gripping.gripping--bay .coming__posts { margin-inline-end: var(--clear); }
+/* The paper on the wide side with its boxes one under the other, and who comes of it beside it. */
+.coming--paper { grid-template-columns: minmax(0, 1fr) var(--coming-side, 340px); gap: var(--frame-gap); align-items: start; }
+.coming__sheet, .coming__who { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-5); padding: var(--space-6); }
+.coming__ask { display: grid; gap: var(--space-3); }
+.coming .coming__ask > .coming__bar { block-size: 44px; border-radius: var(--corner-inner); }
+.coming__side { display: grid; gap: var(--frame-gap); }
+.coming__who { padding: var(--space-5); }
+.coming__who > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: var(--space-5); }
+.coming__who p { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; }
+.coming .coming__face { block-size: 128px; border-radius: var(--corner-tile); }
+@media (max-width: 1100px) { .coming--paper { grid-template-columns: minmax(0, 1fr); } }
 .coming__told { padding: var(--space-5); }
 @media (prefers-reduced-motion: reduce) { .coming i { animation: none; } }
 </style>

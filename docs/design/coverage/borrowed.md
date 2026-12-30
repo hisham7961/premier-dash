@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 812 | 310 |
+| Ruled paper (`paper`) | 174 | 812 | 316 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 57 | 106 | 59 |
-| Any of the three | 269 | 990 of 3348 | 392 |
+| Any of the three | 269 | 990 of 3348 | 398 |
 
 ## Where mending reaches furthest
 
@@ -498,6 +498,8 @@ And 128 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:workforce.studio.preview`: paper ×1; first components/workforce/studio/ActReach.vue:70
+- `web:workforce.studio.template`: paper ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.studio.version`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.academyEmployee`: finding ×1, flow ×1; first pages/workforce/academy/AcademyEmployeePage.vue:96
 - `web:workforce.trial`: finding ×1, flow ×1; first pages/workforce/academy/TrialPage.vue:71
 - `web:workforce.employees`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
@@ -507,7 +509,7 @@ Built of the new parts, and not finished:
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.approvals`: paper ×1; first components/layout/NeedsYou.vue:103
 
-And 69 that wait for their redesign.
+And 67 that wait for their redesign.
 
 ## Enterprise center (V7) (59 of 230 lines)
 
@@ -584,6 +586,8 @@ Built of the new parts, and not finished:
 - `dialog:strategy.look.watch.newList`: paper ×1; first components/layout/NeedsYou.vue:103
 - `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×2, flow ×1; first pages/strategy/presence/ReputationPage.vue:67
 - `dialog:strategy.rivals.directory.name`: paper ×1; first components/layout/NeedsYou.vue:103
+- `dialog:workforce.studio.templates.rename`: paper ×1; first components/layout/StoryPart.vue:35
+- `dialog:workforce.studio.templates.title`: paper ×1; first components/layout/StoryPart.vue:35
 - `steps:Funnel`: paper ×1; first components/charts/ChartFrame.vue:131
 - `steps:Waterfall`: paper ×1; first components/charts/ChartFrame.vue:131
 - `filter:AssetList`: paper ×2, finding ×2; first components/strategy/know/AssetList.vue:152
@@ -597,6 +601,8 @@ Built of the new parts, and not finished:
 - `filter:EmployeesPage`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `filter:SkillsPage`: finding ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `panel:PreviewPage`: paper ×1; first components/workforce/studio/ActReach.vue:70
+- `panel:TemplatePage`: paper ×1; first components/layout/StoryPart.vue:35
+- `panel:VersionPage`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:charts/Bars`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Bullet`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/ChartFrame`: paper ×1; first components/charts/ChartFrame.vue:131
@@ -653,4 +659,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:495
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:495
 
-And 142 that wait for their redesign.
+And 138 that wait for their redesign.
