@@ -500,6 +500,38 @@ void main() {
     expect(screen.asked.where((one) => one.path == '/ai/conversations').length, greaterThan(1));
   });
 
+  testWidgets('words of the reader’s own are asked, and an empty box asks nothing', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {'POST /ai/conversations/ask': _spoken(80)},
+    );
+    await screen.tap('Ask');
+    expect(_sent(screen), isEmpty);
+    expect(find.byType(ConversationScreen), findsNothing);
+
+    await screen.enter('Ask about the strategy of this company', 'Where do we lose time?');
+    await screen.tap('Ask');
+    expect(mapOf(_sent(screen).single.body)['question'], 'Where do we lose time?');
+    expect(mapOf(_sent(screen).single.body)['entities'], [7]);
+  });
+
+  testWidgets('where nothing was asked yet the first question stands in that place, once', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.workspace',
+      answers: {
+        '/ai/conversations': {'data': <Object>[]},
+        'POST /ai/conversations/ask': _spoken(80),
+      },
+    );
+    expect(screen.lines, containsAll(['Begin here', 'You have not asked about this company yet.']));
+    final first = rowsOf(mapOf(_answer('officer-workspace')['data'])['questions']).first['en'];
+    expect(find.text('$first'), findsOneWidget);
+  });
+
   testWidgets('without a model the reason and the pages that need none stand there', (
     tester,
   ) async {
@@ -525,12 +557,14 @@ void main() {
     expect(screen.lines, containsAll(['Nothing can be asked now', 'No approved model is set up.']));
     expect(screen.lines, containsAll(['Plans', 'Strategy adviser']));
     expect(screen.lines, isNot(contains('Decision board')));
+    // The questions can be read, and none of them is asked.
+    await screen.tap('What can be asked here');
     await screen.tap('What changed in the last 30 days?');
     expect(_sent(screen), isEmpty);
     expect(find.byType(ConversationScreen), findsNothing);
 
     // What was asked before is read all the same, and nothing can be written there.
-    await screen.tap('What waits for a decision, and until when?');
+    await screen.tap('Open');
     expect(find.byType(TextField), findsNothing);
     expect(screen.says('Two matters wait.'), isTrue);
     expect(screen.lines, contains('No approved model is set up.'));

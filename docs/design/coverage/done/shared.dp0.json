@@ -21,6 +21,17 @@
       "on": "2026-12-30"
     }
   },
+  "letter:email": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The bare line of text became a laid out letter with one act to the door of the house, and keeps the same sentence as plain text; looked at with the longest and the shortest notice."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "panel:FormAndEffect": {
     "rethought": {
       "by": "dp0",
@@ -37,6 +48,28 @@
       "by": "dp0",
       "on": "2026-12-30",
       "why": "A paper with its margin beside it where the lines keep their room, under it where they do not; its foot is parted by the same quiet hairline as its margin."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "paper:about": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Days, companies, currency and when it was made stand in one line under the title and again in the margins of every later sheet, where before only the kind of paper and the page number were."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "paper:pdf": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Its first sheet leads with the figure the report comes down to, drawn from its own rows; companies stand over their rows on every sheet, totals have the one line, sentences moved under their row, and a table that fits stands upright."
     },
     "seen": {
       "by": "dp0",

@@ -682,6 +682,10 @@ void main() {
           }),
         },
       );
+      // One question is open at a time, and the last of them says what is missing.
+      expect(meeting.says('Books: out of date.'), isFalse);
+      await tester.tap(find.byKey(const ValueKey('missing')));
+      await meeting.settle();
       expect(meeting.lines, contains('Books: out of date.'));
       expect(meeting.says('not known in the line of: Net sales.'), isTrue);
       expect(meeting.says('does not mean that nothing happened'), isFalse);
@@ -816,6 +820,7 @@ void main() {
     const notOpen = 'Part of what it rests on is not open to you.';
     final screen = await _open(tester, 'strategy.office');
     expect(screen.says('Gift boxes now 14.900 KWD'), isFalse);
+    await screen.tap('Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     await tester.tap(find.text('What it rests on').first);
     await screen.settle();
     expect(screen.says('Gift boxes now 14.900 KWD'), isTrue);
@@ -831,6 +836,7 @@ void main() {
         }),
       },
     );
+    await part.tap('Sales of the shop fell three weeks in a row, 22% below the weeks before.');
     await tester.tap(find.text('What it rests on').first);
     await part.settle();
     expect(part.says(notOpen), isTrue);
@@ -845,8 +851,35 @@ void main() {
         ),
       },
     );
+    await without.tap('Sales of the shop fell three weeks in a row, 22% below the weeks before.');
+    expect(without.lines, contains('Follow up'));
     expect(without.lines, isNot(contains('What it rests on')));
   });
+
+  testWidgets(
+    'the six answers are read one after another, by a press or a stroke, and what waits stays',
+    (tester) async {
+      final screen = await _open(tester, 'strategy.office');
+      expect(screen.lines, contains('Why did performance change?'));
+      expect(screen.says('What waits for you'), isTrue);
+
+      await screen.tap('The next question');
+      expect(screen.lines, contains('What are the priorities today?'));
+      expect(screen.lines, isNot(contains('Why did performance change?')));
+
+      await tester.fling(find.text('What are the priorities today?'), const Offset(-300, 0), 1200);
+      await screen.settle();
+      expect(screen.lines, contains('What are competitors doing?'));
+      await tester.fling(find.text('What are competitors doing?'), const Offset(300, 0), 1200);
+      await screen.settle();
+      expect(screen.lines, contains('What are the priorities today?'));
+
+      await tester.tap(find.byKey(const ValueKey('plans')));
+      await screen.settle();
+      expect(screen.lines, contains('Where do the plans stand?'));
+      expect(screen.says('What waits for you'), isTrue);
+    },
+  );
 
   testWidgets('a meeting that is not the reader’s says so and leads to their own', (tester) async {
     final screen = await _open(
@@ -1026,8 +1059,8 @@ void main() {
     );
     await screen.tap('Lay a report beside it');
     expect(screen.says('72'), isFalse);
-    await _choose(screen, 'One of my finished reports', 'Report 71');
-    await screen.tap('Lay a report beside it');
+    expect(screen.says('One of my finished reports'), isTrue);
+    await screen.tap('Report 71');
     expect(_sent(screen).single.body, {'export_id': 71});
   });
 
