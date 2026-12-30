@@ -3,18 +3,19 @@
 import { useI18n } from '../../i18n/index.js';
 import { STEPS } from './heat.js';
 
-defineProps({ hasUnder: { type: Boolean, default: false }, hasUnknown: { type: Boolean, default: false } });
+/* A share is not busy or quiet, so its ends are the lowest and the highest. */
+defineProps({ isShare: { type: Boolean, default: false }, hasUnder: { type: Boolean, default: false }, hasUnknown: { type: Boolean, default: false } });
 const { t } = useI18n();
 </script>
 
 <template>
   <span class="grades" aria-hidden="true">
     <template v-if="hasUnknown"><i class="heat is-unknown" /><span class="grades__none">{{ t('metric.unavailable') }}</span></template>
-    <span>{{ t('heatmap.less') }}</span>
+    <span>{{ t(isShare ? 'chart.kit.low' : 'heatmap.less') }}</span>
     <template v-if="hasUnder"><i v-for="step in STEPS" :key="`u${step}`" class="heat is-under" :data-step="STEPS + 1 - step" /></template>
     <i class="heat is-none" />
     <i v-for="step in STEPS" :key="step" class="heat is-over" :data-step="step" />
-    <span>{{ t('heatmap.more') }}</span>
+    <span>{{ t(isShare ? 'chart.kit.high' : 'heatmap.more') }}</span>
   </span>
 </template>
 

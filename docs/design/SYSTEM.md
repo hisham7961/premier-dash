@@ -147,7 +147,7 @@ One figure is a figure and no drawing. Never two scales, never a map, never a ri
 
 **Map and search** (Ctrl K) are one place: the field over everything, a coloured piece for each center, and on a black piece the pages of the chosen one. What is found takes the place of the map.
 
-**Head.** The name of the page and, in capsules, search, whose figures and which days, the state of the data, notices, the person. Under it one row with the pages of the center; what has no room is under "more". From 900 to 1240 the search is its sign alone. Under 900 the rail gives way to one button that opens the map, where every center is in sight before any page. A control keeps its mark: a name that needs more room goes on in a second line, and never runs under it. What a page is there for stands behind one mark at the end of the row of its pages, and not over its first figure.
+**Head.** The name of the page and, in capsules, search, whose figures and which days, the state of the data, notices, the person. Under it one row with the pages of the center; what has no room is under "more". From 900 to 1240 the search is its sign alone. Under 900 the rail gives way to one button that opens the map, where every center is in sight before any page. A control keeps its mark: a name that needs more room goes on in a second line, and never runs under it. What a page is there for stands behind one mark at the end of the row of its pages, and not over its first figure. `PageHeader` takes it as `purpose`; its `subtitle` is what is told of a record, its kind, its days or whose it is, and stays in sight. In a small window the row of whose figures these are holds the companies and the days: a page with more to choose has a row of its own over its lead (`/cash-flow`).
 
 ## Movement
 
@@ -171,6 +171,8 @@ Everything is written with start and end, never with left and right. Time runs w
 - A tag that floats. It is joined to its mark by a stem.
 - A figure said twice in one window.
 - A drawing under the round button. In a cut corner nothing stands but the button.
+- A class of a page that is called like the root of a part in it: a scoped style of the page dresses that root too, without a word.
+- A column that is withheld in every row. It leaves the table and its reason stands once over it (`Untold`); one that is known in part stays.
 - A hue taken because it is pretty. Ask what the matter is.
 - Hatching for decoration. It says: this did not happen, or is not known.
 - A name cut off beside empty room; two names on each other at 390.

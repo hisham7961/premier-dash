@@ -460,16 +460,11 @@
     "rethought": {
       "by": "df0",
       "on": "2026-12-30",
-      "why": "A table with a column of shares became a band for each company, solid as far as the group owns it and hatched for the rest, with how it is taken in in one line under it"
+      "why": "Each company is one band as long as the share that is the group's, solid for ours and hatched for others. In a short band the others keep their figure alone and are named under it, so that no plate covers our part"
     },
     "seen": {
       "by": "df0",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-30",
-      "words": "A hundred percent as a full band, eighty with a hatched fifth and a plate on it that can be read in all four corners; at 390 the share stands over its words and they do not meet."
     }
   },
   "part:consolidation/PaperLead": {
@@ -655,18 +650,13 @@
       "on": "2026-12-30",
       "question": "What did the group itself correct, and does any of it wait?",
       "leads": "The entry that is read, its amount and its state",
-      "why": "A table of entries became a list and the entry that is read beside it: its sum and its state over its two sides, and its reason once, under the lines with what proves it"
+      "why": "A table of entries became a list and the entry that is read beside it: its sum and its state over its two sides, and its reason once, under the lines with what proves it. With no entry yet the page says what one would be, by the example of profit on goods still held inside the group"
     },
     "seen": {
       "by": "df0",
       "on": "2026-12-30"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-df0",
-      "on": "2026-12-30",
-      "words": "Two entries at the side, and the chosen one is its sum, whether it is a draft or approved, and two blocks for debit and credit; the reason is read once, beside its proof. With none there is one line, and the act stands over it. A phone shows the list first and then the entry with the way back."
-    }
+    "with": {}
   },
   "web:consolidation.entry": {
     "rethought": {

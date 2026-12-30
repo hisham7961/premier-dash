@@ -41,6 +41,8 @@ import UiIcon from './UiIcon.vue';
  * answers for the chosen companies and a file is made of them, so both say whose they are.
  */
 const HAS_NONE = /^\/(admin|strategy|workforce|enterprise|settings|definitions|notifications)(\/|$)/;
+/** One page of the administration lists and writes only what is of the chosen companies, so there they are said and changed. */
+const HAS_ITS_OWN = /^\/admin\/thresholds(\/|$)/;
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -67,7 +69,7 @@ const open = ref(false);
 const shown = computed(
     // An adviser chooses an engagement and not companies: those of the entity follow from it.
     // The strategic and the connectivity center name their own company and the workforce center its office, and a second choice beside it would contradict it.
-    () => auth.companies.length > 1 && !auth.isFromOutside && !HAS_NONE.test(route?.path ?? ''),
+    () => auth.companies.length > 1 && !auth.isFromOutside && (!HAS_NONE.test(route?.path ?? '') || HAS_ITS_OWN.test(route?.path ?? '')),
 );
 
 const scope = computed(() => scopeSummary(auth.companies, filters.companies));

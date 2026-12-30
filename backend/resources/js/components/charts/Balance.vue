@@ -128,7 +128,7 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
         </svg>
         <span class="bal__field" :style="{ blockSize: percent(share) }"><i v-for="(one, index) in maybe" :key="index" class="bal__maybe" :style="{ clipPath: one, '--nil': percent(nil) }" /></span>
         <i v-if="isFromNought" class="bal__nil" :style="{ insetBlockStart: percent(up(nil)) }" />
-        <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }" :style="{ '--round': `${Math.min(8, width / all.length / 3)}px` }">
+        <span class="bal__days" :class="{ 'is-thin': width / all.length < 9 }" :style="{ '--round': width / all.length < 18 ? 'var(--corner-pill)' : 'var(--corner-mark)' }">
           <span v-for="(pair, index) in bars" :key="index" :style="{ '--n': all.length > 40 ? index / 6 : index }"><i v-for="bar in pair" :key="bar.side" class="mk" :class="bar.side === 'in' ? 'is-in mk--up' : 'is-out is-foot mk--down'" :style="{ insetBlockStart: percent(bar.at), blockSize: percent(bar.length) }" /><i v-if="hasFlows && pair.length === 0 && days[index]?.in !== undefined" class="is-shut" :style="{ insetBlockStart: percent(nought) }" /></span>
         </span>
         <i v-if="hasFlows" class="bal__nought" :style="{ insetBlockStart: percent(nought), inlineSize: percent(past / all.length) }" />
@@ -162,8 +162,8 @@ watch(line, () => { become?.(); become = null; }, { flush: 'post' });
 .bal__nil { inset-inline-end: 0; }
 .bal__days { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); pointer-events: none; }
 .bal__days > span { position: relative; }
-.bal__days i { position: absolute; inset-inline: max(14%, calc(50% - 11px)); border-radius: var(--round) var(--round) 2px 2px; }
-.bal__days i.is-foot { border-radius: 2px 2px var(--round) var(--round); }
+.bal__days i { position: absolute; inset-inline: max(14%, calc(50% - 11px)); border-radius: var(--round) var(--round) 0 0; }
+.bal__days i.is-foot { border-radius: 0 0 var(--round) var(--round); }
 .bal__days.is-thin i { inset-inline: 8%; }
 .bal__days .is-in { margin-block-start: -2px; }
 .bal__days .is-out { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); margin-block-start: var(--space-1); }

@@ -117,7 +117,7 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave summary span { min-inline-size: 5.5em; font-weight: var(--weight-name); }
 .weave summary i { inline-size: 11px; block-size: 22px; border-radius: var(--corner-mark); background: var(--of); }
 .weave summary i.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 5px); }
-.weave--listed li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) 14px; font-size: var(--type-1); line-height: var(--leading-head); }
+.weave--listed li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-head); }
 .weave--listed li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block: 10px; inline-size: 4px; border-radius: 2px; background: var(--of); }
 .weave--listed li :is(a, span) { color: var(--text); }
 .weave--listed li a { text-decoration: none; }

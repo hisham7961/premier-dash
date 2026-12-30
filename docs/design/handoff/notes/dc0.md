@@ -78,7 +78,6 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - `components/current/river.js`: the last bend begins earlier where the river is short, so the profit never falls as a cliff.
 - `components/layout/ListAndReading.vue`: `--both-row` sets how high a row of the list is (64px where nobody says).
 - `components/DashboardWidget.vue`: a chart without a name of its own says by what it is grouped.
-- What a page is there for is a marked note at the foot of `reports`, `definitions` and `exports`.
 - `components/layout/Gripping.vue`: the corner a `step` gives away is cut from the box of what stands beside, so everything of the lead under it is pressed
   (`PDF` on `exports`). While something is open in that piece nothing is cut.
 - `components/ScopePill.vue`: `exports` and `dashboards` say and change whose figures they are of, as the release before did.
@@ -87,4 +86,17 @@ All twenty pages were built anew before this turn; none had its line. Each was l
 - `ChecksSkyline.vue` grows with its piece (190 at least, 150 on a phone).
 - `figureText.js`: a number that belongs to a Latin name after "of" stays in it (`Box of 24`).
 - A date beside a matter says what it is: `decisions.filed`, `legal.closing.filedOn`.
-- `tools/line.mjs`: the parts of `components/legal/audit` and `components/legal/closing` and the three files of the closing still want their maker's words.
+
+## After the last look
+
+- What a page is for stands behind one mark at the end of the row of its pages: `PageHeader` hands `subtitle` to `frame/PageAbout`, which puts itself into `#bar-purpose`
+  of the shell, where `purpose` goes too. A record keeps its line. `usePageLine` gives `now` (what holds on this page now, a line) and `usual` (behind the mark).
+- `reports`: a remark stands under its row (`under` of `DataTable`), a sentence that holds for several lines of a statement once at its foot with a number
+  (`StatementTable`), and the reports that cannot be answered are named apart (`lib/reportShelf.js`).
+- `AnalysisView` is given the title over it as `under` and says only the currency where the title names the figure.
+- `statistics` on a phone: one round button opens the tax, all history, the assistant and the Explorer.
+- `ScopePill`: `/admin/thresholds` has its pill, since its list is limited to the companies chosen. The others in `HAS_NONE` ask the server nothing of the choice.
+- The heat of shares ends in "Lowest" and "Highest" (`HeatScale` `is-share`).
+- The files (`exports`, `explorer`, the package of a closing) were made and opened in both languages. Their look is a matter of `dp0`: the head is the old navy, a sheet
+  holds its figures as text and an Arabic one does not run from the right, the report names no currency although its rows hold money.
+- The paper behind the tax (`ClosingFigures.taxWorkingPaper`) is no file: the server answers with its lines and the page of the period draws them.

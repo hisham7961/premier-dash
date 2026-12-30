@@ -28,17 +28,19 @@ const drawn = computed(() => {
     x[x.length - 1] = Math.min(x.at(-1), room);
     for (let n = x.length - 2; n >= 0; n -= 1) x[n] = Math.min(x[n], x[n + 1] - gap);
     const most = Math.max(...all.map(({ visits }) => visits));
-    const tall = Math.min(56, (props.height - FOOT) / most - 4);
+    const tall = Math.min(88, (props.height - FOOT) / most - 4);
 
     return all.map((day, n) => ({
         key: day.on, x: x[n] + 4, wide, tall, marks: [...Array(day.answered).fill('lit'), ...Array(Math.max(0, day.visits - day.answered - day.not_known)).fill('out'), ...Array(day.not_known).fill('open')],
         name: formatDate(day.on, locale.value), isNamed: n === 0 || n === all.length - 1,
     }));
 });
+/** No taller than the marks that stand in it: where nobody looked twice in a day there is no empty floor above them. */
+const high = computed(() => Math.min(props.height, FOOT + Math.max(0, ...drawn.value.map(({ marks, tall }) => marks.length * (tall + 4)))));
 </script>
 
 <template>
-  <div ref="host" class="days" role="img" :aria-label="label" :style="{ blockSize: `${height}px` }">
+  <div ref="host" class="days" role="img" :aria-label="label" :style="{ blockSize: `${high}px` }">
     <span v-for="(day, n) in drawn" :key="day.key" class="days__one" :style="{ left: `${day.x}px`, inlineSize: `${day.wide}px` }" :title="day.name">
       <i v-for="(mark, at) in day.marks" :key="at" :class="`is-${mark}`" :style="{ blockSize: `${day.tall}px` }" />
       <span v-if="day.isNamed" class="days__name" :class="{ 'days__name--end': n > 0 }"><bdi>{{ day.name }}</bdi></span>
