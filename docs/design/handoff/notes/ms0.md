@@ -58,6 +58,8 @@
 - `StepMatrix(row:)` lists each entry as its page says it; the risks are not said a second time.
 - InitiativesScreen shares `WorkRows` and has its rows already, but it still opens on a sentence, tabs and a `PlanHead` for each plan: it is not thought anew.
 
+**Proofs nobody has read yet:** 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+
 **Slow machine:** where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 
 **Still as before:** The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
