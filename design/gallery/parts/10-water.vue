@@ -1,7 +1,6 @@
 <script setup>
 /* The living current: what flows, falls, is woven, swims and goes round, with its hard cases. */
 import Falls from '../../../backend/resources/js/components/current/Falls.vue';
-import Laps from '../../../backend/resources/js/components/current/Laps.vue';
 import River from '../../../backend/resources/js/components/current/River.vue';
 import Rose from '../../../backend/resources/js/components/current/Rose.vue';
 import Shoal from '../../../backend/resources/js/components/current/Shoal.vue';
@@ -60,7 +59,6 @@ const PETAL = ['azure', 'violet', 'orchid', 'amber', 'sky'];
     <div class="g__tile" data-wide="8"><h3>{{ L('مم سألنا وأين يقف', 'What was asked and how it stands') }}</h3><Weave :label="L('الخيوط', 'The threads')" :groups="groups" :states="states" :row="23" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('الصحة وأجزاؤها', 'Health and its parts') }}</h3>
       <div class="w__row"><Rose :label="L('الصحة', 'Health')" :parts="petals" :hues="PETAL" :size="216"><b class="w__fig">71</b></Rose><ul class="w__key"><li v-for="(one, n) in petals" :key="one.key"><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: one.value === null ? 'url(#hatch-plain)' : `var(--${PETAL[n]}-hue)` }" /></svg>{{ one.name }}<b>{{ one.value ?? L('غير متاح', 'Not known') }}</b></li></ul></div></div>
-    <div v-for="(share, n) in [0.64, 1, 4.23, 0, null]" :key="n" class="g__tile" data-wide="3"><h3>{{ share === null ? L('بلا رقم', 'No figure') : `${(share * 100).toFixed(0)}%` }}</h3><Laps :label="`${share}`" :share="share" :size="150" :thick="14" :now="n === 2" :hue="n === 1 ? 'teal' : 'violet'"><b class="w__fig">{{ share === null ? '—' : `${(share * 100).toFixed(0)}%` }}</b></Laps></div>
   </div>
 </template>
 

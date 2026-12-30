@@ -22,6 +22,8 @@ const props = defineProps({
     items: { type: Array, required: true },
     /** The hue of the matter: the larger a part the fuller it is. Without it up to seven parts have a hue each, in the lasting order. */
     hue: { type: String, default: null },
+    /** What each tile is of them all. Off where these are not all: a share of some of them reads as one of the whole. */
+    shares: { type: Boolean, default: true },
     height: { type: Number, default: 320 },
 });
 const at = defineModel('at', { type: Number, default: null });
@@ -60,8 +62,8 @@ const { at: found, on } = usePointer({
         return index < 0 ? null : index;
     },
 });
-const spoken = computed(() => { const tile = tiles.value[found.value]; return tile ? `${tile.item.name}: ${say.full(tile.item.value)} (${say.share(tile.share)})` : undefined; });
-const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('chart.kit.amount'), t('chart.kit.share')], rows: [...map.value.tiles.map(({ item, share }) => ({ key: item.key, cells: [item.name, say.full(item.value), say.share(share)] })), ...map.value.left.map((item) => ({ key: item.key, cells: [item.name, say.full(item.value), ''] }))] });
+const spoken = computed(() => { const tile = tiles.value[found.value]; return tile ? `${tile.item.name}: ${say.full(tile.item.value)}${props.shares ? ` (${say.share(tile.share)})` : ''}` : undefined; });
+const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('chart.kit.amount'), ...(props.shares ? [t('chart.kit.share')] : [])], rows: [...map.value.tiles.map(({ item, share }) => ({ key: item.key, cells: [item.name, say.full(item.value), ...(props.shares ? [say.share(share)] : [])] })), ...map.value.left.map((item) => ({ key: item.key, cells: [item.name, say.full(item.value), ...(props.shares ? [''] : [])] }))] });
 </script>
 
 <template>
@@ -69,7 +71,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
     <div ref="field" class="land" :style="{ blockSize: `${height}px`, ...toneOf(hue) }">
       <div v-for="(tile, index) in tiles" :key="tile.item.key" class="land__tile" :class="{ 'is-at': index === found, 'is-away': found !== null && index !== found, 'is-rest': tile.item.isRest, 'is-large': tile.isLarge, 'is-toned': tile.tone, 'is-strong': !tile.tone && tile.step > 62, 'is-whole': tile.step >= 98 }" :style="{ insetInlineStart: percent(tile.x), insetBlockStart: percent(tile.y), inlineSize: percent(tile.wide), blockSize: percent(tile.tall), '--much': `${tile.step}%`, ...toneOf(tile.tone) }" aria-hidden="true">
         <p v-if="tile.isNamed" :style="{ '--lines': tile.lines }"><bdi>{{ tile.item.name }}</bdi></p>
-        <p v-if="tile.isFull" class="land__figure"><strong>{{ say.short(tile.item.value) }}</strong> <span>{{ say.share(tile.share) }}</span></p>
+        <p v-if="tile.isFull" class="land__figure"><strong>{{ say.short(tile.item.value) }}</strong> <span v-if="shares">{{ say.share(tile.share) }}</span></p>
       </div>
       <div class="land__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="0" :aria-valuemax="tiles.length" :aria-valuenow="found === null ? 0 : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="on.keydown" />
     </div>

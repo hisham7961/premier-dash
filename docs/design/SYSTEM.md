@@ -120,14 +120,13 @@ A center does not use one of them for all its pages. A register, a record and a 
 |---|---|
 | Where did the money come from and where did it go | `River`; seen from the side, by account, `Falls`; line by line `Statement` |
 | How much in each period | `Posts` for up to a year, `Columns` with a table and the period before, `Tiny` in a block |
-| How did the sum come together | `Climb` |
+| How did the sum come together | `Waterfall` |
 | Where is it going | `Course`; the cash over nought and under it `WaterLine` |
 | What is it made of | `Ring` for three to six parts, `Split` as one band, `Strata` with what runs the other way |
 | Who is largest | `Bars`; `Bubbles` where much hangs on few; `Hills` for up to five |
 | Each with its share left | `Twin` |
-| Who went up and who fell | `Ranks` |
-| How far of a hundred | `Dial`, `Hundred`; many beside each other `Reaches`, `Capsules` |
-| How many times the goal | `Units`, `Laps` |
+| How far of a hundred | `Dial`, `Hundred`; many beside each other `Reaches` |
+| How many times the goal | `Units` |
 | How old is what is owed | `Ages` |
 | What is ours and what is owed | `Blocks` |
 | How many are there | `DotField` over time, `DotCount` for those that wait |
