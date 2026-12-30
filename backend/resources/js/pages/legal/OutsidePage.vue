@@ -62,10 +62,10 @@ const notesOf = (list) => [
 
 const inState = (code) => lists.value.allowed.filter(({ state }) => state.code === code).length;
 const lead = computed(() => counted(inState('allowed')));
-/** What stands on either side of it: still waiting for somebody's word, run out before it was done, done. */
+/** What stands on either side of it, nought too: still waiting for somebody's word, run out before it was done, done. Of a cut list nobody knows how many. */
 const facts = computed(() => [
-    ['waiting', inState('waiting')], ['expired', inState('expired'), 'warning'], ['done', meta.value.more.done ? 0 : lists.value.done.length],
-].filter(([, n]) => n > 0).map(([key, n, tone]) => ({ key, label: words(`stands.${key}`), metric: counted(n), kind: 'count', tone })));
+    ['waiting', inState('waiting')], ['expired', inState('expired'), inState('expired') > 0 ? 'warning' : null], ['done', meta.value.more.done ? null : lists.value.done.length],
+].filter(([, n]) => n !== null).map(([key, n, tone]) => ({ key, label: words(`stands.${key}`), metric: counted(n), kind: 'count', tone })));
 const leadNotes = computed(() => [
     // The figure counts what this reader may open, so what it leaves out is said beside it.
     ...notesOf('allowed'),
@@ -171,7 +171,7 @@ async function carryOut() {
     <ResourceState :resource="outside" :rows="6">
       <LeadArea :label="words('lead')" :metric="lead" kind="count" :facts="facts">
         <template v-if="meta.may_ask" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
-        <template v-if="leadNotes.length > 0" #change><ul class="notes"><li v-for="note in leadNotes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
+        <template v-if="leadNotes.length > 0" #change><ul class="leaves"><li v-for="note in leadNotes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
       </LeadArea>
 
       <Sheet>
@@ -253,7 +253,7 @@ async function carryOut() {
 </template>
 
 <style scoped>
-.notes { margin: 0; padding: 0; list-style: none; max-width: 46rem; color: var(--text-3); }
+.leaves { margin: 0; padding: 0; list-style: none; max-width: 46rem; color: var(--text-3); }
 .links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .links a { color: var(--text-2); }
 .subject { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }

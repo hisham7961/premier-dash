@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 171 | 737 | 247 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 57 | 105 | 58 |
-| Any of the three | 266 | 927 of 3351 | 341 |
+| Any of the three | 266 | 927 of 3352 | 341 |
 
 ## Where mending reaches furthest
 
@@ -393,7 +393,7 @@ Built of the new parts, and not finished:
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.filings`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:52
+- `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:57
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:227
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
@@ -506,7 +506,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1293 lines)
+## Between the centers (225 of 1294 lines)
 
 Built of the new parts, and not finished:
 

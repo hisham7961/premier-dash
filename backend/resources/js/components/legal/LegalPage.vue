@@ -31,6 +31,7 @@ import { scopeSummary } from '../../composables/companyChips.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
+import { useCornerHeight } from '../../composables/useCornerHeight.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
 import { EVERY, followedOver } from '../../lib/everyCompany.js';
 import { keepPageLine } from '../../composables/usePageLine.js';
@@ -75,6 +76,8 @@ if (props.record) useWindowName(() => [tabShown.value, props.title, props.record
 /* A record read for one answer has its name on the piece that answers (`RecordLead`), which takes the head over while it stands. */
 const slots = useSlots();
 const heads = ref(0);
+/** What stands in the corner may be one line or six: the corner is as tall as it needs. */
+const [corner, needed] = useCornerHeight();
 /** There is no such record here: nothing is said of its figures either. */
 const isNone = ref(false);
 provide('record.head', reactive({
@@ -135,11 +138,11 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
   <PageBody>
     <LegalTrail v-if="record" :whose="owner" :within="within" />
     <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
-    <RecordHead v-if="record && heads === 0" :kind="record === title ? null : record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="stands">
+    <RecordHead v-if="record && heads === 0" :kind="record === title ? null : record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="Math.max(stands, needed)">
       <template v-if="$slots.figure" #figure><slot name="figure" /></template>
       <template v-if="$slots.says" #says><slot name="says" /></template>
       <template v-if="$slots.course" #course><slot name="course" /></template>
-      <template v-if="$slots.standing" #standing><slot name="standing" /></template>
+      <template v-if="$slots.standing" #standing><div ref="corner" class="corner"><slot name="standing" /></div></template>
       <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     </RecordHead>
     <div v-else-if="!record" class="named">
@@ -179,6 +182,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 </template>
 
 <style scoped>
+.corner { display: flow-root; }
 /* The sentence belongs to the name above it, and the act of the page stands at the end of its line. */
 .named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .named:has(.named__line, .head__subtitle) { margin-block-start: calc(-1 * var(--space-2)); }
