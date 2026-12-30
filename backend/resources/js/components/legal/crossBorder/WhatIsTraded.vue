@@ -80,6 +80,8 @@ const explained = computed(() => [
 
 <style scoped>
 .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 var(--space-7); }
+/* Two that stand beside each other begin on one line. */
+.sides > .part { padding-block-start: var(--space-4); }
 .categories { columns: 22rem auto; column-gap: var(--space-7); }
 .categories :deep(li) { break-inside: avoid; }
 </style>

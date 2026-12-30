@@ -6,8 +6,10 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import FigureText from '../../ui/FigureText.vue';
-import { formatDate, formatList } from '../../../lib/format.js';
-import { saidIn } from '../../../lib/bilingual.js';
+import ListNotes from '../ListNotes.vue';
+import { formatDate } from '../../../lib/format.js';
+import { inOneLine, saidIn } from '../../../lib/bilingual.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -24,12 +26,14 @@ const days = computed(() => [...Map.groupBy(props.rows, ({ on }) => on)].map(([o
 /* Which company it was is worth saying only where the page shows more than one. */
 const several = computed(() => new Set(props.rows.map(({ company }) => company.id)).size > 1);
 /** The state and the country of the other party, without whichever the page is titled by, and what kind of customer it is. */
-const about = (row) => formatList([
+const about = (row) => inOneLine([
     props.query.state ? null : row.state,
     row.country && !props.query.country ? saidIn(row.country, locale.value) : null,
     row.customer && !props.query.customer ? t(`legal.crossBorder.dealing.customer.${row.customer}`) : null,
     several.value ? row.company.name : null,
 ], locale.value);
+/* What most of them say of the other party is one line under them, and stands on a row only where it differs. */
+const usual = computed(() => theUsual(props.rows.map(about)) || null);
 const addressOf = (row) => (row.what === 'document' ? { path: `/legal/cross-border/documents/${row.id}`, query: { entity: props.entity } } : null);
 </script>
 
@@ -41,7 +45,7 @@ const addressOf = (row) => (row.what === 'document' ? { path: `/legal/cross-bord
         <li v-for="row in day.records" :key="row.key" :class="{ 'is-back': row.reverses }">
           <div class="who">
             <p v-if="!nameless" class="party"><bdi>{{ row.party ?? t('legal.shared.notRecorded') }}</bdi></p>
-            <p v-if="about(row)">{{ about(row) }}</p>
+            <p v-if="about(row)" :class="{ 'sr-only': about(row) === usual }">{{ about(row) }}</p>
           </div>
           <div class="paper">
             <p class="name"><OpenableName v-if="addressOf(row)" :to="addressOf(row)"><bdi>{{ row.name }}</bdi></OpenableName><bdi v-else>{{ row.name }}</bdi></p>
@@ -53,6 +57,7 @@ const addressOf = (row) => (row.what === 'document' ? { path: `/legal/cross-bord
       </ul>
     </li>
   </ol>
+  <ListNotes :notes="usual ? [t('legal.frame.sameForMost', { name: t('legal.crossBorder.dealing.otherParty'), value: usual })] : []" />
 </template>
 
 <style scoped>
