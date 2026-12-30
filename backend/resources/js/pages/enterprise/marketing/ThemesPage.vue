@@ -61,14 +61,14 @@ const isComing = computed(() => (none.data.value === null && !none.error.value) 
 const newest = computed(() => all.value?.data ?? []);
 const words = computed(() => wordsOf(newest.value));
 const bare = computed(() => newest.value.filter(({ theme }) => !theme).length);
-const howMany = computed(() => (total.value > newest.value.length ? word('newest', { n: formatNumber(newest.value.length, locale.value) }) : null));
+const howMany = computed(() => (total.value > newest.value.length ? word('newest', { n: formatNumber(newest.value.length, { locale: locale.value }) }) : null));
 const next = computed(() => nextOf(textsOf(none.data.value?.data ?? [])));
 
 const formName = ({ format }) => t(`enterprise.marketing.themes.formats.${format ?? 'unknown'}`);
 /** Where a text ran and in which forms: a line for each account. */
 const formsOf = ({ creatives }) => [...Map.groupBy(creatives, ({ account }) => account)].map(([account, its]) => word('formsIn', {
     account: asWritten(account),
-    forms: inOneLine([...Map.groupBy(its, formName)].map(([form, { length: n }]) => (n > 1 ? word('formTimes', { form, n: formatNumber(n, locale.value) }) : form)), locale.value),
+    forms: inOneLine([...Map.groupBy(its, formName)].map(([form, { length: n }]) => (n > 1 ? word('formTimes', { form, n: formatNumber(n, { locale: locale.value }) }) : form)), locale.value),
 }));
 const isSaidAnywhere = computed(() => rows.value.some(({ theme }) => theme));
 const lines = computed(() => textsOf(rows.value).map((text) => ({ key: text.key, name: text.name, about: formsOf(text), text })));
@@ -114,7 +114,7 @@ function say(text) {
           <template #[next?`lead`:`default`]="told">
             <Tile rank="lead" :title="word('about')" :period="howMany" :wide="12" :grips="told?.grips">
               <div class="says" :class="{ 'says--across': !next }">
-              <p class="said"><FigureText class="said__n" :value="total - without" kind="count" /> <span>{{ word('ofAll', { n: formatNumber(total, locale) }) }}</span></p>
+              <p class="said"><FigureText class="said__n" :value="total - without" kind="count" /> <span>{{ word('ofAll', { n: formatNumber(total, { locale: locale }) }) }}</span></p>
               <WordsOfCreatives class="said__words" :words="words" :known="known" :without="bare" :on="chosen" @pick="pick" />
               </div>
               <p v-if="words.length === 0" class="said__why">{{ word('subtitle') }}</p>
