@@ -34,7 +34,7 @@ const kinds = computed(() => openOf(props.open).map(({ severity, count }) => ({
 <style scoped>
 .counts { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
 .counts__one { display: inline-flex; align-items: center; min-height: 28px; text-decoration: none; }
-.counts__dots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; --mark: var(--graphite); }
+.counts__dots { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); --mark: var(--graphite); }
 .counts__dots i { width: 7px; height: 7px; border-radius: var(--corner-pill); background: var(--mark); }
 .counts__dots small { margin-inline-start: var(--space-1); font-size: var(--type-1); font-variant-numeric: tabular-nums; }
 .counts__dots.is-critical { --mark: var(--coral); }

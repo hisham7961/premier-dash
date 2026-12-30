@@ -111,7 +111,7 @@ const about = computed(() => (latest.value ? [formatDateTime(latest.value.starte
 .looks figcaption { font-size: var(--type-2); font-weight: var(--weight-name); }
 .looks small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .looks ol { display: flex; align-items: flex-end; gap: var(--space-1); min-height: calc(var(--tall, 1) * 15px + var(--space-3)); direction: ltr; border-block-end: 1px solid var(--line); }
-.looks li { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 3px; padding-block-end: var(--space-1); }
+.looks li { display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--space-1); padding-block-end: var(--space-1); }
 .looks li i { width: 12px; height: 12px; border-radius: var(--corner-pill); background: var(--amber); }
 .looks li i.is-none { background: none; border: 2px solid var(--text-3); }
 .looks > p { display: flex; justify-content: space-between; padding-block-start: var(--space-1); direction: ltr; font-size: var(--type-1); color: var(--text-3); }
