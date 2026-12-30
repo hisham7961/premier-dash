@@ -169,6 +169,10 @@ const severitySays = computed(() => SEVERITY_ORDER
     .join(locale.value === 'ar' ? '، ' : ', '));
 const standing = (row) => (row.severity && row.severity !== 'none' ? t(`quality.severity.${row.severity}`) : t(`quality.state.${row.state}`));
 
+/** In the list a word has the colour its grade has in the drawing over it. */
+const GRADES = { critical: { hue: 'coral' }, high: { hue: 'coral' }, medium: { hue: 'amber' }, low: { hue: 'amber', rests: true } };
+const graded = (row) => ({ word: standing(row), ...GRADES[row.severity] });
+
 const names = (list) => formatList((list ?? []).map(({ name }) => name), locale.value);
 const notes = computed(() => [
     method.value ? `${t('quality.ofConditions', { run: method.value.checks_run ?? 0, total: method.value.conditions_total ?? 0 })}.` : null,
@@ -262,7 +266,7 @@ function evidence(row) {
                 <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf" :told="group === 'confirmed' && figure === null && gravest ? [gravest.id] : []">
                     <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
                     <template #item="{ item: row }">
-                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [standing(row)]">
+                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [graded(row)]">
                             <template v-if="where(row)" #under>{{ where(row) }}</template>
                         </RowLine>
                     </template>

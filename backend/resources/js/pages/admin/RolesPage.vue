@@ -183,7 +183,7 @@ onMounted(load);
         <StateBlock v-else-if="roles.length === 0" state="empty" page :retryable="false" />
 
         <template v-else-if="isNarrow">
-            <p v-if="!chosen" class="keys"><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></p>
+            <p v-if="!chosen" class="keys"><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__some" />{{ t('admin.roles.somePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></p>
             <ListAndReading v-model:chosen="chosen" :items="roles" :label="t('admin.roles.title')" :name-of="(one) => nameOf(one.key, one)">
                 <template #item="{ item }">
                     <RowLine :name="nameOf(item.key, item)" :figure-label="t('admin.roles.members')">
@@ -199,7 +199,7 @@ onMounted(load);
 
         <template v-else>
             <Tile rank="lead" :title="t('admin.roles.matrix')" :wide="12">
-                <template #acts><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></template>
+                <template #acts><span class="key"><i class="key__whole" />{{ t('admin.roles.wholePart') }}</span><span class="key"><i class="key__some" />{{ t('admin.roles.somePart') }}</span><span class="key"><i class="key__grave" />{{ t('admin.roles.sensitive') }}</span></template>
                 <RoleMatrix :chosen="String(shown.id)" :roles="roles" :groups="groups" :name-of="nameOf" :caption="t('admin.roles.matrix')" @update:chosen="chosen = $event" />
             </Tile>
             <RoleRecord :role="shown" :groups="groups" :name-of="nameOf" wide @edit="startEdit(shown)" @remove="askToRemove(shown)" />
@@ -268,11 +268,12 @@ onMounted(load);
 
 <style scoped>
 /* A table of ten roles has no room here, and its key stands over the rows. */
-.keys { display: flex; margin: 0; padding-inline: var(--space-3); }
+.keys { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding-inline: var(--space-3); }
 .people { font-size: var(--type-1); color: var(--text-2); }
 .key { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
-.key + .key { margin-inline-start: var(--space-3); }
+.key + .key:not(.keys *) { margin-inline-start: var(--space-3); }
 .key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+.key .key__some { box-sizing: border-box; background: conic-gradient(var(--teal-hue) 35%, var(--ring-rest) 0); mask: radial-gradient(closest-side, transparent 55%, var(--text) 60%); }
 .key .key__grave { background: var(--coral-hue); }
 .form { display: grid; gap: var(--space-5); }
 .form__row { display: grid; gap: var(--space-4); align-items: start; }

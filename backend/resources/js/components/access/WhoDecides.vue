@@ -78,8 +78,8 @@ const partly = computed(() => [...new Set(held.data.value.data.flatMap((one) => 
 /* What is only read aloud lies in the box that scrolls, or it would widen the page. */
 .table { position: relative; overflow-x: auto; }
 table { inline-size: 100%; border-collapse: separate; border-spacing: 0; }
-thead th { min-inline-size: 78px; max-inline-size: 112px; padding: 0 var(--space-1) var(--space-3); vertical-align: bottom; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); }
-tbody th { min-inline-size: 190px; padding: var(--space-1) var(--space-3); font-size: var(--type-1); font-weight: var(--weight-word); text-align: start; }
+thead th { min-inline-size: 72px; max-inline-size: 112px; padding: 0 2px var(--space-3); vertical-align: bottom; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); }
+tbody th { min-inline-size: 168px; padding: var(--space-1) var(--space-3) var(--space-1) 0; font-size: var(--type-1); font-weight: var(--weight-word); text-align: start; }
 tbody td { block-size: 36px; padding: 0; text-align: center; }
 tbody tr:hover > * { background: var(--up); }
 tbody tr > :first-child { border-start-start-radius: var(--corner-small); border-end-start-radius: var(--corner-small); }

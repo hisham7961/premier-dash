@@ -47,4 +47,6 @@ const roles = computed(() => [...Map.groupBy(props.people, (one) => props.roleOf
 .crowd__beads .is-locked { background: var(--coral-hue); }
 .crowd__name { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .crowd__name b { display: block; color: var(--text); font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+/* A name of two lines beside one of a single line: the beads stand on one ground, and the figures in one line. */
+@media (min-width: 720px) { .crowd__name { min-block-size: calc(var(--figure-small) * var(--leading-tight) + 2 * var(--type-1) * var(--leading-body)); } }
 </style>

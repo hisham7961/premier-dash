@@ -213,7 +213,7 @@ onMounted(() => {
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
         <template v-else>
-            <Gripping form="step" :rows="[360]">
+            <Gripping form="step" :wide="8" :rows="[320]">
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="t('admin.thresholds.precedence')" :wide="12" :grips="grips">
                         <WhoIsAsked v-model="level" :levels="levels" :none="t('admin.thresholds.noneOnLevel')" />
@@ -303,7 +303,7 @@ onMounted(() => {
 .widest { display: grid; gap: var(--space-5); margin: 0; }
 .widest dd { margin: 0; font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .widest dt { margin-block-start: var(--space-1); line-height: var(--leading-body); }
-.none { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.none { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .at-foot { align-self: start; margin-block-start: auto; }
 p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

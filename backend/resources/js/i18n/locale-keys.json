@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35680,
-    "web_count": 32869,
+    "count": 35682,
+    "web_count": 32871,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -2169,6 +2169,7 @@
         "admin.roles.removeBody",
         "admin.roles.revokeWarning",
         "admin.roles.sensitive",
+        "admin.roles.somePart",
         "admin.roles.system",
         "admin.roles.takes",
         "admin.roles.title",
@@ -3050,6 +3051,7 @@
         "benchmarks.lookUp",
         "benchmarks.madeWith",
         "benchmarks.madeWithSays",
+        "benchmarks.measured",
         "benchmarks.measures",
         "benchmarks.noCorpusBody",
         "benchmarks.noCorpusTitle",
