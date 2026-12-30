@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35847,
-    "web_count": 33036,
+    "count": 35848,
+    "web_count": 33037,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -22129,6 +22129,7 @@
         "reorder.found",
         "reorder.horizon",
         "reorder.horizonOne",
+        "reorder.howNear",
         "reorder.limitationsTitle",
         "reorder.limits",
         "reorder.neverOrders",
