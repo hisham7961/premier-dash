@@ -44,7 +44,7 @@ defineProps({
     border-start-end-radius: 0;
     clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
 }
-.sheets--fill { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); block-size: 100%; max-block-size: 340px; }
+.sheets--fill { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); min-block-size: min(100%, 340px); }
 [dir='rtl'] .sheet { clip-path: polygon(var(--fold) 0, 100% 0, 100% 100%, 0 100%, 0 var(--fold)); }
 .sheet__corner { position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: var(--fold); block-size: var(--fold); overflow: hidden; border-end-start-radius: var(--space-2); }
 .sheet__corner > * { inline-size: 100%; block-size: 100%; }

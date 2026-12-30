@@ -143,7 +143,7 @@ const rows = computed(() => room.value.documents.map((paper) => ({
 .left :deep(*) { font-size: inherit; font-weight: inherit; color: inherit; }
 .papers { margin-block-start: var(--space-5); }
 .papers h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
-.papers :deep(.sheets) { block-size: auto; }
+.papers :deep(.sheets) { min-block-size: 0; }
 .for { margin: 0 0 var(--space-4); font-size: var(--type-3); line-height: var(--leading-body); }
 .says { max-width: 46rem; margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .says--on { color: inherit; }
