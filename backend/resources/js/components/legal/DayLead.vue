@@ -68,7 +68,7 @@ const { locale } = useI18n();
 .day { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-7); }
 .day p { margin: 0; }
 /* Words alone stand low, so they keep clear of what rises into the lead (`Gripping`, `bay`). */
-.day--words { padding-inline-end: var(--clear, 0px); }
+.day--words { padding-inline-end: var(--clear, 0); }
 .day__date { font-size: var(--type-6); }
 .day__date--words { max-width: 24ch; font-size: var(--type-4); font-weight: var(--weight-name); }
 [dir='rtl'] .day__date { line-height: var(--leading-head); }
