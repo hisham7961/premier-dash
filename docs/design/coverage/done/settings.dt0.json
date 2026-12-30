@@ -67,6 +67,39 @@
       "words": "Thirteen drawers of meaning stand hatched until an account is laid in them, none of nine so far, and the account to decide next is on lime with its name and the choice. Another can be taken first, and all nine stand below with their own choice."
     }
   },
+  "web:admin.ai": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Does the assistant answer, what is in its way, and which model gets which question?",
+      "leads": "Whether it answers, as a word over the four gates the current has to pass, and what stops it beside them on the lime with the one act that finds out.",
+      "why": "Providers, models and routes were three lists that repeated each other. They are one drawing now: every purpose is tied to the models in the order they are asked and on to their provider, with a ladder for how secret a matter may be. Spending is said once, and privacy, keeping and the gateway are lines with their values."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:AiPage@AiPage": {
+        "words": "One window for a provider, a model, a route or a limit: what decides stands first, the names after it, and what saving comes to beside the button.",
+        "looked": "dt0 pressed the route Conversation in English on a desk"
+      },
+      "dialog:AiPage@AiPage~2": {
+        "words": "The one act that spends money: it names the provider and wants the name of the model typed before its button works.",
+        "looked": "dt0 pressed Verify by generating at 390 in Arabic"
+      },
+      "form:ConversationsKept": "A folded line that says how long conversations are kept; opened, the change says what would go before a reason is asked for.",
+      "form:AiPage": "The address, the key and the waits of the gateway, folded once they are set and open until then.",
+      "part:access/WayThrough": "Four gates and a current that stops at the first one that is shut.",
+      "part:access/WhoAnswers": "Three lists became three columns tied by lines: whole to the model asked first, dotted to those after it; where there is no room the columns stand under each other and the order is said in words."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a word, whether the assistant answers, and it stands over its drawing; the money spent is second."
+      }
+    ]
+  },
   "web:admin.audit": {
     "rethought": {
       "by": "dt0",
@@ -190,6 +223,30 @@
       "on": "2026-12-30",
       "words": "Forty conditions are told by the figures they spoil: a line for revenue, for cost, for stock, with a bead for each cause in the colour of its weight, and the list below has the same colours. The gravest stands on lime with what to do, and the checks that ran are counted on petrol."
     }
+  },
+  "web:admin.errors": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What is broken now, since when, how often, and did anything I took for fixed come back?",
+      "leads": "The open faults, each a rope over the days it has been going on, coral where several people met it, with its times at the end; those that came back stand beside it by name on the lime.",
+      "why": "The legal work led a page about faults. The faults lead now and are drawn over their days; what came back is asked for by itself, since the server files it as resolved, and is pressed to be read; a count by place narrows the list; the legal work is a low piece at the end with its sentences folded."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ErrorsPage": "The search, the state and the place stand over the list and narrow it alone; the drawing keeps telling the whole house.",
+      "part:access/FaultLives": "The drawing that leads: pressed, a fault is read in the list below.",
+      "part:legal/work/LegalWorkHealth": "It no longer leads: what reached its limit is a figure over a track with the mark of the limit, what is under it a name and two figures, and the long sentences about who is told are folded once."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone what came back stands first, by name and day; the count of the open ones follows it over their drawing."
+      }
+    ]
   },
   "web:admin.files": {
     "rethought": {

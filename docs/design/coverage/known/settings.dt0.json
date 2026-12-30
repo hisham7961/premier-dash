@@ -38,7 +38,7 @@
     },
     {
       "page": "admin.users",
-      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|(PATCH|DELETE) /admin/users/|^Yes$|\"Active\"",
+      "what": "^نعم|\"نشط\"|اطلب كلمة سر جديدة|^PATCH /admin/users/\\d+\\S* with \\{\"is_active\":false\\}$|^DELETE /admin/users/\\d+(\\?companies\\[\\]=\\d+)?$|^Yes$|\"Active\"",
       "why": "An account that works is the usual state and has no word; one that is turned off says so in its row and at its head. Turning off and removing stand in the record of the person, say what follows and ask once, so the tour, which opens the first records only, does not send them for this person."
     },
     {
