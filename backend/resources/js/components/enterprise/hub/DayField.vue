@@ -50,8 +50,8 @@ const all = computed(() => {
 
     return [...by.values()].sort((one, other) => (props.lanes.length > 0 ? 0 : other.all.length - one.all.length)).map((lane) => ({ ...lane, cells: cols.value.map((col) => ({ col, dots: lane.all.filter(({ at }) => binOf(at) === col.key).sort((one, other) => other.weight - one.weight) })) }));
 });
-/** A column is as wide as the fullest of its cells asks for, and none is thin or takes the whole. */
-const template = computed(() => cols.value.map((_, at) => `minmax(0, ${Math.min(9, Math.max(3, ...all.value.map(({ cells }) => cells[at].dots.length)))}fr)`).join(' '));
+/** A column is as wide as the fullest of its cells asks for, and none is thin or takes the whole. The day that names its month has room for the name. */
+const template = computed(() => cols.value.map(({ short }, at) => `minmax(${short === null && !isMonths.value ? '44px' : '0'}, ${Math.min(9, Math.max(3, ...all.value.map(({ cells }) => cells[at].dots.length)))}fr)`).join(' '));
 const isLane = (lane) => String(props.chosen.lane ?? '') === String(lane.key) && props.chosen.lane !== '';
 const isDay = (col) => props.chosen.from === col.from && props.chosen.to === col.to;
 const isAway = (dot) => props.held !== null && !props.held.includes(dot.id);
