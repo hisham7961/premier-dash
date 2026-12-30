@@ -147,6 +147,17 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/Arches": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Things whose reach is nested, a bead for each at its day along its arch, so that near and far, old and new are seen at once"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "part:workforce/memory/KnowledgeRow": {
     "rethought": {
       "by": "dw2",

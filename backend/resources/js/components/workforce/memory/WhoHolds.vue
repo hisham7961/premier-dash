@@ -5,6 +5,7 @@
  * languages; a ring waits for approval. Beside them the same three as presses that narrow the list.
  */
 import { computed } from 'vue';
+import Arches from '../../marks/Arches.vue';
 import FigureText from '../../ui/FigureText.vue';
 import Tile from '../../layout/Tile.vue';
 import { calledOf, placeOf } from '../../../lib/workforce/memory.js';
@@ -56,7 +57,6 @@ const beads = computed(() => {
     });
 });
 const inUse = computed(() => beads.value.filter(({ waits }) => !waits).length);
-const arch = (radius) => `M ${MIDDLE - radius} ${FOOT} A ${radius} ${radius} 0 0 1 ${MIDDLE + radius} ${FOOT}`;
 const told = computed(() => beads.value.find(({ one }) => one.id === near.value)?.one ?? null);
 const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value), formatDate(one.observed_on, locale.value)], locale.value);
 </script>
@@ -76,12 +76,7 @@ const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value)
       </ul>
       <figure class="who__drawn" @mouseleave="near = null">
         <div class="who__arches">
-          <svg :viewBox="`0 0 ${WIDE} ${FOOT + 24}`" aria-hidden="true" :class="{ 'is-pointed': told }">
-            <path v-for="one in layers" :key="one.key" class="arch" :class="[`is-${one.hue}`, { 'is-off': layer && layer !== one.key }]" :d="arch(one.radius)" />
-            <g v-for="bead in beads" :key="bead.one.id" class="bead" :class="[`is-${bead.hue}`, { 'is-open': bead.waits, 'is-near': bead.one.id === near, 'is-off': layer && layer !== bead.key }]" @mouseenter="near = bead.one.id" @click="near = bead.one.id">
-              <circle :cx="bead.x" :cy="bead.y" r="17" class="bead__room" /><circle :cx="bead.x" :cy="bead.y" :r="bead.r" class="bead__mark" />
-            </g>
-          </svg>
+          <Arches v-model:near="near" :arches="layers" :beads="beads" :chosen="layer" :wide="WIDE" :foot="FOOT" />
           <p class="who__all"><FigureText :value="total" kind="count" /><span>{{ word('inUse') }}</span></p>
         </div>
         <p v-if="days.length > 0" class="who__days" aria-hidden="true"><bdi>{{ isolateFigures(formatDate(days[0], locale)) }}</bdi><bdi>{{ last === today ? t('workforce.cost.limits.today') : formatDate(last, locale) }}</bdi></p>
@@ -98,7 +93,7 @@ const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value)
 .who button:hover { background: var(--up); }
 .who button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: -2px; }
 .who button[aria-pressed='true'] { color: var(--on-bone); background: var(--bone); }
-.who__n { grid-row: 1 / span 3; align-self: start; font-size: var(--type-5); line-height: 1; font-weight: var(--weight-figure); }
+.who__n { grid-row: 1 / span 3; align-self: start; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .who__name, .who__waits { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .who__says, .who__waits { grid-column: 2; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .who__waits { font-weight: var(--weight-name); color: inherit; }
@@ -110,16 +105,7 @@ button[aria-pressed='true'] .who__says { color: inherit; }
 .is-orchid { --dyed: var(--orchid-hue); }
 .who__drawn { min-inline-size: 0; margin: 0; }
 .who__arches { position: relative; max-inline-size: 620px; margin-inline: auto; }
-svg { display: block; inline-size: 100%; overflow: visible; }
-.arch { fill: none; stroke: var(--dyed); stroke-width: 44; stroke-linecap: round; opacity: 0.16; transition: opacity var(--move-touch); }
-.arch.is-off { opacity: 0.06; }
-.bead { cursor: pointer; transition: opacity var(--move-touch); }
-.bead__room { fill: transparent; }
-.bead__mark { fill: var(--dyed); }
-.bead.is-open .bead__mark { fill: var(--tile); stroke: var(--text); stroke-width: 3; }
-.bead.is-off, .is-pointed .bead:not(.is-near) { opacity: 0.3; }
-.bead.is-near .bead__mark { stroke: var(--text); stroke-width: 3; }
-.who__all { position: absolute; inset-inline: 0; inset-block-end: 5%; display: grid; justify-items: center; margin: 0 auto; inline-size: max-content; font-size: var(--type-7); line-height: 1; font-weight: var(--weight-figure); pointer-events: none; }
+.who__all { position: absolute; inset-inline: 0; inset-block-end: 5%; display: grid; justify-items: center; margin: 0 auto; inline-size: max-content; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-figure); pointer-events: none; }
 .who__all > :last-child { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
 .who__days { direction: ltr; display: flex; justify-content: space-between; max-inline-size: 620px; margin: var(--space-1) auto 0; font-size: var(--type-0); color: var(--text-2); }
 figcaption { min-block-size: 3.2em; margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); text-align: center; color: var(--text-2); }
