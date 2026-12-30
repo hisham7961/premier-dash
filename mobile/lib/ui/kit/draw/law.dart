@@ -308,6 +308,7 @@ class _Way extends Painted {
 
 /// How one source is read, as one lane of days: from the day of its last reading up to today, with a post on the day it is
 /// to be read again, so that a reading that is late runs past it. One that was never read is hatched from end to end.
+/// Its days run from left to right in both languages, as time does everywhere.
 class ReadingLane extends StatelessWidget {
   const ReadingLane({
     super.key,
@@ -358,15 +359,13 @@ class ReadingLane extends StatelessWidget {
 }
 
 class _Lane extends Painted {
-  _Lane(super.context, {required this.age, required this.every})
-    : isRight = Directionality.of(context) == TextDirection.rtl;
+  _Lane(super.context, {required this.age, required this.every});
 
   final int? age;
   final int? every;
-  final bool isRight;
 
   @override
-  List<Object?> get drawn => [age, every, isRight];
+  List<Object?> get drawn => [age, every];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -386,21 +385,14 @@ class _Lane extends Painted {
         ? size.height
         : math.max(size.height, size.width * math.min(1, days / most));
     canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(isRight ? size.width - wide : 0, 0, wide, size.height),
-        round,
-      ),
+      RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, wide, size.height), round),
       Paint()..color = own.hue,
     );
     if (every case final due?) {
       final at = size.width * due / most;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(isRight ? size.width - at : at, size.height / 2),
-            width: 3,
-            height: size.height + 8,
-          ),
+          Rect.fromCenter(center: Offset(at, size.height / 2), width: 3, height: size.height + 8),
           const Radius.circular(2),
         ),
         Paint()..color = shades.text,
@@ -462,6 +454,7 @@ class Stays extends StatelessWidget {
     final days = first == null ? 1 : math.max(1, now.difference(first).inDays);
     double at(DateTime day) =>
         first == null ? 0 : (day.difference(first).inDays / days).clamp(0, 1);
+    final way = Directionality.of(context);
     final small = context.type.bodySmall!.copyWith(color: context.shades.text2);
 
     return Column(
@@ -481,12 +474,15 @@ class Stays extends StatelessWidget {
           ),
           const SizedBox(height: Space.three),
         ],
+        // The days run from left to right, the words of a day as its language writes them.
         Directionality(
           textDirection: TextDirection.ltr,
           child: Row(
             children: [
-              Expanded(child: Text(starts, style: small)),
-              Text(ends, style: small),
+              Expanded(
+                child: Text(starts, textDirection: way, textAlign: TextAlign.left, style: small),
+              ),
+              Text(ends, textDirection: way, style: small),
             ],
           ),
         ),

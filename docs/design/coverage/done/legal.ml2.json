@@ -27,6 +27,11 @@
     "with": {
       "phonesheet:ChangeScreen.ActRow": "The sheets of saying what changed, accepting, refusing, asking and correcting open from the piece they are about, and a refusal names the source under its title",
       "phonepart:OnlyObserved": "It stands under the readings where the text was only seen and not kept, so nobody takes it for the full text"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The best page of the piece: the passages themselves lead, what went out struck in coral and what came in marked, readable at one and a half times the text on 360. What it means waits on lime, once accepted what to do about it takes that place, and a reader sees no lime at all."
     }
   },
   "phone:ComplianceScreen": {
@@ -59,6 +64,11 @@
         "words": "the answers of the rules as one band, whole, hatched or groove, with its counts in the rows",
         "looked": "seen on the lead, on places, companies and activities by pressing the three cuts"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "One band of eighteen, six and one says what applies, what nobody can say and what is exempt, and every place below carries the same band in its own length. The six unknown grip in on amber by company. One press cuts the list by company or activity."
     }
   },
   "phone:GuardrailDecisionScreen": {
@@ -117,6 +127,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Seventeen dots part what its activities bring from what every business owes, what is open is a ring. Three activities to confirm wait on lime, a company without any gets the act that records the first. The five rows of counts are gone."
     }
   },
   "phone:IndustryCoverageScreen": {
@@ -130,6 +145,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Only the two countries with rules about an activity are drawn, a field per activity and opening in place; the ten activities nobody researched anywhere are named together on amber. The eleven countries without any are short rows and no longer wear the same badge."
     }
   },
   "phone:JurisdictionScreen": {
@@ -159,6 +179,11 @@
       "phonepart:SourcesLookedFor": "one line with the last search of the web, open where a proposal waits for an answer",
       "phonepart:RuleInForce": "a rule by its name with what it lays down, one short value as the figure of its row",
       "phonepart:PartOfPlace": "what fetches for itself, as one line that opens on all of it"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The seal of the place is large, its fourteen subjects are lines of one height with their number of rules, and version and day are said once over all of them; only what departs from that has a second line. Before every subject repeated five lines."
     }
   },
   "phone:JurisdictionsScreen": {
@@ -175,6 +200,11 @@
     },
     "with": {
       "phonepart:PlacesActs": "adding a place stands at the foot of the list, and leads where no place is recorded yet"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Seven seals instead of twenty-four equal rows: Kuwait full with fourteen fields, Oman with one, each a ring one can compare at a glance. The list below is folded by country, and the four with nothing on record are one line."
     }
   },
   "phone:MonitoringScreen": {
@@ -188,6 +218,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Sixteen subjects are dots by how often they are looked at, amber where something was found, with the next day once per rhythm. A company never looked at shows sixteen empty rings and nought out of sixteen, which reads as not yet and not as all clear."
     }
   },
   "phone:RuleVersionScreen": {
@@ -211,6 +246,11 @@
         "words": "The texts a rule rests on, each with how it was compared; a rule that rests on nothing says so and offers to name one.",
         "looked": "ml2 saw it on versions 38 and 134"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The clause itself leads: whom it reaches, then the rate or the days as the largest thing, and under it ten marks of its way with the next on lime. In force it grips the day it began on sky; a draft (131, 132) says what is missing with the act that mends it. The old ten rows of ticks are gone."
     }
   },
   "phone:RulesScreen": {
@@ -229,6 +269,11 @@
       "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
       "phonepart:BringPack": "the act at the foot of what is being prepared; its sheet is as it was",
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Thirty-seven versions stand over seven places with fourteen subjects each, so what nobody recorded is seen as a dark field and not read. The two packs being prepared grip in on lime for the owner and on plain ground for a reader; the tablet keeps one wide sheet. Before it was a count of two over a list."
     }
   },
   "phone:SubjectScreen": {
@@ -242,6 +287,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "What the last look found is said in two sentences over the bars of the looks before it, the present one marked. Who was told is counted on violet; a look of 29 December without a notice opens the same page and says that none was written."
     }
   },
   "phone:TextScreen": {
@@ -261,6 +311,11 @@
         "words": "A source is a lane of days from its last reading to the day it is due again: late runs past the post in coral, never read is hatched, and where no interval was set no length is drawn.",
         "looked": "ml2 saw it on the sources page and on sources 1, 113, 116 and 135"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Whose words, since when and who compared them take a low black piece, and the words lie on one sheet in the direction they were written. It has no drawing and wants none: a text is there to be read."
     }
   },
   "phone:WhyScreen": {
@@ -309,6 +364,11 @@
         "words": "the rule as it stands so far, over every step; each part of it leads to the step that asks for it, and what is missing is said in its own place",
         "looked": "ml2 opened it over all six steps on version 132 and over a new rule in pack 64"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The rule stands above and changes while its steps are answered; a condition is a line with pencil and cross, and the bar at the foot leads back to the whole. Looked at on version 132, the whole read through in both languages and the step of whom it reaches in Arabic."
     }
   },
   "phone:legal/PresenceScreen": {
@@ -328,6 +388,11 @@
         "words": "who or what is in another country and since when, hatched until somebody confirms it",
         "looked": "seen on the lead of company 1, two lanes from February and May"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Who is there since when lies in lanes over the same days, hatched because nobody confirmed them, and the Emirates wait for an adviser on lime, on amber for a reader. The first and the last day were scrambled in Arabic and stand right now; the form asks five things and folds four."
     }
   },
   "phone:legal/SourceScreen": {
@@ -351,6 +416,11 @@
         "words": "The texts of a source are lines that open; the latest and those that wait stand open, and only a state other than accepted is marked.",
         "looked": "ml2 opened sources 113, 115 and 119 and read a text from each"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "One word says how its reading stands, over one lane with the post of the next. Source 113 hands over its change on lime, source 1 the question whether it may be quoted, and a reader gets neither in lime. A country without a place on record has its name now, not AE."
     }
   },
   "phone:legal/SourcesScreen": {
@@ -374,6 +444,11 @@
         "words": "A broken line between two answers that do not agree, since nothing is worked out from either of them until one gives way.",
         "looked": "ml2 saw it between the rules that disagree on the sources page"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Four of seven watched sources were read on time and the three that were not stand first as lanes, the late one in coral past its post. The figure had no whole beside it and the lanes were mirrored in Arabic; both are put right. The changed text waits on lime with who has it and until when."
     }
   },
   "phonepart:AllAtTheGate": {
@@ -407,6 +482,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The made-up facts and what has to come out of them, and the word for right is said once at the head of the block while all of them are."
     }
   },
   "phonepart:Clause": {
@@ -418,6 +498,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "A stem from the condition to what it brings, with the rate or the days as the largest thing; it reads as one sentence in both languages."
     }
   },
   "phonepart:DifferenceLines": {
@@ -429,6 +514,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The value of now stands large and what it was under it, only for what differs; twenty days that were twenty-eight is read at once."
     }
   },
   "phonepart:DueCard": {
@@ -517,6 +607,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "A ring of fourteen fields with its count in the middle, large for one place and small in a set of seven; it stays readable with one field lit."
     }
   },
   "phonepart:LookInFull": {
@@ -528,6 +623,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The same page serves the last look and an earlier one: found, told, how it ran; the bars of the looks before stand only where there are any."
     }
   },
   "phonepart:LookResult": {
@@ -539,6 +639,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "What a look found in one line a matter with its number, and that it is new; a matter that could not be looked at has its sign on amber."
     }
   },
   "phonepart:OptionalPart": {
@@ -561,6 +666,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Struck coral and marked sky inside the running sentence, underlined too, so that it can be told without colour; the English text keeps its own direction on an Arabic page."
     }
   },
   "phonepart:RequirementsCard": {
@@ -627,6 +737,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Ten marks for ten steps, the next on lime, over words that name it; it took the place of ten rows of ticks."
     }
   },
   "phonetabs:GuardrailPolicyForm.build": {
