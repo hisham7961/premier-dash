@@ -176,12 +176,11 @@ class NamesHeld extends StatelessWidget {
       children: [
         for (final name in names)
           DecoratedBox(
-            decoration: BoxDecoration(
-              color: isHeld ? own.hue.withValues(alpha: 0.22) : null,
-              borderRadius: BorderRadius.circular(Corner.small),
-              border: isHeld
-                  ? null
-                  : Border.all(color: context.shades.text.withValues(alpha: 0.24)),
+            decoration: bead(
+              context,
+              isHeld ? own.hue.withValues(alpha: 0.22) : null,
+              corner: Corner.small,
+              edge: context.shades.text.withValues(alpha: 0.24),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),

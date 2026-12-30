@@ -21,7 +21,7 @@ import { useOpenable } from '../../composables/useOpenable.js';
 import { useWorkforceAddress } from '../../composables/useWorkforceView.js';
 import { tellBy } from '../../lib/format.js';
 import { whyClosed } from '../../lib/refusals.js';
-import { wayIntoWorkforce } from '../../lib/workforce/center.js';
+import { EVERY_PAGE, wayIntoWorkforce } from '../../lib/workforce/center.js';
 import { keyOf, useWorkforceStore } from '../../stores/workforce.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -66,7 +66,10 @@ const closed = computed(() => {
 
 const hasBar = computed(() => of.value !== 'center' && store.state === 'ready' && store.isOn && store.offices.length > 0 && !store.isRefused);
 /** The address of the center itself leads on to its first page that is this reader's, which is one of the office. */
-const leadsOn = wayIntoWorkforce(useOpenable()) !== null;
+const way = wayIntoWorkforce(useOpenable());
+const leadsOn = way !== null;
+/** The page the address of the center leads on to. */
+const first = EVERY_PAGE.find(({ to }) => to === way) ?? null;
 /** Whether the choice of the office, or whom the page is shown for, will stand over it once the offices are known. */
 const willHaveARow = computed(() => (leadsOn && page.value === null) || (closed.value === 'loading' && (of.value === 'office' || (page.value?.takes?.length ?? 0) > 0)));
 const isHeld = computed(() => of.value === 'office' && closed.value === null && ['paused', 'stopped'].includes(store.office.state));
@@ -79,8 +82,8 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
   <CenterFrame state="here">
     <template #nav><WorkforceNav :ask="ask" :waits="closed === 'loading'" /></template>
     <template #bar>
-      <template v-if="willHaveARow"><InBar place="scope" coming /><InBar v-if="of !== 'mine'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
-      <OfficeBar v-if="hasBar" :page="page" />
+      <OfficeBar v-if="willHaveARow || hasBar" :page="page ?? first" :coming="willHaveARow" />
+      <InBar v-if="willHaveARow && page !== null && !isRecord" place="purpose" coming />
       <HeldNote v-if="isHeld" :office="store.office" />
     </template>
     <template #instead>

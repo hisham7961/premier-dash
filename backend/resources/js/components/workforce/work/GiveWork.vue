@@ -24,6 +24,7 @@ import { formatList } from '../../../lib/format.js';
 import { boxesOf, orderFrom } from '../../../lib/workforce/work.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNeeded } from '../../../composables/useNeeded.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { useWorkforceApi, useWorkforceView } from '../../../composables/useWorkforceView.js';
@@ -94,6 +95,7 @@ const more = computed(() => [
 ]);
 const fields = computed(() => [...first.value, ...asked.value, ...when.value, ...more.value]);
 const values = ref(reactive({ method: '', ...props.held }));
+const { errors: ofAsked, ask } = useNeeded(() => asked.value, values);
 /** Boxes that come with another choice are empty, and what was typed in the others stays. */
 watch(fields, (all) => { values.value = { ...openWith(all, props.held), ...values.value }; }, { immediate: true });
 
@@ -138,6 +140,7 @@ async function send() {
     }
     errors.value = String(values.value.purpose ?? '').trim() === '' ? { purpose: word('whatMissing') } : {};
     const lacks = stillNeeded(asked.value, values.value);
+    ask();
     refusals.value = lacks.length > 0 ? [t('legal.form.needed', { fields: formatList(lacks, locale.value) })] : [];
     if (Object.keys(errors.value).length > 0 || lacks.length > 0) return;
 
@@ -172,7 +175,7 @@ async function send() {
         <p>{{ inLocale(method, 'for', locale) }}</p>
         <SaidLines v-if="!method.is_ready" :said="method.why" tone="danger" />
         <WaysOut v-if="!method.is_ready" :ways="method.ways" />
-        <FormFields v-if="asked.length > 0" v-model="values" :fields="asked" />
+        <FormFields v-if="asked.length > 0" v-model="values" :fields="asked" :errors="ofAsked" />
       </div>
       <FormFields v-model="values" :fields="when" />
       <FoldedPart :label="word('more')" :says="word('moreSays')"><FormFields v-model="values" :fields="more" /></FoldedPart>
