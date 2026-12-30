@@ -3,7 +3,7 @@
  * What the figure that leads is made of, drawn on the piece it stands on: money that falls away or adds up, days, steps on a way,
  * parts of a whole, or the same measure beside each other. The figures behind a picture stay a press away, to the last digit.
  */
-import { computed, defineAsyncComponent, inject } from 'vue';
+import { computed, inject } from 'vue';
 import AsTable from '../AsTable.vue';
 import Blocks from '../../marks/Blocks.vue';
 import DayLine from '../../DayLine.vue';
@@ -14,6 +14,7 @@ import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
+import { ahead } from '../../../lib/ahead.js';
 import { hueOf } from '../../charts/looks.js';
 import { isolate, isolateFigures } from '../../figureText.js';
 import { hueOfFigure } from '../../../lib/enterprise/matters.js';
@@ -32,13 +33,13 @@ import { useI18n } from '../../../i18n/index.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
 import { useTiles } from '../../../composables/useTiles.js';
 
-const CourseChart = defineAsyncComponent(() => import('../CourseChart.vue'));
-const Falls = defineAsyncComponent(() => import('../../current/Falls.vue'));
-const Points = defineAsyncComponent(() => import('../../charts/Points.vue'));
-const Rose = defineAsyncComponent(() => import('../../current/Rose.vue'));
-const WaterfallChart = defineAsyncComponent(() => import('../../WaterfallChart.vue'));
+const CourseChart = ahead(() => import('../CourseChart.vue'));
+const Falls = ahead(() => import('../../current/Falls.vue'));
+const Points = ahead(() => import('../../charts/Points.vue'));
+const Rose = ahead(() => import('../../current/Rose.vue'));
+const WaterfallChart = ahead(() => import('../../WaterfallChart.vue'));
 
-const Weave = defineAsyncComponent(() => import('../../current/Weave.vue'));
+const Weave = ahead(() => import('../../current/Weave.vue'));
 
 const props = defineProps({
     /** As `composed` chose it. */

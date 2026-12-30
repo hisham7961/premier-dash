@@ -1,0 +1,11 @@
+test/left_test.dart
+test/icons_test.dart
+test/legal_shared_parts_test.dart
+test/strategy_shared_parts_test.dart
+test/workforce_shared_parts_test.dart
+test/strings_parity_test.dart
+test/money_precision_test.dart
+test/loading_states_test.dart
+test/kpi_labels_test.dart
+test/one_legal_centre_test.dart
+test/before_the_center_test.dart
