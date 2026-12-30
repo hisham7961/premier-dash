@@ -162,3 +162,10 @@ Closed (part 15): the words of every line stand in the register, and what 527923
 - `connector.version`: what is new was read against versions 1 and 5; each kind of data is a heading over its lines. The raw words come from the labels in PHP.
 - A contradiction for the invented world everybody gets belongs in PHP and is not made.
 - RUN 52830375261: cases, case, conflict, questions, tolerances, authority, money, money.way. Not read yet; 52809890359 no longer matters.
+
+Looked at once more (part 16): `matches` and `holders`, in both languages and grounds, 1440 and 390, `matches` failed, forbidden and offline, both as a reader without the right; `access.mjs` names nothing on either, `shift.mjs` 0.000, `still.mjs` nothing gone.
+
+- Two records of one name are asked about by where each stands (`asked` of `lib/enterprise/things.js`, `isItOneIn`): in the window of the answer, for the ear on the lanes and on a row's box. The app's `matches_screen.dart` still asks by the names alone.
+- Amounts that speak against a match stand with their thousands apart and to the same place (`EvidenceLines`, so `match`, `case` and `cases` too).
+- `holders`: under the rights of one person the line about who else holds them is gone, and so are the names under each right; both come back with "Show every right".
+- `still.mjs` over a single page names what belongs to the frame ("Areas", "Settings and links"); it is asked over several pages at once.
