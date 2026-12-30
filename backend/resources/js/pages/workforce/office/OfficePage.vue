@@ -87,6 +87,8 @@ const laid = ref({ rims: {}, form: null, above: null, most: 3, isSmall: false, i
 /** The names and counts of the floors alone, where what was chosen or a low window needs the room. */
 const isBrief = computed(() => chosen.value !== null || list.value !== null || laid.value.isLow);
 const isRtl = computed(() => locale.value === 'ar');
+/** What the heading and the first two meetings that are on take of the same card. */
+const meetingRoom = () => { const on = Math.min(2, picture.value?.gatherings.length ?? 0); return on === 0 ? 0 : 44 + on * 62; };
 function measure() {
     if (!house.value?.getBoundingClientRect || !side.value) return;
     const box = house.value.getBoundingClientRect();
@@ -104,8 +106,8 @@ function measure() {
     const isInCorner = card && Math.abs(card.bottom - box.bottom) < 2;
     laid.value = {
         above, isSmall: false, isLow: box.height < 600,
-        // As many of those who need somebody as there is room for beneath the floors.
-        most: Math.max(2, Math.min(6, Math.floor((box.height - (box.height < 600 ? 330 : 470)) / 66))),
+        // As many of those who need somebody as there is room for beneath the floors, and over a meeting that is on.
+        most: Math.max(2, Math.min(6, Math.floor((box.height - (box.height < 600 ? 330 : 470) - meetingRoom()) / 66))),
         rims: { top: (head.value?.offsetHeight ?? 0) + 8, bottom: (dock.value?.$el?.offsetHeight ?? 0) + 22, left: isRtl.value ? beside : tools, right: isRtl.value ? tools : beside },
         form: pieceOf(box.width, box.height, 28, isInCorner ? { be: [card.width + GAP, card.height + GAP] } : {}, isRtl.value),
     };

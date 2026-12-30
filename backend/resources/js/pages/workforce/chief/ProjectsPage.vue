@@ -41,6 +41,8 @@ const mine = computed(() => [{ value: '', label: word('all') }, { value: 'me', l
 
 const isNarrowed = computed(() => filters.value.q !== '' || filters.value.who !== '' || !['', 'over'].includes(filters.value.state));
 const nothingAtAll = computed(() => meta.value !== null && many([...OPEN_STATES, ...OVER_STATES]) === 0 && !isNarrowed.value);
+/** Nothing was ever asked for: there is nothing to choose between and nothing to search. */
+const isFirst = computed(() => list.isFirst.value && nothingAtAll.value);
 /** The way to ask, for whoever may. */
 const opens = useOpenable();
 const router = useRouter();
@@ -51,8 +53,8 @@ useWhileUnderWay(() => rows.value.some(({ state }) => state === 'running'), () =
 <template>
   <WorkforcePage :title="t('workforce.chief.pages.projects')" :subtitle="word('subtitle')">
     <template v-if="toAsk" #actions><UiButton variant="primary" @click="router.push(toAsk)">{{ word('ask') }}</UiButton></template>
-    <SegmentedTabs :options="tabs" :model-value="isOver ? 'over' : ''" :aria-label="word('which')" @update:model-value="set({ state: $event || null })" />
-    <FilterBar>
+    <SegmentedTabs v-if="!isFirst" :options="tabs" :model-value="isOver ? 'over' : ''" :aria-label="word('which')" @update:model-value="set({ state: $event || null })" />
+    <FilterBar v-if="!isFirst">
       <SearchField id="projects-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
       <UiField :label="word('state')" for-id="projects-state"><UiSelect id="projects-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField>
       <UiField :label="word('which')" for-id="projects-who"><UiSelect id="projects-who" :model-value="filters.who" :options="mine" @update:model-value="set({ who: $event || null })" /></UiField>

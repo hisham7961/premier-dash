@@ -13,6 +13,7 @@ import CurrenciesOpening from './opening/CurrenciesOpening.vue';
 import InBar from '../frame/InBar.vue';
 import NoAnswer from './opening/NoAnswer.vue';
 import NoteLine from '../ui/NoteLine.vue';
+import NoughtsBlock from './blocks/NoughtsBlock.vue';
 import RegisterOpening from './opening/RegisterOpening.vue';
 import ResourceState from '../ResourceState.vue';
 import SaidBlock from './blocks/SaidBlock.vue';
@@ -174,6 +175,9 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? (begins ? said(told.method) : null) ?? ''"><SaidBlock :block="only" /><UiButton v-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
+        <NoAnswer v-else-if="set.opening?.isNought" state="empty" :title="t(told.view.is_of_days ? 'enterprise.ground.noughtInDays' : 'enterprise.ground.noughtNow')" :body="''">
+          <NoughtsBlock :block="set.opening.figures" :says="set.opening.says" />
+        </NoAnswer>
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />

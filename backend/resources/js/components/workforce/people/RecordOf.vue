@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { measured } from '../../../lib/workforce/quality.js';
+import { isDrawn, measured } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -16,7 +16,7 @@ const props = defineProps({
 /** More dots than this are a line of full ones and say no more than the words. */
 const MOST = 12;
 const { t, locale } = useI18n();
-const rows = computed(() => props.measures.filter((one) => one.more_is_better && one.denominator > 0 && one.numerator !== null).map((one) => ({
+const rows = computed(() => props.measures.filter(isDrawn).map((one) => ({
     key: one.key, name: inLocale(one, 'name', locale.value), said: measured(one, t, locale.value), isShort: one.numerator < one.denominator,
     dots: one.share === null && one.denominator <= MOST ? Array.from({ length: one.denominator }, (_, at) => at < one.numerator) : null,
     width: `${one.share ?? (one.numerator / one.denominator) * 100}%`, goal: one.share !== null && one.target !== null ? `${one.target}%` : null,

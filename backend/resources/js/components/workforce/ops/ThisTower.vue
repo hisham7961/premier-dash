@@ -10,11 +10,13 @@ import ComingLine from './ComingLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import LeadArea from '../../layout/LeadArea.vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
+import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import ResourceState from '../../ResourceState.vue';
 import RestsOn from './RestsOn.vue';
 import Tile from '../../layout/Tile.vue';
 import TileGrid from '../../layout/TileGrid.vue';
+import UiIcon from '../../UiIcon.vue';
 import WayTo from '../shared/WayTo.vue';
 import WorkWay from './WorkWay.vue';
 import WrongNow from './WrongNow.vue';
@@ -43,6 +45,9 @@ const count = (n) => ({ metric: { value: n, state: 'ok' }, kind: 'count' });
 const yours = computed(() => waitsForYou(counts.value).map(({ key, count: n }) => ({ key, n, kind: tn(`workforce.ops.counts.said.${key}`, n), figure: count(n), to: listOf(key) })));
 const facts = computed(() => (counts.value.employees ? ['at_work', 'suspended', 'being_prepared'].filter((key, at) => at === 0 || counts.value.employees[key] > 0).map((key) => ({ key, label: t(`workforce.ops.counts.employees.${key}`), to: listOf(`employees.${key}`), ...count(counts.value.employees[key]) })) : []));
 const beside = computed(() => elseNow(counts.value));
+const isNobody = computed(() => figures.value.length === 0 && staff.data.value !== null && !((counts.value.employees?.at_work ?? 0) > 0));
+/** Whatever is counted is nought, and nothing is left out of the count. */
+const isBare = computed(() => counts.value.work.open === 0 && !(counts.value.work.done_today > 0) && yours.value.length === 0 && wrong.value.length === 0 && now.value.next.length === 0 && now.value.not_counted.length === 0 && beside.value.every(({ counts: some }) => some.every(({ count: n }) => n === 0)));
 /** It moves by itself while somebody works, and is asked for again quietly. */
 useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); }, 60000);
 </script>
@@ -50,7 +55,15 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
 <template>
   <ResourceState :resource="read" :rows="8">
     <div v-if="now" class="tower">
-      <LeadArea form="step" :rows="[250, 250]" :label="word('work')" :metric="count(counts.work.open).metric" kind="count" :facts="facts">
+      <!-- An office in which nothing is open, done, planned or wrong says so once, and begins. That the clock stands is said right under it. -->
+      <template v-if="isBare">
+        <NothingYet leads :text="isNobody ? t('workforce.office.nobodyYet') : `${t('workforce.work.board.nothing')}. ${t('workforce.work.board.nothingSays')}`">
+          <OpenableLink v-if="isNobody" to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink>
+          <OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink>
+        </NothingYet>
+        <p v-if="stands" class="tower__stands" role="alert"><UiIcon name="alert" :size="18" /><span>{{ word('wrong') }} {{ isolateFigures(stands) }}</span></p>
+      </template>
+      <LeadArea v-else form="step" :rows="[250, 250]" :label="word('work')" :metric="count(counts.work.open).metric" kind="count" :facts="facts">
         <p class="tower__open"><OpenableLink :to="listOf('work.open')">{{ word('openWork') }}</OpenableLink><span v-if="yours.length === 0">{{ word('nothingYours') }}</span></p>
         <WorkWay :counts="counts" :figures="figures" />
         <template v-if="counts.work.done_today > 0" #foot><p class="tower__result"><router-link :to="listOf('work.done_with_a_result')">{{ isolateFigures(tn('workforce.ops.tower.withResult', counts.work.done_with_a_result)) }}</router-link></p></template>
@@ -69,10 +82,10 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
         </template>
       </LeadArea>
 
-      <ComingLine v-if="now.next.length > 0 || !(counts.schedules.due_and_waiting > 0)" :next="now.next" :today="todayIn(read.data.value.meta.zone, new Date(read.data.value.meta.as_of))" />
+      <ComingLine v-if="!isBare && (now.next.length > 0 || !(counts.schedules.due_and_waiting > 0))" :next="now.next" :today="todayIn(read.data.value.meta.zone, new Date(read.data.value.meta.as_of))" />
 
       <TileGrid>
-        <Tile :title="word('now')" :wide="7">
+        <Tile v-if="!isBare" :title="word('now')" :wide="7">
           <dl class="now">
             <div v-for="{ group, counts: some } in beside" :key="group">
               <dt>{{ t(`workforce.ops.counts.groups.${group}`) }}</dt>
@@ -81,7 +94,7 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
             <div v-for="one in now.not_counted" :key="one.group"><dt>{{ t(`workforce.ops.counts.groups.${one.group}`) }}</dt><dd class="now__unknown">{{ saidIn(one.why, locale) }}</dd></div>
           </dl>
         </Tile>
-        <RestsOn :now="now" />
+        <RestsOn :now="now" :wide="isBare ? 12 : 5" />
       </TileGrid>
       <p class="counted" role="status">{{ isolateFigures(word('counted', { when: formatDateTime(read.data.value.meta.as_of, locale) })) }} <OpenableLink to="/workforce/day">{{ word('toDay') }}</OpenableLink></p>
     </div>
@@ -94,6 +107,8 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
 .tower__open, .tower__result, .counted { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .tower__open { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-block-end: var(--space-4); }
 .tower__open a, .tower__result a, .counted a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); text-decoration-line: underline; text-underline-offset: 3px; }
+.tower__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-5); border-radius: var(--corner-tile); background: var(--tile); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.tower__stands > :first-child { flex: none; color: var(--coral-b); }
 .tower__also { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-3); min-height: 44px; margin-block-start: var(--space-3); color: inherit; font-size: var(--type-1); text-decoration: none; }
 .tower__also strong { font-size: var(--type-4); }
 .tower__also > :deep(.dots) { grid-column: 1 / -1; }

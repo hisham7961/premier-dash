@@ -31,6 +31,8 @@ const props = defineProps({
     even: Boolean,
     /** The pieces under the one beside stand over each other and not next to each other: for two that say a line or two each. */
     stacked: Boolean,
+    /** The pair is all there is on the page now: it takes the window, up to 620, and what it draws stands in the middle of it. */
+    fills: Boolean,
     /** The least height of each row. */
     rows: { type: Array, default: () => [200, 208] },
 });
@@ -51,7 +53,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </script>
 
 <template>
-  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked, 'gripping--fills': fills }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="$slots.beside ? LEAD[form]() : {}" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
@@ -78,6 +80,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }
 
+.is-gripping.gripping--fills { min-block-size: clamp(0px, calc(100dvh - 220px), 620px); }
+.is-gripping.gripping--fills > .gripping__lead :deep(.tile__body) { justify-content: center; }
 .is-gripping.gripping--step > .gripping__lead { grid-column: 1 / span var(--lead-wide); grid-row: 1 / 3; }
 .is-gripping.gripping--step > .gripping__beside { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 1; margin-inline-start: calc(-1 * var(--reach)); }
 /*

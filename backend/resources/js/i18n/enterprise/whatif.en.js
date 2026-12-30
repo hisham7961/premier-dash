@@ -13,5 +13,6 @@ export default {
     scenarios: 'Kept scenarios', none: 'None is kept yet.', mine: 'Yours', of: 'By {name}', compare: 'Compare', compareHow: 'Choose two to four of the same question.', chosen: 'Choose {name}', compared: 'Beside each other', back: 'Back to the question',
     another: 'Try another from this', again: 'Work it out again', board: 'Lay before the board', boardHow: 'The board of the company is shown this scenario, and everybody who may see what it rests on can open it.', boardDone: 'The board has it', boardOf: 'Company',
     forget: 'Delete', forgetHow: 'It is taken away for good. One that a decision names stays.', forgotten: 'Deleted', followsOn: 'Goes on from {name}', decision: 'Open the decision',
+    why: 'Why', more: 'More to change', settings: 'When, by whom and the outer cases', changed: 'The values were changed since this answer. Try them.', cases: 'From the careful to the hopeful case', drawn: 'Each bar runs from the careful to the hopeful case, its mark is the middle one.', drawnCame: 'The dot is what came.',
     units: { percent: '%', change: '%', times: 'times', days: 'days' },
 };

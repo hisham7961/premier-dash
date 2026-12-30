@@ -267,6 +267,7 @@ watch(() => filters.query, () => load(), { deep: true });
 .lots__name, .lots__left { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-name); }
 .lots__name i { flex: none; inline-size: 10px; block-size: 10px; border-radius: var(--corner-mark); background: var(--hue); }
 .lots__left { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, var(--hue) 20%, transparent); }
+.unwatched :deep(a) { display: inline-flex; align-items: center; min-block-size: var(--frame-touch); }
 .unwatched { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--type-1); }
 .quiet { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 .item { font-weight: var(--weight-name); }

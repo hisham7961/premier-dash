@@ -135,7 +135,7 @@ test('the days that are missing are asked for as they stand', async () => {
     let sent = null;
     const id = ACCOUNTS['Avenues store'];
     const page = await open(`${HERE}/accounts/${id}`, { [`POST ${at}sources/1/streams/orders/runs`]: ({ body }) => { sent = body; return { data: TOLD['runs?account=1']?.data[0] ?? {} }; } });
-    await page.click('Read what is missing');
+    await page.click('Read what is missing: Orders of a store');
     await page.click('Read what is missing', { nth: -1 });
     assert.deepEqual(sent, { mode: 'backfill', from: '2026-12-02', to: '2026-12-05' });
     await page.close();
@@ -149,7 +149,7 @@ test('what its connector does not tell any more can be turned off, and nothing e
     assert.match(read(page), /Orders of a store/);
     // Nobody knows how often it was read, so no rhythm is told of it.
     assert.equal(page.all('li').find((row) => row.text().includes('Orders of a store')).text().includes('Every'), false);
-    await page.click('Do not read it any more');
+    await page.click('Do not read it any more: Orders of a store');
     assert.match(read(page), /Its connector does not tell this any more\. What was read stays\./);
     await page.click('Do not read it any more');
     assert.deepEqual(sent, { is_on: false, every_minutes: null, from_day: null });
@@ -260,8 +260,8 @@ test('a stop names what it stops, asks for a reason, and says before it is lifte
         [`${at}reading-stops/${stop.id}/look`]: { data: [{ key: 'rights_over', count: 1, look: true, label: 'The right of 1 account has ended.', label_ar: 'انتهى حق حساب واحد.' }, { key: 'laid_aside', count: 0, look: false, label: 'None', label_ar: 'لا شيء' }] },
         [`POST ${at}reading-stops/${stop.id}/end`]: ({ body }) => { sent.push(body); return { data: stop }; },
     });
-    assert.match(read(page), /One account: Stopped/);
-    await page.click('Let it go on');
+    assert.match(read(page), /Stopped\s*One account/);
+    await page.click('Let it go on: Stopped');
     assert.match(read(page), /The right of 1 account has ended/);
     await page.fill('Why', 'The count is over');
     await page.click('Let it go on', { nth: -1 });
@@ -275,7 +275,7 @@ test('a stop can be about one area, and one that stands is named by it', async (
     const page = await open('/enterprise/settings/stops', {
         [`${at}reading-stops`]: { ...TOLD['reading-stops'], data: [{ ...stop, scope: { code: 'area', en: 'One area', ar: 'مجال واحد' }, account: null, area: shops }] },
     });
-    assert.match(read(page), /One area: Shops and marketplaces/);
+    assert.match(read(page), /Shops and marketplaces\s*One area/);
     await page.close();
 });
 
@@ -391,7 +391,8 @@ test('whoever administers the platform stops a provider for every company, and l
     await page.fill('Which', 'shape_shop');
     await page.fill('Why', 'Its answers are wrong');
     await page.click('Stop for every company');
-    await page.click('Let it go on');
+    // The provider is called by the name it has among the accounts of this company.
+    await page.click(`Let it go on: ${TOLD.accounts.data.find(({ provider }) => provider.key === 'shape_shop').provider.name}`);
     await page.click('Let it go on');
     assert.deepEqual(sent, [['PUT', { provider: 'shape_shop', why: 'Its answers are wrong' }], ['DELETE', { provider: 'shape_shop' }]]);
     page.close();
