@@ -31,7 +31,7 @@ const isThere = () => Boolean(document.querySelector('main, form')?.innerText.tr
 const found = () => {
     const main = document.querySelector('main') ?? document.body;
     const ways = [...main.querySelectorAll('nav, .cnav')].filter((el, at, all) => !all.some((one) => one !== el && one.contains(el)));
-    const own = [...document.querySelectorAll('input, select, textarea, button, a[href]')].filter((el) => (main.contains(el) || el.closest('#bar-acts, #bar-scope, #row-scope, #bar-kept')) && !ways.some((way) => way.contains(el)) && el.checkVisibility({ visibilityProperty: true }));
+    const own = [...document.querySelectorAll('input, select, textarea, button, a[href]')].filter((el) => (main.contains(el) || el.closest('#bar-acts, #row-acts, #bar-scope, #row-scope, #bar-kept')) && !ways.some((way) => way.contains(el)) && el.checkVisibility({ visibilityProperty: true }));
     const text = (el) => el.innerText.replace(/[\u2060\u2066-\u2069\u200e\u200f]/g, '');
     /** 4,461.00 and 4,461 are one amount. */
     const plain = (amount) => Number(amount.replaceAll(',', ''));
