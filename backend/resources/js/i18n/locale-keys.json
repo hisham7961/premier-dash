@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35474,
+    "count": 35475,
     "web_count": 32688,
-    "handset_count": 22613,
+    "handset_count": 22614,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -3386,6 +3386,7 @@
         "cashFlow.title",
         "cashFlow.ways",
         "cashFlow.whichPeriods",
+        "cashFlow.withAssumptions",
         "cashFlow.workedOutAt",
         "chart.donutUnmeasured",
         "chart.eachSeries",

@@ -65,7 +65,10 @@ class VersionsScreen extends StatelessWidget {
             Tile(
               rank: Rank.signal,
               title: strings('consolidation.versions.inHand'),
-              child: _version(context, desk, hand, [_preparedBy(context, hand)]),
+              child: _version(context, desk, hand, [
+                if (hand['effective_from'] != null) _inForceFrom(context, hand),
+                _preparedBy(context, hand),
+              ]),
             ),
           if (governs != null)
             GroupRecord(
@@ -78,7 +81,12 @@ class VersionsScreen extends StatelessWidget {
             AsyncSection<Json>(
               load: () => desk.repository.papers(kind),
               shape: Shape.rows(3),
-              builder: (context, answer) => rowsOf(answer['data']).isEmpty
+              // The one in force and the one being prepared stand over this already: the list is for those before them.
+              builder: (context, answer) =>
+                  rowsOf(answer['data']).every(
+                    (paper) =>
+                        [governs, hand].any((one) => one != null && one['id'] == paper['id']),
+                  )
                   ? const SizedBox.shrink()
                   : PagedCard(
                       title: strings('consolidation.versions.all'),
@@ -86,9 +94,7 @@ class VersionsScreen extends StatelessWidget {
                       first: answer,
                       page: (page) => desk.repository.papers(kind, page: page),
                       row: (paper) => _version(context, desk, paper, [
-                        strings('consolidation.versions.inForceFrom', {
-                          'on': _date(context, paper['effective_from']),
-                        }),
+                        _inForceFrom(context, paper),
                         _preparedBy(context, paper),
                         if (paper['decided_at'] != null)
                           strings('consolidation.versions.decidedBy', {
@@ -119,6 +125,11 @@ class VersionsScreen extends StatelessWidget {
   );
 
   String _date(BuildContext context, Object? at) => isolated(formatsOf(context).date('$at'));
+
+  String _inForceFrom(BuildContext context, Json paper) => Strings.of(context)(
+    'consolidation.versions.inForceFrom',
+    {'on': _date(context, paper['effective_from'])},
+  );
 
   String _preparedBy(BuildContext context, Json paper) => Strings.of(context)(
     'consolidation.overview.writtenBy',
