@@ -5,10 +5,16 @@
  */
 import { computed } from 'vue';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { sayFiguresAreSupposed } from '../../../composables/useEstimates.js';
 import { useI18n } from '../../../i18n/index.js';
 import ViewBlock from '../ViewBlock.vue';
 
-const props = defineProps({ blocks: { type: Array, required: true } });
+const props = defineProps({
+    blocks: { type: Array, required: true },
+    /** All of it is worked out from what was tried: the head and the foot say so, and no cell says it again. */
+    isTried: { type: Boolean, default: false },
+});
+if (props.isTried) sayFiguresAreSupposed();
 const { locale } = useI18n();
 const rests = computed(() => props.blocks.find(({ key }) => key === 'assumed') ?? null);
 const parts = computed(() => {

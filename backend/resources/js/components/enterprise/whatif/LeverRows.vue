@@ -4,7 +4,7 @@
  * comes from can be a page of words, so it opens from the word for how sure it is. The first one leads: it is what the part is about.
  */
 import UiInput from '../../UiInput.vue';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { foldedOf } from '../../../lib/enterprise/whatif.js';
 import { formatDate, formatNumber, quantityDecimals } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
@@ -23,6 +23,8 @@ const props = defineProps({
     called: { type: String, required: true },
     /** The day all of the page is known until: said by whoever stands around this, and not in every line. */
     day: { type: String, default: null },
+    /** The answer it stands beside, where the part is too long to stand there whole. */
+    after: { type: Object, default: null },
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.whatif.${key}`, values);
@@ -42,7 +44,10 @@ function standing(lever) {
     return { label: word('now'), value: { digits: word('notKnown'), unit: '' }, isNeeded: lever.is_needed, why };
 }
 const rowsOf = (levers) => levers.map((lever) => ({ ...lever, name: sentenceOf(lever.title, locale.value), ...standing(lever) }));
-const folded = computed(() => foldedOf(props.levers, props.now, props.middle));
+// Which ones stay is settled when the answer comes, so that no field moves away under whoever types in it.
+const kept = ref(null);
+watch(() => props.after, (now) => { kept.value = now === null ? null : props.levers.filter(({ key, is_needed: isNeeded, usual }) => cases.value.some(([, values]) => (values?.[key] ?? '') !== '') || (isNeeded && usual === null && (props.now[key]?.value ?? null) === null)).map(({ key }) => key); }, { immediate: true });
+const folded = computed(() => foldedOf(props.levers, props.now, props.middle, kept.value));
 const parts = computed(() => [{ key: 'first', rows: rowsOf(folded.value.first) }, ...(folded.value.rest.length > 0 ? [{ key: 'rest', rows: rowsOf(folded.value.rest) }] : [])]);
 </script>
 

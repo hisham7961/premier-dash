@@ -66,7 +66,7 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
   <ResourceState v-if="known.length > 0" :resource="list" :rows="3">
     <div class="questions">
       <!-- What is asked is a choice of the whole page and stands in the bar, so that the first row belongs to the answer. -->
-      <BarField :label="word('question')"><UiSelect :model-value="model?.key ?? ''" :options="questions" @update:model-value="ask" /></BarField>
+      <BarField :label="word('question')"><UiSelect :model-value="(scenario ? scenarios.find(({ id }) => id === scenario)?.model : model?.key) ?? ''" :options="questions" @update:model-value="ask" /></BarField>
       <KeptScenario v-if="scenario" :id="scenario" :companies="companies" :known="known" @back="address.set({ scenario: null })" @another="another" @gone="gone" />
       <AskTheBusiness v-else-if="model" :key="`${model.key} ${companies} ${follows?.id ?? ''}`" :model="model.key" :companies="companies" :scenarios="scenarios" :follows="follows" @kept="kept">
         <template v-if="whose.length > 1" #whose><UiField :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></UiField></template>

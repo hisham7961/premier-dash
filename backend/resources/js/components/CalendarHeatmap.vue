@@ -167,6 +167,7 @@ onMounted(run);
         <div v-else class="heat__open">
             <section class="heat__days">
                 <HeatCalendar
+                    :size="52"
                     :days="squares" :tell="told"
                     :label="t('heatmap.described', { days: traded.length, busiest: busiest ? formatDate(busiest.iso, locale) : '' })"
                 />

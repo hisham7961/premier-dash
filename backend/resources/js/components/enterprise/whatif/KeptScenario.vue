@@ -102,7 +102,7 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
         <p v-if="one.description" class="kept__for"><bdi>{{ one.description }}</bdi></p>
         <NothingYet v-if="!one.is_open" :text="said(one.closed)" />
         <template v-else>
-          <CaseBlocks :blocks="below" />
+          <CaseBlocks is-tried :blocks="below" />
           <p class="kept__method">{{ said(one.method) }}</p>
         </template>
       </template>

@@ -68,10 +68,13 @@ export const mayCompare = (chosen, scenarios) => {
 
 const isKnown = (metric) => metric?.value !== undefined && metric?.value !== null && metric.state !== 'unavailable';
 
+/** How many times as long as the figure that decides another one may be, or as short, to be drawn beside it. */
+const SCALE = 20;
+
 /**
  * The answer of a question as it is drawn: the figure that decides, which is the first line of the model, and every
  * line of its unit from the careful case to the hopeful one. An amount for one piece or one order beside those of all
- * would be a dot at nought, so what is less than a fiftieth of the longest stays with the table. What came is laid
+ * would be a dot at nought, so what is far shorter or far longer than the figure that decides stays with the table. What came is laid
  * beside it where the days are over. Null where there are no cases.
  */
 export function drawnOf(blocks, came = []) {
@@ -82,8 +85,10 @@ export function drawnOf(blocks, came = []) {
     const cameOf = (key) => its.find((row) => row.key === key)?.cells ?? null;
     const isAlike = ({ values }) => isKnown(values.middle) && (values.middle.currency ?? null) === (first.values.middle?.currency ?? null);
     const alike = (first.values.middle?.currency ? lines.filter(isAlike) : [first]).filter(({ values }) => isKnown(values.middle));
-    const longest = Math.max(0, ...alike.flatMap(({ values }) => Object.values(values).filter(isKnown).map(({ value }) => Math.abs(Number(value)))));
-    const rows = alike.filter(({ values }, at) => at === 0 || Math.abs(Number(values.middle.value)) * 50 >= longest).map(({ key, title, values }) => {
+    const lengthOf = (values) => Math.max(0, ...Object.values(values).filter(isKnown).map(({ value }) => Math.abs(Number(value))));
+    const deciding = lengthOf(first.values);
+    const isNear = (length) => length * SCALE >= deciding && length <= deciding * SCALE;
+    const rows = alike.filter(({ values }, at) => at === 0 || isNear(lengthOf(values))).map(({ key, title, values }) => {
         const ends = [values.careful, values.hopeful].filter(isKnown).map(({ value }) => value).sort((one, other) => Number(one) - Number(other));
 
         return { key, title, low: ends[0] ?? null, middle: values.middle.value, high: ends.at(-1) ?? null, actual: isKnown(cameOf(key)?.came) ? cameOf(key).came.value : null };
@@ -94,14 +99,17 @@ export function drawnOf(blocks, came = []) {
 
 /**
  * The levers in the order of the server, and the last ones put away where nobody has to say them and no fact tells them:
- * two of them are no more than two lines, so they stay.
+ * two of them are no more than two lines, so they stay. Beside an answer (`kept` are those that were tried in it) only the first,
+ * those that were tried and those that have to be said stay, and all others are put away.
  */
-export function foldedOf(levers, now, values) {
+export function foldedOf(levers, now, values, kept = null) {
     const isAside = (one) => !one.is_needed && (now[one.key]?.value ?? null) === null && now[one.key]?.state !== 'withheld';
     let from = levers.length;
     while (from > 1 && isAside(levers[from - 1])) from -= 1;
+    const isFirst = (one, at) => (kept === null ? at < from : at === 0 || kept.includes(one.key));
+    const rest = levers.filter((one, at) => !isFirst(one, at));
 
-    return levers.length - from < 3 ? { first: levers, rest: [], isSaid: false } : { first: levers.slice(0, from), rest: levers.slice(from), isSaid: levers.slice(from).some(({ key }) => typed(values[key]) !== '') };
+    return rest.length < 3 ? { first: levers, rest: [], isSaid: false } : { first: levers.filter(isFirst), rest, isSaid: rest.some(({ key }) => typed(values[key]) !== '') };
 }
 
 /** The last day of the figures, where all that is known is known until the same one: it is then said once. */

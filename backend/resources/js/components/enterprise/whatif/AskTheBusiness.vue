@@ -87,6 +87,8 @@ const areas = computed(() => props.scenarios.filter((one) => one.is_open && one.
 
 const day = computed(() => dayOfAll([nowOfTheWhole.value, ...form.value.parts.map(({ now }) => now)]));
 const drawn = computed(() => (outcome.value === null ? null : drawnOf(outcome.value.told.blocks)));
+/** An answer that is not known is two lines: the form keeps the whole width under them, for what it lacks is said there. */
+const isAnswered = computed(() => isAvailable(drawn.value?.middle));
 const against = computed(() => outcome.value.told.blocks.find(({ key }) => key === 'against') ?? null);
 /** Beside the form stand the three cases, which four columns hold; the wider tables have the whole width under both. */
 const blocks = computed(() => {
@@ -101,6 +103,9 @@ const blocks = computed(() => {
 /** The sentence of the cases is said with their figure, so the table goes without it. */
 const casesSay = computed(() => said(outcome.value.told.blocks.find(({ key }) => key === 'cases')?.says));
 const facts = computed(() => (isAvailable(drawn.value.middle) ? ['careful', 'hopeful'] : []).map((key) => ({ key, label: word(key), metric: drawn.value[key], kind: unitOf(drawn.value[key]) })));
+
+/** Beside an answer stands what each part is about; many values of many parts are put away under it until somebody wants them. */
+const isLong = computed(() => isAnswered.value && form.value.parts.length * told.value.levers_of_a_part.length > 12);
 
 /** How the parts compare in what they are about, as long as each is known: a bar on each, against the longest. */
 const longest = computed(() => {
@@ -149,16 +154,16 @@ const keep = () => dialog.ask({
 
 <template>
   <ResourceState :resource="question" :rows="8">
-    <div v-if="told && form" ref="top" class="ask" :class="{ 'ask--told': outcome }">
+    <div v-if="told && form" ref="top" class="ask" :class="{ 'ask--told': isAnswered }">
       <!-- That an answer came is said to whoever does not see it take the lead. -->
       <p class="sr-only" aria-live="polite">{{ outcome && !isBusy ? word('result') : '' }}</p>
 
       <div v-if="outcome" class="ask__answer" :class="{ 'is-old': isOld }">
-        <LeadArea v-if="drawn" :label="said(drawn.title)" :period="formatDateRange(outcome.told.starts_on, outcome.told.ends_on, locale)" :metric="drawn.middle" :kind="unitOf(drawn.middle)" :facts="facts" :finding="isOld ? word('changed') : casesSay">
+        <LeadArea v-if="drawn" :label="said(drawn.title)" :period="formatDateRange(outcome.told.starts_on, outcome.told.ends_on, locale)" :metric="drawn.middle" :kind="unitOf(drawn.middle)" :facts="facts" :finding="isOld ? word('changed') : isAnswered ? casesSay : null">
           <template v-if="!isOld" #acts><UiButton size="sm" @click="keep">{{ word('keep') }}</UiButton></template>
           <CasesDrawn :drawn="drawn" />
         </LeadArea>
-        <CaseBlocks v-if="against" :blocks="[against]" />
+        <CaseBlocks v-if="against" is-tried :blocks="[against]" />
       </div>
 
       <div class="ask__form" role="group" :aria-busy="isBusy ? 'true' : null" :aria-label="word('levers')">
@@ -183,7 +188,7 @@ const keep = () => dialog.ask({
         <div v-if="form.parts.length > 0 || told.adds_parts || (told.takes_scenarios && areas.length > 0)" class="ask__parts" :class="{ 'is-one': form.parts.length === 1 && !told.adds_parts }">
           <Tile v-for="part in form.parts" :key="part.key" :title="part.name" :period="part.isOwn ? word('added') : null" :wide="12">
             <template v-if="part.isOwn" #acts><UiButton variant="ghost" size="sm" @click="drop(part.key)">{{ word('removePart') }}</UiButton></template>
-            <LeverRows :levers="told.levers_of_a_part" :now="part.now" :middle="part.values" :careful="hasOwnCases ? valuesOf('careful', part.key) : null" :hopeful="hasOwnCases ? valuesOf('hopeful', part.key) : null" :currency="told.currency" :missing="refused.length > 0 ? missingOf(part) : []" :called="part.name" :day="day">
+            <LeverRows :levers="told.levers_of_a_part" :now="part.now" :middle="part.values" :careful="hasOwnCases ? valuesOf('careful', part.key) : null" :hopeful="hasOwnCases ? valuesOf('hopeful', part.key) : null" :currency="told.currency" :missing="refused.length > 0 ? missingOf(part) : []" :called="part.name" :day="day" :after="isLong ? outcome : null">
               <template v-if="hasBounds" #rest>
                 <div class="ask__bounds"><UiField v-for="end in ['least', 'most']" :key="end" :label="word(end)"><UiInput v-model="boundsOf(part.key)[end]" inputmode="decimal" numeric /></UiField></div>
               </template>
@@ -222,14 +227,14 @@ const keep = () => dialog.ask({
       </div>
 
       <div v-if="outcome" class="ask__rest" :class="{ 'is-old': isOld }">
-        <CaseBlocks :blocks="blocks.beside" />
+        <CaseBlocks is-tried :blocks="blocks.beside" />
       </div>
       <div v-if="outcome" class="ask__more" :class="{ 'is-old': isOld }">
-        <CaseBlocks :blocks="blocks.under" />
+        <CaseBlocks is-tried :blocks="blocks.under" />
         <p class="ask__method">{{ said(outcome.told.method) }}</p>
       </div>
 
-      <NoteLine v-if="told.notes.length > 0 && !outcome" class="ask__notes" :notes="[word('days'), ...told.notes.map(said)].map((one, at) => (at === 0 ? `${one}:` : one))" />
+      <NoteLine v-if="told.notes.length > 0 && !outcome" class="ask__notes" :notes="told.notes.map((one, at) => (at === 0 ? `${word('days')}: ${said(one)}` : said(one)))" />
       <LegalDialog :dialog="dialog" />
     </div>
   </ResourceState>
@@ -255,6 +260,7 @@ const keep = () => dialog.ask({
 .ask__aside { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-4) var(--space-6); padding-inline: var(--space-4); }
 .ask__settings { flex: 1 1 280px; max-inline-size: 580px; }
 .ask__settings summary { min-block-size: var(--frame-touch); align-content: center; font-size: var(--type-1); font-weight: var(--weight-name); cursor: pointer; }
+.ask__settings small { display: block; margin-block-start: var(--space-2); }
 .ask__settings[open] > .ask__bounds { margin-block: var(--space-2) var(--space-3); }
 .ask__areas { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
 .ask__areas label { display: flex; gap: var(--space-2); align-items: baseline; min-block-size: 28px; }
