@@ -76,9 +76,9 @@ const bill = (row) => dialog.ask({
   <WorkforcePage :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
     <MonthPicker v-if="list.meta.value || isComing" bar :period="list.meta.value?.period ?? null" @choose="(month) => list.set({ month })" />
     <CostTabs />
-    <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="across" :coming="isComing" :stands="380" :exception="open" @lens="(state) => list.set({ state })">
+    <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="across" :coming="isComing" :stands="348" :exception="open" @lens="(state) => list.set({ state })">
       <template v-if="period && list.rows.value.length > 0" #drawing><CallsOfMonth v-model:near="near" :rows="list.rows.value" :period="period" :named="nameOf" /></template>
-      <template #bar>
+      <template v-if="isComing || list.rows.value.length > 0 || list.filters.value.state" #bar>
         <FilterBar>
           <UiField :label="say('state')" for-id="line-state"><UiSelect id="line-state" :model-value="list.filters.value.state" :options="states" @update:model-value="(state) => list.set({ state })" /></UiField>
         </FilterBar>

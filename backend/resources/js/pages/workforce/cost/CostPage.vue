@@ -23,6 +23,7 @@ import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SavingsPart from '../../../components/workforce/cost/SavingsPart.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
 import WhereItWent from '../../../components/workforce/cost/WhereItWent.vue';
@@ -104,7 +105,7 @@ const takeFile = () => {
       <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
         <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
-      </StateBlock><Tile :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></div>
+      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid></div>
       <div v-else-if="now" class="parts">
         <AlertBanner v-if="!now.pays_for_something" tone="info" :title="say('off.title')" :body="say('off.body')">
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>
