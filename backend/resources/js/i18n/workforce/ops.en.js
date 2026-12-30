@@ -72,7 +72,7 @@ export default {
         quality: { waiting: 'Results that wait for a review.', for_you: 'Results you were asked to review.', waiting_long: 'Reviews asked for more than a day ago.', given_today: 'Reviews given since midnight.', sent_back_today: 'Results sent back or refused since midnight.' },
         approvals: { for_you: 'Requests of this office you may answer.' },
     },
-    list: { notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
+    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All of them:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
     day: {
         subtitle: 'What was finished, what failed, what is open and what tomorrow brings.', which: 'Day', before: 'The day before', after: 'The day after', today: 'Today', soFar: 'Until now', over: 'The whole day',
         finished: 'Finished', failed: 'Failed', open: 'Open now', openNote: 'As it is now, not as it was on that day.', tomorrow: 'Tomorrow', next: 'The day after it', comes: 'By schedule', due: 'Due',

@@ -27,3 +27,20 @@ export function stationsOf(counts, figures = [], { each: most = 30 } = {}) {
 
     return { stations, each, high: Math.max(3, Math.ceil(Math.max(...stations.map(({ discs }) => discs)) / ROW)), idle: IDLE.map((state) => ({ state, who: rest.filter((one) => stateOf(one) === state) })).filter(({ who }) => who.length > 0) };
 }
+
+/** Whose a row of a list is: the employee or colleague who has it, or for an employee its department. */
+export const keyOf = (row, kind) => (kind === 'employees' ? `of ${row.department?.id ?? 'none'}` : `with ${row.who?.id ?? 'nobody'}`);
+
+/**
+ * With whom the rows lie, whoever has most first: `[{ key, who, count }]`, or for employees `[{ key, names, faces, count }]` by department. Nothing where the rows
+ * name nobody, or where they all lie with one.
+ */
+export function heldBy(rows, kind, faceOf = (row) => row) {
+    if (!['work', 'schedules', 'employees'].includes(kind)) return [];
+
+    const all = [...Map.groupBy(rows, (row) => keyOf(row, kind))].map(([key, its]) => (kind === 'employees'
+        ? { key, names: its[0].department, faces: its.map(faceOf), count: its.length }
+        : { key, who: its[0].who, count: its.length }));
+
+    return all.length < 2 ? [] : all.sort((one, other) => other.count - one.count);
+}

@@ -52,7 +52,7 @@ test('a clock that does not look is said first, and then nothing is told to be i
 
 test('the list behind a number is asked for by its own name, says how it is counted and as of when, and keeps closed work closed', async () => {
     const page = await open('/workforce/tower/work.stuck?office=21');
-    says(page, /Work: stuck/, /goes no further by itself/, /3 at the moment/, /As of/, /Compare the prices of three rivals/, /Also has the skills for it: .?Omar/, /Work you may not see/);
+    says(page, /Work: stuck/, /goes no further by itself/, /At the moment.*As of[\s\S]*?3/, /Compare the prices of three rivals/, /Also has the skills for it: .?Omar/, /Work you may not see/);
     assert.equal(linkOf(page, /Work you may not see/), undefined);
     page.close();
     for (const [count, words] of [['employees.at_work', /Layla[\s\S]*Active with limits/], ['approvals.for_you', /Nura Salem, version 3/], ['schedules.missed', /Nobody looked at that time/], ['quality.for_you', /A review you may not see/], ['projects.to_decide', /A second shop[\s\S]*Waits for a decision/], ['work.late', /Nothing is in it any more/]]) {
