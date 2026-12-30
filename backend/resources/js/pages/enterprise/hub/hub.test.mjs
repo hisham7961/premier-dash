@@ -114,6 +114,7 @@ test('an address is shown once, and closing it before it was copied is asked abo
         [`POST ${at}/sources/3/hook`]: { data: { hook: hook({ state: w('waits', 'Waits for its secret') }), address: 'https://here.example/api/v1/hooks/abc', secret: null, how: door().how, secret_by: 'theirs', tells: [] } },
     });
     assert.match(read(page), /No address yet/);
+    assert.match(read(page), /Store of invention can tell by itself/);
     await page.click('An address for Store of invention');
     assert.match(read(page), /Nothing is registered there from here/);
     await page.click('Make an address');
@@ -138,9 +139,10 @@ test('an address says what was turned away and that its provider went quiet, and
     });
     const text = read(page);
     for (const words of ['no message told of', 'Turned away in the last 7 days', 'Too old or ahead of the clock: 12', 'off by 60 minutes', 'Orders INV-7', 'nothing under this number']) assert.ok(text.includes(words), words);
-    await page.click('Work it off once more');
+    await page.click('Work it off once more: Orders INV-7');
     await page.fill('Why', 'It was restored there');
     await page.click('Work it off once more');
+    await page.click('More: Store of invention');
     await page.click('Pause: Store of invention');
     await page.click('Pause');
     page.close();
