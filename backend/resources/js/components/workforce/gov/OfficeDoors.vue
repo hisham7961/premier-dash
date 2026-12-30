@@ -5,7 +5,7 @@
  *
  *     <OfficeDoors :offices="rows" :label="…"><template #act="{ office }">…</template></OfficeDoors>
  */
-import OfficeDoor from './OfficeDoor.vue';
+import DoorMark from '../../marks/DoorMark.vue';
 import StateMark from '../shared/StateMark.vue';
 import { formatList } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -26,7 +26,7 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
 <template>
   <ul class="doors" :class="{ 'doors--one': offices.length === 1, 'doors--planned': planned }" :aria-label="label">
     <li v-for="one in offices" :key="one.key" class="doors__one">
-      <OfficeDoor class="doors__door" :state="one.state" :is-double="one.kind === 'group'" />
+      <DoorMark class="doors__door" :state="one.state" :is-double="one.kind === 'group'" />
       <div class="doors__words">
         <strong class="doors__name"><bdi>{{ one.called }}</bdi></strong>
         <p v-if="one.kind === 'group'" class="doors__in">{{ inIt(one) }}</p>

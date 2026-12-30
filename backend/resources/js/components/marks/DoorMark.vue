@@ -38,7 +38,7 @@ const isBarred = computed(() => ['paused', 'stopped'].includes(props.state));
 <style scoped>
 .door { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
 .door__frame { fill: var(--up); }
-.door__floor { stroke: var(--line-strong, var(--line)); stroke-width: 2; stroke-linecap: round; }
+.door__floor { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
 .door__knob { fill: var(--text-3); }
 .door__gap { stroke: var(--line); stroke-width: 2; }
 .door--open .door__frame { fill: var(--hue); }

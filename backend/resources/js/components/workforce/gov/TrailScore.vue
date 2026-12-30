@@ -32,7 +32,7 @@ const days = computed(() => [...Map.groupBy(acts.value, ({ day }) => day).entrie
       ><WhoFace v-if="lane.who.face" :who="lane.who.face" :size="24" /><bdi>{{ lane.who.name }}</bdi></component>
       <span class="score__line" aria-hidden="true"><i v-for="one in lane.some" :key="one.id" :class="{ 'is-lit': one.id === lit }" :style="{ gridColumn: one.at }" /></span>
     </div>
-    <div class="score__days" aria-hidden="true"><span v-for="one in days" :key="one.day" :class="{ 'is-narrow': one.many * 12 < entries.length }" :style="{ flexGrow: one.many }"><bdi>{{ one.short }}</bdi></span></div>
+    <div class="score__lane score__foot" aria-hidden="true"><div class="score__days"><span v-for="one in days" :key="one.day" :class="{ 'is-narrow': one.many * 12 < entries.length }" :style="{ flexGrow: one.many }"><bdi>{{ one.short }}</bdi></span></div></div>
   </div>
 </template>
 
@@ -48,14 +48,12 @@ button.score__who:hover bdi, .score__who[aria-pressed='true'] bdi { text-decorat
 .score__lane:not(:has(button)) .score__line i { background: var(--graphite-hue); }
 .score.is-lit .score__line i:not(.is-lit) { opacity: 0.35; }
 .score__line i.is-lit { scale: 1.3; }
-.score__days { direction: ltr; display: flex; margin-inline-start: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
+.score__days { direction: ltr; display: flex; grid-column: 2; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 .score__days > span { flex: 1 1 0; min-width: 0; padding-inline-start: var(--space-1); overflow: hidden; border-inline-start: 1px solid var(--line); white-space: nowrap; }
 .score__days > .is-narrow bdi { visibility: hidden; }
-[dir='rtl'] .score__days { margin-right: calc(172px + var(--space-4)); }
-[dir='ltr'] .score__days { margin-left: calc(172px + var(--space-4)); }
 @media (max-width: 760px) {
     .score__lane { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .score__line { block-size: 16px; }
-    .score .score__days { margin-inline: 0; }
+    .score__days { grid-column: 1; }
 }
 </style>
