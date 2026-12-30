@@ -178,3 +178,9 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - What a product takes stands on the lime beside the act that adds one (`needs` of `PointsWait`), no longer in the lead; without the lime it stays in the lead.
 - `guard`: those that are off are one list, three beside each other at most; the one that looks at our own books says so.
 - **Open, in PHP:** `AnalysisLook.php:138` has the same fault (`static fn (array $row)`, given a `ResultRow`): looking at the figures of a forces analysis answers 500 as soon as buyers or suppliers have rows and the reader may see them. `$row->metrics[$metric]` with the type `ResultRow` mends it.
+
+## Judged last (30 December, late): analysis, guard
+
+- Both pass. Mended on the way: a guardian that is off keeps its last look and what it found in its row; a lane of a reader from whom incidents are held back says `nothingShown`, not `nothing`; every incident on the lime says how grave it is; `DotCount` on the remedies; the refusal of a matrix is one step smaller in a hand; laws a reader may not see are one line (`closedLaws`).
+- `AnalysisDrawn.php` was mended in PHP by the maker (e16bec1e9) with a test of its own; `AnalysisLook.php:138` is still open and waits for the lead's word.
+- RUN 52854356274 is fetched and read for `guard` and `analysis` alone. `still.mjs strategy '^strategy\.(entry|expansion|incident|opportunity|paper|portfolioCapital|site)$'` names what still wants a reason or a look: begin with `entry` (its three requests are sent with other contents) and the fold "other options" of `expansion` in a hand.
