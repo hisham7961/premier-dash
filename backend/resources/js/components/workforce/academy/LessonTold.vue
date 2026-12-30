@@ -47,7 +47,7 @@ const day = (value) => formatDate(value, locale.value);
 .told { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); min-width: 0; }
 .told__came { display: grid; gap: var(--space-3); padding: var(--space-5); }
 .told h2 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.told p { margin: 0; max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: match-parent; white-space: pre-line; overflow-wrap: anywhere; }
+.told p { margin: 0; max-width: 68ch; font-size: var(--type-2); line-height: var(--leading-read); text-align: -webkit-match-parent; text-align: match-parent; white-space: pre-line; overflow-wrap: anywhere; }
 .told .told__measure { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .told h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .told ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); }
