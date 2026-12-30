@@ -1,20 +1,28 @@
 <script setup>
-/* One case: both sides, what accounts for the difference, what would close it, what rests on it, and every step of it. */
+/*
+ * One case: its two sides on one scale with the difference leading, what can be done about it beside them, and under that what was kept back,
+ * what is tied to it and what it could be. What happened to it is folded.
+ */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import CaseDecision from '../../../components/enterprise/ties/CaseDecision.vue';
+import CaseGap from '../../../components/enterprise/ties/CaseGap.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import KeptBack from '../../../components/enterprise/ties/KeptBack.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import NothingYet from '../../../components/legal/NothingYet.vue';
-import PageSection from '../../../components/PageSection.vue';
-import RequestCard from '../../../components/enterprise/ties/RequestCard.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SideLine from '../../../components/enterprise/ties/SideLine.vue';
-import StatusChip from '../../../components/StatusChip.vue';
 import TieList from '../../../components/enterprise/ties/TieList.vue';
+import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
-import { CASE_TONES } from '../../../lib/enterprise/money.js';
+import { calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -40,81 +48,67 @@ const follow = () => dialog.ask({ title: t('enterprise.assure.followDo'), action
 
     return answer;
 } });
-const isOpen = computed(() => one.value.closes !== null);
+const told = computed(() => (one.value ? inOneLine([say(one.value.kind.title), say(one.value.state.title)], locale.value) : null));
+/** The first tie that is only asked is answered beside the two sides; the others stand in the list. */
+const asked = computed(() => (one.value.closes === null || one.value.request ? null : one.value.ties.find((tie) => tie.state.key === 'proposed' && tie.amount !== undefined && !tie.from.hidden && !tie.to.hidden) ?? null));
+const standing = computed(() => one.value.ties.filter((tie) => tie !== asked.value));
+/** What it could be besides the record that is asked already. */
+const choices = computed(() => one.value.choices.filter((choice) => ![asked.value?.from, asked.value?.to].some((side) => side?.key === choice.key && side.origin === choice.origin)));
+const hasChoices = computed(() => choices.value.length > 0 && may.value);
 const may = computed(() => one.value.may.decide && one.value.request === null);
 const title = computed(() => (one.value === null ? null : one.value.about.key ? `${say(one.value.about.kind.title)} ${one.value.about.name}` : tn('enterprise.ties.ofADay', one.value.about.number, { day: formatDate(one.value.about.day, locale.value) })));
 </script>
 
 <template>
-  <EnterprisePage :title="title ?? t('enterprise.ties.pages.case')" :subtitle="one ? say(one.kind.title) : null">
+  <EnterprisePage :title="title ?? t('enterprise.ties.pages.case')" :subtitle="told">
     <ResourceState :resource="answer" :rows="8" page>
-      <div class="stands">
-        <StatusChip :label="say(one.state.title)" :tone="CASE_TONES[one.state.key]" /><span>{{ say(one.reason.title) }}</span>
-        <UiButton v-if="isOpen && may" variant="secondary" @click="accept(one)">{{ word('accept.act') }}</UiButton>
-        <UiButton v-if="isOpen && mayFollow" variant="ghost" @click="follow">{{ t('enterprise.assure.followDo') }}</UiButton>
-      </div>
-      <RequestCard v-if="one.request" :request="one.request" @approve="approve" @refuse="refuse" />
-      <dl class="amounts">
-        <div><dt>{{ word('expected') }}</dt><dd><ViewFigure v-if="one.expected" :metric="one.expected" /><template v-else>{{ word('none') }}</template></dd></div>
-        <div><dt>{{ word('observed') }}</dt><dd><ViewFigure v-if="one.observed" :metric="one.observed" /><template v-else>{{ word('none') }}</template></dd></div>
-        <div><dt>{{ word('difference') }}</dt><dd><ViewFigure :metric="one.difference" signed /></dd></div>
-        <div v-for="part in one.parts" :key="part.key"><dt>{{ say(part.title) }}</dt><dd><ViewFigure :metric="part.amount" signed /></dd></div>
-      </dl>
-      <p class="quiet">
-        {{ tn('enterprise.ties.openSince', one.days) }}
-        <template v-if="one.due_on">{{ word('dueOn', { day: formatDate(one.due_on, locale) }) }}</template>
-        {{ word(one.tolerance_version ? 'toleratedBy' : 'tolerated', { version: one.tolerance_version }) }} <ViewFigure :metric="one.tolerance" />
-      </p>
-      <PageSection v-if="isOpen" :title="word('wouldClose')"><p class="says">{{ say(one.closes) }}</p><ul v-if="one.notes.length > 0" class="notes"><li v-for="note in one.notes" :key="note.key">{{ say(note) }}</li></ul></PageSection>
-      <PageSection v-if="one.accepted" :title="word('acceptedTitle')"><p class="says">{{ word('saidBy', { name: one.accepted.by ?? word('somebody') }) }} <bdi>{{ one.accepted.why }}</bdi></p></PageSection>
-      <PageSection v-if="one.side" :title="word('itself')"><SideLine :side="one.side" /></PageSection>
-      <PageSection v-if="one.way.length > 0" :title="word('wayTitle')">
-        <dl class="lines">
-          <div v-if="one.gross"><dt>{{ word('gross') }}</dt><dd><ViewFigure :metric="one.gross" /></dd></div>
-          <div v-for="part in one.way" :key="part.key"><dt>{{ say(part.title) }}</dt><dd><ViewFigure :metric="part.amount" signed /></dd></div>
-        </dl>
-        <p class="quiet">{{ word('lessOf') }}</p>
-      </PageSection>
-      <PageSection v-if="one.side" :title="word('tiedTo')">
-        <NothingYet v-if="one.ties.length === 0" :text="word('nothingTied')" />
-        <TieList v-else :ties="one.ties" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
-        <p v-if="one.more_ties" class="quiet">{{ word('moreTies') }}</p>
-      </PageSection>
-      <PageSection v-if="one.choices.length > 0 && may" :title="word('couldBe')" :subtitle="word('couldBeNote')">
-        <ul class="choices"><li v-for="choice in one.choices" :key="choice.key"><SideLine :side="choice" /><UiButton size="sm" variant="secondary" @click="tie(one.side, choice)">{{ word('tie.act') }}</UiButton></li></ul>
-      </PageSection>
-      <PageSection v-if="one.rests.length > 0" :title="word('rests')"><ul class="notes"><li v-for="rest in one.rests" :key="rest.key">{{ say(rest) }}</li></ul></PageSection>
-      <PageSection :title="word('stepsTitle')">
+      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[320]" @retry="again" /></template>
+      <Gripping form="step" stacked :wide="8" :rows="[260, 72]">
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('difference')" :wide="12" :grips="grips"><CaseGap :one="one" :untied="one.side !== null && one.ties.length === 0" /></Tile></template>
+        <template #beside="{ grips }">
+          <CaseDecision :one="one" :asked="asked" :may="may" :may-follow="mayFollow" :grips="grips" @accept="accept(one)" @follow="follow" @confirm="confirm" @undo="undo" @approve="approve" @refuse="refuse" />
+        </template>
+        <Tile v-if="one.rests.length > 0" :title="word('rests')" :wide="12"><ul class="rests"><li v-for="rest in one.rests" :key="rest.key">{{ isolateFigures(say(rest)) }}</li></ul></Tile>
+      </Gripping>
+      <TileGrid class="under">
+        <Tile v-if="one.way.length > 0" :title="word('wayTitle')" :wide="12"><KeptBack :gross="one.gross" :way="one.way" :expected="one.expected" /></Tile>
+        <Tile v-if="one.side && standing.length > 0" :title="word('tiedTo')" :wide="hasChoices ? 7 : 12">
+          <TieList class="tied" :class="{ 'tied--wide': !hasChoices }" :ties="standing" :about="one.side" :may-decide="may" @confirm="confirm" @undo="undo" />
+          <p v-if="one.more_ties" class="quiet">{{ word('moreTies') }}</p>
+        </Tile>
+        <Tile v-if="hasChoices" :title="word('couldBe')" :wide="standing.length > 0 ? 5 : 12">
+          <p class="quiet">{{ word('couldBeNote') }}</p>
+          <ul class="choices"><li v-for="choice in choices" :key="choice.key"><SideLine :side="choice" /><UiButton size="sm" variant="secondary" :aria-label="calledBy(word('tie.act'), choice.name)" @click="tie(one.side, choice)">{{ word('tie.act') }}</UiButton></li></ul>
+        </Tile>
+      </TileGrid>
+      <FoldedPart class="under" :label="word('stepsTitle')" :says="isolateFigures(tn('enterprise.ties.stepsOf', one.steps.length, { day: formatDate(one.steps[0]?.at, locale) }))">
         <ol class="steps">
           <li v-for="step in one.steps" :key="step.id">
-            <time :datetime="step.at">{{ formatDateTime(step.at, locale) }}</time>
-            <span><strong>{{ say(step.what.title) }}</strong><template v-if="step.reason">{{ ' ' }}{{ say(step.reason.title) }}</template><template v-if="step.by">{{ ' ' }}{{ word('by', { name: step.by }) }}</template> <bdi v-if="step.why">{{ step.why }}</bdi></span>
-            <span class="steps__sums"><ViewFigure v-if="step.expected" :metric="step.expected" /><template v-if="step.expected && step.observed"> / </template><ViewFigure v-if="step.observed" :metric="step.observed" /></span>
+            <div><strong>{{ say(step.what.title) }}</strong><span v-if="step.reason">{{ say(step.reason.title) }}</span></div>
+            <p><time :datetime="step.at">{{ formatDateTime(step.at, locale) }}</time><span v-if="step.by">{{ word('by', { name: step.by }) }}</span></p>
+            <p v-if="step.why" class="steps__why"><span><bdi><q>{{ step.why }}</q></bdi></span></p>
+            <p v-if="step.expected || step.observed" class="steps__sums"><span v-if="step.expected">{{ word('expected') }} <ViewFigure :metric="step.expected" /></span><span v-if="step.observed">{{ word('observed') }} <ViewFigure :metric="step.observed" /></span></p>
           </li>
         </ol>
-      </PageSection>
+      </FoldedPart>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
 
 <style scoped>
-.stands { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-4); }
-.stands button { margin-inline-start: auto; }
-.amounts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0 0 var(--space-3); }
-.amounts dt, .lines dt { font-size: var(--type-1); color: var(--text-muted); }
-.amounts dd { margin: 0; font-size: var(--type-4); font-weight: 500; }
-.lines { max-width: 420px; margin: 0; }
-.lines div { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border); }
-.lines div:first-child { border-top: 0; }
-.lines dd { margin: 0; }
-.quiet { margin: var(--space-2) 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.says { margin: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.notes { margin: var(--space-2) 0 0; padding-inline-start: var(--space-4); line-height: var(--leading-body); color: var(--text-muted); }
-.choices, .steps { list-style: none; margin: 0; padding: 0; }
-.choices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--border); }
-.steps li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.choices li:first-child, .steps li:first-child { border-top: 0; }
-.steps time, .steps__sums { font-size: var(--type-1); color: var(--text-muted); }
-@media (max-width: 640px) { .steps li, .choices li { grid-template-columns: minmax(0, 1fr); } }
+.under { margin-block-start: var(--space-2); }
+.rests { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
+.quiet { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.tied { margin-block-start: var(--space-3); }
+.tied--wide :deep(.ties) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-4) var(--space-7); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.choices li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
+.choices li > :first-child { inline-size: 100%; }
+.steps { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.steps li { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--line); overflow-wrap: anywhere; }
+.steps li:first-child { border-color: var(--teal-hue); }
+.steps div, .steps p { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; color: var(--text-2); }
+.steps strong { color: var(--text); font-weight: var(--weight-name); }
+.steps .steps__why { color: var(--text); }
 </style>
