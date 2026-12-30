@@ -42,4 +42,5 @@ was seen with the plan read as approved in the browser alone.
 - Where the horizon ends at its lowest, the lowest and the closing balance are one figure under both names. On a phone the basis and the case stand over the lead and not past the edge of the bar.
 - The due day of an invoice is open while the server counts no day over and something is owed.
 - A picture taken within a second of opening can show a drawing half laid out while the machine is busy; `document.getAnimations` and a second look tell.
+- Proofs 52637813586 and 52625026097 are read for these pages; 52645410697 holds them as they are now.
 - Left: to a reader without balances the table of `cash-flow` says "not available" in two whole columns.
