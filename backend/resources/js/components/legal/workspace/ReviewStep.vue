@@ -75,6 +75,12 @@ const findings = computed(() => props.step.findings.map((finding, at) => ({
     state: FOUND[finding.tone] ? words(`tone.${finding.tone}`) : null,
 })));
 
+/** What a closed step says of itself: how much it found open, how much it could not know, and what it left for a person. */
+const sums = computed(() => (reached.value ? [
+    ...Object.keys(FOUND).map((tone) => [words(`tone.${tone}`), props.step.findings.filter((one) => one.tone === tone).length]),
+    [words('made'), props.step.made.length],
+].filter(([, n]) => n > 0).map(([what, n]) => words('counted', { what, n: formatNumber(n, { locale: locale.value }) })) : []));
+
 /** The one company all of it was found in, said with the step and not on every line. */
 const whose = computed(() => {
     const names = new Set(findings.value.map(({ company }) => company));
@@ -101,70 +107,81 @@ const made = computed(() => props.step.made.map((one) => ({
 
 <template>
   <li class="step">
-    <header class="step__head">
-      <h3 class="step__name">{{ isolateFigures(words('step', { n: formatNumber(at, { locale }), name: told(step.title) })) }}</h3>
-      <StatusChip v-if="step.state.code !== 'done'" :tone="STEP_TONES[step.state.code]" :label="told(step.state)" />
-      <span v-else class="sr-only">{{ told(step.state) }}</span>
-    </header>
-    <p class="step__under"><span v-for="one in under" :key="one">{{ isolateFigures(one) }}</span></p>
-    <p v-if="why" class="step__why">{{ isolateFigures(why) }}</p>
+    <details :open="step.state.code !== 'done'">
+      <summary class="step__head">
+        <h3 class="step__name">{{ isolateFigures(words('step', { n: formatNumber(at, { locale }), name: told(step.title) })) }}</h3>
+        <span class="step__sums">
+          <span v-for="sum in sums" :key="sum">{{ isolateFigures(sum) }}</span>
+          <StatusChip v-if="step.state.code !== 'done'" :tone="STEP_TONES[step.state.code]" :label="told(step.state)" />
+          <span v-else class="sr-only">{{ told(step.state) }}</span>
+        </span>
+      </summary>
+      <div class="step__within">
+        <p class="step__under"><span v-for="one in under" :key="one">{{ isolateFigures(one) }}</span></p>
+        <p v-if="why" class="step__why">{{ isolateFigures(why) }}</p>
 
-    <template v-if="reached">
-      <FirstFew v-if="findings.length > 0" v-slot="{ rows }" :rows="findings" :most="8">
-      <ul class="found">
-        <li v-for="one in rows" :key="one.key" class="found__one">
-          <StatusChip v-if="one.state" :tone="one.tone" :label="one.state" />
-          <span class="found__text">
-            <router-link v-if="one.to" :to="one.to">{{ isolateFigures(one.text) }}</router-link>
-            <template v-else>{{ isolateFigures(one.text) }}</template>
-            <bdi v-if="one.company && whose === null" class="quiet found__whose">{{ one.company }}</bdi>
-          </span>
-        </li>
-      </ul>
-      </FirstFew>
-      <p v-if="step.findings_not_listed > 0" class="quiet step__more">{{ isolateFigures(tn('legal.workspace.review.foundMore', step.findings_not_listed, { n: formatNumber(step.findings_not_listed, { locale }) })) }}</p>
-
-      <FoldedPart v-if="behind" class="step__part" :label="behind">
-        <div v-if="figures.length > 0" class="step__table">
-          <DataTable :columns="columns" :rows="figures">
-            <template #cell-label="{ row }">
-              <span class="step__figure">{{ isolateFigures(row.label) }}</span>
-              <span v-if="row.about" class="quiet step__of">{{ isolateFigures(row.about) }}</span>
-              <span v-if="differs('engine') && row.engine" class="quiet step__of">{{ isolateFigures(row.engine) }}</span>
-            </template>
-            <template #cell-amount="{ row }"><FigureValue :metric="row.metric" :kind="row.kind" /></template>
-          </DataTable>
-        </div>
-        <ul v-if="notes.length > 0" class="step__notes">
-          <li v-for="note in notes" :key="note.text">
-            <strong v-if="!note.all">{{ formatList(note.labels, locale) }}</strong>
-            {{ isolateFigures(note.text) }}
-          </li>
-        </ul>
-
-        <section v-if="step.rule_versions.length > 0" class="step__part">
-          <h4 class="step__heading">{{ words('rules') }}</h4>
-          <ul class="step__rules">
-            <li v-for="rule in step.rule_versions" :key="rule.id"><router-link :to="rule.href"><bdi>{{ told(rule) }}</bdi></router-link></li>
+        <template v-if="reached">
+          <FirstFew v-if="findings.length > 0" v-slot="{ rows }" :rows="findings" :most="8">
+          <ul class="found">
+            <li v-for="one in rows" :key="one.key" class="found__one">
+              <StatusChip v-if="one.state" :tone="one.tone" :label="one.state" />
+              <span class="found__text">
+                <router-link v-if="one.to" :to="one.to">{{ isolateFigures(one.text) }}</router-link>
+                <template v-else>{{ isolateFigures(one.text) }}</template>
+                <bdi v-if="one.company && whose === null" class="quiet found__whose">{{ one.company }}</bdi>
+              </span>
+            </li>
           </ul>
-        </section>
-      </FoldedPart>
-      <section v-if="made.length > 0" class="step__part">
-        <h4 class="step__heading">{{ words('made') }}</h4>
-        <FirstFew v-slot="{ rows }" :rows="made" :most="6"><RowList :rows="rows" /></FirstFew>
-      </section>
+          </FirstFew>
+          <p v-if="step.findings_not_listed > 0" class="quiet step__more">{{ isolateFigures(tn('legal.workspace.review.foundMore', step.findings_not_listed, { n: formatNumber(step.findings_not_listed, { locale }) })) }}</p>
 
-      <p v-if="worded && step.words" class="step__words">
-        <router-link v-if="step.words.conversation_id" :to="{ path: '/legal/workspace', query: { entity, conversation: step.words.conversation_id } }">{{ words('words') }}</router-link>
-        <span v-else class="quiet">{{ told(step.words) }}</span>
-      </p>
-    </template>
+          <FoldedPart v-if="behind" class="step__part" :label="behind">
+            <div v-if="figures.length > 0" class="step__table">
+              <DataTable :columns="columns" :rows="figures">
+                <template #cell-label="{ row }">
+                  <span class="step__figure">{{ isolateFigures(row.label) }}</span>
+                  <span v-if="row.about" class="quiet step__of">{{ isolateFigures(row.about) }}</span>
+                  <span v-if="differs('engine') && row.engine" class="quiet step__of">{{ isolateFigures(row.engine) }}</span>
+                </template>
+                <template #cell-amount="{ row }"><FigureValue :metric="row.metric" :kind="row.kind" /></template>
+              </DataTable>
+            </div>
+            <ul v-if="notes.length > 0" class="step__notes">
+              <li v-for="note in notes" :key="note.text">
+                <strong v-if="!note.all">{{ formatList(note.labels, locale) }}</strong>
+                {{ isolateFigures(note.text) }}
+              </li>
+            </ul>
+
+            <section v-if="step.rule_versions.length > 0" class="step__part">
+              <h4 class="step__heading">{{ words('rules') }}</h4>
+              <ul class="step__rules">
+                <li v-for="rule in step.rule_versions" :key="rule.id"><router-link :to="rule.href"><bdi>{{ told(rule) }}</bdi></router-link></li>
+              </ul>
+            </section>
+          </FoldedPart>
+          <section v-if="made.length > 0" class="step__part">
+            <h4 class="step__heading">{{ words('made') }}</h4>
+            <FirstFew v-slot="{ rows }" :rows="made" :most="6"><RowList :rows="rows" /></FirstFew>
+          </section>
+
+          <p v-if="worded && step.words" class="step__words">
+            <router-link v-if="step.words.conversation_id" :to="{ path: '/legal/workspace', query: { entity, conversation: step.words.conversation_id } }">{{ words('words') }}</router-link>
+            <span v-else class="quiet">{{ told(step.words) }}</span>
+          </p>
+        </template>
+      </div>
+    </details>
   </li>
 </template>
 
 <style scoped>
 .step { min-width: 0; }
-.step__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+.step__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); min-height: 52px; cursor: pointer; }
+.step__sums { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.step__head:hover .step__name { text-decoration: underline; text-underline-offset: 3px; }
+.step__within { padding-block: var(--space-2) var(--space-6); padding-inline-start: var(--space-6); }
+@media (max-width: 640px) { .step__head { grid-template-columns: auto minmax(0, 1fr); } .step__sums { grid-column: 2; justify-content: flex-start; } }
 .step__name { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
 .step__under { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .step__why { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

@@ -147,7 +147,7 @@ test('the matter is whole from any step of it: what was found, the penalty, the 
 test('an open case with no deadline on record does not read as one with nothing due', async () => {
     const text = await read('/legal/cases/3', answers({ '/legal/entities/1/cases/3': one({ action_deadline: null }) }));
 
-    assert.match(text, /Answer by\nNo deadline recorded\nLodged ?Nobody has recorded the day this has to be answered\. That does not mean there is none\./);
+    assert.match(text, /Answer by\nNo deadline recorded\n[^]*?\nLodged ?Nobody has recorded the day this has to be answered\. That does not mean there is none\./);
 });
 
 test('a decided case says what was decided, and the next step against it opens already knowing what it contests', async () => {
@@ -162,7 +162,7 @@ test('a decided case says what was decided, and the next step against it opens a
     });
 
     await read('/legal/cases/3', given, {}, async (page) => {
-        assert.match(page.text(), /What was decided\nDec 20, 2026\nDecided\n[^]*What was decided\nThe penalty stands\.\nWhat it is about/);
+        assert.match(page.text(), /What was decided\nDec 20, 2026\nViolation[^\n]*\nObjection[^\n]*\nAppeal[^\n]*\nDecided\n[^]*What was decided\nThe penalty stands\.\nWhat it is about/);
         assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
         await page.click('Appeal this decision');
         await page.fill('Title (In English)', 'Second appeal');
