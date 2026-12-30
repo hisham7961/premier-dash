@@ -4,23 +4,23 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 197 | 889 | 445 |
-| A flow in bands (`flow`) | 44 | 1373 | 749 |
+| Ruled paper (`paper`) | 200 | 888 | 444 |
+| A flow in bands (`flow`) | 44 | 1374 | 750 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 313 | 1660 of 3589 | 835 |
+| Any of the three | 316 | 1661 of 3590 | 836 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (301 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (301 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (302 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (302 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (205 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (165 lines)
-- paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (115 lines)
+- paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (112 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (76 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (77 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -100,8 +100,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (301 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (301 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (302 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (302 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -481,7 +481,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.expansionStudy`: paper ×2, flow ×1; first components/legal/expansion/PlaceAnswer.vue:235
+- `web:legal.expansionStudy`: paper ×3, flow ×1; first pages/legal/ExpansionStudyPage.vue:281
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -695,7 +695,7 @@ Built of the new parts, and not finished:
 
 And 112 that wait for their redesign.
 
-## AI workforce and virtual office (147 of 265 lines)
+## AI workforce and virtual office (148 of 266 lines)
 
 Built of the new parts, and not finished:
 
@@ -762,6 +762,7 @@ Built of the new parts, and not finished:
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:NewEmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:PreviewScreen`: paper ×1; first kit/rows.dart:147
+- `phone:StepScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:StudioScreen`: paper ×1; first kit/rows.dart:147
 - `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
@@ -804,7 +805,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.creative_themes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.supply_rules`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.tolerances`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:enterprise.tolerances`: paper ×2, flow ×1; first components/marks/Gates.vue:30
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
 - `web:enterprise.money.way`: paper ×2, flow ×1; first components/enterprise/ties/WayStations.vue:68
@@ -818,8 +819,8 @@ Built of the new parts, and not finished:
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.cases`: paper ×1, flow ×1; first components/enterprise/ties/FacingRows.vue:54
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
-- `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43

@@ -20,3 +20,32 @@ export function placesOf(currency, ...values) {
 
     return Math.max(MINOR.get(currency), ...values.filter((value) => value !== null).map((value) => (String(value).split('.')[1] ?? '').replace(/0+$/, '').length));
 }
+
+const AMOUNT = /^(-?\d+(?:\.\d+)?) ([A-Z]{3}), where (-?\d+(?:\.\d+)?) \2 are usual\.$/;
+const COUNT = /^(-?\d+(?:\.\d+)?) records, where (-?\d+(?:\.\d+)?) are usual\.$/;
+/** What a source told on a day beside what is usual, as the server's sentence holds them, or null where the change is no figure. A test holds the sentence. */
+export function againstUsual({ says }) {
+    const text = says?.text ?? '';
+    const amount = AMOUNT.exec(text);
+    if (amount) return { found: amount[1], usual: amount[3], currency: amount[2] };
+    const count = COUNT.exec(text);
+
+    return count ? { found: count[1], usual: count[2], currency: null } : null;
+}
+
+/** The changes by who told them, and of one source by what they are of: the newest first, as they come. */
+export function bySource(drifts) {
+    const found = new Map();
+    for (const one of drifts) {
+        const its = found.get(one.source) ?? { source: one.source, drifts: [], lanes: new Map() };
+        const read = againstUsual(one);
+        const key = [one.source, one.dataset_title.text, one.kind_title.text, read?.currency ?? ''].join('|');
+        const lane = its.lanes.get(key) ?? { key, source: one.source, dataset: one.dataset_title, kind: one.kind_title, items: [] };
+        lane.items.push({ id: one.id, day: one.day, ...(read ?? { found: null, usual: null, currency: null }) });
+        its.lanes.set(key, lane);
+        its.drifts.push(one);
+        found.set(one.source, its);
+    }
+
+    return [...found.values()].map((its) => ({ ...its, lanes: [...its.lanes.values()] }));
+}

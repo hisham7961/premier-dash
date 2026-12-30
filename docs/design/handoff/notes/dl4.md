@@ -123,3 +123,11 @@ speaks larger where it has room. "Waiting for the business" is not said again on
 - `PaperSheets fills`: no taller than 340, and one or two of them carry their name as a title page does. The house of a portal page stands on a phone in the row of the pages.
 - `portal.reviews`, `portal.review`, `portal.notes`, `portal.log` at 390 were seen failed, forbidden and offline; every press of the log was tried with a finger.
 - The key in the hint of two rules that are one duty stays: the server takes only that shape, and the hint says which.
+
+## Looked at once more: files, parties, reports, recalls, borders, expansion, advisers, start of the portal
+
+- On a phone what can be done on a page stands at the end of the row of what it is asked for, where that holds one choice at most and both have room (`composables/useRoomInRow`); else it stays where the
+  page has it. `/legal/products/reports?entity=1` and `/legal/advisors` begin 52px higher; two choices (`engagements`) stay as they were. `rights.mjs` reads at 1440 alone and needs no `#row-acts` yet.
+- `expansionStudy`: how the question changed lies flat under what the rules cover, from left to right in both languages; on a phone it hangs as before.
+- Looked at and left as they are: the colours told of `crossing-document` (`marks.mjs` names none), the five things nobody wrote down on a report, the facts that join a name and a day (all are sentences).
+- RUN 52807840090 (product, pack, engagement, portal.papers, reports, requests, log, room) is not read.
