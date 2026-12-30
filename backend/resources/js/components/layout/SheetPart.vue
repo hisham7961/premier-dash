@@ -40,7 +40,9 @@ const heading = useId();
 .part__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .part__body { min-width: 0; }
 .part:not(.part--flush) .part__body { --table-inset: 0px; }
-.part--beside .part__body { display: grid; gap: var(--space-4); }
+.part--beside .part__body { display: grid; align-content: start; gap: var(--space-4); }
+/* What says that nothing is there yet is a line of the part and not a box in it. */
+.part:not(.part--flush) .part__body :deep(.state--line) { padding: 0; background: none; box-shadow: none; }
 /* A button is as wide as its words, wherever it stands. */
 .part--beside .part__body > :deep(:is(button, a)) { justify-self: start; }
 /* A table of a part is short: its head goes with it and has the ground of the part. */
@@ -52,7 +54,7 @@ const heading = useId();
 /* The sheet's own width, not the window's: the same part stands on a page and beside a register. */
 @container (min-width: 44rem) {
     .part--beside { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.4fr); gap: var(--space-6); }
-    .part--beside .part__head { display: block; margin: 0; }
+    .part--beside .part__head { display: grid; align-content: start; justify-items: start; margin: 0; }
     .part--beside .part__body:only-child { grid-column: 1 / -1; }
 }
 </style>

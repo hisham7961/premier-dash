@@ -14,8 +14,8 @@ const { opens } = useOpening();
 const host = ref(null);
 const width = useWidth(host, 760);
 const runsDown = computed(() => width.value / Math.max(1, props.items.length) < 128);
-/** The stretch before a station happened where the station was reached. */
-const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.items.slice(n + 1).some(({ state }) => ['done', 'now'].includes(state));
+/** The stretch before a station happened where the station was reached, and one that is still ahead was not, whatever was done after it. */
+const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.items[n].state !== 'ahead' && props.items.slice(n + 1).some(({ state }) => ['done', 'now'].includes(state));
 </script>
 
 <template>
