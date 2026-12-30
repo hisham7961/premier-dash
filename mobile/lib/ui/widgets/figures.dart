@@ -528,8 +528,7 @@ class _FigureLine extends StatelessWidget {
               figure.metric,
               kind: figure.kind,
               signed: figure.signed,
-              style: FigureSize.row
-                  .style(context)
+              style: (nought ? theme.textTheme.bodyMedium! : FigureSize.row.style(context))
                   .copyWith(color: nought ? colors.muted : figure.tone),
             ),
           ),
