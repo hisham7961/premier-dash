@@ -46,3 +46,9 @@ Stands (part 6): `messages` (each source that can tell is a lane, its address be
 
 - States: `ms.mjs` (four doors, everything), `ms2` (one that could tell, nothing came), `ms3` (all in order), `ms4` (a reader without a right), beside `look.mjs`. The invented world has no source that can tell, so the page alone stands on its first day there.
 - The list asks for `source` too, which the server knew and the page did not offer.
+
+Stands (part 7): `follows` (`marks/Abacus` over the three things an event can set off, whose choice beside it, ticks in the rows, what was changed here first).
+
+- State: `fo.mjs` beside `look.mjs` (two kinds changed here). The token of `viewer` in `tokens.json` is signed out on this server: other readers want a new one.
+- Moved on purpose in both: "Whose choice" is no column but the piece beside the lead; "As usual" is said there once; what an event sets off is a tick under its name; an address's acts are behind its round button; the "Kind" of a message stands under its name.
+- Not thought anew yet: files, file. To begin with: `files` holds files, what they belong to, known tables and empty tables one under the other, and wrote its counts as JSON in the release before; `file` 6 waits for a decision, 5 was taken back. Thought: the file that waits leads on lime, each source is a line complete up to a day with its files on it, known tables fold.

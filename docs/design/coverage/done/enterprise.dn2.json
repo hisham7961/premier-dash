@@ -582,6 +582,23 @@
       }
     }
   },
+  "web:enterprise.follows": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What does each kind of event set off in this company, and has anybody here changed it?",
+      "leads": "The kinds of event as beads over the three things they can set off and the line of those only written down, each with its count; beside it whether this company chose otherwise, and for which kinds.",
+      "why": "A black band with the number of kinds stood over a register whose effects were sentences. The effects are now the lines of a drawing and the columns of ticks under it, so what sets off much or nothing is seen as a shape. What was changed here is named beside the lead with its way back to the usual, its rows come first and then the gravest, and the severity from which it holds is said once where all agree."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
+      "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
+    }
+  },
   "web:enterprise.holders": {
     "rethought": {
       "by": "dn2",
