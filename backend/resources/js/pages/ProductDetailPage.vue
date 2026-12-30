@@ -513,7 +513,7 @@ watch(() => route.params.id, () => load());
                     <Tile v-if="available && earns.length" :title="t('products.earns')" :hue="left === null ? null : 'violet'">
                         <template v-if="left !== null">
                             <p class="kept"><b class="big">{{ marginRow.reading.text }}</b> <span class="kept__of">{{ marginRow.label }} <EstimateMark :metric="marginRow.metric" /></span><ChangeBadge v-if="marginRow.change" v-bind="marginRow.change" /></p>
-                            <span class="kept__bar" :class="{ 'kept__bar--unsure': isEstimate(marginRow.metric) }" aria-hidden="true"><i :style="{ inlineSize: `${left}%` }" /></span>
+                            <span class="kept__bar" aria-hidden="true"><i :class="{ hatched: isEstimate(marginRow.metric) }" :style="{ inlineSize: `${left}%` }" /></span>
                         </template>
                         <dl class="earns">
                             <div v-for="item in earns.filter((one) => left === null || one !== marginRow)" :key="item.id">
@@ -592,8 +592,8 @@ watch(() => route.params.id, () => load());
 .kept b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .kept__of { font-size: var(--type-1); }
 .kept__bar { display: block; block-size: 18px; margin-block: var(--space-3) var(--space-2); overflow: hidden; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--on) 22%, transparent); }
-.kept__bar i { display: block; block-size: 100%; border-radius: var(--corner-pill); background: var(--on); }
-.kept__bar--unsure i { background: repeating-linear-gradient(135deg, var(--on) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 1px var(--on); }
+.kept__bar i { display: block; block-size: 100%; --hatch-line: var(--on); border-radius: var(--corner-pill); }
+.kept__bar i:not(.hatched) { background: var(--on); }
 /* A name, its figure and how far it moved: the figures under each other, and the movements too. */
 .earns { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; margin: 0; }
 .earns > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; column-gap: var(--space-4); padding-block: var(--space-3); }

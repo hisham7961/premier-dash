@@ -269,7 +269,7 @@ watch(() => filters.query, ask, { deep: true });
                     />
                 </template>
                 <template #cell-within="{ row }">
-                    <span class="within" :class="{ 'within--open': within(row) === null, 'within--over': within(row) === 1 }"><i v-if="within(row) !== null" :style="{ inlineSize: `${within(row) * 100}%` }" /><span class="sr-only">{{ within(row) === null ? t('products.costNotRecorded') : t(within(row) === 1 ? 'products.withinOver' : 'products.withinUnder') }}</span></span>
+                    <span class="within" :class="{ hatched: within(row) === null, 'within--over': within(row) === 1 }"><i v-if="within(row) !== null" :style="{ inlineSize: `${within(row) * 100}%` }" /><span class="sr-only">{{ within(row) === null ? t('products.costNotRecorded') : t(within(row) === 1 ? 'products.withinOver' : 'products.withinUnder') }}</span></span>
                 </template>
                 <template #cell-active="{ row }">
                     <StatusChip :tone="row.active ? 'positive' : 'neutral'" :label="row.active ? t('app.yes') : t('app.no')" />
@@ -297,9 +297,9 @@ watch(() => filters.query, ask, { deep: true });
 .best :deep([class*='hue-']) { --hue: var(--on); --hue-lit: var(--on); --hue-deep: var(--on); }
 .best :deep(.lanes__mark)::after { border-color: var(--on); background: var(--fill-a); }
 /* Goods cost amber, what the price leaves over them violet; a price nobody knows the cost of is hatched. */
-.within { display: block; overflow: hidden; block-size: 14px; min-inline-size: 96px; border-radius: var(--corner-pill); background: var(--violet-hue); }
+.within { display: block; overflow: hidden; block-size: 14px; min-inline-size: 96px; border-radius: var(--corner-pill); }
+.within:not(.hatched) { background: var(--violet-hue); }
 .within i { display: block; block-size: 100%; border-inline-end: 3px solid var(--tile); background: var(--amber-hue); }
-.within--open { background: repeating-linear-gradient(135deg, var(--text-3) 0 1px, transparent 1px 6px); box-shadow: inset 0 0 0 1px var(--edge); }
 .within--over i { border: 0; background: var(--coral-hue); }
 .no-cost {
     color: var(--text-muted);
