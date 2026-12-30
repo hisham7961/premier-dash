@@ -36,6 +36,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One choice, where the version has come, with the sentence that nothing is approved by it beside the button; a sheet no larger than its question, over the rule it speaks of."
     }
   },
   "dialog:legal.scenario.form.which": {
@@ -62,6 +67,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "It asks for the file or the words of this one source and for nothing else, names the source in its head, and what becomes of them stands by the button."
     }
   },
   "filter:ComplianceModulePage": {
@@ -612,6 +622,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Four answers in one bar told by filling and not by hue alone: whole, hatched, teal, groove. The count stays legible inside the narrowest part, also on a telephone in the dark, and bars under each other share one measure."
     }
   },
   "part:legal/duty/AnswerKey": {
@@ -623,6 +638,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "A small sample of each filling beside its word, with a count only for the two that stand nowhere else in the window, and a word that leads to its duties is a link."
     }
   },
   "part:legal/duty/DiscoveryTabs": {
@@ -634,6 +654,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Every company and one company, two words with a line under the one that is open, above the lead of both pages at the same height, so going over and back moves nothing else."
     }
   },
   "part:legal/governance/AuthorityRows": {
@@ -744,6 +769,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Names that flow in one line, each a link, where rows of noughts would have pushed the places with law off the window."
     }
   },
   "part:legal/law/CaseRows": {
@@ -755,6 +785,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Expected beside given in the same writing of figures, so a case that came out wrong is seen by the two amounts and then explained; those that hold stay quiet."
     }
   },
   "part:legal/law/CostOfChange": {
@@ -766,6 +801,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The sum for one company first, then the tax that moves and the rule that moves it; a change without an amount keeps its place with the reason, and Not available was seen said so where the company had no figures."
     }
   },
   "part:legal/law/Differences": {
@@ -777,6 +817,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Field by field, what it was struck and what it is in full ink, side by side where there is room; a field that did not change is not drawn at all."
     }
   },
   "part:legal/law/FormsTable": {
@@ -799,6 +844,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One word beside a place and only where it departs from the others, so Switched off is met and never skimmed over among equal labels."
     }
   },
   "part:legal/products/SeeToFirst": {
@@ -854,6 +904,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One thing at a time under its tabs: a file, with its name once chosen and the kinds that are taken, or a field ten lines high for the words. It opens the same from the source and from its copies."
     }
   },
   "part:legal/source/ChangeRows": {
@@ -865,6 +920,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "What moved in the text is the largest line, two passages changed and one added, with the day, whom it concerns and who has it as three facts at the foot; alone in its block it fills it from head to foot."
     }
   },
   "part:legal/source/ReadWords": {
@@ -876,6 +936,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The words of the law on a sheet wide enough to read, in their own direction whatever the language of the page, with what is known of the copy in a line above them."
     }
   },
   "part:legal/source/SourceFacts": {
@@ -890,7 +955,12 @@
       "by": "dl2",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Name and answer in two columns that keep their line on blue, on ink and on the sheet alike; the address is underlined and the rest is plain."
+    }
   },
   "part:legal/source/TextComparison": {
     "rethought": {
@@ -901,6 +971,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Passage under passage, struck words and added words differ by line and by ground, so the change is read without colour too; passages that stayed the same are folded with their number."
     }
   },
   "part:marks/GateLine": {
@@ -923,6 +998,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "A ring with one field for each named thing, filled where it is held; at the size of a thumb and at the size of a lead it still counts right, and in the dark the empty fields stay visible."
     }
   },
   "tabs:BringText.as": {
@@ -936,6 +1016,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "File or words, two short tabs over one field that changes with them; what was typed in one is not mixed with the other."
     }
   },
   "tabs:TryPolicy.days": {
@@ -1064,6 +1149,11 @@
         "words": "A part of the sheet; what it would cost opens under the company asked about",
         "looked": "dl2, in the pictures"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The old and the new text lie passage by passage with what was struck and what was added in the line itself, and the decision with its cost for a company stands beside it. The way from found to decided is solid only as far as somebody went."
     }
   },
   "web:legal.controls": {
@@ -1299,6 +1389,11 @@
         "looked": "dl2 opened Kuwait and a company from it"
       },
       "part:legal/duty/DutiesByActivity": "what is still to be read stands apart from what the rules answered"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One bar divides twenty-five duties into apply, not known and exempt, and the same bar repeats for each place on the same measure. The amber block counts only what cannot be decided; the companies nobody has gone through and Delaware without a rule are named under it as links."
     }
   },
   "web:legal.discovery.duties": {
@@ -1321,6 +1416,11 @@
         "words": "the missing pieces, the one most duties wait for first",
         "looked": "dl2 followed the way to the tax classification of a company"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "For one company the bar says sixteen apply and the amber block says which fact is missing and which duties it holds up, so the next step is a fact to record and not a table to read. Each duty has its day first, then why it applies, then the version of the law. Choices nothing answers offer their way back."
     }
   },
   "web:legal.governance": {
@@ -1601,6 +1701,11 @@
         "words": "A rule by its name and kind, what it says beside it, and the day it holds from once for all where it is the same.",
         "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The seal has fourteen fields and fills only those with a rule in force, so Dubai with two and Kuwait with all are unlike at a glance. Its subjects open beside the list. Who writes the law, where it is read and what is drafted from it are parts of one sheet now, and an empty one is a line."
     }
   },
   "web:legal.jurisdictions": {
@@ -1620,6 +1725,11 @@
         "words": "Opens from the piece that counts the places",
         "looked": "dl2, in the browser and in the test of the page"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Seven places with rules lead over a dot for each of the twenty-four, and every country is a piece with its ring, Kuwait on blue because all fourteen subjects are held. Its emirates and zones stand inside it, those without a word of law as names. Finding and adding a place are in the lead."
     }
   },
   "web:legal.monitoring": {
@@ -1651,6 +1761,11 @@
         "words": "a thin ring that opens at its top for the name that stands in it",
         "looked": "dl2 at 1440 and 1920, both grounds"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Thirteen of sixteen subjects where something was found, each under its name with what was found, and in amber only what could not be looked at. The next looks lie along their days. One subject opens on its last find with the earlier looks under it, and a company that was never looked at is told so."
     }
   },
   "web:legal.presence": {
@@ -1718,6 +1833,11 @@
         "words": "A part of the sheet; its answer stands beside a line and in no box",
         "looked": "dl2, in the pictures"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The rate itself is the largest thing on the page and its sentence reads like a clause; the condition stands as a tree in words, the cases as rows that say expected and given. A draft names in the margin what it still wants. The forbidden and the missing rule each say so without an empty frame."
     }
   },
   "web:legal.rule.write": {
@@ -1765,6 +1885,11 @@
         "words": "conditions read out, unfinished ones open",
         "looked": "dl2 added an empty condition and an empty group"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The boxes are on one side and the rule they make is read out in words on the other while they are filled, with what is still wanted named under it. The case and the look at another day open from the part they test; the long form never loses its place because the reading stays beside it."
     }
   },
   "web:legal.rules": {
@@ -1786,6 +1911,11 @@
         "words": "the law on record as one sheet: a subject a row, a place a column, and where they meet the version that is held there",
         "looked": "dl2 at 1440, with a version being prepared under one in force"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Subjects run down and places across on one ink sheet, so 37 versions are found by where they meet; a plain blue field is the usual version, hatching is what is not yet in force, and the lime block holds the two packs being written with what each still wants. On a phone the subjects come six at a time."
     }
   },
   "web:legal.scenario": {
@@ -1927,7 +2057,12 @@
         "what": "a source that was found by itself and not taken up",
         "why": "Its page is still what the search made it; it was not laid out anew here."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Whether it was read in time stands as a sentence over its own lane, the change that waits hangs from the corner in lime, and the facts are on blue with the address as a link. How it is followed closes the page as three questions with their answer and their button."
+    }
   },
   "web:legal.sources": {
     "rethought": {
@@ -1987,6 +2122,11 @@
         "words": "whether the law is looked for by itself, in one large word, what today has taken of each measure of a day on a bar, and beside it the sites named or ruled out",
         "looked": "dl2 at 1440 in both languages and grounds, and at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Every watched source has a lane that runs to its next reading; the one that is late is coral over its whole length and the white tick says when it was due. The changed text waits on lime with three choices over it. The hundred and more that nobody watches are said once under the list."
     }
   },
   "web:legal.technology": {
