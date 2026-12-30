@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36499,
+    "count": 36501,
     "web_count": 33625,
-    "handset_count": 22751,
+    "handset_count": 22753,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -28326,6 +28326,7 @@
         "strategy.phone.brief.weighed",
         "strategy.phone.brief.with",
         "strategy.phone.brief.without",
+        "strategy.phone.inbox.first",
         "strategy.phone.office.before",
         "strategy.phone.office.next",
         "strategy.phone.office.points",
@@ -28343,6 +28344,7 @@
         "strategy.phone.room.settled",
         "strategy.phone.room.stand",
         "strategy.phone.room.unsettled",
+        "strategy.phone.today",
         "strategy.phone.tower.after",
         "strategy.phone.tower.calm",
         "strategy.phone.tower.next",

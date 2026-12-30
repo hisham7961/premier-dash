@@ -35,6 +35,17 @@
 - The options of a question have the hues of `huesOfOptions`, leaving things as they are an outline; a stage of a question that of `hueOfStage` (`board/session_lead.dart`). Options stand on one line of nought to a hundred from left to right in both languages.
 - `asSaid` is for a sentence of the server as the name of a row; what somebody wrote as a name stays `isolated`.
 
+**Stands as well:** DecisionsScreen (`board/decisions_screens.dart`, `board/decisions_lead.dart`) and RequestScreen (same file).
+
+- A matter of the inbox is a `FoldRow`: its way in and its acts stand under it. `_kept` holds the first page of a list as it stands with nothing narrowed, and what leads is made of that; a press on a gravity (`WhatWaits`) narrows the list and leaves the lead.
+- What is past its day is the deck on lime, else the gravest that is the reader's own; what is nobody's or another's is never on lime.
+- A request is read on black and answered on lime under it (`_asked`, `_answer`): approve and refuse of the same size, taking back quiet. `hueOfRequest` for its states.
+- `RequestLine` of the law (`legal/approval_sheet.dart`) sets what somebody typed at the reader's edge.
+
+**Next, not begun:** DecisionScreen, AccountabilityScreen, PlansScreen, PlanScreen, ObjectivesScreen. Thought of already: the decision leads with what was chosen (or what there is to choose from) over its stages, the next step on lime, its parts as `FoldRow`s in place of the tabs; accountability with what came against what was expected on one line, whether it was carried out in teal, lessons that wait on lime; plans with the plan in force and the state of its key results, the version that waits on lime; objectives with the key result farthest behind in amber and all of them on one way.
+
+**Slow machine:** where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
+
 **Still as before:** `DecisionContent`, `OptionsJudged` and `moneyOfOptions` belong to DecisionScreen as well: whoever takes that page can lead it with `OptionsOnScale` and `JudgedBy`. The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
 
-**To look at it:** `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.
+**To look at it:** `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.
