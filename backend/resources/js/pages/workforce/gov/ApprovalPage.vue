@@ -148,5 +148,7 @@ function act(what) {
 .says__state { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .says__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; color: inherit; font: inherit; }
 .says__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-2); align-items: start; }
+.ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-2); }
+/* Who may decide is the longest of them: what it cost stands beside it, under the two short ones. */
+@media (min-width: 1240px) { .ask { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; } .ask > :first-child { grid-row: 1 / 3; } .ask > :nth-child(4) { grid-column: 2 / -1; } }
 </style>

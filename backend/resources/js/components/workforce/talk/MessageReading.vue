@@ -1,6 +1,6 @@
 <script setup>
 /*
- * One message read beside its list: who wrote it to whom, its words large, the piece of work it is about and the answer to it, on one ink piece; what
+ * One message read beside its list: the face of whoever wrote it, its words large, the piece of work it is about and the answer to it, on one ink piece; what
  * was written before it and after it stands under that. It counts as read only once somebody opened it, and not because it lies first.
  */
 import { computed, watch } from 'vue';
@@ -49,8 +49,8 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
 <template>
   <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
     <Tile rank="lead" class="reading" :title="word(`subject.${about.kind}`)">
-      <p class="reading__about"><OpenableName :to="about.to ?? null"><bdi>{{ name ?? word(`closedAbout.${about.kind}`) }}</bdi></OpenableName></p>
-      <ol class="reading__thread"><MessageWhole v-for="one in thread" :key="one.id" :message="one" /></ol>
+      <p v-if="name" class="reading__about"><OpenableName :to="about.to ?? null"><bdi>{{ name }}</bdi></OpenableName></p>
+      <ol class="reading__thread"><MessageWhole v-for="one in thread" :key="one.id" :message="one" faced /></ol>
       <p v-if="may.includes('write')" class="reading__acts"><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="answer">{{ word('answer') }}</UiButton></p>
     </Tile>
   </RecordState>
@@ -61,6 +61,6 @@ const answer = () => dialog.ask(write({ about: { ...about.value, name: name.valu
 .reading { min-block-size: 100%; }
 .reading p { margin: 0; }
 .reading__about { font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.reading__thread { margin: var(--space-3) 0; padding: 0; list-style: none; }
-.reading__thread :deep(.whole__words) { max-inline-size: 34ch; font-size: var(--type-4); line-height: var(--leading-read); font-weight: var(--weight-name); color: var(--text); }
+.reading__thread { margin: 0; padding: 0; list-style: none; }
+.reading__thread :deep(.whole__words) { max-inline-size: 30ch; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
 </style>
