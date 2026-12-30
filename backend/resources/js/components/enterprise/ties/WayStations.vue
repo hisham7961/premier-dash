@@ -26,7 +26,7 @@ const route = useRoute();
 const HUES = { order: 'violet', charge: 'azure', payout: 'teal', movement: 'azure', refund: 'coral', dispute: 'coral', parcel: 'amber', return: 'amber' };
 const SHOWN = 3;
 const isHere = (side) => side.key === props.start.key && side.origin === props.start.origin && side.kind.key === props.start.kind.key;
-const station = (sides, count, more) => ({ kind: sentenceOf(sides[0].kind.title, locale.value), hue: HUES[sides[0].kind.key] ?? 'sky', count, left: Math.max(0, count - sides.length), ...more,
+const station = (sides, count, more) => ({ kind: sentenceOf(sides[0].kind.title, locale.value), hue: HUES[sides[0].kind.key] ?? 'sky', count, beyond: Math.max(0, count - sides.length), ...more,
     isHere: sides.some(isHere), first: sides.slice(0, SHOWN), rest: sides.slice(SHOWN) });
 const stations = computed(() => [
     ...props.levels.filter(({ sides }) => sides.length > 0).map((level) => station(level.sides, level.count, { key: String(level.key) })),
@@ -52,7 +52,7 @@ const stations = computed(() => [
           </div>
         </component>
       </template>
-      <p v-if="one.left > 0" class="way__quiet">{{ t('enterprise.ties.andMore', { n: one.left }) }}</p>
+      <p v-if="one.beyond > 0" class="way__quiet">{{ t('enterprise.ties.andMore', { n: one.beyond }) }}</p>
     </li>
     <li v-if="ends" class="way__one is-asked is-end"><span class="way__mark" aria-hidden="true" /><p class="way__kind">{{ ends }}</p></li>
   </ol>
@@ -80,7 +80,7 @@ a.way__name { text-decoration-line: underline; text-underline-offset: 4px; }
 .way__quiet { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 @media (max-width: 900px) {
     .way { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .way__one { padding-inline-start: calc(28px + var(--space-4)); padding-block-end: var(--space-6); }
+    .way__one { padding-inline-start: var(--space-7); padding-block-end: var(--space-6); }
     .way__one:last-child { padding-block-end: 0; }
     .way__mark { position: absolute; inset-block-start: 0; inset-inline-start: 0; margin: 0; }
     .way__one + .way__one::before { display: none; }

@@ -41,7 +41,7 @@ const rows = computed(() => (isOpen.value ? all.value : all.value.slice(0, SHOWN
     <li v-for="tie in rows" :key="tie.id">
       <p v-if="brief" class="ties__pair">
         <template v-for="(side, i) in tie.shown" :key="`${side.kind.key}${side.key}`"><span v-if="i > 0" class="ties__thread hue-teal" :class="{ 'is-asked': isAsked(tie) }" aria-hidden="true" />
-          <span><small>{{ say(side.kind.title) }}</small> <bdi v-if="side.name">{{ side.name }}</bdi><template v-if="side.hidden || side.gone"> {{ t(side.hidden ? 'enterprise.ties.hidden' : 'enterprise.ties.gone') }}</template></span></template>
+          <span><small>{{ say(side.kind.title) }}</small>{{ ' ' }}<bdi v-if="side.name">{{ side.name }}</bdi><template v-if="side.hidden || side.gone">{{ ' ' }}{{ t(side.hidden ? 'enterprise.ties.hidden' : 'enterprise.ties.gone') }}</template></span></template>
         <ViewFigure v-if="tie.amount" class="ties__sum" :metric="tie.amount" />
       </p>
       <template v-else><SideLine v-for="side in tie.shown" :key="`${side.kind.key}${side.key}`" :side="side" :amount="tie.shown.length === 1 ? tie.amount : null" /></template>

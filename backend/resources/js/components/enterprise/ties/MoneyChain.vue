@@ -29,7 +29,7 @@ const at = (stage, currency) => stage.rows.find((one) => one.currency === curren
 .chain { display: grid; grid-template-columns: repeat(var(--stages), minmax(0, 1fr)); gap: var(--space-5) var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .chain__stage { display: grid; grid-template-rows: subgrid; grid-row: span var(--lines); align-content: start; min-width: 0; }
 .chain__name { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 calc(var(--space-3) * -1); font-size: var(--type-2); font-weight: var(--weight-name); }
-.chain__none span { display: block; block-size: 22px; margin-block-end: calc(22px + var(--space-2)); border-block-end: 2px dashed var(--hatch); }
+.chain__none span { display: block; block-size: var(--space-5); margin-block-end: calc(var(--space-5) + var(--space-1)); border-block-end: 2px dashed var(--hatch); }
 .chain__none p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 @media (max-width: 900px) {
     .chain { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
