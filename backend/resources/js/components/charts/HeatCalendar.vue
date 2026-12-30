@@ -16,6 +16,7 @@ import { figureProps, frameOf, frameProps, useSay } from './say.js';
 import { known, slotAt, wideAs } from './scale.js';
 import { useWidth } from './width.js';
 import { formatDate, formatDateRange } from '../../lib/format.js';
+import { daysIn } from '../../lib/intl.js';
 
 const props = defineProps({
     ...frameProps,
@@ -54,7 +55,7 @@ const NAMES = 20;
 const tall = computed(() => NAMES + 7 * pitch.value + 8);
 /** As wide as the longest name of a weekday. */
 const side = computed(() => Math.ceil(Math.max(...weekdays.value.map((name) => wideAs(name, 7.6)))) + 10);
-const formatter = (options) => new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar' : 'en', { timeZone: 'UTC', ...options });
+const formatter = (options) => daysIn(locale.value === 'ar' ? 'ar' : 'en', { timeZone: 'UTC', ...options });
 const weekdays = computed(() => { const one = formatter({ weekday: 'short' }); return Array.from({ length: 7 }, (_, index) => one.format(new Date(Date.UTC(1970, 0, 4 + index)))); });
 const monthOf = (week) => all.value[week.find((day) => day !== null)].date.slice(0, 7);
 const months = computed(() => bands.value.map((band) => {

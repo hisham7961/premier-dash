@@ -8,6 +8,7 @@ import StateMark from '../shared/StateMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { clockInView } from '../../../lib/format.js';
+import { daysIn } from '../../../lib/intl.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -25,7 +26,7 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.results.${key}`, values);
 const title = computed(() => (props.result.is_closed_to_you ? word('closed') : props.own ? word('number', { n: props.result.number }) : props.result.title ?? word('number', { n: props.result.number })));
 /** By the clock of the office, as the day it stands under. */
-const hour = (at) => new Intl.DateTimeFormat('en-GB', { timeZone: clockInView(), hour: '2-digit', minute: '2-digit' }).format(new Date(at));
+const hour = (at) => daysIn('en-GB', { timeZone: clockInView(), hour: '2-digit', minute: '2-digit' }).format(new Date(at));
 </script>
 
 <template>
