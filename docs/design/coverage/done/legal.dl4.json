@@ -542,7 +542,13 @@
       "by": "dl4",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the direction in a word and the two ways it rests on; the amount of the paper is what it is about and stands beside them, so it comes late on a phone."
+      }
+    ]
   },
   "web:legal.engagement": {
     "rethought": {
@@ -849,7 +855,13 @@
     "seen": {
       "by": "dl4",
       "on": "2026-12-30"
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "How many days the room stays open leads as a word at the largest size; the figures under it are days of papers and come later on a phone."
+      }
+    ]
   },
   "web:legal.product": {
     "rethought": {

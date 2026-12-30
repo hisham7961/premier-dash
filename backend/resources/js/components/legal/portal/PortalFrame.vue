@@ -98,7 +98,7 @@ const terms = computed(() => [
       <FactList :facts="terms" />
     </Tile>
     <ResourceState v-else-if="resource" :resource="resource" :rows="rows">
-      <template v-if="form" #coming="{ state, closed }"><PageComing :state="state" :told="closed" :form="form" @retry="resource.load()" /></template>
+      <template v-if="form" #coming="{ state, closed }"><PageComing :state="state" :told="closed" :form="form" words @retry="resource.load()" /></template>
       <slot />
     </ResourceState>
     <slot v-else />
