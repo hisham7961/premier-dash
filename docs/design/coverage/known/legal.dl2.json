@@ -680,6 +680,21 @@
       "page": "legal.rules",
       "what": "\"جزء من الدولة\" does not offer",
       "why": "With the Emirates chosen the second choice offers the whole country and all ten of its parts, as it did; opened by hand in Arabic. The round read it before the parts had come."
+    },
+    {
+      "page": "legal.controls.module",
+      "what": "^(ضابطان معرَّفان\\.|# controls are defined\\.|لا ضوابط معرَّفة\\.|اثنان منها غير موصوفين بالكامل.*|# are not fully described.*|لا يوجد هنا ما يُقاس عليه\\. لم يُعرَّف أي ضابط.*)$|^2 \"are not fully described",
+      "why": "The controls lead with how many failed at the last test of how many there are, so their number stands in the figure itself. Under it one line says that no share can be given, how many are not fully described and that none of those is counted. A company without any reads 'no control yet'."
+    },
+    {
+      "page": "legal.(controls|technology)\\.(record|requirement|module)|legal.rule",
+      "what": "^\"(الشركات المعروضة: كل الشركات|Companies shown: All companies)\" is ",
+      "why": "The choice of companies in the bar of the frame is called by its choice; the frame gives it that name on every page."
+    },
+    {
+      "page": "legal.technology.record",
+      "what": "^GET /legal/(jurisdictions|tasks/people|entities/\\d+/(compliance-records|documents|compliance-workflows))\\?|^(PATCH|POST) /legal/entities/\\d+/compliance-records/\\d+(/(review-task|status))?\\?|^POST /legal/entities/\\d+/compliance-workflows/\\d+/runs\\?|^\"(الدولة|المسؤول|المستند الذي يستند إليه)\"$",
+      "why": "Correcting an entry, asking for a review, starting steps and changing its state stand in the lead of the entry. All four were pressed by hand on the way of making a contract, where the round had sent them: the dialogs have their fields and ask the same addresses, and the state was changed. The round sent them from another entry this time."
     }
   ]
 }
