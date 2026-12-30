@@ -24,7 +24,7 @@ const drawn = computed(() => props.scales.map((one) => {
 <template>
   <ul class="scales" :class="{ 'is-slim': slim }">
     <li v-for="one in drawn" :key="one.key" :class="{ 'is-over': one.isOver }">
-      <p><b class="num">{{ one.count }}</b><span>{{ one.name }}</span></p>
+      <p><b :class="{ num: !/[\u0600-\u06ff]/.test(one.count) }">{{ one.count }}</b><span>{{ one.name }}</span></p>
       <span v-if="one.due || one.limit" class="scales__room" aria-hidden="true"><i v-if="one.due" class="is-due" :style="{ inlineSize: one.due }" /><i v-if="one.used > 0" :style="{ inlineSize: one.full }" /><em v-if="one.limit" :style="{ insetInlineStart: one.limit }" /></span>
       <small v-if="one.says">{{ isolateFigures(one.says) }}</small>
     </li>

@@ -82,9 +82,9 @@ page in `frame/PagesRow` cut on a phone (shared). The word "us" of the field of 
 - Finds: each place once with its fit, and every time it was found beside it (`look/FoundPlaces`).
 - Watchlists: the signal names every kind of waiting. A list: rules beside the lanes, the one change folded. A followed thing: its value large over the lane since the last visit (`SeenLanes bare`).
 - Research and one search: words that left are underlined by where each is from (`look/OriginWords`, `OriginKey` once over them, `SentWords`); searches stand by what was looked for (`RunsByKind`); sites read by what came of the visit (`ReadPlaces`).
-- Accountability: a disc for each decision up to twelve (`CarriedOut`, also on the advice page of the workforce); a lesson large in its own words (`LessonRows`).
+- Accountability: a disc for each decision up to twelve (`CarriedOut`); a lesson large in its own words (`LessonRows`).
 - A site: its pages by kind, three to a row, the time as a bar (`SitePages`). Advice: two beside each other.
 - Looked at and left as they stand: find, gaps, channels, exclusions, readPage.
 - `ScoreRose` says what each part adds, and how much is known also where there is no score.
 
-Proof RUN 52636972454 (ten pages of the third hand) is worked through; its reasons stand in the known file. Proof of the 18 pages above: RUN 52646936644, not read yet.
+Proof RUN 52636972454 (ten pages of the third hand) is worked through; its reasons stand in the known file. Proofs not read yet: RUN 52646936644 (the 18 pages above) and RUN 52648727519 (rival, rivalsCompare, rivalsChanges, assets, coverage, brandScore, after `ScoreRose`).
