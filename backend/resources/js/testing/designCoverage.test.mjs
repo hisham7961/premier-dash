@@ -110,6 +110,20 @@ test('what a page asks for, and what it would send, is compared as well', () => 
     assert.equal(lost(compared(page(), { ...page(), asks: [], presses: [{ ...page().presses[0], asks: [...page().presses[0].asks, ...page().asks] }] })), 0, 'asked by a press instead of at once');
 });
 
+test('which companies a walk chose on its way is the walk\'s matter, and whether a page follows the switch is the page\'s', () => {
+    const press = (name, asks) => ({ path: [name], asks, things: [] });
+    const chosen = (...ids) => ({ method: 'PUT', to: '/companies/selection', sent: JSON.stringify({ companies: ids }) });
+    const read = (to, ...ids) => ({ method: 'GET', to: `${to}?${ids.map((id) => `companies[]=${id}`).join('&')}&page=2` });
+    const walk = (...presses) => page({ asks: [{ method: 'GET', to: '/orders?companies[]=1' }], presses });
+    const between = (...both) => comparedAll([both[0]], [both[1]])[0].asks.map(({ kind, what }) => `${kind} ${what}`);
+    const switched = walk(press('Apply', [chosen(1, 2), read('/orders', 1, 2)]), press('More', [read('/orders/more', 1, 2)]));
+    assert.deepEqual(between(switched, walk(press('More', [read('/orders/more', 1)]), press('Apply', [chosen(2), read('/orders', 2)]))), [], 'switched before the press or after it, and to others');
+    assert.deepEqual(between(switched, walk(press('Apply', [chosen(1, 2), read('/orders', 1, 2)]), press('More', [read('/orders/more', 1)]))), [], 'opened anew between two presses');
+    assert.match(between(switched, walk(press('Apply', [chosen(1, 2), read('/orders', 1)]), press('More', [read('/orders/more', 1, 2)]))).join(), /^gone GET \/orders\?companies\[\]=1&page=2, by a press$/, 'one that does not follow the switch');
+    assert.match(between(switched, walk(press('Apply', [chosen(1, 2), read('/orders', 1, 2)]), press('More', [read('/orders/more', 3)]))).join(), /^gone GET \/orders\/more/, 'one that asks for a company nobody chose');
+    assert.match(between(switched, walk(press('More', [read('/orders', 1), read('/orders/more', 1)]))).join(), /^gone PUT \/companies\/selection/, 'the switch itself is still looked for');
+});
+
 test('a form many pages share is looked for where it was gone through', () => {
     const shared = { path: ['Period'], over: 'Period', form: 'aa', asks: [], things: [at('act', { n: 'Last month', role: 'button' })] };
     const [one, other] = [page({ presses: [...page().presses, shared] }), page({ name: 'budgets', address: '/budgets' })];

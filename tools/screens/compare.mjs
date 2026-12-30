@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compared, explained, flat, formsOf, lost, place, poolOf } from './tour/compared.mjs';
+import { asFirstScoped, compared, explained, flat, formsOf, lost, place, poolOf } from './tour/compared.mjs';
 import { keptBefore, toldIn } from './tour/kept.mjs';
 
 const KNOWN = fileURLToPath(new URL('../../docs/design/coverage/known', import.meta.url));
@@ -61,7 +61,8 @@ export function explainedHere(found, page, reasons) {
 const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
 
 /** Every page of a run beside itself in another. */
-export function comparedAll(before, after, { renamed = [], reasons = [], fits = () => true } = {}) {
+export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits = () => true } = {}) {
+    const [before, after] = [wasTold.map((one) => asFirstScoped(one)), isTold.map((one) => asFirstScoped(one, { isHeld: true }))];
     const now = new Map(after.map((one) => [keyOf(one), one]));
     const windowOf = ({ reader, language, width }) => `${reader} ${language} ${width}`;
     // What stands round every page is held once for each reader and window, and belongs to every page after.

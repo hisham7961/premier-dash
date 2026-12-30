@@ -33,7 +33,7 @@ const quiet = computed(() => props.line.filter(Boolean).join('. '));
   <div class="record" :class="{ 'record--two': slots.beside }">
     <div class="record__side"><Tile rank="lead" :title="kind" :wide="12" class="record__lead">
       <div class="record__says" :class="`hue-${hue}`">
-        <p class="record__said" :class="{ 'record__said--long': said.length > 90 }"><i :class="{ 'is-open': open }" aria-hidden="true" /><q v-if="quoted"><bdi dir="auto">{{ said }}</bdi></q><bdi v-else :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ sentenceIn(said, locale) }}</bdi></p>
+        <p class="record__said" :class="{ 'record__said--long': said.length > 90 }"><i :class="{ 'is-open': open }" aria-hidden="true" /><bdi v-if="quoted" dir="auto"><q>{{ said }}</q></bdi><bdi v-else :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ sentenceIn(said, locale) }}</bdi></p>
         <p v-if="quiet" class="record__line">{{ isolateFigures(quiet) }}</p>
         <slot />
       </div>
@@ -56,9 +56,4 @@ const quiet = computed(() => props.line.filter(Boolean).join('. '));
 .record__beside { display: grid; gap: var(--space-4); align-content: stretch; min-width: 0; }
 @media (min-width: 1080px) { .record--two { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 /* The marks stand inside the words they hold, so they keep their sides where the line is of the other direction. */
-.record__said q::before, .record__said q::after { content: none; }
-.record__said q bdi::before { content: open-quote; }
-.record__said q bdi::after { content: close-quote; }
-.record__said q bdi:dir(ltr) { quotes: '“' '”'; }
-.record__said q bdi:dir(rtl) { quotes: '«' '»'; }
 </style>

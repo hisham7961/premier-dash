@@ -69,7 +69,7 @@ const reaches = (end) => props.rows.find(({ key }) => key === (near.value ?? cho
     .threads { grid-template-columns: minmax(0, 1fr); }
     .threads__lines, ul.threads__ends { display: none; }
     .threads ul { grid-auto-rows: auto; gap: var(--space-1); }
-    .threads__rows button { flex-direction: column; align-items: start; justify-content: center; gap: 2px; min-block-size: 52px; padding-block: var(--space-2); border-radius: var(--corner-inner); }
+    .threads__rows button { flex-direction: column; align-items: start; justify-content: center; gap: var(--space-1); min-block-size: 52px; padding-block: var(--space-2); border-radius: var(--corner-inner); }
     .threads__says { position: static; inline-size: auto; block-size: auto; clip-path: none; font-size: var(--type-1); font-weight: var(--weight-text); opacity: 0.86; }
 }
 </style>
