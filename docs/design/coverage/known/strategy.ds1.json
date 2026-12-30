@@ -1156,5 +1156,31 @@
       "what": "^\\S+ \"(عدد النتائج|الوقت|Results|Number of results|When)\"$",
       "why": "The words that were sent stand under the search they belong to: how many finds and which day are said once for the search, and no more beside each of its words."
     }
+  ],
+  "faults": [
+    {
+      "page": "strategy\\.rivalsChanges$",
+      "kind": "language",
+      "what": "\"راقب عن قرب\"",
+      "why": "The answer to a change was written down in Arabic by whoever proposed it, and is shown as it was written."
+    },
+    {
+      "page": "strategy\\.presence",
+      "kind": "language",
+      "what": "\"cedarline\\.example/[^\" ]+\"",
+      "why": "It is the address of a page, which is in no language."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "blank",
+      "what": "\\{words\\}",
+      "why": "The hint names the sign that is typed into an address where the words of a search belong, as the release before did."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "code",
+      "what": "\"gov\\.uk\"",
+      "why": "It is the name of a site that is read."
+    }
   ]
 }
