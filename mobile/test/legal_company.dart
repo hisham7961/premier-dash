@@ -757,6 +757,6 @@ extension ReadingARecord on LegalScreen {
       find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
       written,
     );
-    await tap('OK');
+    await tap('Take this day');
   }
 }

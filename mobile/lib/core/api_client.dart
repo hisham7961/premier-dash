@@ -8,8 +8,10 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:http/http.dart' as http;
 
+import '../l10n/strings.dart';
 import 'env.dart';
 
 class ApiException implements Exception {
@@ -295,9 +297,9 @@ class ApiClient {
     try {
       streamed = await _http.send(request).timeout(_timeout);
     } on TimeoutException {
-      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+      throw ApiException(status: 0, code: 'timeout', message: _says('state.errorBody'));
     } catch (_) {
-      throw ApiException(status: 0, code: 'network', message: 'network');
+      throw ApiException(status: 0, code: 'network', message: _says('state.offlineBody'));
     }
 
     // A file made under other rights is not saved. It is asked for again by whoever may still have it.
@@ -383,9 +385,9 @@ class ApiClient {
       final streamed = await _http.send(request).timeout(_uploadTimeout);
       response = await http.Response.fromStream(streamed);
     } on TimeoutException {
-      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+      throw ApiException(status: 0, code: 'timeout', message: _says('state.errorBody'));
     } catch (_) {
-      throw ApiException(status: 0, code: 'network', message: 'network');
+      throw ApiException(status: 0, code: 'network', message: _says('state.offlineBody'));
     }
 
     final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
@@ -611,9 +613,9 @@ class ApiClient {
       if (reported != null) serverContract = reported;
       return (response, token);
     } on TimeoutException {
-      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+      throw ApiException(status: 0, code: 'timeout', message: _says('state.errorBody'));
     } catch (_) {
-      throw ApiException(status: 0, code: 'network', message: 'network');
+      throw ApiException(status: 0, code: 'network', message: _says('state.offlineBody'));
     }
   }
 
@@ -685,6 +687,10 @@ class ApiClient {
     );
   }
 
+  /// What a refusal says where the server said nothing a person can read: neither the number of the protocol nor the
+  /// name of a code reaches the reader, since a screen shows [ApiException.message] as it stands.
+  String _says(String key) => Strings(Locale(locale))(key);
+
   ApiException _failure(http.Response response) {
     Map<String, dynamic> payload = const {};
     try {
@@ -718,7 +724,11 @@ class ApiClient {
     return ApiException(
       status: response.statusCode,
       code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
-      message: '${said ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
+      message: switch ((said, payload['error'])) {
+        (final String words, _) when words.isNotEmpty => words,
+        (_, final String words) when words.trim().contains(' ') => words,
+        _ => _says(response.statusCode == 403 ? 'state.forbiddenBody' : 'state.errorBody'),
+      },
       errors: errors,
       problems: problems,
       details: details,

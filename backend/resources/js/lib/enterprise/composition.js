@@ -229,7 +229,7 @@ function drawingOf(lead, tiles, blocks, hint) {
 }
 
 /** A figure that says somebody is needed: a number of things of which fewer is better. */
-const WAITS = /late|wrong|to_do|below|critical|bad|conflict|expired|left_over|failed|without|waiting|^open$/;
+const WAITS = /late|wrong|to_do|below|critical|bad|conflict|expired|left_over|without|waiting|^open$/;
 const isSignal = ({ key, value, is_more_better: isMoreBetter }) => isMoreBetter === false && WAITS.test(key) && unitOf(value) === 'count' && placeOf(value) > 0;
 
 /** The same figures told in several currencies, by currency: never on one scale and never one of them for all. Null where there is one. */
@@ -241,12 +241,28 @@ export function byCurrency(tiles) {
     return all.size > 1 && sizes.size === 1 && [...sizes][0] <= 2 ? [...all].map(([currency, of]) => ({ currency, tiles: of })) : null;
 }
 
+const isNobody = (cell) => cell === null || cell === undefined || (cell.text ?? cell) === '-';
+
 /**
- * @param {object[]} blocks the parts of a view, as the server gives them.
+ * A column of names that names nobody in any row is one nobody knows, and is said so once. Where it is the first, the next words are
+ * what the rows are read by.
+ */
+export function byWhatTellsThemApart(block) {
+    if (block.kind !== 'table' || block.rows.length < 2) return block;
+    const none = block.columns.filter(({ key, type }) => type === 'words' && block.rows.every(({ cells }) => isNobody(cells[key]))).map(({ key }) => key);
+    const name = none.includes(block.columns[0].key) ? block.columns.find(({ key, type }) => type === 'words' && !none.includes(key)) : block.columns[0];
+    if (none.length === 0 || name === undefined) return block;
+
+    return { ...block, columns: [name, ...block.columns.filter((column) => column !== name)], rows: block.rows.map((row) => ({ ...row, cells: { ...row.cells, ...Object.fromEntries(none.map((key) => [key, null])) } })) };
+}
+
+/**
+ * @param {object[]} whole the parts of a view, as the server gives them.
  * @param {string} view its key.
  * @returns {{ opening: object|null, rest: object[] }}
  */
-export function composed(given, view) {
+export function composed(whole, view) {
+    const given = whole.map(byWhatTellsThemApart);
     const hint = OPENINGS[view] ?? {};
     const isLast = (block) => hint.last?.includes(block.key) && (block.kind === 'said' || block.rows?.length === 1);
     const blocks = hint.last ? [...given.filter((block) => !isLast(block)), ...given.filter(isLast)] : given;
@@ -295,7 +311,7 @@ export function composed(given, view) {
         if (question !== null) return { opening: { register, needs, stands: null, drawing: { kind: 'figures', title: question.title, tiles: question.tiles } }, rest: blocks.filter((block) => !isTold(block)) };
         // Things that come on a day are laid along the days, and the first of them is what the view is about.
         const days = register.kind === 'table' && hint.days ? register.rows.filter(({ cells }) => cells[hint.days]) : [];
-        if (days.length > 1) return { opening: { register, needs, stands: null, drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => !isTold(block)) };
+        if (days.length > 1) return { opening: { register, needs, stands: null, first: hint.isFirst ? register.rows[0] : null, says: hint.says ?? [], drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => !isTold(block)) };
         const points = hint.points && register.kind === 'table' ? pointsOf(register, hint.points) : null;
         if (points !== null) return { opening: { register, needs, stands: null, isCounted: false, drawing: { kind: 'points', block: register, ...points } }, rest: blocks.filter((block) => !isTold(block)).map((block) => (block === register ? { ...block, isDrawn: true } : block)) };
         const stands = register.kind === 'table' ? standsOf(register) : null;
@@ -344,7 +360,7 @@ export function composed(given, view) {
     for (const tile of [...left.filter(({ key }) => hint.beside?.includes(key)), ...left.filter(({ key }) => !hint.beside?.includes(key))]) {
         if (beside.length === wanted) break;
         if (!isKnown(tile.value) || placeOf(tile.value) === 0 || hint.quiet?.includes(tile.key)) continue;
-        const hue = hueOfFigure(tile.key, taken);
+        const hue = hint.hues?.[tile.key] ?? hueOfFigure(tile.key, taken);
         taken.push(hue);
         beside.push({ ...tile, hue });
     }

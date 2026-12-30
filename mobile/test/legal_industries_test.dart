@@ -420,7 +420,7 @@ void main() {
     await page.tap('Activity');
     await page.tap('Trading');
     await page.tap('Since');
-    await page.tap('OK');
+    await page.tap('Take this day');
     await page.tap('Save');
 
     final [sent] = _written(page);
@@ -490,7 +490,7 @@ void main() {
     await page.tap('What it is');
     await page.tap('It sells there');
     await page.tap('Since');
-    await page.tap('OK');
+    await page.tap('Take this day');
     await page.tap('Save');
 
     expect(_written(page).single.body, {

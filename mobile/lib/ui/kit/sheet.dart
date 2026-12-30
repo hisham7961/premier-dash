@@ -30,29 +30,19 @@ Future<T?> openSheet<T>(
   isScrollControlled: true,
   useSafeArea: true,
   builder: _onItsClock(context, (sheet) {
-    final head = _SheetHead(title: title, about: about);
-    final foot = acts.isEmpty ? null : _SheetFoot(acts);
     if (fits) {
       return Ground(
         isSheet: true,
-        child: AboveKeys(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              head,
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, Space.four),
-                  child: Builder(builder: builder),
-                ),
-              ),
-              ?foot,
-            ],
-          ),
+        child: SheetFrame(
+          title: title,
+          about: about,
+          acts: acts,
+          child: Builder(builder: builder),
         ),
       );
     }
+    final head = _SheetHead(title: title, about: about);
+    final foot = acts.isEmpty ? null : _SheetFoot(acts);
 
     return Ground(
       isSheet: true,
@@ -95,6 +85,45 @@ Future<T?> openSheet<T>(
     );
   }),
 );
+
+/// A sheet as high as what it holds: its head, what it asks, and its acts at the foot, over the keys while they are up.
+/// [openSheet] makes it; a sheet whose foot changes while it stands is built of it.
+class SheetFrame extends StatelessWidget {
+  const SheetFrame({
+    super.key,
+    this.title,
+    this.about,
+    this.acts = const [],
+    this.isHeld = false,
+    required this.child,
+  });
+
+  final String? title;
+  final String? about;
+  final List<Widget> acts;
+
+  /// It is not drawn away with the finger, so it has no handle that says so.
+  final bool isHeld;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AboveKeys(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SheetHead(title: title, about: about, isHeld: isHeld),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, Space.four),
+            child: child,
+          ),
+        ),
+        if (acts.isNotEmpty) _SheetFoot(acts),
+      ],
+    ),
+  );
+}
 
 /// Keeps the foot of a sheet over the keyboard, and over the line of the system where there is none.
 class AboveKeys extends StatelessWidget {
@@ -226,7 +255,9 @@ class Choices<T> extends StatelessWidget {
 }
 
 class _SheetHead extends StatelessWidget {
-  const _SheetHead({this.title, this.about});
+  const _SheetHead({this.title, this.about, this.isHeld = false});
+
+  final bool isHeld;
 
   final String? title;
   final String? about;
@@ -237,16 +268,18 @@ class _SheetHead extends StatelessWidget {
     children: [
       SizedBox(
         height: Space.five,
-        child: Center(
-          child: Container(
-            width: 44,
-            height: 5,
-            decoration: BoxDecoration(
-              color: context.shades.edge,
-              borderRadius: BorderRadius.circular(Corner.pill),
-            ),
-          ),
-        ),
+        child: isHeld
+            ? null
+            : Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: context.shades.edge,
+                    borderRadius: BorderRadius.circular(Corner.pill),
+                  ),
+                ),
+              ),
       ),
       if (title != null)
         Padding(
@@ -283,6 +316,29 @@ class _SheetFoot extends StatelessWidget {
         children: [for (final act in acts) Expanded(child: act)],
       ),
     ),
+  );
+}
+
+/// Asks for one day, in the clothes of the app. [title] is what the day is for and [act] what the button does with it: a
+/// bare "OK" under a month says neither.
+Future<DateTime?> pickDay(
+  BuildContext context, {
+  required DateTime opensOn,
+  required DateTime first,
+  required DateTime last,
+  String? title,
+  String? act,
+}) {
+  final strings = Strings.of(context);
+
+  return showDatePicker(
+    context: context,
+    initialDate: opensOn,
+    firstDate: first,
+    lastDate: last,
+    helpText: title ?? strings('kit.day.title'),
+    confirmText: act ?? strings('kit.day.take'),
+    cancelText: strings('app.cancel'),
   );
 }
 

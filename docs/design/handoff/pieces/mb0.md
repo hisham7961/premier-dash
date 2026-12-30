@@ -11,3 +11,13 @@ What to watch:
 - Notices: what wants somebody before what merely happened, read or answered on the row.
 - The way in: one field at a time, the right keyboard, what is wrong said at its field, the six digits pasted whole, face or finger where it is allowed. No rule of the entrance changes, nor any of its words that a test holds for safety.
 - The frame: the map of the whole house in one sheet, searched with the thumb; the centre that is open named; changing the company never loses the place.
+
+**The parts that the whole app shares** (`mobile/lib/ui/kit`, `mobile/lib/ui/widgets` and what no centre owns) belong to this piece too: `mine.mjs mb0` names their lines. What those who judged the first pages of the app found on many at once, to be settled here once:
+- At rest a drawing reads its last day, often "0.000", right under the large total. It says nothing, or the strongest day, until a finger is on it (`Readout`).
+- `PanelSkeleton`, what `AsyncView` shows when a page names nothing else, still waits with a white lead where the page leads in black: `PageShape` of the kit is what a page waits in.
+- The page without a connection says that what stands below is the last that was loaded, also where nothing stands below (`state.offlineBody`).
+- A save that is refused without words of the server shows "HTTP 405": the number of the protocol is not for the reader.
+- The picker of a day outside the kit is the plain one of the system and closes with "OK": one picker in the clothes of the kit, whose button says what it does.
+- About fifty-five parts that the whole app shares have no words or no judge yet: `Once`, `Later`, `Spark`, `Reach`, `Strata`, `Pillars`, `Swipe`, `ToTop`, `MoreRows`, `FindPick`, `Panes`, `NamedPicks`, `CenterFrame`, `KeptViews`, the parts of the analyses, `AskAboutButton`, `FreshnessBanners`, `FactsLine`. Each is seen in the screens that stand on it.
+- A row that can be pressed shows that it opens: a row with an `onTap` and no `goesOn` looks like one that only tells. A test over `EntryRow` and what is built of it holds that.
+- A date of this year stands without its year in the quiet line of a row: with it the line breaks at 390.

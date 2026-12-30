@@ -69,7 +69,7 @@ const takeFile = () => dialog.ask({
               <OpenableLink class="result__way" :to="`/workforce/lessons?result=${result.id}&of=${result.order_id}`">{{ t('workforce.academy.lessons.fromResult') }}</OpenableLink>
             </template>
           </LeadTile>
-          <ResultAnswer :result="result" />
+          <ResultAnswer :result="result" :level="2" />
           <ResultFigures v-if="result.figures.length > 0 || result.tables.length > 0" :result="result" />
           <p v-else class="result__none">{{ word('noFigures') }}</p>
           <GiveFeedback :order="result.order_id" :result="result.id" />

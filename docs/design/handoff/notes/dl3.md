@@ -2,15 +2,18 @@
 
 Kept by whoever works in `wt/dl3`. Latest first under each heading.
 
-## Where it stands (29 December, night, the third builder)
+## Where it stands (30 December, the fourth builder)
 
-- Every one of the 23 pages has its line in `docs/design/coverage/done/legal.dl3.json` and its row in `docs/design/pages/legal.md`.
-- Thought anew in this round: letter, document, decision, contractText, agreement, related-party and data-room (one head each,
-  `components/legal/RecordLead.vue`); contractTexts, entities-compared, related-parties, onboarding and entities.
-- Looked at and left as they were, because each already leads with one answer: entity, entity-day, entity-file, entity-access,
-  documents, correspondence, agreements, data-rooms, redacted-copy, onboarding.steps, settings.
-- The five dialogs the invented data has no record for were opened in the browser with the answer of the server changed by hand
-  (Playwright `route`, one record added to the JSON). Their lines say which record was added.
+- Every one of the 23 pages has its line in `docs/design/coverage/done/legal.dl3.json` and its row in `docs/design/pages/legal.md`; every form, part,
+  filter and tab counted for the centre and used on them has its words. What is open waits for a judge.
+- **A form says what it acts on.** `ActDialog` takes `about` (a name, or several under each other) and `note` (its kind, its day, the month) and shows
+  them under the title; the button is described by them. A spec of `useDialog` gives both. The title stays the name of the act. `useDatedRecordActs`
+  (`confirm`, `end`, `refuse`) takes them after what it sends. Whoever writes a form that confirms, ends, refuses or takes back gives `about`.
+- **A tile and the list under it do not say the same.** `FactSection told="beside"` leaves off the share, the role or the sum the tile over it gives,
+  `told="name"` where the tile gives the whole fact: the row then stands on its day. Only rows in force and not withheld are shortened.
+- A record with a company beside it (`RelatedPartyPage`, `AgreementPage`) says at its foot whose books its figures come from (`LegalPage`).
+- Files of the centre (`LegalDocument.download`, `LegalCorrespondence.evidence`, `FilingDocument.download`) were fetched from the invented world: names,
+  kinds and bytes agree. The platform writes a filing in Arabic there; an English one is refused by the policy about an incomplete ledger.
 - Choosing another company beside a record leads to the register of that company (`useRecordOwner`, `useRecordResource` in
   `composables/useLegalScope.js`, `registerOf` in `lib/legalTrail.js`). `ComplianceRequirementPage` and `ComplianceModulePage` do not use it.
 - Still open, plainly:
@@ -22,7 +25,7 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 - `Gripping` (shared): what a lead writes under its name begins clear of the tongue over it (`step`). `Desk`: a tile takes its column.
 - `LegalPage`: the sentence of the page and its act stand in one row, the act at the end; choices stand on one foot line.
 - Pages: entities, entities-compared, entity-day, related-parties (links beside the parties, `LinkRows` draws its own sheet), onboarding.steps,
-  settings, the year on the money part of a company. The form that confirms a party is headed by its name (`useDatedRecordActs.confirm(send, name)`).
+  settings, the year on the money part of a company. The form that confirms a party names it.
 - A full page picture of `related-party` in dark can show the lime piece too tall: that is the picture and not the page (measured, 150 high).
 
 ## What the judge of the papers mended (30 December)
@@ -60,8 +63,12 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52518118691 | contractTexts, contractText, redacted-copy, data-rooms, data-room, onboarding, onboarding.steps, settings (as left) | 116 of 121 whole; 2 faults, both the frame |
 | 52528888148 | entities, documents, document, letter, entity-day, entity-access, agreement (after the changes) | 165 of 170 whole; 6 faults: the 404 above four times, the frame twice |
 | 52538089516 | entities, entity, contractText, contractTexts, data-room, onboarding.steps, settings, redacted-copy (after the changes) | see below |
-| 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame; e9a55845 and bd72ad35 had not come |
+| 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame |
 | 52635221411 | all 23 after this round, in five parts | read by the judge of the papers for the twelve pages of papers: no fault; the reply of a letter was opened by hand in both releases, where nothing is missing, and has its reasons |
+
+| 52665128572 | entity, onboarding.steps, decision, related-parties, related-party, agreement (forms that name their record) | no fault; one sentence of onboarding.steps was put back on the page since; the rest has its reasons |
+| 52665505649 | documents, document, letter, data-rooms, data-room, entities-compared, contractTexts, entity-access | no fault; the counted acts inside a reply have their reason |
+| 52665756106 | cross-border, supply-kinds, presence, industries, governance (they share the forms) | no fault; three things of supply-kinds and governance are of whoever has them |
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
 

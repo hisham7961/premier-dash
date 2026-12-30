@@ -14,6 +14,7 @@ import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isAvailable, isRange } from '../../../lib/metric.js';
 import { written } from '../../../lib/enterprise/figures.js';
+import { runs } from '../../../lib/bilingual.js';
 import { withoutCompany } from '../../../lib/enterprise/named.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -58,24 +59,26 @@ const foot = computed(() => [
     ...(props.block.isWhole ? [columnsBeside.value.filter(({ key, type }) => type === 'figure' && props.block.rows.every(({ cells }) => cells[key] && !isAvailable(cells[key]) && !isRange(cells[key])))].filter(({ length }) => length > 0).map((none) => t('enterprise.ground.notKnownOf', { names: formatList(none.map(({ title }) => words(title)), locale.value) })) : []),
     ...(props.block.says && (props.block.kind !== 'rows' || props.block.isWhole) ? [words(props.block.says)] : []),
 ].map((one, at, every) => (at < every.length - 1 && !/[.!?؟]$/.test(one) ? `${one}.` : one)));
-const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: under(row).join(' · '), link: row.link, tone: null })) : props.block.kind === 'leads'
+const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: under(row).join(t('enterprise.ground.apart')), link: row.link, tone: null })) : props.block.kind === 'leads'
     ? props.block.leads.filter(({ link }) => opens(link)).map(({ title, says, link }) => ({ said: words(title), more: words(says), link }))
     : props.block.sentences.map(({ said, link, tone }) => ({ said: words(said), link, tone }))));
 const first = computed(() => all.value[0] ?? null);
 const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + props.most));
 const hidden = computed(() => all.value.length - 1 - props.most);
+/** Two or three that are said shortly have the room to be read from afar: they are as large as what is decided on. */
+const areFew = computed(() => all.value.length > 1 && all.value.length <= 3 && facts.value.length === 0 && all.value.every(({ said }) => said.length <= 180));
 </script>
 
 <template>
-  <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
+  <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole, 'needs-of--few': areFew }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
     <p v-if="figure" class="needs-of__figure big"><BigFigure :metric="figure.value" /></p>
     <p v-if="figure?.note" class="needs-of__more">{{ isolateFigures(figure.note) }}</p>
     <template v-if="first">
-      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link">{{ first.said }}</OpenableName></p>
+      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link"><bdi :dir="runs(first.said, locale)">{{ first.said }}</bdi></OpenableName></p>
       <dl v-if="facts.length > 0" class="needs-of__facts"><div v-for="one in facts" :key="one.key" :class="{ 'is-long': one.said.length > 24 }"><dt>{{ one.name }}</dt><dd>{{ one.said }}</dd></div></dl>
       <p v-else-if="first.more" class="needs-of__more">{{ first.more }}</p>
       <ul v-if="others.length > 0" class="needs-of__others">
-        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link">{{ one.said }}</OpenableName><span v-if="one.more && block.kind === 'rows'" class="needs-of__under">{{ one.more }}</span></li>
+        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link"><bdi :dir="runs(one.said, locale)">{{ one.said }}</bdi></OpenableName><span v-if="one.more && block.kind === 'rows'" class="needs-of__under">{{ one.more }}</span></li>
       </ul>
       <button v-if="hidden > 0" type="button" class="needs-of__all" :aria-expanded="isAll ? 'true' : 'false'" @click="isAll = !isAll">{{ isAll ? t('app.less') : tn('enterprise.ground.others', hidden, { n: formatNumber(hidden, { locale }) }) }}</button>
     </template>
@@ -105,6 +108,15 @@ const hidden = computed(() => all.value.length - 1 - props.most);
 .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+/* Few of them beside a tall drawing: larger, and each with its share of the height. */
+@media (min-width: 1080px) {
+    .needs-of--few .needs-of__first:not(.needs-of__first--long) { font-size: var(--type-4); }
+    .needs-of--few .needs-of__first--long { font-size: var(--type-3); line-height: var(--leading-head); }
+    .needs-of--few .needs-of__more, .needs-of--few .needs-of__under { font-size: var(--type-2); }
+    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 128px); margin-block-start: var(--space-5); font-size: var(--type-2); }
+    .needs-of--few .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
+    .needs-of--few .needs-of__under { font-weight: var(--weight-text); }
+}
 /* Beside a tall drawing its rows part the height among them. */
 .needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 72px); display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs-of__others li { padding-block-start: var(--space-2); overflow-wrap: anywhere; }

@@ -78,11 +78,11 @@ const numberOf = (on) => formatNumber(Number(on.slice(8)), { locale: locale.valu
     <p v-if="only" class="part__whose"><bdi>{{ asWritten(inLocale(only, 'name', locale)) }}</bdi></p>
     <details v-for="{ month, dates, parts, open } in spread" :key="month" class="month" :open="open">
       <summary class="month__head">
-        <h4 class="month__name">{{ nameOf(month) }}</h4>
+        <h3 class="month__name">{{ nameOf(month) }}</h3>
         <span v-if="dates > 0" class="month__holds figures">{{ isolateFigures(tn('legal.calendar.dates', dates)) }}</span>
       </summary>
       <section v-for="part in parts" :key="part.key" class="part">
-      <h5 v-if="part.entity" class="part__whose"><bdi>{{ asWritten(inLocale(part.entity, 'name', locale)) }}</bdi></h5>
+      <h4 v-if="part.entity" class="part__whose"><bdi>{{ asWritten(inLocale(part.entity, 'name', locale)) }}</bdi></h4>
       <FirstFew v-slot="{ rows: shown }" :rows="part.days" :most="part.most" :named="part.days.findIndex(({ on }) => on === named)" inset><ol class="month__days">
         <li v-for="day in shown" :id="part.first.has(day.on) ? `day-${day.on}` : null" :key="day.on" class="day" :class="{ 'day--named': $route.hash === `#day-${day.on}` }">
           <p class="day__date">

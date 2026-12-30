@@ -89,7 +89,7 @@ defineExpose({ add, dialog });
       </Piece>
       <Piece class="paper__way"><Stations :items="way" :label="word('about')" /></Piece>
       <Piece class="paper__sheet">
-        <h3>{{ word('words') }}</h3>
+        <component :is="beside ? 'h3' : 'h2'" class="paper__title">{{ word('words') }}</component>
         <p class="paper__note">{{ word(paper.state.key === 'draft' ? 'wordsNote' : 'wordsKept') }}</p>
         <p v-if="orders > 0" class="paper__orders" role="note"><UiIcon name="alert" :size="18" />{{ isolateFigures(tn('workforce.academy.papers.orders', orders)) }}</p>
         <div v-if="text" class="paper__words" :dir="paper.language === 'ar' ? 'rtl' : 'ltr'" :lang="paper.language" tabindex="0" role="region" :aria-label="word('words')">{{ text }}</div>
@@ -110,7 +110,7 @@ defineExpose({ add, dialog });
 .paper { container-type: inline-size; }
 .paper__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); }
 .paper__about .paper__note { margin-block-start: var(--space-2); }
-.paper__sheet h3 + .paper__note { margin-block-start: calc(var(--space-2) * -1); }
+.paper__title + .paper__note { margin-block-start: calc(var(--space-2) * -1); }
 .paper p, .paper h2, .paper h3 { margin: 0; line-height: var(--leading-body); }
 .paper__head { display: grid; gap: var(--space-3); padding: var(--space-5); }
 .paper__name { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-inline-end: var(--space-7); }
@@ -119,7 +119,7 @@ defineExpose({ add, dialog });
 .paper__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .paper__way { padding: var(--space-4) var(--space-5); }
 .paper__sheet, .paper__about { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); }
-.paper h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
+.paper .paper__title { font-size: var(--type-2); font-weight: var(--weight-name); }
 .paper .paper__note { font-size: var(--type-1); color: var(--text-3); }
 .paper__orders { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-small); background: color-mix(in srgb, var(--coral) 26%, transparent); font-size: var(--type-1); }
 /* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */

@@ -22,6 +22,9 @@ export function directionOf(line, locale) {
     return letters.length > 0 && (isOurs(letters[0]) || letters.filter(isOurs).length * 2 > letters.length) ? (locale === 'ar' ? 'rtl' : 'ltr') : null;
 }
 
+/** A name runs as its own letters do; a sentence of ours that begins with a name of the other script (“Shop example: …”) runs with its reader. */
+export const runs = (text, locale) => directionOf(text, locale) ?? ((locale === 'ar' ? /: \P{L}*\p{Script=Arabic}/u : /: \P{L}*\p{Script=Latin}/u).test(text ?? '') ? (locale === 'ar' ? 'rtl' : 'ltr') : 'auto');
+
 /** Words to be kept as if they had been typed: without the marks that hold a name together in a sentence. */
 export const asTyped = (words) => words.replace(/[\u2066-\u2069]/g, '');
 
@@ -39,3 +42,10 @@ export function eachSentenceOnce(reasons) {
         .map((reason) => (reason ?? '').split(/(?<=[.!?؟])\s+/).filter((sentence) => sentence !== '' && !said.has(sentence) && said.add(sentence)).join(' '))
         .filter((reason) => reason !== '');
 }
+
+/**
+ * What a button is called where several on a page say the same word: the whole phrase where the written word stands in it, and otherwise the
+ * word with the name after it. Arabic bends the word in the phrase ("وقّع", "التوقيع على الكويت"), and whoever says the word they read has
+ * to reach the button.
+ */
+export const calledBy = (written, whole, name) => (whole.includes(written) ? whole : `${written}: ${name}`);

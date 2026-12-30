@@ -197,6 +197,9 @@ html .dock:not(.dock--named) .dock__place:is(:hover, :focus-visible) .dock__name
     .dock__list { gap: 0; }
     .dock:not(.dock--named) .dock__place { min-block-size: 42px; }
 }
+/* The two that stand in the foot have a ground of their own: the light passes behind them and is seen between them. */
+.dock > .dock__place { background: color-mix(in srgb, #fff 7%, var(--fill-b)); }
+.dock > .dock__place:hover { background: color-mix(in srgb, #fff 16%, var(--fill-b)); }
 /* In a small window the map holds them all, and the command bar opens it. */
 @media (max-width: 899px) { .dock { display: none; } }
 @media print { .dock { display: none; } }

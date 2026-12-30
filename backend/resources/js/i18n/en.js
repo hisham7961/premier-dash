@@ -8522,6 +8522,7 @@ export default {
             taxOn: 'On an amount of',
             taxComesTo: 'The tax should come to',
             saveDraft: 'Save the draft',
+            soFar: 'The rule so far',
             saveDraftNote: 'A draft applies to nobody. On its own page you name the text it rests on, and ask for it to be approved.',
         },
         source: {
@@ -10704,6 +10705,8 @@ export default {
                 none: 'No country is on record yet.',
                 approvedFor: { one: 'Approved rules about {n} activity', other: 'Approved rules about {n} activities' },
                 noneApproved: 'No activity researched',
+                nowhere: 'Not researched in any country',
+                lawless: 'No rule of any kind',
                 forEverybody: { one: '{n} rule for every business', other: '{n} rules for every business' },
                 counts: '{recorded} recorded, {sourced} with a source, {approved} approved',
                 recordedRules: 'Recorded',
@@ -11045,6 +11048,7 @@ export default {
                     other: 'For {n} documents Odoo does not say whether the customer is a business, so they are on neither side. Once the customers are complete in Odoo they move to the right one.',
                 },
                 state: 'State',
+                records: { documents: 'Documents', payments: 'Payments', each: 'Each in the currency it was paid in.', eachBeforeTax: 'Each before tax, in its own currency.' },
                 byState: 'Sales by state',
                 byStateNote: 'The state is the one on the customer’s address in Odoo.',
                 noState: 'No state in Odoo',
@@ -11220,6 +11224,7 @@ export default {
                 title: 'Links between your entities',
                 none: 'No two entities are linked, so each ledger is shown from one side only.',
                 ask: 'Ask for a link',
+                approveIntro: 'Entries the two booked with each other are read side by side, by whoever may open both already. No accounts are joined and nobody gets access to anything new.',
                 askIntro: 'A link needs the approval of somebody else. It joins no accounts and gives nobody access to anything new.',
                 one: 'One entity',
                 other: 'The other',
@@ -12696,6 +12701,8 @@ export default {
         lastRead: 'Last read from Odoo',
         openAlone: 'Open on its own',
         history: 'What happened to it',
+        /* A step of its way, said to a reader who does not see its mark. */
+        step: { done: 'step done', part: 'step partly done', here: 'where it stands now', late: 'step late', none: 'step not done yet' },
     },
     recordSource: {
         company: 'Company',
@@ -13006,6 +13013,7 @@ export default {
         overdue_90_plus: 'Over 90 days',
         ageingCredit: 'In credit',
         ageingTotal: 'Total',
+        withheld: 'Not open to your role',
         // The count of settled invoices behind a customer's payment habit, in the slowest
         // payers table. Written as "finance.invoices" on the page and missing from both
         // dictionaries, so the heading printed the dotted key itself.

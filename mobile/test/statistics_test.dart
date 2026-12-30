@@ -294,6 +294,32 @@ void main() {
     });
   });
 
+  group('what a panel is ordered by', () {
+    StatisticsPanelInfo panel({List<String> dimensions = const ['product'], String? sort}) =>
+        StatisticsPanelInfo(
+          id: 'any',
+          section: 'product',
+          label: 'Any',
+          labelAr: 'أي',
+          description: '',
+          descriptionAr: '',
+          metrics: const ['average_price', 'revenue'],
+          dimensions: dimensions,
+          sort: sort,
+          visualisation: 'ranking',
+          autoGrain: dimensions.isEmpty,
+          limit: 50,
+        );
+
+    test('is the figure the server sorts by, and no figure where it runs over time', () {
+      expect(panel(sort: 'revenue').orderedBy, 'revenue');
+      expect(panel(sort: 'revenue').isRankedByFirst, isFalse);
+      expect(panel().orderedBy, 'average_price');
+      expect(panel().isRankedByFirst, isTrue);
+      expect(panel(dimensions: const []).orderedBy, isNull);
+    });
+  });
+
   group('the filter the engine reads', () {
     test('sends a tax presentation, not a tax basis', () {
       final filters = FiltersController();

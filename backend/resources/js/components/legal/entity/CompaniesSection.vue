@@ -60,7 +60,7 @@ const link = () => dialog.ask(async () => {
 const isShown = ({ company_id: id }) => filters.companies.includes(id);
 
 const confirm = (row) => dialog.ask({
-    title: t('legal.record.companies.confirm'), body: t('legal.record.companies.confirmBody', { company: named(row) }), action: t('legal.record.companies.confirm'),
+    title: t('legal.record.companies.confirm'), about: named(row), note: row.connection_name, body: t('legal.record.companies.confirmBody', { company: named(row) }), action: t('legal.record.companies.confirm'),
     send: () => api.confirmCompany(entityId.value, row.id),
     said: isShown(row) ? null : t('legal.record.companies.nowShown', { company: named(row) }),
     after: () => readThrough(row),
@@ -76,7 +76,7 @@ function readThrough(row) {
 }
 
 const undo = (row) => dialog.ask({
-    title: t('legal.record.companies.undo'), body: t('legal.record.companies.undoBody'), action: t('legal.record.companies.undo'), danger: true,
+    title: t('legal.record.companies.undo'), about: named(row), note: row.connection_name, body: t('legal.record.companies.undoBody'), action: t('legal.record.companies.undo'), danger: true,
     fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
     send: ({ reason }) => api.unlinkCompany(entityId.value, row.id, reason),
 });

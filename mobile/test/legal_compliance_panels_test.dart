@@ -709,7 +709,7 @@ void main() {
       Future<void> pick(String field, String day) async {
         await page.tap(field);
         await page.tap(day);
-        await page.tap('OK');
+        await page.tap('Take this day');
       }
 
       expect(

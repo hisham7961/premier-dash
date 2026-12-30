@@ -151,7 +151,11 @@ One figure is a figure and no drawing. Never two scales, never a map, never a ri
 
 ## Movement
 
-180 for an answer to a touch, 240 for a change of value or place, 320 for a page or sheet, one spring without a bounce. Only `transform` and `opacity` move on every frame. A chosen mark slides; a tile grows into its page; columns go from old to new; the theme and the language change in one breath. A drawing enters once. Nothing runs for ever. Under reduced motion all of it stands still at its end.
+180 for an answer to a touch, 240 for a change of value or place, 320 for a page or sheet, one spring without a bounce. Only `transform` and `opacity` move on every frame. A chosen mark slides; a tile grows into its page; columns go from old to new; the theme and the language change in one breath. A drawing enters once and lets go: `backwards`, never `both`, which keeps hold of every part for as long as the page stands. What comes in many (a hundred dots, a field) comes by its columns, not one by one. Nothing runs for ever. Under reduced motion all of it stands still at its end.
+
+## What a page costs
+
+A page is a few hundred parts and is styled often, so a rule says whom it is about: `.words > :not(:first-child)` and not `* + *`, a class and not whatever stands after a summary. The hues and hatchings of the drawings stand once in the document and only as they are asked for (`fillOf('hatch', 'teal')`). `node tools/screens/speed.mjs` measures the slowest pages of both releases.
 
 ## The states
 
@@ -159,7 +163,7 @@ Waiting (in the shape of what comes), nothing (what would fill it, and the next 
 
 ## Both directions, both themes, every width
 
-Everything is written with start and end, never with left and right. Time runs with the reading; digits never turn. A page is looked at in Arabic and English, dark and light, at 1440, 1180, 834 and 390. Text 4.5 to 1, marks 3 to 1. Everything a pointer can do a key can.
+Everything is written with start and end, never with left and right. Time runs from left to right in both languages, everything else with the reading; digits never turn. A page is looked at in Arabic and English, dark and light, at 1440, 1180, 834 and 390. Text 4.5 to 1, marks 3 to 1. Everything a pointer can do a key can.
 
 ## What goes wrong most often
 

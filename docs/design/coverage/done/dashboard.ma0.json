@@ -127,15 +127,50 @@
   "phone:FinancePage": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What did we earn, and is the cash there",
       "leads": "the profit of the period over its days, with the steps to it gripping into the foot of the piece",
       "why": "This is the body the finance place of the bar draws; it has no address of its own, so the walk meets it as the finance screen and no picture carries this name. Sections with their names in sight, the waterfall, the statement and the balance ahead are described on that line."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
-    }
+      "on": "2026-12-30",
+      "words": "It is the third place of the bar and is met as the finance screen. ma0 drew it by that place on 2026-12-30: by day and by night in both languages, on a tablet and at large letters."
+    },
+    "exceptions": [
+      {
+        "what": "ar light phone",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar dark phone",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en light phone",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en dark phone",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light tablet",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light large",
+        "why": "It is the body of the finance place of the bar and is met there under the name of that screen. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "whole",
+        "why": "It is the body of the finance place of the bar; the walk reads and presses it there, under the name of the finance screen."
+      },
+      {
+        "what": "works",
+        "why": "It is the body of the finance place of the bar; the walk reads and presses it there, under the name of the finance screen."
+      }
+    ]
   },
   "phone:InsightsScreen": {
     "rethought": {
@@ -149,9 +184,6 @@
       "by": "ma0",
       "on": "2026-12-29"
     },
-    "with": {
-      "phonesheet:insights.decision.whenPrompt": "Following a finding asks one thing, the day to come back to it, on the system's own date wheel."
-    },
     "judged": {
       "by": "judge-ma0",
       "on": "2026-12-30",
@@ -161,14 +193,84 @@
   "phone:PanelScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "All rows of this one panel",
-      "leads": "the same figure and drawing as on the statistics page, then every row and the picks that ask it differently",
-      "why": "Opened from a panel by its round button; it has no address, so the walk has no picture under this name. Read in the source: the lead of the panel, its ranking in full, and how it was counted folded at the end."
+      "leads": "the whole of its first figure on black, or its first row by name where the whole cannot be added up",
+      "why": "The page had no black piece where a panel has no whole, and said highest first over rows that another figure orders. Now its first row leads and is not said twice, the pick names the figure of the order, a course is latest first, and how it was counted stands folded at the end."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30",
+      "words": "Opened by ma0 on 2026-12-30 by the round button of a panel of the statistics, for it has no address: by day and by night in both languages, on a tablet and at letters of one and a half."
+    },
+    "exceptions": [
+      {
+        "what": "ar light phone",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar dark phone",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en light phone",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en dark phone",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light tablet",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light large",
+        "why": "It is opened by the round button of a panel and has no address. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "loading",
+        "why": "The frame that says this is the one the statistics page wears, and it is seen there; this page asks in the same way."
+      },
+      {
+        "what": "error",
+        "why": "The frame that says this is the one the statistics page wears, and it is seen there; this page asks in the same way."
+      },
+      {
+        "what": "forbidden",
+        "why": "The frame that says this is the one the statistics page wears, and it is seen there; this page asks in the same way."
+      },
+      {
+        "what": "offline",
+        "why": "The frame that says this is the one the statistics page wears, and it is seen there; this page asks in the same way."
+      },
+      {
+        "what": "whole",
+        "why": "It is opened by the round button of a panel and has no address. Its words and figures are held by its own test, for the walk that compares words does not come here."
+      },
+      {
+        "what": "works",
+        "why": "It is opened by the round button of a panel and has no address. Its presses are held by its own test, for the walk that presses does not come here."
+      }
+    ]
+  },
+  "phone:ReauthSheet": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "question": "Is it really you",
+      "leads": "the password alone, the keyboard already up; the code of the authenticator under it only for an account that has one",
+      "why": "It was a dialog of its own making. It is a sheet like the others now: why it is asked at the top, a refusal at the field it is about, how long it holds beside the button, and the two answers at the foot over the keyboard."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phoneform:reauth_sheet": {
+        "words": "One question and at most a code. The password is hidden with an eye beside it, what the server refuses stands under the field, and nothing is sent while the field is empty.",
+        "looked": "ma0 opened it with an invented account, looked at it empty, then sent a wrong password, with and without a code"
+      }
     }
   },
   "phone:RecordDetailScreen": {
@@ -218,27 +320,27 @@
   "phone:RowSheet": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
-      "question": "What is behind the few rows I see",
-      "leads": "the first rows of the piece at rest, and the one line at its foot that says how many more there are",
-      "why": "Rows stood as cards of their own with a rule between each. They lie on one piece now, apart by air alone, a whole row is the target, and what does not fit stands behind one press at the foot and not behind a second list."
+      "on": "2026-12-30",
+      "question": "Which few rows belong to this piece",
+      "leads": "the name of the piece, then its rows, and beneath the last one what is not shown and why",
+      "why": "It is no sheet that opens over the page: it is the ground on which a few rows lie, apart by air alone, and it is there with its page. Who pays slowest and the way to the tax lie on it in the finance place."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     }
   },
   "phone:RowsSheet": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which of all these rows is the one I am after",
-      "leads": "the rows themselves under a name and their count, with the field to find in at the head",
-      "why": "A list that is longer than its piece opens over the page from below with its grip under the thumb. It carries the same rows as the page, so that nobody learns a second look, and it is drawn away downwards like every other sheet of the app."
+      "leads": "the order and the count in the corner that grips into the black piece, then the rows",
+      "why": "It is no sheet that opens over the page: it is the one ground of a register, from its first row to its last, and it is there as soon as the list is. Invoices, payments and deliveries lie on it, and it grows as the thumb goes on."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     }
   },
   "phone:SearchScreen": {
@@ -262,32 +364,28 @@
   "phone:StatisticsScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "How does this subject look in figures",
       "leads": "the first panel of the subject as a figure over its days, opening to all its rows",
-      "why": "Subject and tax presentation were two rows of chips and are two picks in one line. The first panel leads as a drawing, how it was counted is one line under it, the companies stand against each other on one scale, and a panel of one figure is a block of colour; every panel opens whole on a page of its own."
+      "why": "Subject and tax presentation were two rows of chips and are two picks in one line. The first panel leads as a drawing or, where it has no whole, with its first row; missing figures of one reason are said once; every panel opens whole on a page of its own."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-ma0",
-      "on": "2026-12-30",
-      "words": "The subject's figure leads over its days, two picks change subject and tax, and a press on all time gave the whole history with quarters named by their year; how it was counted keeps to one line."
+      "on": "2026-12-30"
     }
   },
   "phone:SubscriptionsScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
-      "question": "What renews soon, and is it kept",
-      "leads": "what falls due in the chosen span as one figure, the span under the thumb; where nothing does, those words stand with the nought",
-      "why": "The renewals and what they come to were two pieces and an empty list said a third time that there was nothing. Now the figure, how many and how many customers are one piece, the rows follow only where there are any, what is overdue is a coral piece of its own, and what cannot be measured yet is one piece in three lines."
+      "on": "2026-12-30",
+      "question": "What moved the recurring revenue, and which renewals are late or due",
+      "leads": "what the running subscriptions come to at the end of the period, on black, over the steps that brought it there; where nothing was observed yet, what falls due leads",
+      "why": "Seen with eighteen invented subscriptions, some due, two late, two lost. The movement leads, what is overdue is a coral piece of its own before the blue one of what falls due, then the renewals by day, how many stayed, how long they last, and each month's beginners as a quiet table."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30",
+      "words": "Drawn by ma0 on 2026-12-30 with invented subscriptions: by day in Arabic, by night in English, at 360 points with letters of one and a half, and on a tablet."
     }
   },
   "phone:TargetsScreen": {
@@ -397,6 +495,39 @@
       "on": "2026-12-29"
     }
   },
+  "phonepart:AccountChoice": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "Which of several accounts the page is about is one pick that carries its name; one that is switched off says so in the list."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AccountHealthChip": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "How an account is doing is one word in the colour of its news, so a row of accounts is read down its edge."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AccountHealthNote": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "What the account last met with, what to do about it and until when it is left alone, in that order, and nothing where it met with nothing."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:Act": {
     "rethought": {
       "by": "ma0",
@@ -449,6 +580,22 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "On 1024 the cash and the ages stand beside the profit, and the payments beside their columns; on a phone the same pieces follow each other in the order they matter."
+    }
+  },
+  "phonepart:AuthenticatorKey": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The key goes to the authenticator by a copy or straight into the app on this phone. A picture of it would ask the camera to look at its own screen."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:Balance": {
@@ -460,6 +607,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A stepped line that starts solid with what is there and goes on hatched for what is not yet; nought is a line across it, and the point that is read has its amount and day over the drawing."
     }
   },
   "phonepart:Bars": {
@@ -471,6 +623,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Assets, liabilities and net worth on one scale, each with its whole amount over the bar; the longest fills the width and a small one is still a point one can see."
     }
   },
   "phonepart:Basis": {
@@ -482,6 +639,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The five estimates of the statement are named on one line with the hatch, and what they rest on opens under it."
     }
   },
   "phonepart:Bento": {
@@ -504,6 +666,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Latest first and its count stand in the shoulder the black piece leaves free, and no word of either piece touches the cut."
     }
   },
   "phonepart:Blank": {
@@ -569,6 +736,22 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "100% and 80% of two companies as thin bars under their rows, begun at the side the language begins."
+    }
+  },
+  "phonepart:CarryOver": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "What has to be carried to another app says what it is, shows itself in full, and is copied by a button beside it."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:CenterFrame": {
@@ -607,6 +790,17 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    }
+  },
+  "phonepart:CodeField": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The six digits of the authenticator, in figures of one width, offered by the keyboard of the phone where it knows them."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:Columns": {
@@ -684,6 +878,17 @@
       "words": "Amounts under each other in the ranking and in the records line up digit for digit."
     }
   },
+  "phonepart:Dots": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "Pieces that can be counted are a dot each: done, under way and not begun are seen before a figure is read."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:Drawing": {
     "rethought": {
       "by": "ma0",
@@ -693,6 +898,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The mark of the table stands at the same corner of the profit, the collections and the balance, and never on the drawing itself."
     }
   },
   "phonepart:DrawingKey": {
@@ -704,6 +914,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In and out by their colour and their name under the plan's course, once, where two colours stand for two things."
     }
   },
   "phonepart:EstimateMark": {
@@ -731,6 +946,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Seven steps from 394.9K to 285.4K, sums in violet, what is taken out in amber and coral hanging where the last one ended, and the expense of no known kind hatched in grey. At 360 in large letters each name goes over its bar."
     }
   },
   "phonepart:Figure": {
@@ -803,6 +1023,17 @@
       "on": "2026-12-29"
     }
   },
+  "phonepart:FlowDown": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "What goes from one place to several is a stream that parts on its way down, for a narrow screen has more height than width."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:FoldRow": {
     "rethought": {
       "by": "ma0",
@@ -819,6 +1050,17 @@
       "words": "The shelves and the classes open under their own row, the arrow turns, and nothing above them moves."
     }
   },
+  "phonepart:Gauge": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A share of a whole as an arc with its figure inside, for a share that is the answer of its piece. No page of this piece draws it at present; the kit keeps it with its test."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:Gripping": {
     "rethought": {
       "by": "ma0",
@@ -828,6 +1070,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The foot of the black piece holds the head of the next, the fall on finance, below zero on the plan; at 360 in large letters they let go and stand whole one under the other."
     }
   },
   "phonepart:Ground": {
@@ -839,6 +1086,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "White, black and a colour each keep their edge of light; a button on the black piece is one step lighter than it, in both themes."
     }
   },
   "phonepart:Hatched": {
@@ -850,6 +1102,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Only what has not happened or is not known is hatched: the balance ahead and the expense without a kind. What was collected is solid."
     }
   },
   "phonepart:HeadBar": {
@@ -877,6 +1134,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "A long name such as the one for accounts without a kind takes a second line at 360 in large letters, and the head grows with it instead of cutting it."
     }
   },
   "phonepart:Headline": {
@@ -948,6 +1210,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One black piece waits where the black piece comes, bars for name and figure in it; before, the light theme waited in white and turned dark at the answer."
     }
   },
   "phonepart:LeadTile": {
@@ -975,6 +1242,17 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    }
+  },
+  "phonepart:Letters": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A key or a code reads from left to right in both languages, and its nought cannot be taken for a letter."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:MatterRow": {
@@ -1013,6 +1291,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The four parts of a report run out under a fade at the side where there is more, and the chosen one is brought into sight."
     }
   },
   "phonepart:MoreRows": {
@@ -1035,6 +1318,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "24.76% up in green with its sign, and the amount of the time before in grey under it, on one place at every size."
     }
   },
   "phonepart:NameText": {
@@ -1046,6 +1334,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Arabic and Latin customers stand under each other at the same edge, each written in its own direction, and a long account takes a second line whole."
     }
   },
   "phonepart:NamedField": {
@@ -1117,6 +1410,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The lead first, the line of what must be known second, then the rest, on finance as on the plan and the entries; the last piece ends clear of the bar of places."
     }
   },
   "phonepart:PageFrame": {
@@ -1139,6 +1437,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Statistics and subscriptions wait with columns, reports and definitions without, each over four quiet rows; the head with company and days is there from the first moment."
     }
   },
   "phonepart:Painted": {
@@ -1188,6 +1491,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The group's own part white and the other owners' faint in one band on violet, with the two amounts named under it; the difference of nine to one is seen without reading."
     }
   },
   "phonepart:Pillars": {
@@ -1221,6 +1529,22 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The amount and under it its day, in the ink of the piece it stands on; for a week that is still to come it adds that it has not happened."
+    }
+  },
+  "phonepart:RecoveryCodes": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The codes are shown this once, all of them together with one press that copies them, and it is said that they are not shown again."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:RegisterLine": {
@@ -1232,6 +1556,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In the head of the rows: latest first, 25 of 381, the pick that widens the list, and one line for what is counted. Chosen, the pick turns black."
     }
   },
   "phonepart:RoundAct": {
@@ -1335,6 +1664,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The strip on finance stays at the top after a long scroll and its four names fit a phone in Arabic and in English."
     }
   },
   "phonepart:Segments": {
@@ -1346,6 +1680,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "30, 60 and 90 days, and three cases, as even fields with the chosen one black; under them one sentence on what the choice means."
     }
   },
   "phonepart:Shape": {
@@ -1357,6 +1696,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Rows wait as two bars at the start and one at the end, just as the rows that follow, pale on white and barely lighter than the piece in the dark."
     }
   },
   "phonepart:ShareDots": {
@@ -1373,6 +1717,17 @@
       "by": "judge-ma0",
       "on": "2026-12-30",
       "words": "The margin on the violet block is read as filled dots of a row, with the percentage beside it for who wants it exact."
+    }
+  },
+  "phonepart:SheetFrame": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The clothes of every sheet that asks something: its question and a way out at the top, the answer in the middle, the acts at the foot over the keyboard. The confirmation of the password wears it too."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:ShortList": {
@@ -1416,6 +1771,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Coral, azure, violet and lime each write in an ink that reads on them, bars and small words included, and in the dark as in the light."
     }
   },
   "phonepart:Span": {
@@ -1449,6 +1809,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "What these balances leave out is one amber line under the lead where seven boxes stood; it opens where it stands."
     }
   },
   "phonepart:Statement": {
@@ -1553,6 +1918,17 @@
       "words": "A small grid sign on the drawing, in the same corner every time, large enough for the thumb and quiet beside the figure."
     }
   },
+  "phonepart:ThumbBar": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "What can be done with a record stands where the thumb is: the first act in words, two more as round buttons, the rest behind one more."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:Tile": {
     "rethought": {
       "by": "ma0",
@@ -1611,6 +1987,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "What goes out in black and what comes in fainter on the coral block, with 15.5M and 4.5M at their end and each name inside its bar."
     }
   },
   "phonepart:WeekShares": {
@@ -1698,6 +2079,22 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Invoices and payments open on the sum of all their rows and the first rows grip into it; on a tablet the same list stands beside the piece at full height."
+    }
+  },
+  "phonepart:screens/SecretField": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A password or key is typed unseen, with an eye that shows it, and a refusal stands at the field it is about."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonesheet:SheetFoot.Act": {
@@ -1743,6 +2140,32 @@
       "why": "Changing a target opens the same form in steps with its answers laid in, from the sheet of the row."
     }
   },
+  "phonesheet:kit.day.title": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "question": "Which day",
+      "leads": "the day chosen, large under what it is for, then its month",
+      "why": "Every day is asked for by one calendar in the clothes of the kit. What is asked stands over the day, and the button says what the day will do."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:legal.letter.write.leave@steps": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "question": "May what was written be lost",
+      "leads": "the question, then to stay on the left hand and to leave on the right",
+      "why": "A form in steps that holds something asks before it is left. It is the one question of its kind in every such form, in the words the letter uses."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonesheet:sheet": {
     "rethought": {
       "by": "ma0",
@@ -1765,6 +2188,17 @@
     "joined": {
       "into": "phone:StatisticsScreen",
       "why": "With or without tax is a pick in the one line over the statistics page and opens the kit's sheet of choices; it has no sheet of its own any more."
+    }
+  },
+  "phonetabs:AccountChoice.build": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The name of the account is the pick. Another is chosen from a sheet and the page is read again in its place."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonetabs:CenterFrame.build": {

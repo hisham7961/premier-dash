@@ -11,6 +11,7 @@ import { turned } from './words.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
+import { fillOf } from '../charts/looks.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 240 }, currency: { type: String, default: '' }, decimals: { type: Number, default: 0 } });
 const { locale } = useI18n();
@@ -43,7 +44,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
       <g v-for="one in drawn" :key="one.key" :class="[`hue-${one.hue}`, { 'is-quiet': at !== null && at !== one.i }]" :style="{ '--i': one.i }">
         <template v-if="one.value !== null">
           <path v-if="one.down && one.h" :d="one.d" class="blocks__edge" />
-          <path v-if="one.h" :d="one.d" :fill="`url(#hue-${one.hue})`" class="block-body" :class="{ 'block-body--down': one.down }" />
+          <path v-if="one.h" :d="one.d" :fill="fillOf('hue', one.hue)" class="block-body" :class="{ 'block-body--down': one.down }" />
           <text :x="one.mid" :y="one.down ? one.y + one.h + 18 : one.y - 8" class="blocks__figure">{{ at === one.i && one.fits ? full(one.value) : short(one.value) }}</text>
         </template>
         <text v-for="(words, n) in one.lines" :key="n" :x="one.mid" :y="one.down ? line - 9 - 15 * (one.lines.length - 1 - n) : line + 18 + 15 * n" class="blocks__name">{{ words }}</text>
@@ -58,7 +59,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .blocks g { transition: opacity var(--time-quick); }
 .is-quiet { opacity: 0.45; }
 .blocks__line { stroke: var(--rest-lit); }
-.block-body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 60ms); }
+.block-body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 60ms); }
 .block-body--down { transform-origin: 50% 0; }
 .blocks__edge { fill: none; stroke: var(--hue); stroke-width: 1.5; }
 @keyframes rise { from { transform: scaleY(0.05); } }

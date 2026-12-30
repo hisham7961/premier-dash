@@ -164,6 +164,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       <StateBlock v-if="isOff" state="off" :body="t('states.offBody')" />
       <template v-else>
         <slot />
+        <!-- A record has no line under its name, so whose books its figures come from stands under them. -->
+        <NoteLine v-if="record && now.length + usual.length > 0" :notes="[...now, ...usual]" />
         <WhatItNeeds v-if="saysWhatItNeeds" :part="part.key" />
       </template>
     </template>

@@ -7,7 +7,7 @@
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
  *   node tools/screens/proof/parts.mjs --telephones 'device/android device/ios'   the telephones the app itself is gone through on
- *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films'   what else both releases are looked at for
+ *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films look/guide'   what else both releases are looked at for
  *
  * The pages are those of the register (`docs/design/coverage/register.json`). A part has a key made of the pages in it, so the
  * same pages are the same part the next time, and what the release before said of them is not taken down twice.
@@ -16,12 +16,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-/** So many pages take one machine about a quarter of an hour, opened in every window as they were and as they are. */
-const TOGETHER = 10;
+/** So many pages take one machine some twenty minutes, opened in every window as they were and as they are. Whoever asked waits for the longest part. */
+const TOGETHER = 5;
 /** The minutes of one processor that most pages take. The others are in `docs/design/coverage/minutes.json`, as the last proof counted them. */
 const USUAL = 4;
-/** So many of them make one part, at most: three quarters of an hour of a machine. */
-const ONE_PART = 120;
+/** So many of them make one part, at most: half an hour of a machine. */
+const ONE_PART = 60;
 const PHONE = 'phone/';
 /** The app itself on a telephone (`tools/screens/device`), which is no page of the register. Both are asked for with `device`. */
 const TELEPHONES = {
@@ -33,6 +33,7 @@ const LOOKS = {
     'look/access': ['for whoever cannot see them', 2],
     'look/speed': ['how quickly they come', 1],
     'look/films': ['in motion', 3],
+    'look/guide': ['for the user guide', 1],
 };
 const isOf = (group) => (word) => word === group || word.startsWith(`${group}/`);
 const isNoPage = (word) => isOf('device')(word) || isOf('look')(word);
@@ -52,7 +53,7 @@ export const looks = (asked) => wordsOf('look', LOOKS, asked).flatMap((word) => 
 });
 
 /** @param {{id: string, kind: string, name: string, center: string, gone?: boolean}[]} register */
-export function parts(asked, register, together = TOGETHER, minutes = {}) {
+export function parts(asked, register, together = TOGETHER, minutes = {}, most = ONE_PART) {
     const [pages, screens] = ['page', 'screen'].map((of) => register.filter(({ kind, gone }) => kind === of && !gone));
     const centersOf = (some) => [...new Set(some.map(({ center }) => center))];
     const [others, some] = [[...telephones(asked), ...looks(asked)], asked.split(/\s+/).filter((word) => word && !isNoPage(word))];
@@ -69,7 +70,7 @@ export function parts(asked, register, together = TOGETHER, minutes = {}) {
         const names = all.filter((one) => one.center === center && fits.test(one.name)).map(({ name }) => name).sort();
         if (names.length === 0) throw new Error(`No page of ${center} is called so: ${pattern.join(':')}`);
         const takes = (name) => minutes[name] ?? USUAL;
-        const many = Math.min(names.length, Math.max(Math.ceil(names.length / together), Math.ceil(names.reduce((sum, name) => sum + takes(name), 0) / ONE_PART)));
+        const many = Math.min(names.length, Math.max(Math.ceil(names.length / together), Math.ceil(names.reduce((sum, name) => sum + takes(name), 0) / most)));
         const [title, key] = phone ? [`the phone, ${center}`, `phone-${center}`] : [center, center];
 
         // Dealt out one by one, the longest first and each to the part that has the least: neighbours in the alphabet are alike.

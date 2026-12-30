@@ -221,7 +221,7 @@ const settled = () => {
           </template>
           <template #item="{ item }">
             <span class="pair">
-              <span class="pair__names"><b><bdi>{{ item.sold?.name ?? word('noNumber') }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ item.bought?.name ?? word('noNumber') }}</bdi></b><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
+              <span class="pair__names"><b><bdi>{{ item.sold?.name ?? word('noNumber') }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ item.bought?.name ?? word('noNumber') }}</bdi></b><UiIcon v-for="remark in (item.remarks ?? []).filter((one) => isOpen(one, item))" :key="remark.code" class="pair__ask" name="alert" :size="15" :label="said(remark, locale)" /><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
               <span class="pair__figure"><AmountCell :metric="(item.sold ?? item.bought)?.untaxed" /></span>
               <span class="pair__says">{{ said(item.basis, locale) }} <bdi>{{ formatFacts([...new Set([item.sold, item.bought].filter((one) => one?.on).map((one) => formatDate(one.on, locale)))], locale) }}</bdi></span>
               <span class="pair__gap" :class="{ 'pair__gap--open': differs(item) }"><template v-if="differs(item)">{{ word('difference') }} <AmountCell :metric="item.difference" signed :show-currency="false" /></template><template v-else-if="!item.difference">{{ word('noDifference') }}</template></span>
@@ -266,6 +266,7 @@ html:not([dir='rtl']) .only__back { transform: scaleX(-1); }
 .pair__names { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-inline-size: 0; font-size: var(--type-1); }
 .pair__names b { font-weight: var(--weight-name); }
 .pair__names svg { flex: none; color: var(--text-3); }
+.pair__names .pair__ask { color: var(--watch); }
 .pair__figure { font-weight: var(--weight-figure); }
 .pair__says, .pair__gap { font-size: var(--type-1); color: var(--text-3); }
 .pair__gap { text-align: end; }

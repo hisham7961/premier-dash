@@ -11,6 +11,7 @@ import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NextStage from '../../../components/workforce/studio/NextStage.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
@@ -91,6 +92,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
       <OpenableLink class="way" :to="who.to">{{ word('build.employee') }}</OpenableLink>
     </template>
     <RecordState :resource="record" :title="word('build.notThere')" :body="word('build.notThereBody')">
+      <template #coming="{ state, closed, again }"><PageComing form="paper" :state="state" :told="closed" @retry="again" /></template>
       <div v-if="told" class="build" :class="{ 'build--writing': isWriting }">
         <NextStage v-if="!isWriting" class="build__next" :told="told" :opening="dialog.opening.value" :writes="writes" @move="(next) => move(next, told)" @step="settle">
           <UiButton v-if="told.version.may.includes('next_version')" variant="primary" :loading="dialog.opening.value === 'next_version'" @click="goOnFrom(told, (answer) => router.push(`/workforce/studio/versions/${answer.data.id}`))">{{ word('acts.next_version.act') }}</UiButton>

@@ -18,6 +18,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     question: { type: String, required: true },
     answer: { type: Object, default: null },
+    /** It stands in a window of its own: no ground, and the answer large. */
+    bare: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -37,7 +39,7 @@ const ruleLine = (rule) => [
 </script>
 
 <template>
-  <section class="answer">
+  <section class="answer" :class="{ 'answer--bare': bare }">
     <header class="answer__head">
       <h3 class="answer__question">{{ t(`legal.crossBorder.answer.question.${question}`) }}</h3>
       <StatusChip v-if="answer" :tone="answerTone(answer)" :label="t(`legal.crossBorder.answer.status.${answer.status}`)" />
@@ -104,4 +106,7 @@ h4 { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); font-wei
 .read div { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-1); }
 .read dd { margin: 0; color: var(--text); text-align: end; }
 @media (min-width: 900px) { .read { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.answer--bare { padding: 0; background: none; }
+.answer--bare .answer__outcome { margin-block-start: var(--space-3); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.answer--bare :is(.answer__reasons, .answer__whom, .answer__trace, .answer__why, .answer__none, .answer__question) { color: inherit; }
 </style>

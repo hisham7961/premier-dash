@@ -45,7 +45,7 @@ const mayChange = ({ record }) => !record.masked && keeps.value[record.is_tax ? 
       </template>
       <template v-if="mayAdd" #acts="{ row }">
         <template v-if="mayChange(row)">
-          <UiButton v-if="!row.record.verified_at" size="sm" variant="primary" @click="checkRegistration(row.record)">{{ t('legal.record.check.action') }}</UiButton>
+          <UiButton v-if="!row.record.verified_at" size="sm" variant="primary" @click="checkRegistration(row.record, row)">{{ t('legal.record.check.action') }}</UiButton>
           <UiButton size="sm" @click="changeRegistration(row.record)">{{ t('legal.record.change') }}</UiButton>
         </template>
       </template>

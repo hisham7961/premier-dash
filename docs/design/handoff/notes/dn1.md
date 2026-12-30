@@ -1,6 +1,6 @@
 # dn1 — the connected companies (13 pages), second hand on the piece
 
-Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to write.
+Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data, marketing, commerce and settings are judged (judge-dn1, 30 December); treasury, supply, technology, excellence, weights, alert and request by their own judge.
 
 ## What the proof under `away` said (read on 29 December)
 - Compared again with the reasons as they stood: 669 pages, 373 whole, about 3,300 open lines. Sheets: `away/sheets/dn1/enterprise/{whole,faults,clothes}.md` (the sheet pictures were taken away again, the disk is short).
@@ -44,3 +44,14 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). Not judged; `judged` is not mine to
 - "How it was worked out" and "What this does not know" stand behind the button of the coverage; no walk presses it on every view.
 - Shared drawings with sizes that are no tokens: Course (corner 1.5) and CompareTable (5), marks and a share of the width.
 - `components/marks/marks.test.mjs` fails for GateLine, a mark of the guardrails (legal) that is not held there yet. Not this piece.
+
+## Judged (30 December): front page, integrations, data, marketing, commerce, settings
+- All 43 views seen Arabic light 1440 beside the release before; English dark 1440, Arabic phone, four dialogs, the reader of one area and the one without the right in part. 28 lines of the center and 24 shared lines have a judge.
+- Mended by the judge: `runs` in `lib/bilingual.js` (a sentence that begins with an English name runs with its reader), the report opens with the gravest by name, rows that say the same are named once, countries by name, one hue for one cost, the block with a picture takes the tallest place, `isFirst` with `days` in `matters.js`.
+- Open: no `why` yet for about 60 parts these pages draw (`mine.mjs dn1 --words`, then `line.mjs … dn1 --same`, and the judge's words stay); four register lines say what the views no longer show (commerce.agreements, commerce.catalogue, data.report_made, tower.report); the proof of integrations has 231 differences without a reason and of data 14.
+
+## Judged (30 December): treasury, supply, technology, excellence, weights, alert, request
+- All 58 views seen in Arabic light at 1440 beside the release before; English dark at 1440, the phone, loading, failed, offline and forbidden in part. The seven pages, four dialogs and forms among them, have a judge.
+- Mended by the judge: rows are named by what tells them apart; two or three matters are read from afar; what is over is no call for a hand; the act of a matter stands on the lime; bands take the ink of their colour; a file of a view is asked for with its companies in the address (before, no view of the centre could make one).
+- Not seen: the dialog that closes a matter (none of the invented matters can be closed here) and a finished file of a view (the policy that holds files while the books are incomplete stands in the invented business).
+- Open on the server: codes shown as they are kept in supply.returns and supply.delivery; three sentences alike on three views of excellence; treasury.ahead begins its weekly line without today. The phone sends the companies of a file in the body still.

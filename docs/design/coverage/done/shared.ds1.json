@@ -1,0 +1,2973 @@
+{
+  "dialog:DecisionBar.press": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Every act on a record asks in the same small window: what it does in one line, the reason where one is kept, and the act as the button.",
+      "question": "Do I really mean this, and why?",
+      "leads": "The name of the act, which is also its button."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:EveryCompany": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Changing the ceiling opens with 60 dollars and for every company already in it, and the ticks for companies stay away while it is for all."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The same window changes a ceiling and opens filled in with its amount, so that a new and an old one are never two forms.",
+      "question": "Is this ceiling still right?",
+      "leads": "The amount that holds now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:ResponseChoices.actsOn@ResponseChoices": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The choice that was pressed is the title; why, who and the day it is looked at again are asked, and that no price moves is said at the button.",
+      "question": "Why this answer, and when do I look again?",
+      "leads": "The answer that was chosen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:ResponseChoices.actsOn@ResponseChoices~2": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The same window from an outlook: what is chosen opens a task with a day to look again, for what was only expected may not come.",
+      "question": "What do I do before it happens?",
+      "leads": "The answer that was chosen, as the title."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.calibration.take": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The window asks for the password alone and says what being less sure means for the next recommendations of this kind.",
+      "question": "Should this kind be told as less sure from now on?",
+      "leads": "What changes for the next recommendations."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.report.title": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two days and a format are all it asks; that the file holds what was searched, found and changed with its sources, one year at the most, is read right before the button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "First day, last day and format; what the file holds is said beside the button and not in a paragraph at the top.",
+      "question": "For which days do I want the file?",
+      "leads": "The first day and the last."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.fetch.lists.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind, name and address first, what it leads to and its language and country after; that the address may carry a place for the searched words is said under its box."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The three things nobody can guess come first; how an open search marks the place of the words is said in the hint under the address.",
+      "question": "Which public list should be searched too?",
+      "leads": "What kind of list it is."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.fetch.lists.removeOne": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One line and two buttons: Trade news is named in the title, it is not searched any more and what was read of it stays."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The name of the list stands in the question, and the line under it says what stays on record.",
+      "question": "Should this list not be searched any more?",
+      "leads": "The name of the list."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.fetch.sites.close": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The site, a reason from a list and whether its subdomains go with it, then the plain sentence that nothing is asked of it from now on, and a red button that says exclude."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Site, reason and whether its subdomains close with it: all that decides, with the act in the hue of what cannot be missed.",
+      "question": "Which site should never be read?",
+      "leads": "The site, then the reason."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.fetch.ways.*.name": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Service, key, price of one search and the most in a day; the key is kept and never shown again, and without a price nothing is asked, each said under its own box."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The name of the way is the title; its fields are only those that this way knows, so that the window of a free one is short.",
+      "question": "What does this way need to work?",
+      "leads": "Its own first field."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.fact.askTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Asking somebody to find out takes a question and a day, and says that it becomes a task while the statement stays as it is."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Who is asked and by when; the statement itself stands in the window, so the question needs no words of its own.",
+      "question": "Who can say whether this is so?",
+      "leads": "The person who is asked."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.addAsset": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is added is chosen first, for an account, a page and a name ask for different things.",
+      "question": "Where else can the company be found?",
+      "leads": "What is to be added."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.addBrand": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Two names, a note, and whether searches may name it: the last is asked here, because it is what leaves the house.",
+      "question": "Which brand do we deal in?",
+      "leads": "The name of the brand."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.addOffer": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Kind and name make a product; the eight others are folded under one line that names them all.",
+      "question": "What else do we sell?",
+      "leads": "Whether it is a product, a service or a plan."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.changePrice": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The price of now stands in the box with its currency; that it is the published one and not what was paid is said at the foot.",
+      "question": "What do we ask for it now?",
+      "leads": "The price of now, in its currency."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.changeRole": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Only the end and the proof can be changed. A role that was wrong is withdrawn and not written over.",
+      "question": "Until when does it hold, and what proves it?",
+      "leads": "The last day."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.endRole": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One reason and the act in coral; that the role stays in the history is said right over the button.",
+      "question": "Why does the role hold no more?",
+      "leads": "The reason."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.form.giveRole": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Role, country, days and proof in the order one would say them; a country left empty means everywhere.",
+      "question": "What are we to this brand, and where?",
+      "leads": "The role."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.imports.bringTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What the table holds is asked before the file, the limit of ten megabytes and two thousand rows stands under the box, and that nothing is taken before the rows are seen."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The register the table belongs to and the file; that nothing is taken before somebody looked stands at the button.",
+      "question": "Which table do I bring, and what is in it?",
+      "leads": "What the table holds."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.papers.bringTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A paper is chosen or dropped, a title may be left empty, and who will be able to read its text is said beside the button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A file and what kind of paper it is; that it is read once and never sent anywhere is said before it is chosen.",
+      "question": "Which paper do I bring?",
+      "leads": "The field for the file."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.know.versions.makeTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A version is made with a note on why, and the sentence that it is kept for good and advice is looked at again stands before the button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Making a version is one press with a line for what changed; what is looked at again after it is said before.",
+      "question": "Is the profile right as it stands now?",
+      "leads": "What changed since the version before."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.exclusions.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind and name in one row, with a site, a company or a word named as examples, then the reason, and that it holds for research and watchlists of this company."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Whether a name, a site or a word is left out decides the box that follows; the reason is what others will read.",
+      "question": "What should research never look for?",
+      "leads": "Whether it is a name, a site or a word."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.find.correctTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The right value may be left empty if this is not to be relied on at all; the old value is kept beside it and the fit is worked out again, as the line at the button says."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What it was found as and its name can be put right; the page it came from is not written over.",
+      "question": "What is it in truth?",
+      "leads": "What it was found as."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.find.sameTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The record it is laid to is chosen by name with why it may be the same, for the two are one afterwards.",
+      "question": "Which record of ours is this the same as?",
+      "leads": "The records it may be, by name."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.item.change": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The name is filled in, priority, price step and hours between visits may stay empty to follow the list, and following another page is said to be a new item."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How this one thing is followed; whatever is left empty follows its list, and the hints say so.",
+      "question": "How closely do I want to follow this?",
+      "leads": "Its name, then how much it presses."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.watch.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Six boxes in two rows, only what is followed and its name needed, and 6 to 720 hours said under the box where a number is typed."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is followed is chosen from what is on record or given by its address; the rest follows the list.",
+      "question": "What should be followed from now on?",
+      "leads": "What kind of thing it is."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.watch.changeList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The rules as they are now in rows of three, Kuwait as a label that can be taken off, and three times as much is a major change said under the five per cent."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What holds for everything on the list, from who gets the notices to how many pages a month it may read.",
+      "question": "How should everything on this list be followed?",
+      "leads": "Who looks after it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.look.watch.newList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "It opens with the usual already chosen, major changes only, five per cent, both languages, so that a name alone makes a list."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A list begins with its name and who looks after it; the limits have what is usual in them already.",
+      "question": "What do I want to keep an eye on?",
+      "leads": "The name of the list."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.parts.evidence.openOf@ConflictPairs": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each side of a disagreement opens its own evidence, so that the two are weighed one after the other over the pair.",
+      "question": "What does this side of the two rest on?",
+      "leads": "The source of that side."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.parts.evidence.openOf@EvidenceDialog": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What it rests on opens over the row with the number 22 large and its source, period and day in one grey line; nothing is asked and the cross is the only way out."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What a line rests on is read over the page and closed again, so that nobody loses the place in a long list.",
+      "question": "What does this line rest on?",
+      "leads": "What speaks for it, beside what speaks against it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.parts.lawLink.away": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Taking the link away is asked once and says that the task over there stays as it is.",
+      "question": "Should the way to the task go?",
+      "leads": "The sentence that the task over there stays."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.parts.lawLink.noteTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One box for the address of the task over there; the centre says nothing about the law itself.",
+      "question": "Where is this taken up with compliance?",
+      "leads": "The box for the address."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.presence.advice.edit": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The draft in one large box of its own language, with nothing around it but keep and leave.",
+      "question": "What should the text say?",
+      "leads": "The text itself."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.presence.advice.giveTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Who does it and until when, both may stay open: a task without a name is better than none.",
+      "question": "Who takes this up, and by when?",
+      "leads": "The person."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.presence.advice.word": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Only the language is asked; that the assistant uses nothing but what is public stands at the foot.",
+      "question": "In which language should it be worded?",
+      "leads": "The language."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.presence.channels.bringTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The export of the account, the days it covers and the file; without the days a figure could not be placed.",
+      "question": "Which figures of the account do I bring?",
+      "leads": "The days the export covers."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.presence.mentions.addTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "An address and what the page is about: whoever stumbles on a page about us hands it over in two boxes.",
+      "question": "Which page speaks about us?",
+      "leads": "The address of the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.directory.name": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A name or a site is enough to begin; all else is found by reading and is not asked of a person.",
+      "question": "Whom do we compete with?",
+      "leads": "The name."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.item.enterPrice": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Day, kind and price are what a person has seen in a shop; the five others are folded and named on the fold.",
+      "question": "What did I see it for, and when?",
+      "leads": "The day it was seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.item.match": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Two choices: which offer of ours, and what the two are to each other. What a person says here goes before what is worked out.",
+      "question": "Which offer of ours is this to be compared with?",
+      "leads": "The offer of ours."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.items.add": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The day it was seen, what it is and one name; whoever stands in a shop with a phone is done after three fields.",
+      "question": "What do they sell that we did not know of?",
+      "leads": "The day it was seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.overview.changeKind": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The kind and the reason for it, with the way back to what is worked out said in the hint: leave it empty.",
+      "question": "What kind of competitor are they really?",
+      "leads": "The kind that holds now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.overview.changeTerms": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Tax and delivery hold for all their prices where a page is silent, so both are asked once here and not at each price.",
+      "question": "Are their prices with tax and delivery?",
+      "leads": "The tax."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.read.add": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One address and what stands on it; how often it is read is said at the button and is not asked.",
+      "question": "Which page of theirs should be read?",
+      "leads": "The address."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.rivals.seen.add": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was seen, on which day and where: the kind chooses which other fields come, so nobody meets an empty one.",
+      "question": "What did I see at them?",
+      "leads": "The kind of thing that was seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.advice.acceptTitle": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Which model steps back and which goes first is said in the question with both shares, and only then the button.",
+      "question": "Should the better model be asked first?",
+      "leads": "The two models with their shares."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.budgets.*": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "For which work, what may be paid, how much and what happens when it is used up; an owner reads beside the button that asking and approving are one step here and take the password."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One window for asking, giving, changing and refusing a budget; the title names the act and only its own fields come.",
+      "question": "What should this budget be?",
+      "leads": "The amount."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.budgets.*Title": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Approving or ending shows the budget itself first, amount, reason and who asked, then the note, and that paid sources begin with it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Amount, term and the reason; what a person may give at once and what must be asked for have each a title of their own.",
+      "question": "How much, for what and until when?",
+      "leads": "The amount with its currency."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.everybody.formTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name, for every company or for the ones ticked, dollars or pages at most and whether it holds, in the order somebody would say it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Name, for whom and how much. The companies are ticked by name, and are away while it holds for all.",
+      "question": "How much may these companies use together?",
+      "leads": "The name, then for whom it holds."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.everybody.limits": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Fifteen limits in three columns for run, day and month, each box named in full, so a wrong cell is hard to hit."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The limits stand in the boxes as they hold now, so that one is changed without typing the others again.",
+      "question": "How much may be read for nothing?",
+      "leads": "The limits as they hold now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.still.pauseAll": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Pausing for every company says so in the title, asks what stands still and why, and that the analysis of own records goes on."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What stands still is chosen before why; the foot says that the reckoning of the company's own records goes on.",
+      "question": "What should stand still, and why?",
+      "leads": "What stands still."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.spend.still.pauseTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What stands still is chosen and why it does is written, and before the button it says that what is under way ends at its next step."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Research of this company alone stands still: the reason is asked, for it is what everybody reads on the page after.",
+      "question": "Why should the research of this company stand still?",
+      "leads": "The reason."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useRegisterForms.changing": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A row of the register opens with everything it holds, less used fields folded; the title is the name of what is changed.",
+      "question": "What is wrong in this row?",
+      "leads": "The name as it stands."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "file:Channel.bring": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A file is chosen or dropped, and its name and size are said before it is sent; which days it covers is asked beside it.",
+      "question": "How do our own figures of this channel come in?",
+      "leads": "The field for the file."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "file:Channel.exports": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was brought is listed with its days and who brought it, and a file that was refused says what was wrong with it.",
+      "question": "Which statistics of the account are here already?",
+      "leads": "The days each file covers."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:AssetList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Search, whether it stands, and whose it is lie open; the kinds and languages asked for less are under More filters with their count.",
+      "question": "Which of our places and names do I want to see?",
+      "leads": "The search box, and beside it how it stands."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:BrandList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A search and how it stands: nobody has so many brands that more would be needed.",
+      "question": "Which brand am I looking for?",
+      "leads": "The search box over the field of brands."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ChangeList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Whom it is about and how much it weighs lie open, since these two make a list of changes short; days are under More.",
+      "question": "Whose changes, and only the weighty ones?",
+      "leads": "The competitor, then the weight."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:FactTable": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "State and part of the profile are open, the rest is behind more filters; on a phone all of it folds into one round button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What a statement is about and who said it are the two questions over a long profile; all is kept in the address.",
+      "question": "Which statements do I want to read or confirm?",
+      "leads": "What the statement is about."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:FindsPage": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Search takes the width, the answer stands beside it and kind, closeness and order are behind one button that counts what is set."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The answer that was given beside the search by name or site; the kind and the language are kept under More filters.",
+      "question": "Which finds wait for me, and how good are they?",
+      "leads": "The tabs of how well they fit, with their counts."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:MatchList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Pairs by whether somebody has looked at them: those that wait are shown first, for they are why one comes here.",
+      "question": "Which pairs has nobody looked at yet?",
+      "leads": "Whether somebody has said yes to the pair."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:OfferList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Name, code and barcode go through one box, for whoever holds the thing in the hand does not know which of them it is.",
+      "question": "Which product do I have before me?",
+      "leads": "One box for name, code and barcode."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:OutlookList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What may come by its kind and how it stands; closed ones are away from the start and one choice brings them.",
+      "question": "Which kind of thing that may come do I follow?",
+      "leads": "The kind of what may come."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:PresenceList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Our sites and channels by how grave and of what kind the finding is; what is settled is away until it is asked for.",
+      "question": "Which findings are left to mend?",
+      "leads": "How grave a finding is."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ResearchPage": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The boxes of the register stay inside its fold, and a narrowed register opens by itself so nobody misses that it is narrowed."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Searches by what was looked for and how they ended: two choices that stand over the rows they narrow.",
+      "question": "What have we looked for already?",
+      "leads": "The kind of thing that was looked for."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ResponseList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One choice alone, how far an answer is, over a list that is short by its nature.",
+      "question": "Which of our answers are still under way?",
+      "leads": "How far the answer is."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:SitePages": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The pages of a site by how they answered, so that the ones that did not are one press away.",
+      "question": "Which pages of the site did not answer well?",
+      "leads": "How a page answered."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:VersionRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Which version this one is laid beside: one choice, and the one before it is chosen to begin with.",
+      "question": "With which version is this one compared?",
+      "leads": "The version before it, chosen already."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "form:ImportRecord": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Which column says what: the needed one with its star first, those that can be added folded in one line, and what is still missing named over the button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each column of the table that was brought is laid to a field by its name, with the first values beside it, so a wrong one is seen at once.",
+      "question": "Which column of the table is which field?",
+      "leads": "The names of the columns with their first values."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/NearField": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Nearness is distance here: we at the foot, whoever shares more with us closer, and those not worked out in a hatched band of their own."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/StandMark": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen, late, closed and resting are told apart by form as well as by colour, so a list reads without its words and also in the dark."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One shape a standing, told apart without colour: full, clock hand, cross, hatched, bare ring."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/ValueCourse": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The steps a figure took between our visits with each value beside its line; from the last visit to now it is hatched, for nobody has looked."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/VisitMark": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The same few shapes for every visit in the centre, so that one learns them once: read, gone, held back, nobody there."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/BesideLanes": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A lane for each measure in which somebody differs; what is alike for all is one line, and a table of equal figures is spared."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/DecisionBar": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The state of the answer with confirm in ink and the others as outlines, and red only in the words of refusing; on the lime tile of a find it keeps to one line."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The acts of a record in one row, the likeliest full and the others quiet; what waits for approval takes their place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/EvidenceDialog": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The frame around evidence is as wide as its text needs and is named after the thing it speaks for, so two of them are never mistaken."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Evidence is asked for by whoever doubts, and is fetched when it opens, for rights are looked at again each time."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/EvidenceList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What speaks for it beside what speaks against it, each with its source once: where the kind and the standing are the same word, it is said one time."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/FormerAnswers": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Earlier answers to the same question lie under the new one with who, when and why, and are plainly not the answer of now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/GapsNote": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is not known is a short list of sentences on the page itself, where a missing figure would otherwise pass for none."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/LawLink": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A single line leads to the compliance centre and back. No sentence of ours stands beside it, for the answer is theirs."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/NothingHere": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Three kinds of nothing have three sentences, and the two that a person can undo carry the way out as a button."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/RowsByKind": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The kind is said once at the head of its rows with its mark, so that a row carries only what is its own."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/SaidRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The sentence is the page: large, read from the side of its language, with how it stands at its head and where it is from in a quiet line; what draws it stands under it in the same column."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ScoreRose": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Petals as wide as their weight, violet and blue where points were given, hatched where the pages were silent, and 40 out of 100 in the middle."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A petal as wide as its part counts and as long as it stands: what drags a score down is seen before a figure is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/StatementList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name, value and state of a statement in the same order in every column, with what it rests on and open as two quiet buttons."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is said and by whom in one line each; two that disagree have a ground of their own, and neither is put first."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/StrategyPage": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The title and the way back, and nothing that the bar over it says already."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/TheRest": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How many there are in all and the way to them, in one line, so that a short list is not taken for the whole."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/WaysOut": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What does not work now is said open with the reason. Every way and how it stands lies behind a fold that is named for what is in it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/CalibrationRows": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A kind that was often wrong stands with how often, and the act beside it; it changes how sure it is told and no figure."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/CameOf": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Expected and come on one lane with the room that still counts as expected around it. One outcome alone is told large, for a lone row looked forgotten."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/CarriedOut": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One ball for each approved decision, filled when it was carried out, and the states no decision is in said in a single sentence instead of a row of noughts."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A disc for each decision tells carried out from begun and from forgotten without a table."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/HeldTrue": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Four parts of the center side by side, a green ball for a forecast that held and a hatched red one for a miss, with both counts written under them."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each time a part was right or not is a ball, so three of four does not look like three hundred of four hundred."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/ResearchReport": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One quiet button in the head of the research page; it does not compete with the lime tile that begins a new search."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One quiet button at the head of the page: a report is wanted a few times a year."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/PublicLists": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two lists with their address under the name, on or off as a word, and turn off beside remove; the open searches of public bodies lie folded under them."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The free lists by name with on or off at their side; that they are of the installation is said once over them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/ReadSites": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The sites with trouble stand first in a row of their own with their reason, the others follow with a blue bar for how many of their pages were read."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Every site that was read with when and how it answered, and the way to close one, which also takes a site nobody read yet."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/SaidOnPage": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The value is large beneath what it is, a price with the decimals of its money, and the words it was read from stand under it to be checked."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/WaysToTheWeb": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The way that was pressed on the roads is explained beside them: whom it asks, how fresh, what is taken out, what it costs and how it last went."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The road that was pressed is told in full under the drawing, with its cost and its acts; the others stay a line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/fetch/WebRoads": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seven roads of the same length, whole for ready, broken and hatched for not ready, a hairline for off; the free ones first and the paid ones last as the sentence under them says."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Ready, broken, held and off are four ways a road is drawn, so what is missing is found before a word is read."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/AssetBoard": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A door for each place the company can be found at, lit where it was read last: what is shut stands out among fifty."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/AssetRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Whose an address is and by whose word leads; the visits and the history lie beside and under it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/BrandField": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A field as wide as what is sold under a brand, with a hatched foot where the role is not proven: size and risk in one look."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/BrandLands": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Country by country, full or hatched by proof. What may be done about a role stands in its own field and not in a menu."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/BroughtPapers": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Papers keep their own block under the tables with one button, and no paper yet is a single quiet line."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Papers with what became of them; the words in one are a press further, for few read them again."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/BroughtTables": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The table that waits is the lime card, those done are white, and each has one bar for what became of its rows: twelve new, two that cannot be read hatched in red."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Tables that wait for somebody stand over those that were taken in, each with its bar of rows."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/ChangeHistory": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Who, when and why in one line each, newest first and folded after a few, for it is read only when something is odd."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/ConflictPairs": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Both sides of a dispute stand beside each other with their source and day, the unconfirmed one hatched, and each with its own button that says this is right."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The two sides are the two buttons: one presses what is right, and neither has a colour that would speak for it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/DecideChosen": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One box chooses all of the page, the count of the chosen and confirm and refuse appear beside it on the lime band only once something is chosen."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was ticked is said yes to in one press on the lime tile, the only thing on the page that waits for a person."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/DifferenceList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What changed is a mark, the name, the kind of change, the old words struck through and the new ones under them; new and changed are told apart by the mark too."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was there and what is there now, one beside the other, and nothing of what stayed the same."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/FactRecord": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One statement large on the dark tile with its state and its acts, what it rests on at its side, and under it by whom, since when and whether searches may name it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The statement large, with who says so since when; what it replaced stays readable under it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/FactTable": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Thirty five statements under eight parts, four to a line, what a part shares said once under its name, so that the whole page can be confirmed at one glance."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Statements under what they are about, ticked singly or by the page: a new profile has a hundred of them to confirm."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/KnownParts": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A cell for every statement of a part, violet for the word of the company and hatched amber for a dispute; an empty part is one long hatched bar."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A block for each statement and a hatched place where nothing is written: the empty parts ask to be filled."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/OfferRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is asked and what was paid stand beside each other with a word each, and no figure is made of the two."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/OpenedRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A record of another company and one that never was read alike, and both lead back to the list."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/PaperRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The barcodes in a paper come first with the product each belongs to; its words lie under them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/ProfileStanding": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Nine uses with a full or an empty ring; what falls short opens at the end of its own line and names what is missing."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is known leads as a drawing, what waits stands beside it, and what the profile is enough for closes the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/ProfileVersions": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What the next version would change leads, the three changes not yet in it are the signal with their button, and the versions lie on one line of time under both."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What the next version would say otherwise is read before it is made, right beside the button that makes it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/RecordHead": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Name, standing and acts in the leading piece; a standing that most have is a quiet word and no chip."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/RecordSides": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What it is on the wide side, what it rests on and became beside it: every record of the register is read the same way."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/RowCounts": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One bar cut into what is new, changed, the same and unreadable, with only those kinds named under it that have a row."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One bar parted into new, different, known and wrong, so the size of the work is seen before the table opens."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/SectionStatements": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Statements of an opened part in columns, whether searches may use them beside the name, so the values and the buttons of a row stand on one height."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "All parts stand under one another and open where one wants to read; the empty ones are one line of names."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/TickShelves": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Hundreds of small things lie as names on shelves by their kind. A whole shelf is ticked at once, which a table could not offer."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/know/VersionLine": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Points on a line that goes on dashed toward the next version; name, day and note under each, and the point itself opens it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Versions from the left in the order they were made with the one that holds full: no dates have to be compared."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ChangeRows": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The change is a whole sentence with both prices and the per cent, major as an amber word at the end, and the two days it was seen in grey under it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The sentence of what changed, with whom and when in a quiet line; a doubt is said in it and not behind a mark."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/FitField": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Balls piled up where they fall between does not fit and fits altogether; those nothing is known of are kept apart from a true nought."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each find is a ball over how well it fits, so the good ones that wait for an answer are the rings on the right."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/FoundClaims": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What public pages say that can be compared with us is one line when it is nothing, and otherwise ours and theirs beside each other."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The value is large and its source small under it; two that disagree come first, side by side."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/FoundPlaces": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each place once with its fit large and every time it was found beside it. What speaks against all of a group is said at the head of the group and not at each place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/HeldOut": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The word, the site and the activity stand side by side as hatched labels, each with the reason in quotes and who said so, and let in again under the two a person left out."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A name behind a hatched bar shows that it is shut out, with the reason in the words of whoever shut it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ListBoard": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A list is its name, who looks after it and a row of marks for how its things stand; the late ones are seen before the list is opened."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each list is a name with a mark for every thing on it, so a list that nobody looks after is seen from across the room."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/MovedField": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The old price as an empty bar and the new one filled on the same scale, each with its amount at its own end and the step in per cent large above."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "From hollow to full on a scale of its own, with how far it went large beside it: the step is the news and not the price."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/OriginKey": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Three underlines, whole, dashed and dotted, explained once over the words that were sent, so nobody needs the colour to tell them apart."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Only the lines that are met on this page are explained, once, over the words that carry them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/OriginWords": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Each word of a search is underlined by where it came from, also in Arabic where the line runs from the right."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A line under each piece says where it is from without breaking the sentence somebody has to check."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ReadPlaces": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Sites under what became of them, read and unchanged first, then the one that did not let us in with its reason in one grey sentence."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Sites that say the same stand under one sentence, so forty visits are four lines."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ResearchAsk": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Only what to look for is asked; languages, own words, countries and limits lie in one line that can be opened, and nothing is sent by its button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One box for the question and one button for the plan; that nothing leaves yet is said between them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ResearchPlanned": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The eight searches word for word on the dark tile, each word underlined by its origin, and beside them how much it may take at most with the one button that begins."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The words that would leave are the largest thing in the window, and the cost is on the line of the button."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/RunColumns": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Columns of balls by search with kind and day under them; a search that found nothing keeps its place as an empty ring and a nought."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Every search of the weeks is a column of what it found, and one that found nothing is a ring and not a gap."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/RunFlow": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "From the words to what was found in the order it went, a bead for each step. Name, beads, figure and note stand on lines that all steps share."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/RunsByKind": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Earlier searches as small cards in the row of what they looked for, blue where something was found and white for a nought, and one line saying that all of them finished."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A row for each thing looked for with its searches over the days: what is sought again and again for nothing shows itself."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/SearchesThatLeft": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Every search that left the house by its hour, whether it was answered and what it cost, ten to a page; for a company that never searched it is not there."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What left the house, by the moment it left, with whom it went to and what it cost: kept to be checked."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/SeenLanes": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Lanes on one scale of days with the first day and now over them: teal while it was fresh, amber dashes since it was due, hatching where nothing could be seen."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The line of each thing turns amber where nobody looked in time, so lateness has a length and not a date."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/SentWords": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The very words of a search in the direction of their own language, with language, country and hits in one grey line under them."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Searches that share their words are read once, large, with whom they were put to in the quiet line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/StandColumns": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "How the followed things stand as columns that can be pressed; the pressed one stays marked and is let go by a button that says so."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A column of balls for each standing, from what cannot be seen to what was seen on time; few are drawn large."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/UseScales": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A scale from nothing to what is allowed with its end marked, what was taken filled and what is still expected hatched; 4 of 400 stays visible."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Used is full, expected is hatched, the limit is a stroke: whether it will be enough is answered by where the hatch ends."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/ValueBeside": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Only what moved keeps a line with before and now; that all else is as it was is one sentence."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/look/WatchedRows": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A line for each thing with when it was seen and is seen next; a sentence that is true of all of them stands once under the rows."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/CouldOffer": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each way of answering is said once with how many gaps it would close, so the strongest one stands out by its count."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/GapNames": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Names beside each other under their kind, for what a kind has in common is said at its head and would only be repeated."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/GapRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The gap is drawn as an empty place over its days, and what speaks against it stands right under the answer."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/GapShelves": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The longer something has been missing, the taller its place: age is what makes a gap worth a look."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/OpenPlace": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Hollow while it was seen, hatched since nobody looked: the drawing does not claim that a gap is still there."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/AdviceDraft": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The text as it would be read, with copy at its side; that it goes nowhere by itself is said once."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/AdviceField": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Weight upwards and work across, so what is worth most and takes least lies in the first corner."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/AdviceList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Advice under the name of its priority; what may come of it is named as supposed in the same line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelBeside": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "We and theirs by the same form of post only, and where there are too few posts it says so in the place of a figure."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelLanes": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A run of weeks for each channel, lit for as many as had a post: how steady we are is seen in the length."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelPosts": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Post by post with the figures that were shown; what all of them lack is one line under the table."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How often we publish leads; what comes back, the others and the voices follow in the order one asks for them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelStatistics": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Our own figures large with their days and where they came from, and what stays unknown as long as nobody brings them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ChannelVoices": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How people sound as one bar for each language with how many were read; no comment and no name is on the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/FindingList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The gravest first. Whether it is a fact, a doubt or a question is a word at the start of each line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/FindingRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is so in one large sentence with how sure it is, and the decision beside it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/LookNow": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A small button that answers with what it did, asked for a visit, since the visit itself takes its time."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/MentionList": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Pages of others that ask something of us stand before those that only name us."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/MentionMonths": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A ball for each page on its month; amber ones ask something, and an empty month stays an empty place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/MentionRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was seen and how strong it is, then what a person may do; whose right it is is left to compliance."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/ScoreCourse": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A line only between days that were worked out alike; the others are listed with a mark where the method changed."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/SeenChannels": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Full or hatched, with the reason: a channel that cannot be read must not look like a silent one."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/SiteAnswers": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The share of answered visits large and each visit on its day under it; nothing is said of the hours between."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/SiteBeside": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Each measure on which sites differ is one scale with a ball for each site and ours heavy."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/SiteLights": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Lights under each site for our visits, lit, out or hatched: a site that fails now and then is seen as such."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/SiteSpeed": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The middle page and the slowest on one scale, with the sentence that a visitor may wait longer than our reader."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/VisitDays": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Every visit on its day and the days in words behind a fold, for the drawing alone would shut somebody out."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/WebLink": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A public address is a link that opens beside us; whatever is no address of the web stays plain text."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/presence/WorstFinding": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One finding on the lime tile, the gravest, with its kind and since when: what to mend first is one thing and no list."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/BesideOurs": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Our price is the line in the middle and theirs reach left or right of it, so cheaper and dearer are sides and not signs."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/ClosenessTile": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The figure of nearness with the parts it is made of right under it, for alone it would only be believed."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/CompareCell": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How far apart on the shared basis is said first and the recorded price after it, or why no comparison can be made."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/EffectFigures": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What a change may come to for us stands under the word Cases with what each assumes, beside where our price stands."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/EffectRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was seen leads, its course over the months stands under it in the same column, and what it may come to for us stands beside both."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/MatchRows": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What speaks for a pair and against it is read in the row itself, where the person who decides has the buttons."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/MoveLine": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A price that rose stands on the line and one that fell hangs under it, each as far as it moved, over its day."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/OfferBeside": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What each side names of the same thing line by line, and the prices over time on the basis all share."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/OursCell": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What we publish and what was paid are two lines, and where we stand among the others is the third."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/PriceLines": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The last reading of each month, with a gap where nobody looked; all readings are in the table under it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/PriceMove": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The old price quiet and the new one in full; only the one that leads gets two bars on a scale."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/PriceStep": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A bar as long as the price moved, all drawn against the longest, so the large step is found without reading."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/PriceTrack": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Everything they sell on one scale of price: full a list price, open an offer, a stretch a range."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/ResponseChoices": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Doing nothing is first. What speaks against each and how one would see that it worked are two columns under their own heads, so that the choices are compared down the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/ResponseRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was expected on the day of the choice stays as it was, with what came of it laid beside it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalItem": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The course of its price leads with what is known of it at the side; every reading closes the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalItems": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Names with their size and a mark on one scale of price; what a column of figures would hide is the span."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalOverview": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Nearness first, then what moved last, how much was seen, and only then who they are to us."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalPages": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The pages we read of theirs with how each answered; the ones that failed carry the reason."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalPrice": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The price as it was read and what it was in our money on that day, with its limits in the same line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalSightings": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was seen beside prices, under its kind and with its day; what they say of themselves is called a claim."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/RivalStanding": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Whether they are followed and why, with the acts that are left once that is settled at the head of the page."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/SidesSeen": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A mark for each thing seen of each side, so a competitor known only by prices looks as one-sided as our knowledge is."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/rivals/WatchOutlook": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Where too little is known the act is a task to look, and no forecast is drawn in its place."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/BudgetRow": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The amount for a month with its bar of what is left, then for what, the reason, how it pays and who decided, and the one act that is open to it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is left stands before what was given, with for which work and until when; who asked and decided close it."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/CompaniesBeside": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two companies in two columns, one with its blue band and what is left, the other hatched as free only, and the sentence that they are not added up."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "A room for each company in its own size, full where money is left. No sum is made over them."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/EveryCompany": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The ceiling is a row with its amount first; the table of free limits lies folded under it and opens by itself while everything is paused."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What holds for all is one region for whoever administers, with the pause of everything beside the limits it stops."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/LimitsClose": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Today, one run and the end of the month in one sentence for each measure, folded because it is asked for seldom."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How the limits of a month are cut into days and runs is folded, for it is wanted when something was refused."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/ModelAdvice": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Works that share an answer are named together in one line with the reason; a proposal would stand as two marks on a scale with its button."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The model of now and the proposed one on one scale of right answers; a person puts it first, and nothing does it alone."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/MonthRoom": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Cost as columns above the line of days and free pages as balls under it, so a day that cost and a day that only read are never confused."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The month is one room of money: what is left full, what is gone hollow, what is expected hatched, with the sum that is left large."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/ResearchBudgets": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What holds now is one row beside the button for a new one, earlier budgets and the limits by day are folded under it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Budgets that wait for a word stand over those that hold, and the button to ask for one is at the head."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/ResearchSources": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Free, approved and what each cost this month at the end of the line, last use under the name, and the ways that do not work yet folded."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What each source gave and what it cost in one row, so that a dear one that brings little is seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/ResearchUse": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Copies, repeated tries, refusals and failures as four small figures under the kinds of work, plain because none of them asks for an act."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was used of each limit as scales, with the one that is nearest to its end first."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/SpendSignal": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The amount that waits, what it is for and who asked, with approve and refuse on the lime tile; when nothing waits it turns white and says that research goes on."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One sentence on lime about the money that asks for something now, and a quiet one where nothing does."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/spend/WorkTook": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One ball for a page read and one ring for a search by kind of work, so that digital presence is seen to have taken the most without a figure."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Which work the money went to as lengths beside each other, with its count of runs, and not as a cake."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "steps:AdviceRecord": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "From proposed to done in the order it goes; the step that waits for a person is the one with a button.",
+      "question": "How far is this advice?",
+      "leads": "The step it stands at now."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:BrandScorePage.days": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The course of a score is read over a month, a quarter or longer; the length is pressed right over the line it changes.",
+      "question": "Over how long do I read the score?",
+      "leads": "The length that is chosen, right over the line."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:BrandsPage.tab": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "Brands and what is sold under them are two registers of one page: one word each, and the address keeps which is open.",
+      "question": "Do I look for a brand or for a product?",
+      "leads": "The brands, open at first."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ChangesPage.view": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What was seen, what may follow and what we answered are one matter in the order of time, side by side in three tabs.",
+      "question": "Is it about what was, what may come or what we did?",
+      "leads": "What was seen."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ComparisonsPage.asked.price": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "List prices and prices of an offer are never on one scale; the two are switched and not mixed.",
+      "question": "Which kind of price is compared?",
+      "leads": "The list prices."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ComparisonsPage.view": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The comparison and the pairs it rests on lie behind two words, for a wrong pair is mended where the comparison is read.",
+      "question": "Do I compare, or do I check the pairs?",
+      "leads": "The comparison."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:CompetitorPage.tab": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "One competitor is read by a question at a time: who they are, what they offer, what moved, what was seen; each has its address.",
+      "question": "What do I want to know about them?",
+      "leads": "The overview of who they are and how near."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:FindsPage.filters.strength": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "All, strong match, weak lead and set aside with their counts, and away altogether where nothing was ever found."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "How well a find fits is asked first of a list of finds, so it stands as tabs with its counts over the other filters.",
+      "question": "How good are the finds?",
+      "leads": "All of them with their number, then the strong ones."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:ImportRecord.state": {
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "The rows of a brought table are read by what is to be done with them: new, different, known, wrong. The tabs carry the counts, so the ones that need a person are opened first.",
+      "question": "What do the rows of this table ask of me?",
+      "leads": "The tab of the rows that differ, with its count."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:KnowledgePage.tab": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Known, to confirm with its count, versions and files; the count tells before the press whether there is work behind it."
+    },
+    "rethought": {
+      "by": "ds1",
+      "on": "2026-12-30",
+      "why": "What is known, what disagrees, papers, tables and versions are five works on one profile; each has a tab, and what waits is counted on it.",
+      "question": "Which work on the profile do I want to do?",
+      "leads": "The standing of the profile, with what waits counted."
+    },
+    "seen": {
+      "by": "ds1",
+      "on": "2026-12-30"
+    }
+  }
+}

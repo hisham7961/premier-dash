@@ -70,6 +70,8 @@ const waiting = computed(() => all.value.filter((one) => answerOf(one) === 'wait
 const first = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: said(one.decision, locale.value), title: nameOf(one), to: `/strategy/finds/${one.id}`, note: isolateFigures([formatFacts([said(one.kind, locale.value), one.host], locale.value), ...sentencesOf(one.why, locale.value).slice(0, 2)].map((line) => line.replace(/\.$/, '')).join('. ')) })));
 const yes = computed(() => all.value.filter((one) => answerOf(one) === 'yes').length);
 const isWaiting = computed(() => lately.data.value === null && lately.error.value === null);
+/** Nothing was ever found: there is nothing to choose among. */
+const isBare = computed(() => lately.data.value !== null && all.value.length === 0 && !isNarrowed.value);
 
 /** Enough to know which one to open. The page of a find says all of it. */
 const lines = (some, most) => [...new Set(some.flatMap((one) => sentencesOf(one, locale.value).slice(0, most)))].join(' ');
@@ -78,12 +80,13 @@ const findOf = (one) => ({
     about: formatFacts([formatDate(one.found_on, locale.value), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })], locale.value),
 });
 /** A place is met once, however often it was found: its fit and its reasons are the same each time, and what differs is as what it was found. */
-function placesOf(some) {
+function placesOf(some, inAll) {
     const held = new Map();
     some.forEach((one) => { const key = [one.host ?? nameOf(one), one.relevance].join('|'); held.set(key, [...(held.get(key) ?? []), one]); });
 
     return [...held].map(([key, finds]) => {
-        const [speaks, against] = [lines(finds.map(({ why }) => why), 2), lines(finds.map((one) => one.against), 1)];
+        const speaks = lines(finds.map(({ why }) => why), 2);
+        const against = inAll === null ? lines(finds.map((one) => one.against), 1) : null;
 
         return {
             key, name: nameOf(finds[0]), host: formatFacts([...new Set(finds.map(nameOf))].slice(1).concat(finds[0].host ?? []), locale.value), fit: finds[0].relevance === null ? null : pointsOf(finds[0].relevance, locale.value), isGuess: finds.some((one) => one.is_exploratory),
@@ -92,7 +95,17 @@ function placesOf(some) {
     });
 }
 const HUES = { strong: 'teal', weak: 'amber', set_aside: 'graphite' };
-const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), means: one.code === 'weak' ? word('weak') : null, hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', places: placesOf(list.rows.value.filter(({ strength }) => strength.code === one.code)) })).filter(({ places }) => places.length > 0));
+/** What speaks first against every find of a group, where it holds several places: said once at its head. */
+function againstAll(some) {
+    const each = some.map((one) => lines([one.against], 1));
+    return new Set(some.map(nameOf)).size > 1 && each[0] !== '' && each.every((one) => one === each[0]) ? each[0] : null;
+}
+const strengths = computed(() => (meta.value?.strengths ?? []).map((one) => {
+    const some = list.rows.value.filter(({ strength }) => strength.code === one.code);
+    const inAll = againstAll(some);
+
+    return { key: one.code, name: said(one, locale.value), means: [one.code === 'weak' ? word('weak') : null, inAll ? word('against', { why: inAll }) : null].filter(Boolean).join(' '), hue: HUES[one.code] ?? 'sky', open: one.code !== 'strong', places: placesOf(some, inAll) };
+}).filter(({ places }) => places.length > 0));
 
 async function matchAgain() {
     if (await run(() => center.post('/finds/match-again', {}))) useUiStore().toast(word('matching'), 'success');
@@ -114,8 +127,8 @@ async function matchAgain() {
     </Gripping>
 
     <CenterRegion :title="word('title')" :resource="resource">
-      <div v-if="meta" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
-      <FilterBar class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
+      <div v-if="meta && !isBare" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
+      <FilterBar v-if="!isBare" class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
         <SearchField id="finds-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" />
         <UiField :label="word('decision')" for-id="finds-decision"><UiSelect id="finds-decision" :options="choices('decisions')" :model-value="filters.decision" @update:model-value="set({ decision: $event })" /></UiField>
         <template #more>

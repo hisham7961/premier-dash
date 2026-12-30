@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { mock } from 'node:test';
+import { afterEach, mock } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compileScript, parse, version } from 'vue/compiler-sfc';
 import { whyClosed, withPages } from './pages.mjs';
@@ -58,14 +58,19 @@ globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} 
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
 globalThis.Document = class {};
 globalThis.ShadowRoot = class {};
-// What waits a second and more, a message that goes by itself for one, holds nobody up once the test has said all it has to say.
-const wait = globalThis.setTimeout;
+// What waits a second and more, a message that goes by itself for one, is waited for as long as its test runs, and holds
+// nobody up once that test has said all it has to say.
+const wait = globalThis.setTimeout, waiting = new Set();
 globalThis.setTimeout = (then, after, ...rest) => {
     const timer = wait(then, after, ...rest);
-    if (after >= 1000) timer.unref?.();
+    if (after >= 1000) waiting.add(timer);
 
     return timer;
 };
+afterEach(() => {
+    for (const timer of waiting) timer.unref?.();
+    waiting.clear();
+});
 // A group whose parts travel to their places asks what a part is. Nothing is laid out here, so nothing travels.
 globalThis.Element ??= class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };

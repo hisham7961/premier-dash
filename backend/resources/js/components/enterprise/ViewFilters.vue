@@ -89,7 +89,7 @@ const line = computed(() => [
   <!-- On a phone the days stand in the row of the views, and pressed open what else there is to choose: the answer begins one line higher. -->
   <Teleport v-else-if="folded && beside" defer to="#view-acts">
     <button type="button" class="filters__days" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">
-      <UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('enterprise.ground.filters') }}</span><span class="filters__short figures" :class="{ 'sr-only': !view.is_of_days && set === 0 }">{{ isolateFigures(line) }}</span>
+      <UiIcon name="sliders" :size="16" /><span class="sr-only">{{ t('enterprise.ground.filters') }}</span><span class="filters__short figures" :title="line" :class="{ 'sr-only': !view.is_of_days && set === 0 }">{{ isolateFigures(line) }}</span>
     </button>
   </Teleport>
   <UiButton v-else-if="folded" variant="secondary" class="filters__line" :aria-expanded="isOpen ? 'true' : 'false'" :aria-controls="`${id}-all`" @click="isOpen = !isOpen">

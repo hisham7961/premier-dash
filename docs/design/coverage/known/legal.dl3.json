@@ -267,8 +267,8 @@
       "why": "The choice of companies is the bar of the frame over every page and is sent by it as before; nothing of this page asks or sends it. The tour left one company out of its choice there."
     },
     {
-      "page": "legal.agreement",
-      "what": "^\"(By country|Presence abroad)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
+      "page": "legal.related-party|legal.agreement",
+      "what": "^\"(By country|Presence abroad|Tax treaties|Entities compared|Transfer pricing|What is sold|Related parties|Supplies|Agreements)\" to /legal/cross-border/|^the link to /legal/cross-border/\\S+ was called \"[^\"]+\" and is \"",
       "why": "The tabs over the page are those of the centre and are named in the language of the page as before. On this page the tour switched the frame to Arabic before it read them: the links of the frame beside them are named in Arabic there too."
     },
     {
@@ -429,6 +429,116 @@
       "page": "legal.letter",
       "what": "^(1|2|2025) \"(صفحة سطر|هذه النسخة وآخر نسخة هي|النسخة كتبها Owner في|الفقرة|The audited statements for were signed on time|طلبتم ما يلي «Please provide|القوائم المالية المدققة لعام النسخة|Please provide the audited financial|الرخصة التجارية النسخة)",
       "why": "The figures inside the reply and its older versions, told again each time one of them is opened; by hand on this letter both open with all of them."
+    },
+    {
+      "page": "legal.decision",
+      "what": "^(ما الذي تقرر|What was decided)$",
+      "why": "The day it was decided leads the page under its own name, over what was decided, so the heading that stood over the particulars says nothing more."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^(ما سجّله كل طرف عن الآخر، جنباً إلى جنب|What each side recorded about the other, side by side)\\.$",
+      "why": "A record opens with its name and its answer and has no line that says what the page is for; the table under the count holds both sides beside each other."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(ما اتُّفق عليه، وما بلغته قيمته، وما يثبته|What was agreed, what it came to and what stands behind it)\\.$",
+      "why": "A record opens with its name and its answer and has no line that says what the page is for; the three pieces under it carry these names."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(نوعه|مع|What it is|With)$",
+      "why": "The kind of an agreement stands over its name and the other side under it, in the head of the page, and neither needs a label there."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^(الاتفاق|Agreement): ",
+      "why": "The name of the agreement is the heading of its page, with its kind over it."
+    },
+    {
+      "page": "legal.related-party|legal.agreement",
+      "what": "^(هذا الطرف ليس في هذا السجل|This party is not on this register|هذا الاتفاق غير موجود هنا|يخص كياناً قانونياً آخر، أو أن الرابط قديم\\.|هو في سجل كيان قانوني آخر، أو لم يُعلن عن هذه الفترة\\.|طرف ذو علاقة|This agreement is not here|It belongs to another legal entity, or the link is old\\.|It is on the register of another legal entity, or was not declared for this period\\.|Related party)$",
+      "why": "Choosing another company beside a record leads to the register of that company, so nobody is left before a record that is not there. An old address still says it in these words."
+    },
+    {
+      "page": "legal.related-party|legal.agreement",
+      "what": "^(لا ترتبط بهذا الكيان أي شركة في أودو|No Odoo company is linked to this entity)",
+      "why": "Choosing a company without books beside a party or an agreement leads to the register of that company, which says this."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^GET /legal/entities/\\d+/arrangements/\\d+\\?",
+      "why": "Choosing another company beside an agreement leads to the register of that company; the agreement of the first is not asked for in the name of the second."
+    },
+    {
+      "page": "legal.related-party",
+      "what": "^(تسجيل واقعة|تصحيح القيد|تأكيد ما سُجِّل|بها تُعرف معاملاته\\.|اذكر الطرف وسبب العلاقة ومنذ متى|اذكر ما راجعته عليه|اختر$|Choose$)|^\"(حفظ|تأكيد|إلغاء|النوع \\*|الدولة \\*|منذ \\*|الاسم \\*|جهة الاتصال في الدفاتر|أحد كياناتك القانونية|سبب العلاقة \\*)\"|^POST /legal/entities/\\d+/related-parties/\\d+/(facts|confirmation)",
+      "why": "Confirming a party, correcting it and noting a fact about it are the same three forms on every party; they were opened by hand on another one, in Arabic and in English, where every field and sentence stands."
+    },
+    {
+      "page": "legal.entities-compared",
+      "what": "^\"[^\"]*\" is no column of the table \"(ما على كل كيان|What each entity owes)\"|^2026 \"Cedarline Americas LLC",
+      "why": "Each entity has a row of its own with the four counts beside each other, in place of a column of its own; its name, its country and its currency open the row."
+    },
+    {
+      "page": "legal.data-rooms",
+      "what": "^\"a row\" to /legal/data-room/\\d+",
+      "why": "The way into a room is the link on its name, in place of a press anywhere on the row."
+    },
+    {
+      "page": "legal.data-rooms",
+      "what": "^(GET|POST) /legal/entities/\\d+/data-rooms|^GET /legal/modules\\?|^PUT /companies/selection sends ",
+      "why": "The room is opened by its link and the form that makes one is the same for every company; what the tour opened it with and which company was chosen in the frame differed between the two walks."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^\"(ما تحتاجه هذه الصفحة من خارج المنصة|What this page needs from outside)\"",
+      "why": "What the page needs from outside stands once at its foot, in every view of the list."
+    },
+    {
+      "page": "legal.documents",
+      "what": "^(الدولة كلها|The whole country)$|^\"(جزء من الدولة|Part of the country)\"",
+      "why": "The part of a country is offered as before once a country is chosen under what is shown; it was found there in another view of the same list."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^# of # steps finished|^الخطوات المنتهية: # من #",
+      "why": "How many of the steps are finished is the count that leads this piece of work, with the number of all of them beside it and its first day under it."
+    },
+    {
+      "page": "legal.agreement",
+      "what": "^أرفق ما هو محفوظ أصلاً|^\"(ما الذي يثبته|المُرفَق|النسخة في الأرشيف) \\*\"|^\"إلغاء\", \\d+ times|^POST /legal/entities/\\d+/arrangements/\\d+/withholding",
+      "why": "Attaching a proof and working out the tax are the same two forms on every agreement; they were opened by hand on this one, where every field and sentence stands."
+    },
+    {
+      "page": "legal.decision",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is |^GET /legal/(jurisdictions|tasks/people|entities/\\d+/governance-acts)\\?|^POST /legal/entities/\\d+/governance-acts/\\d+/withdrawal\\?|^POST /legal/entities/\\d+/governance-acts\\?.* with ",
+      "why": "The forms that write a decision and take one back are the same on every decision; the tour sent them at another one and with other companies in view. Both were opened by hand on this page, where they ask the same."
+    },
+    {
+      "page": "legal.letter",
+      "what": "^\"(نقل إلى أعلى|نقل إلى أسفل|إزالة هذا المصدر|بيان ما تستند إليه|إضافة فقرة|الخروج دون حفظ|حفظ كنسخة جديدة|حذف: الفقرة \\d+|الفقرة \\d+: نوع الفقرة|النص \\(بالعربية\\)|النص \\(بالإنجليزية\\))\", \\d+ times",
+      "why": "The reply is written in the same place; each paragraph and each way of leaving is counted once for every time the tour opened it, and it opened it once less. By hand on this letter every paragraph has all of them."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"Example (Bank|Shareholder|Founder|Director)[^\"]*\" is \"|^\"[\\d,.]+ KWD (منذ|Since) [^\"]*\" is \"|^\"Example Shareholder One [^\"]*\", 3 times|^\\d+% \"(النسبة المئوية|Percentage|لم يُتحقَّق منه|Not checked|منذ|Since)\", \\d+ times",
+      "why": "The tile over the list draws who holds how much, the capital, what each director is and which account a bank keeps; the rows under it add only since when and whether somebody checked it, and are opened for the rest."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(مسيرة الشركة|Lifecycle)\" to /legal/entities/\\d+/lifecycle|^the link to /legal/entities/\\d+/(who|ownership|people|activities|money|lifecycle) was called ",
+      "why": "In a narrow window the parts of a record that find no room stand behind one word at the end of the row, by the same names; a tile of the overview leads to the part it is about as well."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is |^GET /legal/(jurisdictions|tasks/people)\\?|^GET /legal/entities/\\d+/(governance-acts|changes)\\?|^POST /legal/entities/\\d+/governance-acts\\?.* with |^POST /legal/entities/\\d+/lifecycle/stages/\\d+/outcome",
+      "why": "The forms of the life of a company are the same for every company and every step; the tour filled them in at another one and with other companies in view. They were opened by hand here, where they ask and offer the same."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(إغلاق|Close)\", \\d+ times|^\"(المكان|Place)\", \\d+ times",
+      "why": "A form is closed and a place is chosen in the same way in each of them; the tour opened some forms once where it had opened them several times."
     }
   ]
 }

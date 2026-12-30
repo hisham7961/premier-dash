@@ -435,3 +435,49 @@ test('no page carries the marks of a generated dashboard', () => {
 
     assert.deepEqual(found, []);
 });
+
+/** Every sheet of styles: those of the whole and the block of each part, without what is only said in them. */
+const sheets = [
+    ...readdirSync(new URL('../../css/', import.meta.url)).filter((name) => name.endsWith('.css')).map((name) => [name, new URL(`../../css/${name}`, import.meta.url)]),
+    ...readdirSync(new URL('../', import.meta.url), { recursive: true }).filter((name) => /\.(vue|css)$/.test(name)).map((name) => [name, new URL(name, new URL('../', import.meta.url))]),
+].map(([name, at]) => {
+    const text = readFileSync(at, 'utf8');
+    return [name, (name.endsWith('.vue') ? [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, own]) => own).join('\n') : text).replace(/\/\*[\s\S]*?\*\//g, '')];
+});
+
+test('a rule about what stands after something says what one of the two is', () => {
+    // Between two that have neither a class nor an attribute (`summary:focus ~ *`, `> * + *`) the browser cannot tell whom a rule
+    // is about, and styles everything beside it anew whenever something comes or goes, on every page. What is asked in `:has(…)` is
+    // about the one that holds the two, and costs nothing beside it.
+    const withoutHas = (selector) => {
+        const from = selector.indexOf(':has(');
+        if (from < 0) return selector;
+        let [at, depth] = [from + 5, 1];
+        for (; depth > 0 && at < selector.length; at += 1) depth += { '(': 1, ')': -1 }[selector[at]] ?? 0;
+        return withoutHas(selector.slice(0, from) + selector.slice(at));
+    };
+    const nameless = (selector) => {
+        const inner = [];
+        let own = withoutHas(selector);
+        while (/\([^()]*\)/.test(own)) own = own.replace(/\(([^()]*)\)/g, (_, one) => { inner.push(one); return ''; });
+        const between = [...own.matchAll(/([^\s>~+,]+)\s*[~+]\s*([^\s>~+,]+)/g)].some(([, left, right]) => !/[.#[]/.test(left) && /^[*:]/.test(right) && !/[.#[]/.test(right));
+        return between || inner.some(nameless);
+    };
+    assert.equal(nameless('details[open] > summary:focus ~ *'), true);
+    assert.equal(nameless('.words > :deep(* + *)'), true);
+    assert.equal(nameless('.words > :deep(:not(:first-child))'), false);
+    assert.equal(nameless('.head--under ~ :not(.note), li + li'), false);
+    assert.equal(nameless('.table td:has(> * + *)'), false);
+    assert.equal(nameless('summary:has(> :is(b, i) + *) ~ *'), true);
+
+    const found = sheets.flatMap(([name, text]) => [...text.matchAll(/([^{};]+)\{/g)].map(([, selector]) => selector.trim()).filter((selector) => !selector.startsWith('@') && nameless(selector)).map((selector) => `${name}: ${selector}`));
+    assert.deepEqual(found, []);
+});
+
+test('what has arrived lets its movement go', () => {
+    // `backwards` holds the first picture until the movement begins. `both` keeps hold of the last one too, for as long as the page
+    // stands, and each part it holds is worked out by itself every time. Water that ran through and is gone is the one that must stay so.
+    const stays = /^(river-gone|river-run|river-off|falls-run)\b/;
+    const found = sheets.flatMap(([name, text]) => [...text.matchAll(/animation:\s*([^;}]*\b(?:both|forwards)\b[^;}]*)/g)].filter(([, said]) => !stays.test(said)).map(([, said]) => `${name}: ${said}`));
+    assert.deepEqual(found, []);
+});

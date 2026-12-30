@@ -1,4 +1,165 @@
 {
+  "dialog:reports.scheduleTitle@PlanAView": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Opened from the report: the name is filled in, format, day and hour stand in pairs, the time zone is said and that the right is checked again at each delivery; on a phone it rises from the foot with a black Save."
+    }
+  },
+  "filter:ViewFile": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The kind of file sits left of its button in a pill and says PDF without being opened; it stands at the foot of all views at the same place."
+    }
+  },
+  "filter:ViewFilters": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Two or three filters are pills with their value in bold and the rest behind one button, which opens a dark sheet over the drawing with currency and tax; on a phone all are behind the days."
+    }
+  },
+  "part:enterprise/AboutView": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A quiet mark at the end of the row of views opens a small sheet with the question the view answers and what is in it, in two short paragraphs, and lies over the lime without moving the page."
+    }
+  },
+  "part:enterprise/AreasOfTheCenter": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The nine areas stand by name over two columns with a line of what each is about under it, below what leads the front page; before they were a row of equal cards."
+    }
+  },
+  "part:enterprise/CompaniesOfTheCenter": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Two companies that work stand as rows with their sources and the six that rest are one sentence under them, set in from the edge like the rows; on a phone the names wrap whole."
+    }
+  },
+  "part:enterprise/CoverageLine": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "How far an answer can be relied on is one small mark in the bar, green or amber with its count of notes, where a bordered band over the page used to say it on every view."
+    }
+  },
+  "part:enterprise/PlanAView": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "File and regular report stand in one low row at the foot: the kind, the button that makes the file, and the way to have it made by itself, on a phone in reach of a thumb."
+    }
+  },
+  "part:enterprise/SplitList": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The seven first matters in a list whose chosen row turns black or white against its piece, each with its severity at the end; a matter that begins with an English shop runs with its Arabic."
+    }
+  },
+  "part:enterprise/SplitView": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The matter that is read is a headline with five facts and its place on the line of days, ringed there, and its list grips into it; what waits and which systems need a hand stand under it in lime and amber."
+    }
+  },
+  "part:enterprise/ViewContents": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "What the file will hold is seven names in a low grid, one under the other on a phone, with no numbers or marks that would promise more than names."
+    }
+  },
+  "part:enterprise/ViewPage": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "All forty-three views keep one order: the views in a row, their filters, the figure that leads, the rest in pairs or alone, and the file at the foot; none broke it at 1440, nor those I opened at 390."
+    }
+  },
+  "part:enterprise/opening/FactStrip": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Three to six figures without a picture lie in one low strip under the lead, each with its name over it, in two columns on a phone; none of them is said again above."
+    }
+  },
+  "part:enterprise/opening/FigureTile": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A block of colour carries one figure and what can be drawn of it, dots of a hundred, pieces counted or a short course; the one with a picture takes the tallest block, and four signs are set as large as it allows."
+    }
+  },
+  "part:enterprise/opening/LongBars": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Lengths of six findings or eight articles with the amount at their end; more than five are lower and closer, so that the lead ends with the first window; an estimate is said beside its amount."
+    }
+  },
+  "part:enterprise/opening/NoAnswer": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Where nothing can be told the piece stays low, with the broken thread beside a headline that names what is missing and one sentence of how it would come."
+    }
+  },
+  "part:enterprise/opening/OpeningDrawing": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Every kind of picture the forty-three views ask for takes the width of its lead; the rose has its names at its side, staves grow with a tall lead, and costs keep one hue from page to page."
+    }
+  },
+  "part:enterprise/opening/OpeningNeeds": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The one lime block of a window: the first thing larger than the others, what it is about under it, and what is over folded behind a count; names in English and sentences in Arabic each run their own way."
+    }
+  },
+  "part:enterprise/opening/PartBands": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Channels and risks as bands: every part in its hue with its share inside where it fits, what is unknown said under the band and the kept share at its end."
+    }
+  },
+  "part:enterprise/opening/RegisterOpening": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A list that opens a view leads by its first row in words, with the others along the days or as open lines under it, and counts all fifty-eight risks where only twenty-five were sent."
+    }
+  },
+  "part:enterprise/opening/UnknownOpening": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Views of what may come tell in one line why nothing is forecast yet and lead to the question that can be asked now, in place of a table of eight times unknown."
+    }
+  },
+  "part:enterprise/opening/ViewOpening": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Lead, lime and one or two colours grip into each other and end on one line; where a figure stands alone it is told on the lead and the page is not a third of one colour."
+    }
+  },
+  "part:enterprise/opening/WaitingOpening": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The leading place in dark, the one beside it with its bent corner and the smaller ones wait in the outline the answer will have, wide and on a phone, so nothing jumps when it comes."
+    }
+  },
   "web:enterprise": {
     "rethought": {
       "by": "dn1",
@@ -16,6 +177,11 @@
         "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
         "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
       }
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Judged in Arabic and English, light and dark, on a desk and a phone, beside the release before. The first matter stands as a headline with its day on the line of days and its list at its side, where there was a column of tables; the report opens with the gravest by name, the risks as bands of severity by area. A reader of one area sees his four matters, and one without the right a page that says which right it takes."
     }
   },
   "web:enterprise.alert": {
@@ -39,6 +205,11 @@
         "words": "What it came to and why, and what closing it means",
         "looked": "dn1, in the test of the page; the matters of the invented business end elsewhere and cannot be closed"
       }
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "One day open stands as large as it matters, and on the lime are the two things one can do: open the matter where it stands, or put it off. Who tells of it and what the score loses by it stand below, and a matter that is not there says so."
     }
   },
   "web:enterprise.commerce": {
@@ -52,6 +223,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Opened in all its views beside the release before: orders fall to what is left, channels are bands of a hundred in the same hue for the same cost, prices staves, customers dots, the audit a list with one finding read beside it. The two that cannot be meant lead on the lime with store and worth. The notes fold to two lines. Tables of ten columns run sideways within their piece, and on a phone a row is a name and one figure."
     }
   },
   "web:enterprise.data": {
@@ -65,6 +241,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Whether the data can be believed is four staves in coral among twenty-seven, with the strange days named on the lime; a kind is read beside its list in place of a row of ten cells. What a figure means is read one at a time beside the names. The view of reports made says that nothing happened. Arabic and English, both lights, desk and phone."
     }
   },
   "web:enterprise.excellence": {
@@ -78,6 +259,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Improvements, what they were worth and where work is held up each lead with a figure of their own, and a gain nobody proved is told as a range. The procedures read as steps on a phone. Three of its views carry the same three sentences on the lime, which the server sends."
     }
   },
   "web:enterprise.integrations": {
@@ -91,6 +277,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Nineteen systems are a weave now, each thread from its name to how it stands, and the four that need somebody are on the lime with the way to mend them; before it was a table of eight narrow columns. Connect a system stays in the head. Sources today lay fresh and old beside each other. Seen in Arabic light and English dark, and on a phone in one column."
     }
   },
   "web:enterprise.marketing": {
@@ -104,6 +295,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "What advertising left is a river that loses each cost on its way, where a wall of notes stood under five numbers before. Each view has a form of its own: campaigns as points, the month as two courses, claims as open and closed lengths, formats as columns, seasons on a line of days, new customers as one long split. Sentences beginning with an English campaign run right to left, and it holds on a phone."
     }
   },
   "web:enterprise.request": {
@@ -117,6 +313,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "What would change stands in the signed words, and beside it who asks and why, over one button that reads and decides. A line above the button says that nothing has changed yet and that somebody else must agree; the dialog holds the same words and both answers."
     }
   },
   "web:enterprise.settings": {
@@ -130,6 +331,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The state of the center is one word as large as a headline, and the two companies of eight that work are filled among eight rings. Turning it off asks for the reason, says that nothing is deleted, and its red answer is apart from the way out, on a desk as on a phone. Every company keeps its button in its own row."
     }
   },
   "web:enterprise.supply": {
@@ -143,6 +349,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Seventy staves of seventy-six in coral say how late buying is before a word is read, and what runs out first is named with its day. A consignment shows its way, its cost by kind and the same to the last digit under it; a suspect lot still leads to its orders and to a file."
     }
   },
   "web:enterprise.technology": {
@@ -156,6 +367,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Nine seats of twenty-five are lit and sixteen are dark, incidents hang on the days they happened, and calls stand by the source that made them. A project nothing is connected to asks for one step in place of six empty figures. Services keep their two outages quiet once they are over."
     }
   },
   "web:enterprise.treasury": {
@@ -169,6 +385,11 @@
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "All views in Arabic beside the release before: what is bound lies as ten bands by the time it falls due, late in coral with its amount readable inside, and the oldest of 206 orders named on the lime beside it. Budgets past their plan show the plan as a line inside the bar. Money that is held stands apart from money in the books."
     }
   },
   "web:enterprise.weights": {
@@ -188,6 +409,11 @@
         "words": "The weights of one score as fields, the least that has to be known and why; it says that somebody else approves them",
         "looked": "dn1, opened from a kind of company, wide in Arabic and on a phone in English on black"
       }
+    },
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Five kinds of company under each other in one set of colours: it is seen at a glance that a holding is weighed by few things and a shop by many. Where ten boxes stood, the scores with parts of their own are now six smaller tiles, and each offers to propose others."
     }
   }
 }

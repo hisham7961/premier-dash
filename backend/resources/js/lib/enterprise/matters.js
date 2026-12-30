@@ -31,7 +31,7 @@ export function hueOfFigure(key, taken = []) {
  * where nothing of its rows can be drawn but how many they are. `waits` is a table whose rows, or those of one state or tone, stand on
  * the block of lime by name, with `signal` as their figure; `needs` a part of sentences that waits although its name says it is read. `row` is a table of which a single row is told by its figures, and
  * `last` names parts that say only that nothing was found, or a single row whose figures the opening told: they follow what is read.
- * `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
+ * `hues` gives a figure a colour of its own where a neighbour has taken the one of its matter; `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
  * `currencies` one with a currency to a row, of which the figures `of` stand beside each other.
  */
 export const OPENINGS = {
@@ -40,6 +40,7 @@ export const OPENINGS = {
     'tower.health': { needs: 'to_know', drawn: { kind: 'rose', of: 'dimensions', other: 'dimensions' } },
     'tower.risks': { asks: 'grave', bands: { of: 'by_area', parts: ['critical', 'high', 'medium'], whole: 'all' } },
     'tower.chances': { isFirst: true },
+    'tower.report': { register: 'now', days: 'since', isFirst: true, says: ['why'] },
     'integrations.connected': { lead: 'well', signal: 'to_do', waits: { of: 'to_do' }, drawn: { kind: 'weave', of: 'connected', by: 'area', state: 'state', tiles: ['gaps', 'unknown', 'silent'], other: 'figures' } },
     'integrations.sources_today': { lead: 'old', signal: 'never', waits: { of: 'sources', said: 'never', says: [] }, drawn: { kind: 'parts', tiles: ['answering', 'old', 'never'] } },
     'data.trust': { lead: 'below', drawn: { kind: 'among', of: 'matrix' } },
@@ -52,8 +53,8 @@ export const OPENINGS = {
     'marketing.scaling': { isSaidFirst: 'advice' },
     'marketing.seasons': { register: 'coming', days: 'from' },
     'marketing.customers': { lead: 'new', drawn: { kind: 'parts', tiles: ['new', 'again'] } },
-    'commerce.audit': { lead: 'open', signal: 'wrong', waits: { of: 'findings', tone: 'act', says: ['why', 'worth'] }, beside: ['to_finance', 'to_commerce'], drawn: { table: 'findings', by: 'worth', most: 6 } },
-    'commerce.catalogue': { lead: 'whole', waits: { of: 'gap_articles' }, drawn: 'gaps' },
+    'commerce.audit': { lead: 'open', signal: 'wrong', waits: { of: 'findings', tone: 'act', name: 'about', says: ['stores', 'why', 'worth'] }, beside: ['to_finance', 'to_commerce'], drawn: { table: 'findings', by: 'worth', most: 6 } },
+    'commerce.catalogue': { lead: 'whole', quiet: ['listed'], waits: { of: 'gap_articles' }, drawn: 'gaps' },
     'commerce.channels': { bands: { of: 'taken_by_costs', parts: ['goods', 'marketplace_fee', 'payment_fee', 'delivery', 'way_back', 'dispute'], whole: 'kept', share: 'share', note: 'unknown' } },
     'commerce.customers': { drawn: { kind: 'among', tile: 'store_new_customers' } },
     'commerce.customer_360': { isChosenFrom: true },
@@ -85,9 +86,9 @@ export const OPENINGS = {
     'supply.agreements': { drawn: { kind: 'along', of: 'due', day: 'day', name: 'kind', other: 'figures' } },
     'technology.projects': { lead: 'uptime', drawn: { kind: 'stands', of: 'projects' } },
     'technology.clouds': { lead: 'cost', waits: { of: 'idle', says: ['seems', 'a_month'] } },
-    'technology.interfaces': { drawn: 'interfaces' },
+    'technology.interfaces': { quiet: ['failed'], drawn: 'interfaces' },
     'technology.licences': { lead: 'seats_used', drawn: { kind: 'among', within: 'seats', other: 'figures' } },
-    'technology.services': { lead: 'uptime', signal: 'down', quiet: ['services'], drawn: { kind: 'along', of: 'incidents', other: 'percent' } },
+    'technology.services': { lead: 'uptime', beside: ['down', 'watched'], hues: { errors: 'amber' }, quiet: ['services'], drawn: { kind: 'along', of: 'incidents', other: 'percent' } },
     'excellence.process': { drawn: 'map' },
     'excellence.plans': { row: 'plans', lead: 'actual', beside: ['planned', 'committed', 'free'], waits: { of: 'plans', tone: 'watch', says: ['standing', 'difference'] }, drawn: { kind: 'targets', of: 'plans', now: 'actual', goal: 'planned', isPast: true, other: 'figures' } },
     'excellence.improvements': { register: 'improvements', asks: 'ideas', says: ['cause'], isCounted: true, drawn: { kind: 'cut', of: 'stages', whole: 'improvements' } },

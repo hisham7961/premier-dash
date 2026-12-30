@@ -3,20 +3,19 @@
  * What each thing the companies in view do brings them in each place, a line for an activity, a
  * company and a place.
  *
- * An activity no approved rule names keeps its line and has no counts, as a place without rules has
- * none: a nought would say that it brings nothing.
+ * An activity no approved rule names has no counts, as a place without rules has none: a nought would say that it brings
+ * nothing. Those stand together before the others, under the one word that holds for all of them.
  */
 import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
-import PageSection from '../../PageSection.vue';
+import AnswerRows from './AnswerRows.vue';
 import ResourceState from '../../ResourceState.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StateBlock from '../../StateBlock.vue';
-import StatusChip from '../../StatusChip.vue';
 import { duties as api } from '../../../api/endpoints.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
-import { formatNumber } from '../../../lib/format.js';
-import { linesByActivity, OTHER_ANSWERS } from '../../../lib/whatApplies.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
+import { linesByActivity } from '../../../lib/whatApplies.js';
 
 const props = defineProps({
     /** The place and the activity the page is narrowed to, as the parameters of a request. */
@@ -29,17 +28,14 @@ const found = useCompanyResource((signal) => api.byActivity(props.view, signal),
 const lines = computed(() => (found.data.value ? linesByActivity(found.data.value, { t, locale: locale.value }) : []));
 const isNarrowed = computed(() => Object.keys(props.view).length > 0);
 
-const ANSWERS = ['yes', ...OTHER_ANSWERS];
-const columns = computed(() => [
-    { key: 'what', label: t('legal.applies.activity'), primary: true, prose: true },
-    { key: 'companyName', label: t('legal.applies.company') },
-    { key: 'where', label: t('legal.applies.place') },
-    ...ANSWERS.map((key) => ({ key, label: t(`legal.applies.columns.${key}`), numeric: true })),
-]);
+const known = computed(() => lines.value.filter(({ isKnown }) => isKnown).map((row) => ({ ...row, key: row.id, name: row.what, counts: row })));
+/** `[{ research, rows }]`: what is still to be read, by how far anybody came with it. */
+const unread = computed(() => Object.entries(Object.groupBy(lines.value.filter(({ isKnown }) => !isKnown), ({ research }) => research)).map(([research, rows]) => ({ research, rows })));
+const under = (row) => inOneLine([row.companyName, row.where, row.about], locale.value);
 </script>
 
 <template>
-  <PageSection :title="t('legal.applies.byActivity')" :subtitle="t('legal.applies.byActivityNote')" framed>
+  <SheetPart :title="t('legal.applies.byActivity')" :note="t('legal.applies.byActivityNote')">
     <ResourceState :resource="found" :rows="4">
       <StateBlock
         v-if="lines.length === 0"
@@ -48,23 +44,24 @@ const columns = computed(() => [
         :body="t(isNarrowed ? 'legal.view.nothing' : 'legal.applies.noActivityBody')"
         :retryable="false"
       />
-      <DataTable v-else :columns="columns" :rows="lines">
-        <template #cell-what="{ row }">
-          <router-link :to="row.to" class="name"><bdi>{{ row.what }}</bdi></router-link>
-          <span v-if="row.about" class="under">{{ row.about }}</span>
-          <span v-if="!row.isKnown" class="under"><StatusChip tone="warning" :label="t(`legal.industries.reason.${row.research}`)" /></span>
-        </template>
-        <template v-for="key in ANSWERS" :key="key" #[`cell-${key}`]="{ row, value }">
-          <span :class="{ quiet: !row.isKnown || value === 0 }">{{ row.isKnown ? formatNumber(value, { locale }) : '—' }}</span>
-        </template>
-      </DataTable>
+      <template v-else>
+        <section v-for="{ research, rows } in unread" :key="research" class="unread">
+          <h4>{{ t(`legal.industries.reason.${research}`) }}</h4>
+          <ul>
+            <li v-for="row in rows" :key="row.id"><router-link :to="row.to"><bdi>{{ row.what }}</bdi></router-link><span>{{ under(row) }}</span></li>
+          </ul>
+        </section>
+        <AnswerRows :rows="known"><template #under="{ row }">{{ under(row) }}</template></AnswerRows>
+      </template>
     </ResourceState>
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>
-.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.name:hover { text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { color: var(--text-muted); }
+.unread { margin-block-end: var(--space-4); padding: var(--space-4) var(--space-5); border: 1.5px dashed var(--hatch); border-radius: var(--corner-inner); }
+h4 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--amber-ink); }
+.unread ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.unread a { display: block; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; }
+.unread a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.unread span { color: var(--text-2); }
 </style>

@@ -17,13 +17,14 @@ const props = defineProps({
     grips: { type: Object, default: () => ({}) },
 });
 const count = computed(() => (unitOf(props.tile.value) === 'count' && placeOf(props.tile.value) > 0 && placeOf(props.tile.value) <= 400 ? placeOf(props.tile.value) : null));
-const share = computed(() => (unitOf(props.tile.value) === 'percent' ? placeOf(props.tile.value) : null));
+/** Less than half of one in a hundred fills no dot: the figure says it, and a hundred empty dots would say nought. */
+const share = computed(() => (unitOf(props.tile.value) === 'percent' && !(placeOf(props.tile.value) > 0 && placeOf(props.tile.value) < 0.5) ? placeOf(props.tile.value) : null));
 const course = computed(() => (props.tile.course ?? []).map((value) => (value === null ? null : Number(value))));
 </script>
 
 <template>
   <Tile :title="tile.label" :hue="rank ? null : tile.hue" :rank="rank" :to="tile.link" :wide="12" :grips="grips" class="block-of">
-    <p class="block-of__figure big" :class="{ 'block-of__figure--long': tile.signs > 9, 'block-of__figure--short': tile.signs <= 4 && tile.value?.state !== 'range', 'block-of__figure--range': tile.value?.state === 'range' }"><BigFigure :metric="tile.value" /></p>
+    <p class="block-of__figure big" :class="{ 'block-of__figure--long': tile.signs > 9, 'block-of__figure--short': tile.signs <= 4 && tile.value?.state !== 'range', 'block-of__figure--few': tile.signs > 4 && tile.signs <= 6 && tile.value?.state !== 'range', 'block-of__figure--range': tile.value?.state === 'range' }"><BigFigure :metric="tile.value" /></p>
     <p v-if="tile.before || tile.moved" class="block-of__before"><ChangeBadge v-if="tile.moved" :percent="tile.change" :said="tile.moved" :favourable="tile.welcome" :unjudged="tile.welcome === null" /><span v-if="tile.before" class="figures">{{ tile.before }}</span></p>
     <p v-if="tile.note" class="block-of__note">{{ isolateFigures(tile.note) }}</p>
     <div class="block-of__mark" aria-hidden="true">
@@ -49,6 +50,8 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 /* A figure of a few signs in a block with room for more is as loud as the block: its colour is not left to say it alone. */
 @container (min-width: 240px) { .block-of__figure--short { font-size: var(--type-6); line-height: var(--leading-tight); } }
 @container (min-width: 420px) { .block-of__figure--short { font-size: var(--type-7); line-height: var(--leading-tight); } }
+@container (min-width: 300px) { .block-of__figure--few { font-size: var(--type-6); line-height: var(--leading-tight); } }
+@container (min-width: 420px) { .block-of:not(:has(.block-of__mark > *)) .block-of__figure--few { font-size: var(--type-7); } }
 /* From one amount to another: two figures and two currencies on one line where they can. */
 .block-of .block-of__figure--range { font-size: var(--type-3); }
 </style>

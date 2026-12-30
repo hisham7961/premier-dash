@@ -4,7 +4,7 @@ import test from 'node:test';
 import { OPENINGS, READ_ONE_BY_ONE, hueOfFigure } from './matters.js';
 
 globalThis.window = {};
-const { askedOf, bandsOf, barsOfTable, byCurrency, comesOut, composed, pointsOf, standsOf, stepsOfTable, wayOf, wovenOf } = await import('./composition.js');
+const { askedOf, bandsOf, barsOfTable, byCurrency, byWhatTellsThemApart, comesOut, composed, pointsOf, standsOf, stepsOfTable, wayOf, wovenOf } = await import('./composition.js');
 
 const said = (text) => ({ key: text, text, text_ar: text });
 const money = (value, currency = 'KWD') => ({ state: 'ok', value, currency, decimals: 3 });
@@ -158,4 +158,33 @@ test('nought asks for nobody, even where a view names what would', () => {
 
     assert.equal(opening.signal, null);
     assert.deepEqual([opening.lead, ...opening.beside, ...opening.strip].map(({ key }) => key).sort(), ['fresh', 'never', 'stale']);
+});
+
+test('a report opens with the gravest by its name, and lays the rest along their days', () => {
+    const now = table('now', [{ ...row('gravest', 'bad', null), since: '2026-12-29' }, { ...row('older', 'bad', null), since: '2026-01-04' }].map(({ since, ...one }) => ({ ...one, cells: { ...one.cells, since } })));
+    const { opening, rest } = composed([now], 'tower.report');
+
+    assert.equal(opening.first.key, 'gravest');
+    assert.deepEqual(opening.says, ['why']);
+    assert.deepEqual(opening.days.map(({ key }) => key), ['older', 'gravest']);
+    assert.deepEqual(rest.map(({ key }) => key), ['now'], 'every row still stands below');
+});
+
+test('rows that are nobody by their first name are read by the next words, and who it is is not known once for all', () => {
+    const terms = table('terms', [row('-', 'credit', money('1')), row('-', 'rebate', money('2'))]);
+    const kinds = { ...terms, columns: [terms.columns[0], { key: 'kind', type: 'words', title: said('What'), is_main: true, sort: null }, terms.columns[2]], rows: terms.rows.map((one, at) => ({ ...one, cells: { ...one.cells, name: said('-'), kind: said(at === 0 ? 'credit' : 'rebate') } })) };
+    const read = byWhatTellsThemApart(kinds);
+
+    assert.deepEqual(read.columns.map(({ key }) => key), ['kind', 'name', 'amount']);
+    assert.deepEqual(read.rows.map(({ cells }) => cells.name), [null, null]);
+    const partly = { ...kinds, rows: [kinds.rows[0], { ...kinds.rows[1], cells: { ...kinds.rows[1].cells, name: 'Somebody' } }] };
+    assert.equal(byWhatTellsThemApart(partly), partly, 'one that is named keeps the column in its place');
+});
+
+test('what failed in days that are over is a loss and no call for somebody', () => {
+    const { opening } = composed([figures(tile('calls', count(9000)), tile('failed', count(40), { is_more_better: false }), tile('failed_share', { state: 'ok', value: '0.4', unit: 'percent' }, { is_more_better: false }))], 'technology.interfaces');
+
+    assert.equal(opening.signal, null);
+    assert.deepEqual(opening.beside.map(({ key, hue }) => [key, hue]), [['failed_share', 'coral']]);
+    assert.deepEqual(opening.strip.map(({ key }) => key), ['failed']);
 });

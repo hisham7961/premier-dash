@@ -14,6 +14,7 @@ import { computed, ref } from 'vue';
 import { turned } from './marks/words.js';
 import { useWidth } from './charts/width.js';
 import { useI18n } from '../i18n/index.js';
+import { runs } from '../lib/bilingual.js';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -77,9 +78,9 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
       </g>
       <g class="line__today"><rect :x="at(0) - 30" :y="floor + 12" width="60" height="24" rx="12" /><text :x="at(0)" :y="floor + 28">{{ today }}</text><circle :cx="at(0)" :cy="floor" r="5" /></g>
     </svg>
-    <p v-for="one in stations.filter((each) => each.isNamed)" :key="one.key" class="line__name" :class="{ 'is-quiet': near !== null && near !== one.key, 'line__name--before': one.flips }" :style="{ insetBlockStart: `${one.y - 28}px`, insetInlineStart: `${(rtl ? width - one.x : one.x) - (one.flips ? one.wide : 0)}px`, inlineSize: `${one.wide}px` }" aria-hidden="true"><b dir="auto">{{ one.name }}</b><span>{{ write(one.days) }}</span></p>
+    <p v-for="one in stations.filter((each) => each.isNamed)" :key="one.key" class="line__name" :class="{ 'is-quiet': near !== null && near !== one.key, 'line__name--before': one.flips }" :style="{ insetBlockStart: `${one.y - 28}px`, insetInlineStart: `${(rtl ? width - one.x : one.x) - (one.flips ? one.wide : 0)}px`, inlineSize: `${one.wide}px` }" aria-hidden="true"><b :dir="runs(one.name, locale)">{{ one.name }}</b><span>{{ write(one.days) }}</span></p>
   </div>
-  <ul v-if="unnamed.length" class="line__rest" aria-hidden="true"><li v-for="one in unnamed" :key="one.key" :class="[`hue-${one.look}`, { 'is-quiet': near !== null && near !== one.key }]" @pointerenter="near = one.key" @pointerleave="near = null"><i /><b dir="auto">{{ one.name }}</b><span>{{ write(one.days) }}</span></li></ul>
+  <ul v-if="unnamed.length" class="line__rest" aria-hidden="true"><li v-for="one in unnamed" :key="one.key" :class="[`hue-${one.look}`, { 'is-quiet': near !== null && near !== one.key }]" @pointerenter="near = one.key" @pointerleave="near = null"><i /><b :dir="runs(one.name, locale)">{{ one.name }}</b><span>{{ write(one.days) }}</span></li></ul>
   </div>
 </template>
 
@@ -95,7 +96,7 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
 .line__bead { fill: var(--hue); stroke: var(--fill-b, var(--tile)); stroke-width: 3; }
 .line__ring { fill: none; stroke: var(--text); stroke-width: 2; }
 .line__eye { fill: var(--fill-b, var(--tile)); }
-.line__one { transition: opacity var(--time-quick) var(--spring); animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); }
+.line__one { transition: opacity var(--time-quick) var(--spring); animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 45ms); }
 .line__today rect { fill: var(--signal); }
 .line__today text { text-anchor: middle; font-size: var(--type-0); font-weight: var(--weight-name); fill: var(--on-signal); }
 .line__today circle { fill: var(--signal); }

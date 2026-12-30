@@ -112,8 +112,16 @@ void main() {
 
     test('a Latin name of several words is one thing in an Arabic sentence, its last full stop with it', () {
       expect(
+        isolateFiguresInProse('ذمة Cedarline Medical Supplies Co. متأخرة'),
+        'ذمة ${lri}Cedarline Medical Supplies Co.$pdi متأخرة',
+      );
+      expect(
         isolateFiguresInProse('ذمة Cedarline Medical Supplies Trading Company W.L.L. متأخرة'),
         'ذمة ${lri}Cedarline Medical Supplies Trading Company W.L.L.$pdi متأخرة',
+      );
+      expect(
+        isolateFiguresInProse('قيود Cedarline Medical Supplies Co. لم تُرحَّل'),
+        'قيود ${lri}Cedarline Medical Supplies Co.$pdi لم تُرحَّل',
       );
       expect(isolateFiguresInProse('زار Cedarline ثم مضى'), 'زار Cedarline ثم مضى');
       expect(isolateFiguresInProse('Cedarline Medical is late'), 'Cedarline Medical is late');

@@ -45,6 +45,11 @@
       "part:planning/PlannedCash": "What waits for approval is on the signal; with nothing planned it is one line over the width",
       "tabs:CashFlowPage.every": "The periods in which something moves, or every period",
       "part:planning/DueRows": "A row on its day: what it is, whether it is counted, and its amount as a bar on the scale of its tile"
+    },
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "30 December as the day it goes under, 6,593,918 below as the lowest and last figure at once, over a balance that breaks through nought and stays coral. The heaviest day grips in with 15,485,643; the plan that waits is the one lime. Beside eight boxes and a table of thirty rows of the release before. Opened: the form for a planned amount in Arabic and as a dark sheet, 834 and 1180, a reader turned away with the right by its name. At 834 the names of the taxes broke inside a word; they have the row now."
     }
   },
   "web:payment": {
@@ -59,7 +64,12 @@
       "by": "df0",
       "on": "2026-12-29"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-df0",
+      "on": "2026-12-30",
+      "words": "CUST.IN/2026/00358 at its own address: 44,380.700 on azure with its day and journal, three ticked stations beside it and one row for INV/2026/91164. At 390 the row reads as day, due day and allocated, dark in English too. Another company's payment answers that it is not here, and a role without finance is told which right it lacks."
+    }
   },
   "web:payments": {
     "rethought": {

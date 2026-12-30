@@ -1,0 +1,191 @@
+{
+  "filter:RowsAndReading": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The order of the kinds of data is chosen over their list and as wide as it, in the words of the columns, and the row that is read stands dark beneath it."
+    }
+  },
+  "filter:ScheduleFields": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A name, a format, how often, the day and the hour in two columns, on a phone in a sheet from the foot; under them whose clock counts and that the rights are asked again at every delivery."
+    }
+  },
+  "part:DayLine": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Seasons to come and matters long open hang from one line of days with today in lime on it; names step higher where they would touch, and what finds no room is listed under it with its days."
+    }
+  },
+  "part:current/Falls": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "One stream enters, loses a thread for each cost in its own hue and lands as what is left; the amounts stand under it in a list that adds up, and what is unknown is hatched and named."
+    }
+  },
+  "part:current/Rose": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Seven sides of a company as petals: three filled to their score, four hatched because nobody can tell them, with the names and scores beside the flower and not around it."
+    }
+  },
+  "part:current/Weave": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Threads run from nineteen names to three ends, amber for gaps, blue for files, teal for those that are read, and the bundle shows at a glance that most are well."
+    }
+  },
+  "part:enterprise/AsTable": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A line under every drawing offers its numbers as a table; it is quiet and stands at the same corner in each lead, in both languages at the side where reading begins."
+    }
+  },
+  "part:enterprise/AxisUnit": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The currency stands once beside the title of the drawing in small letters, and the axis carries bare numbers."
+    }
+  },
+  "part:enterprise/CourseChart": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Cash over the coming weeks as two lines on the dark lead and a plan against its forecast on white: few marks on the axis, names over the lines, and the same figures in a table behind one press."
+    }
+  },
+  "part:enterprise/ToneMark": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A small eye, bang or triangle before a name says the severity by its form as well as its colour, on lime, white and black alike."
+    }
+  },
+  "part:enterprise/ViewFigure": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Fils and cents are set smaller and paler than dinars, the currency smaller still, and the word estimate hangs underlined at its end, in tables, tiles and strips the same."
+    }
+  },
+  "part:enterprise/WhyMissing": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Notes that filled half a page before are two lines behind a small mark, begin with the figure they speak of in bold, and open whole at the word more."
+    }
+  },
+  "part:enterprise/blocks/BarsBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A few bars under a table's head with the name over and the figure at the end; a month is written as a month, and one bar alone keeps to a low piece."
+    }
+  },
+  "part:enterprise/blocks/BesideBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Two stores stand as columns with one question a row, all amounts under the store they belong to, and the names of the stores underlined as ways."
+    }
+  },
+  "part:enterprise/blocks/CohortsBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Who came back is a grid whose heads stand exactly over their numbers, the month at the beginning, and what is still too young stays empty and is said under it."
+    }
+  },
+  "part:enterprise/blocks/FiguresBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Four figures and their short notes in a row with the first of them larger; an estimate said for all is said once under them."
+    }
+  },
+  "part:enterprise/blocks/FunnelBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "The platforms and the site stand as two halves with a dotted line between, because their steps may not be divided by each other, and each bar has its share of the step before."
+    }
+  },
+  "part:enterprise/blocks/LeadsBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Ways that lead on are underlined titles with one sentence under each, side by side in a low piece, and never look like figures."
+    }
+  },
+  "part:enterprise/blocks/RowFacts": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "One row alone is laid out as facts in a grid, a mark with a state takes two cells, and nothing lies over its neighbour at 390 or 1440."
+    }
+  },
+  "part:enterprise/blocks/SaidBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Sentences the server says stand at reading width under a plain head; short names beside each other form a list and not a column of single words."
+    }
+  },
+  "part:enterprise/blocks/TableBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "What is alike in every row is told once under the table, rows with nothing known are named together, countries by name, and a table of ten columns keeps its names while it runs sideways."
+    }
+  },
+  "part:enterprise/blocks/TimelineBlock": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Outages by day with their hour, how long they lasted and who told of them, and the way of a consignment from the booking to the store; the newest day stands first and its heading once."
+    }
+  },
+  "part:layout/DotCount": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Six, five, nineteen and forty-one things are that many dots in short rows, black on lime and teal and white on violet, at the foot of their block."
+    }
+  },
+  "part:marks/Blocks": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Staves count twenty-seven kinds or thirty-seven prices one by one and light those that are meant; they grow with their lead and are still countable on a phone."
+    }
+  },
+  "part:marks/Hundred": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "A hundred dots in five rows of twenty, the share of them filled: thirty-seven, forty-three and eight of a hundred are told apart without reading the figure."
+    }
+  },
+  "part:marks/Split": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "New against known customers as one thick bar in orchid and violet, the shares in black capsules on it and the counts in a legend under it."
+    }
+  },
+  "part:marks/Tiny": {
+    "judged": {
+      "by": "judge-dn1",
+      "on": "2026-12-30",
+      "words": "Thirty days as fine staves at the foot of a coral or teal block, dark enough on both, with no axis because the figure above says the amount."
+    }
+  }
+}

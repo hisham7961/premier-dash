@@ -351,21 +351,22 @@ Widget register(bool ar) => PageFrame(
   ]),
   pieces: [
     FindField(says: ar ? 'ابحث برقم أو اسم' : 'Find by number or name', onChanged: (_) {}),
-    LongSheet(
+    RowSheet(
       title: ar ? '214 فاتورة' : '214 invoices',
-      count: 214,
-      widest: '000.000',
-      row: (context, at) => Swipe(
-        key: ValueKey(at),
-        onward: Answer(ar ? 'ذكّر' : 'Remind', Signs.send, () async => false),
-        child: EntryRow(
-          name: at.isEven ? 'Al Rimal Trading Co.' : 'شركة الأفق الطبية',
-          about: 'INV/2026/${1200 - at}',
-          state: at % 3 == 0 ? NewsMark(ar ? 'متأخرة' : 'Late', news: News.watch) : null,
-          figureText: '${(at * 379) % 900 + 12}.250',
-          onTap: () {},
-        ),
-      ),
+      children: [
+        for (var at = 0; at < 24; at++)
+          Swipe(
+            key: ValueKey(at),
+            onward: Answer(ar ? 'ذكّر' : 'Remind', Signs.send, () async => false),
+            child: EntryRow(
+              name: at.isEven ? 'Al Rimal Trading Co.' : 'شركة الأفق الطبية',
+              about: 'INV/2026/${1200 - at}',
+              state: at % 3 == 0 ? NewsMark(ar ? 'متأخرة' : 'Late', news: News.watch) : null,
+              figureText: '${(at * 379) % 900 + 12}.250',
+              onTap: () {},
+            ),
+          ),
+      ],
     ),
   ],
 );

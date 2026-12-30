@@ -5,11 +5,12 @@
  *
  *     <SaidRecord :kind="…" hue="coral" :said="…" :line="[…]"><template #acts>…</template><template #beside>…</template></SaidRecord>
  *
- * `quoted` is for the words of somebody else: they keep their own direction and stand between marks of quotation.
+ * `quoted` is for the words of somebody else: they keep their own direction and stand between marks of quotation. A sentence of ours runs with its reader, also where it begins with a name of the other script.
  */
 import { computed, useSlots } from 'vue';
 import Tile from '../layout/Tile.vue';
-import { isolateFigures } from '../figureText.js';
+import { isolateFigures, sentenceIn } from '../figureText.js';
+import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     kind: { type: String, required: true },
@@ -22,6 +23,7 @@ const props = defineProps({
     open: { type: Boolean, default: false },
 });
 const slots = useSlots();
+const { locale } = useI18n();
 const quiet = computed(() => props.line.filter(Boolean).join('. '));
 </script>
 
@@ -29,7 +31,7 @@ const quiet = computed(() => props.line.filter(Boolean).join('. '));
   <div class="record" :class="{ 'record--two': slots.beside }">
     <div class="record__side"><Tile rank="lead" :title="kind" :wide="12" class="record__lead">
       <div class="record__says" :class="`hue-${hue}`">
-        <p class="record__said" :class="{ 'record__said--long': said.length > 90 }"><i :class="{ 'is-open': open }" aria-hidden="true" /><q v-if="quoted"><bdi dir="auto">{{ said }}</bdi></q><bdi v-else>{{ isolateFigures(said) }}</bdi></p>
+        <p class="record__said" :class="{ 'record__said--long': said.length > 90 }"><i :class="{ 'is-open': open }" aria-hidden="true" /><q v-if="quoted"><bdi dir="auto">{{ said }}</bdi></q><bdi v-else :dir="locale === 'ar' ? 'rtl' : 'ltr'">{{ sentenceIn(said, locale) }}</bdi></p>
         <p v-if="quiet" class="record__line">{{ isolateFigures(quiet) }}</p>
         <slot />
       </div>

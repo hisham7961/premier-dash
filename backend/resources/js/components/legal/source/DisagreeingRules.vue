@@ -60,12 +60,11 @@ const aboutIt = ({ version_label: label, effective_from: from, effective_to: to 
 .pairs p { margin: 0 0 var(--space-2); color: var(--text-2); }
 .why { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .pairs > li { padding: var(--space-4); background: var(--surface); border-radius: var(--corner-inner); }
-.pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); block-size: calc(100% - 30px); gap: var(--space-1); }
-.pair > li { display: grid; align-content: end; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); overflow-wrap: anywhere; }
-.pair > li + li { border-radius: var(--corner-mark); }
-.pair > li:last-child { border-start-end-radius: var(--corner-small); border-end-end-radius: var(--corner-small); border-start-start-radius: var(--corner-mark); border-end-start-radius: var(--corner-mark); }
+.pair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); block-size: calc(100% - 30px); gap: var(--space-4); }
+.pair > li { display: grid; align-content: end; gap: var(--space-1); min-inline-size: 0; padding-block-start: var(--space-3); }
+.pair > li + li { padding-inline-start: var(--space-4); border-inline-start: 2px dashed var(--coral); }
 .pair__rate { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .pair__name { font-weight: var(--weight-name); color: var(--text); }
 .pair__about { color: var(--text-2); }
-@media (max-width: 640px) { .pair { grid-auto-flow: row; block-size: auto; } }
+@media (max-width: 640px) { .pair { grid-auto-flow: row; block-size: auto; } .pair > li + li { padding-inline-start: 0; border-inline-start: 0; border-block-start: 2px dashed var(--coral); } }
 </style>

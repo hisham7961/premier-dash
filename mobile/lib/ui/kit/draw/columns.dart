@@ -40,7 +40,7 @@ class Columns extends StatefulWidget {
   final Measure measure;
 
   /// The one the page has chosen. Null leaves the choice to the drawing, which begins at the last one
-  /// that is known.
+  /// that is known; where that is nought, the highest is read and none is chosen.
   final int? chosen;
   final ValueChanged<int>? onChoose;
 
@@ -82,7 +82,8 @@ class _ColumnsState extends State<Columns> {
   static int? _lastKnown(List<Plot> plots) {
     final at = plots.lastIndexWhere((one) => one.value != null && !one.isNotYet);
 
-    return at < 0 ? null : at;
+    // A day of nought that has only begun is not what the course has to say.
+    return at < 0 || plots[at].at == 0 ? null : at;
   }
 
   void _choose(int index) {
@@ -111,8 +112,11 @@ class _ColumnsState extends State<Columns> {
                       : measure.write(one.value),
                 ),
             ],
-      readout: !widget.hasReadout || chosen == null
+      readout: !widget.hasReadout
           ? widget.atRest
+          : chosen == null
+          ? widget.atRest ??
+                (widget.waitsForFinger ? null : Readout.atRest(context, plots, measure))
           : Readout(
               plots[chosen].said(Strings.of(context)),
               plots[chosen].value == null

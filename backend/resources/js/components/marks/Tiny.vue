@@ -20,7 +20,7 @@ const bars = computed(() => numbers.value.map((v, i) => { const w = Math.max(1.5
 <style scoped>
 .tiny { min-width: 0; }
 svg { display: block; direction: ltr; }
-path { fill: var(--tiny, var(--hue)); transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
+path { fill: var(--tiny, var(--hue)); transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * var(--pace)); }
 .now { fill: var(--now); }
 /* Nobody knows it: hatched, and no height of its own. Nought has nothing at all. */
 .none { fill: url(#hatch-plain); opacity: 0.6; }
