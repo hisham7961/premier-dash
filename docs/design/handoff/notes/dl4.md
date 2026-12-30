@@ -104,3 +104,11 @@ The thirteen pages and what is seen only in them have their judge. Mended with i
 `PlaceWanted` draws its place hatched as the lead does; `SitesWhere` measures the countries; `rows` of `LeadArea` keep a window with one or two cases low;
 the act that records a party stands over the parties and no longer in the head; a house where nothing ends and nothing is open has one piece (`isStill` of
 `products`); `SeeToFirst` holds its room while it comes. A fact that joins a name and a day takes `sentence`, or it runs the wrong way in Arabic.
+
+## Judged: advisers, packs and the portal
+
+The fourteen pages and their parts have their judge. Mended with it: an engagement that waits for approval comes first on a phone; `BetweenUs` and `HoldsAlong` keep
+names and months clear of today (`brief`: a short column of names); `Facing` and `AskedAnswered` take `leads` (the reply is a whole block) and `named` (the piece
+already says the state, so the days left lead); `NotesPart` sets field and talk beside each other across the page; `PackChanges` stands in columns; `NextStep`
+speaks larger where it has room. "Waiting for the business" is not said again on portal.requests in a piece of that name.
+`LinkOnce` was looked at with an invented answer, and a PDF inside a room only as far as the sentence of a browser that shows none.

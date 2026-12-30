@@ -44,8 +44,10 @@ test('charged, estimated and held stand apart, with the currency of the company 
 test('a limit says what is left and when it opens again, and one of a run counts nothing against it', async () => {
     const text = (await costs()).text();
 
-    assert.match(text, /More than four fifths are used\.[\s\S]*3\.82 USD left until Apr 1, 2027/);
-    assert.match(text, /Employee: Omar, Market Researcher, this month\s*Used up[\s\S]*It opens again on Apr 1, 2027/);
+    assert.match(text, /This month\s*Opens again on Apr 1, 2027/, 'said once over the limits of the month');
+    assert.match(text, /3\.82 USD left\s*[\d.]+\s*of [\d.]+ USD\s*More than four fifths are used\./);
+    assert.match(text, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/);
+    assert.match(text, /Nearest its end\s*Employee: Omar, Market Researcher[\s\S]*It opens again on Apr 1, 2027/, 'the one that stops work first leads beside them');
     assert.match(text, /0\.50 USD\s*Each run may take up to this/);
 });
 
@@ -210,7 +212,7 @@ test('the workload says who has room and why something waits', async () => {
     assert.match(text, /No room/);
     assert.match(text, /The budget of the employee has no room left for it/);
     assert.match(text, /Margins/);
-    assert.match(text, /Not given to anybody/);
+    assert.match(text, /Nobody is named/);
     page.close();
     const empty = await open('/workforce/costs/load?office=21', { '/costs/load': load({ open: 0, by_stage: {}, waiting: 0, waiting_since: null, overdue: 0, employees: [], next: [], waits_for_a_budget: [] }) });
     assert.match(empty.text(), /No task is open/);

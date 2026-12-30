@@ -29,6 +29,7 @@ export default {
         title: 'Limits in force', none: 'No limit is in force.',
         left: '{amount} left until {day}.', eachRun: 'Each run may take up to this.', near: 'More than four fifths are used.',
         overBy: 'It opens again on {day}.', leftOver: '{amount} left.', usedUp: 'Nothing is left of it.', notShown: 'It has limits of its own. They are shown to whoever may read that task.',
+        today: 'Today', opensAgain: 'Opens again on {day}', overWord: 'Used up', leftWord: '{amount} left', ofAll: 'of {limit}', hatched: 'Hatched is an estimate', nearest: 'Nearest its end', leftUntil: 'left until {day}', change: 'Look at the budget',
         others: 'An AI employee or a task can have limits of its own as well. They stand on its page.',
     },
     windows: { month: 'a month', day: 'a day', run: 'for one run' },
@@ -42,7 +43,7 @@ export default {
         assumes: { work_goes_on_as_before: 'Work goes on as it did in these days.', prices_stay: 'Prices stay as they are.', part_of_it_is_estimated: 'Part of what was spent is itself an estimate, because its bill has not come.' },
     },
     by: {
-        title: 'Where it went', choose: 'Told apart by', none: 'Nothing was spent in this month.',
+        title: 'Where it went', choose: 'Told apart by', course: 'Of the whole', none: 'Nothing was spent in this month.',
         note: 'One call is counted once in each of these ways.',
     },
     ways: {
@@ -106,6 +107,7 @@ export default {
         until: 'Last day', untilHint: 'Empty: until somebody ends or replaces it.', because: 'Why',
     },
     lines: {
+        noun: 'Calls paid for', details: 'Details', proof: 'Proof', usual: 'Where nothing else is said, {name} was paid.', hatched: 'A hatched bar is an amount nobody has billed yet.',
         subtitle: 'Every call to a model or a paid source, once, the latest first.', none: 'Nothing was paid for in this month.', state: 'Kind of amount', anyState: 'All of them',
         states: { charged: 'Charged', estimated: 'Estimated', held: 'Held' },
         only: 'Only {what}: {name}', all: 'Show all calls',
@@ -120,7 +122,7 @@ export default {
         open: 'Open tasks', nothingOpen: 'No task is open', waiting: 'Wait to begin', overdue: 'Overdue', forMoney: 'Wait for a budget', since: 'The oldest waits since {when}.',
         stages: 'Where the open tasks stand', stage: 'Stage', tasks: 'Tasks',
         next: 'Next, the most pressing first', noNext: 'Nothing waits to begin.', order: 'Urgent tasks come before others, then those that are due first.',
-        employees: 'Who has room', noEmployees: 'No AI employee is at work in this office yet.', name: 'AI employee', standing: 'Standing', running: 'Under way', queue: 'Wait', free: 'Room for', skills: 'Skills', full: 'No room', noSkills: 'No skill given',
+        employees: 'Who has room', noEmployees: 'No AI employee is at work in this office yet.', name: 'AI employee', standing: 'Standing', running: 'Under way', queue: 'Wait', free: 'Room for', skills: 'Skills', nWaiting: { one: '{n} waits to begin', other: '{n} wait to begin' }, freePlace: 'A free place', full: 'No room', noSkills: 'No skill given',
         more: 'Tasks that need a permission you do not hold are not counted here.',
         priority: 'Priority', priorities: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
     },

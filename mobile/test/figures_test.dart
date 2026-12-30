@@ -118,6 +118,7 @@ void main() {
       ];
       expect(nought.color, isNot(Colors.red), reason: 'nothing overdue wants no attention');
       expect(figure.color, Colors.red);
+      expect(figure.fontWeight!.value, greaterThan(nought.fontWeight!.value));
     });
 
     testWidgets('mark an estimate, and say what it rests on only where that is asked', (

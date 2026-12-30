@@ -40,14 +40,18 @@ for (const one of lines.filter(isPage)) {
 // What no page is known for belongs to the piece that has a page in the same file; what a whole centre shares, to one piece of that centre.
 const byFile = new Map();
 for (const one of lines.filter(isPage)) if (one.file && !byFile.has(one.file)) byFile.set(one.file, pages.get(one.id));
+const FRONTS = ['legal', 'strategy', 'workforce', 'enterprise'];
 const HOUSE = { legal: ['dl4', 'ml0'], strategy: ['ds2', 'ms0'], workforce: ['dw2', 'mw0'], enterprise: ['dn3', 'mn0'] };
 export const whose = (one) => {
     if (isPage(one)) return pages.get(one.id);
     if (wrote.has(one.id)) return wrote.get(one.id);
     const file = one.file ?? '', phone = one.id.startsWith('phone') || /\.dart$/.test(file);
-    const on = (one.on ?? []).filter((page) => page !== 'not-found' || one.on.length === 1).map((page) => pages.get(page) ?? pages.get(`${phone ? 'phone' : 'web'}:${plain(page)}`)).filter(Boolean);
+    // The front of a centre leads on to any of its pages, so it is no page of its own here where there is another.
+    const others = (one.on ?? []).filter((page) => page !== 'not-found' && !FRONTS.includes(plain(page)));
+    const on = (others.length > 0 ? others : one.on ?? []).map((page) => pages.get(page) ?? pages.get(`${phone ? 'phone' : 'web'}:${plain(page)}`)).filter(Boolean);
     const count = {}; for (const piece of on) count[piece] = (count[piece] ?? 0) + 1;
-    const some = Object.entries(count).sort((a, b) => b[1] - a[1] || ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+    // As many pages of two pieces: on the web it goes to the one that comes later, in the app to the one that lays the ground for the others.
+    const some = Object.entries(count).sort((a, b) => b[1] - a[1] || (a[0] === 'dp0') - (b[0] === 'dp0') || (ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])) * (phone ? 1 : -1));
     if (some.length > 0 && some.length < 4) return some[0][0];
     if (['paper', 'letter', 'file'].includes(one.kind)) return 'dp0';
     if (some.length === 0 && byFile.has(file)) return byFile.get(file);

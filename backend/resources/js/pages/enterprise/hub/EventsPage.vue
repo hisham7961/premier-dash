@@ -195,7 +195,7 @@ const there = (path) => ({ path, query: { entity: scope.value?.id } });
 
 <style scoped>
 .name { font-weight: var(--weight-name); color: var(--text); }
-.quiet { display: block; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
+.quiet { display: block; font-weight: var(--weight-text); color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
 .told { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-block-end: var(--space-4); }
 .told__n { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .told__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }

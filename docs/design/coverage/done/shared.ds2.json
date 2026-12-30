@@ -1,4 +1,11 @@
 {
+  "dialog:exclude": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on tax.example.gov, dark at 1440 and Arabic at 390, where the sheet hides the page: it names the site, asks one reason, and says beside the red button that nothing is asked of it any more and what was read stays with its day. The name was put there by the judge."
+    }
+  },
   "dialog:strategy.chances.form.begin": {
     "rethought": {
       "by": "ds2",
@@ -142,6 +149,13 @@
       "words": "What, more, who and by when in four boxes over the tasks it adds to, with the words that a task approves nothing."
     }
   },
+  "dialog:strategy.chances.paper.leaveOut": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "With a partner is named in the question, that it goes from the draft alone and kept versions stay is said in one line, and the red act says what it does. A small window on the desk, a sheet from below at 390."
+    }
+  },
   "dialog:strategy.chances.write.first": {
     "rethought": {
       "by": "ds2",
@@ -159,6 +173,55 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "The name of the chance is already the name of the paper, and what happens if nothing is done is asked in the same window as the way."
+    }
+  },
+  "dialog:strategy.fetch.site.change": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on tax.example.gov, Arabic at 1440 and English at 390: the site stands under the title, kind, publisher and what may be kept come first with the closed paths, and licence, terms and the four numbers wait behind one line that names each. The judge folded them."
+    }
+  },
+  "dialog:strategy.guard.guardian.limits": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the guardian of cash, Arabic dark: sensitivity, days back and ahead and the questions left out decide, the six limits are folded unless one was set here, the range they may take is said once and no longer six times, and beside the button that it goes through an approval. Mended by the judge."
+    }
+  },
+  "dialog:strategy.guard.guardian.settings": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the guardian of cash, both languages and grounds: whether it is on, how often, from which severity and whom it tells are in sight; rest, quiet days, tasks and its place stand behind a line with their present values, 12, 7, no. What a look costs stands beside Save. Folded by the judge."
+    }
+  },
+  "dialog:strategy.guard.ways.chooseTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened on the incident of the cash that runs short, English dark: the title says which way, under it which incident, then why, who and by when, each empty box with what it means (you, in 14 days), and that a task is opened stands beside the white button. Not sent."
+    }
+  },
+  "dialog:strategy.plans.points.form.changeTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "A bad year opened with both changes filled in, -15% of volume and 4% of cost, the day, and what it rests on unfolded because something is held there. What becomes of the old point is said left of the button."
+    }
+  },
+  "dialog:strategy.plans.points.form.openTitle": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Seven kinds in two columns with what each is for, name and plan under them, all in one window of 900 in both languages; at 390 they stand in one column and the button stays in reach."
+    }
+  },
+  "dialog:useMarketForms.answerCheck": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Registered company, Tirazel Care: three answers side by side with Not known held, a note, and at the button that yes needs a paper. At 390 the third answer stands on a second line."
     }
   },
   "filter:InitiativesPage": {
@@ -435,6 +498,48 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Full dots for periods within the range and rings for those outside, two for each figure, the chosen one on lime."
+    }
+  },
+  "part:strategy/plans/CapitalOptions": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Six options in KWD against a ceiling of 60,000, Oman beyond it in coral, one in AED under a heading of its own without a bar. The two that were worked out stand beside each other below with the worse case under each sum."
+    }
+  },
+  "part:strategy/plans/LaidAmounts": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "At 1440 the names, bars and sums make three straight columns and all bars share one scale; at 390 the bar goes under name and sum. A name that opens has its mark right behind it in both directions."
+    }
+  },
+  "part:strategy/plans/MarketFields": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Four products on the field with stars and dogs told in words, one at -3% inside it where it used to fall out under the axis. Without shares the black piece says large that it cannot be drawn and our own sales follow. Seen with invented answers, for the server fails here."
+    }
+  },
+  "part:strategy/plans/PlaceMap": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Cheap to dear and a week to the next morning at the ends, our violet body high in the middle, Tirazel Care and Gulf Medical named beside theirs. In a hand the axes name both opposites and run the right way in Arabic."
+    }
+  },
+  "part:strategy/plans/PointRows": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Three places with Price and Delivery under their names, and the replaced case Prices up by five open with who replaced it and when. Latin names begin at the right in Arabic, where they stood at the wrong end before."
+    }
+  },
+  "part:strategy/plans/ScenarioCases": {
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "A bad year ends 929,275 short, drawn coral up to the white line of the year as it was; Prices up by six goes past it. Opened, a case is read under its bar on the black. The table says Estimate once a column and kept every figure."
     }
   },
   "part:strategy/plans/WorkInFull": {

@@ -1,91 +1,88 @@
 <script setup>
-/* What waits in an office and who has room for it: the open tasks by where they stand, the next ones, and every AI employee at work. */
+/*
+ * How much lies open in an office and who has room for it: the open tasks lead, a disc each at the stage it stands in, with the late ones beside
+ * them in coral. Then what comes next, the most pressing first, and every AI employee with a place for each task they take at once.
+ */
 import { computed } from 'vue';
 import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
-import DataTable from '../../../components/DataTable.vue';
-import FigureStrip from '../../../components/FigureStrip.vue';
-import LeadFigure from '../../../components/LeadFigure.vue';
+import FigureText from '../../../components/ui/FigureText.vue';
+import LeadArea from '../../../components/layout/LeadArea.vue';
+import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenableName from '../../../components/OpenableName.vue';
-import ResourceState from '../../../components/ResourceState.vue';
+import OrderRow from '../../../components/workforce/shared/OrderRow.vue';
 import DueDay from '../../../components/workforce/shared/DueDay.vue';
-import StateMark from '../../../components/workforce/shared/StateMark.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
+import ResourceState from '../../../components/ResourceState.vue';
+import RoomOfEach from '../../../components/workforce/cost/RoomOfEach.vue';
+import StagesDrawn from '../../../components/workforce/cost/StagesDrawn.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
-import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pageOfEmployee, pageOfOrder } from '../../../lib/workforce/cost.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.load.${key}`, words);
 const load = useWorkforceResource((ask) => ask('/costs/load'));
 const now = computed(() => load.data.value?.data ?? null);
-const count = (value) => formatNumber(value, { locale: locale.value });
-const counted = (key, value, tone) => ({ key, label: say(key), kind: 'count', tone, metric: { state: 'ok', value: String(value) } });
-
-const figures = computed(() => [counted('waiting', now.value.waiting), counted('overdue', now.value.overdue, 'danger'), { ...counted('forMoney', now.value.waits_for_a_budget_in_all, 'warning'), to: '/workforce/costs' }]);
-const stages = computed(() => Object.entries(now.value.by_stage).map(([stage, orders]) => ({ id: stage, stage, orders })));
-const numeric = (key, label = key) => ({ key, label: say(label), numeric: true, align: 'end' });
-const stageColumns = computed(() => [{ key: 'stage', label: say('stage') }, numeric('orders', 'tasks')]);
-const nextColumns = computed(() => [{ key: 'title', label: t('workforce.cost.waits.task') }, { key: 'who', label: t('workforce.cost.waits.who') }, { key: 'stage', label: say('stage') }, { key: 'priority', label: say('priority') }, { key: 'due_on', label: t('workforce.cost.waits.due'), nowrap: true }]);
-const columns = computed(() => [{ key: 'name', label: say('name') }, { key: 'state', label: say('standing') }, numeric('running'), numeric('waiting', 'queue'), { ...numeric('free'), sentence: true }, { key: 'skills', label: say('skills'), prose: true }]);
-const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.value) ?? t('workforce.cost.unnamed'));
+const counted = (value) => ({ state: 'ok', value: String(value) });
+const next = computed(() => now.value.next.map((row) => ({
+    id: row.order, title: row.title ?? t('workforce.cost.numbered.order', { n: row.order }), to: pageOfOrder(row.order), stage: row.stage, why: row.said, priority: row.priority, due: row.due_on, is_overdue: row.is_overdue,
+    who: row.deployment ? { id: `d${row.deployment}`, being: 'ai', name: row.employee, name_ar: row.employee_ar, to: pageOfEmployee(row.deployment) } : row.person ? { id: `u${row.order}`, being: 'human', name: row.person } : null,
+})));
+/** Of what is late only what still waits to begin is named by the answer. */
+const late = computed(() => next.value.filter((row) => row.is_overdue));
 </script>
 
 <template>
   <WorkforcePage :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
     <CostTabs />
     <ResourceState :resource="load" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 260]" @retry="again" /></template>
       <NothingYet v-if="now && now.open === 0 && now.employees.length === 0" shape="columns" :text="`${say('nothingOpen')}.`" :means="say('noEmployees')"><OpenableLink to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></NothingYet>
       <div v-else-if="now" class="parts">
-        <section class="lead" :aria-label="say('open')">
-          <LeadFigure :label="say('open')" kind="count" :metric="now.open > 0 ? { state: 'ok', value: String(now.open) } : null" :statement="now.open > 0 ? null : say('nothingOpen')">
-            <template v-if="now.waiting_since || now.may_be_more" #answer>
-              <p v-if="now.waiting_since" class="note">{{ isolateFigures(say('since', { when: formatDateTime(now.waiting_since, locale) })) }}</p>
-              <p v-if="now.may_be_more" class="note">{{ say('more') }}</p>
-            </template>
-          </LeadFigure>
-          <FigureStrip v-if="now.open > 0" :figures="figures" />
-        </section>
+        <LeadArea :label="say('open')" :metric="now.open > 0 ? counted(now.open) : null" :statement="now.open > 0 ? null : say('nothingOpen')" kind="count" form="step">
+          <template v-if="now.waiting_since || now.may_be_more" #change>
+            <p v-if="now.waiting_since" class="note">{{ isolateFigures(say('since', { when: formatDateTime(now.waiting_since, locale) })) }}</p>
+            <p v-if="now.may_be_more" class="note">{{ say('more') }}</p>
+          </template>
+          <StagesDrawn v-if="now.open > 0" :stages="now.by_stage" />
+          <template v-if="now.overdue > 0" #beside="{ grips }">
+            <Tile hue="coral" :title="say('overdue')" :grips="grips">
+              <p class="late__n"><FigureText :metric="counted(now.overdue)" kind="count" /></p>
+              <ul v-if="late.length > 0" class="late">
+                <li v-for="row in late.slice(0, 3)" :key="row.id"><OpenableName :to="row.to"><bdi>{{ row.title }}</bdi></OpenableName> <DueDay :on="row.due" late /></li>
+              </ul>
+            </Tile>
+          </template>
+        </LeadArea>
 
-        <WorkforceRegion :title="say('next')" :subtitle="say('order')" :is-empty="() => now.next.length === 0" :empty="say('noNext')" framed>
-          <DataTable :columns="nextColumns" :rows="now.next" row-key="order">
-            <template #cell-title="{ row }"><OpenableName :to="pageOfOrder(row.order)"><bdi>{{ row.title ?? t('workforce.cost.numbered.order', { n: row.order }) }}</bdi></OpenableName></template>
-            <template #cell-who="{ row }"><OpenableName v-if="row.deployment" :to="pageOfEmployee(row.deployment)"><bdi>{{ inLocale(row, 'employee', locale) }}</bdi></OpenableName><bdi v-else-if="row.person">{{ row.person }}</bdi><template v-else>{{ t('workforce.cost.waits.nobody') }}</template></template>
-            <template #cell-stage="{ row }"><StateMark of="order" :state="row.stage" :why="row.said" /></template>
-            <template #cell-priority="{ row }">{{ say(`priorities.${row.priority}`) }}</template>
-            <template #cell-due_on="{ row }"><DueDay alone :on="row.due_on" :late="row.is_overdue" :none="t('workforce.cost.waits.noDue')" /></template>
-          </DataTable>
-        </WorkforceRegion>
+        <Tile v-if="now.waits_for_a_budget_in_all > 0" hue="amber" :title="say('forMoney')" to="/workforce/costs"><p class="late__n"><FigureText :metric="counted(now.waits_for_a_budget_in_all)" kind="count" /></p></Tile>
 
-        <WorkforceRegion :title="say('employees')" :is-empty="() => now.employees.length === 0" :empty="say('noEmployees')" framed>
-          <DataTable :columns="columns" :rows="now.employees" row-key="deployment" :most="10">
-            <template #cell-name="{ row }"><OpenableName :to="pageOfEmployee(row.deployment)"><bdi>{{ inLocale(row, 'name', locale) }}</bdi></OpenableName></template>
-            <template #cell-state="{ row }"><StateMark of="deployment" :state="row.state" /></template>
-            <template v-for="key in ['running', 'waiting']" :key="key" #[`cell-${key}`]="{ row }">{{ count(row[key]) }}</template>
-            <template #cell-free="{ row }">{{ row.free > 0 ? count(row.free) : say('full') }}</template>
-            <template #cell-skills="{ row }">{{ row.skills.length > 0 ? formatList(skillsOf(row), locale) : say('noSkills') }}</template>
-          </DataTable>
-        </WorkforceRegion>
+        <Tile :title="say('next')" :period="now.waiting > 0 ? tn('workforce.cost.load.nWaiting', now.waiting, { n: formatNumber(now.waiting, { locale }) }) : null">
+          <p v-if="next.length === 0" class="note">{{ say('noNext') }}</p>
+          <template v-else><LineRows :label="say('next')" two><OrderRow v-for="row in next" :key="row.id" :order="row" /></LineRows><p class="note note--foot">{{ say('order') }}</p></template>
+        </Tile>
 
-        <WorkforceRegion v-if="stages.length > 0" :title="say('stages')" framed>
-          <DataTable :columns="stageColumns" :rows="stages">
-            <template #cell-stage="{ row }"><StateMark of="order" :state="row.stage" /></template>
-            <template #cell-orders="{ row }">{{ count(row.orders) }}</template>
-          </DataTable>
-        </WorkforceRegion>
+        <Tile :title="say('employees')">
+          <p v-if="now.employees.length === 0" class="note">{{ say('noEmployees') }}</p>
+          <RoomOfEach v-else :employees="now.employees" />
+        </Tile>
       </div>
     </ResourceState>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-5); }
+.parts { display: flex; flex-direction: column; gap: var(--space-4); }
 .parts > * { min-width: 0; }
-.lead { display: grid; gap: var(--space-3); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note--foot { margin-block-start: var(--space-3); }
+.late__n { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.late { display: grid; gap: var(--space-3); margin: auto 0 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.late li { display: grid; padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
 </style>

@@ -33,6 +33,7 @@ export default {
         title: 'الحدود السارية', none: 'لا يوجد حد سارٍ.',
         left: 'بقي {amount} حتى {day}.', eachRun: 'هذا أقصى ما يأخذه كل تشغيل.', near: 'استُخدم أكثر من أربعة أخماسه.',
         overBy: 'يُفتح من جديد في {day}.', leftOver: 'بقي {amount}.', usedUp: 'لم يبق منه شيء.', notShown: 'لها حدود خاصة بها، تظهر لمن يحق له قراءة تلك المهمة.',
+        today: 'اليوم', opensAgain: 'تُفتح من جديد في {day}', overWord: 'نفد', leftWord: 'بقي {amount}', ofAll: 'من {limit}', hatched: 'المخطَّط تقديري', nearest: 'الأقرب إلى نفاده', leftUntil: 'باقية حتى {day}', change: 'النظر في الميزانية',
         others: 'قد يكون للموظف الذكي أو للمهمة حدود خاصة أيضاً، وتظهر في صفحتها.',
     },
     windows: { month: 'في الشهر', day: 'في اليوم', run: 'للتشغيل الواحد' },
@@ -46,7 +47,7 @@ export default {
         assumes: { work_goes_on_as_before: 'يستمر العمل كما كان في تلك الأيام.', prices_stay: 'تبقى الأسعار كما هي.', part_of_it_is_estimated: 'جزء مما أُنفق تقديري هو نفسه لأن فاتورته لم تصل.' },
     },
     by: {
-        title: 'أين ذهب المال', choose: 'موزّع بحسب', none: 'لم يُنفق شيء في هذا الشهر.',
+        title: 'أين ذهب المال', choose: 'موزّع بحسب', course: 'من المجموع', none: 'لم يُنفق شيء في هذا الشهر.',
         note: 'يُحسب كل طلب مرة واحدة في كل طريقة من طرق التوزيع.',
     },
     ways: {
@@ -90,7 +91,7 @@ export default {
         change: 'تغيير', changeTitle: 'ميزانية جديدة: {name}', changeBody: 'تحل محل الميزانية السارية. وما أُنفق يبقى محسوباً.',
         states: { waiting: 'تنتظر الاعتماد', in_force: 'سارية', refused: 'رُفضت', withdrawn: 'سُحبت', replaced: 'حلت محلها أخرى', ended: 'انتهت', ran_out: 'انقضى آخر يوم لها' },
         amount: '{amount} {window}', inUsd: '{amount} في الشهر بسعر صرف يوم {day}', pays: 'تدفع إلى: {sources}', paysNothing: 'لا تدفع لأحد. لا عمل مدفوع في هذا الجزء من المكتب.',
-        limit: '{unit}: {most} {window}', together: 'يعمل في الوقت نفسه {most} على الأكثر', until: 'حتى {day}', noEnd: 'بلا يوم أخير',
+        limit: '{unit}: {most} {window}', until: 'حتى {day}', together: 'يعمل في الوقت نفسه {most} على الأكثر', noEnd: 'بلا يوم أخير',
         askedBy: 'طلبها {name} في {day}', decidedBy: 'بتّ فيها {name} في {day}', endedAt: 'انتهت في {day}',
         approve: 'اعتماد', approveTitle: 'اعتماد هذه الميزانية؟', approveBody: 'يجوز بعدها أن يبدأ العمل المدفوع ضمن هذه الحدود.',
         refuse: 'رفض', refuseTitle: 'رفض هذه الميزانية؟', refuseBody: 'لن يُدفع شيء بموجبها.',
@@ -110,6 +111,7 @@ export default {
         until: 'آخر يوم', untilHint: 'إذا تُرك فارغاً تبقى حتى يُنهيها أحد أو يستبدلها.', because: 'السبب',
     },
     lines: {
+        noun: 'طلبات مدفوعة', details: 'التفاصيل', proof: 'ما يثبته', usual: 'ما لم يُذكر غيره دُفع إلى {name}.', hatched: 'العمود المخطط مبلغ لم يصل حسابه بعد.',
         subtitle: 'كل طلب إلى نموذج أو مصدر مدفوع مرة واحدة، والأحدث أولاً.', none: 'لم يُدفع مقابل شيء في هذا الشهر.', state: 'نوع المبلغ', anyState: 'كلها',
         states: { charged: 'محاسَب عليه', estimated: 'تقديري', held: 'محجوز' },
         only: '{what} فقط: {name}', all: 'عرض كل الطلبات',
@@ -124,7 +126,7 @@ export default {
         open: 'المهام المفتوحة', nothingOpen: 'لا مهمة مفتوحة', waiting: 'تنتظر البدء', overdue: 'متأخرة', forMoney: 'تنتظر ميزانية', since: 'أقدمها ينتظر منذ {when}.',
         stages: 'أين تقف المهام المفتوحة', stage: 'المرحلة', tasks: 'المهام',
         next: 'التالي، والأكثر إلحاحاً أولاً', noNext: 'لا شيء ينتظر البدء.', order: 'المهام العاجلة تسبق غيرها، ثم الأقرب استحقاقاً.',
-        employees: 'من لديه متسع', noEmployees: 'لا يعمل أي موظف ذكاء اصطناعي في هذا المكتب بعد.', name: 'موظف الذكاء الاصطناعي', standing: 'وضعه', running: 'جارية', queue: 'تنتظر', free: 'يتسع لـ', skills: 'المهارات', full: 'لا متسع', noSkills: 'لم تُعطَ له مهارة',
+        employees: 'من لديه متسع', noEmployees: 'لا يعمل أي موظف ذكاء اصطناعي في هذا المكتب بعد.', name: 'موظف الذكاء الاصطناعي', standing: 'وضعه', running: 'جارية', queue: 'تنتظر', free: 'يتسع لـ', skills: 'المهارات', nWaiting: { one: 'واحدة تنتظر البدء', two: 'اثنتان تنتظران البدء', few: '{n} تنتظر البدء', many: '{n} تنتظر البدء', other: '{n} تنتظر البدء' }, freePlace: 'مكان شاغر', full: 'لا متسع', noSkills: 'لم تُعطَ له مهارة',
         more: 'المهام التي تحتاج إلى صلاحية ليست لديك غير محسوبة هنا.',
         priority: 'الأولوية', priorities: { low: 'منخفضة', normal: 'عادية', high: 'مرتفعة', urgent: 'عاجلة' },
     },
