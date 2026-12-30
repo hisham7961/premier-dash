@@ -32,13 +32,14 @@ defineProps({
 .gate--open .gate__line { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 7px); }
 .gate--held .gate__line, .gate--blocked .gate__line { inset-inline-end: calc(100% - var(--at)); border-end-end-radius: 0; border-start-end-radius: 0; }
 .gate__post { position: absolute; inset-block: 0; inset-inline-start: var(--at); inline-size: var(--post); background: linear-gradient(to bottom, var(--groove) 0 calc(50% - var(--hole)), transparent 0 calc(50% + var(--hole)), var(--groove) 0); }
-.gate--big .gate__post { border-radius: calc(var(--post) / 2); }
+/* Alone in its piece, it keeps clear of the words over and under it. */
+.gate--big .gate__post { inset-block: var(--space-3); border-radius: calc(var(--post) / 2); }
 .gate--held .gate__post { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 6px); }
 .gate--blocked .gate__post { background: var(--hue); }
 .gate--open.gate--blocked .gate__post { background: repeating-linear-gradient(45deg, var(--hue) 0 3px, transparent 3px 6px); }
 .gate--warned .gate__post::after { --dot: calc(var(--post) * 1.8 + 4px); content: ''; position: absolute; inset-block-start: calc(50% - var(--dot) / 2); inset-inline-start: calc((var(--post) - var(--dot)) / 2); box-sizing: border-box; inline-size: var(--dot); block-size: var(--dot); border: 4px solid var(--surface); border-radius: 50%; background: var(--hue); }
 .gate__queue { position: absolute; inset-block-start: calc(50% - 22px); inset-inline-end: calc(100% - var(--at) - 4px); display: flex; }
-@media (max-width: 640px) { .gate--big { min-block-size: 104px; } }
+@media (max-width: 640px) { .gate--big { min-block-size: 124px; } }
 @keyframes gate-runs { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .gate__line { animation: none; } }
 </style>

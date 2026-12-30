@@ -11013,6 +11013,7 @@ export default {
                     received: 'Received from outside {country}',
                     paid: 'Paid outside {country}',
                 },
+                otherParty: 'The other party',
                 leadAbroad: {
                     sales: 'Sold abroad',
                     received: 'Received from abroad',

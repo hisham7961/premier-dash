@@ -38,14 +38,14 @@ const pointed = computed(() => props.rows.find(({ id }) => id === near.value) ??
 </script>
 
 <template>
-  <div class="roads" :style="{ '--tracks': tracks }" @pointerleave="near = null">
+  <div class="roads" :style="{ '--tracks': tracks, '--threads': threads.length }" @pointerleave="near = null">
     <div class="roads__stages">
-      <p v-for="stage in stages" :key="stage.key" :class="{ 'is-none': stage.count === 0 }"><b class="big">{{ formatNumber(stage.count, { locale }) }}</b><span>{{ stage.name }}</span></p>
+      <p v-for="(stage, down) in stages" :key="stage.key" :class="{ 'is-none': stage.count === 0 }" :style="{ '--down': down + 2 }"><b class="big">{{ formatNumber(stage.count, { locale }) }}</b><span>{{ stage.name }}</span></p>
     </div>
-    <div v-for="thread in threads" :key="thread.key" class="thread" :class="`hue-${thread.hue}`">
+    <div v-for="(thread, over) in threads" :key="thread.key" class="thread" :class="`hue-${thread.hue}`" :style="{ '--over': over + 2 }">
       <p class="thread__name">{{ thread.name }}</p>
       <div class="thread__line">
-        <ul v-for="stage in stages" :key="stage.key" class="thread__stage" :aria-label="`${thread.name}، ${stage.name}`">
+        <ul v-for="(stage, down) in stages" :key="stage.key" class="thread__stage" :style="{ '--down': down + 2 }" :aria-label="`${thread.name}، ${stage.name}`">
           <li v-for="row in at(thread, stage.key)" :key="row.id">
             <RouterLink
               :to="to(row)" class="bead" :class="[`bead--${stage.key}`, { 'is-near': near === row.id, 'is-aside': near !== null && near !== row.id }]"
@@ -81,24 +81,21 @@ const pointed = computed(() => props.rows.find(({ id }) => id === near.value) ??
 .roads__near { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); min-block-size: 24px; margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .roads__near b { font-weight: var(--weight-name); color: var(--text); }
 @media (max-width: 640px) {
-    /* A stage is as wide as its beads, and its name is not: the names stand on two lines in turn, each as far as the one after next. */
-    .roads__stages { row-gap: var(--space-1); }
-    .roads__stages p { display: contents; font-size: var(--type-0); }
-    .roads__stages b { grid-row: 1; }
-    .roads__stages span { grid-row: 2; }
-    .roads__stages p:nth-child(even) span { grid-row: 3; }
-    .roads__stages p:nth-child(1) > * { grid-column: 1; }
-    .roads__stages p:nth-child(2) > * { grid-column: 2; }
-    .roads__stages p:nth-child(3) > * { grid-column: 3; }
-    .roads__stages p:nth-child(4) > * { grid-column: 4; }
-    .roads__stages p:nth-child(5) > * { grid-column: 5; }
-    .roads__stages p:nth-child(1) span { grid-column-end: span 2; }
-    .roads__stages p:nth-child(2) span { grid-column-end: span 2; }
-    .roads__stages p:nth-child(3) span { grid-column-end: span 2; padding-inline-end: var(--space-2); }
-    .roads__stages p:nth-child(4) span { grid-column-end: span 2; }
+    /* In a hand the threads hang: a stage is a line with its number and its name, and its beads lie on the threads beside it. */
+    .roads { display: grid; grid-template-columns: minmax(6rem, 1.3fr) repeat(var(--threads), minmax(0, 1fr)); align-content: start; gap: 0 var(--space-2); }
+    .roads__stages, .thread, .thread__line { display: contents; }
+    .roads__stages p { grid-row: var(--down); grid-column: 1; align-content: center; min-block-size: 64px; padding: 0; font-size: var(--type-0); }
     .roads__stages b { font-size: var(--type-4); }
-    .bead { inline-size: 25px; }
+    .thread__name { grid-row: 1; grid-column: var(--over); align-self: end; padding-block-end: var(--space-2); font-size: var(--type-0); line-height: var(--leading-head); }
+    .thread__stage { grid-row: var(--down); grid-column: var(--over); align-content: center; align-self: stretch; padding-block: var(--space-1); }
+    .thread__line::before { content: none; }
+    .thread__stage::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 8px; inline-size: 4px; background: var(--hue); opacity: 0.45; }
+    .thread__stage:first-child::before { inset-block-start: 50%; }
+    .thread__stage:last-child::before { inset-block-end: 50%; }
+    .thread__stage li { position: relative; }
+    .bead { inline-size: 24px; block-size: 28px; }
     .bead i { inline-size: 20px; block-size: 20px; }
     .bead--adopted i { inline-size: 24px; block-size: 24px; }
+    .roads__near { grid-column: 1 / -1; }
 }
 </style>

@@ -11514,6 +11514,7 @@ export default {
                     received: 'المقبوض من خارج {country}',
                     paid: 'المدفوع إلى خارج {country}',
                 },
+                otherParty: 'الطرف الآخر',
                 leadAbroad: {
                     sales: 'المبيعات في الخارج',
                     received: 'المقبوض من الخارج',

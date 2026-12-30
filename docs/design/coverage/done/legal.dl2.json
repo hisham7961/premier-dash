@@ -929,7 +929,7 @@
     "rethought": {
       "by": "dl2",
       "on": "2026-12-30",
-      "why": "The gate for several operations: name, line and outcome in one row, on a phone under each other; it serves the page of the guardrails and what a policy would do when it is tried."
+      "why": "Several operations at one gate: those that end alike under one policy run together and their answer stands once at the end of them, held by its edge, so that the one that is stopped or refused is seen. Why it ends so is asked for on each line; what a policy would do when it is tried is drawn the same way."
     },
     "seen": {
       "by": "dl2",
@@ -1300,7 +1300,7 @@
       "on": "2026-12-30",
       "question": "Which documents make up this line?",
       "leads": "how many there are, for which days",
-      "why": "Rows of one table are now a ledger by day: the day once, the other party first, the document under it, the amount at the end. What takes money back is marked at its edge."
+      "why": "Rows of one table are now a ledger by day: the day once, the other party first, the document under it, the amount at the end. What takes money back is marked at its edge. What most of the other parties are, their country and kind, is one line under the days, and stands on a row only where it differs."
     },
     "seen": {
       "by": "dl2",
@@ -2231,7 +2231,7 @@
       "by": "dl2",
       "on": "2026-12-29",
       "question": "Where do these scenarios differ, and what is the same whichever is chosen?",
-      "leads": "The lines on which they differ as one table on the leading piece, each scenario a column and each figure large; under it, on a block of sky, every line that reads the same in all of them, said once, with the day whose rules they were asked under.",
+      "leads": "The lines on which they differ as one table on the leading piece, each scenario a column and what is counted lying there as beads and an amount as a figure; under it, on a block of sky, every line that reads the same in all of them, said once, with the day whose rules they were asked under.",
       "why": "The table listed every line, so two scenarios that differ in three things showed sixteen rows of which most said the same twice. Only what differs lies side by side now; a line that is known for one and not for another counts as differing. Nothing is ranked, and the server's warning about that stands under the table."
     },
     "seen": {
@@ -2245,7 +2245,7 @@
       "on": "2026-12-30",
       "question": "Which decisions am I weighing, how far has each come, and which one waits for me?",
       "leads": "Three threads (what is sold, the company itself, its people) that run from a draft to the plan, each scenario a bead as far along as its decision has come; on lime the one its author can move on with here, on teal what is the plan already.",
-      "why": "The page was a table of twelve rows of which nine said draft and all said the same day. Where each stands became a drawing whose beads open the scenario and light its row; the step that waited two pages away (asking again, adopting) is done on the lime piece; the row now says what was supposed, and the usual state and the common day are said once under the table. Choosing what to compare builds a bar at the foot of the window with the names and the act, where before the button stood above the first row."
+      "why": "The page was a table of twelve rows of which nine said draft and all said the same day. Where each stands became a drawing whose beads open the scenario and light its row; the step that waited two pages away (asking again, adopting) is done on the lime piece; the row now says what was supposed, and the usual state and the common day are said once under the table. Choosing what to compare builds a bar at the foot of the window with the names and the act, where before the button stood above the first row. In a hand the threads hang, and each stage is a line with its number and its name."
     },
     "seen": {
       "by": "dl2",
