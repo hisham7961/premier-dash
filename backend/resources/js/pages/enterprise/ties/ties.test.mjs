@@ -124,10 +124,10 @@ test('a difference that may pass is proposed, and stands beside what is approved
     const page = await open('/enterprise/cases/tolerances?entity=7', { [`${at}/cases/tolerances`]: { data: { rules, requests: [{ ...request, amount: sum('6.000'), case: 5 }] } }, [`POST ${at}/cases/tolerances`]: ({ body }) => { sent.push(body); return { data: {} }; } });
     const text = read(page);
     for (const words of ['1.000', 'or 0.5%', 'Second Person', 'Nothing: always two people', 'Open the case']) assert.ok(text.includes(words), words);
-    await page.click('Propose another');
+    await page.click('Propose another: Payout and bank');
     await page.fill('Up to', '2.000');
     await page.fill('Why', 'The provider rounds');
-    await page.click('Propose another', 2);
+    await page.click('Propose another');
     page.close();
     assert.deepEqual(sent, [{ amount: '2.000', currency: 'KWD', why: 'The provider rounds', kind: 'payout_bank', percent: '0.5' }]);
 });
