@@ -69,7 +69,7 @@ const flags = computed(() => props.marks.filter(({ on }) => on > first.value && 
 .life__flag { position: absolute; inset-block: 4px; inline-size: 3px; margin-inline-start: -1px; border-radius: var(--corner-pill); background: var(--text); }
 .life__days { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 /* A name stands at the edge of the band it belongs to, whichever way it is read. */
-.life__days :is(dt, dd) { text-align: match-parent; }
+.life__days :is(dt, dd) { text-align: -webkit-match-parent; text-align: match-parent; }
 .life__days dt { color: var(--text-3); }
 .life__days dd { margin: 0; font-weight: var(--weight-name); }
 /* The last day is named where it lies: a band that ran past it goes on beyond its name. */

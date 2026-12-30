@@ -116,7 +116,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
         <p v-if="answer.data.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
         <GapsNote v-if="answer.data.readiness.gaps.length > 0" :gaps="answer.data.readiness.gaps" />
         <h3 v-if="words.length > 0" class="words__title">{{ word('mayUse') }}</h3>
-        <dl v-if="words.length > 0" class="words"><div v-for="one in words" :key="one.section"><dt>{{ one.name }}</dt><dd><q v-for="text in one.list" :key="text"><bdi>{{ text }}</bdi></q></dd></div></dl>
+        <dl v-if="words.length > 0" class="words"><div v-for="one in words" :key="one.section"><dt>{{ one.name }}</dt><dd><bdi v-for="text in one.list" :key="text"><q>{{ text }}</q></bdi></dd></div></dl>
         <WaysOut counted :ways="answer.data.ways" />
       </template>
     </CenterRegion>
