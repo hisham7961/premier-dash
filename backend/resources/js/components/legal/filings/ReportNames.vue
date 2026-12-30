@@ -22,5 +22,6 @@ const { t } = useI18n();
 .names { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .names li { padding-block: var(--space-2); }
 .names :deep(a) { font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; }
+.names b { margin-inline-start: var(--space-2); font-weight: var(--weight-text); }
 .names p { margin: 0; }
 </style>

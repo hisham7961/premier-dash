@@ -73,7 +73,10 @@ const othersElsewhere = computed(() => elsewhere.value.filter((hold) => hold !==
 const told = computed(() => (first.value ? byReason([first.value])[0].key : null));
 /** A few stand under the first; more than that are a list of their own on the sheet. */
 const FEW = 3;
-const isFew = computed(() => othersHere.value.length > 0 && othersHere.value.length <= FEW);
+const areFew = ({ length }) => length > 0 && length <= FEW;
+const isFew = computed(() => areFew(othersHere.value));
+/** With nobody waiting here, those of other entities have the room under the first one. */
+const isFewElsewhere = computed(() => othersHere.value.length === 0 && first.value !== null && areFew(othersElsewhere.value));
 const nobodys = computed(() => (holds.data.value?.meta.companies_without_an_entity ?? []).map(nameOf));
 
 const answering = ref(null);
@@ -192,8 +195,8 @@ const any = (label) => ({ value: '', label });
       <template v-if="first" #beside="{ grips }">
         <FirstWaiting :hold="first" :here="isHere" :grips="grips" @answer="answering = first" />
       </template>
-      <template v-if="isFew" #default><Tile :title="first && isHere ? t('legal.folder.others') : t('legal.guardrail.waitingHere')">
-        <WaitingList :holds="othersHere" narrow :told="isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
+      <template v-if="isFew || isFewElsewhere" #default><Tile :title="t(isFew ? (first && isHere ? 'legal.folder.others' : 'legal.guardrail.waitingHere') : isHere ? 'legal.guardrail.waitingElsewhere' : 'legal.folder.others')">
+        <WaitingList :holds="isFew ? othersHere : othersElsewhere" narrow :named="!isFew" :told="isFew === isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
       </Tile></template>
     </Gripping>
     <StateBlock v-if="holds.blocked.value" :state="holds.state.value" @retry="holds.load()" />
@@ -202,7 +205,7 @@ const any = (label) => ({ value: '', label });
       <SheetPart v-if="othersHere.length > 0 && !isFew" :title="t('legal.guardrail.waitingHere')">
         <WaitingList :holds="othersHere" :told="isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
       </SheetPart>
-      <SheetPart v-if="othersElsewhere.length > 0" :title="t('legal.guardrail.waitingElsewhere')">
+      <SheetPart v-if="othersElsewhere.length > 0 && !isFewElsewhere" :title="t(first && !isHere ? 'legal.folder.others' : 'legal.guardrail.waitingElsewhere')">
         <WaitingList :holds="othersElsewhere" named :told="isHere ? null : told" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
       </SheetPart>
 

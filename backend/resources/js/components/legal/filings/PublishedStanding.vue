@@ -23,7 +23,7 @@ const props = defineProps({
     dialog: { type: Object, required: true },
     /** What else is true of it: a sentence each. */
     notes: { type: Array, default: () => [] },
-    /** `FactList` rows of its own, after the ones every version has. */
+    /** `[{ key, label, value, to }]` of its own, after the ones every version has. */
     facts: { type: Array, default: () => [] },
 });
 
@@ -88,7 +88,7 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
     </template>
     <template #others>
       <Tile :title="inLocale(one, 'authority', locale)" hue="sky">
-        <dl class="facts"><div v-for="fact in known.slice(1)" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi :class="{ mono: fact.mono }">{{ fact.value }}</bdi></dd></div></dl>
+        <dl class="facts"><div v-for="fact in known.slice(1)" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><OpenableName v-if="fact.to" :to="fact.to"><bdi>{{ fact.value }}</bdi></OpenableName><bdi v-else :class="{ mono: fact.mono }">{{ fact.value }}</bdi></dd></div></dl>
         <p v-for="filing in one.proven_by" :key="filing.id" class="source">
           <OpenableName :to="{ name: 'legal.filing', params: { filing: filing.id } }">{{ t('legal.filing.published.provenFiling', { entity: asWritten(inLocale(filing, 'legal_entity', locale)), period: inLocale(filing, 'period', locale) }) }}</OpenableName>
         </p>
@@ -102,8 +102,9 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
 .lines { display: grid; gap: var(--space-1); max-width: 44rem; margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
-.acts__link, .source :deep(a), .source a { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
+.acts__link, .source :deep(a), .source a, .facts :deep(a) { font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dt { font-weight: var(--weight-text); }
 .facts dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .mono { font-family: var(--font-mono); font-size: var(--type-0); }
 .source { margin: var(--space-2) 0 0; line-height: var(--leading-body); }

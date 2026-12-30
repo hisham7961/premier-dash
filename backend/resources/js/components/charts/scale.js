@@ -110,5 +110,5 @@ export function thickness(count, width) {
 
     return Math.max(1, Math.min(76, slot - (slot > 34 ? 10 : slot > 16 ? 5 : slot > 7 ? 2 : 1)));
 }
-/** How round it may be at its cap. */
-export const roundness = (count, width) => Math.max(1, Math.min(18, Math.round(thickness(count, width) * 0.42)));
+/** How round it may be at its cap: a thin one all the way, a thicker one by the corners of the scale. */
+export const roundness = (count, width) => { const thick = thickness(count, width); return thick <= 12 ? Math.max(1, Math.round(thick / 2)) : thick < 24 ? 6 : thick < 44 ? 12 : 20; };

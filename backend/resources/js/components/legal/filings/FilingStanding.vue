@@ -155,6 +155,7 @@ const next = computed(() => nextOf(props.one));
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .next { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-3); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dt { font-weight: var(--weight-text); }
 .facts dd { margin: 0; font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .facts dd span { font-weight: var(--weight-text); }
 </style>

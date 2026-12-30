@@ -99,6 +99,7 @@ const printed = {
 };
 printed.decimal = printed.quantity;
 
+const days = computed(() => formatDateRange(meta.value.period.from, meta.value.period.to, locale.value));
 const nothing = computed(() => saidIn(meta.value.unanswered, locale.value) ?? t('legal.filing.reports.noRows'));
 const notes = computed(() => [
     ...(meta.value.notes ?? []),
@@ -139,9 +140,8 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
         <NothingYet v-for="problem in one.problems" :key="problem.code" :text="inLocale(problem, 'message', locale)" />
       </SheetPart></Sheet>
       <template v-else>
-        <LeadArea form="step" :label="t('legal.filing.period')" :statement="formatDateRange(meta.period.from, meta.period.to, locale)" :finding="sizes?.label">
+        <LeadArea form="step" :label="t('legal.filing.period')" :period="rows.length === 0 ? days : null" :statement="rows.length === 0 ? nothing : days" :finding="sizes?.label">
           <SizeOfEach v-if="sizes" :rows="sizes.rows" />
-          <NothingYet v-else-if="rows.length === 0" :text="nothing" />
           <template #beside="{ grips }">
             <Tile :rank="mayTake ? 'signal' : null" :hue="mayTake ? null : 'graphite'" :title="t('legal.filing.documents.format')" :grips="grips">
               <p class="large"><bdi>{{ formatName(one.format) }}</bdi></p>
@@ -188,6 +188,7 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
 .says { margin: var(--space-3) 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
 .schema { align-self: flex-start; }
 .facts { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dt { font-weight: var(--weight-text); }
 .facts dd { margin: 0; font-weight: var(--weight-name); }
 .facts small { display: block; font-size: inherit; font-weight: var(--weight-text); }
 .known { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-1); }

@@ -154,15 +154,15 @@ watch(() => marks.value.map(({ mark }) => mark), (now, was) => {
 .col { position: relative; min-inline-size: 0; transition: opacity var(--time-base) var(--spring); }
 .is-asked .col:not(.is-found) { opacity: 0.5; }
 .col > i { position: absolute; inset-inline: calc(50% - var(--thick) / 2); font-style: normal; }
-.col__bar { border-radius: var(--round) var(--round) min(7px, var(--round)) min(7px, var(--round)); }
-.col__bar.is-foot { border-radius: min(7px, var(--round)) min(7px, var(--round)) var(--round) var(--round); }
+.col__bar { border-radius: var(--round) var(--round) min(6px, var(--round)) min(6px, var(--round)); }
+.col__bar.is-foot { border-radius: min(6px, var(--round)) min(6px, var(--round)) var(--round) var(--round); }
 .col__bar.is-worse:not(.is-now) { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); --foot: white; }
 .col__under { margin-block-start: var(--space-1); }
 .col__foot { position: absolute; inset-inline: 0; inset-block-end: 8px; text-align: center; font-size: var(--type-0); font-weight: var(--weight-word); line-height: var(--leading-head); color: var(--foot); direction: ltr; white-space: nowrap; }
 .is-foot > .col__foot { inset-block: 8px auto; }
 .is-now > .col__foot { z-index: 1; inset-inline: 5px; border-radius: var(--corner-mark); background: var(--now); color: var(--on-now); font-weight: var(--weight-name); }
 .col > .col__none { inset-block: 0; border-radius: var(--round); opacity: 0.42; }
-.col > .col__plan { inset-inline: calc(50% - var(--thick) / 2 - 4px); border-radius: calc(var(--round) + 3px) calc(var(--round) + 3px) 9px 9px; background: var(--hatching); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hatch) 60%, transparent); opacity: 0.75; }
+.col > .col__plan { inset-inline: calc(50% - var(--thick) / 2 - 4px); border-radius: var(--corner-small) var(--corner-small) var(--corner-mark) var(--corner-mark); background: var(--hatching); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hatch) 60%, transparent); opacity: 0.75; }
 .col > .col__plan.is-passed { z-index: 2; block-size: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--behind); opacity: 1; }
 /* The rest of a period that still runs: how much it will be nobody knows, so it is as tall for every one, and never reaches past the foot of a small one. */
 .col__rest { block-size: 30px; margin-block-end: calc(-1 * min(var(--round), var(--over)) + 1px); border-radius: var(--round) var(--round) 0 0; z-index: -1; opacity: 0.8; }

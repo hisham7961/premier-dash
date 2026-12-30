@@ -42,7 +42,7 @@ const props = defineProps({
     /** The word for the way the list opens, where that leaves something out. */
     opensWith: { type: String, default: null },
     /** How its head is laid out, as `layout/Register` says it: `line` where another piece of the page leads. */
-    opening: { type: String, default: undefined },
+    opening: { type: String, default: 'band' },
     /** The register's own report, by the name the report centre has for it. */
     report: { type: String, default: null },
 });

@@ -9,6 +9,7 @@ import OpenableName from '../../OpenableName.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -19,6 +20,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const { entityId } = useLegalEntity();
 const PUT_RIGHT = {
     books: () => ({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }),
@@ -37,7 +39,7 @@ const rows = computed(() => [...Map.groupBy(props.missing, ({ what }) => what)].
 </script>
 
 <template>
-  <NeedsYou :title="t('legal.tax.missing.title')" :items="rows.slice(0, 1)" :nothing="t('legal.tax.missing.none')" :grips="grips">
+  <NeedsYou :hue="(auth.can('tax.prepare_calculations') || auth.can('tax.manage_settings')) ? 'lime' : 'graphite'" :title="t('legal.tax.missing.title')" :items="rows.slice(0, 1)" :nothing="t('legal.tax.missing.none')" :grips="grips">
     <template #first>
       <p v-for="line in rows[0].says" :key="line" class="says">{{ isolateFigures(line) }}</p>
       <ul v-if="rows.length > 1" class="also">

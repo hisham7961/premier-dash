@@ -1,7 +1,7 @@
 <script setup>
 /*
  * What waits for this reader over all of the center: what presses most on the signal, where it opens, and the next under
- * it as lines, each with how grave it is and since when. The full number of it is said beneath.
+ * it as lines, each with how grave it is and since when. The full number of it is said beneath, and the way to all of it.
  */
 import { computed } from 'vue';
 import NeedsYou from '../../layout/NeedsYou.vue';
@@ -28,6 +28,8 @@ const rows = computed(() => props.waiting.first.slice(0, 4).map((one, at) => {
         ...(at === 0 ? { title, note: formatFacts([grave, others], locale.value) } : { kind: formatFacts([grave, others], locale.value) || null, title }),
     };
 }));
+/** What presses most waits for somebody else: this reader may look, and there is no step of theirs in it. */
+const isOthers = computed(() => props.waiting.first[0]?.is_theirs === false);
 const couldNot = computed(() => props.waiting.parts_that_could_not_say);
 const isCut = computed(() => props.waiting.count > 0 && (props.waiting.has_more || props.waiting.count > rows.value.length));
 const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.value > 0 ? 'noneKnown' : 'none'));
@@ -35,7 +37,7 @@ const none = computed(() => (props.waiting.has_more ? 'onlyMore' : couldNot.valu
 
 <template>
   <div class="waits">
-    <NeedsYou :title="word('title')" :items="rows" :nothing="word(none)">
+    <NeedsYou :title="isOthers ? t('strategy.board.inbox.title') : word('title')" :hue="isOthers ? 'amber' : 'lime'" :items="rows" :nothing="word(none)" :more="isCut ? { label: word('toAll'), to: '/strategy/decisions' } : null">
       <template v-if="isCut" #first><p class="all"><strong class="num">{{ formatNumber(waiting.count, { locale }) }}<small v-if="waiting.has_more">{{ '+' }}</small></strong><span>{{ t('current.waiting') }}</span></p></template>
     </NeedsYou>
     <p v-if="isCut" class="sr-only">{{ isolateFigures(tn(`strategy.office.waiting.${waiting.has_more ? 'allAndMore' : 'all'}`, waiting.count, { shown: formatNumber(rows.length, { locale }) })) }}</p>

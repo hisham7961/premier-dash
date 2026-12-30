@@ -33,6 +33,7 @@ import { useStandingActs } from '../../components/legal/tax/useStandingActs.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { outcomeText } from '../../lib/crossBorder.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
+import { onSignal } from '../../lib/signal.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -94,7 +95,7 @@ const facts = computed(() => [
       <LeadArea :form="first ? 'step' : null" :label="t('legal.taxRegister.standing.lead')" :period="formatDate(meta.as_of, locale)" :statement="standing.word" :finding="standing.why">
         <QuestionsAsked v-if="places.length > 0" :places="places" @open="chosen = String($event)" />
         <template v-if="first" #beside="{ grips }">
-          <Tile rank="signal" :title="first.whose" :grips="grips">
+          <Tile v-bind="onSignal(meta.may_conclude || mayAsk)" :title="first.whose" :grips="grips">
             <p class="asks">{{ first.says }}</p>
             <p class="says">{{ first.asks }}</p>
             <div class="act"><ApprovalStep :approval="first.approval" :may="meta.may_conclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(first)" @carry-out="acts.conclude(first)" /></div>
@@ -108,13 +109,13 @@ const facts = computed(() => [
         </template>
       </LeadArea>
 
-      <ListAndReading v-if="asked.length > 0" v-model:chosen="chosen" :items="asked" :label="t('legal.taxRegister.standing.asked')" :name-of="(one) => `${one.asks} ${one.whose}`">
+      <ListAndReading v-if="asked.length > 0" v-model:chosen="chosen" :items="asked" :told="[first?.id]" :label="t('legal.taxRegister.standing.asked')" :name-of="(one) => `${one.asks} ${one.whose}`">
         <template #item="{ item: one }"><RowLine words :name="one.asks" :when="one.whose" :standing="[one.conclusion ? { word: t('legal.taxRegister.standing.concluded'), rests: true } : null]">{{ one.says }}</RowLine></template>
         <template #reading="{ item: one }">
           <RecordHead :level="3" :name="one.whose" :under="ofASupplier(one) ? t('legal.taxRegister.standing.suppliers') : formatDate(one.as_of, locale)" />
           <Piece class="reading">
             <AnswerBlock :question="one.question" :answer="one">
-              <div v-if="!one.conclusion" class="step"><ApprovalStep :approval="one.approval" :may="meta.may_conclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(one)" @carry-out="acts.conclude(one)" /></div>
+              <div v-if="!one.conclusion" class="decision"><ApprovalStep :approval="one.approval" :may="meta.may_conclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(one)" @carry-out="acts.conclude(one)" /></div>
             </AnswerBlock>
             <p v-if="ofASupplier(one)" class="onward"><OpenableLink class="go" :to="{ name: 'legal.withholding' }">{{ t('legal.taxRegister.standing.withholding') }}</OpenableLink></p>
             <p v-else-if="presence && one.question === 'permanent_establishment'" class="onward"><router-link class="go" :to="presence">{{ t('legal.taxRegister.standing.presence') }}</router-link></p>
@@ -136,6 +137,6 @@ const facts = computed(() => [
 .counts dd { margin: 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .reading { margin-block-start: var(--frame-gap); padding: var(--space-2); overflow: hidden; }
 .reading :deep(.answer) { background: none; }
-.step { margin-block-start: var(--space-3); }
+.decision { margin-block-start: var(--space-3); }
 .onward { margin: 0; padding: 0 var(--space-4) var(--space-4); }
 </style>

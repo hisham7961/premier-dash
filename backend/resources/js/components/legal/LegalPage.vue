@@ -136,7 +136,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 
 <template>
   <PageBody>
-    <LegalTrail :whose="owner" :within="within" />
+    <LegalTrail v-if="record" :whose="owner" :within="within" />
     <InBar v-if="record" place="scope"><ScopePill v-if="!entity || isNarrowed" /></InBar>
     <RecordHead v-if="record && heads === 0" :kind="record === title ? null : record" :name="title" :under="under" :figure-label="figureLabel" :told="told" :stands-in="standsIn" :stands="Math.max(stands, needed)">
       <template v-if="$slots.figure" #figure><slot name="figure" /></template>
@@ -147,7 +147,10 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
     </RecordHead>
     <div v-else-if="!record" class="named">
       <NoteLine v-if="now.length > 0" class="named__line" :notes="now" />
-      <PageHeader :title="title" :purpose="purpose ? usual : null" :subtitle="!purpose && usual.length ? usual : null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
+      <PageHeader :title="title" :purpose="purpose ? usual : null" :subtitle="!purpose && usual.length ? usual : null" :show-scope="!entity || isNarrowed">
+        <template #way><LegalTrail :whose="owner" :within="within" /><slot name="way" /></template>
+        <template #actions><slot name="actions" /></template>
+      </PageHeader>
     </div>
 
     <StateBlock
@@ -183,7 +186,8 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 /* The sentence belongs to the name above it, and the act of the page stands at the end of its line. */
 .named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .named:has(.named__line, .head__subtitle) { margin-block-start: calc(-1 * var(--space-2)); }
-.named:not(:has(.named__line, .head__subtitle, .head__side *)) { display: none; }
+.named > :deep(.head) { flex: 1 1 100%; }
+.named:not(:has(.trail, .named__line, .head__subtitle, .head__side *)) { display: none; }
 .named__line { flex: 1 1 320px; }
 .choices {
     display: flex;

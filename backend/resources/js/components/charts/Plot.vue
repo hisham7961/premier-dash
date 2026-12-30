@@ -155,7 +155,7 @@ defineExpose({ found, width });
 }
 .plot__reading--mark { inset-block-start: 0; transform: translate(calc(var(--way) * clamp(min(0px, 100cqw - 100%), var(--x) * 100cqw - 50%, 100cqw - 100%)), calc(var(--y) * 100cqh - 100% - 8px)); }
 .plot__reading--mark { inline-size: max-content; max-inline-size: calc(100cqw + var(--spare)); }
-.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; padding: 2px 13px; border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: 0 8px 18px -6px var(--shade); }
+.plot__pill { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; padding: 2px 13px; border-radius: var(--corner-small); background: var(--now); color: var(--on-now); font-size: var(--type-1); line-height: var(--leading-body); white-space: nowrap; box-shadow: var(--sheet-shade); }
 .plot__pill strong { font-weight: var(--weight-name); }
 .plot__pill.is-brief { padding: 1px var(--space-3); }
 .plot__pill :is(span, em) { font-style: normal; font-size: var(--type-0); opacity: 0.8; }

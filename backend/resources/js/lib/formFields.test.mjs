@@ -61,6 +61,16 @@ test('what a record holds is shown in its box, and a box emptied is taken away r
     assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
 });
 
+test('a stored figure is read in its box as it is read on a page, and goes back as it came where nobody touched it', () => {
+    const asked = [{ key: 'low', type: 'number' }, { key: 'high', type: 'number' }, { key: 'rate', type: 'percent' }, { key: 'days', type: 'number' }, { key: 'code', type: 'code' }];
+    const held = { low: '18.000000', high: '22.500000', rate: '4.0000', days: 100, code: '1.10' };
+    const values = openWith(asked, held);
+    assert.deepEqual(values, { low: '18', high: '22.5', rate: '4', days: 100, code: '1.10' });
+    assert.deepEqual(sendable(asked, values, held), { low: '18.000000', high: '22.500000', rate: '4.0000', days: '100', code: '1.10' });
+    assert.deepEqual(sendable(asked, { ...values, low: '19', rate: '' }, held), { low: '19', high: '22.500000', rate: null, days: '100', code: '1.10' });
+    assert.deepEqual([openWith(asked, { low: '0.000' }).low, openWith(asked, { low: '-0.50' }).low, openWith(asked, { low: '1,5' }).low], ['0', '-0.5', '1,5']);
+});
+
 test('a record that was picked is sent as the server named it, and one let go is taken away', () => {
     const asked = [{ key: 'party_id', type: 'pick', search: async () => [{ value: 7, label: 'Example Trading' }] }];
     const values = openWith(asked);
