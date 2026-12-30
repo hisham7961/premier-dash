@@ -5,6 +5,7 @@
  * there is any. A measure of a few roles alone stands by its name in the last column. On a phone only what is not whole is said, and the rest opens.
  */
 import { computed } from 'vue';
+import CompareTable from '../../strategy/CompareTable.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import UiIcon from '../../UiIcon.vue';
@@ -51,35 +52,34 @@ const groups = computed(() => props.departments.map(({ name, staff }) => ({ name
     const unknown = one.measures.filter((measure) => !known.includes(measure));
 
     return {
-        one, cells, in: columns.value.map(({ key }) => cells.find((each) => each.key === key) ?? { key, isAwaited: unknown.some((measure) => measure.key === key) }),
+        one, cells, in: Object.fromEntries(columns.value.map(({ key }) => [key, cells.find((each) => each.key === key) ?? { key, isAwaited: unknown.some((measure) => measure.key === key) }])),
         own: cells.filter(({ key }) => !columns.value.some((column) => column.key === key)), rest: cells.filter((each) => !each.isAsHoped),
         unknown: unknown.map((measure) => inLocale(measure, 'name', locale.value)),
     };
 }) })));
+const lines = computed(() => groups.value.flatMap(({ name, staff }) => staff.map((of) => ({ key: of.one.who.id, label: inLocale(of.one.who, 'name', locale.value), group: name, of }))));
 /** What a mark in a cell means, once under them all. */
 const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => staff.flatMap(({ cells }) => cells)).filter(({ mark }) => mark).map(({ mark }) => [mark.icon, mark])).values()]);
 </script>
 
 <template>
   <Tile rank="lead" class="all" :title="t('workforce.quality.performance.counted')" :grips="grips">
-    <table v-if="!isNarrow">
-      <thead><tr><th scope="col"><span class="sr-only">{{ t('workforce.parts.being.ai') }}</span></th><th v-for="column in columns" :key="column.key" scope="col">{{ column.name }}</th></tr></thead>
-      <tbody v-for="group in groups" :key="group.name">
-        <tr><th :colspan="columns.length + 1" scope="rowgroup" class="all__group">{{ group.name }}</th></tr>
-        <template v-for="line in group.staff" :key="line.one.who.id"><tr>
-          <th scope="row"><span class="all__who"><WhoFace :who="line.one.who" :size="32" /><span><OpenableName :to="toOne(line.one)"><bdi>{{ inLocale(line.one.who, 'name', locale) }}</bdi></OpenableName><small>{{ inLocale(line.one.who, 'title', locale) }}</small></span></span></th>
-          <td v-for="each in line.in" :key="each.key" :class="{ 'is-hoped': each.isAsHoped, 'is-unwanted': each.isUnwanted }">
-            <template v-if="each.said">
-              <span class="all__bar" aria-hidden="true"><i :style="{ inlineSize: `${each.full}%` }" /></span>
-              <span class="all__said">{{ isolateFigures(each.said) }}<UiIcon v-if="each.mark" :name="each.mark.icon" :size="12" :label="inLocale({ word: each.mark.en, word_ar: each.mark.ar }, 'word', locale)" /></span>
-              <small v-if="each.below">{{ isolateFigures(each.below) }}</small><strong v-if="each.isShort">{{ word('short') }}</strong>
-            </template>
-            <span v-else-if="each.isAwaited" class="all__awaited"><span class="sr-only">{{ t('workforce.quality.performance.notYet') }}</span></span>
-          </td>
-        </tr>
-        <tr v-if="line.own.length > 0"><td /><td :colspan="columns.length" class="all__own"><span>{{ t('workforce.quality.performance.ofRole') }}</span> <span v-for="each in line.own" :key="each.key" :class="{ 'is-hoped': each.isAsHoped }">{{ each.name }} <b>{{ isolateFigures(each.said) }}</b></span></td></tr></template>
-      </tbody>
-    </table>
+    <CompareTable v-if="!isNarrow" class="all__grid" :things="columns" :lines="lines" :caption="t('workforce.quality.performance.counted')">
+      <template #line="{ line }">
+        <span class="all__who"><WhoFace :who="line.of.one.who" :size="32" /><span><OpenableName :to="toOne(line.of.one)"><bdi>{{ line.label }}</bdi></OpenableName><small>{{ inLocale(line.of.one.who, 'title', locale) }}</small></span></span>
+        <span v-if="line.of.own.length > 0" class="all__own">{{ t('workforce.quality.performance.ofRole') }}<span v-for="each in line.of.own" :key="each.key">{{ each.name }} <b>{{ isolateFigures(each.said) }}</b></span></span>
+      </template>
+      <template v-for="row in lines" :key="row.key" #[`cell-${row.key}`]="{ thing, line }">
+        <div v-for="each in [line.of.in[thing.key]]" :key="each.key" :class="{ 'is-hoped': each.isAsHoped, 'is-unwanted': each.isUnwanted }">
+          <template v-if="each.said">
+            <span class="all__bar" aria-hidden="true"><i :style="{ inlineSize: `${each.full}%` }" /></span>
+            <span class="all__said">{{ isolateFigures(each.said) }}<UiIcon v-if="each.mark" :name="each.mark.icon" :size="12" :label="inLocale({ word: each.mark.en, word_ar: each.mark.ar }, 'word', locale)" /></span>
+            <small v-if="each.below">{{ isolateFigures(each.below) }}</small><strong v-if="each.isShort">{{ word('short') }}</strong>
+          </template>
+          <span v-else-if="each.isAwaited" class="all__awaited"><span class="sr-only">{{ t('workforce.quality.performance.notYet') }}</span></span>
+        </div>
+      </template>
+    </CompareTable>
     <template v-else>
       <section v-for="group in groups" :key="group.name">
         <h3>{{ group.name }}</h3>
@@ -101,12 +101,13 @@ const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => sta
 </template>
 
 <style scoped>
-.all table { inline-size: 100%; border-collapse: collapse; table-layout: auto; }
-.all :is(th, td) { padding: var(--space-1) var(--space-2) var(--space-1) 0; padding-inline: 0 var(--space-2); text-align: start; vertical-align: middle; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-text); color: var(--text-2); }
-.all thead th { padding-block-end: var(--space-2); vertical-align: bottom; }
-.all td { min-inline-size: 60px; }
-.all tbody th[scope='row'] { min-inline-size: 168px; }
-.all .all__group { padding-block-start: var(--space-4); color: var(--text-3); }
+.all__grid { --box-inset: 0; --box-ground: none; }
+.all__grid :deep(table) { inline-size: 100%; min-inline-size: 0; min-width: 0; table-layout: auto; }
+.all__grid :deep(:is(th, td)) { min-inline-size: 60px; padding: var(--space-1) 0; padding-inline-end: var(--space-2); border: 0; vertical-align: middle; }
+.all__grid :deep(thead th) { padding-block-end: var(--space-2); vertical-align: bottom; }
+.all__grid :deep(.compare__line) { inline-size: 200px; background: none; }
+.all__grid :deep(.compare__name) { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.all__grid :deep(.compare__group) { padding-block-start: var(--space-4); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .all__who { display: flex; align-items: center; gap: var(--space-3); }
 .all__who > span { display: grid; }
 .all__who :deep(a), .all__who bdi { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
@@ -115,13 +116,12 @@ const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => sta
 .all__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--sky-hue); }
 .is-unwanted .all__bar { background: color-mix(in srgb, var(--amber-hue) 24%, transparent); }
 .is-unwanted .all__bar i { background: var(--amber-hue); }
-.all__said { display: inline-flex; align-items: center; gap: var(--space-1); margin-block-start: var(--space-1); font-weight: var(--weight-figure); color: var(--text); }
+.all__said { display: inline-flex; font-size: var(--type-1); white-space: nowrap; align-items: center; gap: var(--space-1); margin-block-start: var(--space-1); font-weight: var(--weight-figure); color: var(--text); }
 .is-hoped .all__said { font-weight: var(--weight-text); color: var(--text-3); }
 .is-hoped .all__bar { opacity: 0.45; }
-.all__awaited { display: inline-block; inline-size: 8px; block-size: 8px; border: 1px dashed var(--text-3); border-radius: var(--corner-pill); }
-.all .all__own { padding-block: 0 var(--space-3); }
-.all__own span { display: inline-block; margin-inline-end: var(--space-3); }
-.all__own > span:first-child { color: var(--text-3); }
+.all__awaited { position: relative; display: inline-block; inline-size: 8px; block-size: 8px; border: 1px dashed var(--text-3); border-radius: var(--corner-pill); }
+.all__own { display: block; margin-block-start: var(--space-1); color: var(--text-3); }
+.all__own > span { display: block; color: var(--text-2); }
 .all__own b { color: var(--text); }
 .all__key span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .all__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); color: var(--text-3); }
