@@ -8,19 +8,23 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show PageAct;
-import '../parts/asking.dart' show QuietLine;
+import '../../strategy/parts/words.dart' show countOf;
+import '../academy/academy_words.dart' show Point, Quiet;
+import '../parts/amounts.dart' show levelTold;
+import '../parts/questions.dart' show AskHead;
+import '../skills/skill_drawings.dart' show BookShelf, BookStands;
+import 'studio_drawings.dart' show LevelSteps;
 import '../parts/foot.dart';
 import '../parts/who.dart';
 import '../workforce_page.dart';
@@ -267,15 +271,25 @@ class _QuestionsState extends State<_Questions> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          SectionCard(
+          AskHead(
+            word('asks.$_at.ask'),
             key: _top,
-            title: word('asks.$_at.ask'),
-            subtitle: word('new.of', {'n': _at == 'who' ? 2 : 3}),
+            at: _at == 'who' ? 1 : 2,
+            of: 3,
+            where: word('new.of', {'n': _at == 'who' ? 2 : 3}),
+            made: _Grows(told.beginning, who: _answered(told, 'who')),
+          ),
+          Tile(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                for (final line in missing) QuietLine(line),
+                ProseText(word('asks.$_at.why')),
+                for (final line in missing)
+                  Text(
+                    line,
+                    style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
+                  ),
                 StepFields(
                   key: ValueKey(_at),
                   asks: asksOf(
@@ -299,19 +313,17 @@ class _QuestionsState extends State<_Questions> {
               ],
             ),
           ),
-          _WhatItWillBe(told.beginning, who: _answered(told, 'who'), tap: widget.tap),
+          _BeforeItWorks(told.beginning, tap: widget.tap),
         ],
       ),
     );
   }
 }
 
-/// Beneath the question: the face, the name as it stands, and in whole sentences what this employee will do,
-/// see and cost, what it needs here, and what is asked for later.
-class _WhatItWillBe extends StatelessWidget {
-  const _WhatItWillBe(this.told, {required this.who, required this.tap});
-
-  final VoidCallback? Function(String? link) tap;
+/// The colleague as far as they were answered: the face, the name as it is typed, how far they may go by themselves
+/// and a book for each skill.
+class _Grows extends StatelessWidget {
+  const _Grows(this.told, {required this.who});
 
   final Json told;
 
@@ -327,84 +339,121 @@ class _WhatItWillBe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'new.$key', args);
-    final (from, role) = (mapOf(told['begun_from']), mapOf(told['role']));
+    final from = mapOf(told['begun_from']);
+    final terms = {for (final step in rowsOf(told['steps'])) ...mapOf(step['terms'])};
+    final skills = rowsOf(terms['skills']);
+    final level = terms['level'] as int?;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        Row(
+          spacing: Space.four,
+          children: [
+            WhoFace(
+              Somebody.from({
+                'being': 'ai',
+                'look': who['look'],
+                'name': who['name'],
+                'name_ar': who['name_ar'],
+              })!,
+              size: 84,
+              isMarked: false,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  Text(
+                    _typed(strings, who, 'name') ?? word('noName'),
+                    style: context.type.titleLarge,
+                  ),
+                  Text(_typed(strings, who, 'title') ?? word('noTitle')),
+                  if (from['of'] != null)
+                    Quiet(
+                      word('from', {
+                        'what': ownWords(strings, from['what']),
+                        'name': isolated(ownWords(strings, from['of']) ?? ''),
+                      }),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (level != null || skills.isNotEmpty)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: Space.five,
+            children: [
+              if (level != null) LevelSteps(level, high: 40),
+              if (skills.isNotEmpty)
+                Expanded(
+                  child: BookShelf([
+                    for (final (at, _) in skills.indexed)
+                      (stands: BookStands.held, tall: const [0.9, 0.6, 1.0, 0.75][at % 4]),
+                  ], high: 40),
+                ),
+            ],
+          ),
+        if (level != null) Quiet(levelTold(strings, level)),
+        if (skills.isNotEmpty)
+          Quiet('${studioSay(strings, 'stand.skills')}: ${countOf(context, skills.length)}'),
+      ],
+    );
+  }
+}
+
+/// What stands between them and their work, close over the act: what is needed here, what the draft asks for later,
+/// who approves, and that nobody works before that.
+class _BeforeItWorks extends StatelessWidget {
+  const _BeforeItWorks(this.told, {required this.tap});
+
+  final Json told;
+  final VoidCallback? Function(String? link) tap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String word(String key) => studioSay(strings, 'new.$key');
+    final role = mapOf(told['role']);
     final later = [
       for (final step in rowsOf(told['steps']))
         if (!const {'who', 'where'}.contains(step['key']))
           for (final one in rowsOf(step['missing'])) ?saysOf(strings, one),
     ];
+    final lacks =
+        role['fits'] == false ||
+        rowsOf(role['needs']).any((one) => one['there'] != true) ||
+        rowsOf(mapOf(role['skills'])['not_ready']).isNotEmpty;
 
-    return SectionCard(
-      title: word('preview'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          Row(
-            spacing: Space.two,
-            children: [
-              WhoFace(
-                Somebody.from({
-                  'being': 'ai',
-                  'look': who['look'],
-                  'name': who['name'],
-                  'name_ar': who['name_ar'],
-                })!,
-                size: 64,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 2,
-                  children: [
-                    Text(_typed(strings, who, 'name') ?? word('noName'), style: theme.titleMedium),
-                    Text(_typed(strings, who, 'title') ?? word('noTitle')),
-                    if (from['of'] != null)
-                      QuietLine(
-                        word('from', {
-                          'what': ownWords(strings, from['what']),
-                          'name': isolated(ownWords(strings, from['of']) ?? ''),
-                        }),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+    return RowPanel(
+      about: [
+        word('notYet'),
+        if (mapOrNull(told['approved_by']) case final by?) approvedByLine(strings, by),
+      ].join(' '),
+      children: [
+        FoldRow(name: word('does'), within: (context) => SaysPart(told['says'])),
+        if (role.isNotEmpty)
+          FoldRow(
+            name: word('needs'),
+            isOpen: lacks,
+            within: (context) => RoleStands(role, tap: tap),
           ),
-          _Part(word('does'), SaysPart(told['says'])),
-          if (role.isNotEmpty) _Part(word('needs'), RoleStands(role, tap: tap)),
-          if (later.isNotEmpty)
-            _Part(
-              word('later'),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 6,
-                children: [for (final line in later) MarkedLine(Signs.circle, line)],
-              ),
+        if (later.isNotEmpty)
+          FoldRow(
+            name: word('later'),
+            figureText: countOf(context, later.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [for (final line in later) Point(line)],
             ),
-          if (mapOrNull(told['approved_by']) case final by?) QuietLine(approvedByLine(strings, by)),
-          QuietLine(word('notYet')),
-        ],
-      ),
+          ),
+      ],
     );
   }
-}
-
-class _Part extends StatelessWidget {
-  const _Part(this.title, this.child);
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleSmall)),
-      child,
-    ],
-  );
 }

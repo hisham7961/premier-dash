@@ -109,6 +109,40 @@
       "phonepart:LessonForm": "Three steps under one black piece that grows: the name first, and from the third step on the figures are drawn against each other while they are typed"
     }
   },
+  "phone:NewEmployeeScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "Whom do I need, and what will they be once they are here?",
+      "leads": "The question on black, with five ways to begin, and from the second question on the colleague who grows with the answers",
+      "why": "Five tabs and a card of cautions became five ways in sight with the chosen one on lime; face, name, level as steps and skills as books grow over the fields, and what stands before their work is folded over the act"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:new.whose": "Asked only for a role made for one person, right after it was chosen",
+      "phonesheet:roles.department": "One pick under the search instead of a box in the head of the list",
+      "phonepart:BeginWith": "The five ways on the black piece and the rows of the chosen one under it"
+    }
+  },
+  "phone:PreviewScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What may this employee really do when I ask, on its times, and by itself?",
+      "leads": "Three counts over their occasions, and under them the acts as bars: whole for yes, hatched where somebody approves each time",
+      "why": "Twenty rows of three answers each became one drawing of three groups; the reasons are folded act by act, what never happens grips into the lead, and the sentences and limits are folded"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:ReachField": "The table of acts and occasions, drawn once for each group that reaches equally far"
+    }
+  },
   "phone:SkillReviewsScreen": {
     "rethought": {
       "by": "mw1",
@@ -219,6 +253,23 @@
         "words": "The sheets over each other as far as they have no room, the one under the thumb lifted out of them",
         "looked": "the first page of the papers in both languages, the thumb on the approved one"
       }
+    }
+  },
+  "phone:workforce/studio/CompareScreen": {
+    "rethought": {
+      "by": "mw1",
+      "on": "2026-12-30",
+      "question": "What is different in this version, and does it have to be tested again?",
+      "leads": "The two versions meeting at the face, the older one quiet and the new one in sky",
+      "why": "Two rows of versions and a list of from and to became a meeting of two numbers, an amber piece that names what asks for new tests, strips of before and now, and one sentence for what stayed"
+    },
+    "seen": {
+      "by": "mw1",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:compare.beside": "The other version is chosen in a sheet from the foot of the lead, with its state beside its number",
+      "phonepart:VersionsMeet": "Two sides with their number and state, and the face over the seam where they meet"
     }
   },
   "phonepart:BookShelf": {

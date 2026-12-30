@@ -246,7 +246,8 @@ void main() {
       expect(screen.says('Whom do you need?'), isTrue);
       await screen.tap('Financial Analyst');
       expect(screen.says('Question 2 of 3'), isTrue);
-      // What it will do, see and cost stands beneath, before anything is answered.
+      // What it will do, see and cost lies folded beneath, before anything is answered.
+      await screen.tap('What it will do, see and cost');
       expect(screen.says('It has no budget, so nothing is paid for its work'), isTrue);
       await screen.enter('Name, in English', 'Salma');
       expect(screen.says('Salma'), isTrue);
@@ -626,7 +627,8 @@ void main() {
           ) => asked.query['before'] == '4' ? historyAnswer(more: false) : historyAnswer(),
         },
       );
-      expect(screen.says('Version 2 beside version 1'), isTrue);
+      expect(screen.says('It has to be tested and approved anew.'), isTrue);
+      expect(screen.says('Stayed as it was'), isTrue);
       expect(screen.says('from Finance, to Purchasing, another reviewer, level 3'), isTrue);
       expect(screen.says('because a colleague left the office'), isTrue);
       expect(screen.says('صار عملها صحيحاً منذ ربع سنة.'), isTrue);
