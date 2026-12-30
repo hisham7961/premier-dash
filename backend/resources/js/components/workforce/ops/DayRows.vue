@@ -21,7 +21,7 @@ const { t, locale } = useI18n();
 <template>
   <LineRows>
     <OneLine v-for="row in rows" :key="row.order" :who="row.who ?? null" :name="row.title ?? t('workforce.ops.list.closed')" :to="row.title ? hereOf(row.to) : null">
-      <template v-if="row.who" #under><bdi>{{ inLocale(row.who, 'name', locale) }}</bdi></template>
+      <template v-if="row.who || $slots.under" #under><bdi v-if="row.who">{{ inLocale(row.who, 'name', locale) }}</bdi><slot name="under" :row="row" /></template>
       <template #end><slot :row="row" /></template>
     </OneLine>
   </LineRows>
