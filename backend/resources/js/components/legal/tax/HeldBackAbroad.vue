@@ -139,7 +139,7 @@ function done() {
 <template>
   <PageSection :title="word('title')" :subtitle="word('body')">
     <template #actions>
-      <BookPicker :books="books" :book="book" @choose="choose" />
+      <BookPicker in-place :books="books" :book="book" @choose="choose" />
       <PeriodPicker in-place class="period" />
     </template>
     <ResourceState :resource="list" :rows="3">

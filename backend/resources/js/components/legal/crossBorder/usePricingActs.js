@@ -11,7 +11,7 @@ import { agreementName } from '../../../lib/agreements.js';
 import { formatList } from '../../../lib/format.js';
 import { periodText } from '../../../lib/records.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const ARGUMENT = ['method', 'method_reason', 'tested_party', 'benchmark_source', 'range_unit', 'range_low', 'range_high', 'tested_result', 'conclusion'];
@@ -21,12 +21,15 @@ export function usePricingActs(dialog, entity) {
     const { t, locale } = useI18n();
     const router = useRouter();
     const choices = useChoices();
-    const word = (key) => t(`legal.crossBorder.pricing.${key}`);
+    const word = (key, values) => t(`legal.crossBorder.pricing.${key}`, values);
     const open = (id) => router.push(`/legal/cross-border/transfer-pricing/${id}`);
     // Two of one kind are told apart by their days where this reader is not told their names.
     const nameOf = (one) => (one.title_withheld
         ? formatList([agreementName(one, t), periodText(one, { t, locale: locale.value })], locale.value)
         : one.title);
+
+    /** Which file it is done to, under the name of the act: what was priced and with whom. */
+    const its = (paper) => word('titled', { what: word(`category.${paper.category}`), who: asWritten(paper.party?.name ?? t('legal.crossBorder.party.withheld')) });
 
     return {
         draft: (period) => dialog.ask(async () => {
@@ -57,6 +60,7 @@ export function usePricingActs(dialog, entity) {
 
         change: (paper) => dialog.ask({
             title: word('change'),
+            about: its(paper),
             body: word('draftIntro'),
             size: 'lg',
             held: { ...Object.fromEntries(ARGUMENT.map((key) => [key, paper[key]])), benchmark_document_id: paper.benchmark_document?.id },
@@ -83,6 +87,7 @@ export function usePricingActs(dialog, entity) {
 
         ask: (paper) => dialog.ask({
             title: t('legal.shared.askApproval'),
+            about: its(paper),
             body: word('askIntro'),
             action: t('legal.shared.ask'),
             send: () => api.workpaperStep(entity.value, paper.id, 'approval-request'),
@@ -90,6 +95,7 @@ export function usePricingActs(dialog, entity) {
         }),
         approve: (paper) => dialog.ask({
             title: word('approve'),
+            about: its(paper),
             body: word('approveIntro'),
             action: word('approve'),
             send: () => api.workpaperStep(entity.value, paper.id, 'approval', { approval_id: paper.approval.id }),
@@ -97,6 +103,7 @@ export function usePricingActs(dialog, entity) {
 
         save: (paper) => dialog.ask({
             title: word('file'),
+            about: its(paper),
             body: word('fileIntro'),
             action: word('file'),
             held: { format: 'xlsx' },

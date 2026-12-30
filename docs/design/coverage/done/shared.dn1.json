@@ -4,6 +4,17 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The order of the kinds of data is chosen over their list and as wide as it, in the words of the columns, and the row that is read stands dark beneath it."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The order of a list is chosen over that list, in the words its columns have, for a reader who sees no columns any more",
+      "question": "In which order do I work through these",
+      "leads": "The order the list has now, over the first of its names"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "filter:ScheduleFields": {
@@ -11,6 +22,17 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A name, a format, how often, the day and the hour in two columns, on a phone in a sheet from the foot; under them whose clock counts and that the rights are asked again at every delivery."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The hour is one of the business day of the company and not of the reader, so it says whose clock counts right under the choice, and that the right is asked for again each time",
+      "question": "How often should it be made, and at which hour of the business",
+      "leads": "How often, then the day and the hour that belong to it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:DayLine": {
@@ -18,6 +40,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Seasons to come and matters long open hang from one line of days with today in lime on it; names step higher where they would touch, and what finds no room is listed under it with its days."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Lots, contracts and documents that end on a day were a column of dates. Laid along the days what is past, what is near and what has time is seen before a date is read"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:WaitedFile": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A long file is written while its reader goes on. One line says that it waits, is written, is ready or has stopped and why, and is not a dialog that has to be sat through"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:current/Falls": {
@@ -25,6 +67,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "One stream enters, loses a thread for each cost in its own hue and lands as what is left; the amounts stand under it in a list that adds up, and what is unknown is hatched and named."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "An income statement read as a river seen from the side: each expense falls out of the revenue into its own well, and where the books stop to count, the figure stands on the water"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:current/Rose": {
@@ -32,13 +83,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Seven sides of a company as petals: three filled to their score, four hatched because nobody can tell them, with the names and scores beside the flower and not around it."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A score was one number and seven bars of one width. A petal is as wide as its part weighs, so a weak side that hardly counts is told from a weak one that decides"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:current/Weave": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "Threads run from nineteen names to three ends, amber for gaps, blue for files, teal for those that are read, and the bundle shows at a glance that most are well."
+      "why": "Fifteen healthy and four that are not were three columns of nearly nothing. Each system has a thread to how it stands; on a phone the threads are pills behind the name of the state, in a column of their own"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/AsTable": {
@@ -46,6 +110,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A line under every drawing offers its numbers as a table; it is quiet and stands at the same corner in each lead, in both languages at the side where reading begins."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "No picture is the only place of a figure. The table behind it is one press away, whole and to the last digit, for whoever copies, checks or cannot see"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/AxisUnit": {
@@ -53,13 +126,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The currency stands once beside the title of the drawing in small letters, and the axis carries bare numbers."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The unit stood behind every number of an axis. It is written once where the axis begins, and the numbers are only numbers"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/CourseChart": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "Cash over the coming weeks as two lines on the dark lead and a plan against its forecast on white: few marks on the axis, names over the lines, and the same figures in a table behind one press."
+      "why": "Days to come began in the air, a week from now. Where today is known the line begins with it, and it breaks where a day is not known in place of running over it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/ToneMark": {
@@ -67,6 +153,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A small eye, bang or triangle before a name says the severity by its form as well as its colour, on lime, white and black alike."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "How a row stands was told by a dot of colour. The mark differs by its shape first, and says its word to whoever hears the page"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/ViewFigure": {
@@ -74,6 +169,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Fils and cents are set smaller and paler than dinars, the currency smaller still, and the word estimate hangs underlined at its end, in tables, tiles and strips the same."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Money, counts, shares, days and ranges are written by one hand, so that a digit after the point has the same weight in every table of the center"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/WhyMissing": {
@@ -81,6 +185,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Notes that filled half a page before are two lines behind a small mark, begin with the figure they speak of in bold, and open whole at the word more."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A reason was repeated in every cell it held for. Each stands once beneath its block, two lines long until it is asked for more, naming what it is about"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/BarsBlock": {
@@ -88,6 +201,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A few bars under a table's head with the name over and the figure at the end; a month is written as a month, and one bar alone keeps to a low piece."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Two measures on one length are two scales in one picture. The bar tells the first alone, and the second is written beside it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/BesideBlock": {
@@ -95,6 +217,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Two stores stand as columns with one question a row, all amounts under the store they belong to, and the names of the stores underlined as ways."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Stores and carriers beside each other by the same questions. The better one is told by a word and never by green alone, and only where the server says which it is"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/CohortsBlock": {
@@ -102,6 +233,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Who came back is a grid whose heads stand exactly over their numbers, the month at the beginning, and what is still too young stays empty and is said under it."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Who bought again, month by month: the shade repeats the share and is never the only one to say it, and a month that has not come is an empty place and no nought"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/FiguresBlock": {
@@ -109,6 +249,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Four figures and their short notes in a row with the first of them larger; an estimate said for all is said once under them."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Further figures stood in a second row of boxes under the first. They share one piece, the first the largest, and only their movement has a colour"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/FunnelBlock": {
@@ -116,6 +265,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The platforms and the site stand as two halves with a dotted line between, because their steps may not be divided by each other, and each bar has its share of the step before."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A step nobody measures was left out, and the way looked shorter than it is. It keeps its place under a broken line, with the reason beside it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/LeadsBlock": {
@@ -123,6 +281,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Ways that lead on are underlined titles with one sentence under each, side by side in a low piece, and never look like figures."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Where to go from here was a sentence with a link in it. The ways stand as rows with what each is for, and one that is not open to this reader is not there"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/RowFacts": {
@@ -130,6 +297,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "One row alone is laid out as facts in a grid, a mark with a state takes two cells, and nothing lies over its neighbour at 390 or 1440."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A table of one row is a heading over a single line of cells. It is read as what it says, each figure under its name, and a state too long for half a line has the whole of it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/SaidBlock": {
@@ -137,13 +313,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Sentences the server says stand at reading width under a plain head; short names beside each other form a list and not a column of single words."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What no figure can say is a sentence on the page and not a box with a sign: it is read where it belongs and takes no more room than its words"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/TableBlock": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "What is alike in every row is told once under the table, rows with nothing known are named together, countries by name, and a table of ten columns keeps its names while it runs sideways."
+      "why": "A column that says one thing in every row leaves the table and is said once in words. Beside bars a table holds what the bars cannot, and on a phone it is a list whose rows open"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/TimelineBlock": {
@@ -151,6 +340,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Outages by day with their hour, how long they lasted and who told of them, and the way of a consignment from the booking to the store; the newest day stands first and its heading once."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What happened to an order or an alert was a table of times. It runs down a line by its days, the latest first, and the hour is the one its reader lives by"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:layout/DotCount": {
@@ -158,6 +356,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Six, five, nineteen and forty-one things are that many dots in short rows, black on lime and teal and white on violet, at the foot of their block."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What waits is seen before it is counted: a dot for each, of one size in all blocks, so that nine beside forty is told by the eye"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Blocks": {
@@ -165,6 +372,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Staves count twenty-seven kinds or thirty-seven prices one by one and light those that are meant; they grow with their lead and are still countable on a phone."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What is ours and what is owed were two columns of the same height side by side. One stands up from the line and the other hangs under it, on one scale"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Hundred": {
@@ -172,6 +388,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A hundred dots in five rows of twenty, the share of them filled: thirty-seven, forty-three and eight of a hundred are told apart without reading the figure."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A share was a thin bar with a number at its end. A hundred dots make forty of a hundred something that can be seen, and a share that is estimated is rings"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Split": {
@@ -179,6 +404,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "New against known customers as one thick bar in orchid and violet, the shares in black capsules on it and the counts in a legend under it."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A whole was a ring with a list of names beside it. It is one thick band whose loose pieces are as wide as their share, with the sums standing on the borders between them"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Tiny": {
@@ -186,6 +420,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Thirty days as fine staves at the foot of a coral or teal block, dark enough on both, with no axis because the figure above says the amount."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The course of a figure in the size of a word: enough to see whether it climbs, without an axis that nobody reads at that size"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   }
 }

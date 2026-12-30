@@ -16,7 +16,6 @@ import FigureText from '../../components/ui/FigureText.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
 import PresenceRows from '../../components/legal/crossBorder/PresenceRows.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -74,15 +73,14 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
         <div class="lead">
           <p class="count"><FigureText class="big" :metric="counted(meta.to_review)" kind="count" /></p>
           <div>
-            <p>{{ isolateFigures(tn('legal.crossBorder.presence.outOf', meta.countries)) }}</p>
+            <p v-if="countries.length === 0">{{ t(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none') }}</p>
+            <p v-else>{{ isolateFigures(tn('legal.crossBorder.presence.outOf', meta.countries)) }}</p>
             <p v-if="meta.not_asked > 0">{{ isolateFigures(tn('legal.crossBorder.presence.notAsked', meta.not_asked)) }}</p>
             <p>{{ inLocale(meta, 'note', locale) }}</p>
           </div>
           <UiButton v-if="mayWrite" class="record" size="sm" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
         </div>
       </Tile>
-
-      <NothingYet v-if="countries.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none')" />
 
       <section v-for="row in countries" :key="row.jurisdiction.id" class="country">
         <Gripping form="step" :wide="7">

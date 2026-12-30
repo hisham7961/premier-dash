@@ -17,6 +17,8 @@ const props = defineProps({
     heads: { type: Array, required: true },
 });
 
+/** A box of the form has a short number of its own. A line this platform adds has only the key it is kept under, which is read out and not drawn. */
+const isBox = ({ key }) => String(key).length <= 10;
 const sections = computed(() => bySection(props.lines, (line) => line.section));
 </script>
 
@@ -29,7 +31,7 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
       <tr v-for="line in section.lines" :key="line.key" role="row">
         <th scope="row" role="rowheader">
           <div class="sheet__field" :class="{ 'sheet__field--numbered': numbered }">
-            <span v-if="numbered" class="sheet__key"><bdi>{{ line.key }}</bdi></span>
+            <span v-if="numbered" :class="isBox(line) ? 'sheet__key' : 'sheet__added'"><bdi :class="{ 'sr-only': !isBox(line) }">{{ line.key }}</bdi></span>
             <span class="sheet__label">{{ isolateFigures(line.label) }}</span>
             <span v-if="line.note" class="sheet__note">{{ isolateFigures(line.note) }}</span>
           </div>
@@ -55,18 +57,22 @@ const sections = computed(() => bySection(props.lines, (line) => line.section));
 .sheet__acts { display: flex; gap: var(--space-1); margin-block: calc(-1 * var(--space-1)); }
 .sheet .sheet__section { padding-block: var(--space-5) var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .sheet tbody:first-of-type .sheet__section { padding-block-start: var(--space-3); }
+/* The last line keeps off the round foot of the piece it stands in. */
+.sheet tbody:last-of-type tr:last-child > * { padding-block-end: var(--space-5); }
 .sheet .sheet__section bdi { display: inline-block; }
 .sheet__field { display: grid; gap: 0 var(--space-3); }
 .sheet__field--numbered { grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; }
-.sheet__key { justify-self: start; min-inline-size: 2.75rem; max-inline-size: 100%; padding-inline: var(--space-2); border: 1.5px solid var(--hatch); border-radius: var(--corner-mark); font-size: var(--type-1); font-weight: var(--weight-figure); text-align: center; overflow-wrap: anywhere; }
+.sheet__key { justify-self: start; min-inline-size: 2.75rem; max-inline-size: 100%; padding-inline: var(--space-2); border: 1.5px solid var(--hatch); border-radius: var(--corner-mark); font-size: var(--type-1); font-weight: var(--weight-figure); text-align: center; white-space: nowrap; }
 .sheet__label { color: var(--text); }
 .sheet__field--numbered .sheet__note { grid-column: 2; }
 .sheet__note { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 /* On a phone the name and what stands there share the line, and what is said of the field has the whole width under both. */
 @media (max-width: 640px) {
     .sheet { font-size: var(--type-1); }
-    .sheet tbody tr { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) minmax(0, 46%); align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--table-inset, var(--space-4)); }
+    .sheet tbody tr { display: grid; grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr) minmax(min-content, 46%); align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) var(--table-inset, var(--space-4)); }
     .sheet tbody :is(th, td) { padding: 0; }
+    .sheet tbody:last-of-type tr:last-child > * { padding: 0; }
+    .sheet tbody:last-of-type tr:last-child { padding-block-end: var(--space-5); }
     .sheet th[scope='row'], .sheet__field { display: contents; }
     .sheet .sheet__section { grid-column: 1 / -1; padding: var(--space-3) 0 0; }
     .sheet__key { min-inline-size: 2.25rem; padding-inline: var(--space-1); font-size: var(--type-0); }

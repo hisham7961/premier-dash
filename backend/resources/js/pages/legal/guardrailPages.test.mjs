@@ -133,7 +133,7 @@ test('companies that a policy treats differently have a line each, by name', asy
     const answers = [meets(), meets({ companies: [other], effect: 'proceeded', policy: null, dimensions: [], overruled: [], considered: [] })];
     const text = await read('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ operations: [{ operation: 'export.produce', answers, decided: { held: 5 } }] }) });
 
-    assert.match(text, /Producing a file from a report ?First Trading ?In the last 30 days: Held 5\n?(?:Invoice register)?\n?Would wait/);
+    assert.match(text, /Producing a file from a report ?First Trading ?In the last 30 days: Held 5\n?Invoice register\n?Would wait/);
     assert.match(text, /Producing a file from a report ?Second Trading\n?Would go ahead/);
 });
 

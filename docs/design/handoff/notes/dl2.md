@@ -81,3 +81,9 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - A reason is matched without the kind before it and without `, under "…"` after it: `^(word)$` for a word, `^the column …` for a table. The ones on these eleven pages are written so; seven on other pages (jurisdiction, rules, change, scenario, guardrail-decision) still carry `word: ` and match nothing by that half.
 - Not judged because not seen in use: `ListedMark`, `ReadInItsPaper`, `ReadList`, `Paper`, `MethodsTried`, `LeftOut`, the dialog that refuses, and the dialogs of `legal.decision`.
 - `legal.industry-coverage` and `legal.industries` have headings of a sentence where nothing is recorded; the tour marks one as a heading that states the finding.
+
+## Judged (ten pages: simulator, scenario, comparison, guardrails with policy, decision and writing one, by country and its records, presence)
+- Mended: operations that end alike under one policy stand together with one answer (`guardrails/GateLanes`), the threads of the simulator hang on a phone (`ScenarioRoads`), counts of the comparison as beads, a decision with what was tried and what came of it over each other, reasons and usual values of dealings said once, one piece where nothing is on record abroad.
+- Shared: `marks/GateLine`, whose big post keeps clear of the words above it.
+- Not judged: `crossBorder/DutyList` (no line of its own yet, no demo data shows it), `crossBorder/AnswerBlock` (seen on `legal.presence` alone). The dialog that records a conclusion on a presence was not opened: it wants the password again.
+- Seen and left: on `legal.scenario` at 390 the currency of a changed figure goes under its amount.

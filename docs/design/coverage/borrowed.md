@@ -52,7 +52,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
-- paper, `components/enterprise/blocks/StepsBlock.vue:48`: .line has a line of its own (15 lines)
+- paper, `components/enterprise/opening/OpeningDrawing.vue:283`: .drawn__way section + section has a line of its own (13 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -172,7 +172,7 @@ Built of the new parts, and not finished:
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
 - `web:reports`: paper ×4; first pages/ReportsPage.vue:1145
-- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:389
+- `web:dashboards`: paper ×3, flow ×2; first components/AnalysisView.vue:389
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:519
 - `phone:DashboardsScreen`: flow ×2; first kit/draw/drawing.dart:519
@@ -225,7 +225,7 @@ Built of the new parts, and not finished:
 
 - `web:outlook`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:budgets`: paper ×3; first components/layout/LeadArea.vue:143
-- `web:what-if`: paper ×4, flow ×2; first components/layout/LeadArea.vue:143
+- `web:what-if`: paper ×3, flow ×2; first components/layout/LeadArea.vue:143
 
 And 2 that wait for their redesign.
 
@@ -334,13 +334,13 @@ And 29 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:legal.by-country-records`: paper ×2; first components/legal/crossBorder/DealingLedger.vue:63
+- `web:legal.by-country-records`: paper ×2; first components/legal/crossBorder/DealingLedger.vue:68
 - `web:legal.rule.write`: finding ×1; first pages/legal/WriteRulePage.vue:233
 - `web:legal.guardrail-policy-write`: finding ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.rule`: finding ×2; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:72
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:169
+- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:177
 - `web:legal.guardrail-policy`: paper ×1; first components/legal/guardrails/PolicyWords.vue:83
 - `web:legal.pricing-file`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.report`: paper ×1; first components/layout/LeadArea.vue:143
@@ -354,7 +354,7 @@ Built of the new parts, and not finished:
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.by-country`: paper ×4; first pages/legal/DealingsPage.vue:237
+- `web:legal.by-country`: paper ×5; first pages/legal/DealingsPage.vue:241
 - `web:legal.presence`: paper ×1; first components/legal/crossBorder/PresenceRows.vue:54
 - `web:legal.transfer-pricing`: finding ×1, paper ×1; first pages/legal/PricingFilesPage.vue:65
 - `web:legal.treaties`: paper ×1; first components/layout/LeadArea.vue:143
@@ -479,7 +479,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.money`: paper ×2; first pages/enterprise/ties/MoneyPage.vue:120
 - `web:enterprise.questions`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:enterprise.authority`: paper ×1; first components/layout/LeadArea.vue:143
-- `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/ViewPage`: paper ×3, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:283
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:283
 - `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:283
 - `part:enterprise/opening/ViewOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:283
@@ -562,7 +562,7 @@ Built of the new parts, and not finished:
 - `part:charts/Stacks`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Timeline`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Treemap`: paper ×1; first components/charts/ChartFrame.vue:131
-- `part:enterprise/ViewBlock`: paper ×3, flow ×2; first components/enterprise/blocks/FoundBlock.vue:41
+- `part:enterprise/ViewBlock`: paper ×2, flow ×2; first components/enterprise/blocks/FoundBlock.vue:41
 - `part:layout/LeadArea`: paper ×1; first components/layout/LeadArea.vue:143
 - `part:layout/NeedsYou`: paper ×1; first components/layout/NeedsYou.vue:103
 - `part:layout/StoryPart`: paper ×1; first components/layout/StoryPart.vue:35
