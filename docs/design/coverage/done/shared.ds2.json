@@ -16,7 +16,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The figure is written from the head of its own measure, over the range it will be laid against."
+      "why": "The figure is written from the head of its own measure, over the range it will be laid against.",
+      "question": "What did somebody count on the day that was agreed?",
+      "leads": "The agreed day and the figure beside each other, under the name of the measure"
     },
     "seen": {
       "by": "ds2",
@@ -28,7 +30,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "It opens under the weighed evidence, and from the lime piece where evidence is what the next stage lacks."
+      "why": "It opens under the weighed evidence, and from the lime piece where evidence is what the next stage lacks.",
+      "question": "What was seen, and does it speak for the chance or against it?",
+      "leads": "The words of what was seen and where"
     },
     "seen": {
       "by": "ds2",
@@ -40,7 +44,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The rarest act on a chance stands last and quiet at the head, and under the content in a hand."
+      "why": "The rarest act on a chance stands last and quiet at the head, and under the content in a hand.",
+      "question": "Which other chance is this one the same as?",
+      "leads": "The search for the other one, under the name of the one that closes"
     },
     "seen": {
       "by": "ds2",
@@ -63,7 +69,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "It opens from the lime piece where the next step and its owner stand; it is the first act while nobody answers for the chance."
+      "why": "It opens from the lime piece where the next step and its owner stand; it is the first act while nobody answers for the chance.",
+      "question": "Who sees to this chance, what is done next and on which day?",
+      "leads": "The owner, then the next step in words with its two days"
     },
     "seen": {
       "by": "ds2",
@@ -75,7 +83,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "A sum is judged from its own name beside the bar it draws, and the least, the most and the months stand first in the window."
+      "why": "A sum is judged from its own name beside the bar it draws, and the least, the most and the months stand first in the window.",
+      "question": "How much may it bring, or cost, at the least and at the most?",
+      "leads": "Whether anybody can know it, with the least and the most beside it"
     },
     "seen": {
       "by": "ds2",
@@ -87,7 +97,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "It opens in the piece of the tasks, which stands beside what was agreed and measured."
+      "why": "It opens in the piece of the tasks, which stands beside what was agreed and measured.",
+      "question": "What is to be done for this chance, by whom and until when?",
+      "leads": "The task in one line"
     },
     "seen": {
       "by": "ds2",
@@ -99,7 +111,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "A first paper begins from the piece of the newest one, or is the one act where a chance has none."
+      "why": "A first paper begins from the piece of the newest one, or is the one act where a chance has none.",
+      "question": "What is the paper about, and which one way does it weigh?",
+      "leads": "The name of the paper, taken from the chance, and its summary"
     },
     "seen": {
       "by": "ds2",
@@ -232,7 +246,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The list of steps became a thread: a bead a stage, the day said once, and the step that took an answer large with its money."
+      "why": "The list of steps became a thread: a bead a stage, the day said once, and the step that took an answer large with its money.",
+      "question": "How did this chance come to where it stands, and who said yes?",
+      "leads": "The newest step on the thread, and the answered one in large"
     },
     "seen": {
       "by": "ds2",
