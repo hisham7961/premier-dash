@@ -14,4 +14,5 @@ const SHAPES = [
     ['reading', /decisions|inbox|approvals|questions|correspondence|risks|matters|workspace|notifications|work$|ask$|assistant|officer/],
 ];
 
-export const shapeOf = (path) => SHAPES.find(([, of]) => of.test(path))?.[0] ?? 'rows';
+/** One record that is not here has no shape to promise. */
+export const shapeOf = (path) => (/\/\d+$/.test(path) ? 'none' : SHAPES.find(([, of]) => of.test(path))?.[0] ?? 'rows');

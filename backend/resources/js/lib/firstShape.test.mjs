@@ -12,6 +12,7 @@ test('a page is outlined as what it will show: days as days, money as columns, a
     assert.equal(shapeOf('/legal/advisors/engagements'), 'cards');
     assert.equal(shapeOf('/workforce/employees'), 'rows');
     assert.equal(shapeOf('/somewhere'), 'rows');
+    assert.equal(shapeOf('/legal/cases/999'), 'none', 'a record that is not here');
 });
 
 test('every shape an address can ask for is drawn', () => {
