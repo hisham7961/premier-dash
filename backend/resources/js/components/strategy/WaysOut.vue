@@ -8,7 +8,11 @@ import { formatDateTime, formatNumber } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
 import { useI18n } from '../../i18n/index.js';
 
-const props = defineProps({ ways: { type: Array, required: true } });
+const props = defineProps({
+    ways: { type: Array, required: true },
+    /** The page says already how many of them work: the fold is named for what lies in it. */
+    counted: { type: Boolean, default: false },
+});
 
 const { t, locale } = useI18n();
 const TONES = { ready: 'positive', off: 'neutral', not_ready: 'warning', held: 'warning' };
@@ -25,6 +29,7 @@ const searching = computed(() => props.ways.filter(({ does }) => does === 'searc
 const some = computed(() => searching.value.filter(works).length);
 const label = computed(() => (some.value === 0
     ? t('strategy.look.ways.none')
+    : props.counted ? t('strategy.look.ways.each')
     : t('strategy.look.ways.some', { n: formatNumber(some.value, { locale: locale.value }), all: formatNumber(searching.value.length, { locale: locale.value }) })));
 </script>
 

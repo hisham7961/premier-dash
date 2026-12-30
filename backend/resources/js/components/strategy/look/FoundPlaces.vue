@@ -41,7 +41,7 @@ defineProps({ strengths: { type: Array, required: true }, outOf: { type: String,
 .places h3 i { align-self: center; inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--hue); }
 .places h3 i.is-open { background: none; box-shadow: inset 0 0 0 3px var(--hue); }
 .places h3 small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
-.places section > ul > li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 27rem); gap: var(--space-2) var(--space-5); align-items: start; }
+.places section > ul > li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 33rem); gap: var(--space-2) var(--space-5); align-items: start; }
 .places__fit { display: grid; justify-items: start; margin: 0; line-height: var(--leading-tight); }
 .places__fit b { font-size: var(--type-5); font-weight: var(--weight-lead); }
 .places__fit small { font-size: var(--type-1); color: var(--text-3); }

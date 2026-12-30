@@ -84,5 +84,5 @@ const drawn = computed(() => {
 @media (max-width: 640px) { .held__say { padding-inline: var(--space-4); } .held__rest { padding-inline: var(--space-2); } }
 /* In a narrow window the share stands over its words, so that they end before the name of the other owners begins. */
 @media (max-width: 640px) { .held__say.held__ours { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; } .held__say.held__ours b { line-height: var(--leading-tight); } }
-@media (prefers-reduced-motion: no-preference) { .held__ours { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .held__ours { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) backwards; } }
 </style>

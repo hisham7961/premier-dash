@@ -140,6 +140,7 @@ class GroupEntriesScreen extends StatelessWidget {
         marked: false,
         style: EntryRow.figureStyle(context),
       ),
+      goesOn: true,
       onTap: () => openAndReturn(
         context,
         PaperScreen(desk: desk, kind: GroupPart.entries, paper: idOf(entry['id'])),

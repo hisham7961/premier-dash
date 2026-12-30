@@ -14,6 +14,9 @@ const props = defineProps({
     title: { type: String, required: true },
     action: { type: String, required: true },
     body: { type: String, default: null },
+    /** What it is done to, and a quiet line under it, as `ActDialog` says them. */
+    about: { type: [String, Array], default: null },
+    note: { type: String, default: null },
     size: { type: String, default: 'md' },
     danger: { type: Boolean, default: false },
     /** Fields as `lib/formFields.js` describes them. One that depends on another says so with `when`. */
@@ -44,7 +47,7 @@ async function done() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="title" :action="action" :body="body" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
+  <ActDialog :open="open" :title="title" :action="action" :body="body" :about="about" :note="note" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
     <slot :values="values" />
     <!-- What an answer is worked out from stands beside the boxes it goes into, and stays there while they are filled. -->
     <div v-if="$slots.beside" class="bench">

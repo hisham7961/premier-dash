@@ -47,7 +47,8 @@ const about = (one) => [one.is_new ? null : word('later', { n: one.version.numbe
         <FirstFew v-else v-slot="{ rows }" :rows="stop.employees" :most="5">
           <ul>
             <li v-for="one in rows" :key="one.employee.id">
-              <OpenableLink class="stands" :class="{ 'stands--first on-signal': one.version.id === first }" :to="`/workforce/studio/versions/${one.version.id}`" :aria-label="`${word(one.version.may.includes('write') ? 'goOn' : 'open')}: ${nameOf(one)}`">
+              <OpenableLink class="stands" :class="{ 'stands--first on-signal': one.version.id === first }" :to="`/workforce/studio/versions/${one.version.id}`">
+                <span class="sr-only">{{ word(one.version.may.includes('write') ? 'goOn' : 'open') }}: </span>
                 <WhoFace :who="whoIs(one.employee)" :size="52" />
                 <span class="stands__words">
                   <strong><bdi>{{ nameOf(one) }}</bdi></strong>

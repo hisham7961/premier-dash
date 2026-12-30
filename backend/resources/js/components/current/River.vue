@@ -15,7 +15,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { useParts } from './parts.js';
 import { riverOf } from './river.js';
-import { groundOf } from '../charts/looks.js';
+import { fillOf, groundOf } from '../charts/looks.js';
 import { wideAs } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
@@ -91,15 +91,15 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
       </defs>
       <g :transform="isRtl ? `translate(${width} 0) scale(-1 1)` : null">
         <g :clip-path="`url(#${id}c)`">
-          <path v-for="one in river.out" :key="one.key" class="river__part" :class="lit(one.key)" :d="one.d" :fill="one.isUnsure ? `url(#hatch-${one.hue})` : `url(#${id}${one.key})`" @pointerenter="enter(one.key)" />
-          <path v-for="one in river.inflows" :key="one.key" class="river__part" :class="lit(one.key)" :d="one.d" :fill="one.isUnsure ? `url(#hatch-${one.hue})` : `url(#${id}${one.key})`" @pointerenter="enter(one.key)" />
+          <path v-for="one in river.out" :key="one.key" class="river__part" :class="lit(one.key)" :d="one.d" :fill="one.isUnsure ? fillOf('hatch', one.hue) : `url(#${id}${one.key})`" @pointerenter="enter(one.key)" />
+          <path v-for="one in river.inflows" :key="one.key" class="river__part" :class="lit(one.key)" :d="one.d" :fill="one.isUnsure ? fillOf('hatch', one.hue) : `url(#${id}${one.key})`" @pointerenter="enter(one.key)" />
           <path class="river__part" :class="lit(goal.key)" :d="river.line" :fill="`url(#${id}t)`" @pointerenter="enter(goal.key)" />
           <g class="river__streams" :mask="`url(#${id}m)`"><path v-for="one in river.streams" :key="one.key" :d="one.d" :class="{ 'is-quiet': !isAll && near !== one.from && near !== one.to }" /></g>
           <g class="river__run"><path v-for="one in river.streams.slice(0, 1)" :key="one.key" :d="one.d" pathLength="100" /></g>
           <line v-for="(gate, n) in river.gates.slice(0, gates.length)" :key="n" class="river__gate" :x1="gate.x" :x2="gate.x" :y1="gate.y + 8" :y2="gate.y + gate.thick - 8" />
         </g>
-        <rect v-for="one in river.inflows" :key="one.key" class="river__post" :class="lit(one.key)" :x="river.x0 - 14" :y="one.y" width="10" :height="one.amount > 0 ? Math.max(5, one.thick) : 0" :rx="Math.min(5, Math.max(5, one.thick) / 2)" :style="{ fill: one.isUnsure ? `url(#hatch-${one.hue})` : `var(--${one.hue}-hue)` }" />
-        <rect v-for="one in river.out" :key="one.key" class="river__post" :class="lit(one.key)" :x="river.xEnd + 4" :y="one.y" width="10" :height="one.amount > 0 ? Math.max(5, one.thick) : 0" :rx="Math.min(5, Math.max(5, one.thick) / 2)" :style="{ fill: one.isUnsure ? `url(#hatch-${one.hue})` : `var(--${one.hue}-hue)` }" />
+        <rect v-for="one in river.inflows" :key="one.key" class="river__post" :class="lit(one.key)" :x="river.x0 - 14" :y="one.y" width="10" :height="one.amount > 0 ? Math.max(5, one.thick) : 0" :rx="Math.min(5, Math.max(5, one.thick) / 2)" :style="{ fill: one.isUnsure ? fillOf('hatch', one.hue) : `var(--${one.hue}-hue)` }" />
+        <rect v-for="one in river.out" :key="one.key" class="river__post" :class="lit(one.key)" :x="river.xEnd + 4" :y="one.y" width="10" :height="one.amount > 0 ? Math.max(5, one.thick) : 0" :rx="Math.min(5, Math.max(5, one.thick) / 2)" :style="{ fill: one.isUnsure ? fillOf('hatch', one.hue) : `var(--${one.hue}-hue)` }" />
         <rect class="river__post" :class="lit(goal.key)" :x="river.goal.x1 + 4" :y="river.goal.y" :width="river.xEnd + 14 - river.goal.x1 - 4" :height="Math.max(6, river.goal.thick)" :rx="Math.min(24, Math.max(6, river.goal.thick) / 2, (river.xEnd + 10 - river.goal.x1) / 2)" :style="{ fill: `var(--goal, ${groundOf(goalHue)})` }" @pointerenter="enter(goal.key)" />
       </g>
     </svg>
@@ -150,7 +150,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .block .river { --trunk: color-mix(in oklab, var(--on) 88%, var(--off)); --goal: var(--lime-hue); --violet-hue: color-mix(in oklab, var(--on) 88%, var(--off)); --violet-lit: var(--on); --violet-on: var(--off); --amber-hue: color-mix(in oklab, var(--on) 62%, var(--off)); --amber-lit: color-mix(in oklab, var(--on) 74%, var(--off)); --coral-hue: color-mix(in oklab, var(--on) 42%, var(--off)); --coral-lit: color-mix(in oklab, var(--on) 54%, var(--off)); --orchid-hue: color-mix(in oklab, var(--on) 70%, var(--off)); --orchid-lit: color-mix(in oklab, var(--on) 82%, var(--off)); --azure-hue: color-mix(in oklab, var(--on) 54%, var(--off)); --azure-lit: color-mix(in oklab, var(--on) 66%, var(--off)); --rest: color-mix(in oklab, var(--on) 18%, transparent); }
 .block .river__streams path { stroke: var(--off); }
 @media (prefers-reduced-motion: no-preference) {
-    .river__fills { animation: river-fill var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
+    .river__fills { animation: river-fill var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) backwards; }
     .river__run { display: inline; animation: river-gone var(--time-slow) var(--time-slow) both; }
     .river__run path { animation: river-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.5, 1) var(--time-slow) both; }
 }

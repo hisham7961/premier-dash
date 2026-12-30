@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The reports of a group on one line of time: each a bar over the days it covers, so that it is seen which months were added up and which
- * were not. A bar is whole where its report is complete, hatched where it lacks something or is still worked out, and an outline where it
+ * were not. Time runs from left to right in both languages. A bar is whole where its report is complete, hatched where it lacks something or is still worked out, and an outline where it
  * has no figures. Beside it stand its kind, who asked for it and, only where it is not the usual one, how it stands.
  */
 import { computed } from 'vue';
@@ -56,12 +56,12 @@ const rows = computed(() => props.reports.map((run) => ({
 
 <template>
   <div class="runs" role="group" :aria-label="label">
-    <div class="runs__months" aria-hidden="true"><span v-for="month in months" :key="month.key" :style="{ insetInlineStart: `${month.at}%` }">{{ month.name }}</span></div>
+    <div class="runs__months" aria-hidden="true"><p dir="ltr"><span v-for="month in months" :key="month.key" :style="{ insetInlineStart: `${month.at}%` }">{{ month.name }}</span></p></div>
     <ul>
       <li v-for="row in rows" :key="row.key">
         <component :is="row.to ? 'router-link' : 'div'" v-bind="row.to ? { to: row.to } : {}" class="runs__row">
           <span class="runs__name"><b>{{ row.kind }}</b><small>{{ row.of }}</small></span>
-          <span class="runs__line"><i v-for="month in months" :key="month.key" class="runs__tick" :style="{ insetInlineStart: `${month.at}%` }" aria-hidden="true" /><i class="runs__bar" :class="[`runs__bar--${row.look}`, `hue-${row.hue}`]" :style="{ insetInlineStart: `${row.start}%`, inlineSize: `${row.wide}%` }" aria-hidden="true" /></span>
+          <span class="runs__line" dir="ltr"><i v-for="month in months" :key="month.key" class="runs__tick" :style="{ insetInlineStart: `${month.at}%` }" aria-hidden="true" /><i class="runs__bar" :class="[`runs__bar--${row.look}`, `hue-${row.hue}`]" :style="{ insetInlineStart: `${row.start}%`, inlineSize: `${row.wide}%` }" aria-hidden="true" /></span>
           <span class="runs__days">{{ row.days }}</span>
           <span class="runs__stands"><StatusChip v-for="one in row.standing" :key="one.label" :tone="one.tone" :label="one.label" /><small>{{ row.asked }}</small></span>
         </component>
@@ -74,6 +74,7 @@ const rows = computed(() => props.reports.map((run) => ({
 .runs { --name: 12rem; --days: 12.5rem; --stands: 13rem; container-type: inline-size; }
 .runs ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .runs__months { position: relative; block-size: 24px; margin-inline: calc(var(--name) + var(--space-4)) calc(var(--days) + var(--stands) + var(--space-4) * 2); font-size: var(--type-0); color: var(--text-3); }
+.runs__months p { position: relative; margin: 0; }
 .runs__months span { position: absolute; white-space: nowrap; }
 .runs__row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--days) var(--stands); align-items: center; gap: var(--space-4); min-block-size: 68px; color: inherit; text-decoration: none; }
 a.runs__row:hover b { text-decoration: underline; text-underline-offset: 4px; }

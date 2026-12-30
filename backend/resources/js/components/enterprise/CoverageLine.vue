@@ -45,6 +45,8 @@ const asked = computed(() => {
  * of a sentence pushes the whole page sideways.
  */
 const line = computed(() => (weak.value > 0 ? [tn('enterprise.ground.toKnow', weak.value, n(weak.value))] : []));
+/** It is called what is written on it. */
+const called = computed(() => [t(`enterprise.ground.state.${props.told.state}`), ...line.value].join(locale.value === 'ar' ? '، ' : ', '));
 const rests = computed(() => [
     there.value > 0 ? tn('enterprise.ground.restsOn', there.value, n(there.value)) : null,
     props.told.as_of ? t('enterprise.ground.asOf', { at: formatDateTime(props.told.as_of, locale.value) }) : null,
@@ -52,7 +54,7 @@ const rests = computed(() => [
 </script>
 
 <template>
-  <DropMenu class="rests" :class="`rests--${told.state}`" :label="t(`enterprise.ground.state.${told.state}`)">
+  <DropMenu class="rests" :class="`rests--${told.state}`" :label="called">
     <template #opener>
       <StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" />
       <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>

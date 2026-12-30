@@ -40,7 +40,7 @@ const named = computed(() => { const title = first.value?.title ?? ''; return /^
 </script>
 
 <template>
-  <section class="needs" :class="{ 'needs--grips': grips }" :aria-label="title">
+  <section class="needs" role="group" :class="{ 'needs--grips': grips }" :aria-label="title">
     <Piece v-if="first" as="article" class="needs__first on-signal" hue="lime" :grips="grips ?? {}">
       <div class="needs__top">
         <div class="needs__kind"><h2 class="needs__name"><UiIcon v-if="first.icon" :name="first.icon" :size="16" />{{ first.kind ?? title }}</h2><strong v-if="first.when"><bdi>{{ first.when }}</bdi></strong></div>

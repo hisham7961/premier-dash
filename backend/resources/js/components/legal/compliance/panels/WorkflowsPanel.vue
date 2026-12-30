@@ -168,7 +168,7 @@ const start = (workflow) => props.actions.ask({
 .block { display: block; }
 .name { font-weight: var(--weight-name); }
 .all { padding-block-end: var(--space-3); }
-.all > * + * { border-block-start: 1px solid var(--line); }
+.all > :not(:first-child) { border-block-start: 1px solid var(--line); }
 .plan { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .plan .quiet { margin-inline-start: var(--space-3); }
 .way { margin-block: var(--space-5) var(--space-3); }

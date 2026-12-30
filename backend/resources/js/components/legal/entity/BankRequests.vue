@@ -75,7 +75,7 @@ const ask = () => dialog.ask(async () => {
 }, 'ask-bank');
 
 const update = (one) => dialog.ask({
-    title: t('legal.bank.papers'), action: t('app.save'), size: 'lg', fields: [listBox()],
+    title: t('legal.bank.papers'), about: one.bank_name, action: t('app.save'), size: 'lg', fields: [listBox()],
     held: { checklist: one.checklist.map((line) => ({ what: line.what, sent_on: line.sent_on, document_id: line.document_id })) },
     send: ({ checklist }) => api.changeBankRequest(entityId.value, one.id, { checklist: listed(checklist) }),
 });
@@ -84,7 +84,7 @@ const answer = (one) => {
     const isOpened = ({ status }) => status === 'opened';
 
     return dialog.ask({
-        title: t('legal.bank.answer'), action: t('app.save'), size: 'lg',
+        title: t('legal.bank.answer'), about: one.bank_name, action: t('app.save'), size: 'lg',
         fields: [
             {
                 key: 'status', type: 'choice', label: t('legal.bank.said'), required: true, wide: true,

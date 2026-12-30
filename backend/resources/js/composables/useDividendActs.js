@@ -37,8 +37,8 @@ export function useDividendActs() {
     });
 
     /** Kept under the decision it was written down for, which another may have replaced since. */
-    const takeBackPayment = (payment) => dialog.ask({
-        title: t('legal.dividend.payment.back'), body: t('legal.dividend.payment.backBody'), action: t('legal.dividend.payment.back'), danger: true,
+    const takeBackPayment = (payment, row) => dialog.ask({
+        title: t('legal.dividend.payment.back'), about: row.name, note: row.about, body: t('legal.dividend.payment.backBody'), action: t('legal.dividend.payment.back'), danger: true,
         fields: [{ key: 'reason', type: 'long', label: t('legal.shared.why'), required: true }],
         send: (sent) => api.takeBackDividendPayment(entityId.value, payment.legal_governance_act_id, payment.id, sent),
     });

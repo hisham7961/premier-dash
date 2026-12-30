@@ -60,7 +60,7 @@ const give = () => dialog.ask({
     send: (sent) => api.giveBooksRight(entityId.value, { ...sent, user_id: Number(sent.user_id) }),
 });
 const takeBack = (one) => dialog.ask({
-    title: t('legal.books.rights.takeBack'), body: t('legal.books.rights.takeBackBody'), action: t('legal.books.rights.takeBack'), danger: true,
+    title: t('legal.books.rights.takeBack'), about: t('legal.books.rights.given', { what: does(one.permission), who: nameIn(one.user.name) }), body: t('legal.books.rights.takeBackBody'), action: t('legal.books.rights.takeBack'), danger: true,
     fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
     send: (sent) => api.takeBooksRight(entityId.value, one.id, sent),
 });

@@ -1,7 +1,7 @@
-/* Which stretches a panel measured by the day asks for in days, and how a bucket is named. */
+/* Which stretches a panel measured by the day asks for in days, how a bucket is named, and when a panel is asked for. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import '../testing/openPage.mjs';
+import { NOT_YET, openPage } from '../testing/openPage.mjs';
 
 const { isWithinDays, nameOf, shortOf } = await import('./usePanel.js');
 
@@ -17,4 +17,20 @@ test('a payment has no hour, so a day of payments is asked for as a day', () => 
 test('an hour is named as a clock says it, a day by its date', () => {
     assert.deepEqual([nameOf('2026-12-29 14:00:00', 'hour', 'ar'), shortOf('2026-12-29 14:00:00', 'hour', 'en')], ['14:00', '14:00']);
     assert.equal(shortOf('2026-12-29 00:00:00', 'day', 'en'), '29 Dec');
+});
+
+test('what stands under the first screen is asked for once that has its answer, whatever the answer is', async () => {
+    const first = ['collection_trend', 'company_trend'];
+    const under = ['category_ranking', 'company_comparison', 'customer_activity', 'revenue_by_country', 'sales_by_salesperson'];
+    const refuses = () => new Response('{}', { status: 500 });
+    const panelsAsked = async (answer) => {
+        const page = await openPage('/', { answers: { '/dashboard': answer }, otherwise: refuses });
+        const names = page.asked.filter(({ path }) => path.startsWith('/statistics/panels/')).map(({ path }) => path.split('/').pop()).sort();
+        page.close();
+
+        return names;
+    };
+
+    assert.deepEqual(await panelsAsked(NOT_YET), first);
+    assert.deepEqual(await panelsAsked(refuses), [...first, ...under].sort());
 });

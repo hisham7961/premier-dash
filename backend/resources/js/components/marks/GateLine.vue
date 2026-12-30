@@ -32,7 +32,7 @@ defineProps({
 .gate--open .gate__line { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 7px); }
 .gate--held .gate__line, .gate--blocked .gate__line { inset-inline-end: calc(100% - var(--at)); border-end-end-radius: 0; border-start-end-radius: 0; }
 .gate__post { position: absolute; inset-block: 0; inset-inline-start: var(--at); inline-size: var(--post); background: linear-gradient(to bottom, var(--groove) 0 calc(50% - var(--hole)), transparent 0 calc(50% + var(--hole)), var(--groove) 0); }
-.gate--big .gate__post { border-radius: 5px; }
+.gate--big .gate__post { border-radius: calc(var(--post) / 2); }
 .gate--held .gate__post { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 6px); }
 .gate--blocked .gate__post { background: var(--hue); }
 .gate--open.gate--blocked .gate__post { background: repeating-linear-gradient(45deg, var(--hue) 0 3px, transparent 3px 6px); }

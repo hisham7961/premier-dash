@@ -13,7 +13,7 @@ import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn, today } from '../../../lib/legalRisk.js';
-import { paperName } from '../../../lib/ownBooks.js';
+import { monthName, paperName } from '../../../lib/ownBooks.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -66,7 +66,10 @@ const gaps = computed(() => it.value.gaps.map((one) => ({
     state: nameOf(one.state_name, locale.value), tone: GAPS[one.state],
 })));
 
-const ask = (name, fields, send, more = {}) => dialog.ask({ title: t(`legal.books.complete.${name}`), body: t(`legal.books.complete.${name}Body`), action: t(`legal.books.complete.${name}`), fields, send, ...more });
+/** What is done to the month is told with its name, for the dialog lies over it. */
+const ask = (name, fields, send, more = {}) => dialog.ask({ title: t(`legal.books.complete.${name}`), about: monthName(props.month, locale.value), body: t(`legal.books.complete.${name}Body`), action: t(`legal.books.complete.${name}`), fields, send, ...more });
+/** One of several in the month: it is named, and the month stands under it. */
+const of = (what) => ({ about: what, note: monthName(props.month, locale.value) });
 const why = (key = 'reason') => ({ key, type: 'text', label: t('legal.shared.why'), required: true, wide: true });
 const keyOf = ({ code, name }) => JSON.stringify([code, name]);
 /** Accounts already in the books are chosen, so that their name is spelled as it is there. */
@@ -74,7 +77,7 @@ const show = () => ask('showBalance', [
     { key: 'account', type: 'choice', label: t('legal.books.account'), required: true, wide: true, options: props.accounts.map((one) => ({ value: keyOf(one), label: named(one) })) },
     { key: 'amount', type: 'money', label: t('legal.books.complete.held', { on: date(lastDay.value) }), currency: 'currency', startCurrency: props.currency ?? '', required: true },
     { key: 'side', type: 'choice', label: t('legal.books.complete.side'), hint: t('legal.books.complete.sideHint'), start: 'debit', required: true, options: ['debit', 'credit'].map((value) => ({ value, label: t(`legal.books.${value}`) })) },
-    paper({ required: true }),
+    paper({ required: true, hint: t('legal.record.paperNeeded') }),
 ], ({ account, ...sent }) => {
     const [code, name] = JSON.parse(account);
 
@@ -92,9 +95,9 @@ const gap = () => ask('noteGap', [
 
     return api.noteGap(entityId.value, { ...sent, month: props.month, ...(key ? { [key]: Number(id) } : {}) });
 });
-const settle = (one) => ask('settle', [{ ...why('how'), label: t('legal.books.complete.how') }], (sent) => api.settleGap(entityId.value, one.id, sent));
-const accept = (one) => ask('accept', [why(), { key: 'until', type: 'date', label: t('legal.books.complete.acceptUntil'), hint: t('legal.books.complete.acceptUntilHint'), min: today() }], (sent) => api.acceptGap(entityId.value, one.id, sent));
-const takeBackBalance = (one) => ask('takeBackBalance', [why()], (sent) => api.takeBackBalance(entityId.value, one.id, sent), { danger: true });
+const settle = (one) => ask('settle', [{ ...why('how'), label: t('legal.books.complete.how') }], (sent) => api.settleGap(entityId.value, one.id, sent), of(one.what));
+const accept = (one) => ask('accept', [why(), { key: 'until', type: 'date', label: t('legal.books.complete.acceptUntil'), hint: t('legal.books.complete.acceptUntilHint'), min: today() }], (sent) => api.acceptGap(entityId.value, one.id, sent), of(one.what));
+const takeBackBalance = (one) => ask('takeBackBalance', [why()], (sent) => api.takeBackBalance(entityId.value, one.id, sent), { danger: true, ...of(named(one)) });
 const put = () => ask('put', [], () => api.putMonth(entityId.value, props.month));
 const approve = () => ask('approve', [], () => api.approveMonth(entityId.value, props.month, { seen_digest: it.value.digest }));
 const takeBack = () => ask('takeBack', [why()], (sent) => api.takeBackMonth(entityId.value, props.month, sent), { danger: true });
@@ -111,18 +114,18 @@ const writes = computed(() => props.rights.prepare || props.rights.review);
     <FactList v-if="facts.length > 0" :facts="facts" />
 
     <template v-if="expectations.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.expectedHere') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.expectedHere') }}</h3>
       <RowList :rows="expectations" />
     </template>
     <template v-if="balances.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.balances') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.balances') }}</h3>
       <RowList :rows="balances">
         <template #aside="{ row }"><bdi class="month__amount">{{ row.amount }}</bdi></template>
         <template v-if="rights.prepare" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="takeBackBalance(row.one)">{{ t('legal.books.complete.takeBackBalance') }}</UiButton></template>
       </RowList>
     </template>
     <template v-if="gaps.length > 0">
-      <h4 class="month__name">{{ t('legal.books.complete.gaps') }}</h4>
+      <h3 class="month__name">{{ t('legal.books.complete.gaps') }}</h3>
       <RowList :rows="gaps">
         <template #acts="{ row }">
           <UiButton v-if="rights.review && row.one.state !== 'settled'" size="sm" variant="ghost" @click="settle(row.one)">{{ t('legal.books.complete.settle') }}</UiButton>

@@ -122,6 +122,10 @@ class _Agreement extends StatelessWidget {
     String word(String key, [Map<String, Object?>? args]) =>
         strings('consolidation.agreement.$key', args);
     NewsMark state(Json of) => statusOf(strings, of['state']);
+    // Where all of them agree it is said once, beside their name. Otherwise each says it for itself.
+    bool agrees(Json one) => codeOf(one['state']) == 'agrees';
+    NewsMark? ofAll(List<Json> all) =>
+        all.isNotEmpty && all.every(agrees) ? state(all.first) : null;
     bool isLeft(Metric metric) => !(metric.decimal?.isZero ?? true);
 
     final (measures, balance) = (rowsOf(found['measures']), mapOf(found['balance']));
@@ -139,15 +143,16 @@ class _Agreement extends StatelessWidget {
       Tile(
         title: word('title'),
         about: word('body'),
+        beside: ofAll(measures),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final one in measures)
               FoldRow(
                 name: said(strings, one['measure']),
-                state: state(one),
+                state: measures.every(agrees) ? null : state(one),
                 // One that agrees needs no reading.
-                isOpen: codeOf(one['state']) != 'agrees',
+                isOpen: !agrees(one),
                 within: (_) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -202,14 +207,15 @@ class _Agreement extends StatelessWidget {
         Tile(
           title: word('books.title'),
           about: word('books.body'),
+          beside: ofAll(books),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final one in books)
                 FoldRow(
                   name: companyIn(strings, one['company']),
-                  state: state(one),
-                  isOpen: codeOf(one['state']) != 'agrees' || rowsOf(one['moved_since']).isNotEmpty,
+                  state: books.every(agrees) ? null : state(one),
+                  isOpen: !agrees(one) || rowsOf(one['moved_since']).isNotEmpty,
                   within: (_) => _book(strings, one, word),
                 ),
             ],

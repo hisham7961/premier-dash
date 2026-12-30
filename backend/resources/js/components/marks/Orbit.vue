@@ -71,7 +71,7 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
       <component
         :is="folded ? 'span' : opens(one.to) ? 'router-link' : 'button'" v-for="(one, n) in bodies" :key="one.id" :type="folded || opens(one.to) ? null : 'button'" :to="folded ? undefined : opens(one.to) ?? undefined" class="orbit__body" :class="{ 'is-none': one.count === null, 'is-quiet': near !== null && near !== one.id, 'is-shown': folded }" :aria-hidden="folded ? 'true' : undefined"
         :style="{ left: `${one.x}px`, top: `${one.y}px`, inlineSize: `${one.size}px`, blockSize: `${one.size}px`, '--of': one.hue ? groundOf(one.hue) : 'var(--rest-lit)', '--ink-of': one.hue ? `var(--${one.hue}-on)` : 'var(--text)', '--n': n }"
-        :aria-label="`${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
+        :aria-label="`${one.count !== null && one.size > 21 ? `${one.count} ` : ''}${one.group}. ${one.name}. ${stateName(one.state)}. ${one.say ?? ''}`" @pointerenter="near = one.id" @pointerleave="near = null" @focus="near = one.id" @blur="near = null"
       ><b v-if="one.count !== null && one.size > 21" class="num" aria-hidden="true">{{ one.count }}</b></component>
       <div class="orbit__middle" :style="{ left: `${centre[0]}px`, top: `${centre[1]}px`, inlineSize: `${r * 0.78}px` }"><slot :radius="r * 0.4" /></div>
       <p v-if="told" class="orbit__says mk-says" dir="auto" :style="{ left: `${Math.min(field.wide - 110, Math.max(110, told.x))}px`, top: `${told.y - told.size / 2 - 8}px` }" aria-hidden="true"><b>{{ told.name }}</b><em>{{ stateName(told.state) }}</em><span v-if="told.say">{{ told.say }}</span></p>
@@ -133,6 +133,6 @@ const counts = (group) => props.states.map((state) => ({ ...state, n: group.item
 .orbit__named li em { margin-inline-start: var(--space-2); font-style: normal; font-size: var(--type-0); color: var(--text-2); }
 .orbit__named li small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .orbit__named li :is(b, small) { text-align: start; }
-@media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .orbit__body { animation: orbit-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 @keyframes orbit-in { from { opacity: 0; transform: scale(0.3); } }
 </style>

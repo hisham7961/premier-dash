@@ -198,7 +198,7 @@
     },
     {
       "page": "^consolidation\\.line$",
-      "what": "^[\\d.]+ \"(In the report|في التقرير)\"$|^1 \"(Rate|السعر)\"",
+      "what": "^-?[\\d.]+ \"(In the report|في التقرير)\"$|^1 \"(Rate|السعر)\"",
       "why": "An account in the currency of the report is taken over as its books have it: the amount stood once under its own currency and once more in the report, with a rate of one between them. It is said once now, in the report, and only what was turned has its own currency and its rate."
     },
     {
@@ -215,6 +215,11 @@
       "page": "^consolidation\\.matches$",
       "what": "^POST /finance/consolidation/groups/\\d+/matches/\\d+/decision\\?\\S* with \\{\"state\":\"candidate\"\\}$",
       "why": "A pair that was verified is opened from the list and its decision is taken back beside it, one press deeper than before. The way was walked and asked the same of the server where the page was opened at its first state, in both languages."
+    },
+    {
+      "page": "^finance$",
+      "what": "^(لم تستحق بعد|أكثر من [\\d#]+ يوماً|Not yet due|Over [\\d#]+ days)$|^(1|31|90) \"(يوماً|أكثر من يوماً|days|Over days)\" stands under another name: |^the table \"(أعمار الذمم المدينة|Receivables ageing)\" had 5 rows and has 3$",
+      "why": "A role that may see neither the profit, nor the cash, nor what is owed read five bands of days with the words not available beside each. It reads the ages of what is owed by their name now, among all that is withheld, with the reason once over them. Whoever may see them has every band with its amount and its share, and a band whose amount were lost there is named by that amount."
     }
   ]
 }

@@ -113,5 +113,5 @@ const REGISTERS = { offers: '/strategy/brands?tab=offers&state=proposed', assets
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .why { display: block; margin-block-start: var(--space-1); }
 .way { font-size: var(--type-1); font-weight: 500; color: var(--text); text-decoration-line: underline; }
-.name { margin: auto 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.name { margin: auto 0 var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 </style>

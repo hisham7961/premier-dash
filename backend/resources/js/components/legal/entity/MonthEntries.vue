@@ -53,7 +53,7 @@ const rows = computed(() => it.value.entries.map((one) => ({
     <RowList v-if="rows.length > 0" :rows="rows">
       <template #aside="{ row }"><bdi class="month__amount">{{ row.amount }}</bdi></template>
       <template #acts="{ row }">
-        <UiButton v-if="row.entry.may.reverse" size="sm" variant="ghost" @click="$emit('reverse', row.entry)">{{ t('legal.books.entry.reverse') }}</UiButton>
+        <UiButton v-if="row.entry.may.reverse" size="sm" variant="ghost" @click="$emit('reverse', row.entry, row)">{{ t('legal.books.entry.reverse') }}</UiButton>
       </template>
     </RowList>
     <template v-if="it.lines.length > 0">

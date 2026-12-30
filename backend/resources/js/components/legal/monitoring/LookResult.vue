@@ -15,6 +15,8 @@ const props = defineProps({
     look: { type: Object, default: null },
     /** The findings are listed in full elsewhere: only what kept the look from being whole. */
     brief: { type: Boolean, default: false },
+    /** Each finding leads to where it is seen to. */
+    linked: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -30,7 +32,7 @@ const gaps = computed(() => (props.look === null ? 0 : gapsOf(props.look).length
     <span v-if="isUnfinished(look)" class="result__stopped">{{ said(look.state, locale) }}</span>
     <span v-else-if="look.state.code === 'running'">{{ said(look.state, locale) }}</span>
     <template v-for="finding in findings" :key="finding.id">
-      <span>{{ isolateFigures(findingLine(finding, words)) }}</span>
+      <component :is="linked && finding.link ? 'router-link' : 'span'" :to="linked && finding.link ? finding.link : undefined">{{ isolateFigures(findingLine(finding, words)) }}</component>
       <span v-for="one in saidOfEach(finding, locale)" :key="one" class="result--quiet">{{ isolateFigures(one) }}</span>
     </template>
     <span v-if="isOneSentence(look)" class="result--quiet">{{ isolateFigures(emptyHanded(look, words)) }}</span>
@@ -41,7 +43,8 @@ const gaps = computed(() => (props.look === null ? 0 : gapsOf(props.look).length
 
 <style scoped>
 .result { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
-.result--quiet { color: var(--text-muted); }
+.result--quiet { color: var(--text-2); }
+.result a { color: var(--text); text-underline-offset: 4px; }
 .result__stopped { font-weight: 500; color: var(--danger-text); }
 .result__gap { color: var(--warning-text); }
 </style>

@@ -96,7 +96,7 @@ const weeks = computed(() => { const all = []; for (let day = Math.ceil(first.va
 .line__bead { fill: var(--hue); stroke: var(--fill-b, var(--tile)); stroke-width: 3; }
 .line__ring { fill: none; stroke: var(--text); stroke-width: 2; }
 .line__eye { fill: var(--fill-b, var(--tile)); }
-.line__one { transition: opacity var(--time-quick) var(--spring); animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); }
+.line__one { transition: opacity var(--time-quick) var(--spring); animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 45ms); }
 .line__today rect { fill: var(--signal); }
 .line__today text { text-anchor: middle; font-size: var(--type-0); font-weight: var(--weight-name); fill: var(--on-signal); }
 .line__today circle { fill: var(--signal); }

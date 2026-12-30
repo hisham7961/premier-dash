@@ -10,6 +10,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AdviceReasons from '../../../components/workforce/quality/AdviceReasons.vue';
 import BeginWith from '../../../components/workforce/studio/BeginWith.vue';
 import Colleague from '../../../components/workforce/studio/Colleague.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import Piece from '../../../components/layout/Piece.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RoleStands from '../../../components/workforce/studio/RoleStands.vue';
@@ -99,11 +100,12 @@ const choose = (query) => router.push({ query: { ...route.query, from: undefined
 <template>
   <WorkforcePage :title="word('pages.new')" :subtitle="from === null ? word('new.subtitle') : null">
     <BeginWith v-if="from === null" @choose="choose" />
-    <div v-else class="new">
-      <Piece as="section" class="new__ask">
-        <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
-        <ResourceState :resource="beginning" :rows="6">
-          <ResourceState v-if="told" :resource="words" :rows="6">
+    <ResourceState v-else :resource="beginning">
+      <template #coming="{ state, closed, again }"><PageComing class="new__coming" form="paper" :state="state" :told="closed" @retry="again" /></template>
+      <div v-if="told" class="new">
+        <Piece as="section" class="new__ask">
+          <AdviceReasons v-if="advised.advice.value" :reasons="advised.reasons()" />
+          <ResourceState :resource="words" :rows="10">
             <p class="new__count">{{ word('new.of', { n: at === 'who' ? 2 : 3 }) }}</p>
             <h2>{{ word(`asks.${at}.ask`) }}</h2>
             <StepForm v-if="choices" :key="`${at} ${JSON.stringify(asked)}`" :step="step" :choices="choices" :office="here" :send="answer" :action="word(at === 'who' ? 'new.goOn' : 'new.make')" @done="goOn" @saying="(now) => { saying = now; }">
@@ -116,19 +118,20 @@ const choose = (query) => router.push({ query: { ...route.query, from: undefined
               <template #aside><UiButton @click="at === 'who' || isShared ? choose({}) : (at = 'who')">{{ word('new.back') }}</UiButton></template>
             </StepForm>
           </ResourceState>
-        </ResourceState>
-      </Piece>
-      <aside v-if="told" class="new__beside">
-        <Colleague :who="who" :terms="terms" :levels="choices?.levels ?? []" :notes="notes" />
-        <WorkforceRegion v-if="lacks.length > 0" :title="word('new.later')"><ul class="new__lacks"><li v-for="line in lacks" :key="line">{{ line }}</li></ul></WorkforceRegion>
-        <WorkforceRegion v-if="told.role.needs.length > 0 || told.role.skills.of > 0" :title="word('new.needs')"><RoleStands :role="told.role" /></WorkforceRegion>
-        <WorkforceRegion :title="word('new.does')"><SaysPart :says="told.says" /></WorkforceRegion>
-      </aside>
-    </div>
+        </Piece>
+        <aside class="new__beside">
+          <Colleague :who="who" :terms="terms" :levels="choices?.levels ?? []" :notes="notes" />
+          <WorkforceRegion v-if="lacks.length > 0" :title="word('new.later')"><ul class="new__lacks"><li v-for="line in lacks" :key="line">{{ line }}</li></ul></WorkforceRegion>
+          <WorkforceRegion v-if="told.role.needs.length > 0 || told.role.skills.of > 0" :title="word('new.needs')"><RoleStands :role="told.role" /></WorkforceRegion>
+          <WorkforceRegion :title="word('new.does')"><SaysPart :says="told.says" /></WorkforceRegion>
+        </aside>
+      </div>
+    </ResourceState>
   </WorkforcePage>
 </template>
 
 <style scoped>
+.new__coming { --coming-side: 372px; }
 .new { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: var(--frame-gap); align-items: start; }
 .new__ask { padding: var(--space-6); }
 .new__ask p { margin: 0; line-height: var(--leading-body); }

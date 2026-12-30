@@ -216,9 +216,12 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
   --stage-height: max(460px, calc(100dvh - 274px));
   display: grid; gap: var(--space-2);
 }
-.shop--whole { --stage-height: calc(100dvh - 84px); position: fixed; inset: 0; z-index: 55; align-content: start; padding: var(--space-3) var(--space-4); overflow: auto; background: var(--bg); }
+.shop--whole { --stage-height: 100%; position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; padding: var(--space-3) var(--space-4); overflow: auto; background: var(--bg); }
 .shop__work { display: grid; grid-template-columns: minmax(0, 1fr) 328px; gap: var(--space-2); align-items: start; }
 .shop__stage { position: relative; min-width: 0; }
+/* In the whole window the picture takes what the lines over it leave, so the floors at its foot stay in sight. */
+.shop--whole .shop__work { flex: 1 0 460px; grid-template-rows: minmax(0, 1fr); height: 0; }
+.shop--whole .shop__stage { height: 100%; }
 .shop__picture { height: var(--stage-height); }
 .shop__bar { position: absolute; inset-block-start: 12px; inset-inline: 12px; z-index: 3; }
 .shop__floors { position: absolute; inset-block-end: 14px; inset-inline: 0; z-index: 3; margin-inline: auto; background: var(--hq-glass); box-shadow: inset 0 0 0 1px var(--hq-glass-rim), var(--hq-glass-shade); }
@@ -228,6 +231,9 @@ const drawnAs = computed(() => `${as.value} ${isWide.value}`);
 @media (max-width: 999px) {
     .shop { --stage-height: 56dvh; }
     .shop__work { grid-template-columns: minmax(0, 1fr); }
+    .shop--whole { --stage-height: 56dvh; }
+    .shop--whole .shop__work { flex: none; grid-template-rows: none; height: auto; }
+    .shop--whole .shop__stage { height: auto; }
     /* In a small window the tools stand over the picture and the floors beneath it, and nothing lies on the house. */
     .shop__stage { display: grid; gap: var(--space-2); }
     .shop__bar { position: static; }

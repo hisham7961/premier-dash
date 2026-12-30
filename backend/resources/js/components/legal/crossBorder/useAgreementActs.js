@@ -6,8 +6,8 @@ import { crossBorder as api, legal } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
 import { AGREEMENT_KINDS, ALLOCATION_BASES, DAY_COUNTS, EVIDENCE_PURPOSES, PRICE_BASES, SIDES, amountText, percentText } from '../../../lib/agreements.js';
-import { formatDate, formatList } from '../../../lib/format.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const TERMS = ['annual_rate_percent', 'day_count', 'allocation_basis', 'price_basis', 'price_rate_percent', 'declared_on', 'payable_on'];
@@ -53,7 +53,9 @@ export function useAgreementActs(dialog, entity) {
         ];
     }
 
-    const line = (row) => formatList([asWritten(row.name), formatDate(row.on, locale.value), row.amount && amountText(row.amount, locale.value)].filter(Boolean), locale.value);
+    const joined = (parts) => parts.filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+    const dayAndAmount = (row) => joined([row.on && formatDate(row.on, locale.value), row.amount && amountText(row.amount, locale.value)]);
+    const line = (row) => joined([asWritten(row.name), dayAndAmount(row)]);
 
     return {
         /** @param {string|null} currency what its books are kept in, which most agreements are in too */
@@ -120,6 +122,8 @@ export function useAgreementActs(dialog, entity) {
         }, 'enter'),
         strike: (one, entry) => dialog.ask({
             title: word('removeTitle'),
+            about: t(`legal.crossBorder.flow.${entry.kind}`),
+            note: dayAndAmount(entry),
             body: word('removeIntro'),
             action: word('remove'),
             danger: true,
@@ -159,6 +163,8 @@ export function useAgreementActs(dialog, entity) {
         }, 'attach'),
         detach: (one, paper) => dialog.ask({
             title: word('detachTitle'),
+            about: paper.withheld ? word('theirsWithheld') : inLocale(paper, 'name', locale.value),
+            note: dayAndAmount(paper),
             body: word('detachIntro'),
             action: word('detach'),
             send: () => api.removeFromAgreement(entity.value, one.id, 'evidence', paper.id),

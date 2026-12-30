@@ -81,6 +81,6 @@ const placeOf = (cell) => { const need = wideAs(cell.say, 8.2) + 20; return part
     .caps__dash.caps__dash { display: block; }
     .caps__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (prefers-reduced-motion: no-preference) { .caps__one i { transform-origin: 0 50%; animation: caps-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } .caps__one i:dir(rtl) { transform-origin: 100% 50%; } }
+@media (prefers-reduced-motion: no-preference) { .caps__one i { transform-origin: 0 50%; animation: caps-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } .caps__one i:dir(rtl) { transform-origin: 100% 50%; } }
 @keyframes caps-in { from { transform: scaleX(0.1); } }
 </style>

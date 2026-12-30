@@ -110,7 +110,7 @@ const say = (one) => dialog.ask({
           <template #cell-account="{ row }"><bdi>{{ row.account }}</bdi></template>
           <template #cell-format="{ row }">{{ formatOf(row) }}</template>
           <template #cell-theme="{ row }"><bdi v-if="row.theme">{{ row.theme }}</bdi><span v-else class="none">{{ word('notSaid') }}</span></template>
-          <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" :aria-label="word('sayOf', { name: row.headline ?? row.key })" @click="say(row)">{{ word(row.theme ? 'changeIt' : 'say') }}</UiButton></template>
+          <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" :aria-label="`${word(row.theme ? 'changeIt' : 'say')}: ${row.headline ?? row.key}`" @click="say(row)">{{ word(row.theme ? 'changeIt' : 'say') }}</UiButton></template>
         </DataTable>
 
         <template v-if="meta && meta.last_page > 1" #foot>

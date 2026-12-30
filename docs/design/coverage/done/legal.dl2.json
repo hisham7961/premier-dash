@@ -1,4 +1,17 @@
 {
+  "dialog:ReadWords": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The words of one text as they came, on a sheet wide enough to read.",
+      "question": "What are the words of this text?",
+      "leads": "the words of one text as they came, on a sheet wide enough to read"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.guardrail.answerTitle": {
     "rethought": {
       "by": "dl2",
@@ -12,6 +25,19 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:legal.law.mark": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The state somebody gives a version, with a note where the state asks for one.",
+      "question": "How far has this version come?",
+      "leads": "the state somebody gives a version, with a note where the state asks for one"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.scenario.form.which": {
     "rethought": {
       "by": "dl2",
@@ -19,6 +45,591 @@
       "why": "The twelve kinds stood in one long list that had to be scrolled; they are now three columns, one a thread in the hue it has on the page, so that all of them are in sight at once.",
       "question": "What kind of decision do I want to weigh?",
       "leads": "Three columns in the hues of the page's threads, what is sold, the company itself and its people, with every kind in sight."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.source.bringOf": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The file or the words of one source, and what they are compared with once sent.",
+      "question": "What does the source say today?",
+      "leads": "the file or the words of one source, and what they are compared with once sent"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ComplianceModulePage": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Which part of the area is looked at, over its parts.",
+      "question": "Which part of this area?",
+      "leads": "which part of the area is looked at, over its parts"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:CostBudget": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The budget of a year, chosen over its bars.",
+      "question": "Which year's budget?",
+      "leads": "the budget of a year, chosen over its bars"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:KnowledgePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What is looked through, beside the question.",
+      "question": "Where is it looked for?",
+      "leads": "what is looked through, beside the question"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:RegisterSection": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The search and the narrowing of one register over the entries they narrow.",
+      "question": "Which entries of this register am I after?",
+      "leads": "the search and the narrowing of one register over the entries they narrow"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ReportsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The choices that decide a report first, the rest folded with how many are set.",
+      "question": "What should the report hold?",
+      "leads": "the choices that decide a report first, the rest folded with how many are set"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:RequirementsOfEvery": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What is asked of every company, narrowed over the list itself.",
+      "question": "Which of what is asked, and of which company?",
+      "leads": "what is asked of every company, narrowed over the list itself"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "form:KnowledgePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One question on the piece that leads.",
+      "question": "What do our texts say about this word?",
+      "leads": "one question on the piece that leads"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:CasesPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Disputes and proceedings that are still open, along the days they have to be answered by: how many there are leads over the line of their days, the ones whose day is gone stand beside it on coral and the others on amber, each by its own name with who answers it.",
+      "question": "Which dispute has to be answered next?",
+      "leads": "disputes and proceedings that are still open, along the days they have to be answered by: how many there are leads over the line of their days, the ones whose day is gone stand beside it on coral and the others on amber, each by its own name with who answers it"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:ChangesPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Official texts that no longer read as they did when they were approved, and that wait for a person.",
+      "question": "Which law moved under us and waits for somebody?",
+      "leads": "official texts that no longer read as they did when they were approved, and that wait for a person"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:ControlsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The checks the business runs on itself.",
+      "question": "Do our own checks work?",
+      "leads": "the checks the business runs on itself"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:CostPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What legal work cost, what is owed for it, and what the recorded months say about the next ones.",
+      "question": "What did legal work cost, and what is owed for it?",
+      "leads": "what legal work cost, what is owed for it, and what the recorded months say about the next ones"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:EvidencePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Every document something here rests on: the exact version, what it supports, and how long it is kept.",
+      "question": "What do we have to show for it?",
+      "leads": "every document something here rests on: the exact version, what it supports, and how long it is kept"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:HeldPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What the approved rules ask the business to hold, against what it holds: a mark for each thing asked, so that what is missing is seen before a word is read.",
+      "question": "What are we asked to hold and do not?",
+      "leads": "what the approved rules ask the business to hold, against what it holds: a mark for each thing asked, so that what is missing is seen before a word is read"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:InvoicePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Which invoices of the period carry what an approved rule asks an invoice to carry: how many do, as a part of those that were read, and beside it which detail is missing how often, the required ones first.",
+      "question": "Which invoices lack what the law asks of them?",
+      "leads": "which invoices of the period carry what an approved rule asks an invoice to carry: how many do, as a part of those that were read, and beside it which detail is missing how often, the required ones first"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:KnowledgePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What the approved law, the approved rules and the entity's own papers say about a word.",
+      "question": "What do the law, our rules and our papers say about it?",
+      "leads": "what the approved law, the approved rules and the entity's own papers say about a word"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:MarketsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What each market asks of whoever sells in it.",
+      "question": "In which market do we sell without knowing its law?",
+      "leads": "what each market asks of whoever sells in it"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:PartiesPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Whom the entity's file names as owner, director or bank, by what each is named as: a column for each, and in it the names.",
+      "question": "Whom do we name as owner, director or bank, and who verified it?",
+      "leads": "whom the entity's file names as owner, director or bank, by what each is named as: a column for each, and in it the names"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:RegimePanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address.",
+      "question": "Does this regulation reach us, and who says so?",
+      "leads": "whether the European regulation reaches this business: somebody's recorded answer, and never a guess from an address"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:RegistrationsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Registrations and licences on the entity's own file that belong to this duty: what each is, its number, who gave it, and at the end of the line how long it still runs.",
+      "question": "Which registration has lapsed or soon will?",
+      "leads": "registrations and licences on the entity's own file that belong to this duty: what each is, its number, who gave it, and at the end of the line how long it still runs"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:ReportsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "A report built from what the registers hold.",
+      "question": "What do our registers say, put as one report?",
+      "leads": "a report built from what the registers hold"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:ScreeningPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Names of this entity compared with sanctions lists somebody uploaded.",
+      "question": "Is this name the one on the list?",
+      "leads": "names of this entity compared with sanctions lists somebody uploaded"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:WorkflowsPanel": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Work that is done the same way every time.",
+      "question": "Whose turn is it?",
+      "leads": "work that is done the same way every time"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/LeftOut": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what a country or an activity left out of a list only because nobody wrote one on it"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/AppliesHere": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "which areas reach this company, and what in each of them wants somebody"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/DateDue": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "a date and how far away it is: the days in words, and a colour only when they are gone or few"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/DeclaredValue": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what was recorded in one field: words, money, a link, other entries"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/DueRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "things that fall due, as lines on a block of colour: what it is, what happens to it and how far off the day is"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/EntryDates": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the dates of one entry that somebody has to act on, each with what it is"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/EntryLead": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "how an entry of a register stands: the word for it with what is wrong, over the length of its time"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/EntryRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "entries of one register, one under the other: the name, what is wrong with it in the sentence the server found, and its days at the end of the line"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/EvidenceList": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the documents something rests on, by version"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/HoldsLine": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what stands as it should, in one line: the word, how many, and their names, each leading to its own"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/ModuleApplies": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "whether one duty reaches this entity: the answer as the largest word, then the sentence that decided it"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/NoticeList": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "notices and answers drafted from an entry: the exact text, who approved it, and who gave it to whom"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/ReadInItsPaper": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what was read in the document an entry rests on, beside what the entry says"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/RecordDeadlines": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the clocks an entry started, one for each country it reaches"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/RegistersOfEvery": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "one duty of the business over every company the reader may open: what each has on its registers and what is asked of each, company by company and then as lists that name the company in each line"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/ReportTable": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the rows of one report, in the columns somebody chose: what the file holds is what is shown here"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/RequirementGroups": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what is asked of the business, in one group for each kind of thing that asks: the law, a contract, a platform's rules, a policy of its own, guidance"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/RequirementSource": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "where a requirement is written: which law and version, whose contract, which document of which platform, or who approved the policy"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/RunRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "times through a workflow, one to a row: what it is about or which workflow it is, how far it got, whose turn it is and by when"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/WorkflowRun": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "one time through a workflow, as a way with its steps: what is done, whose turn it is, and what is ahead with its day"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/panels/DecidedLikenesses": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what somebody decided about each similar name: who it was compared with, what was decided, by whom, when and why"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/panels/MethodsTried": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "how an estimate was chosen: every method tried, how wrong each was on months it had not seen, or why it could not be tried"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/contracts/ItsDraft": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "how far the writing of a contract has come, on its entry in the register"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/duty/AnswerBar": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what the rules answered, as one bar: what applies is whole, what nobody can decide is hatched, what an exemption lets go is teal, what does not apply is the groove"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/duty/AnswerKey": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what the parts of an `AnswerBar` mean, with the counts that stand nowhere else in the window"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/duty/DiscoveryTabs": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "which duties apply: to every company in view, and to one of them with the reason for each"
     },
     "seen": {
       "by": "dl2",
@@ -113,6 +724,94 @@
       "on": "2026-12-30"
     }
   },
+  "part:legal/industries/IndustryTabs": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the pages about what a business does"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/BarePlaces": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "places nobody has written any law for: names, one beside the other, each opening its page"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/CaseRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the cases a rule has to come out right in: what each expects, what it gave, and why it differed"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/CostOfChange": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what changed rules would come to for one company: all of it, each tax that moves, each rule, and the changes nobody can put an amount on with the reason"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/Differences": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what a version says that the one before it did not, field by field: what it was, and what it is"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/FormsTable": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "forms of company side by side, and what the rules ask of each"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/law/PlaceWord": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "what is said of a place beside its law: that it is switched off, always; how far it is supported, where that is not what holds for all of them"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/products/SeeToFirst": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the products whose missing registration or licence matters first, and why each stands where it does"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/scenario/FigureTable": {
     "rethought": {
       "by": "dl2",
@@ -146,6 +845,64 @@
       "on": "2026-12-30"
     }
   },
+  "part:legal/source/BringText": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "a text somebody brings to a source, as a file or as its words"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/source/ChangeRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "changed texts, one under the other: the text, what moved in it in large, and under it from which day, whom it concerns and who has it"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/source/ReadWords": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "the words of one text, opened to be read: a copy the server keeps, or a text on record"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/source/SourceFacts": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What is this source, and where does it stand on the web?",
+      "leads": "the facts, each by its name, in two columns",
+      "why": "The facts of a source and of a found page stand on the ground they are given, blue, ink or the sheet, in place of a white box of their own."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:legal/source/TextComparison": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "two copies of one text, place by place: what was taken out and what was put in"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "part:marks/GateLine": {
     "rethought": {
       "by": "dl2",
@@ -155,6 +912,95 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    }
+  },
+  "part:marks/Seal": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "how many of a few named things are held: a seal, one field of the ring for each"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:BringText.as": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Whether a text is brought as a file or as its words.",
+      "question": "Do I have the text as a file or as words?",
+      "leads": "whether a text is brought as a file or as its words"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:TryPolicy.days": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Which days a policy is tried on, two or three words over the answer they change.",
+      "question": "Over which days is this policy tried?",
+      "leads": "which days a policy is tried on, two or three words over the answer they change"
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.by-country": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How much of what we sell crosses the border, to where, and what came back?",
+      "leads": "sales abroad on the bar of all sales, what crossed whole and what stayed at home pale; beside it on teal what was received from abroad",
+      "why": "The page was seven tables under each other. Countries are now lanes with sold, received and paid drawn against one another, the same sales by whom they went to stand in three columns with their totals, and what was sold stands beside what was bought. A company that is not on Odoo had 'not available' on fourteen rows; each reason is now said once with the names it holds for."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:DealingsPage": "whose books, only where there is more than one",
+      "part:legal/crossBorder/WhatIsTraded": "sold and bought beside each other, lines without a figure together by their reason",
+      "part:legal/crossBorder/CountryLanes": {
+        "words": "a lane for each country, its own country pale",
+        "looked": "dl2 opened the invoices of Kuwait from it"
+      },
+      "part:legal/crossBorder/SoldTo": {
+        "words": "businesses, individuals and not known, each with its total and its countries",
+        "looked": "dl2 at 1440 and 390"
+      },
+      "part:legal/crossBorder/TradedLines": {
+        "words": "amounts with their length, a span hatched, reasons once",
+        "looked": "dl2 with books and without"
+      },
+      "part:legal/crossBorder/AmountBar": {
+        "words": "an amount as a length, a span hatched, nothing where there is no figure",
+        "looked": "dl2 on two companies, both themes"
+      }
+    }
+  },
+  "web:legal.by-country-records": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which documents make up this line?",
+      "leads": "how many there are, for which days",
+      "why": "Rows of one table are now a ledger by day: the day once, the other party first, the document under it, the amount at the end. What takes money back is marked at its edge."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/crossBorder/DealingLedger": {
+        "words": "the records under the day each is of",
+        "looked": "dl2 with invoices and payments, 1440 and 390"
+      }
     }
   },
   "web:legal.change": {
@@ -435,6 +1281,48 @@
       "on": "2026-12-29"
     }
   },
+  "web:legal.discovery": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How much of what the law asks do we know, in which place, and of which company can nobody say?",
+      "leads": "duties that apply, as one bar of every answer with the same bar for each place under it; beside it on amber what nobody can say and the companies to ask about",
+      "why": "The page was a strip of counts over three tables whose columns were mostly noughts. One bar now carries all four answers, a place without an approved rule stands first with no bar at all, companies nobody has gone through stand in one line, and the activities nobody has researched stand together under one word."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/duty/AnswerRows": {
+        "words": "lines measured against each other by one bar, where a table of noughts stood",
+        "looked": "dl2 opened Kuwait and a company from it"
+      },
+      "part:legal/duty/DutiesByActivity": "what is still to be read stands apart from what the rules answered"
+    }
+  },
+  "web:legal.discovery.duties": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What applies to this company, and what do we have to record to know the rest?",
+      "leads": "duties that apply as one bar of every answer; beside it on amber the pieces that are missing, each with the duties waiting for it and the way to record it",
+      "why": "What is missing was scattered over the rows of a long list. It is now said by the piece, since one record settles several duties. The list stands by its answers, a reason most of one answer share is said once, and the day of each duty stands before its name."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:WhatAppliesPage": "answer and subject over the list they narrow; the figures above do not move with them",
+      "part:legal/duty/AnsweredDuties": "grouped by the answer, the day first, the shared reason once",
+      "part:legal/duty/DutyRuleLine": "the version and its texts; a rule repeats its answer only where it differs from the duty's",
+      "part:legal/duty/WhatWouldSettle": {
+        "words": "the missing pieces, the one most duties wait for first",
+        "looked": "dl2 followed the way to the tax classification of a company"
+      }
+    }
+  },
   "web:legal.governance": {
     "rethought": {
       "by": "dl2",
@@ -528,6 +1416,55 @@
       "part:legal/guardrails/FirstWaiting": {
         "words": "The hold that waited longest and that this reader may answer, on lime beside the gate, with its reason and the one act.",
         "looked": "dl2, as the owner with three holds, in both languages and grounds, at 1440 and 390, its answer opened"
+      }
+    }
+  },
+  "web:legal.industries": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this company do, is each thing it does licensed and really carried on, and what does that bring upon it?",
+      "leads": "Each activity as one line of two halves, the licence and the practice: whole where confirmed, hatched where only claimed, bare where nothing is recorded, a knot where both meet; over them how many requirements they bring. On lime the activities to confirm, each with its button.",
+      "why": "Five equal figures, a list, two lists of requirements and a table of countries said the same matters four times. The two halves are drawn and what presses is sorted first; confirming, once two openings deep, stands on the signal; the table of countries and the lists of requirements became one piece a country, which says once why the company answers to it, how many of its activities are researched there and what is asked."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.industries.form.recordTitle": "opens from under the lines, or on lime for a company with no activity",
+      "dialog:legal.industries.form.placeTitle": "opens on the piece of what is recorded about countries",
+      "part:legal/industries/ActivityRows": {
+        "words": "the lines themselves; a row opens on both records, the rules by country and, folded, what is worth researching",
+        "looked": "dl2 pressed the fourth line at 1440 and the first at 390"
+      },
+      "part:legal/industries/RequirementRows": "stands under its country, what nobody could settle first and then the nearest day",
+      "part:legal/industries/ActivityLine": {
+        "words": "licence and practice as two halves of one line, joined only where both are recorded",
+        "looked": "dl2 at 1440 and 390, on nine activities"
+      },
+      "part:legal/industries/PlaceAsks": {
+        "words": "one country with why the business answers to it and what is asked of it there",
+        "looked": "dl2 opened a requirement in it"
+      }
+    }
+  },
+  "web:legal.industry-coverage": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which country, and which kind of business, has nobody read the rules of?",
+      "leads": "A board with a country a line and an activity a hole in it: lit where a rule was approved, hatched where one is only written down, a bare ring where nothing was read, so that the emptiness is seen. Beside it, on amber, the activities no country has anything about, by name.",
+      "why": "Thirteen rows of which eleven ended in the same words became one drawing in which what is missing is the empty part. The activities missing everywhere and the countries with no rule of any kind are counted and named, and on a phone they are read first. A line still opens on every activity, where those with nothing are one sentence of names."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/industries/CoverageBoard": {
+        "words": "the board of countries and activities, whose empty part is what nobody has researched",
+        "looked": "dl2 opened Kuwait on it at 1440"
       }
     }
   },
@@ -685,6 +1622,65 @@
       }
     }
   },
+  "web:legal.monitoring": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What is wrong that nobody asked about, and when does anybody look again?",
+      "leads": "What the last looks found, each finding a way to where it is seen to, those that did not finish or could not see everything before the others. Beside it, on teal, the rounds: a ring for each rhythm and on it a bead for each subject with how many findings it brought back.",
+      "why": "A table of sixteen rows repeated 'not looked at yet' or the same day in every one. What was found became the page, what is in order one line of names, and the two columns of days one short list of whose turn it is on which day. A finding could only be followed from a page further on; now it leads there itself. One subject by itself opens with its last look, and who was told is drawn as four rows of dots."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/monitoring/LookResult": "the lines of a look, on its row and on each earlier look",
+      "part:legal/monitoring/OneLook": {
+        "words": "an earlier look opened in the sheet: found, missed, told, when and why",
+        "looked": "dl2, in the page tests with two looks; the invented world has one of each"
+      },
+      "part:legal/monitoring/OneSubject": "one subject: the last look over the sheet of those before it",
+      "part:legal/monitoring/WatchedSubjects": "the page itself: found, in order, never looked at",
+      "part:legal/monitoring/Rounds": "a new drawing: how often each subject comes round and what it brought back, each bead a way into it",
+      "part:legal/monitoring/NextLooks": "the days to come with whose turn each is, in place of a column that said the same day nine times",
+      "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
+      "part:legal/monitoring/LookFacts": "when, why, how it ended and whose books, as four short columns at the foot of a look",
+      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet",
+      "part:marks/OpenRing": {
+        "words": "a thin ring that opens at its top for the name that stands in it",
+        "looked": "dl2 at 1440 and 1920, both grounds"
+      }
+    }
+  },
+  "web:legal.presence": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "In which country may we have made ourselves taxable, and what is it about us there?",
+      "leads": "how many countries an adviser has to look at; then each country, its answer on amber beside what is on record there",
+      "why": "The answer and the record behind it lay under each other as two boxes of small text. The answer now stands large, and beside it what a rule reads: how many people, how many days, premises, who signs, and the time it has run, hatched while nobody has confirmed it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.crossBorder.presence.correct": "the form of the record with what it holds filled in",
+      "dialog:legal.crossBorder.presence.askConclusion@usePresenceActs": {
+        "words": "two fields and what happens to them",
+        "looked": "dl2 opened it at 390"
+      },
+      "dialog:legal.crossBorder.presence.conclude@usePresenceActs": {
+        "words": "it repeats the approved words and asks for none",
+        "looked": "opened by the test of the approved conclusion, not in a picture"
+      },
+      "part:legal/crossBorder/PresenceRows": {
+        "words": "what was counted large, the time it has run as a lane",
+        "looked": "dl2 opened the correction from it"
+      }
+    }
+  },
   "web:legal.rule": {
     "rethought": {
       "by": "dl2",
@@ -724,26 +1720,71 @@
       }
     }
   },
+  "web:legal.rule.write": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What will this rule say once it is saved, and what does it still want?",
+      "leads": "the rule read out in words as it stands so far, beside the boxes it is written in, with what is still needed named under it",
+      "why": "The form was a column of boxes with half the page empty, and what was missing was said only after a refusal. The rule now stands beside its boxes in words and changes with every choice: whom it reaches, what it gives, for which days, which cases it has to pass. A condition or a group that is not finished is an open line. The notes nobody has to write are folded."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:ConditionEditor.node.op": {
+        "words": "whether all or one of the conditions must hold, said again in the rule beside it",
+        "looked": "dl2 added a group and a condition at 1440"
+      },
+      "dialog:legal.law.caseOf": {
+        "words": "what happens, what is known, what the rule should say",
+        "looked": "dl2 opened it from 'Add a case' in English"
+      },
+      "dialog:legal.law.lookAt": {
+        "words": "the three things that decide what is looked at",
+        "looked": "dl2 opened it on people employed, in Arabic"
+      },
+      "form:WriteRulePage": {
+        "words": "six parts on one sheet, required first, notes folded, saving beside the rule as it reads",
+        "looked": "dl2 on a draft and on a new rule, 1440 and 390; not saved"
+      },
+      "part:legal/law/CasesEditor": {
+        "words": "the cases bare on the sheet, their expected answers in the rule beside",
+        "looked": "dl2 opened a new case"
+      },
+      "part:legal/law/ConditionEditor": {
+        "words": "each condition a ring, a group in a ring of its own",
+        "looked": "dl2 added both"
+      },
+      "part:legal/law/RuleSoFar": {
+        "words": "the rule in words while it is written",
+        "looked": "dl2 with a full draft and with nothing"
+      },
+      "part:legal/law/SaidConditions": {
+        "words": "conditions read out, unfinished ones open",
+        "looked": "dl2 added an empty condition and an empty group"
+      }
+    }
+  },
   "web:legal.rules": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which law is in force where, and what is being written?",
       "leads": "One sheet of subjects and places: every version in force stands where it belongs, what is not in force is hatched, and an empty place is a subject nobody recorded there. What is being prepared grips into it on lime with how many of its rules are ready.",
       "why": "The table of packs and the list of what is in hand are one sheet and one block; the days nearly all of them hold for are said once."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
-      "dialog:legal.law.bringIn": {
-        "words": "Opens from the head of the sheet",
-        "looked": "dl2, in the browser and in the test of the page"
-      },
-      "part:legal/law/BringPack": {
-        "words": "Its steps are as they were",
-        "looked": "dl2, in the browser and in the test of the page"
+      "dialog:legal.law.bringIn": "a file, read first and shown before anything is kept",
+      "part:legal/law/BringPack": "a pack brought in from a file: what the file holds is read first and shown, with nothing kept",
+      "part:legal/law/LawGrid": {
+        "words": "the law on record as one sheet: a subject a row, a place a column, and where they meet the version that is held there",
+        "looked": "dl2 at 1440, with a version being prepared under one in force"
       }
     }
   },
@@ -830,79 +1871,55 @@
   "web:legal.source": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Is this source read in time, has it changed, and what of it is on record?",
       "leads": "How its reading stands in words, over one lane of days from the last reading to today with a post where the next is due, and every reading under it. Beside it on lime the change that waits, or else what the source is.",
       "why": "Five boxes under a head became a first window and one sheet. The changes left their table: what waits is on the signal with its way in, what was settled is a part of the sheet. Last read and how often are the captions of the lane. What the source is became a block of sky with the act that corrects it; texts, copies and how it is looked after are parts of one sheet."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
-      "dialog:legal.source.correctOf@SourcePage": {
-        "words": "Opens from the block that says what the source is",
-        "looked": "dl2: not opened"
-      },
-      "dialog:legal.source.recordText": {
-        "words": "From the head of the texts",
-        "looked": "dl2 opened it in the browser"
-      },
-      "dialog:legal.source.compareOf": {
-        "words": "From the row of the text",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
+      "dialog:legal.source.correctOf@SourcePage": "the facts of the source with what they hold",
+      "dialog:legal.source.recordText": "the text with the days it applies, required first",
+      "dialog:legal.source.compareOf": "how the text came out beside the original, and who held it there",
       "dialog:legal.source.*Of": {
-        "words": "From the row of the text",
-        "looked": "dl2: not opened; the test of the page opens them"
+        "words": "the text it is about in its title, the reason, and what follows for the rules that quote it",
+        "looked": "dl2 opened 'Take back' at 1440"
       },
-      "dialog:legal.source.nameReader": {
-        "words": "From the row of who gets its changes",
-        "looked": "dl2: not opened; the test of the page opens it"
-      },
+      "dialog:legal.source.nameReader": "one person, and what comes to them",
       "dialog:legal.source.*": {
-        "words": "From the row of the network",
-        "looked": "dl2: not opened"
+        "words": "what stops or starts, said in one sentence before the button",
+        "looked": "dl2 opened 'Stop reading' at 1440"
       },
       "dialog:legal.source.review.*": {
-        "words": "From the row that says whether it may be quoted",
-        "looked": "dl2: not opened; the test of the page opens it"
+        "words": "a note and the word of the decision on its button",
+        "looked": "dl2 opened 'Stop using it' at 1440"
       },
       "dialog:legal.lawSearch.one.takeUp": {
-        "words": "As it was, on a source that was found and not entered",
-        "looked": "dl2: not opened; no such source was looked at"
+        "words": "what makes a found page a source, filled in with what was read of it",
+        "looked": "dl2 opened it from a found page, in Arabic at 1440"
       },
       "dialog:legal.lawSearch.one.setAside": {
-        "words": "As it was",
-        "looked": "dl2: not opened"
+        "words": "one reason, and what becomes of the page",
+        "looked": "dl2 opened it from a found page, dark at 1440"
       },
       "part:legal/source/ReadingLane": {
-        "words": "New: the drawing of the lead",
-        "looked": "dl2, in the pictures of a source read in time and of one never read"
+        "words": "how one source is read, as one lane of days: it begins on the day of the last reading and is solid up to today; the day the next reading is due stands on it as a post, so a reading that is late runs past it",
+        "looked": "dl2 at 1440, on a source never read"
       },
-      "part:legal/source/Looks": {
-        "words": "Came up from the foot of the page into the lead, under the lane",
-        "looked": "dl2, in the pictures"
-      },
+      "part:legal/source/Looks": "every time this source was read or could not be, the latest first",
       "part:legal/source/SourceFacts": {
-        "words": "New: the facts on the block of sky, with the address",
-        "looked": "dl2, in the pictures"
+        "words": "what a source is, as facts on the ground they are given, with its address on the web at the foot",
+        "looked": "dl2 at 1440"
       },
-      "part:legal/source/TextsOnRecord": {
-        "words": "The first part of the sheet, its table to the edges",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/source/Copies": {
-        "words": "A part of the sheet",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/SourceCare": {
-        "words": "A part of the sheet, its three rows without a ground of their own",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
+      "part:legal/source/TextsOnRecord": "the texts recorded from one source, each with the days it applies, who compared it with the original and whether rules may quote it",
+      "part:legal/source/Copies": "every copy of a source's text that came in, however it came",
+      "part:legal/source/SourceCare": "what people have decided about one source: whether it may be quoted, whether this platform may read it, and who is told when it changes",
       "part:legal/search/FoundSource": {
-        "words": "As it was: for a source found by itself it is still the whole first window",
-        "looked": "dl2: not looked at"
+        "words": "the day the found text takes effect with the sentence it was read from, beside the one decision there is about it; its words and how it was found on the sheet",
+        "looked": "dl2 at 1440 in both languages and grounds, and at 390. Taken up and set aside only in the test."
       }
     },
     "exceptions": [
@@ -915,104 +1932,62 @@
   "web:legal.sources": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Is the law being read where it is published, and what changed there that nobody has decided on?",
       "leads": "How many sources were read in time, over a lane for each watched source from its last reading to today with the day the next was due as a post; what is late, out of reach or unwatched is a press that narrows the list. Beside it on lime the texts that changed and wait.",
-      "why": "The count of states and the table of changes became the lanes and the block of what waits. Rules that contradict each other, texts nobody compared, the places somebody signed for and the list follow in that order; what was found by itself and where it is looked for stay parts behind the tabs of the page."
+      "why": "The count of states and the table of changes became the lanes and the block of what waits. Rules that contradict each other, texts nobody compared, the places somebody signed for and the list follow in that order; what was found by itself and where it is looked for stay parts behind the tabs of the page. Behind the tabs, the number of found pages leads what was found, and whether the law is looked for by itself leads the search, with what today has taken of each measure of a day on a bar."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
-      "tabs:SourcesPage.part": "The three parts stay tabs, because one asks nothing for another and each is read alone",
-      "tabs:ChangeFeed.shown": "Waiting, accepted and refused are a switch in the head of the lime block",
-      "tabs:FoundPages.state": "As it was; this part was not laid out anew",
-      "filter:FoundPages": "As it was; this part was not laid out anew",
-      "filter:SourceTable": "State and kind stand over the list; a press on a line of the lead sets the state",
-      "dialog:legal.source.add": {
-        "words": "Opens from the head of the lead",
-        "looked": "dl2 opened it in the browser"
-      },
-      "dialog:legal.source.signFor": {
-        "words": "From the row of the place",
-        "looked": "dl2: not opened; the tour presses it"
-      },
-      "dialog:legal.source.askToSignFor": {
-        "words": "From the row of the place",
-        "looked": "dl2: not opened; the tour presses it"
-      },
+      "tabs:SourcesPage.part": "what is on record, what was found by itself, and how it is searched",
+      "tabs:ChangeFeed.shown": "which changed texts are looked at, over the texts themselves",
+      "tabs:FoundPages.state": "what became of a found page: only observed, taken up, set aside",
+      "filter:FoundPages": "the subject, over the found pages",
+      "filter:SourceTable": "the search and the narrowing over the list of sources",
+      "dialog:legal.source.add": "what a source has to have first, the rest folded",
+      "dialog:legal.source.signFor": "what is signed for, by name of the place",
+      "dialog:legal.source.askToSignFor": "who is asked to sign for which place",
       "dialog:SettledEarlier.versions": {
-        "words": "As it was",
-        "looked": "dl2: not opened; nothing was settled earlier in the invented world"
+        "words": "the two versions beside each other",
+        "looked": "opened only in the test of the page: the invented world does not draw it"
       },
-      "dialog:legal.lawSearch.company.form": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not opened"
-      },
-      "dialog:legal.lawSearch.company.ask": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not opened"
-      },
-      "dialog:legal.lawSearch.rules.form": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not opened"
-      },
+      "dialog:legal.lawSearch.company.form": "what one company wants looked for, its choices as they stand",
+      "dialog:legal.lawSearch.company.ask": "one place to search, asked for on the account of one company",
+      "dialog:legal.lawSearch.rules.form": "the limits of the search with what they hold",
       "dialog:legal.lawSearch.sites.add": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not opened"
+        "words": "the site and what it is first, then where to begin",
+        "looked": "dl2 opened 'Name a site' at 1440"
       },
-      "dialog:legal.lawSearch.sites.removeOf": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not opened"
-      },
+      "dialog:legal.lawSearch.sites.removeOf": "which site is taken off, and what follows",
       "part:legal/source/WatchLanes": {
-        "words": "New: the drawing of the lead",
-        "looked": "dl2, in the pictures"
+        "words": "how long ago each source that is watched was read: a lane that ends today and begins on the day of the last reading",
+        "looked": "dl2 at 1440, both themes and both languages"
       },
-      "part:legal/source/ChangeFeed": {
-        "words": "The block on lime",
-        "looked": "dl2, in the pictures and in the test of the page"
-      },
-      "part:legal/source/DisagreeingRules": {
-        "words": "Pairs by place under the first window; they still stand as boxes within a box",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/UncomparedTexts": {
-        "words": "As it was",
-        "looked": "dl2, in the pictures"
-      },
+      "part:legal/source/ChangeFeed": "changed texts: those waiting for a person, those announced and not in force yet, and those settled",
+      "part:legal/source/DisagreeingRules": "two rules that clash face to face with a broken line between them, no box in a box",
+      "part:legal/source/UncomparedTexts": "rules that are in force on a text nobody has held beside the original",
       "part:legal/source/TextsAskedFor": {
-        "words": "As it was",
-        "looked": "dl2: nothing is asked for in the invented world"
+        "words": "sources this platform could not read",
+        "looked": "opened only in the test of the page: the invented world does not draw it"
       },
       "part:legal/source/SettledEarlier": {
-        "words": "As it was",
-        "looked": "dl2: nothing of it in the invented world"
+        "words": "what was handed in or examined under a version of a rule that another version now governs",
+        "looked": "opened only in the test of the page: the invented world does not draw it"
       },
-      "part:legal/source/PlacesSigned": {
-        "words": "The table of places, with those that have nothing on record as names under it",
-        "looked": "dl2, in the pictures"
-      },
-      "part:legal/source/SourceTable": {
-        "words": "The list, last on the page",
-        "looked": "dl2, in the pictures"
-      },
+      "part:legal/source/PlacesSigned": "for each country and place: how far it is supported, what is on record, how much of it a person compared with the official text, and who signed for it",
+      "part:legal/source/SourceTable": "every place the law is read from: whether it was read in time, when that was, and who is told when it changes",
       "part:legal/search/CompanySearch": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not looked at"
+        "words": "what one company wants looked for on its own account and what was asked for on it, as two parts of one sheet",
+        "looked": "dl2 at 1440 in both languages and grounds"
       },
       "part:legal/search/SearchRules": {
-        "words": "As it was, behind the third tab",
-        "looked": "dl2: not looked at"
+        "words": "whether the law is looked for by itself, in one large word, what today has taken of each measure of a day on a bar, and beside it the sites named or ruled out",
+        "looked": "dl2 at 1440 in both languages and grounds, and at 390"
       }
-    },
-    "exceptions": [
-      {
-        "what": "the parts 'found by itself' and 'where it is looked for'",
-        "why": "They were not laid out anew: they wear the new parts and keep their old order."
-      }
-    ]
+    }
   },
   "web:legal.technology": {
     "rethought": {
