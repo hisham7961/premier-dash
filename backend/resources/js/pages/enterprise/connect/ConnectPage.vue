@@ -175,7 +175,7 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
               <div class="step__head">
                 <h3 :id="`step-${one.key}`">{{ say(one.title, locale) }}</h3>
                 <StatusChip v-if="one.state === 'waits'" :tone="STEP.waits" :label="word('waits')" /><span v-else class="asUsual">{{ word(one.state) }}</span>
-                <UiButton v-if="canChange(one)" size="sm" variant="ghost" :aria-expanded="opened === one.key" :aria-label="calledBy(t('enterprise.center.account.act.change'), say(one.title, locale), locale)" @click="change(one)">{{ t('enterprise.center.account.act.change') }}</UiButton>
+                <UiButton v-if="canChange(one)" size="sm" variant="ghost" :aria-expanded="opened === one.key" :aria-label="calledBy(t('enterprise.center.account.act.change'), say(one.title, locale))" @click="change(one)">{{ t('enterprise.center.account.act.change') }}</UiButton>
               </div>
               <p v-if="one !== inHand">{{ isolateFigures(say(one.says, locale)) }}</p>
               <p v-if="one.key === 'server' && one.state === 'waits' && one !== inHand">{{ word('serverWaits') }} <OpenableLink to="/enterprise/integrations/hosts">{{ word('servers') }}</OpenableLink></p>

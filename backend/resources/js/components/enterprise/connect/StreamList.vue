@@ -72,7 +72,7 @@ const turnOff = (one) => dialog.ask({
 });
 const span = () => [{ key: 'from', type: 'date', label: word('first'), required: true }, { key: 'to', type: 'date', label: word('last'), required: true }];
 const run = (one, body) => api.post(`${at.value}/${one.dataset.code}/runs`, body);
-const now = (one) => dialog.ask({ title: word('now'), body: say(one.dataset, locale.value), action: word('now'), said: word('asked'), fields: [], send: () => run(one, { mode: 'incremental' }) });
+const now = (one) => dialog.ask({ title: word('now'), about: say(one.dataset, locale.value), note: props.source.name, action: word('now'), said: word('asked'), fields: [], send: () => run(one, { mode: 'incremental' }) });
 const days = (one) => dialog.ask({ title: word('daysTitle', what(one)), action: word('days'), said: word('asked'), fields: span(), send: (body) => run(one, { mode: 'backfill', ...body }) });
 /** The first gap is offered as it stands, so that what is missing is one press away. */
 const fill = (one) => dialog.ask({
