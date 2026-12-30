@@ -412,7 +412,7 @@ export default {
         expected: 'Expected',
         range: 'Range',
         noRange: 'No range: too few months to tell one',
-        actual: 'Came in',
+        actual: 'Came in', cameIn: 'came in {what}',
         offBy: 'Off by',
         state: 'State',
         inside: 'Within the range',

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36738,
-    "web_count": 33834,
+    "count": 36739,
+    "web_count": 33835,
     "handset_count": 22786,
     "keys": [
         "abc.bandCount",
@@ -25667,6 +25667,7 @@
         "strategy.guard.forecasts.basisOf.one",
         "strategy.guard.forecasts.basisOf.other",
         "strategy.guard.forecasts.basisOfOne",
+        "strategy.guard.forecasts.cameIn",
         "strategy.guard.forecasts.checked",
         "strategy.guard.forecasts.days",
         "strategy.guard.forecasts.drawn",
