@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1395 | 851 | 1562 | 2 |
+| Parts | 1396 | 851 | 1563 | 2 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3159 | 1624 | 3345 | 6 |
+| All | 3160 | 1624 | 3346 | 6 |
 
 15 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
 | Settings and administration (`settings`) | 78 | 38 | 45 | 52 |
-| Between the centers (`shared`) | 461 | 1 | 828 | 1294 |
+| Between the centers (`shared`) | 461 | 1 | 829 | 1295 |
 
 ## Entrance (30 lines, 4 surfaces within them)
 
@@ -805,17 +805,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `web:strategy.site` | T5 Record | `/strategy/sources/sites/:host` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.readPage` | T5 Record | `/strategy/sources/pages/:page` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.run` | T5 Record | `/strategy/research/runs/:run` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecord` | T5 Record | `/strategy/portfolio/records/:record` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wk· | `web:strategy.request` | T5 Record | `/strategy/decisions/requests/:request` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCompare` | T10 Comparison | `/strategy/portfolio/compare` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioCapital` | T3 Register | `/strategy/portfolio/capital` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.portfolioRecords` | T3 Register | `/strategy/portfolio/records` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brand` | T5 Record | `/strategy/brands/:brand` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.watched` | T5 Record | `/strategy/watched/:item` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.find` | T5 Record | `/strategy/finds/:find` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.watchlist` | T5 Record | `/strategy/watchlists/:watchlist` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.watched` | T5 Record | `/strategy/watched/:item` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presenceSite` | T5 Record | `/strategy/presence/:site` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.rival` | T5 Record | `/strategy/competitors/:party` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:strategy.entry` | T5 Record | `/strategy/expansion/:entry` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -832,17 +832,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:strategy.decision` | T5 Record | `/strategy/decisions/:decision` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··k· | `web:strategy.brief` | T6 Paper | `/strategy/briefings/:brief` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
-| r···· | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.reputation` | T2 Analysis | `/strategy/reputation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -870,7 +870,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:strategy.portfolio` | T2 Analysis | `/strategy/portfolio` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1245,8 +1245,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `tabs:PapersPage.filters.state` | tabs | pages/strategy/chances/PapersPage.vue, on 2 pages |  |
 | ····· | `tabs:PipelinePage.view` | tabs | pages/strategy/chances/PipelinePage.vue, on 2 pages |  |
 | ····· | `tabs:BrandsPage.tab` | tabs | pages/strategy/know/BrandsPage.vue, on 2 pages |  |
-| ····· | `tabs:KnowledgePage.tab` | tabs | pages/strategy/know/KnowledgePage.vue, on 2 pages |  |
-| ····· | `tabs:FindsPage.filters.strength` | tabs | pages/strategy/look/FindsPage.vue, on 2 pages |  |
+| ····j | `tabs:KnowledgePage.tab` | tabs | pages/strategy/know/KnowledgePage.vue, on 2 pages |  |
+| ····j | `tabs:FindsPage.filters.strength` | tabs | pages/strategy/look/FindsPage.vue, on 2 pages |  |
 | ···k· | `tabs:BriefingPage.show` | tabs | pages/strategy/office/BriefingPage.vue, on 2 pages, not reached: no press led to it |  |
 | ··wk· | `tabs:TowerPage.days@TowerPage` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
 | ··wk· | `tabs:TowerPage.days@TowerPage~2` | tabs | pages/strategy/office/TowerPage.vue, on 2 pages, not reached: no press led to it |  |
@@ -1287,7 +1287,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:legal.handOver.title` | dialog | components/legal/work/HandOver.vue, on 21 pages |  |
 | ··w·· | `dialog:planning.refuse` | dialog | components/planning/WaitingRequest.vue, on 3 pages |  |
 | ····· | `dialog:DecisionBar.press` | dialog | components/strategy/DecisionBar.vue, on 33 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 14 pages |  |
+| ····j | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 14 pages |  |
 | ····· | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 4 pages |  |
 | ····· | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
 | ····· | `dialog:strategy.web.saved.title` | dialog | components/strategy/SavedViews.vue |  |
@@ -1297,17 +1297,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:BoardInbox.doIt` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:strategy.board.calibration.take` | dialog | components/strategy/board/CalibrationRows.vue, on 2 pages, not reached: no press led to it |  |
 | ··wk· | `dialog:LessonRows.review` | dialog | components/strategy/board/LessonRows.vue, on 3 pages, not reached: it is called by a name the source does not say |  |
-| ····· | `dialog:strategy.board.report.title` | dialog | components/strategy/board/ResearchReport.vue, on 2 pages |  |
-| ····· | `dialog:strategy.fetch.lists.add` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
-| ····· | `dialog:strategy.fetch.lists.removeOne` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
-| ····· | `dialog:strategy.fetch.sites.close` | dialog | components/strategy/fetch/ReadSites.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.fetch.ways.*.name` | dialog | components/strategy/fetch/WaysToTheWeb.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `dialog:strategy.board.report.title` | dialog | components/strategy/board/ResearchReport.vue, on 2 pages |  |
+| ····j | `dialog:strategy.fetch.lists.add` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
+| ····j | `dialog:strategy.fetch.lists.removeOne` | dialog | components/strategy/fetch/PublicLists.vue, on 2 pages |  |
+| ····j | `dialog:strategy.fetch.sites.close` | dialog | components/strategy/fetch/ReadSites.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `dialog:strategy.fetch.ways.*.name` | dialog | components/strategy/fetch/WaysToTheWeb.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:strategy.guard.ways.chooseTitle` | dialog | components/strategy/guard/IncidentWays.vue, on 2 pages |  |
-| ····· | `dialog:strategy.know.papers.bringTitle` | dialog | components/strategy/know/BroughtPapers.vue, on 3 pages |  |
-| ····· | `dialog:strategy.know.imports.bringTitle` | dialog | components/strategy/know/BroughtTables.vue, on 2 pages |  |
+| ····j | `dialog:strategy.know.papers.bringTitle` | dialog | components/strategy/know/BroughtPapers.vue, on 3 pages |  |
+| ····j | `dialog:strategy.know.imports.bringTitle` | dialog | components/strategy/know/BroughtTables.vue, on 2 pages |  |
 | ····· | `dialog:strategy.parts.evidence.openOf@ConflictPairs` | dialog | components/strategy/know/ConflictPairs.vue, on 2 pages |  |
-| ····· | `dialog:strategy.know.fact.askTitle` | dialog | components/strategy/know/FactRecord.vue, on 2 pages |  |
-| ····· | `dialog:strategy.know.versions.makeTitle` | dialog | components/strategy/know/ProfileVersions.vue, on 2 pages |  |
+| ····j | `dialog:strategy.know.fact.askTitle` | dialog | components/strategy/know/FactRecord.vue, on 2 pages |  |
+| ····j | `dialog:strategy.know.versions.makeTitle` | dialog | components/strategy/know/ProfileVersions.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.entry.giveTitle` | dialog | components/strategy/markets/EntryAsks.vue, on 2 pages, not reached: no press led to it |  |
 | ··wk· | `dialog:strategy.office.office.addReport` | dialog | components/strategy/office/MeetingReports.vue, on 2 pages, not reached: no press led to it |  |
 | ···k· | `dialog:strategy.office.write.title` | dialog | components/strategy/office/WriteBrief.vue, on 4 pages |  |
@@ -1325,14 +1325,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.rivals.overview.changeTerms` | dialog | components/strategy/rivals/RivalOverview.vue, on 2 pages |  |
 | ····· | `dialog:strategy.rivals.read.add` | dialog | components/strategy/rivals/RivalPages.vue, on 2 pages |  |
 | ····· | `dialog:strategy.rivals.seen.add` | dialog | components/strategy/rivals/RivalSightings.vue, on 2 pages |  |
-| ····· | `dialog:strategy.spend.everybody.limits` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
-| ····· | `dialog:strategy.spend.still.pauseAll` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
-| ····· | `dialog:strategy.spend.everybody.formTitle` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
-| ····· | `dialog:EveryCompany` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
+| ····j | `dialog:strategy.spend.everybody.limits` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····j | `dialog:strategy.spend.still.pauseAll` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····j | `dialog:strategy.spend.everybody.formTitle` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages |  |
+| ····j | `dialog:EveryCompany` | dialog | components/strategy/spend/EveryCompany.vue, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:strategy.spend.advice.acceptTitle` | dialog | components/strategy/spend/ModelAdvice.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.spend.budgets.*` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.spend.budgets.*Title` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.spend.still.pauseTitle` | dialog | components/strategy/spend/SpendSignal.vue, on 2 pages |  |
+| ····j | `dialog:strategy.spend.budgets.*` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `dialog:strategy.spend.budgets.*Title` | dialog | components/strategy/spend/ResearchBudgets.vue, on 2 pages, not reached: no press led to it |  |
+| ····j | `dialog:strategy.spend.still.pauseTitle` | dialog | components/strategy/spend/SpendSignal.vue, on 2 pages |  |
 | ····· | `dialog:workforce.shell.saved.title` | dialog | components/workforce/KeptViews.vue |  |
 | ····· | `dialog:workforce.shell.bar.shownFor` | dialog | components/workforce/OfficeSheet.vue |  |
 | ·s·kj | `dialog:workforce.arrange.hand.giveBackTitle@ModesPart` | question | components/workforce/arrange/ModesPart.vue, on 3 pages |  |
@@ -1507,13 +1507,13 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:strategy.group.portfolio.fileTitle` | dialog | pages/strategy/group/PortfolioPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.guard.guardian.settings` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.guard.guardian.limits` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
-| ····· | `dialog:strategy.look.exclusions.add` | dialog | pages/strategy/look/ExclusionsPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.exclusions.add` | dialog | pages/strategy/look/ExclusionsPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.look.find.sameTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.look.find.correctTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages |  |
-| ····· | `dialog:strategy.look.item.change` | dialog | pages/strategy/look/WatchedPage.vue, on 2 pages |  |
-| ····· | `dialog:strategy.look.watch.changeList` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
-| ····· | `dialog:strategy.look.watch.add` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
-| ····· | `dialog:strategy.look.watch.newList` | dialog | pages/strategy/look/WatchlistsPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.find.correctTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.item.change` | dialog | pages/strategy/look/WatchedPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.watch.changeList` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.watch.add` | dialog | pages/strategy/look/WatchlistPage.vue, on 2 pages |  |
+| ····j | `dialog:strategy.look.watch.newList` | dialog | pages/strategy/look/WatchlistsPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.expansion.choose` | dialog | pages/strategy/markets/ExpansionPage.vue, on 2 pages |  |
 | ····· | `dialog:strategy.markets.market.setAsideTitle` | dialog | pages/strategy/markets/MarketsPage.vue, on 2 pages |  |
 | ··wk· | `dialog:strategy.plans.list.compareTitle` | dialog | pages/strategy/plans/PlansPage.vue, on 2 pages |  |
@@ -1589,8 +1589,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:PerformanceBeside` | filter | components/strategy/group/PerformanceBeside.vue, on 2 pages |  |
 | ····· | `filter:AssetList` | filter | components/strategy/know/AssetList.vue, on 2 pages |  |
 | ····· | `filter:BrandList` | filter | components/strategy/know/BrandList.vue, on 2 pages |  |
-| ····· | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
-| ····· | `form:ImportRecord` | form | components/strategy/know/ImportRecord.vue, on 2 pages |  |
+| ····j | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
+| ····j | `form:ImportRecord` | form | components/strategy/know/ImportRecord.vue, on 2 pages |  |
 | ····· | `filter:OfferList` | filter | components/strategy/know/OfferList.vue, on 2 pages |  |
 | ···k· | `steps:QuestionList` | steps | components/strategy/know/QuestionList.vue, on 2 pages |  |
 | ···k· | `panel:QuestionPanel` | panel | components/strategy/know/QuestionPanel.vue, on 2 pages |  |
@@ -1649,8 +1649,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
 | ····· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
 | ···k· | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
-| ····· | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
-| ····· | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
+| ····j | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
+| ····j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |
 | ···k· | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
 | ··wk· | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | ···k· | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |

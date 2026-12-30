@@ -140,6 +140,34 @@ export function tradedNotes(lines, say) {
     ];
 }
 
+/** The lines that have no figure, by the reason they have none: `[{ text, names, toDo, path }]`, each reason once with what would settle it. */
+export function linesWithoutFigure(lines, { t, locale }) {
+    const by = Map.groupBy(lines.filter(({ amount }) => amount?.state === 'unavailable'), ({ amount, to_do: toDo }) => JSON.stringify([unavailableText(amount, t, locale), saidIn(toDo, locale)]));
+
+    return [...by].map(([key, some]) => {
+        const [text, toDo] = JSON.parse(key);
+
+        return { text, toDo, path: some[0].to_do?.path ?? null, names: lineNames(some, { locale }) };
+    });
+}
+
+/** The least and the most an amount can be, as shares of `most`, for a bar. Null where it has no length: no figure, or one below nought. */
+export function reachOf(metric, most) {
+    if (!metric || !(most > 0)) return null;
+    const [low, high] = metric.state === 'range' ? [Number(metric.low), Number(metric.high)] : [Number(metric.value), Number(metric.value)];
+    if (metric.state === 'unavailable' || !Number.isFinite(high) || high <= 0) return null;
+
+    return { low: Math.max(0, low) / most, high: high / most };
+}
+
+/** The longest of several amounts, to draw them against each other. Amounts in several currencies are not drawn. */
+export function longestOf(metrics) {
+    const known = metrics.filter((metric) => metric && metric.state !== 'unavailable');
+    if (new Set(known.map(({ currency }) => currency)).size !== 1) return 0;
+
+    return Math.max(0, ...known.map(({ state, value, high }) => Number(state === 'range' ? high : value)));
+}
+
 /** Sales by category as rows: each category, then the smaller ones together, then what is filed under none. */
 export const categoryRows = ({ rows, others, none }, { t, tn }) => [
     ...rows.map(({ category, amount }) => ({ id: `in ${category}`, called: { en: category }, amount })),

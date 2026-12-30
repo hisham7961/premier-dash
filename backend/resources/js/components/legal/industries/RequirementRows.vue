@@ -4,7 +4,8 @@
  * the exemptions that let it off.
  *
  * Two rules for the same thing are one row that names both. An exemption stays on the row after it
- * has ended, with the day it did.
+ * has ended, with the day it did. The list stands under the name of its country, so a row names the activities alone. What
+ * nobody could settle comes first, then what has a day, the nearest before the others.
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
@@ -24,19 +25,18 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const named = (codes) => activityNames(codes, props.activities, locale.value);
 
-const rows = computed(() => props.requirements.map((one) => {
-    const place = inLocale(one.jurisdiction, 'name', locale.value);
+const settled = ({ applicability }) => applicability !== 'unknown';
+const inTheirOrder = computed(() => props.requirements.toSorted((a, b) => settled(a) - settled(b) || (a.due_on ?? '9').localeCompare(b.due_on ?? '9')));
 
-    return {
+const rows = computed(() => inTheirOrder.value.map((one) => ({
         ...one,
         key: one.obligation_id,
         name: inLocale(one, 'title', locale.value),
-        about: one.activities.length > 0 ? t('legal.industries.because', { place, activities: named(one.activities) }) : place,
+        about: one.activities.length > 0 ? named(one.activities) : null,
         state: t(`legal.industries.applicability.${one.applicability}`),
         tone: APPLICABILITY_TONES[one.applicability],
         aside: one.due_on ? `${t('legal.industries.due')} ${formatDate(one.due_on, locale.value)}` : null,
-    };
-}));
+})));
 
 const facts = (one) => [
     { key: 'period', label: t('legal.industries.period'), value: one.period_start ? formatDateRange(one.period_start, one.period_end, locale.value) : null },
@@ -94,9 +94,9 @@ const letOff = (one) => [
 
 <style scoped>
 .parts { display: grid; gap: var(--space-3) var(--space-6); }
-@media (min-width: 1000px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+@container (min-width: 40rem) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rules { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.rules__name { font-size: var(--type-1); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.rules__line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.rules__name { font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
+.rules__line { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

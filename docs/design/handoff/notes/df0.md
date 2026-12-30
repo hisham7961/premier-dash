@@ -65,3 +65,5 @@ was seen with the plan read as approved in the browser alone.
   scoped class is called like the root of a part in it); most are harmless, none was checked but the one here.
 - Falls writes its share at 24 or 30, Statement and Waterfall take spaces and corners of the scale, no statement has rules at its totals.
 - "A heading that states the finding" in `clothes.md` is a name with its period or count; "bands as thick" is the dial. The tour says both wrongly.
+- `Way` says beside each station whether it is done, not done yet or late; its marks were drawn only, so "matched" and "not matched" sounded alike.
+- Left: on `cash-flow` in English at 390 the three choices take three rows and the day that leads begins in the lower part of the first half of the window.
