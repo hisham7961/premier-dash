@@ -59,7 +59,7 @@ const method = computed(() => [...new Set(companies.value.flatMap(({ charts }) =
           <figcaption>
             <p v-if="chart.book"><bdi>{{ chart.book }}</bdi></p>
             <p>{{ sentenceOf(ahead.title, locale) }} <span>{{ isolateFigures(chart.month) }}</span></p>
-            <p class="ahead__likely"><FigureText :metric="{ state: 'estimated', value: chart.likely, currency: chart.currency, decimals: chart.decimals }" kind="money" :decimals="0" /></p>
+            <p class="ahead__likely"><FigureText :metric="{ state: 'estimated', value: chart.likely, currency: chart.currency, decimals: chart.decimals }" kind="money" /></p>
             <p v-if="chart.between">{{ isolateFigures(chart.between) }}</p>
           </figcaption>
           <ForecastChart :history="chart.history" :points="chart.points" :currency="chart.currency" :currency-decimals="chart.decimals" :grain="chart.grain" :height="240" :label="chart.book ?? one.name" />

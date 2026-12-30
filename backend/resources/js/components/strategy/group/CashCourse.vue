@@ -23,7 +23,7 @@ const bars = computed(() => props.values.map((one) => {
 </template>
 
 <style scoped>
-.course { position: relative; display: flex; gap: 3px; block-size: 120px; }
+.course { position: relative; display: flex; gap: var(--space-1); block-size: 120px; }
 .course > span { position: relative; flex: 1 1 0; }
 .course > span i { position: absolute; inset-inline: 0; min-block-size: 2px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--teal-hue) 0 3px, transparent 3px 6px); }
 .course > span i.is-out { background: repeating-linear-gradient(135deg, var(--coral-hue) 0 3px, transparent 3px 6px); }

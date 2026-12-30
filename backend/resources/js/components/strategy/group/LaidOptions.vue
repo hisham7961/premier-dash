@@ -100,7 +100,7 @@ const how = computed(() => props.worked.criteria.map((one) => ({ key: one.key, l
 </template>
 
 <style scoped>
-.laid, .laid__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid-gap, var(--space-3)); }
+.laid, .laid__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .laid.laid > * { grid-column: 1 / -1; }
 @media (min-width: 1100px) { .laid__pair { grid-template-columns: repeat(12, minmax(0, 1fr)); } .laid__pair > :only-child { grid-column: 1 / -1; } }
 .laid__spread { display: grid; gap: var(--space-4); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }

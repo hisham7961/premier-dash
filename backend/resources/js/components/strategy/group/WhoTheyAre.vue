@@ -108,7 +108,7 @@ const has = (as) => rows.value.some(({ places }) => places.some((one) => one.as 
 .who i { position: relative; flex: none; box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); }
 .who i.is-sells { background: linear-gradient(var(--sky-lit), var(--sky-hue)); }
 .who i.is-plans { border: 4px solid var(--sky-hue); background: var(--tile); }
-.who i.is-none { inline-size: 10px; block-size: 10px; margin: 5px; border: 2px solid var(--text-3); background: var(--tile); }
+.who i.is-none { inline-size: 10px; block-size: 10px; margin: var(--space-1); border: 2px solid var(--text-3); background: var(--tile); }
 .who__thread small { color: var(--text-2); }
 .who__silent { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--bead); color: var(--text-2); }
 .who__silent i { flex: 0 1 6rem; block-size: 2px; border-radius: 0; background: repeating-linear-gradient(to right, var(--text-3) 0 6px, transparent 6px 12px); }

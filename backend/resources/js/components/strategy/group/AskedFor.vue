@@ -75,7 +75,7 @@ const isUnsaid = computed(() => groups.value.some(({ lines }) => lines.some(({ b
 .asked__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .asked small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .asked__line { display: grid; gap: var(--space-2); min-width: 0; }
-.asked__bar { display: flex; gap: 2px; block-size: 32px; }
+.asked__bar { display: flex; gap: var(--space-1); block-size: 32px; }
 .asked__bar :deep(svg) { flex: none; min-inline-size: 6px; block-size: 100%; }
 .asked p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .asked p b { font-weight: var(--weight-name); color: var(--text); }
