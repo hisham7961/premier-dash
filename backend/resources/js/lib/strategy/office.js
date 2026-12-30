@@ -79,6 +79,10 @@ export const hourName = (hour) => `${String(hour).padStart(2, '0')}:00`;
 /** How a card stands, what presses most first. */
 const PRESSES = ['act', 'watch', 'unknown', 'plain', 'good'];
 
+/** How a matter can stand, what presses most first, each with its colour. A state without a word of its own presses nobody. */
+export const STANDS = { act: 'coral', watch: 'amber', unknown: 'graphite', plain: 'sky', good: 'teal' };
+export const standOf = ({ state }) => (state in STANDS ? state : 'plain');
+
 /** What several companies say to one question, a line for each card: what presses at any of them comes first. */
 export const linesOfTheGroup = (question, companies, titleOf) => {
     const titles = new Map();

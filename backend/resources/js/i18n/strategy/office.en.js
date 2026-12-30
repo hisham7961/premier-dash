@@ -32,6 +32,7 @@ export default {
         note: 'Each company stands for itself. Nothing is added up and nothing is put in order.',
         failed: 'This company could not be asked.',
         noCard: 'Nothing reported',
+        alikeTitle: 'Stands the same in every company',
         partsFailed: { one: 'One part could not be asked', other: '{n} parts could not be asked' },
         madeAt: 'Worked out {at}',
         leftOut: 'Left out, because not all of it is open to you or the center is off for it: {names}.',
