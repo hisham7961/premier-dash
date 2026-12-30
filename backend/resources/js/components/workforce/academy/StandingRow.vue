@@ -24,7 +24,7 @@ const openable = useOpenable();
 const to = computed(() => openable(`/workforce/academy/employees/${props.row.employee.id}`));
 /** The role is told where the office calls the employee something else. */
 const role = computed(() => (props.row.role?.name.en === props.row.employee.title ? null : props.row.role?.name[locale.value]));
-const about = computed(() => [role.value, inLocale(props.row.department, 'name', locale.value)].filter(Boolean));
+const about = computed(() => [inLocale(props.row.employee, 'title', locale.value), role.value, inLocale(props.row.department, 'name', locale.value)].filter(Boolean));
 const holds = computed(() => props.row.holds);
 const may = computed(() => holds.value.covers.map(({ key, name }) => ({ key, name: name[locale.value] })));
 const missing = computed(() => props.row.skills - may.value.length);
