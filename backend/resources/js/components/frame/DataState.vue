@@ -67,5 +67,6 @@ const isOld = computed(() => quiet.value.some(({ kind }) => kind !== 'demo'));
 .told__account { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-4); color: var(--text-2); }
 .told__note { padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); color: var(--text-2); }
 .told__note strong { display: block; color: var(--text); }
-@media (max-width: 899px) { .state :deep(.drop__opener) { width: 40px; min-height: 40px; padding: 0; } .state__words { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }
+@media (max-width: 1239px) { .state :deep(.drop__opener) { inline-size: 48px; padding: 0; } .state__words { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
+@media (max-width: 899px) { .state :deep(.drop__opener) { inline-size: 40px; min-height: 40px; } }
 </style>

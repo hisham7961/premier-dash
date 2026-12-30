@@ -229,7 +229,7 @@
     {
       "page": "legal.taxReconciliation",
       "what": "^2026-12-28 \\\"(لم تتم مزامنة هذه البيانات|This data has not been synchronised)",
-      "why": "Where there is no difference the net tax leads and has no second piece, so why one side of it is missing is said once."
+      "why": "The difference leads whichever side is missing: it says that it is not available and why, and the figures of the books and of the rules stand once each on their own bar."
     },
     {
       "page": "legal.pricing-file",
@@ -249,7 +249,7 @@
     {
       "page": "legal.tax",
       "what": "^النسبة الأساسية، ونسبة مخفّضة",
-      "why": "The lines of the return that are in use are a list, a line each, in place of one sentence."
+      "why": "The lines of the return that are in use are marks, each with its own name, in place of one sentence."
     },
     {
       "page": "legal.supply-kinds",
@@ -260,6 +260,21 @@
       "page": "legal.supply-kinds",
       "what": "^GET /legal/entities/3/crossings/classifications\\?\\S*(search=ar|only=classified)\\S*, by a press$",
       "why": "Only for a company whose books hold no product: the page says so in one line, and there is nothing to search, choose from or list. For a company that sells something the list, its search and its choice stand, which crossBorderPages.test.mjs holds."
+    },
+    {
+      "page": "legal.otherTaxes",
+      "what": "^(2024(-01)?|12) \\\"(سنة|عدد الأشهر)|^(عدد الأشهر التي لا تذكر|لا توجد قاعدة معتمدة تنصّ على نسبة (لهذه الضريبة )?في هذه الفترة)",
+      "why": "They are of the year 2024, which the tour chose before and not after. Chosen by hand in the bar for the same company, the page says each of them in the same words: the rate no rule states, the taxes without one, and the twelve months whose entries say nothing."
+    },
+    {
+      "page": "legal.taxLedger.register",
+      "what": "^PUT /companies/selection sends",
+      "why": "The choice of companies is the frame's own and sends what is ticked in it; the tour pressed another of its lines."
+    },
+    {
+      "page": "legal.tax",
+      "what": "^\\\"حفظ\\\", 2 times before and 1 now",
+      "why": "The second is of the form that says which line of the return a tax is reported on. It opens on the taxes of the second company, chosen in the bar, and saves from there."
     }
   ]
 }

@@ -11,6 +11,7 @@ import StatusChip from '../../../components/StatusChip.vue';
 import TurnLines from '../../../components/enterprise/hub/TurnLines.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { SEVERITY, STATE, aboutOf, factOf, say } from '../../../lib/enterprise/hub.js';
+import { comma } from '../../../lib/bilingual.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -46,7 +47,7 @@ useWhileUnderWay(() => event.value?.turns.some(({ state }) => ['waiting', 'worki
           <li v-if="event.message">
             <h3>{{ word('trace.message') }}</h3>
             <p><StatusChip :tone="STATE[event.message.state.code]" :label="say(event.message.state, locale)" /> <bdi class="mono">{{ event.message.kind }}</bdi></p>
-            <p class="quiet">{{ at(event.message.received_at) }}, {{ isolateFigures(tn('enterprise.hub.trace.times', event.message.times)) }}</p>
+            <p class="quiet">{{ at(event.message.received_at) }}{{ comma(locale) }}{{ isolateFigures(tn('enterprise.hub.trace.times', event.message.times)) }}</p>
             <p v-if="read.length > 0" class="quiet">{{ isolateFigures(read.join(locale === 'ar' ? '، ' : ', ')) }}</p>
           </li>
           <li v-else-if="event.run_id"><h3>{{ word('trace.reading') }}</h3><p class="quiet">{{ word('trace.readingSays') }}</p></li>

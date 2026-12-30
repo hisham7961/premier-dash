@@ -17,7 +17,6 @@ import RegisterOpening from './opening/RegisterOpening.vue';
 import ResourceState from '../ResourceState.vue';
 import SaidBlock from './blocks/SaidBlock.vue';
 import SplitView from './SplitView.vue';
-import StateBlock from '../StateBlock.vue';
 import TileGrid from '../layout/TileGrid.vue';
 import UiButton from '../UiButton.vue';
 import UnknownOpening from './opening/UnknownOpening.vue';
@@ -27,8 +26,10 @@ import ViewFilters from './ViewFilters.vue';
 import ViewOpening from './opening/ViewOpening.vue';
 import WaitingOpening from './opening/WaitingOpening.vue';
 import { OPENINGS } from '../../lib/enterprise/matters.js';
+import { asSaid } from '../../lib/enterprise/asSaid.js';
 import { composed, inRows } from '../../lib/enterprise/composition.js';
 import { isolateFigures } from '../figureText.js';
+import { formatNumber } from '../../lib/format.js';
 import { holdsNothing } from '../../lib/enterprise/blocks.js';
 import { sentenceOf, sentencesOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -47,13 +48,15 @@ const props = defineProps({
     /** There is a row over the page with a place at its end: what explains stands there, and not over the first figure. */
     beside: Boolean,
 });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const router = useRouter();
 const opens = useOpenable();
 const CONNECT = '/enterprise/integrations/catalogue';
 const question = useViewQuestion(() => props.view, () => props.companies);
 const { resource, known } = question;
-const told = computed(() => resource.data.value?.data ?? null);
+/** What a source wrote as a code is read in words. */
+const inWords = (code, days) => (days === null ? t(`enterprise.ground.codes.${code}`) : tn(`enterprise.ground.window.${code}`, days, { n: formatNumber(days, { locale: locale.value }) }));
+const told = computed(() => { const answer = resource.data.value?.data ?? null; return answer && asSaid(answer, props.view, inWords, (all) => all.join(t('enterprise.ground.apart'))); });
 const said = (one) => isolateFigures(sentenceOf(one, locale.value));
 
 /** Why nothing can be said, in the words of the sources that are missing. */
@@ -88,7 +91,9 @@ const split = computed(() => {
 
     return { now: part('now', 'table'), waits: part('waits', 'table'), said: part('sources', 'said') };
 });
-const under = computed(() => (split.value === null ? blocks.value.filter((block) => block !== ways.value && block !== only.value) : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said)));
+const under = computed(() => (split.value === null ? blocks.value.filter((block) => block !== ways.value && block !== only.value) : blocks.value.filter((block) => block !== split.value.now && block !== split.value.said).flatMap((block) => (block === split.value.waits ? afterFirst(block) : [block]))));
+/** The first that waits is told whole on the lime: its table begins after it, and is not there where nothing else waits. */
+const afterFirst = (block) => (block.rows.length < 2 ? [] : [{ ...block, title: { text: t('enterprise.ground.waitsToo') }, says: null, rows: block.rows.slice(1), all: block.rows.length - 1 }]);
 /** What leads the view, and what follows it. */
 const set = computed(() => (split.value === null && only.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
 const rows = computed(() => inRows(set.value.rest));
@@ -111,6 +116,18 @@ const only = computed(() => {
 });
 const isSilent = computed(() => isBare.value || only.value !== null || ['empty', 'unavailable', 'withheld'].includes(told.value.state));
 const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }) => kind === 'leads' && leads.length > 0) ?? null : null));
+/**
+ * Where a page is of no days, others cannot help: it says what is not there yet in the server's words, and what it is there for.
+ * A page whose things are made somewhere else names the place (`BEGINS`) and leads there whoever may go.
+ */
+const BEGINS = { 'data.report_made': { says: 'enterprise.ground.reportsBegin', to: '/reports', act: 'enterprise.ground.toReports' } };
+const begins = computed(() => BEGINS[props.view] ?? null);
+const nothing = computed(() => {
+    if (told.value.view.is_of_days) return { title: t('enterprise.ground.nothingThere'), body: t('enterprise.ground.nothingThereBody') };
+    const none = told.value.gaps.find(({ key }) => /\.none$/.test(key ?? ''));
+
+    return { title: said(none)?.replace(/\.$/, '') ?? t('enterprise.ground.nothingYet'), body: begins.value ? t(begins.value.says) : none ? said(told.value.view.about) : t('enterprise.ground.nothingYetBody') };
+});
 const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavailable', 'withheld'].includes(told.value.state));
 
 </script>
@@ -131,11 +148,14 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
     </div>
     <WaitingOpening v-if="isWaiting" />
     <ResourceState v-else-if="!isRefused && !isNotHere" :resource="resource" :rows="6">
+      <!-- Whatever stands in the place of the answer takes the piece the answer would have led on, and no line at the head of an empty page. -->
+      <template #coming="{ state, closed, again }"><WaitingOpening v-if="state === 'loading'" /><NoAnswer v-else :state="state" v-bind="closed" again @again="again()" /></template>
       <div v-if="told" class="view__answer">
         <!-- How far the answer can be believed is the state of the data, which has its own place in the command bar. -->
         <InBar place="state"><CoverageLine :told="told" /></InBar>
-        <NoAnswer v-if="told.state === 'empty'" state="empty" :ways="ways" :title="t(question.isNarrowed.value ? 'enterprise.ground.nothingFits' : 'enterprise.ground.nothingThere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.nothingFitsBody' : 'enterprise.ground.nothingThereBody')">
+        <NoAnswer v-if="told.state === 'empty'" state="empty" :ways="ways" :title="question.isNarrowed.value ? t('enterprise.ground.nothingFits') : nothing.title" :body="question.isNarrowed.value ? t('enterprise.ground.nothingFitsBody') : nothing.body">
           <UiButton v-if="question.isNarrowed.value" size="sm" variant="primary" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
+          <UiButton v-else-if="begins && opens(begins.to)" size="sm" variant="primary" @click="router.push(begins.to)">{{ t(begins.act) }}</UiButton>
         </NoAnswer>
         <NoAnswer v-else-if="told.state === 'withheld'" state="forbidden" :ways="ways" :title="t('enterprise.ground.allWithheld')" :body="t('enterprise.ground.allWithheldBody')" />
         <NoAnswer v-else-if="told.state === 'unavailable' && question.isNarrowed.value" state="unknown" :ways="ways" :title="t('enterprise.ground.nothingCame')" :body="isolateFigures(missing.join(' '))">
@@ -144,7 +164,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="told.state === 'unavailable'" state="unknown" :ways="ways" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')">
           <UiButton v-if="opens(CONNECT)" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
         </NoAnswer>
-        <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="t(ways ? 'enterprise.ground.noneYet' : 'enterprise.ground.nothingThere')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.nothingThereBody')" />
+        <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="ways && told.view.is_of_days ? t('enterprise.ground.noneYet') : nothing.title" :body="isolateFigures(missing.join(' ')) || nothing.body" />
         <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? ''"><SaidBlock :block="only" /></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
@@ -159,13 +179,13 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <ViewFile v-if="hasFile" :told="told" :asked="question.asked.value" />
       </div>
     </ResourceState>
-    <StateBlock v-else-if="isNotHere" state="missing" :title="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHere' : 'enterprise.ground.pageNotHere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHereBody' : 'enterprise.ground.pageNotHereBody')" :retryable="false">
+    <NoAnswer v-else-if="isNotHere" state="missing" :title="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHere' : 'enterprise.ground.pageNotHere')" :body="t(question.isNarrowed.value ? 'enterprise.ground.choiceNotHereBody' : 'enterprise.ground.pageNotHereBody')">
       <UiButton v-if="question.isNarrowed.value" size="sm" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
       <UiButton v-else size="sm" @click="question.leave()">{{ t('enterprise.ground.toTheArea') }}</UiButton>
-    </StateBlock>
-    <StateBlock v-else state="error" :title="t('enterprise.ground.refused')" :body="t('enterprise.ground.refusedBody')" :retryable="false">
+    </NoAnswer>
+    <NoAnswer v-else state="error" :title="t('enterprise.ground.refused')" :body="t('enterprise.ground.refusedBody')">
       <UiButton size="sm" @click="question.beginAgain()">{{ t('enterprise.ground.beginAgain') }}</UiButton>
-    </StateBlock>
+    </NoAnswer>
   </div>
 </template>
 

@@ -12,7 +12,7 @@ import RowList from '../RowList.vue';
 import UiButton from '../../UiButton.vue';
 import WorkOn from '../work/WorkOn.vue';
 import { closing as api } from '../../../api/endpoints.js';
-import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { wouldGiveUp } from '../../../lib/closing.js';
 import { formatDate } from '../../../lib/format.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -64,7 +64,7 @@ const tie = () => ({
     action: t('legal.closing.advice.act'),
     fields: [{
         key: 'request', type: 'choice', label: t('legal.closing.advice.which'), required: true, wide: true,
-        options: offered.value.map((row) => ({ value: row.id, label: [row.title, asked(row)].filter(Boolean).join(', ') })),
+        options: offered.value.map((row) => ({ value: row.id, label: inOneLine([row.title, asked(row)], locale.value) })),
         start: offered.value.length === 1 ? offered.value[0].id : '',
     }],
     send: ({ request }) => api.awaitRequest(props.one.id, request),

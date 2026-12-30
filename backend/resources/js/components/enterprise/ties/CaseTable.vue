@@ -20,6 +20,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
 import ViewFigure from '../ViewFigure.vue';
 import { CASE_TONES, entityOf } from '../../../lib/enterprise/money.js';
+import { comma } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -72,7 +73,7 @@ const saysNone = computed(() => props.cases.some(({ expected, observed }) => !ex
       <template #cell-about="{ row }">
         <span class="about">
           <OpenableLink :to="{ path: `/enterprise/cases/${row.id}`, query: entityOf(route) }"><bdi>{{ nameOf(row) }}</bdi></OpenableLink>
-          <span>{{ say(row.kind.title) }}<template v-if="row.about.place">, <bdi>{{ row.about.place }}</bdi></template></span>
+          <span>{{ say(row.kind.title) }}<template v-if="row.about.place">{{ comma(locale) }}<bdi>{{ row.about.place }}</bdi></template></span>
         </span>
       </template>
       <template #cell-expected="{ row }"><ViewFigure v-if="row.expected" :metric="row.expected" /><span v-else class="cases__heard">{{ word('none') }}</span></template>

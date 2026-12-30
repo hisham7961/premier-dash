@@ -12,7 +12,7 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { RUN } from '../../../lib/enterprise/connecting.js';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { listOver } from '../../../composables/centerList.js';
@@ -64,7 +64,7 @@ const goOn = (row) => dialog.ask({ title: word('goOn'), action: word('goOn'), sa
           <template #cell-state="{ row }"><StatusChip :tone="RUN[row.state.code] ?? 'neutral'" :label="say(row.state, locale)" /><span v-if="row.why" class="line why">{{ say(row.why, locale) }}</span></template>
           <template #cell-came="{ row }">
             <span v-for="line in came(row)" :key="line" class="line">{{ isolateFigures(line) }}</span>
-            <span v-if="words(row).length > 0" class="line quiet">{{ isolateFigures(word('unknown', { words: words(row).join(', ') })) }}</span>
+            <span v-if="words(row).length > 0" class="line quiet">{{ isolateFigures(word('unknown', { words: inOneLine(words(row), locale) })) }}</span>
           </template>
           <template #cell-when="{ row }">
             {{ formatDateTime(row.ended_at ?? row.began_at ?? row.asked_at, locale) }}

@@ -49,3 +49,9 @@ export function eachSentenceOnce(reasons) {
  * to reach the button.
  */
 export const calledBy = (written, whole, name) => (whole.includes(written) ? whole : `${written}: ${name}`);
+
+/** Between two things said one after the other. */
+export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');
+
+/** Several things about one record on one line, without those that are missing. They are not a list, so no "and". */
+export const inOneLine = (parts, locale) => parts.filter(Boolean).join(comma(locale));

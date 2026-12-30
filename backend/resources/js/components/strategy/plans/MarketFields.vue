@@ -11,6 +11,7 @@ import FigureValue from '../../FigureValue.vue';
 import PageSection from '../../PageSection.vue';
 import SaidLines from '../SaidLines.vue';
 import ScatterPlot from '../ScatterPlot.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -27,7 +28,7 @@ const columns = computed(() => [
 ]);
 const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
     id: index, sales: one.sales, margin: one.margin, growth: one.growth, share: one.share_of_our_sales,
-    name: Object.values(one.labels ?? {}).map((label) => (typeof label === 'object' ? sentenceOf(label, locale.value) : label)).filter(Boolean).join(', ') || word('unnamed'),
+    name: inOneLine(Object.values(one.labels ?? {}).map((label) => (typeof label === 'object' ? sentenceOf(label, locale.value) : label)), locale.value) || word('unnamed'),
 })));
 </script>
 
