@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import Course from '../../charts/Course.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
-import DayThreads from '../../charts/DayThreads.vue';
+import DayThreads from '../../marks/DayThreads.vue';
 import ResourceState from '../../ResourceState.vue';
 import SeverityChip from '../SeverityChip.vue';
 import Tile from '../../layout/Tile.vue';
