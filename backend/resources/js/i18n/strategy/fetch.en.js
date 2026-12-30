@@ -140,7 +140,7 @@ export default {
         kind: 'Kind',
         name: 'Name',
         address: 'Address',
-        addressHint: 'With https. An open search has {words} where the words belong.',
+        addressHint: 'With https. An open search has “words” in curly brackets where the words belong.',
         finds: 'What it leads to',
         language: 'Language',
         languageHint: 'Two letters, such as ar',
