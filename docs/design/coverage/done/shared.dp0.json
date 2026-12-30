@@ -32,6 +32,17 @@
       "on": "2026-12-30"
     }
   },
+  "part:marks/DoorMark": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "An office was a row with a word; as a door that stands open, shut, barred or only planned the offices are told apart before a word is read, and a group by its two leaves"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:ui/FirstShape": {
     "rethought": {
       "by": "dp0",
