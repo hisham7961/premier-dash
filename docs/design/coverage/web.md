@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 241 | 129 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1615 | 913 | 1753 | 5 |
+| Parts | 1615 | 914 | 1753 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 15 | 10 | 23 | 0 |
-| All | 3390 | 1733 | 3564 | 41 |
+| All | 3390 | 1734 | 3564 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -42,7 +42,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
 | Legal and compliance (`legal`) | 579 | 293 | 763 | 812 |
 | Strategy (`strategy`) | 77 | 133 | 161 | 320 |
-| AI workforce and virtual office (`workforce`) | 73 | 111 | 162 | 264 |
+| AI workforce and virtual office (`workforce`) | 73 | 111 | 163 | 264 |
 | Enterprise center (V7) (`enterprise`) | 217 | 72 | 130 | 235 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 462 | 3 | 951 | 1417 |
@@ -1289,7 +1289,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:ComparisonsPage.asked.price` | tabs | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
 | rs··j | `tabs:CompetitorPage.tab` | tabs | pages/strategy/rivals/CompetitorPage.vue, on 2 pages |  |
 | rs·kj | `tabs:VersionsPage.floor` | tabs | pages/workforce/arrange/VersionsPage.vue, on 3 pages |  |
-| ···kj | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
+| rs·kj | `tabs:ProjectsPage.isOver` | tabs | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | ···k· | `tabs:MemoryPage.part` | tabs | pages/workforce/memory/MemoryPage.vue, on 3 pages |  |
 | ···k· | `tabs:PublicKnowledgePage.state` | tabs | pages/workforce/memory/PublicKnowledgePage.vue, on 3 pages |  |
 | ···k· | `tabs:HealthPage.whose` | tabs | pages/workforce/ops/HealthPage.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1380,7 +1380,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.cost.division.change` | dialog | components/workforce/cost/DivisionPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.memory.terms.title` | dialog | components/workforce/memory/TermsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.office.legend.title` | dialog | components/workforce/office/StandingLegend.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ·s·k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
+| rs·k· | `dialog:workforce.chief.project.older` | dialog | components/workforce/plan/VersionsPart.vue, on 3 pages |  |
 | rs·kj | `dialog:workforce.parts.rest.title.*` | dialog | components/workforce/shared/RestDialog.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:StopDialog` | dialog | components/workforce/shared/StopDialog.vue, on 4 pages |  |
 | rs·kj | `dialog:workforce.quality.way.lookTitle` | question | components/workforce/shared/WorkQuality.vue, on 4 pages |  |
@@ -1497,15 +1497,15 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.plans.form.countTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.plans.form.taskTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.plans.form.linkTitle` | dialog | composables/usePlanForms.js, on 3 pages |  |
-| ·s·kj | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ·s·kj | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.chief.acts.change` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ·s·kj | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ·s·k· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
-| ·s·k· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| rs·kj | `dialog:workforce.chief.acts.acceptTitle` | question | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.chief.acts.ask_for_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.chief.acts.refuse` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `dialog:workforce.chief.acts.change` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| rs·kj | `dialog:workforce.chief.acts.without` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.chief.acts.decide_yes` | dialog | composables/useProjectActs.js, on 3 pages |  |
+| rs·k· | `dialog:workforce.chief.acts.decide_no` | dialog | composables/useProjectActs.js, on 3 pages |  |
 | rs·k· | `dialog:workforce.chief.acts.outcome` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ·s·kj | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·kj | `dialog:workforce.chief.acts.cancel` | dialog | composables/useProjectActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:strategy.know.form.change` | dialog | composables/useRegisterForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.know.form.addBrand` | dialog | composables/useRegisterForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.know.form.addOffer` | dialog | composables/useRegisterForms.js, on 5 pages |  |
@@ -1665,7 +1665,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `form:KeepPart` | form | components/workforce/plan/KeepPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `steps:PlanSteps` | steps | components/workforce/plan/PlanSteps.vue, on 4 pages |  |
 | ····· | `panel:AdviceReasons` | panel | components/workforce/quality/AdviceReasons.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ·s·k· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| rs·k· | `filter:MonthsPart` | filter | components/workforce/quality/MonthsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:GiveFeedback` | form | components/workforce/shared/GiveFeedback.vue, on 3 pages |  |
 | rs·kj | `panel:TalkWith` | panel | components/workforce/shared/TalkWith.vue, on 4 pages |  |
 | rs··j | `filter:LinesEditor` | filter | components/workforce/studio/LinesEditor.vue, on 5 pages |  |
@@ -1688,7 +1688,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `form:OfficePage~2` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | rs··j | `filter:InitiativesPage` | filter | pages/strategy/plans/InitiativesPage.vue, on 2 pages |  |
 | rs·kj | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
-| ···kj | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
+| rs·kj | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | rs·kj | `filter:ApprovalsPage` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |
 | ···k· | `filter:TrailPage` | filter | pages/workforce/gov/TrailPage.vue, on 3 pages |  |
 | ···k· | `panel:MemoryItemPage` | panel | pages/workforce/memory/MemoryItemPage.vue, on 3 pages |  |
@@ -1696,7 +1696,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `filter:SchedulesPage` | filter | pages/workforce/ops/SchedulesPage.vue, on 3 pages |  |
 | rs·kj | `filter:EmployeesPage` | filter | pages/workforce/people/EmployeesPage.vue, on 3 pages |  |
 | rs·kj | `filter:EmployeePage` | filter | pages/workforce/quality/EmployeePage.vue, on 3 pages |  |
-| ···k· | `filter:PerformancePage` | filter | pages/workforce/quality/PerformancePage.vue, on 3 pages |  |
+| rs·k· | `filter:PerformancePage` | filter | pages/workforce/quality/PerformancePage.vue, on 3 pages |  |
 | ···k· | `filter:ReviewsPage` | filter | pages/workforce/quality/ReviewsPage.vue, on 3 pages |  |
 | rs·kj | `filter:SkillsPage` | filter | pages/workforce/skills/SkillsPage.vue, on 3 pages |  |
 | rs··j | `filter:ComparePage@ComparePage~2` | filter | pages/workforce/studio/ComparePage.vue, on 3 pages |  |
