@@ -53,7 +53,7 @@ const act = (one) => (verdict, { reason }) => center.put('/rival-matches', { off
         <p v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</p>
         <blockquote v-if="row.quote"><bdi dir="auto">{{ row.quote }}</bdi></blockquote>
       </div>
-      <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" @done="emit('done')" />
+      <DecisionBar class="match__acts" :acts="actsOn(row.one)" :act="act(row.one)" :about="[row.one.offer_name, row.one.item.name]" @done="emit('done')" />
     </li>
   </ul>
 </template>
