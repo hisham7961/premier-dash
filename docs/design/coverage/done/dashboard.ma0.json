@@ -55,14 +55,14 @@
   "phone:DefinitionsScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "How is this figure counted",
       "leads": "how many figures there are, with the search for one on the black piece",
-      "why": "Two paragraphs stood before the list. The search leads, where the figures come from is one line under it that opens, and each figure is a row that opens to its source, formula, date and what to read with care, the same body the hint beside a figure shows."
+      "why": "Twenty-four equal rows said nothing of what belongs together. The search leads, where the figures come from is one line that opens, and the figures lie in tiles by their matter, each a row that opens to its source, formula, date and what to read with care."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     }
   },
   "phone:ExplorerScreen": {
@@ -156,14 +156,14 @@
   "phone:ReportsScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which report do I want",
       "leads": "the search over all reports on the black piece, then kept settings and regular sendings as two rows",
-      "why": "The catalogue by its groups, each report a name and one line of what it measures; a report opens with its own picks and is counted for the days of the head. Kept settings and regular sendings are pages behind two rows and not tabs."
+      "why": "Every subject is in sight as a shelf with how many reports it holds; a shelf opens in place, a search opens those that answer. A report is a name and one line of what it measures and opens with its own picks, counted for the days of the head."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "phoneform:reports_screen": "A regular sending is asked on one sheet under the name of its report: its name, the format, how often and at which hour, and the weekday or the day of the month only where the rhythm has one.",
@@ -953,6 +953,17 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    }
+  },
+  "phonepart:PageShape": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The outline of a page while its answer is on the way: the dark leading piece, with the place of a drawing only where one comes, and as many quiet rows under it as the page has."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:Painted": {
