@@ -27,6 +27,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AccountRoleSheet from '../../components/AccountRoleSheet.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
 import MeaningDrawers from '../../components/access/MeaningDrawers.vue';
@@ -205,7 +206,8 @@ async function discover() {
 
         <AccountRoleSheet v-if="side === 'roles'" :company-id="askedAbout" :may-change="canManage" />
 
-        <StateBlock v-else-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="5" @retry="sheet.load()" />
+        <PageComing v-else-if="['idle', 'loading'].includes(sheet.state.value)" state="loading" :wide="8" :rows="[230, 170]" />
+        <StateBlock v-else-if="sheet.state.value !== 'ready'" :state="sheet.state.value" page @retry="sheet.load()" />
 
         <template v-else-if="data">
             <!-- Whose chart of accounts this is. Two companies number their accounts differently, so the name is not decoration. -->

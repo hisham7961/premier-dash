@@ -25,6 +25,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import DataTable from '../../components/DataTable.vue';
 import Gripping from '../../components/layout/Gripping.vue';
@@ -276,10 +277,11 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('benchmarks.title')" :purpose="[t('benchmarks.subtitle'), agreement ? `${t('benchmarks.agreementTitle')}. ${text(agreement)}` : null, t('benchmarks.promoteNote'), t('benchmarks.versionNote')]" />
 
-        <StateBlock v-if="overview.state.value !== 'ready'" :state="overview.state.value" page :rows="5" @retry="overview.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(overview.state.value)" state="loading" :wide="8" :rows="[210, 220]" />
+        <StateBlock v-else-if="overview.state.value !== 'ready'" :state="overview.state.value" page @retry="overview.load()" />
 
         <template v-else>
-            <Gripping form="step" :wide="8" :rows="[430]">
+            <Gripping form="step" :wide="8" :rows="[210, 220]" stacked>
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="drawn ? modelOf(drawn) : t('benchmarks.cases')" :period="drawn ? at(drawn.started_at) : null" :wide="12" :grips="grips">
                         <p v-if="drawn" class="lead"><bdi>{{ count(drawn.progress?.passed) }}</bdi><span>{{ t('benchmarks.ofAll', { total: count(drawn.progress?.total) }) }}</span></p>
@@ -327,6 +329,10 @@ onMounted(() => {
                         </div>
                     </Tile>
                 </template>
+                <!-- What a run is worth is said beside the button that pays for it; how each is scored stands in the lines below. -->
+                <Tile v-if="measures.length" hue="petrol" :title="t('benchmarks.measured')" :wide="12">
+                    <p>{{ formatList(measures.map((measure) => named(measure)), locale) }}</p>
+                </Tile>
             </Gripping>
 
             <Sheet v-if="runs.length || history.state.value !== 'ready'" :title="t('benchmarks.tab.runs')">
