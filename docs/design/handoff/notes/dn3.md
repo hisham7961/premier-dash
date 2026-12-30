@@ -9,3 +9,5 @@ Stands (part 1 of 5): `improvement` (what it is worth over every word said of it
 - A text field of a dialog may begin with a `start`, as a number did.
 - To look at it: the invented world has no leak and no price rule. Improvements 1, 2, 5 to 10, 12 and 13 of company 1 exist. The other states: `node /tmp/premier-v4/tmp/shots/dn3/states/look.mjs OUT.jpg 'NAME|PATH|ar-light-1440|press|imp.mjs?verified'`, with `imp.mjs`, `leak.mjs` (`/enterprise/leaks/9`) and `pr.mjs`, whose heads name their states.
 - Left: a store and an article are chosen by the name the server sends; two stores of one name are two lanes that read alike.
+- RUN 52855949301: improvement, improvement.new, leak, price_rules. Not read yet. No reasons for moved words are written before it is.
+- Not looked at: the widths 768 and 1280, a signed-in reader (only answers without acts), an answer that fails, `room.mjs`; `lead.mjs` found the pages still loading. `leak` has no measure of its shifting, for no leak exists here.
