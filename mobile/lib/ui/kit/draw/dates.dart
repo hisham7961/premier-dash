@@ -102,7 +102,9 @@ class _DueDaysState extends State<DueDays> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      named.first.says,
+                      // As the first word of the piece, it begins as a sentence does.
+                      '${named.first.says.characters.first.toUpperCase()}'
+                      '${named.first.says.characters.skip(1)}',
                       style: widget.leads ? FigureSize.high.style(context) : type.titleSmall,
                     ),
                     Text(

@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 205 | 910 | 479 |
+| Ruled paper (`paper`) | 204 | 909 | 478 |
 | A flow in bands (`flow`) | 44 | 1384 | 794 |
 | A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 322 | 1674 of 3620 | 891 |
+| Any of the three | 321 | 1673 of 3619 | 890 |
 
 ## Where mending reaches furthest
 
@@ -417,7 +417,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## Legal and compliance (345 of 814 lines)
+## Legal and compliance (344 of 813 lines)
 
 Built of the new parts, and not finished:
 
@@ -606,7 +606,6 @@ Built of the new parts, and not finished:
 - `phonepart:SearchedList`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
-- `phonepart:Ruled`: paper ×1; first screens/legal/source_pieces.dart:68
 
 And 159 that wait for their redesign.
 
