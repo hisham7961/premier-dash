@@ -582,6 +582,50 @@
       }
     }
   },
+  "web:enterprise.file": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is in this file, does it come in, and who decides that?",
+      "leads": "The file as its own lines: a stroke for each, hatched where it would come in, whole where it did, an outline where it is left out or was taken back, under how many it has and which days they are of",
+      "why": "Ten facts in a grid, a row of counts and six sections under each other became one pair: the counts are the strokes of the lead, and whatever has to be settled, confirmed or given stands on the lime beside it with the act, where before it stood at the foot of the page. A file that is done tells its course there with the way back under it. The table of statements is a chain for each, from balance to balance; lines left out for one reason are one entry; a column that says the same on every line is said once."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.files.file.undoTitle": "The way back stands under the course of the file it undoes; the window names the file, asks why, and says beside its button what goes and what stays",
+      "form:FileDecision": {
+        "words": "What the table does not say itself is filled in on the lime where it is missed, under the sentence that asks for it, with looking again as the act while nothing can be taken in",
+        "looked": "dn2 with changed answers (fi.mjs?given), in both languages"
+      },
+      "filter:FileShape": {
+        "words": "What a line is comes first, each column runs over a thread to its meaning, words are explained under the column they stand in, and what no column says follows with the name",
+        "looked": "dn2 with changed answers (fi.mjs?shape, ?kindless, ?byhand), 1440 and 390"
+      },
+      "form:FormAndEffect": {
+        "words": "Explaining the columns is the whole page while nobody has done it, and no longer one section among others under a list of findings",
+        "looked": "dn2 with changed answers (fi.mjs?shape), and the test that sends it"
+      },
+      "panel:FormAndEffect": {
+        "words": "What is still open leads the panel, then how many of the columns are read as dots, then whose file it is and until when it is kept; on a phone it is a bar with the count of what is open",
+        "looked": "dn2 with changed answers (fi.mjs?shape), opened at 390"
+      },
+      "part:enterprise/files/FileLines": {
+        "words": "The figures of a file and its days lead, with the strokes under them taking the height the decision leaves; on a phone the strokes come before the facts",
+        "looked": "dn2 on files 1, 5 and 6 of company 1, and ten states with changed answers"
+      },
+      "part:enterprise/files/FileStatements": {
+        "words": "A table of six columns became a chain for each statement: whole where the movements come to the closing balance, broken where they do not, dashed where nobody could check",
+        "looked": "dn2 with changed answers (fi.mjs?asks), one, two and three statements"
+      },
+      "part:enterprise/files/FirstLines": {
+        "words": "Left out lines stand before the first ones and are gathered by their reason with their numbers; a column alike on all lines, or empty on all, left the table for one line over it",
+        "looked": "dn2 with changed answers (fi.mjs?asks and ?long)"
+      }
+    }
+  },
   "web:enterprise.files": {
     "rethought": {
       "by": "dn2",
