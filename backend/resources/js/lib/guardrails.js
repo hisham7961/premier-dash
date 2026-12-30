@@ -73,6 +73,9 @@ export const POSTURES = {
     block: { mode: 'enforcement', advice: 'observe' },
 };
 
+/** What an operation meets under a policy that does this, where the policy speaks. */
+export const EFFECT_OF = { observe: 'proceeded', warn: 'warned', hold: 'held', block: 'blocked' };
+
 /** The four situations a policy says beforehand what it does in, by the name the server keeps each under. */
 export const SITUATIONS = {
     on_missing_evidence: 'missing_evidence',

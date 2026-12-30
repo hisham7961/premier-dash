@@ -1,4 +1,162 @@
 {
+  "dialog:legal.guardrail.answerTitle": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What should happen to this operation?",
+      "leads": "What waits and whose it is, then the four or five answers as cards that each say what they lead to.",
+      "why": "The name of what waits is larger than the reason under it now, and the reason and the end are asked for only once an answer that needs them is chosen."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.scenario.form.which": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The twelve kinds stood in one long list that had to be scrolled; they are now three columns, one a thread in the hue it has on the page, so that all of them are in sight at once.",
+      "question": "What kind of decision do I want to weigh?",
+      "leads": "Three columns in the hues of the page's threads, what is sold, the company itself and its people, with every kind in sight."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/governance/AuthorityRows": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Who may bind the company is a bar as long as the amount, longest first in the same money, and what a decision says of it opens under the name; it holds, and its link took the colour of the page."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/governance/StandingSection": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One block, teal where the formation is proven and amber where it is not, with the changes a decision already names under it; it can stand beside a leading piece now and grip into it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/AnswerDialog": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What waits stands first and large, the choices say their consequence before they are chosen, and fields come only with a choice that needs them."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/ChoiceList": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Choices unlike one another, two beside each other where there is room, and one that cannot be chosen yet says what it waits for. Looked at in the answer and in the form, and it holds."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/GateLanes": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The gate for several operations: name, line and outcome in one row, on a phone under each other; it serves the page of the guardrails and what a policy would do when it is tried."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/HowReached": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The policy, what it asks against what was there, those that do not speak and the records read, without a box in the box; the four gravest records are in sight."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/OutcomeChip": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "A word that keeps its colour in the tables of policies and decisions only, for in the leading pieces the drawing says it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/TryPolicy": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What each operation would meet is drawn at the gate, and what was really done is one bar for each operation, split by what would have become of it, hatched because it did not happen."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/FigureTable": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "A table of two columns may now draw each figure under its name on one scale from nought, solid for what was supposed and hatched for what might have been; its notes keep the line of the sheet it stands in."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/ScenarioForm": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What the kind cannot be asked without comes first, then where, for whom and on which day, then what makes the answer whole; the day of the rules, who may open it, the rate and the note wait behind one line that says what they begin with."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/scenario/TableCell": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One cell for every table of an answer: a name with its terms under it, an answer as a word, a figure. It was looked at on the sheet of seven kinds of scenario and holds there as it is."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/GateLine": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One line at one gate in four ways, passing, marked, stopped for a person and ended, hatched where nothing holds yet; the sign that all four pages of the guardrails share, small in rows and large where it leads."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "web:legal.change": {
     "rethought": {
       "by": "dl2",
@@ -277,6 +435,98 @@
       "on": "2026-12-29"
     }
   },
+  "web:legal.governance": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What did the company's bodies decide, which of it has not reached the authority yet, and who may sign because of it?",
+      "leads": "Two lines through time: every decision a bead on the day it was taken, and a thread down to the authority's line only where one registered it; the latest or the one pointed at is named large. What waits stands beside it on lime, what proves the company on amber or teal under that.",
+      "why": "The page was a list in which a decision and its registration were one word at the end of a row, and what still waited had to be looked for. The two lines keep the two apart as the law does. Writing a decision down stands with the decisions, who may sign follows on the sheet, and the list with its two menus comes last."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/governance/DecisionsInTime": {
+        "words": "Beads on two lines, hatched while a decision is not on record, dashed where the authority has not answered, broken off where it refused.",
+        "looked": "dl2, on a company with eight decisions and on one with none, pointed at and opened by a bead, in both languages, grounds and at 390"
+      }
+    }
+  },
+  "web:legal.guardrail-decision": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How far did this operation come, why, and what can still be done about it?",
+      "leads": "The gate with this one operation on it, past it or stopped before it, under the reason as it was given that day; beside it on lime the answer it waits for, or what was tried.",
+      "why": "A chip and two paragraphs said it, with an empty box about what happened since beside a table of facts. How far it came is drawn, the answer stands where it is needed and no longer in the head of the page, what was tried is a block of its own, and that nothing happened since is one line under the reason."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.guardrail.takeBack": "Taking a release back says that the policy applies again at once and that what was done stays done, and asks for the reason.",
+      "part:legal/guardrails/SinceThen": {
+        "words": "Who was asked, who let it through, until when and why, with taking it back at the one it belongs to.",
+        "looked": "dl2, on a held operation of the invented world; a release that stands and is taken back in the page tests"
+      }
+    }
+  },
+  "web:legal.guardrail-policy": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this policy do at the gate, does it hold today, and what is still missing before it does?",
+      "leads": "What it does in one large word over the gate as it has it, whole where the policy is in force and hatched where it is not; beside it the way from written to agreed to in force, or on lime the step this reader may take.",
+      "why": "Two chips and a list of facts began the page, and the way into force ran down beside them like a log. The word and the drawing now answer first, a proposal that waits takes the signal, what the policy is about is a block of its own, and its words are facts beside each other in place of nine ruled rows."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.guardrail.acts.*.act": {
+        "words": "Agreeing, refusing, withdrawing, putting in force, going back and ending ask in one form that says beforehand what follows.",
+        "looked": "dl2, ending opened on policy 2 of the invented world; agreeing, putting in force and going back pressed in the page tests"
+      },
+      "part:legal/guardrails/PolicyWords": "With one version every word is a fact under its name; with two they stand side by side, and only what would change is lit and marked."
+    }
+  },
+  "web:legal.guardrail-policy-write": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What do I want to happen at which operation, and what would that have done until now?",
+      "leads": "The gate as the words now typed would have it, hatched because nothing of it holds yet; it changes with every choice and stays beside the form, with proposing it on lime under it.",
+      "why": "Four white cards followed each other and what the choice means was a line under each radio button. The writer now sees the effect while choosing; the form is one sheet in the order of thinking, about what, what it does, its name and why, trying it out; what narrows it and what happens when something is missing stay folded."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:GuardrailPolicyForm": "How many days back the words are tried on is chosen beside the button that tries them."
+    }
+  },
+  "web:legal.guardrails": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this platform hold back, which policy says so, and who stands waiting before it?",
+      "leads": "A gate: each operation is a line that runs at it and passes, passes with a mark, stops for a person or ends there, with whoever waits as beads in the queue; beside it on lime the one that has waited longest and that this reader may answer.",
+      "why": "What would happen was a table of six chips that mostly said the same, and who waits stood apart from the operation that holds them. The drawing says both at once, and its words, its reason and its policy stand at the end of each line, so the count of each outcome is not a list of its own any more. Of what was decided, the usual outcome and the usual policy are one line under the rows."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:GuardrailsPage": "Why an operation meets this: what to do about it first, then the policy, what it asks against what was there, and the records read.",
+      "part:legal/guardrails/WaitingList": "The others that wait stand under the first in short rows, each with its own answer, and a reason that is said beside them is not said again."
+    }
+  },
   "web:legal.jurisdiction": {
     "rethought": {
       "by": "dl2",
@@ -481,6 +731,54 @@
       }
     }
   },
+  "web:legal.scenario": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What would it bring if we did this, what does that rest on, and what is still missing before it can be the plan?",
+      "leads": "The figure or the sentence the scenario comes to, laid out as large bars that begin where the one before ends (duty and import tax, salaries and what is paid on top, the limit and what lies above it) or as a bead for every duty; beside it on lime the questions the rules still ask, or the step to the plan.",
+      "why": "Fourteen sections of one weight followed each other and the questions that keep a third of the duties open stood in the sixth. They are the lime piece now, the way to the plan stands under them instead of at the foot, and what was supposed and what nobody has stated stand side by side with the acts that change them. The charges at the border are the drawing and no second table; the rest is one sheet."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.scenario.answer.form": "The questions the rules ask, each with who asks it and over which months; opened from the lime piece that names the same questions.",
+      "dialog:legal.scenario.plan.remove": "Deleting is a quiet act on the piece about the plan, and the question names the scenario and what is deleted with it.",
+      "part:legal/scenario/AnswerForm": {
+        "words": "One field for each question in the order the lime piece names them, and beside the button that an approval no longer covers the changed question.",
+        "looked": "dl2, opened with 'answer them' on scenario 3, at 1440 and 390"
+      },
+      "part:legal/scenario/ClosedList": "The names behind a count: rules that do not apply, duties that are the same either way, the rules a run rested on; closed, quiet, a finger high.",
+      "part:legal/scenario/CostsAndDates": "A payment is a row with a leaf of the calendar and a hatched bar for its size, with who stated it under its name, in place of a table of three columns.",
+      "part:legal/scenario/DutiesAsked": {
+        "words": "What would apply stands under its subjects in two columns of names; what nobody can settle yet stands beside it on its own amber line with what it turns on, where fourteen rows ended in the same word.",
+        "looked": "dl2, on scenarios 3, 4, 5 and 11"
+      },
+      "part:legal/scenario/IfDifferent": "Each figure that could turn out otherwise is five bars from nought, the supposed one solid among them, and two such figures stand beside each other.",
+      "part:legal/scenario/PlanStanding": "A piece of the first window: a sentence for where it stands, teal once it is the plan, on lime where asking or adopting is the one thing that waits.",
+      "part:legal/scenario/ReliefsAndFindings": "What might reduce it and what was looked up read as short entries beside each other, without a grey box round them.",
+      "part:legal/scenario/ScenarioAnswer": {
+        "words": "The leading piece: one drawing for answers in money, another for answers in duties, both hatched where nothing has happened or nobody knows.",
+        "looked": "dl2, on ten scenarios of the invented world and for a reader without the amounts"
+      },
+      "part:legal/scenario/ScenarioPieces": {
+        "words": "The pieces round the answer in the order the page takes them; only one of them is ever on lime.",
+        "looked": "dl2, on scenarios with open questions, without any, blocked, adopted and as an earlier run"
+      },
+      "part:legal/scenario/ScenarioRuns": "When it was worked out stands last on the sheet, the newest three in sight and the earlier ones behind their number.",
+      "part:legal/scenario/WhatCouldGoWrong": "What could follow from a missed duty is a short list beside its name; a table over the whole width only where a rule states a penalty.",
+      "part:legal/scenario/WhatDiffers": {
+        "words": "Branch against company, or before against after: the lead counts the duties on each side in beads, this table names them, and those that are the same stand behind their number.",
+        "looked": "dl2, on scenarios 5 and 8"
+      },
+      "part:legal/scenario/WhatItDoes": {
+        "words": "The tables of what is sold, spent and left, each under the company it is about; what is not known left this part and stands beside the question.",
+        "looked": "dl2, on scenarios 3, 4, 7 and 11"
+      }
+    }
+  },
   "web:legal.scenarioCompare": {
     "rethought": {
       "by": "dl2",
@@ -492,6 +790,25 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
+    }
+  },
+  "web:legal.simulator": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which decisions am I weighing, how far has each come, and which one waits for me?",
+      "leads": "Three threads (what is sold, the company itself, its people) that run from a draft to the plan, each scenario a bead as far along as its decision has come; on lime the one its author can move on with here, on teal what is the plan already.",
+      "why": "The page was a table of twelve rows of which nine said draft and all said the same day. Where each stands became a drawing whose beads open the scenario and light its row; the step that waited two pages away (asking again, adopting) is done on the lime piece; the row now says what was supposed, and the usual state and the common day are said once under the table. Choosing what to compare builds a bar at the foot of the window with the names and the act, where before the button stood above the first row."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/scenario/ScenarioRoads": {
+        "words": "Beads on three threads instead of a column of states: what cannot be worked out is hatched before the draft, the plan is the largest bead at the end.",
+        "looked": "dl2, on the list of the invented world with 12 scenarios, pointed at and opened by a bead, in both languages, grounds and at 390"
+      }
     }
   },
   "web:legal.source": {

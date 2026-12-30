@@ -1,13 +1,14 @@
 <script setup>
 /*
  * Whether a scenario is the plan: put forward by its author, agreed to where every other approval
- * is, and then adopted.
+ * is, and then adopted. On teal once it is, and on the signal where the next step is the one thing that waits.
  *
  * Adopting one says that it was chosen. It says nothing about what the law requires.
  */
 import { computed, ref } from 'vue';
 import ActDialog from '../ActDialog.vue';
 import RefusalNote from '../RefusalNote.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { simulations as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
@@ -20,6 +21,9 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     scenario: { type: Object, required: true },
     mayWrite: { type: Boolean, default: false },
+    onSignal: { type: Boolean, default: false },
+    wide: { type: Number, default: 4 },
+    grips: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['changed', 'removed']);
 
@@ -52,14 +56,14 @@ async function remove() {
 </script>
 
 <template>
-  <div class="plan">
+  <Tile v-bind="onSignal ? { rank: 'signal' } : { hue: adoption.state === 'adopted' ? 'teal' : null }" :title="t('legal.scenario.plan.title')" :wide="wide" :grips="grips">
     <p class="plan__state">{{ sentence }}</p>
     <p v-if="adoption.state === 'waiting' && auth.can('legal.view')" class="plan__link">
       <router-link :to="{ name: 'legal.approvals' }">{{ t('legal.scenario.plan.openApprovals') }}</router-link>
     </p>
     <div v-if="mayWrite" class="plan__acts">
-      <UiButton v-if="mayAdopt" :loading="busy" @click="adopt">{{ t('legal.scenario.plan.adopt') }}</UiButton>
-      <UiButton v-if="mayAsk" variant="secondary" :loading="busy" @click="ask">{{ t(adoption.state === 'rejected' ? 'legal.scenario.plan.askAgain' : 'legal.scenario.plan.ask') }}</UiButton>
+      <UiButton v-if="mayAdopt" variant="primary" :loading="busy" @click="adopt">{{ t('legal.scenario.plan.adopt') }}</UiButton>
+      <UiButton v-if="mayAsk" :variant="onSignal ? 'primary' : 'secondary'" :loading="busy" @click="ask">{{ t(adoption.state === 'rejected' ? 'legal.scenario.plan.askAgain' : 'legal.scenario.plan.ask') }}</UiButton>
       <UiButton variant="ghost" @click="removing = true">{{ t('legal.scenario.plan.remove') }}</UiButton>
     </div>
     <RefusalNote :reasons="refusals" />
@@ -76,12 +80,12 @@ async function remove() {
       @close="removing = false"
       @done="remove"
     />
-  </div>
+  </Tile>
 </template>
 
 <style scoped>
-.plan { display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.plan p { margin: 0; max-width: 46rem; }
-.plan__link a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.plan__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.plan__state { max-width: 40ch; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.plan__link { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.plan__link a { font-weight: var(--weight-word); color: inherit; text-underline-offset: 4px; }
+.plan__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 </style>

@@ -11747,7 +11747,7 @@ export default {
                     changeProfit: 'In each year after the first, the change is {profit} in profit before tax.',
                     same: 'In each year after the first, profit and what is left are what they would have been without it.',
                 },
-                waits: 'Where no figure is given, part of it is not known. What is missing is listed below.',
+                waits: 'Where no figure is given, part of it is not known. What is missing is named on this page.',
                 booksOf: 'The figures for today are those in the books for {period}.',
                 withheld: '{what}: {why}',
                 unknown: 'What is not known yet',

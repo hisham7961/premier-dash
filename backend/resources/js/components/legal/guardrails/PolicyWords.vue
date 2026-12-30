@@ -3,7 +3,7 @@
  * What a policy says, and beside it what somebody proposes that it should say.
  *
  * Whoever agrees agrees to these words, so every one of them is here and the ones that would change
- * are marked in words as well as in colour. With one version there is one column.
+ * are marked in words as well as in colour. With one version they are facts beside each other.
  */
 import { computed } from 'vue';
 import { SITUATIONS } from '../../../lib/guardrails.js';
@@ -49,8 +49,11 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <table class="words" :class="{ 'words--both': both }">
-    <thead v-if="both">
+  <dl v-if="!both" class="only">
+    <div v-for="row in rows" :key="row.key" :class="{ 'is-long': row.key === 'rationale' }"><dt>{{ row.label }}</dt><dd><bdi>{{ row.now ?? row.next }}</bdi></dd></div>
+  </dl>
+  <table v-else class="words">
+    <thead>
       <tr>
         <td />
         <th scope="col">{{ t('legal.guardrail.inForceNow') }}</th>
@@ -60,8 +63,8 @@ const rows = computed(() => {
     <tbody>
       <tr v-for="row in rows" :key="row.key" :class="{ 'words__row--changes': row.changes }">
         <th scope="row">{{ row.label }}</th>
-        <td v-if="now" :data-label="both ? t('legal.guardrail.inForceNow') : null"><bdi>{{ row.now }}</bdi></td>
-        <td v-if="proposed" :data-label="both ? t('legal.guardrail.proposedWords') : null">
+        <td :data-label="t('legal.guardrail.inForceNow')"><bdi>{{ row.now }}</bdi></td>
+        <td :data-label="t('legal.guardrail.proposedWords')">
           <bdi>{{ row.next }}</bdi>
           <span v-if="row.changes" class="words__mark">{{ t('legal.guardrail.changes') }}</span>
         </td>
@@ -71,22 +74,27 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
+.only { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.only .is-long { grid-column: 1 / -1; max-width: 46rem; }
+.only dt { color: var(--text-2); }
+.only dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); overflow-wrap: anywhere; }
 .words { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-height: var(--leading-body); }
-.words th, .words td { padding: var(--space-2) var(--space-3); text-align: start; vertical-align: top; border-block-end: 1px solid var(--border); }
-.words tbody tr:last-child > * { border-block-end: 0; }
-.words th { font-weight: 400; color: var(--text-muted); }
-.words thead th { font-size: var(--type-1); font-weight: 500; }
-.words tbody th { width: 34%; }
-.words td { color: var(--text); overflow-wrap: anywhere; }
-.words--both tbody th { width: 28%; }
-.words__row--changes { background: var(--info-tint); }
-.words__mark { display: block; font-size: var(--type-0); font-weight: 500; color: var(--info-text); }
+.words th, .words td { width: 36%; padding: var(--space-3) var(--space-3); text-align: start; vertical-align: top; }
+.words tbody tr { border-block-start: 1px solid var(--line); }
+.words th { font-weight: var(--weight-text); color: var(--text-2); }
+.words tbody th { width: 28%; padding-inline-start: 0; }
+.words td { color: var(--text-2); overflow-wrap: anywhere; }
+/* What would change is lit, and what it changes from stays beside it. */
+.words__row--changes td { color: var(--text); }
+.words__row--changes td:last-child { font-weight: var(--weight-name); background: color-mix(in srgb, var(--sky) 16%, transparent); border-radius: var(--corner-small); }
+.words__mark { display: block; font-weight: var(--weight-text); color: var(--text-2); }
 @media (max-width: 640px) {
     .words thead { display: none; }
     .words, .words tbody, .words tr, .words th, .words td { display: block; }
-    .words tbody th, .words--both tbody th { width: auto; padding-block-end: 0; border-block-end: 0; }
-    .words td { padding-block-start: var(--space-1); }
-    .words--both td:not(:last-child) { padding-block-end: 0; border-block-end: 0; }
-    .words td[data-label]::before { content: attr(data-label); display: block; font-size: var(--type-0); color: var(--text-muted); }
+    .words tr { padding-block: var(--space-3); }
+    .words th, .words td, .words tbody th { width: auto; padding: 0; }
+    .words td { margin-block-start: var(--space-1); }
+    .words__row--changes td:last-child { padding: var(--space-2) var(--space-3); }
+    .words td[data-label]::before { content: attr(data-label); display: block; font-weight: var(--weight-text); color: var(--text-2); }
 }
 </style>

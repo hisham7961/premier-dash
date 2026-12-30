@@ -1,6 +1,7 @@
 <script setup>
 /*
- * One policy: what it does, whether it is in force, and the way there.
+ * One policy. What it does at the gate leads, drawn whole where it is in force and hatched where it is not.
+ * The way into force stands beside it with what the policy is about, and its next step on the signal where this reader may take it.
  *
  * Nothing changes by being written. It is written, somebody agrees to exactly those words, and
  * then somebody puts it in force: three acts, and the page shows which one is next and who may do
@@ -10,13 +11,18 @@ import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import DataTable from '../../components/DataTable.vue';
-import FactList from '../../components/legal/FactList.vue';
+import GateLine from '../../components/marks/GateLine.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OutcomeChip from '../../components/legal/guardrails/OutcomeChip.vue';
-import PageSection from '../../components/PageSection.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PolicyWords from '../../components/legal/guardrails/PolicyWords.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Stations from '../../components/marks/Stations.vue';
+import Tile from '../../components/layout/Tile.vue';
 import TryPolicy from '../../components/legal/guardrails/TryPolicy.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
@@ -25,7 +31,7 @@ import UiTextArea from '../../components/UiTextArea.vue';
 import { formatDateTime } from '../../lib/format.js';
 import { guardrails as api, legal } from '../../api/endpoints.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { isAReason } from '../../lib/guardrails.js';
+import { EFFECT_OF, isAReason } from '../../lib/guardrails.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { policyIsAbout } from '../../components/legal/guardrails/policyIsAbout.js';
 import { useAct } from '../../composables/useAct.js';
@@ -38,7 +44,7 @@ import { useUiStore } from '../../stores/ui.js';
 const route = useRoute();
 const { t, locale } = useI18n();
 const vocabulary = useGuardrailWords();
-const { pick, sentence, withWords } = vocabulary;
+const { pick, sentence, withWords, word } = vocabulary;
 const ui = useUiStore();
 
 /** Kept while the page is being left: the address changes before the page is gone. */
@@ -62,7 +68,7 @@ const latest = computed(() => proposed.value ?? now.value ?? policy.value?.versi
 const at = (moment) => formatDateTime(moment, locale.value);
 const title = computed(() => inLocale(now.value ?? latest.value, 'title', locale.value) ?? t('legal.guardrail.policy'));
 
-const about = computed(() => policyIsAbout(policy.value.about, { t, ...vocabulary, locale }));
+const about = computed(() => policyIsAbout(policy.value.about, { t, ...vocabulary, locale }).filter(({ value }) => value));
 
 /* ── The three acts ────────────────────────────────────────────────────────────────────── */
 
@@ -78,6 +84,14 @@ const steps = computed(() => {
         { key: 'inForce', done: inForce, by: version.put_in_force_by, at: version.in_force_from },
     ];
 });
+
+const way = computed(() => steps.value.map((step, n, all) => ({
+    key: step.key,
+    name: t(`legal.guardrail.steps.${step.key}.${step.refused ? 'refused' : step.done ? 'done' : 'waits'}`),
+    when: step.at && (step.done || step.refused) ? at(step.at) : null,
+    note: step.done || step.refused ? step.by?.name : null,
+    state: step.done ? 'done' : step.refused ? 'late' : all[n - 1]?.done ? 'now' : 'ahead',
+})));
 
 /** Where a proposal stands, and what has to happen before anything changes. */
 const stands = computed(() => {
@@ -95,6 +109,10 @@ const waitsFor = computed(() => {
 
     return t('legal.guardrail.waitsForSomebody');
 });
+
+/** This reader can take the next step here and now. */
+const mayPutInForce = computed(() => request.value === null && proposed.value?.approval?.status === 'approved' && may.value.may_write);
+const signals = computed(() => stands.value !== null && (request.value?.may_decide || mayPutInForce.value));
 
 const { busy, refusals, run, forget } = useAct();
 /** One of the acts below, and the version it is done to where it is one of several. */
@@ -160,50 +178,51 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
   <LegalPage :title="title">
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.guardrail.notHere')" :body="t('legal.guardrail.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
       <AlertBanner v-if="policy.cannot_run_because" tone="warning" :title="t('legal.guardrail.cannotRun')" :body="pick(policy.cannot_run_because)" />
 
-      <section class="top">
-        <div class="top__says">
-          <p class="top__chips">
-            <OutcomeChip kind="policy_state" :code="policy.state" />
-            <OutcomeChip kind="posture" :code="(now ?? latest).posture" />
-          </p>
-          <FactList :facts="about" />
-        </div>
-        <ol class="steps">
-          <li v-for="step in steps" :key="step.key" :class="{ 'steps__one--done': step.done, 'steps__one--refused': step.refused }">
-            <p class="steps__name">{{ t(`legal.guardrail.steps.${step.key}.${step.refused ? 'refused' : step.done ? 'done' : 'waits'}`) }}</p>
-            <p v-if="step.by && (step.done || step.refused)"><bdi>{{ step.by.name }}</bdi></p>
-            <p v-if="step.at && (step.done || step.refused)">{{ isolateFigures(at(step.at)) }}</p>
-          </li>
-        </ol>
-      </section>
-
-      <section v-if="stands" class="next">
-        <p>{{ stands }}</p>
-        <p v-if="waitsFor">{{ waitsFor }}</p>
-        <div class="next__acts">
-          <template v-if="request">
-            <UiButton v-if="request.may_decide" variant="primary" @click="begin('agree')">{{ t('legal.guardrail.acts.agree.act') }}</UiButton>
-            <UiButton v-if="request.may_decide" variant="secondary" @click="begin('refuse')">{{ t('legal.guardrail.acts.refuse.act') }}</UiButton>
-            <UiButton v-if="request.is_mine" variant="secondary" @click="begin('withdraw')">{{ t('legal.guardrail.acts.withdraw.act') }}</UiButton>
-          </template>
-          <UiButton v-else-if="proposed.approval?.status === 'approved' && may.may_write" variant="primary" @click="begin(putting)">{{ t(`legal.guardrail.acts.${putting}.act`) }}</UiButton>
-        </div>
-      </section>
-
-      <PageSection :title="t('legal.guardrail.whatItSays')">
-        <template v-if="may.may_write && policy.state !== 'ended'" #actions>
-          <router-link :to="{ name: 'legal.guardrail-policy-write', params: { policy: policy.id } }" class="link">{{ t('legal.guardrail.change') }}</router-link>
+      <Gripping form="step">
+        <template #lead="{ grips }">
+          <Tile rank="lead" :title="word('policy_state', policy.state)" :wide="12" :grips="grips">
+            <p class="does">{{ word('posture', (now ?? latest).posture) }}</p>
+            <p class="quiet">{{ t(`legal.guardrail.doesWhat.${(now ?? latest).posture}`) }}</p>
+            <GateLine :effect="EFFECT_OF[(now ?? latest).posture]" big :solid="policy.state === 'in_force'" />
+          </Tile>
         </template>
-        <div class="box"><PolicyWords :now="now ?? (proposed ? null : latest)" :proposed="proposed" /></div>
-      </PageSection>
+        <template #beside="{ grips }">
+          <Tile v-if="stands" :rank="signals ? 'signal' : null" :title="t('legal.guardrail.proposedWords')" :grips="grips">
+            <p class="stands">{{ stands }}</p>
+            <p v-if="waitsFor" class="quiet">{{ waitsFor }}</p>
+            <div v-if="request || mayPutInForce" class="acts">
+              <template v-if="request">
+                <UiButton v-if="request.may_decide" variant="primary" @click="begin('agree')">{{ t('legal.guardrail.acts.agree.act') }}</UiButton>
+                <UiButton v-if="request.may_decide" variant="ghost" @click="begin('refuse')">{{ t('legal.guardrail.acts.refuse.act') }}</UiButton>
+                <UiButton v-if="request.is_mine" :variant="request.may_decide ? 'ghost' : 'secondary'" @click="begin('withdraw')">{{ t('legal.guardrail.acts.withdraw.act') }}</UiButton>
+              </template>
+              <UiButton v-else variant="primary" @click="begin(putting)">{{ t(`legal.guardrail.acts.${putting}.act`) }}</UiButton>
+            </div>
+          </Tile>
+          <Tile v-else :title="t('legal.guardrail.state')" :grips="grips"><Stations :items="way" :label="t('legal.guardrail.state')" /></Tile>
+        </template>
+        <Tile v-if="stands" :title="t('legal.guardrail.state')"><Stations :items="way" :label="t('legal.guardrail.state')" /></Tile>
+        <Tile hue="sky" :title="t('legal.guardrail.about')">
+          <dl class="facts"><div v-for="fact in about" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
+        </Tile>
+      </Gripping>
 
-      <PageSection v-if="!latest.ends_policy && !policy.cannot_run_because" :title="t('legal.guardrail.tryTitle')" :subtitle="t(latest.state === 'live' ? 'legal.guardrail.tryNow' : 'legal.guardrail.tryProposed')">
+      <Sheet>
+        <SheetPart :title="t('legal.guardrail.whatItSays')">
+          <template v-if="may.may_write && policy.state !== 'ended'" #acts>
+            <UiButton variant="secondary" :to="{ name: 'legal.guardrail-policy-write', params: { policy: policy.id } }">{{ t('legal.guardrail.change') }}</UiButton>
+          </template>
+          <PolicyWords :now="now ?? (proposed ? null : latest)" :proposed="proposed" />
+        </SheetPart>
+
+        <SheetPart v-if="!latest.ends_policy && !policy.cannot_run_because" :title="t('legal.guardrail.tryTitle')" :note="t(latest.state === 'live' ? 'legal.guardrail.tryNow' : 'legal.guardrail.tryProposed')">
         <TryPolicy :ask="(days, signal) => api.tryVersion(latest.id, days, signal)" :about="String(latest.id)" :in-force="latest.state === 'live'" />
-      </PageSection>
+        </SheetPart>
 
-      <PageSection v-if="policy.versions.length > 1" :title="t('legal.guardrail.versions')" framed>
+        <SheetPart v-if="policy.versions.length > 1" :title="t('legal.guardrail.versions')" flush>
         <DataTable :columns="versionColumns" :rows="policy.versions">
           <template #cell-title="{ row }">
             <span class="name"><bdi>{{ inLocale(row, 'title', locale) }}</bdi></span>
@@ -213,11 +232,12 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
           <template #cell-when="{ row }">{{ isolateFigures(inForceWhile(row)) }}</template>
           <template #cell-back="{ row }"><UiButton v-if="mayGoBackTo(row)" size="sm" variant="secondary" @click="begin('goBack', row)">{{ t('legal.guardrail.acts.goBack.act') }}</UiButton></template>
         </DataTable>
-      </PageSection>
+        </SheetPart>
 
       <div v-if="may.may_write && now && !proposed && policy.state === 'in_force'" class="over">
         <UiButton size="sm" variant="ghost" @click="begin('end')">{{ t('legal.guardrail.acts.end.act') }}</UiButton>
       </div>
+      </Sheet>
     </ResourceState>
 
     <ActDialog
@@ -243,52 +263,15 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
 </template>
 
 <style scoped>
-.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.top {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.top__says { min-width: 0; }
-.top__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
-.steps { display: grid; align-content: start; gap: 0; margin: 0; padding: 0; list-style: none; }
-.steps li { position: relative; padding-block-end: var(--space-4); padding-inline-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.steps li:last-child { padding-block-end: 0; }
-.steps p { margin: 0; overflow-wrap: anywhere; }
-/* A ring until the step is taken and a full dot after it, joined to the next by a line. */
-.steps li::before {
-    content: '';
-    position: absolute;
-    inset-block-start: 5px;
-    inset-inline-start: 2px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--border-control);
-    border-radius: var(--corner-pill);
-    background: var(--surface);
-}
-.steps li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    inset-block: 19px 0;
-    inset-inline-start: 7px;
-    width: 2px;
-    background: var(--border);
-}
-.steps .steps__one--done::before { background: var(--positive); border-color: var(--positive); }
-.steps .steps__one--refused::before { background: var(--danger); border-color: var(--danger); }
-.steps__name { font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.next { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--info-tint); border: 1px solid color-mix(in srgb, var(--info) 24%, transparent); border-radius: var(--radius-lg); }
-.next p { margin: 0; max-width: 52rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.next__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.next__acts:empty { display: none; }
-.box { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-.name { font-weight: 500; color: var(--text); }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.over { display: flex; justify-content: flex-end; }
-@media (min-width: 900px) {
-    .top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-5); }
-}
+.does { margin: 0; font-size: var(--type-6); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.quiet { margin: 0; max-width: 52ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.does + .quiet { font-size: var(--type-2); }
+:deep(.tile__body > .gate) { flex: 1 1 auto; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.facts dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.stands { margin: 0; max-width: 34ch; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
+.name { font-weight: var(--weight-name); }
+.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.over { display: flex; justify-content: flex-end; padding: var(--space-3) var(--space-5) var(--space-4); }
 </style>

@@ -15,8 +15,10 @@ import OpenableName from '../../OpenableName.vue';
 import OpeningDrawing from './OpeningDrawing.vue';
 import OpeningNeeds from './OpeningNeeds.vue';
 import Tile from '../../layout/Tile.vue';
+import TurnBands from './TurnBands.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
+import { unitOf } from '../../../lib/enterprise/figures.js';
 import { hueOfFigure } from '../../../lib/enterprise/matters.js';
 import { areAllEstimates } from '../../../lib/enterprise/composition.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -31,14 +33,23 @@ const heading = useId();
 const lead = computed(() => read(props.opening.lead));
 const beside = computed(() => props.opening.beside.map(read));
 const signal = computed(() => (props.opening.signal ? read(props.opening.signal) : null));
+const turn = computed(() => { const { turn: own } = props.opening; return own ? { to: read(own.to), plus: own.plus.map(read), less: own.less.map(read) } : null; });
 const figure = computed(() => (props.opening.figure ? read(props.opening.figure) : null));
 const strip = computed(() => props.opening.strip.map(read));
+/** One figure alone with nothing to be drawn would be a third of the page in one colour: beside a drawing it is told on the piece that leads. */
+const lone = computed(() => {
+    const [one] = beside.value;
+
+    return props.opening.drawing && beside.value.length === 1 && !asks.value && turn.value === null && strip.value.length < 3 && !one.hasCourse && !['count', 'percent'].includes(unitOf(one.value)) ? one : null;
+});
+/** Beside a tall picture more of what waits is named at once. */
+const most = computed(() => (props.opening.drawing?.kind !== 'cut' && Math.max(props.opening.drawing?.tiles?.length ?? 0, props.opening.drawing?.block?.bars?.length ?? 0, props.opening.drawing?.most ?? 0) > 4 ? 6 : 3));
 /** One or two that are over stand beside the figure that leads; three and more have a strip of their own. */
-const facts = computed(() => (strip.value.length < 3 ? strip.value : []));
+const facts = computed(() => [...(lone.value ? [lone.value] : []), ...(strip.value.length < 3 ? strip.value : [])]);
 const inStrip = computed(() => (strip.value.length < 3 ? [] : strip.value));
 const asks = computed(() => props.opening.needs !== null || signal.value !== null);
-const first = computed(() => (asks.value ? null : beside.value[0] ?? null));
-const others = computed(() => (asks.value ? beside.value : beside.value.slice(1)));
+const first = computed(() => (asks.value || lone.value || turn.value ? null : beside.value[0] ?? null));
+const others = computed(() => (lone.value ? [] : asks.value || turn.value ? beside.value : beside.value.slice(1)));
 const all = computed(() => [lead.value, ...props.opening.figures.tiles.filter(({ key }) => key !== lead.value.key).map(read)]);
 /** Where every figure is an estimate the word stands once. */
 const areEstimates = computed(() => areAllEstimates(all.value.map(({ value }) => value)));
@@ -46,14 +57,14 @@ const hue = computed(() => hueOfFigure(lead.value.key));
 const says = computed(() => sentenceOf(props.opening.figures.says, locale.value));
 /** Two sentences one after the other, each with its end. */
 const notes = computed(() => [lead.value.note, says.value].filter(Boolean).map((one, at, all) => (at < all.length - 1 && /[^.!?؟:]$/.test(one) ? `${one}.` : one)).join(' '));
-const isAlone = computed(() => !asks.value && beside.value.length === 0);
+const isAlone = computed(() => !asks.value && turn.value === null && (beside.value.length === 0 || lone.value !== null));
 /** Under a block that stands beside the lead by itself the strip has its place. */
-const fills = computed(() => inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
+const fills = computed(() => props.opening.drawing !== null && inStrip.value.length > 0 && inStrip.value.length <= 6 && others.value.length === 0 && !isAlone.value);
 /** One sentence alone does not fill a piece as tall as a drawing: it lies across the page under the lead, which takes the width. */
 const isBand = computed(() => {
     const needs = props.opening.needs;
 
-    return needs !== null && figure.value === null && (needs.sentences ?? needs.rows).length === 1 && needs.kind !== 'rows' && others.value.length === 0 && !fills.value;
+    return needs !== null && figure.value === null && (needs.sentences ?? needs.rows ?? needs.leads).length === 1 && needs.kind !== 'rows' && others.value.length === 0 && !fills.value;
 });
 const stands = computed(() => !isAlone.value && !isBand.value);
 const form = computed(() => (stands.value ? 'step' : 'plain'));
@@ -75,12 +86,17 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
               <div v-for="one in facts" :key="one.key"><dt><OpenableName :to="one.link">{{ one.label }}</OpenableName></dt><dd class="big"><BigFigure :metric="one.value" /></dd><dd v-if="one.moved || one.before || one.note" class="opening__small"><ChangeBadge v-if="one.moved" :percent="one.change" :said="one.moved" :favourable="one.welcome" :unjudged="one.welcome === null" />{{ [one.before, one.note].filter(Boolean).join(' ') }}</dd></div>
             </dl>
           </div>
-          <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
+          <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" :is-tall="(opening.needs?.sentences ?? opening.needs?.rows ?? []).length > 3" />
         </Tile>
       </template>
       <template v-if="stands" #beside="{ grips }">
-        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :figure="figure" :grips="grips" />
+        <OpeningNeeds v-if="opening.needs" :block="opening.needs" :figure="figure" :most="most" :grips="grips" />
         <FigureTile v-else-if="signal" :tile="signal" rank="signal" :grips="grips" />
+        <Tile v-else-if="turn" hue="sky" :title="turn.to.label" :wide="12" :grips="grips" class="opening__turn">
+          <p class="big opening__out"><BigFigure :metric="turn.to.value" /></p>
+          <p v-if="turn.to.note" class="opening__turned">{{ isolateFigures(turn.to.note) }}</p>
+          <TurnBands :turn="turn" />
+        </Tile>
         <FigureTile v-else :tile="first" :grips="grips" />
       </template>
       <template v-if="others.length > 0 || fills" #default>
@@ -114,6 +130,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__facts { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin: 0; }
 /* Clear of the tongue over it. */
 .is-gripping.gripping--step .opening__facts { margin-block-start: var(--space-6); }
+.opening .opening__figure--between { font-size: var(--type-5); line-height: var(--leading-head); }
 .opening__facts > div { max-inline-size: 220px; }
 .opening__facts dt { color: var(--text-2); font-size: var(--type-1); }
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
@@ -121,6 +138,9 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .opening__drawing:has(.long) { flex: 1 1 auto; }
 .opening__facts :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+.opening__out { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.opening__turned { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.opening__turn :deep(.turn) { margin-block-start: auto; padding-block-start: var(--space-5); }
 .opening__why { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-3); font-size: var(--type-1); }
 .opening__why:not(:has(*)) { display: none; }
 .opening__why p { margin: 0; line-height: var(--leading-body); }

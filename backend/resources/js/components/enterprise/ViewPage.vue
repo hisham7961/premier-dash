@@ -92,8 +92,12 @@ const under = computed(() => (split.value === null ? blocks.value.filter((block)
 /** What leads the view, and what follows it. */
 const set = computed(() => (split.value === null && only.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
 const rows = computed(() => inRows(set.value.rest));
+/** The figures the opening tells, for the parts under it; and whose view it is, where it is one company's. */
+provide('enterprise.above', computed(() => set.value.opening?.figures?.tiles ?? []));
+provide('enterprise.whose', computed(() => (told.value?.asked.companies?.length === 1 ? told.value.asked.companies[0] : null)));
 /** Where no opening stands over the parts, the first of them leads. */
-const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0];
+const LEADS_AT_MOST = 8;
+const isFirst = (block) => split.value === null && !isSilent.value && set.value.opening === null && block === rows.value[0]?.[0] && (block.rows?.length ?? 0) <= LEADS_AT_MOST;
 /** Where there is no answer, the ways on stand beside why, and not under it. */
 const full = computed(() => blocks.value.filter((block) => !holdsNothing(block)));
 const isBare = computed(() => split.value === null && full.value.every(({ kind }) => kind === 'leads'));
@@ -143,7 +147,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="t(ways ? 'enterprise.ground.noneYet' : 'enterprise.ground.nothingThere')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.nothingThereBody')" />
         <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? ''"><SaidBlock :block="only" /></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
-        <UnknownOpening v-if="set.opening?.isUnknown" :opening="set.opening" />
+        <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />

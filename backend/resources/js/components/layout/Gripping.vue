@@ -69,6 +69,9 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 /* What it writes under its name stands clear of the tongue over it; and under the tongue the neighbour keeps clear of the lead. */
 .is-gripping.gripping--step > .gripping__lead :deep(> .tile > .tile__head) { min-block-size: 80px; }
 .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot)) { padding-inline-start: var(--reach); }
+/* The room it keeps clear of lies over the lead, and whatever is pressed there is the lead's. */
+.is-gripping.gripping--step > .gripping__beside, .is-gripping.gripping--step > .gripping__beside :deep(> :is(.tile, .needs)), .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot)) { pointer-events: none; }
+.is-gripping.gripping--step > .gripping__beside :deep(> .tile > :is(.tile__body, .tile__foot) > *), .is-gripping.gripping--step > .gripping__beside :deep(> .tile > :not(.tile__body, .tile__foot, .piece__form)), .is-gripping.gripping--step > .gripping__beside :deep(> .needs > *) { pointer-events: auto; }
 .is-gripping.gripping--bay > .gripping__lead { --clear: calc((100% + 10px) * var(--lead-wide) / 12); }
 .is-gripping:not(.gripping--plain) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(var(--row-1), auto) minmax(var(--row-2), auto); }
 

@@ -53,6 +53,7 @@ export default {
         value: 'Out of 100',
         weightIs: 'Weight',
         gives: 'Adds',
+        adds: 'Adds {n}',
         notKnown: 'Not known',
         note: 'Each part is counted by its weight. A part that is not known is left out with its weight and never counted as nought.',
     },

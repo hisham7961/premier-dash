@@ -107,7 +107,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     <AlertBanner v-if="answer.softens_a_firmer_policy" tone="warning" :title="t('legal.guardrail.softens')" :body="t('legal.guardrail.softensBody')" />
 
     <section v-if="questions.length > 0">
-      <h3>{{ t('legal.guardrail.compared') }}</h3>
+      <h4>{{ t('legal.guardrail.compared') }}</h4>
       <DataTable :columns="columns" :rows="questions">
         <template #cell-wanted="{ row }"><span :class="{ how__any: row.any }">{{ isolateFigures(row.wanted) }}</span></template>
         <template #cell-had="{ row }"><bdi>{{ row.had }}</bdi></template>
@@ -115,7 +115,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     </section>
 
     <section v-if="answer.overruled.length > 0">
-      <h3>{{ t('legal.guardrail.others') }}</h3>
+      <h4>{{ t('legal.guardrail.others') }}</h4>
       <ul class="how__list">
         <li v-for="other in answer.overruled" :key="other.policy_id">
           <span class="how__name"><bdi>{{ titleOf(other) }}</bdi></span>
@@ -126,7 +126,7 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
     </section>
 
     <section v-if="read.length > 0">
-      <h3>{{ t('legal.guardrail.recordsRead') }}</h3>
+      <h4>{{ t('legal.guardrail.recordsRead') }}</h4>
       <DataTable :columns="recordColumns" :rows="shown">
         <template #cell-name="{ row }">
           <router-link v-if="row.to" :to="row.to" class="how__link">{{ row.name }}</router-link>
@@ -148,17 +148,14 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
 </template>
 
 <style scoped>
-.how__under { display: block; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.how { display: grid; gap: var(--space-4); min-width: 0; }
-.how h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.how__any { color: var(--text-muted); }
-.how__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--border); }
-.how__list li:last-child { border-block-end: 0; }
-.how__name, .how__link { font-size: var(--type-1); font-weight: 500; overflow-wrap: anywhere; }
-.how__name { color: var(--text); }
-.how__link { color: var(--brand-ink); text-decoration-line: underline; }
-.how__link:hover { text-decoration: underline; }
+.how__under { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }
+.how { display: grid; gap: var(--space-6); min-width: 0; }
+.how h4 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
+.how__any { color: var(--text-2); }
+.how__list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+.how__name, .how__link { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
+.how__link { text-underline-offset: 4px; }
 .how__more { margin-block-start: var(--space-2); }
-.how__says { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.how__says { flex-basis: 100%; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 </style>
