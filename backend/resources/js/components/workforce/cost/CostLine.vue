@@ -5,6 +5,7 @@ import MoneyText from '../../MoneyText.vue';
 import OneLine from '../shared/OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import UiButton from '../../UiButton.vue';
+import { comma } from '../../../lib/bilingual.js';
 import { calledIn, pageOfEmployee, pageOfOrder, written } from '../../../lib/workforce/cost.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -29,8 +30,8 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 const who = computed(() => (props.row.deployment ? { id: `d${props.row.deployment.id}`, being: 'ai', name: props.row.deployment.name, name_ar: props.row.deployment.name_ar } : null));
 const facts = computed(() => [
     [say('paidTo'), props.paid],
-    [say('took'), [tn('workforce.cost.lines.calls', props.row.calls, { n: count(props.row.calls) }), props.row.tokens === null ? say('tokensUnknown') : tn('workforce.cost.lines.tokens', props.row.tokens, { n: count(props.row.tokens) })].join(' · ')],
-    [say('state'), [say(`states.${props.row.state}`), props.row.state === 'charged' && Number(props.row.expected) !== Number(props.row.amount) ? say('expected', { amount: written(props.row.expected, 'USD', locale.value, props.digits) }) : null, props.row.billed_at ? say('billedAt', { day: formatDate(props.row.billed_at, locale.value) }) : null].filter(Boolean).join(' · ')],
+    [say('took'), [tn('workforce.cost.lines.calls', props.row.calls, { n: count(props.row.calls) }), props.row.tokens === null ? say('tokensUnknown') : tn('workforce.cost.lines.tokens', props.row.tokens, { n: count(props.row.tokens) })].join(comma(locale.value))],
+    [say('state'), [say(`states.${props.row.state}`), props.row.state === 'charged' && Number(props.row.expected) !== Number(props.row.amount) ? say('expected', { amount: written(props.row.expected, 'USD', locale.value, props.digits) }) : null, props.row.billed_at ? say('billedAt', { day: formatDate(props.row.billed_at, locale.value) }) : null].filter(Boolean).join(comma(locale.value))],
     ...(props.row.receipt ? [[say('proof'), say('receipt', { receipt: `\u2066${props.row.receipt}\u2069` })]] : []),
 ]);
 </script>
