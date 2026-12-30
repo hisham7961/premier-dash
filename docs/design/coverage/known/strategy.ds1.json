@@ -1111,7 +1111,7 @@
     },
     {
       "page": "strategy\\.brands$",
-      "what": "^\"(العلامة|العائلة|الفئة|رمز الصنف|الباركود|الوحدة|العبوة|ملاحظة|Brand|Family|Category|Item code|Barcode|Unit|Pack|Note)\" \\(|^(الأرقام المكتوبة تحت الخطوط\\.|The figures printed under the bars\\.)$",
+      "what": "^\"(العلامة|العائلة|الفئة|رمز الصنف|الباركود|الوحدة|العبوة|ملاحظة|Brand|Family|Category|Item code|Barcode|Unit|Pack|Note)\" \\(|^(الأرقام المكتوبة تحت الخطوط\\.|The digits under the bars\\.)$",
       "after": "^(إضافة منتج أو خدمة|Add a product or service)$",
       "why": "What may be left empty in the form of a new product stands folded under one line that names every one of those fields; one press opens them all, with the same names, hints and answers."
     },
