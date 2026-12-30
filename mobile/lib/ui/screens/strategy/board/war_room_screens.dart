@@ -12,6 +12,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../look/look_words.dart' show WhileUnderWay;
 import '../office/brief_points.dart' show PointLight;
 import '../parts/listing.dart';
@@ -50,11 +51,27 @@ class WarRoomScreen extends StatelessWidget {
           builder: (context, answer) {
             final heard = heardQuestions(rowsOf(answer['data']));
             final open = heard.where(isUnsettled).toList();
-            if (heard.isEmpty) return const SizedBox.shrink();
+            // The way to all questions stands in the piece that leads, and by itself where no question was heard.
+            final all = desk.tap(context, '/strategy/decisions?view=decisions');
+            if (heard.isEmpty) {
+              return all == null
+                  ? const SizedBox.shrink()
+                  : RowPanel(
+                      children: [
+                        EntryRow(
+                          name: words('room.toDecisions'),
+                          lead: const SignMark(Signs.scale),
+                          goesOn: true,
+                          onTap: all,
+                        ),
+                      ],
+                    );
+            }
             Widget lead([Cuts? grip]) => _Standing(
               heard,
               desk: desk,
               grip: grip,
+              all: all,
               isAll: idOf(mapOf(answer['meta'])['last_page']) <= 1,
             );
             Widget waits([Cuts? grip]) => _Unsettled(open, desk: desk, grip: grip);
@@ -81,17 +98,6 @@ class WarRoomScreen extends StatelessWidget {
               nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('room.none')),
           notes: (_) => [words('room.subtitle'), words('room.listNote')],
         ),
-        if (desk.tap(context, '/strategy/decisions?view=decisions') case final open?)
-          RowPanel(
-            children: [
-              EntryRow(
-                name: words('room.toDecisions'),
-                lead: const SignMark(Signs.scale),
-                goesOn: true,
-                onTap: open,
-              ),
-            ],
-          ),
       ];
     },
   );
@@ -136,11 +142,14 @@ class _SessionRow extends StatelessWidget {
 /// How many questions the board heard, each a piece in the hue of where it stands now, and one press for each stage. The
 /// questions of the stage that is pressed stand under it by name.
 class _Standing extends StatefulWidget {
-  const _Standing(this.heard, {required this.desk, required this.isAll, this.grip});
+  const _Standing(this.heard, {required this.desk, required this.isAll, this.all, this.grip});
 
   final List<Json> heard;
   final BoardDesk desk;
   final bool isAll;
+
+  /// Opens the page of all questions, for whom it is.
+  final VoidCallback? all;
   final Cuts? grip;
 
   @override
@@ -166,7 +175,10 @@ class _StandingState extends State<_Standing> {
       grip: grip,
       title: words.strings('strategy.phone.room.stand'),
       about: widget.isAll ? null : words.strings('strategy.phone.room.latest'),
-      padding: Tile.room.copyWith(bottom: grip == null ? null : 62),
+      // What grips in is met by the foot, and by nothing of what stands over it.
+      padding: Tile.room.copyWith(
+        bottom: grip == null || widget.all != null ? null : 62 + Space.three,
+      ),
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,6 +236,14 @@ class _StandingState extends State<_Standing> {
                       onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
                     ),
                 ],
+              ),
+            if (widget.all case final all?)
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LinkLine(words('room.toDecisions'), all),
+                ),
               ),
           ],
         ),
