@@ -15,13 +15,25 @@ import { useI18n } from '../i18n/index.js';
 import { useNeeded } from './useNeeded.js';
 import { useUiStore } from '../stores/ui.js';
 
+/** What stands in the boxes, one line for each thing, a row by what it holds and not by its place. An empty box or row holds nothing. */
+const written = (value, at = '') => {
+    if (value === null || value === undefined || value === '' || typeof value === 'symbol') return [];
+    if (Array.isArray(value)) return value.flatMap((one) => written(one, `${at}[]`));
+    if (Object.getPrototypeOf(value) === Object.prototype) return Object.entries(value).flatMap(([key, one]) => written(one, `${at}.${key}`));
+
+    return [`${at} ${typeof value === 'object' ? value.name ?? '' : value}`];
+};
+
+/** How often each of them stands there. */
+const counted = (values) => written(values).reduce((times, one) => times.set(one, (times.get(one) ?? 0) + 1), new Map());
+
 /** @param {{fields: Array, held: object, send: Function, said: string|Function|null}} form a component's props */
 export function useForm(form) {
     const { t, locale } = useI18n();
     const { busy, refusals, error, run, forget } = useAct();
     const values = ref({});
     const errors = ref({});
-    let opened = '{}';
+    let opened = '{}', stood = new Map();
     const needed = useNeeded(() => form.fields, values, errors);
 
     function open() {
@@ -29,6 +41,7 @@ export function useForm(form) {
         needed.forget();
         values.value = openWith(form.fields, form.held);
         opened = JSON.stringify(values.value);
+        stood = counted(values.value);
     }
 
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
@@ -66,8 +79,10 @@ export function useForm(form) {
         return { answer };
     }
 
-    /** Somebody filled something in that would be lost. */
+    /** The boxes are no longer as they were opened. */
     const changed = () => JSON.stringify(values.value) !== opened;
+    /** Somebody filled something in that would be lost. A window asks for this alone: what was taken out in it, or a row still empty, is as it was once it closes. */
+    const wrote = () => [...counted(values.value)].some(([one, times]) => times > (stood.get(one) ?? 0));
 
-    return { values, errors, busy, refusals, changed, open, submit };
+    return { values, errors, busy, refusals, changed, wrote, open, submit };
 }
