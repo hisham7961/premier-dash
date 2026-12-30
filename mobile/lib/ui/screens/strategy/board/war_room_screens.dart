@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -11,6 +12,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../look/look_words.dart' show WhileUnderWay;
 import '../office/brief_points.dart' show PointLight;
 import '../parts/listing.dart';
@@ -49,11 +51,27 @@ class WarRoomScreen extends StatelessWidget {
           builder: (context, answer) {
             final heard = heardQuestions(rowsOf(answer['data']));
             final open = heard.where(isUnsettled).toList();
-            if (heard.isEmpty) return const SizedBox.shrink();
+            // The way to all questions stands in the piece that leads, and by itself where no question was heard.
+            final all = desk.tap(context, '/strategy/decisions?view=decisions');
+            if (heard.isEmpty) {
+              return all == null
+                  ? const SizedBox.shrink()
+                  : RowPanel(
+                      children: [
+                        EntryRow(
+                          name: words('room.toDecisions'),
+                          lead: const SignMark(Signs.scale),
+                          goesOn: true,
+                          onTap: all,
+                        ),
+                      ],
+                    );
+            }
             Widget lead([Cuts? grip]) => _Standing(
               heard,
               desk: desk,
               grip: grip,
+              all: all,
               isAll: idOf(mapOf(answer['meta'])['last_page']) <= 1,
             );
             Widget waits([Cuts? grip]) => _Unsettled(open, desk: desk, grip: grip);
@@ -80,17 +98,6 @@ class WarRoomScreen extends StatelessWidget {
               nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('room.none')),
           notes: (_) => [words('room.subtitle'), words('room.listNote')],
         ),
-        if (desk.tap(context, '/strategy/decisions?view=decisions') case final open?)
-          RowPanel(
-            children: [
-              EntryRow(
-                name: words('room.toDecisions'),
-                lead: const SignMark(Signs.scale),
-                goesOn: true,
-                onTap: open,
-              ),
-            ],
-          ),
       ];
     },
   );
@@ -132,63 +139,192 @@ class _SessionRow extends StatelessWidget {
   }
 }
 
-/// The questions the board heard by where they stand now, each a light, and by name once a stage is opened.
-class _Standing extends StatelessWidget {
-  const _Standing(this.heard, {required this.desk, required this.isAll, this.grip});
+/// How many questions the board heard, each a piece in the hue of where it stands now, and one press for each stage. The
+/// questions of the stage that is pressed stand under it by name.
+class _Standing extends StatefulWidget {
+  const _Standing(this.heard, {required this.desk, required this.isAll, this.all, this.grip});
 
   final List<Json> heard;
   final BoardDesk desk;
   final bool isAll;
+
+  /// Opens the page of all questions, for whom it is.
+  final VoidCallback? all;
   final Cuts? grip;
+
+  @override
+  State<_Standing> createState() => _StandingState();
+}
+
+class _StandingState extends State<_Standing> {
+  String? _open;
 
   @override
   Widget build(BuildContext context) {
     final words = BoardWords(context);
+    final (:heard, :desk, :grip) = (heard: widget.heard, desk: widget.desk, grip: widget.grip);
     final stages = {for (final one in heard) '${one['state']}'}.toList()
       ..sort((a, b) => stagesInOrder.indexOf(a).compareTo(stagesInOrder.indexOf(b)));
+    List<Json> at(String stage) => [
+      for (final one in heard)
+        if ('${one['state']}' == stage) one,
+    ];
 
     return Tile(
       rank: Rank.lead,
       grip: grip,
       title: words.strings('strategy.phone.room.stand'),
-      about: isAll ? null : words.strings('strategy.phone.room.latest'),
-      padding: Tile.room.copyWith(bottom: grip == null ? null : 62),
+      about: widget.isAll ? null : words.strings('strategy.phone.room.latest'),
+      // What grips in is met by the foot, and by nothing of what stands over it.
+      padding: Tile.room.copyWith(
+        bottom: grip == null || widget.all != null ? null : 62 + Space.three,
+      ),
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            for (final stage in stages)
-              () {
-                final here = [
-                  for (final one in heard)
-                    if ('${one['state']}' == stage) one,
-                ];
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Digits(Decimal.tryParse(heard.length), style: FigureSize.lead.style(context)),
+            ),
+            ExcludeSemantics(
+              child: Row(
+                spacing: Space.one,
+                children: [
+                  for (final stage in stages)
+                    for (final _ in at(stage)) Expanded(child: _Piece(stage)),
+                ],
+              ),
+            ),
+            LayoutBuilder(
+              builder: (context, room) {
+                // As many beside each other as leave a stage its name in whole words.
+                final least = MediaQuery.textScalerOf(context).scale(132);
+                final most = (room.maxWidth / least).floor().clamp(1, 4);
+                final beside = stages.length < most ? stages.length : most;
+                final wide = (room.maxWidth - Space.one * (beside - 1)) / beside;
 
-                return FoldRow(
-                  name: words.named(here.first['state_name']),
-                  figureText: words.count(here.length),
-                  beneath: ExcludeSemantics(
-                    child: Wrap(
-                      spacing: Space.one,
-                      runSpacing: Space.one,
-                      children: [for (final _ in here) PointLight(hueOfStage(stage, context.hues))],
-                    ),
-                  ),
-                  within: (context) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final one in here)
-                        EntryRow(
-                          name: isolated(words.title(one)),
-                          about: words.said(one['kind_name']),
-                          goesOn: true,
-                          onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
+                return Wrap(
+                  spacing: Space.one,
+                  runSpacing: Space.one,
+                  children: [
+                    for (final stage in stages)
+                      SizedBox(
+                        width: wide,
+                        child: _Stage(
+                          stage,
+                          name: words.named(at(stage).first['state_name']),
+                          count: words.count(at(stage).length),
+                          isOpen: stage == _open,
+                          onTap: () => setState(() => _open = stage == _open ? null : stage),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 );
-              }(),
+              },
+            ),
+            if (_open case final stage?)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final one in at(stage))
+                    EntryRow(
+                      name: isolated(words.title(one)),
+                      about: words.said(one['kind_name']),
+                      goesOn: true,
+                      onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
+                    ),
+                ],
+              ),
+            if (widget.all case final all?)
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LinkLine(words('room.toDecisions'), all),
+                ),
+              ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One question. What nobody works on by now is an outline and never a full piece.
+class _Piece extends StatelessWidget {
+  const _Piece(this.stage);
+
+  final String stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = hueOfStage(stage, context.hues);
+
+    return Container(
+      height: Space.seven,
+      decoration: hue == null
+          ? bead(context, null, corner: Corner.inner, edge: context.shades.text3, width: 1.5)
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(Corner.inner),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [hue.from, hue.to],
+              ),
+            ),
+    );
+  }
+}
+
+/// A stage with how many questions stand there. It opens on them, and what it opens stands under all of the stages.
+class _Stage extends StatelessWidget {
+  const _Stage(
+    this.stage, {
+    required this.name,
+    required this.count,
+    required this.isOpen,
+    required this.onTap,
+  });
+
+  final String stage;
+  final String name;
+  final String count;
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shades = context.shades;
+    final ink = isOpen ? shades.onBone : shades.text;
+
+    return Semantics(
+      button: true,
+      expanded: isOpen,
+      label: '$name: $count',
+      excludeSemantics: true,
+      child: Material(
+        color: isOpen ? shades.bone : shades.up,
+        borderRadius: BorderRadius.circular(Corner.inner),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+            child: Row(
+              spacing: Space.two,
+              children: [
+                PointLight(hueOfStage(stage, context.hues), size: Space.two),
+                Expanded(
+                  child: Text(name, style: context.type.labelMedium?.copyWith(color: ink)),
+                ),
+                Text(count, style: context.type.titleSmall?.copyWith(color: ink)),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 204 | 909 | 478 |
-| A flow in bands (`flow`) | 44 | 1384 | 794 |
-| A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 321 | 1673 of 3619 | 890 |
+| A flow in bands (`flow`) | 44 | 1384 | 795 |
+| A heading that states the finding (`finding`) | 74 | 131 | 86 |
+| Any of the three | 322 | 1673 of 3620 | 891 |
 
 ## Where mending reaches furthest
 
@@ -168,6 +168,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
+- finding, `screens/strategy/board/war_room_screens.dart:173`: "Questions the board has heard" (2 lines)
 - flow, `screens/strategy/parts/charts.dart:738`: a shape with edges that curve (1 lines)
 - flow, `screens/strategy/parts/charts.dart:740`: a shape with edges that curve (1 lines)
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
@@ -669,7 +670,7 @@ Built of the new parts, and not finished:
 - `phone:AccountabilityScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:strategy/board/DecisionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/board/DecisionsScreen`: paper ×2, flow ×2; first kit/rows.dart:147
-- `phone:WarRoomScreen`: paper ×2; first kit/rows.dart:147
+- `phone:WarRoomScreen`: paper ×2, finding ×1; first kit/rows.dart:147
 - `phone:SessionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/cso/OfficerScreen`: paper ×3, flow ×2; first screens/strategy/cso/officer_mandate.dart:420
 - `phone:strategy/cso/WorkspaceScreen`: paper ×1; first kit/rows.dart:147
@@ -691,7 +692,7 @@ Built of the new parts, and not finished:
 - `phonesheet:LookFirst.due`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:requests.title`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:open.title`: paper ×1; first screens/legal/searched_list.dart:678
-- `phonesheet:strategy.phone.room.unsettled`: paper ×2, flow ×2; first kit/rows.dart:147
+- `phonesheet:strategy.phone.room.unsettled`: paper ×2, finding ×1, flow ×2; first kit/rows.dart:147
 - `phonesheet:CenterSwitch.t`: paper ×1; first kit/rows.dart:147
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:write.title`: paper ×1; first screens/legal/searched_list.dart:678
@@ -822,7 +823,7 @@ Built of the new parts, and not finished:
 
 And 63 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 246 lines)
+## Enterprise center (V7) (107 of 247 lines)
 
 Built of the new parts, and not finished:
 
@@ -850,6 +851,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.creative_themes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.supply_rules`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.cost_rules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.tolerances`: paper ×2, flow ×1; first components/marks/Gates.vue:30
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
@@ -876,7 +878,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 58 that wait for their redesign.
+And 57 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 

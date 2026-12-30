@@ -85,4 +85,12 @@ export default {
     sinceDay: 'من {day}',
     untilDay: 'حتى {day}',
     badShown: 'اكتب ما يُثبته هكذا: change 12, release v2.0.',
+    goesTo: 'إلى أين تذهب كل تكلفة',
+    dividedAs: 'توزَّع حسب: {what}',
+    nobodys: 'بلا صاحب',
+    lastDays: 'آخر 90 يوماً',
+    andMore: 'و{n} غيرها',
+    costRules: 'قواعد التكاليف',
+    state: 'الحالة',
+    noneHere: 'لا قاعدة من هذا النوع.',
 };

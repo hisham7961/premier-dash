@@ -193,6 +193,13 @@ export default {
         nothing: 'لا يذكر أي حساب مواده الإعلانية بعد.',
         noneFits: 'لا توجد مادة مطابقة.',
         showAll: 'عرض الكل',
+        about: 'موضوعات الإعلانات',
+        ofAll: 'من {n} مادة لها موضوع',
+        newest: 'أحدث {n} مادة',
+        mostWithout: 'أكثر نص بلا موضوع',
+        formsIn: '{account}: {forms}',
+        formTimes: '{form} ×{n}',
+        forWhich: 'لأي المواد',
         formats: {
             image: 'صورة',
             video: 'فيديو',

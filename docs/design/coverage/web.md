@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 246 | 130 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1678 | 959 | 1810 | 5 |
+| Parts | 1683 | 959 | 1811 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3451 | 1783 | 3619 | 41 |
+| All | 3456 | 1783 | 3620 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -43,7 +43,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal and compliance (`legal`) | 579 | 292 | 765 | 813 |
 | Strategy (`strategy`) | 77 | 135 | 191 | 325 |
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
-| Enterprise center (V7) (`enterprise`) | 221 | 72 | 162 | 246 |
+| Enterprise center (V7) (`enterprise`) | 221 | 72 | 167 | 247 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 460 | 3 | 980 | 1444 |
 
@@ -974,7 +974,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (110 lines, 188 surfaces within them)
+## Enterprise center (V7) (110 lines, 192 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1061,18 +1061,21 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeTitle`, `dialog:enterprise.keep.tieTitle`, `dialog:enterprise.keep.riskTitle`* | dialog | in it | |
 | ····· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···· | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| ····· | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.marketing.themes.say` | dialog | in it | |
+| | `part:enterprise/marketing/WordsOfCreatives`* | part | in it | |
 | ····· | `web:enterprise.processes` | T3 Register | `/enterprise/excellence/processes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/ops/AgreedVersion`*, `part:enterprise/ops/ProcessTargets`, `part:enterprise/ops/ThoughtRows` | part | in it | |
-| ····· | `web:enterprise.supply_rules` | T3 Register | `/enterprise/supply/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.supply_rules` | T3 Register | `/enterprise/supply/rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.supply.store.title`, `dialog:enterprise.supply.bill.title`, `dialog:enterprise.supply.score.title`, `dialog:enterprise.supply.shares.title`, `dialog:enterprise.supply.shares.shareTitle`*, `dialog:enterprise.supply.look.title`* | dialog | in it | |
 | | `dialog:enterprise.supply.end.title` | question | in it | |
+| | `part:enterprise/supply/BillsShared`*, `part:enterprise/supply/CountsApart`*, `part:enterprise/supply/ScoreWeights`* | part | in it | |
 | ····· | `web:enterprise.project_plans` | T3 Register | `/enterprise/technology/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:PlansPage.writeTitle`* | dialog | in it | |
-| ····· | `web:enterprise.cost_rules` | T3 Register | `/enterprise/technology/cost-rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:enterprise.cost_rules` | T3 Register | `/enterprise/technology/cost-rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
+| | `part:marks/Streams`* | part | in it | |
 | r···j | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/ties/AloneOrTwo`*, `part:marks/Gates`* | part | in it | |
 | r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1138,7 +1141,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/trust/ChangesLead`*, `part:enterprise/trust/FirstQuestion`*, `part:enterprise/trust/SourceChanges`*, `part:marks/AgainstUsual`* | part | in it | |
 | r···j | `web:enterprise.authority` | T13 Structure | `/enterprise/authority` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.changeTitle`, `dialog:enterprise.trust.askTitle`, `dialog:enterprise.trust.expect` | dialog | in it | |
-| | `part:enterprise/trust/BeforeAfter`*, `part:enterprise/trust/ChosenFact`*, `part:marks/Threads`* | part | in it | |
+| | `part:enterprise/trust/BeforeAfter`*, `part:enterprise/trust/ChosenFact`* | part | in it | |
 | r···j | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | rs··j | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
 | rs··j | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
@@ -1605,7 +1608,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | rs··j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 238 pages |  |
+| rs··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 237 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages |  |
 | rs··j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |

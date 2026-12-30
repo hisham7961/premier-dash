@@ -171,13 +171,14 @@ class LawCard extends StatelessWidget {
 /// A card of the control tower: `{key, title, state, said, figure, count, as_of, coverage}`. One that has
 /// nothing to say yet says that, and is no good news.
 class TowerTile extends StatelessWidget {
-  const TowerTile(this.card, {super.key, this.onTap, this.asks});
+  const TowerTile(this.card, {super.key, this.onTap, this.isUnderItsState = false});
 
   final Map<String, dynamic> card;
   final VoidCallback? onTap;
 
-  /// The question of the center it answers, where the rows stand by their state: the state is said over them then.
-  final String? asks;
+  /// The rows stand by their state, which is said over them. Each is then as low as it can be: how much of it is known
+  /// and until when stand beside each other.
+  final bool isUnderItsState;
 
   static const _signals = {
     'good': Signal.positive,
@@ -193,6 +194,10 @@ class TowerTile extends StatelessWidget {
     final figure = mapOrNull(card['figure']);
     final metric = Metric.from(figure?['metric']);
     final count = shareOf(card['count']);
+    final known = [
+      if (card['coverage'] != null) Coverage(card['coverage'], isPlain: true),
+      if (card['as_of'] case final String day) Freshness(asOf: day),
+    ];
 
     return RowTile(
       title: sentenceOf(strings, card['title']) ?? '',
@@ -206,23 +211,21 @@ class TowerTile extends StatelessWidget {
           : null,
       chips: [
         // One that only tells something carries no judgement.
-        if (asks == null)
+        if (!isUnderItsState)
           if (_signals[state] case final signal?)
             StateChip(strings('strategy.parts.tower.$state'), signal),
       ],
       lines: [
         ...sentencesOf(strings, card['said']),
-        ?asks,
         if (figure != null) ...[
           for (final note in figureNotes([('', metric)], strings, basis: true)) note.text,
           daysTold(strings, figure['days']),
         ],
       ],
       onTap: onTap,
-      children: [
-        if (card['coverage'] != null) Coverage(card['coverage'], isPlain: true),
-        if (card['as_of'] case final String day) Freshness(asOf: day),
-      ],
+      children: isUnderItsState && known.length > 1
+          ? [Wrap(spacing: Space.three, children: known)]
+          : known,
     );
   }
 }
