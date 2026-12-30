@@ -27,6 +27,7 @@ import Tile from '../../components/layout/Tile.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
+import { onSignal } from '../../lib/signal.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -171,7 +172,7 @@ const method = computed(() => {
             <span v-if="nearest.projected.crossing" class="outlook__tag">{{ t('metric.estimate') }}</span>
           </p>
           <template #beside="{ grips }">
-            <Tile :rank="wantsSomebody ? 'signal' : null" :hue="wantsSomebody ? null : 'graphite'" :title="titleOf(nearest)" :grips="grips">
+            <Tile v-bind="onSignal(wantsSomebody && auth.can('tax.manage_registrations'))" :title="titleOf(nearest)" :grips="grips">
               <p class="stands">{{ t(`legal.threshold.state.${nearest.state}`) }}</p>
               <p v-if="whose(nearest)" class="line">{{ [whose(nearest), whyHere(nearest)].filter(Boolean).join('. ') }}</p>
               <p v-if="nearest.crossed" class="line">{{ meta.crossing_note }}</p>

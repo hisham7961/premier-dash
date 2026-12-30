@@ -11,7 +11,7 @@
 | `TileGrid` | twelve columns for tiles of different rank; between 720 and 1100 two, where a lone half is joined by the next one or takes its row | |
 | `Gripping` | two pieces that grip into each other and what stands round them | `form` `step` `bay` `plain`, `wide`, `reach`, `rows`, `even` (what stands under the lead is equally wide); slots `lead` and `beside` with `{ grips }`, the rest by default |
 | `LeadArea` | the first window of a page about one figure: the figure, four beside it, the drawing, and what waits rising into its foot | `label period metric facts finding form rows reach across even beside-first` (what is confirmed wrong is read before the share). A fact writes its currency where the figure that leads does not say it; slots `change acts beside others foot` |
-| `NeedsYou` | what waits, on the one lime of the window; the first can be decided there. Between 720 and 1100 what comes after the first stands beside it | `title items nothing grips`; slots `first acts` |
+| `NeedsYou` | what waits, on the one lime of the window; the first can be decided there. Between 720 and 1100 what comes after the first stands beside it | `title items nothing grips`; `hue` of the matter where the step is somebody else's (a `Tile` takes `v-bind="onSignal(may)"` of `lib/signal.js`); slots `first acts` |
 | `RoundWay` | the round button of a cut corner | `to label`, or `icon` and a press; `on` within a block |
 | `Strip` | three to six figures over a register, a record or a form | `items` |
 | `DotCount` | how many wait: one dot is one thing, and a dot is as large everywhere; in a wide place more stand beside each other. With `of` they stand among so many, and the others are rings. `lines` is how many rows it may take before a dot stands for several and says so | `count of lines hue` |
@@ -22,7 +22,7 @@
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
 | `Wall` | many answers of one weight, no two rows alike | `count`; slot `{ index, wide, tall }` |
 | `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
-| `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow | |
+| `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow. `told` names the rows a lead above has told already: the list opens on the first of the others | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
 | `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads); the head of one record, with `#course` for one drawing under its figure and `#beside` for sentences beside it (in the legal centre by `legal/RecordLead`); a paper and its parts | |
 
