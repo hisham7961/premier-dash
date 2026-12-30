@@ -40,3 +40,15 @@ Stands (part 5): `events` (every event as a dot on the lane of its source and it
 - A window that only tells names what it tells of (`about` in `LegalDialog`), as one that asks does.
 - States: `ev.mjs` (set aside), `ev2` (behind), `ev3` (nothing at all), `ev4` (turned away), `ev5` (an event by a message, set aside, played again), `ev6` (withheld, nobody hears) beside `look.mjs`.
 - To begin with for the next: `messages` has no source that can tell by itself and no message in the invented world, so it is looked at with answers (`hub.test.mjs` has a door and a message to copy); on its first day it says twice that there is nothing. `follows` is 20 kinds against three acts and a severity: a matrix, with what this company changed first. `files` and `file` stand at `/enterprise/integrations/files`; one file of company 1 (6) waits for a decision, one was taken back (5).
+- RUN 52752801233: events, event. Not read yet, nor the five runs before it (52749571010, 52745754067, 52741375631, 52735696909, 52736773040). Moved on purpose in it: "What follows" is the round button of "Who heard", the state of every company is "The same in all companies" where it agrees, an event's facts stand under its name and what has words of its own has lost its label ("Kind", "Reason") there, "Done" is a tick, "Learned of at" is the time under "Told as an event".
+
+Stands (part 6): `messages` (each source that can tell is a lane, its address before the name, its messages as dots; what is in the way first stands beside), with `useDoors`, `DoorList` over `DayField` (`lanes`, `:by-day="false"`, slots `mark` `act` `under`) and `NextAtDoors`.
+
+- States: `ms.mjs` (four doors, everything), `ms2` (one that could tell, nothing came), `ms3` (all in order), `ms4` (a reader without a right), beside `look.mjs`. The invented world has no source that can tell, so the page alone stands on its first day there.
+- The list asks for `source` too, which the server knew and the page did not offer.
+
+Stands (part 7): `follows` (`marks/Abacus` over the three things an event can set off, whose choice beside it, ticks in the rows, what was changed here first).
+
+- State: `fo.mjs` beside `look.mjs` (two kinds changed here). The token of `viewer` in `tokens.json` is signed out on this server: other readers want a new one.
+- Moved on purpose in both: "Whose choice" is no column but the piece beside the lead; "As usual" is said there once; what an event sets off is a tick under its name; an address's acts are behind its round button; the "Kind" of a message stands under its name.
+- Not thought anew yet: files, file. To begin with: `files` holds files, what they belong to, known tables and empty tables one under the other, and wrote its counts as JSON in the release before; `file` 6 waits for a decision, 5 was taken back. Thought: the file that waits leads on lime, each source is a line complete up to a day with its files on it, known tables fold.

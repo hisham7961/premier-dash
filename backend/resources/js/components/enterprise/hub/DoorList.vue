@@ -1,86 +1,90 @@
 <script setup>
-/* The sources that can tell by themselves, each with its address where it has one: how it stands, when a message last came, and what was turned away. */
-import { ref } from 'vue';
-import EnterThere from './EnterThere.vue';
-import LegalDialog from '../../legal/LegalDialog.vue';
-import NothingYet from '../../legal/NothingYet.vue';
-import StatusChip from '../../StatusChip.vue';
-import UiButton from '../../UiButton.vue';
-import { DOOR, say } from '../../../lib/enterprise/hub.js';
+/*
+ * The sources that can tell by themselves, each a lane: how its address stands before its name, what came through it by
+ * day, and under it what it tells of and what is wrong with it. A lane nothing came through is a bare thread, broken where
+ * nothing is let in. The first thing this reader can do stands in the block beside or behind the one round button.
+ */
+import { computed } from 'vue';
+import DayField from './DayField.vue';
+import DropMenu from '../../ui/DropMenu.vue';
+import UiIcon from '../../UiIcon.vue';
+import { DOOR_HUE, say } from '../../../lib/enterprise/hub.js';
+import { calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
 import { formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { useDialog } from '../../../composables/useDialog.js';
-import { useEnterpriseApi } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ doors: { type: Array, required: true }, days: { type: Number, required: true } });
-const emit = defineEmits(['changed']);
+const props = defineProps({
+    doors: { type: Array, required: true },
+    /** Over how many days what was turned away is counted. */
+    days: { type: Number, required: true },
+    /** What came, as `DayField` takes it. */
+    items: { type: Array, required: true },
+    chosen: { type: Object, default: () => ({}) },
+    held: { type: Array, default: null },
+    near: { type: [Number, String], default: null },
+    /** `actsOf` of `useDoors`. */
+    actsOf: { type: Function, required: true },
+});
+const emit = defineEmits(['choose']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.hub.messages.${key}`, values);
-const api = useEnterpriseApi();
-const dialog = useDialog(() => emit('changed'));
+const n = (count) => formatNumber(count, { locale: locale.value });
 const at = (given) => formatDateTime(given, locale.value);
-/** Shown once and held nowhere: gone as soon as it is closed. */
-const made = ref(null);
-const show = ({ data }) => { if (data.address || data.secret) made.value = data; emit('changed'); };
+const doorOf = (lane) => props.doors.find(({ source }) => source.id === lane.key) ?? null;
+const lanes = computed(() => props.doors.map(({ source, hook }) => ({ key: source.id, name: source.name, isShut: hook?.state.code !== 'open' })));
+const stateOf = (lane) => { const door = doorOf(lane); return door === null ? null : door.hook ? say(door.hook.state, locale.value) : word('noDoor'); };
+const codeOf = (lane) => { const door = doorOf(lane); return door === null ? 'gone' : door.hook?.state.code ?? 'none'; };
+/** What every address has, on one line; that nothing came yet is said where the lane is bare. */
+const toldOf = (lane) => {
+    const { hook, tells } = doorOf(lane);
 
-const make = ({ source }) => dialog.ask({ title: word('makeTitle', { source: source.name }), action: word('make'), body: word('makeMeans'), said: null, send: () => api.post(`/sources/${source.id}/hook`), after: show }, `make-${source.id}`);
-const secret = ({ source, hook, secret_by: by }) => dialog.ask({
-    title: word('secretTitle', { source: source.name }), action: word('secret'), body: hook.state.code === 'waits' ? null : word('secretMeans'), said: word('secretDone'), held: { known: false },
-    fields: [
-        ...(by === 'theirs' ? [{ key: 'secret', type: 'password', autocomplete: 'off', required: true, label: word('secretGiven'), hint: word('secretGivenHint'), wide: true }] : []),
-        ...(hook.state.code === 'waits' ? [] : [{ key: 'known', type: 'yes_no', required: true, label: word('known'), hint: word('knownHint') }]),
-    ],
-    send: (body) => api.put(`/hooks/${hook.id}/secret`, { secret: body.secret ?? null, is_known_to_others: [true, 'true', 'yes', 1, '1'].includes(body.known), lock_version: hook.lock_version }), after: show,
-});
-const HOW = { pause: 'paused', open: 'open', close: 'closed' };
-const DONE = { pause: 'paused', open: 'opened', close: 'closed' };
-const move = ({ source, hook }, act) => dialog.ask({
-    title: `${word(act)}: ${source.name}`, action: word(act), body: act === 'open' ? null : word(`${act}Means`), danger: act === 'close', said: word(DONE[act]),
-    send: () => api.put(`/hooks/${hook.id}/state`, { state: HOW[act], lock_version: hook.lock_version }),
-});
-const acts = (door) => ['pause', 'open', 'close'].filter((act) => door.hook?.may.includes(act));
-const refused = (one) => [`${say(one, locale.value)}: ${formatNumber(one.times, { locale: locale.value })}`, one.off_by ? word('offBy', { n: formatNumber(Math.round(one.off_by / 60), { locale: locale.value }) }) : null].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+    return [
+        codeOf(lane) === 'open' ? null : stateOf(lane),
+        tells.length > 0 ? `${word('tells')}: ${formatList(tells.map((one) => say(one, locale.value)), locale.value)}` : null,
+        hook ? `${word('last')}: ${hook.last_at ? at(hook.last_at) : word('never')}` : null,
+        hook ? `${word('ends')} \u2068${hook.ends_with}\u2069` : null,
+        hook?.before_until ? word('until', { at: at(hook.before_until) }) : null,
+    ].filter(Boolean);
+};
+const refused = (one) => [`${say(one, locale.value)}: ${n(one.times)}`, one.off_by ? word('offBy', { n: n(Math.round(one.off_by / 60)) }) : null].filter(Boolean).join(comma(locale.value));
+const wrongOf = (lane) => {
+    const hook = doorOf(lane)?.hook;
+    if (!hook) return [];
+
+    return [
+        hook.why_not ? say(hook.why_not, locale.value) : null,
+        hook.refused.length > 0 ? `${word('refused', { n: n(props.days) })}: ${inOneLine(hook.refused.map(refused), locale.value)}` : null,
+        hook.is_quiet ? word('quiet') : null,
+    ].filter(Boolean);
+};
+const acts = (lane) => (doorOf(lane) === null ? [] : props.actsOf(doorOf(lane)));
 </script>
 
 <template>
-  <NothingYet v-if="doors.length === 0" :text="word('doorsNone')" />
-  <ul v-else class="doors">
-    <li v-for="door in doors" :key="door.source.id">
-      <div class="doors__head">
-        <h3><bdi>{{ door.source.name }}</bdi></h3>
-        <StatusChip v-if="door.hook" :tone="DOOR[door.hook.state.code]" :label="say(door.hook.state, locale)" />
-        <span v-else class="quiet">{{ word('noDoor') }}</span>
-        <span class="doors__acts">
-          <UiButton v-if="door.may.includes('make')" size="sm" :aria-label="word('makeTitle', { source: door.source.name })" @click="make(door)">{{ word('make') }}</UiButton>
-          <UiButton v-if="door.hook?.may.includes('secret')" size="sm" :variant="door.hook.state.code === 'waits' ? 'primary' : 'ghost'" :aria-label="word('secretTitle', { source: door.source.name })" @click="secret(door)">{{ word('secret') }}</UiButton>
-          <UiButton v-for="act in acts(door)" :key="act" size="sm" variant="ghost" :aria-label="`${word(act)}: ${door.source.name}`" @click="move(door, act)">{{ word(act) }}</UiButton>
-        </span>
-      </div>
-      <p class="quiet">{{ word('tells') }}: {{ formatList(door.tells.map((one) => say(one, locale)), locale) }}</p>
-      <template v-if="door.hook">
-        <p class="quiet">{{ word('last') }}: {{ door.hook.last_at ? at(door.hook.last_at) : word('never') }}{{ locale === 'ar' ? '، ' : ', ' }}{{ word('ends') }} <bdi class="mono">{{ door.hook.ends_with }}</bdi></p>
-        <p v-if="door.hook.before_until" class="quiet">{{ isolateFigures(word('until', { at: at(door.hook.before_until) })) }}</p>
-        <p v-if="door.hook.why_not" class="warn">{{ say(door.hook.why_not, locale) }}</p>
-        <p v-if="door.hook.is_quiet" class="warn">{{ word('quiet') }}</p>
-        <div v-if="door.hook.refused.length > 0" class="quiet"><span>{{ isolateFigures(word('refused', { n: days })) }}</span><ul class="refused"><li v-for="one in door.hook.refused" :key="one.code">{{ isolateFigures(refused(one)) }}</li></ul></div>
+  <DayField :items="items" :lanes="lanes" :by-day="false" :chosen="chosen" :held="held" :near="near" :label="word('doors')" :say="(many) => isolateFigures(tn('enterprise.hub.messages.many', many))" @choose="emit('choose', $event)">
+    <template #mark="{ lane }"><i class="plug" :class="[`plug--${codeOf(lane)}`, `hue-${DOOR_HUE[codeOf(lane)] ?? 'graphite'}`]" aria-hidden="true" /></template>
+    <template #act="{ lane }">
+      <DropMenu v-if="acts(lane).length > 0" :label="calledBy(word('more'), lane.name)" look="round">
+        <template #opener><UiIcon name="more" :size="18" /></template>
+        <button v-for="act in acts(lane)" :key="act.key" type="button" :aria-label="act.title" @click="act.run">{{ act.label }}</button>
+      </DropMenu>
+    </template>
+    <template #under="{ lane }">
+      <template v-if="doorOf(lane)">
+        <p class="told"><span v-if="codeOf(lane) === 'open'" class="sr-only">{{ stateOf(lane) }}</span><span v-for="line in toldOf(lane)" :key="line">{{ isolateFigures(line) }}</span></p>
+        <p v-for="line in wrongOf(lane)" :key="line" class="told told--wrong"><UiIcon name="alert" :size="14" />{{ isolateFigures(line) }}</p>
       </template>
-    </li>
-  </ul>
-  <LegalDialog :dialog="dialog" />
-  <EnterThere :made="made" @close="made = null" />
+    </template>
+  </DayField>
 </template>
 
 <style scoped>
-.doors { margin: 0; padding: 0 var(--space-4); list-style: none; background: var(--surface); border-radius: var(--radius-lg); }
-.doors > li { padding: var(--space-4) 0; }
-.doors > li + li { border-block-start: 1px solid var(--border); }
-.doors__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-1); }
-.doors__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; overflow-wrap: anywhere; }
-.doors__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; }
-.quiet { margin: 0; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
-.warn { margin: var(--space-1) 0; color: var(--warning-text); font-size: var(--type-1); line-height: var(--leading-body); }
-.mono { font-family: var(--font-mono, monospace); font-size: var(--type-1); }
-.refused { margin: 0; padding-inline-start: var(--space-4); }
+.plug { flex: none; align-self: center; inline-size: 14px; block-size: 14px; border-radius: var(--corner-pill); border: 3px solid var(--hue); }
+.plug--open { background: var(--hue); }
+.plug--none, .plug--gone { border-style: dashed; border-width: 2px; }
+.told { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.told--wrong { flex-wrap: nowrap; align-items: baseline; gap: var(--space-2); color: var(--amber-ink); }
+.told--wrong svg { flex: none; translate: 0 2px; }
 </style>

@@ -12,6 +12,7 @@ import '../../../state/strategy_view.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
+import '../center/title_of_whom.dart' show HeadChoice;
 import 'closed_center.dart';
 import 'saved_views.dart';
 import 'several_companies.dart' show mayCompare;
@@ -105,6 +106,8 @@ class _StrategyPageState extends State<StrategyPage> {
     final answer = await StrategyCenterRepository(widget.auth.api).companies();
     // A link can name a company none of whose books is on the screen.
     widget.filters.bringIntoView(_view.remember(answer));
+    // The head and the row of the pages say whose records these are.
+    if (mounted) setState(() {});
 
     return answer;
   }
@@ -114,12 +117,74 @@ class _StrategyPageState extends State<StrategyPage> {
   bool get _mayCompare =>
       _module.about != About.company && _module.about != About.center && mayCompare(widget.auth);
 
+  /// Whose records are read, once that is known: the head says it, and the row of the pages offers what else is chosen.
+  bool get _isOfSomebody =>
+      _module.about != About.center &&
+      _view.kept?['is_on'] == true &&
+      _view.companies.isNotEmpty &&
+      (widget.auth.user?.opens(_module.page) ?? false);
+
+  List<int> get _group => _mayCompare ? _view.group : const <int>[];
+
+  Map<String, dynamic>? get _company => _view.companyFor(widget.filters.companyIds);
+
+  HeadChoice _whose(BuildContext context) {
+    final strings = Strings.of(context);
+    final (company, group) = (_company, _group);
+
+    return (
+      label: strings('strategy.web.view.company'),
+      value: companiesInView(strings, _view, about: _module.about, company: company, group: group),
+      onTap: _view.companies.length > 1 || company == null
+          ? () => chooseCompany(
+              context,
+              _view,
+              filters: widget.filters,
+              about: _module.about,
+              compares: _mayCompare,
+              company: company,
+              group: group,
+            )
+          : null,
+    );
+  }
+
+  Widget _nav([List<Widget> marks = const []]) => StrategyNav(
+    current: _module,
+    auth: widget.auth,
+    filters: widget.filters,
+    marks: marks,
+    isNamedAbove: widget.title == null,
+  );
+
+  Widget _bar() => ViewBar(
+    about: _module.about,
+    takes: _module.takes,
+    view: _view,
+    compares: _mayCompare,
+    auth: widget.auth,
+    filters: widget.filters,
+    company: _company,
+    group: _group,
+    row: _nav,
+    choices: (company) =>
+        StrategyViewRepository(StrategyDesk.ofCompany(widget.auth.api, company)).choices(),
+    saved: (company, {required several}) => SavedViews(
+      module: _module,
+      auth: widget.auth,
+      filters: widget.filters,
+      company: company,
+      several: several,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => CenterFrame(
     title: widget.title ?? Strings.of(context)(_module.label),
     auth: widget.auth,
     page: _module.page,
-    nav: StrategyNav(current: _module, auth: widget.auth, filters: widget.filters),
+    whose: _isOfSomebody ? _whose(context) : null,
+    nav: _isOfSomebody ? _bar() : _nav(),
     actions: widget.actions,
     floatingAction: widget.floatingAction,
     foot: widget.foot,
@@ -149,32 +214,12 @@ class _StrategyPageState extends State<StrategyPage> {
     }
     if (_view.companies.isEmpty) return const ClosedCenter.none();
 
-    final group = _mayCompare ? _view.group : const <int>[];
-    final company = _view.companyFor(widget.filters.companyIds);
+    final (company, group) = (_company, _group);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        ViewBar(
-          about: _module.about,
-          takes: _module.takes,
-          view: _view,
-          compares: _mayCompare,
-          auth: widget.auth,
-          filters: widget.filters,
-          company: company,
-          group: group,
-          choices: (company) =>
-              StrategyViewRepository(StrategyDesk.ofCompany(widget.auth.api, company)).choices(),
-          saved: (company, {required several}) => SavedViews(
-            module: _module,
-            auth: widget.auth,
-            filters: widget.filters,
-            company: company,
-            several: several,
-          ),
-        ),
         if (group.isNotEmpty)
           _of(context, (view) => StrategyDesk.ofGroup(widget.auth.api, _view.asked, view: view), [
             for (final row in _view.companies)

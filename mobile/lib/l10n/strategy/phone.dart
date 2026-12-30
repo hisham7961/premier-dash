@@ -8,6 +8,7 @@ const Map<String, String> phoneEn = {
   'strategy.phone.unnamed': 'Not chosen',
   'strategy.phone.oneCompanySearched':
       'Records are looked for in one company at a time. Choose one to find what it has on record.',
+  'strategy.phone.officer.changes': 'What would change',
   'strategy.phone.tower.presses': 'What presses, and what is settled',
   'strategy.phone.tower.plain': 'As it is',
   'strategy.phone.tower.toAct': 'to act on, of {n}',
@@ -24,6 +25,7 @@ const Map<String, String> phoneAr = {
   'strategy.phone.unnamed': 'لم تُختر',
   'strategy.phone.oneCompanySearched':
       'يجري البحث في سجلات شركة واحدة في كل مرة. اختر شركة لتجد ما هو مسجَّل لديها.',
+  'strategy.phone.officer.changes': 'ما الذي سيتغيّر',
   'strategy.phone.tower.presses': 'ما يضغط وما استقر',
   'strategy.phone.tower.plain': 'كما هو',
   'strategy.phone.tower.toAct': 'للتصرف، من أصل {n}',

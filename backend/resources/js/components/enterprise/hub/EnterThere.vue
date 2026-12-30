@@ -5,12 +5,13 @@
  */
 import { computed, ref, watch } from 'vue';
 import UiButton from '../../UiButton.vue';
+import UiIcon from '../../UiIcon.vue';
 import UiModal from '../../UiModal.vue';
 import { say } from '../../../lib/enterprise/hub.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** What the server answered: `{ address, secret, how, secret_by }`, or null while there is nothing to show. */
+    /** What the server answered: `{ address, secret, how, secret_by }` with `of`, the name of its source, or null while there is nothing to show. */
     made: { type: Object, default: null },
 });
 const emit = defineEmits(['close']);
@@ -45,15 +46,15 @@ function leave() {
 <template>
   <UiModal :open="made !== null" :title="word('title')" @close="leave">
     <div class="once">
-      <p>{{ word('body') }}</p>
-      <div v-for="key in parts" :key="key" class="once__one">
-        <label :for="`once-${key}`">{{ word(key) }}</label>
-        <textarea :id="`once-${key}`" :ref="(field) => { fields[key] = field; }" dir="ltr" :rows="2" readonly autocomplete="off" spellcheck="false" :value="made[key]" @focus="$event.target.select()" @copy="has(key)" />
+      <p v-if="made?.of" class="once__of"><bdi>{{ made.of }}</bdi></p>
+      <div v-if="made?.address && made.how" class="once__where"><h3>{{ word('where') }}</h3><p>{{ say(made.how, locale) }}</p></div>
+      <div v-for="key in parts" :key="key" class="once__one" :class="{ 'is-had': copied.includes(key) }">
+        <label :for="`once-${key}`"><UiIcon v-if="copied.includes(key)" name="done" :size="16" />{{ word(key) }}</label>
+        <textarea :id="`once-${key}`" :ref="(field) => { fields[key] = field; }" dir="ltr" :rows="made[key].length > 40 ? 2 : 1" readonly autocomplete="off" spellcheck="false" :value="made[key]" @focus="$event.target.select()" @copy="has(key)" />
         <UiButton size="sm" :variant="copied.includes(key) ? 'secondary' : 'primary'" :aria-label="`${word('copy')}: ${word(key)}`" @click="copy(key)">{{ word(copied.includes(key) ? 'copied' : 'copy') }}</UiButton>
       </div>
-      <template v-if="made?.address && made.how"><h3>{{ word('where') }}</h3><p>{{ say(made.how, locale) }}</p></template>
-      <p v-if="made?.address && made.secret_by === 'theirs'">{{ word('then') }}</p>
-      <p v-if="warned && !isAll" class="once__warning" role="alert">{{ word('unread') }}</p>
+      <p v-if="made?.address && made.secret_by === 'theirs'" class="once__then">{{ word('then') }}</p>
+      <p :class="{ once__warning: warned && !isAll }" :role="warned && !isAll ? 'alert' : null">{{ word(warned && !isAll ? 'unread' : 'body') }}</p>
     </div>
     <template #footer>
       <span class="sr-only" role="status">{{ copied.length > 0 ? word('copied') : '' }}</span>
@@ -65,10 +66,13 @@ function leave() {
 <style scoped>
 .once { display: grid; gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .once p, .once h3 { margin: 0; }
-.once h3 { font-size: var(--type-1); font-weight: 500; margin-bottom: calc(-1 * var(--space-3)); }
+.once h3 { font-size: var(--type-1); font-weight: var(--weight-name); }
+.once .once__of { font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.once__one label { display: flex; align-items: center; gap: var(--space-2); }
 .once__one { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2) var(--space-2); }
-.once__one label { font-weight: 500; }
+.once__one label { font-weight: var(--weight-name); }
+.is-had label svg { color: var(--teal-ink); }
 .once__one textarea { grid-column: 1 / -1; inline-size: 100%; padding: var(--space-3) var(--space-3); resize: none; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface-sunken); color: var(--text); font-family: var(--font-mono, monospace); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .once__one button { grid-column: 2; grid-row: 1; }
-.once .once__warning { font-weight: 500; color: var(--danger-text); }
+.once .once__warning { font-weight: var(--weight-name); color: var(--danger-text); }
 </style>

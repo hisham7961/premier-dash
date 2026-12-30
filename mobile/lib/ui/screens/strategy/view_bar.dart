@@ -13,6 +13,7 @@ import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/strategy_view.dart';
+import '../../../theme/app_theme.dart' show Space;
 import '../../kit/scope.dart';
 import '../../kit/signs.dart';
 import '../../widgets/choice_menu.dart';
@@ -28,6 +29,60 @@ Set<StrategyFilter> takenBy(Set<StrategyFilter> takes, {required bool several}) 
     if (takes.contains(filter) && !(several && filter.isOfACompany)) filter,
 };
 
+/// Whose records a page reads, in words.
+String companiesInView(
+  Strings strings,
+  StrategyView view, {
+  required About about,
+  required Map<String, dynamic>? company,
+  required List<int> group,
+}) => switch (company) {
+  _ when group.isNotEmpty => strings('strategy.web.view.severalNow', {
+    'companies': together(strings, [
+      for (final row in view.companies)
+        if (group.contains(row['id'])) isolated(legalEntityName(strings, row)),
+    ]),
+  }),
+  _ when about == About.group => strings('strategy.phone.unnamed'),
+  final row? => companyTold(strings, row),
+  null => strings('strategy.phone.unnamed'),
+};
+
+/// Stands for several companies in the list of them, where every other choice is a number.
+const _several = 0;
+
+/// Another company for the page, or several beside one another where it can show them.
+Future<void> chooseCompany(
+  BuildContext context,
+  StrategyView view, {
+  required FiltersController filters,
+  required About about,
+  required bool compares,
+  required Map<String, dynamic>? company,
+  required List<int> group,
+}) async {
+  final strings = Strings.of(context);
+  final offersSeveral =
+      about != About.company && compares && view.companies.where(view.isOpenFor).length > 1;
+  final chosen = await showChoiceSheet<int>(
+    context,
+    title: strings('strategy.web.view.company'),
+    value: group.isNotEmpty ? _several : (company == null ? null : idOf(company['id'])),
+    choices: [
+      if (about != About.group)
+        for (final row in view.companies) (idOf(row['id']), companyTold(strings, row), null),
+      if (offersSeveral) (_several, strings('strategy.web.view.several'), null),
+    ],
+  );
+  if (chosen == null || !context.mounted) return;
+  if (chosen == _several) return chooseSeveral(context, view);
+
+  view.chooseCompany(chosen, alone: about != About.company);
+  filters.bringIntoView(
+    StrategyView.booksOf(view.companies.firstWhere((row) => row['id'] == chosen)),
+  );
+}
+
 class ViewBar extends StatefulWidget {
   const ViewBar({
     super.key,
@@ -42,6 +97,7 @@ class ViewBar extends StatefulWidget {
     this.choices,
     this.saved,
     this.asks,
+    this.row,
   });
 
   /// Whom the page is about, and which filters it follows.
@@ -62,6 +118,10 @@ class ViewBar extends StatefulWidget {
 
   /// What a page asks for in a sheet of its own, in place of what it is shown for.
   final List<ChoiceCell> Function(BuildContext context)? asks;
+
+  /// The row of the pages, where the head says whose records are read: it takes what can be chosen besides as signs, and
+  /// only what the page is narrowed to by now has a line of its own.
+  final Widget Function(List<Widget> marks)? row;
   final AuthController auth;
   final FiltersController filters;
 
@@ -76,9 +136,6 @@ class ViewBar extends StatefulWidget {
 }
 
 class _ViewBarState extends State<ViewBar> with Acts {
-  /// Stands for several companies in the list of them, where every other choice is a number.
-  static const _several = 0;
-
   /// What the profile of a company names, and whose that is.
   Map<String, dynamic> _choices = const {};
   int? _choicesOf;
@@ -141,32 +198,6 @@ class _ViewBarState extends State<ViewBar> with Acts {
 
     return chosen?.named ??
         _of(filter).where((row) => '${row['value']}' == chosen?.value).firstOrNull;
-  }
-
-  Future<void> _chooseCompany() async {
-    final strings = Strings.of(context);
-    final about = widget.about;
-    final compares =
-        about != About.company &&
-        widget.compares &&
-        _view.companies.where(_view.isOpenFor).length > 1;
-    final chosen = await showChoiceSheet<int>(
-      context,
-      title: strings('strategy.web.view.company'),
-      value: _isSeveral ? _several : (widget.company == null ? null : idOf(widget.company!['id'])),
-      choices: [
-        if (about != About.group)
-          for (final row in _view.companies) (idOf(row['id']), companyTold(strings, row), null),
-        if (compares) (_several, strings('strategy.web.view.several'), null),
-      ],
-    );
-    if (chosen == null || !mounted) return;
-    if (chosen == _several) return chooseSeveral(context, _view);
-
-    _view.chooseCompany(chosen, alone: about != About.company);
-    widget.filters.bringIntoView(
-      StrategyView.booksOf(_view.companies.firstWhere((row) => row['id'] == chosen)),
-    );
   }
 
   Future<void> _narrow() async {
@@ -238,41 +269,77 @@ class _ViewBarState extends State<ViewBar> with Acts {
     final strings = Strings.of(context);
     final readsOne = widget.about == About.company && _view.group.isNotEmpty;
 
+    final row = widget.row;
+    final words = _words(strings);
+    final isWhole = words.length == 1 && words.single == strings('strategy.web.view.everything');
+
+    final saved = switch (widget.saved) {
+      final saved? when _open != null => ChoiceCell(
+        label: strings('strategy.web.saved.title'),
+        value: strings('strategy.web.saved.${_isSeveral ? 'title' : 'keep'}'),
+        sign: Signs.bookmark,
+        isBare: true,
+        onTap: () => showSheet<void>(context, saved(_open!, several: _isSeveral)),
+      ),
+      _ => null,
+    };
+    final narrowed = _takes.isNotEmpty && (_isSeveral || _open != null)
+        ? ChoiceCell(
+            label: strings('strategy.web.view.shownFor'),
+            value: together(strings, words),
+            sign: row != null && isWhole ? Signs.filter : null,
+            isBare: row != null && isWhole,
+            onTap: busy ? null : _narrow,
+          )
+        : null;
+    final notes = [if (readsOne) strings('strategy.web.view.oneHere')];
+
+    if (row != null) {
+      final line = [if (narrowed != null && !isWhole) narrowed];
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row([if (isWhole) ?narrowed, ?saved]),
+          if (line.isNotEmpty || notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: ScopeLine(line, notes: notes),
+            ),
+        ],
+      );
+    }
+
     final cells = [
       ChoiceCell(
         label: strings('strategy.web.view.company'),
-        value: switch (widget.company) {
-          _ when _isSeveral => strings('strategy.web.view.severalNow', {
-            'companies': together(strings, [
-              for (final row in _view.companies)
-                if (widget.group.contains(row['id'])) isolated(legalEntityName(strings, row)),
-            ]),
-          }),
-          _ when widget.about == About.group => strings('strategy.phone.unnamed'),
-          final row? => companyTold(strings, row),
-          null => strings('strategy.phone.unnamed'),
-        },
-        onTap: _view.companies.length > 1 || widget.company == null ? _chooseCompany : null,
+        value: companiesInView(
+          strings,
+          _view,
+          about: widget.about,
+          company: widget.company,
+          group: widget.group,
+        ),
+        onTap: _view.companies.length > 1 || widget.company == null
+            ? () => chooseCompany(
+                context,
+                _view,
+                filters: widget.filters,
+                about: widget.about,
+                compares: widget.compares,
+                company: widget.company,
+                group: widget.group,
+              )
+            : null,
       ),
       if (widget.asks case final asks? when _isSeveral || _open != null)
         ...asks(context)
-      else if (_takes.isNotEmpty && (_isSeveral || _open != null))
-        ChoiceCell(
-          label: strings('strategy.web.view.shownFor'),
-          value: together(strings, _words(strings)),
-          onTap: busy ? null : _narrow,
-        ),
-      if (widget.saved case final saved? when _open != null)
-        ChoiceCell(
-          label: strings('strategy.web.saved.title'),
-          value: strings('strategy.web.saved.${_isSeveral ? 'title' : 'keep'}'),
-          sign: Signs.bookmark,
-          isBare: true,
-          onTap: () => showSheet<void>(context, saved(_open!, several: _isSeveral)),
-        ),
+      else
+        ?narrowed,
+      ?saved,
     ];
 
-    return ScopeLine(cells, notes: [if (readsOne) strings('strategy.web.view.oneHere')]);
+    return ScopeLine(cells, notes: notes);
   }
 }
 
