@@ -548,7 +548,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (116 lines, 52 surfaces within them)
+## Strategy (118 lines, 52 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -557,8 +557,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:OutcomeFacts`*, `phonepart:VersionDifferences`* | part | in it | |
 | ····· | `phone:strategy/board/DecisionsScreen` | screen | screens/strategy/board/decisions_screens.dart | empty, waiting |
 | ····· | `phone:strategy/board/RequestScreen` | screen | screens/strategy/board/decisions_screens.dart, not reached: no address and no press led to it | empty, refused, waiting |
-| ····· | `phone:WarRoomScreen` | screen | screens/strategy/board/war_room_screens.dart |  |
-| ····· | `phone:SessionScreen` | screen | screens/strategy/board/war_room_screens.dart | empty |
+| r···· | `phone:WarRoomScreen` | screen | screens/strategy/board/war_room_screens.dart | empty |
+| r···· | `phone:SessionScreen` | screen | screens/strategy/board/war_room_screens.dart |  |
 | ····· | `phone:OpportunityScreen` | screen | screens/strategy/chances/opportunity_screen.dart | empty, refused |
 | ····· | `phone:strategy/chances/PapersScreen` | screen | screens/strategy/chances/papers_screens.dart | waiting |
 | ····· | `phone:strategy/chances/PaperScreen` | screen | screens/strategy/chances/papers_screens.dart | empty |
@@ -666,6 +666,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:BudgetsPart`, `phonepart:PausesPart` | part | in it | |
 | r···· | `phone:StrategyPage` | screen | screens/strategy/strategy_page.dart | empty, refused |
 | | `phonepart:SavedViews`*, `phonepart:StrategyNav` | part | in it | |
+| ····· | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 2 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:sources_screens._ask` | sheet | screens/strategy/fetch/sources_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
