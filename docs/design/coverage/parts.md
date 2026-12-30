@@ -276,7 +276,7 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:legal/LifeSpan` | part | components/legal/LifeSpan.vue, on 7 pages, not reached: no press led to it |  |
 | rs·kj | `part:legal/NameCell` | part | components/legal/NameCell.vue, on 8 pages |  |
 | rs·kj | `part:legal/NoneIn` | part | components/legal/NoneIn.vue, on 16 pages |  |
-| rs··· | `part:legal/OptionalSection` | part | components/legal/OptionalSection.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/OptionalSection` | part | components/legal/OptionalSection.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/Paper` | part | components/legal/Paper.vue, on 22 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:legal/QuoteText` | part | components/legal/QuoteText.vue, on 5 pages |  |
 | rs··j | `part:legal/ReadList` | part | components/legal/ReadList.vue, on 4 pages |  |

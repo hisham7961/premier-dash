@@ -129,7 +129,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
-- finding, `pages/legal/TaxReconciliationPage.vue:157`: "Tax on purchases, by what it was declared to be" (1 lines)
+- finding, `pages/legal/TaxReconciliationPage.vue:159`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/WriteRulePage.vue:233`: "Cases it has to pass" (1 lines)
@@ -363,7 +363,7 @@ Built of the new parts, and not finished:
 - `web:legal.pricing-file`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.report`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.discovery.duties`: finding ×1, paper ×1; first pages/legal/WhatAppliesPage.vue:109
-- `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:157
+- `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:159
 - `web:legal.taxWorkings`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:135
