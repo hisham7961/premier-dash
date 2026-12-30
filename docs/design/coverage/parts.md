@@ -842,12 +842,12 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/StoppedWork` | part | components/enterprise/StoppedWork.vue, on 66 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:enterprise/ViewContents` | part | components/enterprise/ViewContents.vue, on 9 pages |  |
 | rs··j | `part:enterprise/ViewPage` | part | components/enterprise/ViewPage.vue, on 9 pages |  |
-| rs··· | `part:enterprise/builder/PreviewResult` | part | components/enterprise/builder/PreviewResult.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:enterprise/connect/DaysLine` | part | components/enterprise/connect/DaysLine.vue, on 3 pages |  |
-| rs··· | `part:enterprise/connect/RefusedList` | part | components/enterprise/connect/RefusedList.vue, on 2 pages |  |
-| rs··· | `part:enterprise/connect/RunList` | part | components/enterprise/connect/RunList.vue, on 2 pages |  |
-| rs··· | `part:enterprise/connect/SourcesFound` | part | components/enterprise/connect/SourcesFound.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:enterprise/connect/StreamList` | part | components/enterprise/connect/StreamList.vue, on 3 pages |  |
+| rs··j | `part:enterprise/builder/PreviewResult` | part | components/enterprise/builder/PreviewResult.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:enterprise/connect/DaysLine` | part | components/enterprise/connect/DaysLine.vue, on 3 pages |  |
+| rs··j | `part:enterprise/connect/RefusedList` | part | components/enterprise/connect/RefusedList.vue, on 2 pages |  |
+| rs··j | `part:enterprise/connect/RunList` | part | components/enterprise/connect/RunList.vue, on 2 pages |  |
+| rs··j | `part:enterprise/connect/SourcesFound` | part | components/enterprise/connect/SourcesFound.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:enterprise/connect/StreamList` | part | components/enterprise/connect/StreamList.vue, on 3 pages |  |
 | rs··· | `part:enterprise/hub/DayField` | part | components/enterprise/hub/DayField.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:enterprise/keep/FactsOf` | part | components/enterprise/keep/FactsOf.vue, on 6 pages |  |
 | rs··· | `part:enterprise/links/EvidenceLines` | part | components/enterprise/links/EvidenceLines.vue, on 5 pages |  |
@@ -870,7 +870,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:enterprise/ties/RequestCard` | part | components/enterprise/ties/RequestCard.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:enterprise/ties/SideLine` | part | components/enterprise/ties/SideLine.vue, on 3 pages |  |
 | rs··· | `part:enterprise/ties/TieList` | part | components/enterprise/ties/TieList.vue, on 2 pages |  |
-| rs··· | `part:marks/Fan` | part | components/marks/Fan.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:marks/Fan` | part | components/marks/Fan.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:marks/Twins` | part | components/marks/Twins.vue, on 3 pages, not reached: no press led to it |  |
 | ····· | `phonepart:SourcesFound` | part | screens/enterprise/connect/account_acts.dart, on 2 pages |  |
 | ····· | `phonepart:enterprise/connect/SecretField` | part | screens/enterprise/connect/connect_parts.dart, on 5 pages, not reached: no press led to it |  |
@@ -1087,7 +1087,7 @@ A part that only one page uses stands in the line of that page.
 | rs·k· | `part:legal/LinkOnce` | part | components/legal/LinkOnce.vue, on 5 pages, not reached: no press led to it |  |
 | ····j | `part:legal/ListNotes` | part | components/legal/ListNotes.vue, on 182 pages |  |
 | ····j | `part:legal/ModuleTabs` | part | components/legal/ModuleTabs.vue, on 92 pages |  |
-| rs··j | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 262 pages |  |
+| rs··j | `part:legal/NothingYet` | part | components/legal/NothingYet.vue, on 263 pages |  |
 | ····j | `part:legal/OpenableLink` | part | components/legal/OpenableLink.vue, on 222 pages, not reached: its page has more to press than one visit presses |  |
 | ····j | `part:legal/OpeningRows` | part | components/legal/OpeningRows.vue, on 9 pages |  |
 | ····· | `part:legal/RecordState` | part | components/legal/RecordState.vue, on 81 pages, not reached: its page has more to press than one visit presses |  |
