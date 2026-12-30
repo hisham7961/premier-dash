@@ -35,6 +35,7 @@ export default {
     notKnown: 'Not known',
     unnamed: 'Unnamed',
     everyRow: '{label}: {value}, on every row here.',
+    theySay: '{names}: {says}.',
     usualRow: '{label}: {value}, where a row does not say otherwise.',
     sum: 'Sum',
     pastTheEnd: 'These rows end before this page.',

@@ -35,6 +35,7 @@ export default {
     notKnown: 'غير معروف',
     unnamed: 'بلا اسم',
     everyRow: '{label}: {value}، في كل صف هنا.',
+    theySay: '{names}: {says}.',
     usualRow: '{label}: {value}، ما لم يقل الصف غير ذلك.',
     sum: 'المجموع',
     pastTheEnd: 'تنتهي الصفوف قبل هذه الصفحة.',
