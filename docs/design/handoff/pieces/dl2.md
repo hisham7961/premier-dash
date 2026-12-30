@@ -13,3 +13,5 @@ What to watch:
 - A module of controls holds fifteen panels today: what fails leads, what was shown to hold is one line, the rest is folded with its name.
 - Two or more scenarios lie beside each other with only the rows that differ; what is the same in all is said once under them.
 - No rule, no reading, no standing, no limit and no step of approval changes.
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `legal.rule` "The version in force now" 64% of 871×447 graphite; `legal.technology` "Dates" 62% of 1680×149 ink; `legal.controls` "Dates" 62% of 1680×149 ink; `legal.industries` "Kuwait Established there" 60% of 1680×312 plain; `legal.governance` "القرارات" 50% of 767×248 ink; `legal.guardrails` "Waiting for an answer in other entities" 50% of 731×700 lime; `legal.guardrail-decision` "What was tried" 49% of 871×416 sky; `legal.industries` "What is asked of it" 48% of 555×261 plain; `legal.scenario` "اعتماده خطةً" 48% of 545×347 plain. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.

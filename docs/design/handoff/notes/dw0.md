@@ -1,0 +1,4 @@
+# dw0
+
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `workforce.tower` "Finished today" 74% of 549×581 sheet; `workforce.work.item` "What was done and what comes" 67% of 1284×466 sheet; `workforce.messages` "Inbox" 64% of 1680×124 ink; `workforce.organisation` "Departments" 63% of 1680×784 sheet; `workforce.meetings` "الجارية والقادمة" 60% of 1320×124 ink; `workforce.results` "ما نتج عن العمل" 59% of 1320×124 ink; `workforce.messages.one` "What was written" 58% of 1680×246 sheet; `workforce.work` "Waiting for your approval" 57% of 1680×174 lime; `workforce.people` "Colleagues" 57% of 1680×124 ink; `workforce.work.item` "ما سُئل وما أُجيب وما سُلّم" 56% of 924×207 sheet; `workforce.person` "Work in hand" 55% of 1024×258 sheet; `workforce.day` "Tuesday, December 29 Until now" 53% of 1680×236 ink. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.
