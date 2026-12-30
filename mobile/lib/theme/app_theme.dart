@@ -465,6 +465,50 @@ class AppTheme {
         shape: tile,
         rangePickerBackgroundColor: of.page,
         rangeSelectionBackgroundColor: of.up,
+        // What the day is for reads like the head of a sheet, over the day itself; the month under it has no rule.
+        headerBackgroundColor: of.floating,
+        headerForegroundColor: of.text,
+        headerHelpStyle: type.titleMedium,
+        headerHeadlineStyle: type.headlineMedium?.copyWith(fontSize: TypeStep.four),
+        dividerColor: const Color(0x00000000),
+        weekdayStyle: type.bodySmall?.copyWith(color: of.text2),
+        dayStyle: type.bodyMedium,
+        // The day that is taken is bone, as every choice of the app; today has a ring of its own ink.
+        dayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? of.bone : null,
+        ),
+        dayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? of.onBone
+              : states.contains(WidgetState.disabled)
+              ? of.text3
+              : of.text,
+        ),
+        todayBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? of.bone : null,
+        ),
+        todayForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? of.onBone : of.signalInk,
+        ),
+        todayBorder: BorderSide(color: of.signalInk),
+        yearBackgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? of.bone : null,
+        ),
+        yearForegroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? of.onBone : of.text,
+        ),
+        // Lower than the band they stand in, so that they keep clear of the edge of the dialog; the touch stays as high.
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: of.text2,
+          minimumSize: const Size(0, 40),
+        ),
+        confirmButtonStyle: FilledButton.styleFrom(
+          backgroundColor: of.bone,
+          foregroundColor: of.onBone,
+          shape: pill,
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: Space.five),
+        ),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: of.floating,

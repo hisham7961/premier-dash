@@ -1,0 +1,24 @@
+{
+  "phonepart:MarketRow": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The file of a product in one country is a row: the country, how far it has come, and until when it holds. It is the same on the page of the product and among its files."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:NothingToAsk": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A form that has nothing to offer says what is missing and where it is recorded, in place of an empty list to choose from."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  }
+}

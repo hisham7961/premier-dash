@@ -98,6 +98,17 @@ class Plot {
   double? get at => value == null ? null : double.parse('$value');
 }
 
+/// The place that stands highest over nothing: what a drawing says before a finger is on it. Null where every place is
+/// nought, below it or not known.
+int? highestOf(List<Plot> plots) {
+  int? found;
+  for (final (index, one) in plots.indexed) {
+    if ((one.at ?? 0) > 0 && one.at! > (found == null ? 0 : plots[found].at!)) found = index;
+  }
+
+  return found;
+}
+
 class Drawing extends StatefulWidget {
   const Drawing({
     super.key,
@@ -225,6 +236,19 @@ class _Table extends StatelessWidget {
 /// The name of what is chosen, and its figure.
 class Readout extends StatelessWidget {
   const Readout(this.name, this.figure, {super.key});
+
+  /// Before a finger is on the drawing: its highest place, named as that. The last day of a period is often nought, and
+  /// under the sum of the period it reads as a second answer. Nothing where nothing stands over the line.
+  static Widget? atRest(BuildContext context, List<Plot> plots, Measure measure) {
+    final at = highestOf(plots);
+    if (at == null) return null;
+    final strings = Strings.of(context);
+
+    return Readout(
+      strings('kit.highest', {'name': plots[at].said(strings)}),
+      measure.digits(plots[at].value, size: FigureSize.head),
+    );
+  }
 
   final String name;
   final Widget figure;

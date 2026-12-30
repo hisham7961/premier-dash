@@ -59,20 +59,50 @@
   "phone:GroupLineScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What is this line of the report added up from",
       "leads": "the line and its amount on the black piece, over the sides it is made of as bars on one scale",
       "why": "A lead figure over a card of rows became the amount with its sides drawn against each other, and under it every part (account, dealing taken out, entry of the group) as a row with the rate and the share it was taken at, opening to the entries behind it. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-ma0",
       "on": "2026-12-30",
-      "words": "9,152,325 of bank and cash over two bars, what the companies hold and the thousand the group entered; five parts under it add up to it, those in another currency open to their rate, the others lead to their entries."
-    }
+      "words": "Opened by ma0 on 2026-12-30 by its address, line 31 of the third report of the first group: by day and by night in both languages, on a tablet and at large letters."
+    },
+    "exceptions": [
+      {
+        "what": "ar light phone",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar dark phone",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en light phone",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en dark phone",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light tablet",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light large",
+        "why": "It is opened by a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "whole",
+        "why": "It is opened by a line of a report of a group. Its words and figures are held by its own test, for the walk that compares words does not come here."
+      },
+      {
+        "what": "works",
+        "why": "It is opened by a line of a report of a group. Its presses are held by its own test, for the walk that presses does not come here."
+      }
+    ]
   },
   "phone:GroupMatchesScreen": {
     "rethought": {
@@ -124,20 +154,50 @@
   "phone:GroupPartScreen": {
     "rethought": {
       "by": "ma0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which entries of Odoo stand behind this part",
       "leads": "the part and its amount in the currency of its company, up to the last day of the report",
       "why": "The posted entries as rows by their day, each with what it was for; where the report worked the amount out by itself, that is said as an answer and not as an error. Seen in its source and in its test; the walk reaches it by no press, so no picture of it was made here."
     },
     "seen": {
       "by": "ma0",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-ma0",
       "on": "2026-12-30",
-      "words": "The sum of 443 entries of one bank account, with the share that was taken and the last day that counts; the entries run under it by day with debit or credit under each amount. The code of the account stands before its name in Arabic too."
-    }
+      "words": "Opened by ma0 on 2026-12-30 by its address, part 97 of that report, which is the bank account behind the line of the cash: by day and by night in both languages, on a tablet and at large letters."
+    },
+    "exceptions": [
+      {
+        "what": "ar light phone",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar dark phone",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en light phone",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "en dark phone",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light tablet",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "ar light large",
+        "why": "It is opened by a part of a line of a report of a group. Looked at by ma0 on 2026-12-30 in this corner; the walk has no picture under this name."
+      },
+      {
+        "what": "whole",
+        "why": "It is opened by a part of a line of a report of a group. Its words and figures are held by its own test, for the walk that compares words does not come here."
+      },
+      {
+        "what": "works",
+        "why": "It is opened by a part of a line of a report of a group. Its presses are held by its own test, for the walk that presses does not come here."
+      }
+    ]
   },
   "phone:GroupReportScreen": {
     "rethought": {

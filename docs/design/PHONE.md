@@ -36,7 +36,6 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 | `PagedList(lead:, find:, note:, order:)` | a list of records that opens on what the server says of all of them; the first rows grip into it, and what orders and narrows them stands in the one line between | `PagedList(lead: ..., find: ..., order: ...)` |
 | `SheetGrip`, `SliverGripping`, `RowsSheet` | that hold on its own, where the rows are built as they are read | `final grip = SheetGrip(width)` |
 | `MoreAside` | a line that is drawn sideways goes out at the edge behind which there is more | `MoreAside(child: SingleChildScrollView(...))` |
-| `LongSheet` | hundreds of rows, built as they are read | `LongSheet(count: n, row: (context, at) => ..., onEnd: more)`; `PagedList` asks for its pages itself and stands in one sheet too |
 | `openPage`, `growPage` | goes on; from 720 wide the page opens beside its list | `growPage(tile, OrdersScreen(...))` |
 | `RegisterLine` | the one line a register opens with: what is shown of how many, the picks that narrow it, and what must be known before the rows | `RegisterLine(shown: 40, total: 1179, counts: '1,179 invoices', picks: [FindPick(...)])` |
 | `FindPick` | searching a register from that line: the term in sight, the field in a sheet with the keyboard up | `FindPick(term: q, says: 'Name or number', onFind: find)` |
@@ -70,7 +69,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 ## Drawings
 
-Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
+Each has a sentence for whoever hears the page, a readout under the finger and a table behind one press. Before a finger is on it a drawing reads its last known place; where that is nought, its highest, named as that. Solid happened, hatched did not (plan, estimate, not known). Time runs left to right in both languages; bars grow the way the page is read.
 
 `Columns` amounts of days or months · `Balance` the columns of the days with the running balance stepped over them · `Bars` names on one scale · `Bullet` one bar against its goal, and with `from` one step hanging where the last one ended · `Parts` parts of a whole · `Reach` from the least to the most · `Gauge` a score with its scale · `Dots` pieces of work · `Spark` beside a figure.
 
@@ -89,6 +88,8 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 | `NamedPicks`, `NamedPick` | all choices of one piece in sight, each with its name over what is chosen: two beside each other, four where there is room | `NamedPicks([NamedPick(label: 'Ranked by', value: 'Revenue', onTap: ...)])` |
 | `StepForm`, `FormStep` | a form with one question at a time, and all answers before it is sent | `StepForm(title: ..., steps: [FormStep('How much?', builder: ...)], sends: 'Send', onSend: send)` |
 | `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)` |
+| `SheetFrame` | the clothes of a sheet for one that is opened by itself: `isHeld` where it is left by its buttons alone | `SheetFrame(title: title, isHeld: true, acts: acts, child: fields)` |
+| `pickDay` | every question about a day; `act` says what the day will do | `pickDay(context, opensOn: day, first: from, last: until, title: 'Period containing', act: 'Take the period of this day')` |
 | `openSheet`, `AboveKeys`, `toast` | a sheet over the page, and over the keyboard; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |
 
 A name out of the books keeps its own direction and stands where the reader begins: `Text(name, textDirection: directionOf(name), textAlign: readersEdge(context))`. A button, a choice or a search field takes `Ground.raised(context)`: the ground of a tile on the page, the next one up on a tile, a well on a sheet in the dark.
@@ -125,6 +126,7 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 | the count over a list, a search field standing on the page, a row of view chips, a sentence about the view | `RegisterLine` with `FindPick` and the views in a sheet |
 | `SearchField`, a dropdown for whom or what | `FindField`, `ScopePick` |
 | `LinkLine`, `LinkText`, `TextButton` | `EntryRow(goesOn: true)`, `WordLink` |
+| `showDatePicker` | `pickDay` |
 | `openBareSheet` (a sheet that has its own head and foot), `SnackBar`, `sayDone` | `openSheet`, `toast` |
 | `SegmentedButton`, `DropdownButtonFormField` | `Segments`; `ScopePick` or `ChoiceRow` in a sheet |
 
@@ -133,6 +135,8 @@ They still stand, as covers over the kit, so that a page nobody has rebuilt yet 
 These five shapes were settled on the screens the owner opens every day. A screen of another centre follows them and does not invent a sixth.
 
 **The black piece.** `LeadTile`, or `Tile(rank: Rank.lead)` where the answer is not a figure over days. In this order and nothing else: one quiet line of whose and which days; the name of what it holds in two or three words; a mark only where the state is news; the figure; its drawing, as wide as the piece and readable with the thumb; the one or two acts that belong to it. No sentence stands in it that is not the answer: where the figures come from, what they leave out and how they are counted is `PageBody(cautions:)`, which sets one line that opens directly under the piece (`definitions_screen.dart`, `cash_flow_screen.dart`). A page of a group shows the same shape in `GroupLead`.
+
+**A ranking leads with its first row.** Where the whole of its figure cannot be added up, the first row stands on black by its name and is not said again beneath. The pick beside it names the figure the rows are ordered by; a course is "latest first". Bars stand only under the figure of the order.
 
 **What waits is answered in the first window.** Where a matter on lime grips into the black piece, the drawing over it is 104 high and not 132, so that the button of the answer stands over the bar of places on 844 (`dashboard_screen.dart`). A drawing that shows something else than the figure over it waits for the finger with its own name in the line of the readout (`Columns(waitsForFinger: true, atRest:)`), since a day of nought under the profit of a month reads as a second answer.
 

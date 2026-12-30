@@ -157,12 +157,13 @@ Future<String?> _askForDate(BuildContext context) async {
   // business was offered a "today" the business has not reached.
   final today = Formats.toBusiness(DateTime.now());
 
-  final chosen = await showDatePicker(
-    context: context,
-    initialDate: today.add(const Duration(days: 7)),
-    firstDate: today,
-    lastDate: DateTime(today.year + 2, today.month, today.day),
-    helpText: Strings.of(context)('insights.decision.whenPrompt'),
+  final chosen = await pickDay(
+    context,
+    title: Strings.of(context)('insights.decision.whenPrompt'),
+    act: Strings.of(context)('insights.decision.whenTake'),
+    opensOn: today.add(const Duration(days: 7)),
+    first: today,
+    last: DateTime(today.year + 2, today.month, today.day),
   );
 
   if (chosen == null) return null;
