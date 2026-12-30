@@ -59,8 +59,8 @@ const pages = computed(() => Object.fromEntries(Object.entries(mine.engagement.v
 
 /** What lies open, by what it is there for: what goes with a question, what was handed over to be read, and the pages about the whole entity. */
 const KINDS = { document: 'handed', report: 'handed', data_room: 'handed', register: 'whole' };
-const groups = computed(() => ['handed', 'record', 'whole']
-    .map((key) => ({ key, given: held.value.assigned.filter((one) => (KINDS[one.kind] ?? 'record') === key) }))
+const groups = computed(() => [['handed', t('legal.portal.open.handed')], ['record', t('legal.portal.open.record')], ['whole', t('legal.portal.open.whole')]]
+    .map(([key, name]) => ({ key, name, given: held.value.assigned.filter((one) => (KINDS[one.kind] ?? 'record') === key) }))
     .filter(({ given }) => given.length > 0));
 
 /** What a signature waits for all the same, where they have a licence on record. */
@@ -115,7 +115,7 @@ const scoped = computed(() => {
         <NothingYet v-if="held.assigned.length === 0" stays :text="t('legal.portal.assigned.nothing')" />
         <div v-else class="open">
           <section v-for="group in groups" :key="group.key">
-            <h3>{{ t(`legal.portal.open.${group.key}`) }}</h3>
+            <h3>{{ group.name }}</h3>
             <AssignedRows :given="group.given" :among="held.assigned" own :says-usual="false">
               <template #acts="{ given }">
                 <UiButton v-if="given.kind === 'report' && given.copies" size="sm" variant="secondary" :loading="fetching === given.id" @click="download(() => api.reportFile(mine.entityId.value, given.subject_id), inLocale(given, 'title', locale), given.id)">{{ t('legal.portal.papers.take') }}</UiButton>

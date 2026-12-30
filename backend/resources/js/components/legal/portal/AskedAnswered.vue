@@ -97,7 +97,7 @@ const rows = computed(() => props.requests.map((one) => {
 .pair--over .pair__reply { border-style: solid; border-color: var(--edge); }
 .pair .pair__said { font-size: var(--type-2); color: var(--text); white-space: pre-line; }
 .pair .pair__waits { font-weight: var(--weight-name); color: var(--text); }
-.pair__days { display: flex; gap: 2px; block-size: 10px; direction: ltr; }
+.pair__days { display: flex; block-size: 10px; direction: ltr; }
 .pair__days > * { block-size: 100%; }
 .pair__acts { margin-block-end: calc(var(--space-2) * -1); margin-inline-start: calc(var(--space-3) * -1); }
 .pair__acts:empty { display: none; }
