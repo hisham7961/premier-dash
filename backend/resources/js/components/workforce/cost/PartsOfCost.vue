@@ -19,15 +19,15 @@ const band = computed(() => (props.drawn ? PARTS.map(([key, look]) => ({ key, lo
 </script>
 
 <template>
-  <div v-if="drawn" class="parts">
-    <span class="parts__band" aria-hidden="true"><Stretch v-for="one in band" :key="one.key" :look="one.look" hue="coral" :round="12" :style="{ flex: `${one.share} 1 0` }" /></span>
+  <div v-if="drawn" class="made">
+    <span class="made__band" aria-hidden="true"><Stretch v-for="one in band" :key="one.key" :look="one.look" hue="coral" :round="12" :style="{ flex: `${one.share} 1 0` }" /></span>
     <FigureStrip :figures="figures" />
   </div>
   <FigureStrip v-else :figures="figures" />
 </template>
 
 <style scoped>
-.parts { display: grid; gap: var(--space-4); }
-.parts__band { display: flex; gap: var(--space-1); block-size: var(--space-8); }
-.parts__band > * { min-inline-size: var(--space-2); block-size: 100%; }
+.made { display: grid; gap: var(--space-4); }
+.made__band { display: flex; gap: var(--space-1); block-size: var(--space-8); }
+.made__band > * { min-inline-size: var(--space-2); block-size: 100%; }
 </style>
