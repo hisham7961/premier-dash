@@ -14546,7 +14546,7 @@ const Map<String, String> _en = {
       'In each year after the first, profit and what is left are what they would have been '
       'without it.',
   'legal.scenario.effect.waits':
-      'Where no figure is given, part of it is not known. What is missing is listed below.',
+      'Where no figure is given, part of it is not known. What is missing is named on this page.',
   'legal.scenario.effect.booksOf': 'The figures for today are those in the books for {period}.',
   'legal.scenario.effect.withheld': '{what}: {why}',
   'legal.scenario.effect.unknown': 'What is not known yet',
@@ -30498,7 +30498,7 @@ const Map<String, String> _ar = {
       'في كل سنة بعد الأولى يتغيّر الربح قبل الضريبة بمقدار {profit}.',
   'legal.scenario.effect.later.same':
       'في كل سنة بعد الأولى يكون الربح وما يبقى منه كما لو لم يحدث هذا.',
-  'legal.scenario.effect.waits': 'حيث لا يُعطى رقم فجزء منه غير معروف. وما ينقص مذكور أدناه.',
+  'legal.scenario.effect.waits': 'حيث لا يُعطى رقم فجزء منه غير معروف. وما ينقص مسمّى في هذه الصفحة.',
   'legal.scenario.effect.booksOf': 'أرقام اليوم هي ما في الدفاتر للمدة {period}.',
   'legal.scenario.effect.withheld': '{what}: {why}',
   'legal.scenario.effect.unknown': 'ما لم يُعرف بعد',

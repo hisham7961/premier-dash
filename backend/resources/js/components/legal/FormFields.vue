@@ -3,8 +3,8 @@
  * The fields of a form, drawn from the list `lib/formFields.js` describes, in the order a person thinks of them.
  *
  * What decides comes first and is in sight. Where a form asks for more than a few things, the run of boxes at its end
- * that nobody has to fill waits behind one line that names them, open wherever one of them holds something or was not
- * taken. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
+ * that nobody has to fill waits behind one line that names them, open wherever one of them holds something but what it
+ * always begins with (`start`, which that line says) or was not taken. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
  */
 import { computed, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
@@ -20,7 +20,8 @@ import UiInput from '../UiInput.vue';
 import UiSelect from '../UiSelect.vue';
 import UiTextArea from '../UiTextArea.vue';
 import { inSightAndRest, isFilled, shownFields } from '../../lib/formFields.js';
-import { formatList } from '../../lib/format.js';
+import { isolateFigures } from '../figureText.js';
+import { formatDate, formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -42,9 +43,12 @@ const parts = computed(() => {
 });
 const restOf = () => parts.value[1]?.fields ?? [];
 /** Opened by what is held in it or was not taken, and by the reader. Nothing but the reader closes it. */
-const isOpen = ref(restOf().some((field) => isFilled(field, values.value)));
+const isUsual = (field) => field.start !== undefined && field.start !== null && String(values.value[field.key]) === String(field.start);
+const isOpen = ref(restOf().some((field) => isFilled(field, values.value) && !isUsual(field)));
 watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
-const named = (fields) => t('legal.form.rest', { names: formatList(fields.map(({ label }) => label), locale.value) });
+/** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
+const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);
+const named = (fields) => isolateFigures(t('legal.form.rest', { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];
