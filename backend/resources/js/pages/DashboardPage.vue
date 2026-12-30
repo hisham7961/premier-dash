@@ -52,6 +52,7 @@ import { nameOf, shortOf, usePanel } from '../composables/usePanel.js';
 import { useResource } from '../composables/useResource.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useNarrow } from '../composables/useNarrow.js';
+import { groupName } from '../lib/analysis.js';
 import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -253,7 +254,7 @@ const HUES = ['violet', 'azure', 'orchid', 'aqua', 'amber', 'coral'];
 /** The first few of a ranking with their share of the whole, and the rest as one quiet part. */
 function partsOf(panel, dimension, first) {
     const all = Number(panel.known(panel.totals.value.revenue) ?? 0);
-    const rows = panel.rows.value.map((row) => ({ key: String(row.keys?.[dimension] ?? 'none'), name: row.labels?.[dimension] ?? null, value: panel.known(row.metrics.revenue) })).filter(({ value }) => value !== null && Number(value) > 0);
+    const rows = panel.rows.value.map((row) => ({ key: String(row.keys?.[dimension] ?? 'none'), name: groupName(row, dimension, locale.value), value: panel.known(row.metrics.revenue) })).filter(({ value }) => value !== null && Number(value) > 0);
     const named = rows.filter(({ name }) => name).slice(0, first).map((one, i) => ({ ...one, hue: HUES[i] }));
     const rest = rows.filter((one) => !named.some(({ key }) => key === one.key));
     const left = rest.reduce((sum, { value }) => sum + Number(value), 0);
