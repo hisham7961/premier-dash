@@ -37,7 +37,7 @@ const usual = computed(() => { const [most] = [...Map.groupBy(facts.value.filter
 .measures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: var(--space-5) var(--space-5); margin: 0; }
 .measures dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .measures dd { display: grid; margin: 0; }
-.measures strong { font-size: var(--type-5); line-height: 1.3; font-weight: var(--weight-figure); }
+.measures strong { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-figure); }
 .measures .is-unknown { font-size: var(--type-2); line-height: var(--leading-read); font-weight: var(--weight-word); color: var(--text-2); }
 .measures dd > span, .usual { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .usual { margin: var(--space-4) 0 0; }

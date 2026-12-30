@@ -67,7 +67,7 @@ const reviewer = computed(() => props.node.reviewer === props.usual ? null : pro
 .node__one { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 52px; }
 .node__one--gone { padding-inline: var(--space-2); border: 1px dashed var(--edge); border-radius: var(--corner-inner); }
 .node__who { grid-area: 1 / 1; justify-self: start; }
-.node__marks { grid-area: 2 / 1 / 3 / 4; padding-block-end: var(--space-1); padding-inline-start: calc(36px + var(--space-3)); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.node__marks { grid-area: 2 / 1 / 3 / 4; padding-block-end: var(--space-1); padding-inline-start: var(--space-7); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .node__marks:empty { display: none; }
 .node__quiet { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
 .node__folded { display: flex; align-items: center; gap: var(--space-1); }

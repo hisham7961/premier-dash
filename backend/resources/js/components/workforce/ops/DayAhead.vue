@@ -43,7 +43,7 @@ const parts = computed(() => [
 .ahead { display: grid; gap: var(--space-3); }
 .ahead__part { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--space-2) var(--space-3); align-items: start; }
 .ahead__part + .ahead__part { padding-block-start: var(--space-3); border-block-start: 1px solid var(--line); }
-.ahead h3 { margin: 0; font-size: var(--type-4); line-height: 36px; font-weight: var(--weight-figure); }
+.ahead h3 { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-figure); }
 .ahead h3:not(.num) { font-size: var(--type-2); }
 .ahead ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2) var(--space-4); }
 .ahead__one { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-block-size: 40px; }

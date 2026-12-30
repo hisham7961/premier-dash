@@ -59,7 +59,7 @@ const goals = computed(() => (terms.value?.goals ?? []).map((one) => [saidIn(one
 @container (min-width: 700px) { .terms__two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--space-4); margin: 0; }
 .figures dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.figures dd { margin: 0; font-size: var(--type-5); line-height: 1.3; font-weight: var(--weight-figure); }
+.figures dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-figure); }
 .terms h3 { margin: 0 0 var(--space-1); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .terms ul { margin: 0; list-style: disc; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .terms__note { margin: 0; font-size: var(--type-1); color: var(--text-muted); }

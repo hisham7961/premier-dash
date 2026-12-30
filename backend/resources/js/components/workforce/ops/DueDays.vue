@@ -47,5 +47,5 @@ const high = computed(() => Math.max(2, ...days.value.map(({ held }) => held.len
 .due__day strong { font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--text); }
 .due__days .is-today { flex: 1.6 1 0; }
 .is-today .due__day { border-color: var(--text); }
-.is-today .due__day strong { padding-inline: var(--space-2); border-radius: var(--corner-pill); background: var(--text); color: var(--tile); font-size: var(--type-0); line-height: 1.6; }
+.is-today .due__day strong { padding-inline: var(--space-2); border-radius: var(--corner-pill); background: var(--text); color: var(--tile); font-size: var(--type-0); line-height: var(--leading-body); }
 </style>

@@ -85,7 +85,7 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 <style scoped>
 .towers { display: flex; flex-direction: column; gap: var(--space-2); }
 .towers > * { min-width: 0; }
-.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--corner-tile); background: var(--critical-soft); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--critical); }
+.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--corner-tile); background: color-mix(in srgb, var(--critical) 14%, transparent); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--critical); }
 .towers__counted { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .held, .unknown, .quiet, .well { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .held { margin-block-end: var(--space-3); color: var(--watch); }
@@ -97,7 +97,7 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 .office__work > :last-child { flex: 1 1 260px; }
 .office__open { margin: 0; font-size: var(--type-1); }
 .office__open a { display: grid; color: var(--text-2); text-decoration: none; }
-.office__open strong { font-size: var(--type-6); line-height: var(--leading-figure); font-weight: var(--weight-lead); color: var(--text); }
+.office__open strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .beside { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .beside a { display: inline-flex; align-items: baseline; gap: var(--space-1); min-height: 32px; color: var(--text-2); text-decoration: none; }
 .beside a:hover, .beside a:focus-visible, .office__open a:hover { text-decoration: underline; text-underline-offset: 3px; }
