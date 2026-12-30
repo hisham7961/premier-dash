@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35848,
-    "web_count": 33037,
+    "count": 35849,
+    "web_count": 33038,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -18761,6 +18761,7 @@
         "legal.scenario.side.same",
         "legal.scenario.side.subtitle",
         "legal.scenario.side.title",
+        "legal.scenario.side.why",
         "legal.scenario.simulated",
         "legal.scenario.standing.adopted",
         "legal.scenario.standing.approved",

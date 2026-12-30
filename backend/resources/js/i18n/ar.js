@@ -12403,6 +12403,7 @@ export default {
                 line: 'ما الذي يترتّب',
                 rulesOf: 'قواعد {date}',
                 missing: '{what}، {scenarios}: {why}',
+                why: 'سبب غياب الرقم',
                 nowhere: 'لا رقم في أيٍّ من هذه السيناريوهات عن: {lines}.',
             },
             form: {
