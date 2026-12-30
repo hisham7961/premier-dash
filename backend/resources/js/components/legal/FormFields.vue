@@ -23,6 +23,7 @@ import UiTextArea from '../UiTextArea.vue';
 import { inSightAndRest, isFilled, shownFields } from '../../lib/formFields.js';
 import { isolateFigures } from '../figureText.js';
 import { formatDate, formatList } from '../../lib/format.js';
+import { leadTo } from '../../composables/useNeeded.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -55,7 +56,7 @@ watch(() => Object.keys(props.errors), async (now, then) => {
     await nextTick();
     const first = root.value?.querySelector('[aria-invalid="true"], .field__error, .fields__error');
     const box = first?.matches('[aria-invalid="true"]') ? first : (first?.closest('.field') ?? first?.previousElementSibling)?.querySelector('input, textarea, select, button');
-    box?.focus?.();
+    leadTo(box);
 });
 /** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
 const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);

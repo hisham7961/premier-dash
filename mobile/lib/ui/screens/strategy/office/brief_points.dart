@@ -142,15 +142,8 @@ class PointLight extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: hue?.hue,
-      border: hue == null ? Border.all(color: context.shades.text3) : null,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Container(width: size, height: size, decoration: bead(context, hue?.hue));
 }
 
 /// The points of a part as its lights, the gravest first. Whoever hears the page hears how many there are.
