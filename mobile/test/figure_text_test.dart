@@ -110,6 +110,41 @@ void main() {
       );
     });
 
+    test('a Latin name of several words is one thing in an Arabic sentence, its last full stop with it', () {
+      expect(
+        isolateFiguresInProse('ذمة Cedarline Medical Supplies Trading Company W.L.L. متأخرة'),
+        'ذمة ${lri}Cedarline Medical Supplies Trading Company W.L.L.$pdi متأخرة',
+      );
+      expect(isolateFiguresInProse('زار Cedarline ثم مضى'), 'زار Cedarline ثم مضى');
+      expect(isolateFiguresInProse('Cedarline Medical is late'), 'Cedarline Medical is late');
+    });
+
+    test('the size of a thing stays in its Latin name, and an amount after a name does not', () {
+      expect(
+        isolateFiguresInProse('نفد Bright Serum 30 ml أمس'),
+        'نفد ${lri}Bright Serum 30 ml$pdi أمس',
+      );
+      expect(isolateFiguresInProse('بيع Box of 24 مرة'), 'بيع ${lri}Box of 24$pdi مرة');
+      expect(
+        isolateFiguresInProse('على Cedarline Medical 120.500 KWD'),
+        'على ${lri}Cedarline Medical$pdi ${lri}120.500 KWD$pdi',
+      );
+    });
+
+    test('an address keeps its strokes at both ends', () {
+      expect(
+        isolateFiguresInProse('من https://moci.example/register/.'),
+        'من ${lri}https://moci.example/register/$pdi.',
+      );
+    });
+
+    test(
+      'two figures with an Arabic word between them are two things, however they were fenced',
+      () {
+        expect(isolateFiguresInProse('${lri}30 من 31$pdi'), '${lri}30$pdi من ${lri}31$pdi');
+      },
+    );
+
     test('a sentence with no figure in it is handed back unchanged', () {
       expect(isolateFiguresInProse('لا توجد بيانات لهذه الفترة.'), 'لا توجد بيانات لهذه الفترة.');
       expect(isolateFiguresInProse(''), '');
