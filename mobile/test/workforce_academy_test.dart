@@ -527,16 +527,12 @@ void main() {
           'POST $office/academy/curricula/2/act': _done,
         },
       );
-      await tester.tap(find.byTooltip('Actions').first);
-      await screen.settle();
-      expect(screen.says('Approve'), isFalse);
-      await tester.tapAt(const Offset(5, 5));
-      await screen.settle();
-
-      await tester.tap(find.byTooltip('Actions').last);
-      await screen.settle();
+      // The acts stand open on the page: the one approval there is belongs to what has to be known.
+      expect(find.text('Approve'), findsOneWidget);
+      expect(find.text('Change'), findsWidgets);
       await screen.tap('Approve');
-      await screen.tap('Approve');
+      await tester.tap(find.text('Approve').last);
+      await screen.settle();
       expect(
         sentTo(screen, 'POST', '$office/academy/curricula/2/act').single,
         containsPair('act', 'approve'),
