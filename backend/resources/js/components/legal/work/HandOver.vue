@@ -52,11 +52,11 @@ async function give() {
 </script>
 
 <template>
-  <ActDialog :open="work !== null" :title="t('legal.handOver.title')" :action="t('legal.handOver.give')" :body="nobody ? null : t('legal.handOver.body')" :busy="busy" :refusals="refusals" :disabled="chosen === ''" @close="emit('close')" @done="give">
+  <ActDialog :open="work !== null" :title="t('legal.handOver.title')" :action="t('legal.handOver.give')" :body="nobody ? null : t('legal.handOver.body')" :busy="busy" :refusals="refusals" :missing="chosen === ''" :disabled="nobody || !people.isReady.value" @close="emit('close')" @done="give">
     <p v-if="work" class="what"><bdi>{{ work.title ?? t('legal.calendar.withheld') }}</bdi></p>
     <ResourceState :resource="people" :rows="1">
       <p v-if="nobody" class="nobody">{{ t('legal.handOver.nobody') }}</p>
-      <UiField v-else :label="t('legal.handOver.to')" :for-id="`${id}-to`">
+      <UiField v-else :label="t('legal.handOver.to')" :for-id="`${id}-to`" required>
         <UiSelect :id="`${id}-to`" v-model="chosen" :options="others.map((person) => ({ value: String(person.id), label: calledApart(person) }))" :placeholder="t('legal.frame.choose')" />
       </UiField>
     </ResourceState>

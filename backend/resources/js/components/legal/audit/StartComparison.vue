@@ -53,7 +53,7 @@ async function begin() {
     :action="t('legal.audit.law.compare')"
     :busy="busy"
     :refusals="refusals"
-    :disabled="asked.to === ''"
+    :missing="asked.to === ''"
     @close="emit('close')"
     @done="begin"
   >

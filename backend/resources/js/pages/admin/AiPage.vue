@@ -473,7 +473,7 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('ai.title')" />
+        <PageHeader :title="t('ai.title')" :purpose="t('ai.subtitle')" />
 
         <PageComing v-if="blocked || !picture" :state="blocked ? state : 'loading'" form="step" :wide="8" @retry="load" />
 

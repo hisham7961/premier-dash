@@ -5,12 +5,13 @@
  * The button is the form's own, so Enter in a field presses it. What the act does is said beside it, where the hand
  * is, and is read out with it.
  */
-import { computed, useId } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import RefusalNote from './RefusalNote.vue';
 import UiButton from '../UiButton.vue';
 import UiModal from '../UiModal.vue';
 import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNeeds } from '../../composables/useAskedFor.js';
 
 const props = defineProps({
     open: { type: Boolean, default: false },
@@ -25,6 +26,9 @@ const props = defineProps({
     note: { type: String, default: null },
     size: { type: String, default: 'md' },
     danger: { type: Boolean, default: false },
+    /** Something is not said yet. The button can be pressed: it says so at the box (`UiField required`), or beneath where no box is empty. */
+    missing: { type: Boolean, default: false },
+    /** It cannot be done now, whatever is said. */
     disabled: { type: Boolean, default: false },
     /** `busy` and `refusals` from `useAct()`. */
     busy: { type: Boolean, default: false },
@@ -40,6 +44,15 @@ const does = useId();
 const named = useId();
 const things = computed(() => [props.about ?? []].flat().filter(Boolean));
 const said = computed(() => [things.value.length > 0 ? named : null, props.body ? does : null].filter(Boolean).join(' ') || null);
+
+const { sayNeeded } = useNeeds();
+/** Nothing in it is an empty box, and still something is missing. */
+const isUnsaid = ref(false);
+watch(() => [props.open, props.missing], () => { isUnsaid.value = false; });
+function press() {
+    isUnsaid.value = props.missing && !sayNeeded();
+    if (!props.missing) emit('done');
+}
 </script>
 
 <template>
@@ -50,6 +63,7 @@ const said = computed(() => [things.value.length > 0 ? named : null, props.body 
         <p v-if="note" class="act__note"><span>{{ isolateFigures(note) }}</span></p>
       </div>
       <slot />
+      <p v-if="isUnsaid" class="act__unsaid" role="alert">{{ t('app.stillNeeded') }}</p>
       <RefusalNote :reasons="refusals" />
     </form>
     <template #footer="{ goAway }">
@@ -65,7 +79,7 @@ const said = computed(() => [things.value.length > 0 ? named : null, props.body 
         :variant="danger ? 'danger' : 'primary'"
         :loading="busy"
         :disabled="disabled"
-        @click.prevent="emit('done')"
+        @click.prevent="press"
       >{{ action }}</UiButton>
       </div>
     </template>
@@ -83,6 +97,7 @@ const said = computed(() => [things.value.length > 0 ? named : null, props.body 
 /* Two that belong together may each take two lines on a phone. */
 .act__about p + p:not(.act__note) { margin-block-start: var(--space-2); }
 .act__about .act__note { font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
+.act__unsaid { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--danger-text); }
 .act__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 /* More than two lines stand over the buttons, not squeezed beside them. */

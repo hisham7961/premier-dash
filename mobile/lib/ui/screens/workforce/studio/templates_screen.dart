@@ -9,22 +9,26 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep, openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, openPage;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show bothAsks;
-import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/record.dart';
-import '../../strategy/parts/words.dart' show beside;
+import '../../strategy/parts/words.dart' show beside, countOf;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
-import '../parts/foot.dart';
+import '../academy/academy_words.dart' show Quiet, WayOn;
+import '../academy/led_list.dart' show InFoot, LedPair;
+import '../parts/amounts.dart' show levelTold;
+import '../parts/few_rows.dart';
 import '../parts/moments.dart' show dayOf;
+import '../parts/who.dart';
 import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'steps.dart';
+import 'studio_drawings.dart';
 import 'studio_parts.dart';
 import '../memory/memory_words.dart' show anywhere;
 
@@ -64,38 +68,20 @@ class TemplatesScreen extends StatefulWidget {
 }
 
 class _TemplatesScreenState extends State<TemplatesScreen> {
-  final _foot = FootActs();
   var _isClosed = false;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.studio.templates',
     auth: widget.auth,
     filters: widget.filters,
-    foot: FootBar(_foot),
     regions: (context, subject) {
       final studio = StudioRepository(subject.desk);
-      final strings = Strings.of(context);
-      VoidCallback? to(String link) =>
-          wayTo(context, link, auth: widget.auth, filters: widget.filters);
 
       return [
-        QuietLine(_say(strings, 'subtitle')),
-        CenterTabs(
-          tabs: [
-            for (final way in const ['open', 'closed']) (way, _say(strings, way)),
-          ],
-          value: _isClosed ? 'closed' : 'open',
-          onChanged: (way) => setState(() => _isClosed = way == 'closed'),
-        ),
         AsyncSection<(List<Json>, bool)>(
-          key: ValueKey(_isClosed),
+          // What was there stays until the others have come.
+          beside: _isClosed,
           load: () async {
             final (templates, now) = await (
               studio.templates(isClosed: _isClosed),
@@ -104,45 +90,188 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
 
             return (templates, listOfActs(now).contains('begin'));
           },
-          rows: 4,
-          panel: true,
-          builder: (context, read) => SaysItsActs(
-            _foot,
-            acts: [
-              if (read.$2)
-                _make(
-                  strings,
-                  studio,
-                  onMade: (id) =>
-                      to('/workforce/studio/templates/$id?office=${subject.desk.office}')?.call(),
-                ),
-            ],
-            child: RowsCard(
-              title: _say(strings, _isClosed ? 'closed' : 'open'),
-              empty: _say(strings, _isClosed ? 'noneClosed' : 'none'),
-              rows: [
-                for (final one in read.$1)
-                  RowTile(
-                    title: ownWords(strings, one, 'title') ?? '',
-                    lines: [
-                      ownWords(strings, one, 'about'),
-                      beside(strings, [
-                        ownWords(strings, one['department']),
-                        _say(strings, 'version', {'n': one['version']}),
-                        _say(strings, 'changed', {'when': dayOf(context, one['changed_at'])}),
-                      ]),
-                    ],
-                    onTap: to(
-                      '/workforce/studio/templates/${one['id']}?office=${subject.desk.office}',
-                    ),
-                  ),
-              ],
-            ),
+          shape: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [const LeadShape(hasDrawing: false), Shape.rows(3)],
           ),
+          builder: (context, read) => _templates(context, studio, subject.desk.office!, read),
         ),
       ];
     },
   );
+
+  Widget _templates(
+    BuildContext context,
+    StudioRepository studio,
+    int office,
+    (List<Json>, bool) read,
+  ) {
+    final strings = Strings.of(context);
+    final (templates, mayMake) = read;
+    VoidCallback? to(String link) =>
+        wayTo(context, link, auth: widget.auth, filters: widget.filters);
+    VoidCallback? page(Json one) => to('/workforce/studio/templates/${one['id']}?office=$office');
+    final make = mayMake
+        ? _make(
+            strings,
+            studio,
+            onMade: (id) => to('/workforce/studio/templates/$id?office=$office')?.call(),
+          )
+        : null;
+    final which = Segments<bool>(
+      choices: [(false, _say(strings, 'open')), (true, _say(strings, 'closed'))],
+      chosen: _isClosed,
+      onChoose: (closed) => setState(() => _isClosed = closed),
+    );
+    final first = templates.firstOrNull;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Align(alignment: AlignmentDirectional.centerStart, child: which),
+        if (first == null)
+          Tile(
+            rank: Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  InHue(
+                    (hues) => hues.sky,
+                    child: const Align(alignment: AlignmentDirectional.centerStart, child: Mould()),
+                  ),
+                  ProseText(
+                    _say(strings, _isClosed ? 'noneClosed' : 'none'),
+                    style: context.type.headlineSmall,
+                  ),
+                  Quiet(_say(strings, 'subtitle')),
+                  if (make != null && !_isClosed) ActBar(first: make),
+                ],
+              ),
+            ),
+          )
+        else ...[
+          LedPair(
+            above: (grip) => _lead(context, first, templates.length, grip, page(first)),
+            below: (grip) =>
+                _withIt(context, first, templates.length, grip, make: make, to: to, office: office),
+          ),
+          if (templates.length > 1)
+            RowPanel(
+              title: strings('workforce.phone.studio.others'),
+              children: [
+                for (final one in templates.skip(1))
+                  EntryRow(
+                    name: ownWords(strings, one, 'title') ?? '',
+                    about: ownWords(strings, one, 'about'),
+                    under: _of(context, one),
+                    goesOn: true,
+                    onTap: page(one),
+                  ),
+              ],
+            ),
+        ],
+      ],
+    );
+  }
+
+  /// Where it belongs, and since when it stands as it does. A first version is not worth a word.
+  String _of(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+
+    return beside(strings, [
+      ownWords(strings, one['department']),
+      if ((one['version'] as num? ?? 1) > 1) _say(strings, 'version', {'n': one['version']}),
+      _say(strings, 'changed', {'when': dayOf(context, one['changed_at'])}),
+    ]);
+  }
+
+  /// The places that can be filled from here, and what the first of them is made for.
+  Widget _lead(BuildContext context, Json one, int count, Cuts? grip, VoidCallback? page) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.sky,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Mould(count: count),
+              ),
+              ProseText(ownWords(strings, one, 'title') ?? '', style: context.type.headlineMedium),
+              if (ownWords(strings, one, 'about') case final about?) ProseText(about),
+              InFoot(
+                grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Quiet(_of(context, one)),
+                    if (page != null) WayOn(strings('workforce.phone.studio.whatIsIn'), page),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Begins somebody with it. Another template is written from here as well.
+  Widget _withIt(
+    BuildContext context,
+    Json one,
+    int count,
+    Cuts? grip, {
+    required PageAct? make,
+    required VoidCallback? Function(String link) to,
+    required int office,
+  }) {
+    final strings = Strings.of(context);
+    final begin = listOfActs(one).contains('begin')
+        ? to('/workforce/studio/new?from=template:${one['id']}&office=$office')
+        : null;
+
+    return Tile(
+      rank: begin == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(
+                _isClosed
+                    ? _say(strings, 'closed')
+                    : strings.plural('workforce.studio.templatesHere', count),
+                style: context.type.headlineSmall,
+              ),
+            ),
+            ProseText(_say(strings, 'subtitle')),
+            if (begin != null || make != null)
+              ActBar(
+                first: begin == null
+                    ? make
+                    : PageAct.taking(_say(strings, 'begin'), (_) async => begin()),
+                others: [if (begin != null) ?make],
+                firm: begin != null,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// It takes over the terms of what it is begun from: a role, somebody of this office, or nothing.
   PageAct _make(Strings strings, StudioRepository studio, {required ValueChanged<int> onMade}) {
@@ -247,14 +376,7 @@ class TemplateScreen extends StatefulWidget {
 }
 
 class _TemplateScreenState extends State<TemplateScreen> {
-  final _foot = FootActs();
   String? _name;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
@@ -262,7 +384,6 @@ class _TemplateScreenState extends State<TemplateScreen> {
     auth: widget.auth,
     filters: widget.filters,
     title: _name,
-    foot: FootBar(_foot),
     regions: (context, subject) {
       final studio = StudioRepository(subject.desk);
       final strings = Strings.of(context);
@@ -270,6 +391,11 @@ class _TemplateScreenState extends State<TemplateScreen> {
       return [
         RecordSection(
           missing: _say(strings, 'notThere'),
+          shape: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [const LeadShape(), Shape.rows(6)],
+          ),
           load: () async {
             final told = await studio.template(widget.template);
             final name = ownWords(strings, told, 'title');
@@ -286,75 +412,194 @@ class _TemplateScreenState extends State<TemplateScreen> {
   Widget _template(BuildContext context, StudioRepository studio, int office, Json told) {
     final strings = Strings.of(context);
     final (may, id) = (listOfActs(told), widget.template);
-    final begin = wayTo(
-      context,
-      '/workforce/studio/new?from=template:$id&office=$office',
-      auth: widget.auth,
-      filters: widget.filters,
-    );
     final employees = rowsOf(told['employees']);
 
-    return SaysItsActs(
-      _foot,
-      acts: [
-        if (may.contains('begin') && begin != null)
-          PageAct.taking(_say(strings, 'begin'), (_) async => begin()),
-        if (may.contains('change')) _rename(strings, studio, told),
-        for (final way in const ['close', 'reopen'])
-          if (may.contains(way)) _turn(strings, studio, told, way),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (ownWords(strings, told, 'about') case final about?) ProseText(about),
-          if (told['closed_at'] != null)
-            QuietLine(_say(strings, 'isClosed', {'when': dayOf(context, told['closed_at'])}))
-          else if (may.contains('change'))
-            QuietLine(_say(strings, 'changeNote')),
-          AsyncSection<InSteps>(
-            load: () => readTemplate(studio, id, strings),
-            title: studioSay(strings, 'build.steps'),
-            rows: 8,
-            panel: true,
-            builder: (context, record) => StepsCard(
-              record,
-              onOpen: record.writes ? (key) => _step(context, strings, key) : null,
-            ),
-          ),
-          linesCard(studioSay(strings, 'new.needs'), [
-            RoleStands(
-              mapOf(told['here']),
-              tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
-            ),
-          ]),
-          RowsCard(
-            title: _say(strings, 'employees'),
-            empty: _say(strings, 'noEmployees'),
-            rows: [
-              for (final one in employees)
-                WhoRow(
-                  {...one, 'being': 'ai'},
-                  onTap: wayTo(
-                    context,
-                    '/workforce/employees/${one['id']}?office=$office',
-                    auth: widget.auth,
-                    filters: widget.filters,
-                  ),
-                ),
-            ],
-          ),
-          linesCard(_say(strings, 'versions'), [
+    return Sides([
+      LedPair(
+        above: (grip) => _brings(context, told, grip),
+        below: (grip) => _fits(context, studio, office, told, grip),
+      ),
+      AsyncSection<InSteps>(
+        load: () => readTemplate(studio, id, strings),
+        title: studioSay(strings, 'build.steps'),
+        rows: 8,
+        panel: true,
+        builder: (context, record) => StepsCard(
+          record,
+          about: told['closed_at'] == null && may.contains('change')
+              ? _say(strings, 'changeNote')
+              : null,
+          onOpen: record.writes ? (key) => _step(context, strings, key) : null,
+        ),
+      ),
+      Aside(
+        employees.isEmpty
+            ? Tile(title: _say(strings, 'employees'), child: Quiet(_say(strings, 'noEmployees')))
+            : PanelOfFew(
+                title: _say(strings, 'employees'),
+                rows: [
+                  for (final one in employees)
+                    EntryRow(
+                      name: isolated(ownWords(strings, one) ?? ''),
+                      about: ownWords(strings, one, 'title'),
+                      lead: WhoFace(
+                        Somebody.from({...one, 'being': 'ai'})!,
+                        size: 44,
+                        isMarked: false,
+                      ),
+                      goesOn: true,
+                      onTap: wayTo(
+                        context,
+                        '/workforce/employees/${one['id']}?office=$office',
+                        auth: widget.auth,
+                        filters: widget.filters,
+                      ),
+                    ),
+                ],
+              ),
+      ),
+      Aside(
+        Tile(
+          title: _say(strings, 'versions'),
+          child: TimeLine([
             for (final one in rowsOf(told['versions']))
-              ProseText(
-                _say(strings, 'versionBy', {
-                  'n': one['number'],
-                  'name': isolated(ownWords(strings, one['made_by']) ?? ''),
-                  'when': dayOf(context, one['at']),
-                }),
+              Happening(
+                dayOf(context, one['at']),
+                _say(strings, 'version', {'n': one['number']}),
+                about: isolated(ownWords(strings, one['made_by']) ?? ''),
               ),
           ]),
-        ],
+        ),
+      ),
+    ]);
+  }
+
+  /// The empty place and what whoever takes it brings along.
+  Widget _brings(BuildContext context, Json told, Cuts? grip) {
+    final strings = Strings.of(context);
+    final terms = mapOf(told['terms']);
+    int many(String key) => listOf(terms[key]).length;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.sky,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Row(
+                spacing: Space.four,
+                children: [
+                  const Mould(size: 84),
+                  Expanded(
+                    child: ProseText(
+                      ownWords(strings, told, 'about') ??
+                          ownWords(strings, told['department']) ??
+                          '',
+                      style: context.type.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.three,
+                children: [
+                  for (final (name, n) in [
+                    ('skills', many('skills')),
+                    ('sees', many('permissions')),
+                    ('times', many('schedules')),
+                  ])
+                    Expanded(
+                      child: MergeSemantics(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: Space.one,
+                          children: [
+                            Text(countOf(context, n), style: FigureSize.head.style(context)),
+                            Quiet(studioSay(strings, 'stand.$name')),
+                            if (n > 0) Dots(done: n, of: n),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              InFoot(
+                grip,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: Space.three,
+                  children: [
+                    LevelSteps(idOf(terms['level'] ?? 0)),
+                    Expanded(child: Quiet(levelTold(strings, terms['level'], isShort: true))),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Whether it fits this office, and the way to begin somebody with it.
+  Widget _fits(BuildContext context, StudioRepository studio, int office, Json told, Cuts? grip) {
+    final strings = Strings.of(context);
+    final (may, here) = (listOfActs(told), mapOf(told['here']));
+    final begin = may.contains('begin')
+        ? wayTo(
+            context,
+            '/workforce/studio/new?from=template:${widget.template}&office=$office',
+            auth: widget.auth,
+            filters: widget.filters,
+          )
+        : null;
+    final others = [
+      if (may.contains('change')) _rename(strings, studio, told),
+      for (final way in const ['close', 'reopen'])
+        if (may.contains(way)) _turn(strings, studio, told, way),
+    ];
+
+    return Tile(
+      rank: begin == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(
+                RoleStands.isWhole(here)
+                    ? strings('workforce.phone.studio.allHere')
+                    : RoleStands.lacks(here)
+                    ? strings('workforce.phone.studio.lacks')
+                    : studioSay(strings, 'new.needs'),
+                style: context.type.headlineSmall,
+              ),
+            ),
+            RoleStands(
+              here,
+              isTold: false,
+              tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
+            ),
+            if (told['closed_at'] != null)
+              ProseText(_say(strings, 'isClosed', {'when': dayOf(context, told['closed_at'])})),
+            if (begin != null || others.isNotEmpty)
+              ActBar(
+                first: begin == null
+                    ? null
+                    : PageAct.taking(_say(strings, 'begin'), (_) async => begin()),
+                others: others,
+                firm: begin != null,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -381,6 +626,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
 
   PageAct _rename(Strings strings, StudioRepository studio, Json told) => askAct(
     _say(strings, 'rename'),
+    body: _say(strings, 'renameBody'),
     action: strings('app.save'),
     held: {
       for (final key in const ['title', 'title_ar', 'about', 'about_ar']) key: told[key],

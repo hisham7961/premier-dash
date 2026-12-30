@@ -41,7 +41,7 @@ export const centerOf = (path) => CENTERS.find(([, , fits]) => fits?.test(path))
 /** The drawings of the web, and what each shows. */
 export const CHARTS = {
     TrendChart: 'line', AnalysisChart: 'line and bars', ForecastChart: 'forecast', WaterfallChart: 'waterfall', CourseChart: 'course against plan',
-    ScatterPlot: 'scatter', CalendarHeatmap: 'calendar heat', Sparkline: 'sparkline', BarList: 'bars', RankingPanel: 'ranking bars', ProgressBar: 'progress',
+    ScatterPlot: 'scatter', CalendarHeatmap: 'calendar heat', RankingPanel: 'ranking bars', ProgressBar: 'progress',
     StepGraph: 'steps', ScoreCard: 'score', StageBar: 'stages', TargetCard: 'target',
 };
 const DRAWN = [[/<canvas|OfficeStage|from 'three'/, '3D model'], [/<svg(?![^>]*icon)/, 'drawn by hand']];
@@ -320,6 +320,8 @@ export function papers(root) {
         // An address that writes a record and answers with it makes no file.
         if (!/export|Export|download|Download|deliver|Deliver|StoredFile|stream|sendFile|file\(|->send\(|response\(/.test(own.replaceAll('response()->json(', ''))) continue;
         const name = `${owner.split('\\').at(-1).replace(/Controller$/, '')}.${act}`;
+        // It copies a set of rooms and answers with its number: what it hands out is no file.
+        if (name === 'RoomSets.copy') continue;
         if (!found.has(name)) found.set(name, { id: `file:${name}`, kind: 'file', name, file, address: `/${uri}`, center: centerOf(`/${uri.replace(/^api\/v1\//, '').replace(/^finance\/consolidation/, 'finance').replace(/^ai\//, 'assistant/').replace(/^analytics\/(reorder|what-if)/, '$1').replace(/^analytics\//, 'explorer/').replace(/^outside\//, 'outside/')}`), on: [], states: [] });
     }
     const writer = read(join(app, 'app/Domain/Reporting/ReportWriter.php'));

@@ -35,9 +35,9 @@ const claim = (over = {}) => ({
     steps: [{ state: 'claimed', label: 'Asked for', label_ar: 'طُلب', happened_on: '2026-11-10', amount: null, reference: 'RF-7', paper: null, note: null, recorded_by: 'accountant@example.test' }],
     recorded_by: 'accountant@example.test', recorded_at: '2026-11-10T09:00:00Z', ...over,
 });
-const settlements = ({ balances = [balance()], payments = [], claims = [] } = {}) => ({
+const settlements = ({ balances = [balance()], payments = [], claims = [], events } = {}) => ({
     data: {
-        company: { id: 1, name: 'First Trading', currency: 'KWD' }, period: { from: '2026-07-01', to: '2026-09-30' }, balances, payments, claims,
+        company: { id: 1, name: 'First Trading', currency: 'KWD' }, period: { from: '2026-07-01', to: '2026-09-30' }, balances, payments, claims, ...(events ? { events } : {}),
         taxes: [{ key: 'vat', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة' }, { key: 'withholding', label: 'Withholding tax', label_ar: 'ضريبة الاستقطاع' }],
     },
 });
@@ -208,6 +208,15 @@ test('a payment says who recorded it, whether a receipt is held, and is taken ou
     assert.match(text, /Paid on Nov 4, 2026, reference TT-3301\.\nNo receipt on file, so it is not taken off what is owed\.\nRecorded by accountant@example\.test, Nov 5, 2026\./);
     assert.match(text, /A receipt is on file that you may not open\./);
     assert.match(text, /\nReceipt\n/);
+});
+
+test('what nobody wrote down for the period is said in one line, and only of what there is none of', async () => {
+    const [paid, changed, asked] = ['No payment is recorded for this period.', 'No assessment, penalty, reversal or cancellation is recorded for this period.', 'Nothing has been asked back for this period.'];
+    const without = await ledger({ payments: [], events: [], claims: [] });
+    const withAll = await ledger({ payments: [payment()], events: [], claims: [claim()] });
+
+    for (const one of [paid, changed, asked]) assert.ok(without.includes(one), one);
+    assert.ok(withAll.includes(changed) && !withAll.includes(paid) && !withAll.includes(asked));
 });
 
 test('a refund is followed step by step, and asks for a figure only where one is due', async () => {

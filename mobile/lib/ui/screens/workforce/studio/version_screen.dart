@@ -1,5 +1,5 @@
-/// One version of an employee: what comes next for it and what is in the way, its ten steps, and beneath them
-/// what it would do, see and cost. Whoever may write in it opens one step at a time.
+/// One version of an employee: how far it has come, and gripping into that what comes next and what is in the way. Under
+/// it the ten steps, and what it would do, see and cost. Whoever may write in it opens one step at a time.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,17 +9,16 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep, openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, openPage;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/record.dart';
-import '../../strategy/parts/words.dart' show beside;
+import '../academy/academy_words.dart' show Quiet, WayOn;
+import '../academy/led_list.dart' show InFoot, LedPair;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
-import '../parts/foot.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/states.dart';
 import '../parts/who.dart';
@@ -28,6 +27,7 @@ import 'compare_screen.dart';
 import 'preview_screen.dart';
 import 'step_asks.dart';
 import 'steps.dart';
+import 'studio_drawings.dart';
 import 'studio_parts.dart';
 import 'studio_screen.dart' show hasTerms, rightsOf;
 import '../memory/memory_words.dart' show anywhere;
@@ -76,14 +76,7 @@ class VersionScreen extends StatefulWidget {
 }
 
 class _VersionScreenState extends State<VersionScreen> {
-  final _foot = FootActs();
   String? _name;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   Future<Json> _read(StudioRepository studio) async {
     final told = await studio.builder(widget.version);
@@ -101,7 +94,6 @@ class _VersionScreenState extends State<VersionScreen> {
     auth: widget.auth,
     filters: widget.filters,
     title: _name,
-    foot: FootBar(_foot),
     regions: (context, subject) {
       final studio = StudioRepository(subject.desk);
       final strings = Strings.of(context);
@@ -114,7 +106,6 @@ class _VersionScreenState extends State<VersionScreen> {
             told,
             studio: studio,
             office: subject.desk.office!,
-            foot: _foot,
             auth: widget.auth,
             filters: widget.filters,
             opens: widget.step,
@@ -130,7 +121,6 @@ class _Version extends StatefulWidget {
     this.told, {
     required this.studio,
     required this.office,
-    required this.foot,
     required this.auth,
     required this.filters,
     this.opens,
@@ -139,7 +129,6 @@ class _Version extends StatefulWidget {
   final Json told;
   final StudioRepository studio;
   final int office;
-  final FootActs foot;
   final AuthController auth;
   final FiltersController filters;
   final String? opens;
@@ -257,104 +246,232 @@ class _VersionState extends State<_Version> {
     );
     final goesOn = hasTerms(_employee);
 
-    return SaysItsActs(
-      widget.foot,
-      acts: [
-        if (isReady) _move(strings, to, next!['of']),
-        if (may.contains('refused')) _move(strings, 'refused', 'version'),
-        if (may.contains('next_version')) _goOn(strings),
-        if (_writes && isLater) _discard(strings),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                WhoLine(
-                  {..._employee, 'being': 'ai'},
-                  size: 56,
-                  beneath: Wrap(
-                    spacing: 10,
-                    runSpacing: 4,
-                    children: [
-                      Text(word('build.version', {'n': _version['number']})),
-                      StateMark(StateOf.version, _version['state']),
-                    ],
-                  ),
-                ),
-                if (from['of'] != null)
-                  QuietLine(
-                    word('new.from', {
-                      'what': ownWords(strings, from['what']),
-                      'name': isolated(ownWords(strings, from['of']) ?? ''),
-                    }),
-                  ),
-                LinksBeside([
-                  if (toEmployee != null) LinkLine(word('build.employee'), toEmployee),
-                  if (isLater)
-                    LinkLine(
-                      word('build.compare'),
-                      () => _show(
-                        CompareScreen(auth: widget.auth, filters: widget.filters, version: _id),
-                      ),
-                    ),
-                ]),
-              ],
+    final move = isReady ? _move(strings, to, next!['of']) : null;
+    final others = [
+      if (may.contains('refused')) _move(strings, 'refused', 'version'),
+      if (may.contains('next_version')) _goOn(strings),
+      if (_writes && isLater) _discard(strings),
+    ];
+
+    return Sides([
+      LedPair(
+        above: (grip) => _Come(
+          widget.told,
+          grip: grip,
+          from: from['of'] == null
+              ? null
+              : word('new.from', {
+                  'what': ownWords(strings, from['what']),
+                  'name': isolated(ownWords(strings, from['of']) ?? ''),
+                }),
+          onEmployee: toEmployee,
+          onCompare: isLater
+              ? () => _show(CompareScreen(auth: widget.auth, filters: widget.filters, version: _id))
+              : null,
+        ),
+        below: (grip) => _Next(
+          widget.told,
+          grip: grip,
+          act: move,
+          others: others,
+          onMend: _writes ? _step : null,
+          onTests: _way('/workforce/academy/employees/${_employee['id']}'),
+        ),
+      ),
+      AsyncSection<InSteps>(
+        load: () => readVersion(widget.studio, _id),
+        title: word('build.steps'),
+        rows: 8,
+        panel: true,
+        builder: (context, record) => StepsCard(
+          record,
+          onOpen: record.writes ? _step : null,
+          isSaid: {for (final one in rowsOf(next?['in_the_way'])) '${one['code'] ?? one['key']}'},
+          // An approval is of what was read: nothing of it waits behind a press.
+          isOpen: move != null && to == 'approved',
+          about: !_writes
+              ? word('build.closed.${_version['state'] == 'draft' ? 'draft' : 'other'}')
+              : goesOn
+              ? word('build.laterVersion')
+              : null,
+        ),
+      ),
+      Aside(
+        AsyncSection<Json>(
+          load: () => widget.studio.preview(_id),
+          title: word('new.does'),
+          rows: 4,
+          panel: true,
+          builder: (context, preview) => _does(context, preview),
+        ),
+      ),
+      if (listOf(role['needs']).isNotEmpty || (mapOf(role['skills'])['of'] as num? ?? 0) > 0)
+        Aside(
+          Tile(
+            title: word('new.needs'),
+            child: RoleStands(
+              role,
+              tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
             ),
           ),
-          _Next(
-            widget.told,
-            onMend: _writes ? _step : null,
-            onTests: _way('/workforce/academy/employees/${_employee['id']}'),
-          ),
-          if (!_writes)
-            QuietLine(word('build.closed.${_version['state'] == 'draft' ? 'draft' : 'other'}'))
-          else if (goesOn)
-            QuietLine(word('build.laterVersion')),
-          AsyncSection<InSteps>(
-            load: () => readVersion(widget.studio, _id),
-            title: word('build.steps'),
-            rows: 8,
-            panel: true,
-            builder: (context, record) => StepsCard(record, onOpen: record.writes ? _step : null),
-          ),
-          AsyncSection<Json>(
-            load: () => widget.studio.preview(_id),
-            title: word('new.does'),
-            rows: 4,
-            panel: true,
-            builder: (context, preview) => linesCard(word('new.does'), [
-              SaysPart(preview['says']),
-              LinkLine(
-                word('build.wholePreview'),
-                () =>
-                    _show(PreviewScreen(auth: widget.auth, filters: widget.filters, version: _id)),
+        ),
+    ]);
+  }
+
+  /// How far its acts reach on the three occasions, and the same in the sentences of the server.
+  Widget _does(BuildContext context, Json preview) {
+    final strings = Strings.of(context);
+    String word(String key) => studioSay(strings, key);
+    final rows = reachRows(strings, rowsOf(preview['does']));
+
+    return RowPanel(
+      title: word('new.does'),
+      onOpen: (_) => _show(PreviewScreen(auth: widget.auth, filters: widget.filters, version: _id)),
+      children: [
+        if (rows.isEmpty)
+          Quiet(word('preview.nothing'))
+        else
+          InHue(
+            (hues) => hues.sky,
+            child: ReachField(
+              occasions: [for (final when in occasions) word('preview.when.$when')],
+              rows: rows,
+              says: (reached) => word(
+                'preview.answers.${switch (reached) {
+                  Reached.yes => 'yes',
+                  Reached.afterApproval => 'approval',
+                  Reached.no => 'no',
+                }}',
               ),
-            ]),
+            ),
           ),
-          if (listOf(role['needs']).isNotEmpty || (mapOf(role['skills'])['of'] as num? ?? 0) > 0)
-            linesCard(word('new.needs'), [
-              RoleStands(
-                role,
-                tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
+        FoldRow(
+          name: strings('workforce.phone.studio.said'),
+          within: (context) => SaysPart(preview['says']),
+        ),
+      ],
+    );
+  }
+}
+
+/// Whose version it is and how far it has come, from what is on record and from nothing else.
+class _Come extends StatelessWidget {
+  const _Come(this.told, {this.grip, this.from, this.onEmployee, this.onCompare});
+
+  final Json told;
+  final Cuts? grip;
+
+  /// What it was begun with.
+  final String? from;
+  final VoidCallback? onEmployee;
+  final VoidCallback? onCompare;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String word(String key, [Map<String, Object?>? args]) => studioSay(strings, key, args);
+    final version = mapOf(told['version']);
+    final employee = {...mapOf(told['employee']), 'being': 'ai'};
+    final way = rowsOf(told['way']);
+    final last = way.where((one) => one['done'] == true && one['at'] != null).lastOrNull;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.sky,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Row(
+                spacing: Space.four,
+                children: [
+                  WhoFace(Somebody.from(employee)!, size: 84, isMarked: false),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
+                      children: [
+                        Text(
+                          ownWords(strings, employee, 'title') ?? word('new.noTitle'),
+                          style: context.type.titleLarge,
+                        ),
+                        Wrap(
+                          spacing: Space.three,
+                          children: [
+                            Text(word('build.version', {'n': version['number']})),
+                            StateMark(StateOf.version, version['state']),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ]),
-        ],
+              if (way.isNotEmpty)
+                WayOfOne(
+                  [
+                    for (final one in way)
+                      (
+                        name: ownWords(strings, one) ?? '',
+                        isDone: one['done'] == true,
+                        on: one['done'] == true && one['at'] != null
+                            ? dayOf(context, one['at'])
+                            : null,
+                      ),
+                  ],
+                  done: word('next.done'),
+                  notDone: word('next.notDone'),
+                ),
+              if (onEmployee != null || onCompare != null)
+                Wrap(
+                  spacing: Space.six,
+                  children: [
+                    if (onEmployee case final open?) WayOn(word('build.employee'), open),
+                    if (onCompare case final open?) WayOn(word('build.compare'), open),
+                  ],
+                ),
+              InFoot(
+                grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (last != null)
+                      Quiet(
+                        '${ownWords(strings, last)}${strings.isArabic ? '، ' : ', '}${dayOf(context, last['at'])}',
+                      ),
+                    if (from case final words?) Quiet(words),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// How far a version has come, from what is on record and from nothing else, what still stands in the way of the
-/// next stage, where that is mended and who can settle it.
+/// What comes next, what still stands in the way of it, where that is mended, and who can settle it. On lime where this
+/// reader can do something about it now.
 class _Next extends StatelessWidget {
-  const _Next(this.told, {required this.onMend, this.onTests});
+  const _Next(
+    this.told, {
+    this.grip,
+    this.act,
+    this.others = const [],
+    required this.onMend,
+    this.onTests,
+  });
 
   final Json told;
+  final Cuts? grip;
+
+  /// Takes it on, where nothing is in the way and it is the reader's to do.
+  final PageAct? act;
+  final List<PageAct> others;
 
   /// Opens the step where something is missing. Null where nobody writes here.
   final ValueChanged<String>? onMend;
@@ -371,82 +488,76 @@ class _Next extends StatelessWidget {
         _ => null,
       };
 
+  /// The way to where one thing is settled, and what it is called.
+  (String, VoidCallback)? _wayOf(Strings strings, Json one) {
+    if (const {'not_tested', 'tests_not_passed'}.contains(one['code'])) {
+      return onTests == null ? null : (studioSay(strings, 'next.tests'), onTests!);
+    }
+    final key = _stepOf(one['code'] ?? one['key']);
+
+    return key == null || onMend == null
+        ? null
+        : (studioSay(strings, 'next.mend'), () => onMend!(key));
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     String word(String key, [Map<String, Object?>? args]) => studioSay(strings, 'next.$key', args);
     final next = mapOrNull(told['next']);
     final way = rowsOf(next?['in_the_way']);
     final by = next?['to'] == 'approved' ? mapOrNull(told['approved_by']) : null;
     final named = rowsOf(by?['named']);
     final state = mapOf(told['version'])['state'];
+    final isTheirs = act != null || way.any((one) => _wayOf(strings, one) != null);
+    final title = next == null
+        ? word(
+            'over.${const {'approved', 'replaced', 'refused'}.contains(state) ? state : 'other'}',
+          )
+        : word(way.isEmpty ? 'ready' : 'before', {'what': word('to.${next['to']}')});
 
-    return linesCard(
-      next == null
-          ? word(
-              'over.${const {'approved', 'replaced', 'refused'}.contains(state) ? state : 'other'}',
-            )
-          : word(way.isEmpty ? 'ready' : 'before', {'what': word('to.${next['to']}')}),
-      [
-        for (final one in way)
-          () {
-            final key = _stepOf(one['code'] ?? one['key']);
-            final says = saysOf(strings, one) ?? '';
+    return Tile(
+      rank: isTheirs ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Text(title, style: context.type.headlineSmall)),
+            for (final one in way)
+              () {
+                final (says, goes) = (saysOf(strings, one) ?? '', _wayOf(strings, one));
 
-            return MarkedLineWith(
-              MarkedLine(Signs.alert, says, color: colors.warning),
-              below: const {'not_tested', 'tests_not_passed'}.contains(one['code'])
-                  ? (onTests == null ? null : LinkLine(word('tests'), onTests!))
-                  : key == null || onMend == null
-                  ? null
-                  : Semantics(
-                      label: '${word('mend')}: $says',
-                      excludeSemantics: true,
-                      button: true,
-                      onTap: () => onMend!(key),
-                      child: LinkLine(word('mend'), () => onMend!(key)),
-                    ),
-            );
-          }(),
-        if (next != null && next['you_may'] != true)
-          ProseText(word('whoMay', {'rights': rightsOf(context, next)})),
-        if (by != null)
-          ProseText(
-            word(named.isEmpty ? 'fieldOpen' : 'fieldNamed', {
-              'field': ownWords(strings, by['field']),
-            }),
-          ),
-        for (final one in named) WhoLine({...one, 'being': 'human'}, size: 32),
-        for (final one in rowsOf(told['way']))
-          MarkedLine(
-            one['done'] == true ? Signs.check : Signs.circle,
-            beside(strings, [
-              ownWords(strings, one),
-              if (one['done'] == true && one['at'] != null) dayOf(context, one['at']),
-            ]),
-            color: one['done'] == true ? colors.positive : null,
-            means: word(one['done'] == true ? 'done' : 'notDone'),
-          ),
-      ],
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ProseText(says, style: context.type.bodyLarge),
+                    if (goes case (final words, final open))
+                      Semantics(
+                        label: '$words: $says',
+                        excludeSemantics: true,
+                        button: true,
+                        onTap: open,
+                        child: WayOn(words, open),
+                      ),
+                  ],
+                );
+              }(),
+            if (next != null && next['you_may'] != true)
+              ProseText(word('whoMay', {'rights': rightsOf(context, next)})),
+            if (by != null)
+              ProseText(
+                word(named.isEmpty ? 'fieldOpen' : 'fieldNamed', {
+                  'field': ownWords(strings, by['field']),
+                }),
+              ),
+            for (final one in named) WhoLine({...one, 'being': 'human'}, size: 32),
+            if (act != null || others.isNotEmpty)
+              ActBar(first: act, others: others, firm: act != null),
+          ],
+        ),
+      ),
     );
   }
-}
-
-/// A marked line with a way out under its words.
-class MarkedLineWith extends StatelessWidget {
-  const MarkedLineWith(this.line, {super.key, this.below});
-
-  final Widget line;
-  final Widget? below;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      line,
-      if (below case final way?)
-        Padding(padding: const EdgeInsetsDirectional.only(start: 24), child: way),
-    ],
-  );
 }

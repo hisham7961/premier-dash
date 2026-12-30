@@ -68,8 +68,8 @@ const remove = (at) => { clauses.value = clauses.value.filter((_, index) => inde
 const shift = (at, by) => { clauses.value = moved(clauses.value, at, by); };
 
 const save = () => run(async () => emit('changed', await api.act(props.text.legal_entity_id, props.text.id, 'versions', { based_on_version: basedOn, clauses: writtenOut(clauses.value) })));
-function leave() {
-    if (mayLeave()) emit('close');
+async function leave() {
+    if (await mayLeave()) emit('close');
 }
 
 const one = computed(() => (props.text.language === 'ar' ? { heading: 'heading_ar', words: 'text_ar', direction: 'rtl' } : { heading: 'heading', words: 'text', direction: 'ltr' }));
