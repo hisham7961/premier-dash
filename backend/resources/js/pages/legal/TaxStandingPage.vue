@@ -92,7 +92,7 @@ const facts = computed(() => [
     <RegisterAtRest register="taxRegistrations" />
 
     <ResourceState :resource="register" :rows="6">
-      <LeadArea :form="first ? 'step' : null" :label="t('legal.taxRegister.standing.lead')" :period="formatDate(meta.as_of, locale)" :statement="standing.word" :finding="standing.why">
+      <LeadArea :form="first ? 'step' : null" :label="t('legal.taxRegister.standing.lead')" :period="formatDate(meta.as_of, locale)" :statement="standing.word" :finding="standing.why" :nothing="answers.length === 0">
         <QuestionsAsked v-if="places.length > 0" :places="places" @open="chosen = String($event)" />
         <template v-if="first" #beside="{ grips }">
           <Tile v-bind="onSignal(meta.may_conclude || mayAsk)" :title="first.whose" :grips="grips">

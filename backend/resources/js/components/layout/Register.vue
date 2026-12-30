@@ -36,7 +36,7 @@
  * `notes` is what changes how the rows are read — which states are in the list, what the amounts are in — in one line,
  * the rest a press away.
  */
-import { computed, ref, useId, useSlots } from 'vue';
+import { computed, provide, ref, useId, useSlots } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
@@ -90,6 +90,10 @@ const counted = computed(() => props.held !== null && props.held !== undefined);
 const slots = useSlots();
 /** Narrowed to nothing: the drawing would speak of rows that are not here. */
 const isNone = computed(() => props.held === 0);
+/** The rows say in the whole window that there are none (`StateBlock`), and the count does not say it again. */
+const isSaid = ref(false);
+provide('register.nothing', isSaid);
+const isBare = () => isNone.value && isSaid.value;
 const isBlocks = computed(() => props.opening === 'blocks');
 const isBand = computed(() => props.opening === 'band');
 const narrows = () => props.lenses.length > 0 || Boolean(slots.bar || slots.views);
@@ -118,14 +122,14 @@ const BUTTON = [64, 64];
 <template>
   <section class="reg" :aria-label="label">
     <header v-if="opening === 'line'" class="reg__line">
-      <h2>{{ noun }} <b v-if="counted"><FigureText :value="held" kind="count" /></b></h2>
+      <h2>{{ noun }} <b v-if="counted && !isBare()"><FigureText :value="held" kind="count" /></b></h2>
       <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
       <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
-    <header v-else ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
+    <header v-else v-show="!isBare() || (isBand && narrows()) || $slots.acts" ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
       <Piece v-if="isBlocks && hasSecond()" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
       <Piece :hue="hue" class="reg__lead" :grips="grips() ? { [opening === 'across' ? 'te' : 'be']: CORNER } : {}">
-        <div class="reg__held">
+        <div v-show="!isBare()" class="reg__held">
           <p class="reg__noun">{{ noun }}</p>
           <p class="reg__count">
             <FigureText v-if="counted" :value="held" kind="count" />
