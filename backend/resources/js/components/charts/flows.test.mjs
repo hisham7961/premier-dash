@@ -5,7 +5,7 @@
  *   River, Falls  what came in, what left on the way and what is left. The server says the sums and not which money went where, so
  *                 no line runs through the trunk from one source to one cost.
  *   Weave         every thread is one thing the server named, from its question to its state.
- *   Flow          the links themselves were sent, each with both of its ends.
+ *   Network        the links themselves were sent, each with both of its ends.
  *
  * What has no figure is named, hatched, and takes no width. Nothing in any drawing moves without end.
  */
@@ -37,7 +37,7 @@ const leaves = [{ key: 'goods', name: 'Goods', value: '40', hue: 'amber', say: '
 const goal = { key: 'left', name: 'What is left', value: '80', say: '80 KWD', share: '66.7%' };
 
 test('the drawings of water are where the pages look for them, on the web and on the handset', () => {
-    for (const name of ['charts/Flow.vue', 'current/River.vue', 'current/Falls.vue', 'current/Weave.vue']) assert.ok(files(WEB, '.vue').some((path) => path.endsWith(name)), name);
+    for (const name of ['charts/Network.vue', 'current/River.vue', 'current/Falls.vue', 'current/Weave.vue']) assert.ok(files(WEB, '.vue').some((path) => path.endsWith(name)), name);
     assert.ok(files(PHONE, '.dart').some((path) => path.endsWith('draw/flow.dart')));
 });
 
@@ -62,8 +62,8 @@ test('Falls: what fell out on the way is said with its figure, and so is the poo
     page.close();
 });
 
-test('a page that draws a flow between places hands over both ends of every link', () => {
-    for (const path of files(WEB, '.vue').filter((one) => !one.endsWith('charts/Flow.vue') && /charts\/Flow\.vue/.test(readFileSync(one, 'utf8')))) {
+test('a page that draws ways between places hands over both ends of every link', () => {
+    for (const path of files(WEB, '.vue').filter((one) => !one.endsWith('charts/Network.vue') && /charts\/Network\.vue/.test(readFileSync(one, 'utf8')))) {
         assert.match(readFileSync(path, 'utf8'), /\bfrom\b[\s\S]*\bto\b/, path.slice(WEB.length));
     }
 });
