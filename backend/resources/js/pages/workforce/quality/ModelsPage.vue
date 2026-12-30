@@ -23,7 +23,7 @@ import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.quality.models.${key}`, values);
 const isNarrow = useNarrow('row');
-// The kind that is read is a word of the address and asks the server for nothing: it answers for all of them.
+// The kind that is read is a word of the address: the answer holds all of them.
 const list = useWorkforceList((ask) => ask('/quality/models'), ['kind']);
 const kinds = computed(() => list.rows.value);
 const isBare = computed(() => kinds.value.every(({ models }) => models.length === 0));
