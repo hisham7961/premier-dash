@@ -23,19 +23,25 @@ import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useTellApart } from '../../../composables/useTellApart.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
+import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.briefings.${key}`, values);
 const list = useStrategyList((ask, params) => ask('/office/briefs', params), ['kind', 'from', 'to', 'answered']);
 const { resource, rows: briefs, filters, set, clear, isNarrowed } = list;
 
+/** Those nobody took on, under the same narrowing. Pressed, the list holds them and no others. */
+const { data: left, load: countAgain } = useStrategyResource((ask) => ask('/office/briefs', { kind: filters.value.kind || undefined, from: filters.value.from || undefined, to: filters.value.to || undefined, answered: 'no', per_page: 1 }), { also: () => [filters.value.kind, filters.value.from, filters.value.to].join() });
+const waiting = computed(() => (filters.value.answered === 'no' ? null : { label: word('notAnswered'), held: left.value?.meta?.total ?? null, lens: 'waiting' }));
+const narrow = (lens) => set(lens === 'waiting' ? { answered: 'no' } : { kind: lens === 'all' ? '' : lens });
+
 const every = (choices) => [{ value: '', label: word('every') }, ...choices];
 const lenses = computed(() => [{ key: 'all', label: word('every') }, ...[...RHYTHMS, 'event'].map((key) => ({ key, label: t(`strategy.office.kinds.${key}`) }))]);
 const answers = computed(() => every([{ value: 'no', label: word('notAnswered') }]));
 const columns = computed(() => ['what', 'severity', 'written', 'taken'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const rows = computed(() => briefs.value.map((one) => ({
-    id: one.id, severity: one.severity, what: sentenceOf(one.title, locale.value), written: formatDateTime(one.made_at, locale.value),
-    about: sentenceOf(one.about, locale.value),
+    id: one.id, severity: one.severity, what: sentenceOf(one.about ?? one.title, locale.value), written: formatDateTime(one.made_at, locale.value),
+    about: one.about ? sentenceOf(one.title, locale.value) : null,
     edition: one.edition > 1 ? t('strategy.office.brief.edition', { n: formatNumber(one.edition, { locale: locale.value }) }) : null,
     taken: one.marks.acknowledged_at ? asWritten(one.marks.acknowledged_by ?? '') : word('nobody'),
 
@@ -45,8 +51,8 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
 
 <template>
   <StrategyPage :title="t('strategy.office.pages.briefings')" :subtitle="word('subtitle')">
-    <template #actions><WriteBrief @written="resource.load()" /></template>
-    <CenterRegister :label="word('list')" :list="list" :notes="grid.notes" :lenses="lenses" :on="filters.kind || 'all'" @lens="set({ kind: $event === 'all' ? '' : $event })">
+    <template #actions><WriteBrief @written="resource.load(); countAgain()" /></template>
+    <CenterRegister :label="word('list')" :list="list" :notes="grid.notes" :lenses="lenses" :exception="waiting" :on="filters.kind || 'all'" @lens="narrow">
       <template #bar>
         <FilterBar :hidden="[filters.from, filters.to].filter(Boolean).length">
           <UiField :label="word('answered')" for-id="briefs-answered"><UiSelect id="briefs-answered" :options="answers" :model-value="filters.answered" @update:model-value="set({ answered: $event })" /></UiField>

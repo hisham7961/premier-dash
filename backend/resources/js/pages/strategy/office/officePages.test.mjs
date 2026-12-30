@@ -53,6 +53,17 @@ test('a tower without a card, a line or a matter says which of them is missing, 
     view.close();
 });
 
+test('what waits for somebody else is not called a matter of this reader, and does not stand on the signal', async () => {
+    const { data } = read('office-tower');
+    const first = data.waiting.first.map((one) => ({ ...one, is_theirs: false }));
+    const view = await open('/strategy?entity=7', { [`${AT}/tower`]: { data: { ...data, waiting: { ...data.waiting, first } } } });
+
+    assert.match(view.text(), /waits for somebody else/i);
+    assert.doesNotMatch(view.text(), /What waits for you/);
+    assert.equal(view.all('.on-signal').length, 0);
+    view.close();
+});
+
 test('a list that does not hold all that waits says so, also where no more than it holds were counted', async () => {
     const { data } = read('office-tower');
     const tower = (waiting) => ({ [`${AT}/tower`]: { data: { ...data, waiting: { ...data.waiting, ...waiting } } } });
@@ -220,10 +231,15 @@ test('the list narrows, opens and tells what was sent and by which way it did no
     const view = await open('/strategy/briefings?entity=7');
     assert.match(view.text(), /Phone: not set up here/);
     assert.match(view.text(), /E-mail: failed/);
-    // Two grave ones of neighbouring days are told apart by what they are about.
-    assert.match(view.text(), /Critical event, 21 December 2026\s*The site with our price list stopped answering\./);
+    // Two grave ones of neighbouring days are told apart by what they are about, which leads the row.
+    assert.match(view.text(), /The site with our price list stopped answering\.\s*Critical event, 21 December 2026/);
     await view.click('Weekly');
-    assert.equal(view.asked.filter(({ path }) => path === `${AT}/briefs`).at(-1).query.get('kind'), 'weekly');
+    const lists = () => view.asked.filter(({ path, query }) => path === `${AT}/briefs` && query.get('per_page') !== '1');
+    assert.equal(lists().at(-1).query.get('kind'), 'weekly');
+    // The block of those nobody took on counts within the same kind, and a press on it lists them.
+    assert.deepEqual(['kind', 'answered'].map((key) => view.asked.filter(({ path, query }) => path === `${AT}/briefs` && query.get('per_page') === '1').at(-1).query.get(key)), ['weekly', 'no']);
+    await view.fire(view.all('button').find((one) => String(one.props.class).includes('reg__wait')), 'click');
+    assert.deepEqual(['kind', 'answered'].map((key) => lists().at(-1).query.get(key)), ['weekly', 'no']);
     view.close();
 
     const narrowed = await open('/strategy/briefings?entity=7&kind=annual', { [`${AT}/briefs`]: none, [`${AT}/sent`]: none });
