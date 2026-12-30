@@ -23,6 +23,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the very bytes that were handed in"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: both documents of the invented world were downloaded by their names and opened"
     }
   },
   "file:ClosingFigures.taxWorkingPaper": {
@@ -36,6 +46,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: every line the server answers is drawn under the tax of the period"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: opened in the view of the figures of a period, in both languages"
     }
   },
   "file:ClosingPackage.download": {
@@ -49,6 +69,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the reading copy, the eighteen tables and the list of digests are as the server makes them"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the package of November 2026 was made, downloaded and unpacked in Arabic and English"
     }
   },
   "part:legal/audit/AskDialog": {

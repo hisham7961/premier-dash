@@ -10,6 +10,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the server's way of making it is untouched; the file holds the figures, the companies and the days of the answer on the page"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: made in the Explorer from revenue and orders by customer, downloaded as CSV, XLSX and PDF in Arabic and English, and each opened"
     }
   },
   "file:Export.download": {
@@ -23,6 +33,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the server's way of making it is untouched; the file holds the rows, the notes and the basis of the report"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: sales by customer made as CSV, XLSX and PDF in Arabic and English, downloaded by the button of the page and each opened"
     }
   },
   "file:Export.index": {
@@ -36,6 +56,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: every file that is listed keeps its report, form, rows, hour and state"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the list was read with files that are ready and with one that is held"
     }
   },
   "file:Export.store": {
@@ -49,6 +79,16 @@
     "seen": {
       "by": "dc0",
       "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the order asks for the same report, form and days and sends the same"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: given for each of the three forms in both languages, and the file came to the head of the list"
     }
   },
   "part:AnalysisView": {
