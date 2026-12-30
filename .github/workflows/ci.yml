@@ -1580,6 +1580,13 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
+      - uses: subosito/flutter-action@v2
+        if: matrix.key == 'films-3'
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
       - name: Cache Composer packages
         uses: actions/cache@v4
         with:
@@ -1591,7 +1598,7 @@ jobs:
         env:
           DATABASE: ${{ job.services.postgres.id }}
         run: |
-          if [ '${{ matrix.look }}' = films ]; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null; fi
+          if [ '${{ matrix.look }}' = films ]; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-core > /dev/null; fi
           tools/screens/proof/database.sh
           tools/screens/proof/tree.sh . "$RUNNER_TEMP/world" & here=$!
           tools/screens/proof/prepare.sh "$RUNNER_TEMP/home" "$RUNNER_TEMP/world" "$RUNNER_TEMP/before" & home=$!
