@@ -22,6 +22,9 @@ export function directionOf(line, locale) {
     return letters.length > 0 && (isOurs(letters[0]) || letters.filter(isOurs).length * 2 > letters.length) ? (locale === 'ar' ? 'rtl' : 'ltr') : null;
 }
 
+/** A name runs as its own letters do; a sentence of ours that begins with a name of the other script (“Shop example: …”) runs with its reader. */
+export const runs = (text, locale) => directionOf(text, locale) ?? ((locale === 'ar' ? /: \P{L}*\p{Script=Arabic}/u : /: \P{L}*\p{Script=Latin}/u).test(text ?? '') ? (locale === 'ar' ? 'rtl' : 'ltr') : 'auto');
+
 /** Words to be kept as if they had been typed: without the marks that hold a name together in a sentence. */
 export const asTyped = (words) => words.replace(/[\u2066-\u2069]/g, '');
 

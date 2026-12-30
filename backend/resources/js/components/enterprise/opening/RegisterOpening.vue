@@ -14,6 +14,8 @@ import OpeningNeeds from './OpeningNeeds.vue';
 import Split from '../../marks/Split.vue';
 import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
+import { runs } from '../../../lib/bilingual.js';
+import { allOf } from '../../../lib/enterprise/blocks.js';
 import { daysBetween, howFar } from '../../../lib/legalDuty.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { written } from '../../../lib/enterprise/figures.js';
@@ -47,8 +49,10 @@ const stands = computed(() => {
         return { key: String(at), name: words(one.said), value: String(one.rows.length), hue: of[nth % of.length], tone: one.tone, rows: one.rows };
     });
 });
-const grave = computed(() => (props.opening.needs ? null : props.opening.asks ? { name: props.opening.asks === block.value ? t('enterprise.ground.firstOf') : words(props.opening.asks.title), rows: props.opening.asks.rows, all: props.opening.asks.all, by: props.opening.asks.columns[0].key, columns: props.opening.asks.columns.filter(({ key }) => props.opening.says?.includes(key)) } : ['act', 'watch'].map((tone) => stands.value.find((one) => one.tone === tone)).find(Boolean) ?? null));
+const grave = computed(() => (props.opening.needs ? null : props.opening.first && props.opening.days ? null : props.opening.asks ? { name: props.opening.asks === block.value ? t('enterprise.ground.firstOf') : words(props.opening.asks.title), rows: props.opening.asks.rows, all: allOf(props.opening.asks), by: props.opening.asks.columns[0].key, columns: props.opening.asks.columns.filter(({ key }) => props.opening.says?.includes(key)) } : ['act', 'watch'].map((tone) => stands.value.find((one) => one.tone === tone)).find(Boolean) ?? null));
 const name = computed(() => block.value.columns?.[0].key);
+/** Why the first of them comes first, in the words of the column that says it. */
+const underFirst = computed(() => block.value.columns.filter(({ key }) => props.opening.says?.includes(key)).map(({ key }) => words(props.opening.first?.cells[key])).filter(Boolean).join(t('enterprise.ground.apart')));
 /** What the view says of each of them under its name: with whom, how much, by when. */
 const underOf = ({ cells }) => (grave.value.columns ?? []).map(({ key, type }) => { const cell = cells[key]; return cell == null ? null : type === 'day' ? formatDate(cell, locale.value) : type === 'figure' ? written(cell, { t, tn, locale: locale.value }) : words(cell); }).filter(Boolean).join(t('enterprise.ground.apart'));
 const lead = computed(() => ({ label: words(block.value.title), value: null, course: [] }));
@@ -61,8 +65,10 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
       <Tile rank="lead" :title="words(block.title)" :wide="12" :grips="grips">
         <p v-if="all !== null" class="register__all big">{{ count(all) }}</p>
         <template v-if="opening.first">
-          <p class="register__soon register__soon--long"><OpenableName :to="opening.first.link"><bdi>{{ isolateFigures(words(opening.first.cells[name])) }}</bdi></OpenableName></p>
-          <OpeningDrawing class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
+          <p class="register__soon register__soon--long"><OpenableName :to="opening.first.link"><bdi :dir="runs(words(opening.first.cells[name]), locale)">{{ isolateFigures(words(opening.first.cells[name])) }}</bdi></OpenableName></p>
+          <p v-if="opening.days && underFirst" class="register__under">{{ isolateFigures(underFirst) }}</p>
+          <DayLine v-if="opening.days" class="register__days register__drawing" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="220" />
+          <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
         </template>
         <template v-else-if="soonest">
           <p class="register__soon big">{{ soonest.name }}</p>
@@ -79,7 +85,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
       <Tile v-else :title="grave.name" rank="signal" :wide="12" :to="grave.rows[0].link" :grips="grips">
         <!-- How many they are stands in the band of the lead. -->
         <p v-if="grave.by && grave.all !== all" class="register__grave big">{{ count(grave.all) }}</p>
-        <ul class="register__first"><li v-for="row in grave.rows.slice(0, LIST)" :key="row.key" dir="auto"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName><small v-if="grave.columns?.length">{{ isolateFigures(underOf(row)) }}</small></li></ul>
+        <ul class="register__first"><li v-for="row in grave.rows.slice(0, LIST)" :key="row.key" :dir="runs(words(row.cells[grave.by ?? name]), locale)"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName><small v-if="grave.columns?.length">{{ isolateFigures(underOf(row)) }}</small></li></ul>
       </Tile>
     </template>
   </Gripping>
@@ -92,6 +98,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
 .register__soon :deep(a) { color: inherit; text-decoration: none; }
 .register__soon :deep(a:hover) { text-decoration: underline; }
 .register__far { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-3); }
+.register__under { max-inline-size: 60ch; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--type-2); line-height: var(--leading-body); }
 .register__days { margin-block-start: var(--space-5); }
 .register__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .register :deep(.stage__track) { block-size: 30px; }
