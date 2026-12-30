@@ -43,4 +43,6 @@ const missing = computed(() => (props.side.hidden ? t('enterprise.ties.hidden') 
 .side__name { font-weight: 500; }
 .side__quiet { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-muted); }
 .side__amount { grid-column: 2; grid-row: 1; justify-self: end; font-weight: 500; }
+/* On a phone the name keeps its line, and where it stands with its day has the next one. */
+@media (max-width: 640px) { .side > .side__quiet { grid-column: 1 / -1; } }
 </style>

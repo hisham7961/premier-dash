@@ -14,12 +14,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'guardrail_gate.dart';
 import 'guardrail_pieces.dart';
-import 'paper_pieces.dart';
-import '../../kit/segments.dart';
 
 class TryPolicy extends StatefulWidget {
   const TryPolicy(
@@ -75,45 +75,39 @@ class _TryPolicyState extends State<TryPolicy> {
     final strings = Strings.of(context);
     String t(String key) => strings('legal.guardrail.$key');
 
-    return Panel(
+    return Tile(
       title: t('tryTitle'),
-      note: widget.note,
-      rows: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Segments<int>(
-                choices: [
-                  for (final days in _lengths) (days, strings.plural('legal.guardrail.days', days)),
-                ],
-                chosen: _days,
-                onChoose: (chosen) => setState(() => _days = chosen),
+      about: widget.note,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Segments<int>(
+              choices: [
+                for (final days in _lengths) (days, strings.plural('legal.guardrail.days', days)),
+              ],
+              chosen: _days,
+              onChoose: (chosen) => setState(() => _days = chosen),
+            ),
+            if (!_asked)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(t('try'), onPressed: () => setState(() => _asked = true)),
+              )
+            else
+              AsyncSection<({Json said, ApiException? refused})>(
+                key: ValueKey('${widget.about}/$_days'),
+                load: _load,
+                rows: 4,
+                builder: (context, answer) => switch (answer.refused) {
+                  final cause? => RefusalNote(refusalsOf(strings, cause)),
+                  null => _Tried(widget.words, answer.said, live: widget.live),
+                },
               ),
-              if (!_asked)
-                OutlinedButton(
-                  onPressed: () => setState(() => _asked = true),
-                  child: Text(t('try')),
-                ),
-            ],
-          ),
+          ],
         ),
-        if (_asked)
-          AsyncSection<({Json said, ApiException? refused})>(
-            key: ValueKey('${widget.about}/$_days'),
-            load: _load,
-            rows: 4,
-            builder: (context, answer) => switch (answer.refused) {
-              final cause? => Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                child: RefusalNote(refusalsOf(strings, cause)),
-              ),
-              null => _Tried(widget.words, answer.said, live: widget.live),
-            },
-          ),
-      ],
+      ),
     );
   }
 }
@@ -157,7 +151,6 @@ class _Tried extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = formatsOf(context);
     String t(String key) => strings('legal.guardrail.$key');
 
@@ -173,118 +166,70 @@ class _Tried extends StatelessWidget {
       return companies.isEmpty ? named(nameOf(strings, one['entity'])) : companies;
     }
 
+    Widget small(String words) => ProseText(words, style: context.type.bodySmall);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(t('ifNow'), style: theme.textTheme.bodySmall),
-        ),
-        if (now.isEmpty)
-          PanelRow(children: [ProseText(t('reachesNobody'), style: theme.textTheme.bodyMedium)])
-        else
-          for (final (index, one) in now.indexed) ...[
-            if (index > 0) const Divider(),
-            PanelRow(
+        ProseText(_said(context, past), style: context.type.titleMedium),
+        if (leftOut > 0) small(strings.plural('legal.guardrail.leftOut', leftOut)),
+        for (final one in rowsOf(past['by_operation']))
+          EntryRow(
+            name: words.operation(strings, one['operation']),
+            about: [
+              if (!live) '${t('asThingsAre')}: ${countsIn(context, words, 'would', one['now'])}',
+              '${t('withThisPolicy')}: ${countsIn(context, words, 'would', one['tried'])}',
+            ].join('\n'),
+            figureText: formats.count(one['looked_at'] as num?),
+            under: t('howMany'),
+          ),
+        if (listed.isNotEmpty || unlisted > 0)
+          FoldRow(
+            name: t(live ? 'whichStopped' : 'whichDifferent'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FigureRow(
-                  start: Text(
-                    words.operation(strings, one['operation']),
-                    style: theme.textTheme.labelLarge,
+                for (final one in listed)
+                  EntryRow(
+                    lead: GateMark(atGateOf(one['effect'])),
+                    name: words.subject(strings, one),
+                    about: [
+                      words.word(strings, 'would', one['effect']),
+                      if (!live)
+                        '${t('asThingsAre')}: ${words.word(strings, 'would', one['before'])}',
+                      isolated(formats.dateTime('${one['at']}')),
+                    ].join('\n'),
                   ),
-                  end: OutcomeChip(words, 'would', one['effect']),
-                ),
-                ProseText(whose(one), style: theme.textTheme.bodySmall),
+                if (unlisted > 0) small(strings.plural('legal.guardrail.notListed', unlisted)),
               ],
             ),
-          ],
-        const Divider(),
-        PanelRow(
-          children: [
-            ProseText(_said(context, past), style: theme.textTheme.bodyMedium),
-            if (leftOut > 0)
-              ProseText(
-                strings.plural('legal.guardrail.leftOut', leftOut),
-                style: theme.textTheme.bodySmall,
-              ),
-          ],
-        ),
-        for (final one in rowsOf(past['by_operation'])) ...[
-          const Divider(),
-          PanelRow(
+          ),
+        Headline(t('ifNow')),
+        if (now.isEmpty)
+          ProseText(t('reachesNobody'), style: context.type.bodyMedium)
+        else
+          for (final one in now)
+            EntryRow(
+              lead: GateMark(atGateOf(one['effect'])),
+              name: words.operation(strings, one['operation']),
+              about: '${words.word(strings, 'would', one['effect'])}\n${whose(one)}',
+            ),
+        small(words.sentence(strings, 'dry_run_changes_nothing')),
+        FoldRow(
+          name: strings('hint.workedOut'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              FigureRow(
-                start: Text(
-                  words.operation(strings, one['operation']),
-                  style: theme.textTheme.labelLarge,
-                ),
-                end: Counted(t('howMany'), formats.count(one['looked_at'] as num?)),
-              ),
-              if (!live) Fact(t('asThingsAre'), countsIn(context, words, 'would', one['now'])),
-              Fact(t('withThisPolicy'), countsIn(context, words, 'would', one['tried'])),
+              for (final key in const [
+                'dry_run_reads_today',
+                'dry_run_ignores_arrivals',
+                'dry_run_counts_the_assistant',
+              ])
+                small(words.sentence(strings, key)),
             ],
           ),
-        ],
-        if (listed.isNotEmpty || unlisted > 0) ...[
-          const Divider(),
-          FoldedPart(
-            title: t(live ? 'whichStopped' : 'whichDifferent'),
-            children: [
-              for (final one in listed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 3,
-                    children: [
-                      FigureRow(
-                        start: Text(words.subject(strings, one), style: theme.textTheme.labelLarge),
-                        end: OutcomeChip(words, 'would', one['effect']),
-                      ),
-                      ProseText(
-                        together(strings, [
-                          isolated(formats.dateTime('${one['at']}')),
-                          if (!live)
-                            '${t('asThingsAre')}: ${words.word(strings, 'would', one['before'])}',
-                        ]),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              if (unlisted > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: ProseText(
-                    strings.plural('legal.guardrail.notListed', unlisted),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-            ],
-          ),
-        ],
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: ProseText(
-            words.sentence(strings, 'dry_run_changes_nothing'),
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-        const Divider(),
-        FoldedPart(
-          title: strings('hint.workedOut'),
-          children: [
-            for (final key in const [
-              'dry_run_reads_today',
-              'dry_run_ignores_arrivals',
-              'dry_run_counts_the_assistant',
-            ])
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: ProseText(words.sentence(strings, key), style: theme.textTheme.bodySmall),
-              ),
-          ],
         ),
       ],
     );

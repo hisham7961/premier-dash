@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
 import { plain } from '../../../testing/enterpriseViews.mjs';
-import { besideEachOther, goTogether } from '../../../lib/enterprise/things.js';
+import { asked, besideEachOther, goTogether } from '../../../lib/enterprise/things.js';
 
 const said = (text, key = 'x') => ({ key, text, text_ar: `ع ${text}` });
 const word = (key, title) => ({ key, title: said(title) });
@@ -54,6 +54,20 @@ test('the queue names both sides and why, and sends one answer for all that were
     await page.click('Yes, they are one');
     page.close();
     assert.deepEqual(sent, [{ why: 'The packs were laid side by side', yes: true, matches: [{ id: 1, lock_version: 3 }, { id: 2, lock_version: 3 }] }]);
+});
+
+test('two amounts that speak against it stand with their thousands apart and to the same place', async () => {
+    const amounts = [{ code: 'amount_differs', title: said('Different amounts'), ours: '5457.4 KWD', theirs: '8651.608 KWD', percent: null }];
+    const page = await open('/enterprise/matches?entity=7', { [`${at}/matches`]: { data: [match(4, { against: amounts })], meta } });
+    const text = read(page);
+    page.close();
+    for (const words of ['5,457.400 KWD', '8,651.608 KWD']) assert.ok(text.includes(words), words);
+});
+
+test('two of one name are asked about by where each stands', () => {
+    const t = (key, { name, one, other }) => [key.split('.').pop(), name, one, other].filter(Boolean).join('|');
+    assert.equal(asked(match(1, { theirs: [part(12, 'Rose cream', 'Second store')] }), t, 'en'), 'isItOneIn|Rose cream|Store of invention|Second store');
+    assert.equal(asked(match(1), t, 'en'), 'isItOne|Rose cream|ROSE CREAM');
 });
 
 test('one question shows what differs and what a yes moves, and whoever is not shown a side is not asked', async () => {

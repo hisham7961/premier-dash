@@ -97,7 +97,7 @@ const sendCost = (way) => (key, body) => (key === 'back' ? center.delete(`/guard
 <template>
   <component :is="bare ? 'div' : CenterRegion" v-bind="bare ? {} : { title: word('title'), subtitle: word('note'), isEmpty: () => ways.length === 0, empty: word('none') }">
     <p v-if="bare" class="note">{{ word('note') }}</p>
-    <CompareTable :things="things" :lines="lines" :caption="word('caption')">
+    <CompareTable class="ways" :things="things" :lines="lines" :caption="word('caption')">
       <template v-for="(text, key) in TEXTS" :key="key" #[`cell-${key}`]="{ thing }">
         <span v-if="text(wayOf(thing))">{{ isolateFigures(text(wayOf(thing))) }}</span><span v-else aria-hidden="true">—</span>
       </template>
@@ -124,7 +124,7 @@ const sendCost = (way) => (key, body) => (key === 'back' ? center.delete(`/guard
       </template>
     </CompareTable>
     <FoldedPart :label="word('behind')">
-      <CompareTable :things="things.map(({ key, name }) => ({ key, name }))" :lines="behind" :caption="word('behind')">
+      <CompareTable class="ways" :things="things.map(({ key, name }) => ({ key, name }))" :lines="behind" :caption="word('behind')">
         <template v-for="{ key } in behind" :key="key" #[`cell-${key}`]="{ thing }">
           <span v-if="TEXTS[key](wayOf(thing))">{{ isolateFigures(TEXTS[key](wayOf(thing))) }}</span><span v-else aria-hidden="true">—</span>
         </template>
@@ -136,6 +136,7 @@ const sendCost = (way) => (key, body) => (key === 'back' ? center.delete(`/guard
 
 <style scoped>
 .note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.ways { --box-inset: 0px; --box-ground: transparent; }
 .choose { margin-block-start: var(--space-2); }
 .figure { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 500; }
 .quiet { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-3); }

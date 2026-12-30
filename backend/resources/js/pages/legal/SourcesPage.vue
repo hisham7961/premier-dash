@@ -127,7 +127,9 @@ function changed() {
           </Tile>
           <ChangeFeed :within="view" :waiting="waiting" :model-value="filters.changes || 'open'" @update:model-value="set({ changes: $event === 'open' ? '' : $event })" />
         </TileGrid>
-        <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false" />
+        <StateBlock v-else state="empty" :title="t(viewed ? 'legal.source.noneMatch' : 'legal.source.none')" :body="t(viewed ? 'legal.view.nothing' : known.length > 0 ? 'legal.source.noneBody' : 'legal.source.noPlaceBody')" :retryable="false">
+          <UiButton v-if="mayKeep && known.length > 0 && !viewed" variant="primary" @click="add">{{ t('legal.source.add') }}</UiButton>
+        </StateBlock>
       </ResourceState>
 
       <div class="below">

@@ -5,7 +5,7 @@ const [port, corner, ...paths] = process.argv.slice(2); const [locale, theme, w]
 const tokens = JSON.parse(readFileSync('/tmp/premier-v4/tmp/design/tokens.json', 'utf8'));
 const b = await chromium.launch();
 for (const path of paths) {
-  const c = await b.newContext({ viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
+  const c = await b.newContext({ bypassCSP: true, viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
   await c.addInitScript(([t, l, th]) => { sessionStorage.setItem('premier.token', t); localStorage.setItem('premier.locale', l); localStorage.setItem('premier.theme', th);
     window.__s = []; const name = (n) => { if (!n || n.nodeType !== 1) return n?.nodeName ?? 'gone'; const p = n.closest?.('.piece, section, header, nav'); return `${n.tagName.toLowerCase()}.${[...n.classList].slice(0, 3).join('.')} in ${p ? `${p.tagName.toLowerCase()}.${[...p.classList].slice(0, 3).join('.')}` : ''}`; };
     new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__s.push({ at: Math.round(e.startTime), v: e.value, had: e.hadRecentInput, src: e.sources.map((s) => `${name(s.node)}  ${[s.previousRect.x, s.previousRect.y, s.previousRect.width, s.previousRect.height].map(Math.round)} → ${[s.currentRect.x, s.currentRect.y, s.currentRect.width, s.currentRect.height].map(Math.round)}`) }); }).observe({ type: 'layout-shift', buffered: true });

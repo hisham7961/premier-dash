@@ -11,15 +11,15 @@ import '../../../../models/office/arranged.dart';
 import '../../../../models/office/plan.dart' show Furniture;
 import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep, openPage;
 import '../../../office/office_kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show LinkText;
 import '../../legal/searched_list.dart' show SearchField;
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/academy_words.dart' show WayOn;
 import '../parts/moments.dart';
 import '../parts/who.dart';
 import '../workforce_links.dart';
@@ -117,14 +117,15 @@ class _HouseState extends State<_House> {
     final names = namesOf(context, layout);
     final formats = formatsOf(context);
 
-    return SectionCard(
+    // The house itself comes first, then what made it so, then what waits.
+    return Tile(
       title: arrangeSay(strings, 'rooms.stands'),
+      about: sizeOfVersion(context, version),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: Space.three,
         children: [
-          ProseText('${versionSays(context, version)} ${sizeOfVersion(context, version)}'),
-          if (version['note'] case final String note) QuietWords(isolated(note)),
+          HouseSheets(layout, label: arrangeSay(strings, 'rooms.stands')),
           if (draft != null)
             NoteBox(
               lines: [
@@ -132,13 +133,6 @@ class _HouseState extends State<_House> {
                   'when': momentOf(context, draft['updated_at']),
                 }),
               ],
-            ),
-          for (final one in rowsOf(house['told']))
-            QuietWords(
-              together(strings, [
-                inLanguage(strings, one['text'], one['text_ar']) ?? '',
-                if (one['at'] != null) momentOf(context, one['at']),
-              ]),
             ),
           for (final one in rowsOf(house['empty_rooms']))
             QuietWords(
@@ -148,10 +142,23 @@ class _HouseState extends State<_House> {
                 'until': formats.date(one['until'] as String?),
               }),
             ),
-          HouseSheets(layout, label: arrangeSay(strings, 'rooms.stands')),
+          for (final one in rowsOf(house['told']))
+            QuietWords(
+              together(strings, [
+                inLanguage(strings, one['text'], one['text_ar']) ?? '',
+                if (one['at'] != null) momentOf(context, one['at']),
+              ]),
+            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(versionSays(context, version), style: context.type.bodyMedium),
+              if (version['note'] case final String note) QuietWords(isolated(note)),
+              if (widget.opens('/workforce/rooms/versions') case final open?)
+                WayOn(arrangeSay(strings, 'pages.versions'), open),
+            ],
+          ),
           QuietWords(strings('workforce.phone.office.arrangeOnWeb')),
-          if (widget.opens('/workforce/rooms/versions') case final open?)
-            LinkText(arrangeSay(strings, 'pages.versions'), onTap: open),
         ],
       ),
     );
@@ -220,9 +227,9 @@ class _SeatsState extends State<_Seats> {
           one,
     ];
 
-    return SectionCard(
+    return Tile(
       title: arrangeSay(strings, 'seats.heading'),
-      subtitle: together(strings, [
+      about: together(strings, [
         strings.plural('workforce.arrange.people', seats.length, {
           'n': countOf(context, seats.length),
         }),
@@ -233,49 +240,37 @@ class _SeatsState extends State<_Seats> {
       ]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: Space.two,
         children: [
-          if (seats.isEmpty) ProseText(arrangeSay(strings, 'seats.nobody')),
+          if (seats.isEmpty)
+            ProseText(arrangeSay(strings, 'seats.nobody'))
+          else
+            // What a press does is said once, and not by a button in every row.
+            QuietWords(strings('workforce.phone.office.pressForDesk')),
           if (seats.length > 8)
             SearchField(
               label: arrangeSay(strings, 'seats.find'),
-              hint: arrangeSay(strings, 'seats.find'),
+              hint: '',
               value: _term,
               onChanged: (term) => setState(() => _term = term),
             ),
           if (seats.isNotEmpty && shown.isEmpty) ProseText(arrangeSay(strings, 'seats.noneFound')),
           FewRows([
             for (final one in shown)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    WhoLine(
-                      _whose(one),
-                      size: 40,
-                      beneath: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ProseText(where(one)),
-                          if (one['by_hand'] == true)
-                            QuietWords(arrangeSay(strings, 'seats.byHand')),
-                        ],
-                      ),
-                    ),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton(
-                        onPressed: () => _another(one, desks, taken, names),
-                        child: Text(
-                          arrangeSay(strings, 'seats.another'),
-                          semanticsLabel: arrangeSay(strings, 'seats.title', {
-                            'name': _who(one)?.name(strings) ?? '',
-                          }),
-                        ),
-                      ),
-                    ),
-                  ],
+              Semantics(
+                hint: arrangeSay(strings, 'seats.title', {'name': _who(one)?.name(strings) ?? ''}),
+                child: EntryRow(
+                  name: _who(one)?.name(strings) ?? strings('workforce.parts.nobody'),
+                  about: together(strings, [
+                    where(one),
+                    if (one['by_hand'] == true) arrangeSay(strings, 'seats.byHand'),
+                  ]),
+                  lead: switch (_who(one)) {
+                    final who? => WhoFace(who),
+                    null => null,
+                  },
+                  goesOn: true,
+                  onTap: () => _another(one, desks, taken, names),
                 ),
               ),
           ], most: 8),

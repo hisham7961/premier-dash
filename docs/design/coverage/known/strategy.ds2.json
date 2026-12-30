@@ -452,6 +452,405 @@
       "page": "strategy\\.(capitalOption)$",
       "what": "^\"(سحب|Take back|Withdraw)\"",
       "why": "The act stands once: on the lime on a desk, at the foot of the page in a hand."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(كيف سار الرقم|How the figure went)$",
+      "why": "The course of the figure stands on the black lead now, headed by the name of the figure itself, so no heading above it says that a figure went."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(الخطورة|How grave)$",
+      "why": "The gravity is the chip at the end of the head of what was found, with its sign and its word, High or Critical; it needs no label before it."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(ما يمكن فعله|What can be done)$",
+      "why": "The acts stand in two places by themselves: the next step on the lime, and giving, putting off, muting and closing in the row under the pages."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "^(حرّاس الدفاتر|Guardians of the books|حرّاس ما هو موصول|Guardians of what is connected)$",
+      "why": "The two tables became one drawing with a lane for each guardian; those of connected systems that are off are named together in one line under it."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "column \"(المفتوح|Open)\" of the table",
+      "why": "What is open is drawn at each guardian's lane, a dot for each find with the count and the gravity in words beside it."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "column \"(آخر قراءة|Last read)\" of the table",
+      "why": "The sources that are up to date are said in one line with the day they were read; only a source that differs has a row, and its day stands in it."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "column \"(السؤال|Question|آخر نظرة|Last look)\" of the table",
+      "why": "The table of questions is a list now: the question is the name of its row and what the last look came to stands under it, with the limit as a bead."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "column \"(آخر قراءة|Last read)\" of the table",
+      "why": "What the guardian looked at is said in one line with the day it was read; only a source that is behind has a row with a day of its own."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "أقل عدد من الساعات بين نظرتين|أيام الهدوء بعد إغلاق الحالة|دقائق العمل في اليوم|مكانه بين الحرّاس",
+      "after": "تغيير طريقة المراقبة",
+      "why": "These four boxes wait in the fold at the foot of the window, which names each of them and the value it begins with, and opens at one press."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "^(آخر نجاح|Last success|آخر خطأ|Last error)$",
+      "why": "Two sentences under the word for whether the site is read say when it was read last and when and why it failed last, so the labels went."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "الترخيص|عنوان شروطه|الثواني بين طلبين|أقصى عدد للصفحات في اليوم|أيام حفظ النص|أقصى أحرف للمقتطف",
+      "after": "تعديل القواعد",
+      "why": "These six boxes are in the fold of the window for the rules, whose line names them all; left empty, what holds for every site holds here."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(النقاط المعتمدة|What was kept)$",
+      "why": "The points that were kept are the stem that leads the page, each at its place; pressing one reads it beside the stem, so the section below went."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(مقترحات من الأرقام|Suggested from the figures|لا يدخل شيء منها في التحليل حتى يعتمده شخص\\.|Nothing here is part of the analysis until somebody keeps it\\.)$",
+      "why": "Suggestions wait on the lime beside the stem, one in full with keeping and turning down under it, the others at a press on their count."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "(نقص متوقع في النقد|دفعات تستحق قريباً|فواتير مفتوحة تتزايد|منتجات صغيرة تنمو|فئات صغيرة تنمو|أسواق صغيرة تنمو): ",
+      "after": "طلب تغيير ما يبحث عنه",
+      "why": "The limits of each question wait in the fold of the window that asks for the change; its line names every one of them, and a press opens them."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "نحو .*(KWD|AED) في|والأرجح بين|^About .*(KWD|AED) in |most likely between",
+      "why": "What each company expects stands beside its own course as a figure now: the amount, the month under it and the bounds it most likely lies between, no longer as one sentence."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^\"?(الأولوية|التالي حتى|المعروف مما يُحتسب|مؤجلة إلى|تتقدم في كل مرحلة|يتولاها|لا شيء في:|توزيع، الكويت|شريك، الكويت)|\"(الأولوية من والمعروف|التالي حتى|المعروف مما يُحتسب|مؤجلة إلى|بحث|أرقام|بانتظار الموافقة|مرفوضة|مؤجلة|قيد التنفيذ|استُفيد منها)|to /strategy/pipeline/\\d+$",
+      "after": "حسب المرحلة",
+      "why": "On the list and the lessons the bar goes back to 'by stage' at one press, and there the whole board stands: the way of the stages, the found ones and those that left it. The tour read it at /strategy/pipeline itself."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^(ما نتج عنها|كُتب عند نهاية كل فرصة ولم يتغير بعدها\\.|السبب: |القرار: |Count orders and not shops|تحقق جزئياً)|\\\"Owner\\\" stands|/strategy/pipeline/46\\?tab=work",
+      "after": "ما تعلمناه",
+      "why": "What was learned stands under its own choice of the bar as before, led by the sentence somebody wrote, with outcome, reason, decision, who and when under it. Pressed from the narrowed list it opens whole."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^(ليس من هذا العمل|Not part of this business|Whom could we work with\\?|There is too little to answer from: Not enough history)|(لا يوجد ما يكفي للإجابة|There is too little to answer from)",
+      "why": "The questions the center asked, each with its answer, are in the fold of 'the center looks for opportunities' beside the way of the stages; list and lessons no longer repeat that piece over their rows."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "آخر بحث للمركز|^\"(البحث الآن|الأسئلة التي طُرحت)\" \\(button\\)",
+      "why": "When the center looked last, looking now and the questions it asked stand in one piece on 'by stage' under the opportunity that comes first, and not again over the list and the lessons."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^(تُترك فارغة إن كانت في بلد الشركة\\.|تبدأ من المرحلة الأولى\\.|تكفي لغة واحدة\\.|ما رأيته أو سمعته\\.)|^\\\"(ما هي \\((بالعربية|بالإنجليزية)\\)|بماذا تتعلق \\*|لماذا فكرت فيها \\*)\\\"|^\\\"المسؤول\\\" does not offer",
+      "after": "كتابة فرصة",
+      "why": "The window that writes an opportunity has the same boxes with the same hints; country, owner and offers wait behind its one line of what may be added."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^(تتقدم في كل مرحلة الفرص الأعلى أولوية\\.|The first of each stage stand on top by their priority\\.)$",
+      "why": "Of all stages only 'found' holds more than one or two, so 'the highest priority first' is said under the title of the found ones alone."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^(لا أحد بعد|Nobody yet|Nothing is planned)$|\\\"(المعروف مما يُحتسب فقط|Only of what counts is known)",
+      "why": "What most rows share, no owner, nothing planned, the share that is known and why there is no score, is said once under the list; a row says it only where it differs."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^1 \"(قيد التنفيذ|أرقام|بانتظار الموافقة|استُفيد منها|مرفوضة|Waiting for approval|Under way|Learned from)\"|\"مؤجلة\" stands under another name|^88 \"عرض الكل\"|^85\\.7 |^70% |^100 |^2027-01-01 ",
+      "why": "A stage with one opportunity shows it by name at its station and no count of one; the opportunity that comes first is told on lime and its score and next step are not said a second time."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^\"(كلمات فيها|المسؤول|النوع)\"$|^\"إجمالاً\"|\\d+ \"إجمالاً\"",
+      "why": "Words, kind and owner stand once in the row over the rows, in every view that they narrow; the lessons take none of them, for they never answered to them. The count follows what is chosen and stands at the foot of the list."
+    },
+    {
+      "page": "strategy\\.(opportunities)$",
+      "what": "^the table \"كل الفرص\" had 40 rows",
+      "after": "لكل صفحة",
+      "why": "The list was read here narrowed to the competitors' gaps; how many stand on a page is chosen at its foot, 25 to begin with and up to a hundred."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "^(الربح من كل # من الإيرادات|Profit of each # in revenue)$|75\\.95%|\\\"Profit of each in revenue\\\"|the column \\\"شركة خط الأرز|\\\"(خط الأرز للتجارة م\\.م\\.ح|Cedarline Medical Supplies Trading Company W\\.L\\.L\\.[A-Z].*|Cedarline Trading FZ-LLC)\\\" is no column of the table",
+      "why": "In the lead each company is a block of its own with profit, revenue and what is left of every hundred under its name, and how it earns beside the name; the table with a column a company and the line 'Profit of each 100 in revenue' became these."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "\"(المجموع|Together)\"$|the column \"Together\" of the table|\"(Adjustments|Between them, taken out)\" stands",
+      "why": "The sum of a line of the report leads its row with its length; what the companies bring and what is taken out between them stands under it only where something was taken out, so the same sum is not written twice."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "^(يشمل|Holds)$",
+      "why": "Which companies a report holds is one sentence beside its sums, 'holds' with their names, and no longer a label over a list."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "^(3|1|1\\.96) \"(متوسط آخر|كل نطاق|The mean of|Each band)|^\"(كيف يُقرأ|How to read it)\"$",
+      "why": "How a forecast is read holds for every company alike, so it opens once under all of them and no longer under each."
+    },
+    {
+      "page": "strategy\\.(guard|guardian)$",
+      "what": "^(المصروفات|الاستلامات|Expenses|Receipts|Data as of|البيانات حتى)$|\\\"(آخر قراءة|Last read|Data as of)\\\"|\\\"(البيانات|Data)\\\" is no column of the table",
+      "why": "The data that were read alike are one sentence: how many are up to date, read when, and all their names after one another. Only data that are late, failed or read at another time keep a row with their state and moment."
+    },
+    {
+      "page": "strategy\\.(guard)$",
+      "what": "^(متوقف|غير معروف بعد|ليس بعد|Not known yet|Not yet)$",
+      "why": "The connected guardians that are off stand together under 'off and not watching' with one sentence for all; a last look, a next look and a state they do not have are not said of each."
+    },
+    {
+      "page": "strategy\\.(guard)$",
+      "what": "^(قد يكون منه|May belong to it)$",
+      "why": "Under the one incident to begin with a fold counts what may follow from it and names each with a way to it, so the links lost the words they were announced with."
+    },
+    {
+      "page": "strategy\\.(guard)$",
+      "what": "\"(آخر نظرة|Last look)\"|/strategy/incidents/39 was called",
+      "why": "The last look and the next one are the two ends of the lane of a guardian, and are written in words under it; the incident to begin with is named in large, and its act 'open this incident' is the way."
+    },
+    {
+      "page": "strategy\\.(guardian)$",
+      "what": "^(وضعه الآن|آخر نظرة|How it stands|ما انتهت إليه آخر نظرة، والحد|What the last look came to, and from which point|المهام|Tasks|متأخر)",
+      "why": "What it asks leads the page with the moment and the days of its last look at the head, the state of each question stands at the question, and whether it is late is the first word of the sentence under the next look on lime."
+    },
+    {
+      "page": "strategy\\.(guardian)$",
+      "what": "^(الأيام: 90المعتاد|days: 90usual)|\\\"بين عُشر الحد المعتاد",
+      "why": "Each limit stands at its question as figure and bead, with the usual one named only where it was moved; in the window that asks for a change the usual value and the bounds are the hint of each box."
+    },
+    {
+      "page": "strategy\\.(guardian)$",
+      "what": "\"(النظرة|Look|الأيام التي نظر فيها|Days it looked at)\"|^\"(عرض الكل \\(9\\)|عرض أقل|Show all 9)\"|^(وُجد شيء|Found something)$",
+      "why": "Every look so far is a column of dots in the lead, a dot a find, and the fold 'earlier looks' under the page opens all of them at once with reason, days and count, so nothing is cut at a few rows."
+    },
+    {
+      "page": "strategy\\.(guardian)$",
+      "what": "^إذا استُنفدت تابع في اليوم التالي",
+      "after": "تغيير طريقة المراقبة",
+      "why": "The box for the minutes of work a day keeps its hint; it waits in the fold of the window, whose line names it."
+    },
+    {
+      "page": "strategy\\.(site)$",
+      "what": "\"(آخر نجاح|Last success)\" stands under another name",
+      "why": "The moment it was read last is a sentence now, 'read last on', right under the word for whether the site is read."
+    },
+    {
+      "page": "strategy\\.(site)$",
+      "what": "^اتركه فارغاً ليسري ما يسري في كل المواقع\\.",
+      "after": "تعديل القواعد",
+      "why": "The hint stands with its six boxes in the fold of the window for the rules, whose line says that what holds for all sites holds here."
+    },
+    {
+      "page": "strategy\\.(analyses)$",
+      "what": "^(كل التحليلات|All analyses)$|بدأه Owner|Begun by Owner",
+      "why": "The analysis that wants a hand leads on lime and the others lie beside it, so there is no list called 'all'; who began one is said in its row, and the hour on the page of the analysis."
+    },
+    {
+      "page": "strategy\\.(analyses)$",
+      "what": "^(العوامل السياسية|Political, economic, social|Strengths, weaknesses, opportunities and threats, #)|\\\"(Political economic social|Strengths weaknesses)",
+      "why": "A row says the kind by its shape and short name, draws a dot for each point and names the plan; the sentence that put all of that into words is gone."
+    },
+    {
+      "page": "strategy\\.(entry|paper|capitalOption)$",
+      "what": "^[-−+]?(10|20)% \"(إذا تغير|If this changes)\"",
+      "why": "In a hand a lever shows where nothing is left, and a press on its row opens what each step of 10 and 20 percent leaves, every sum behind its percent. On a desk the steps head their columns."
+    },
+    {
+      "page": "strategy\\.(market)$",
+      "what": "^(تبيع الشركة هناك|The company sells there)$",
+      "why": "The sentence stands in the row under the bar beside the way back, together with whether the market is watched, and no longer over the figures."
+    },
+    {
+      "page": "strategy\\.(incident)$",
+      "what": "^(ما تحرّك معها|What moved with it|يُعرض إلى جانبه ما تحرك في الأيام نفسها|What moved in the same days is shown beside it)",
+      "why": "Where something moved in the same days its two sides stand under this title with the same caution. Where nothing did, one line over the incidents beside it says that nothing supports or contradicts the finding, and the title is not there."
+    },
+    {
+      "page": "strategy\\.(incident)$",
+      "what": "^(مقترحة|Suggested)$|the table \"(مقارنة الحلول|The ways compared)\" had",
+      "why": "The comparison keeps the lines that decide: what is expected, cost, effort, risk, yes needed and the act that chooses; what was assumed, who does it and how it is measured open under it. A way that can be chosen shows that act and no word for its state."
+    },
+    {
+      "page": "strategy\\.(incident)$",
+      "what": "^(فُحصت، الخطوة|Looked into, step|Work, step)|^(المرحلة الحالية|Where it stands)$",
+      "why": "The six steps stand on lime as one bar with the present one named under it and its number in the head of the piece; whoever listens hears each step by name."
+    },
+    {
+      "page": "strategy\\.(capitalOption)$",
+      "what": ".",
+      "after": "^تعديل$",
+      "why": "The same option was opened here a second time, by the way from the list; its window for a change was read at the address of the option itself, with all of these boxes and hints."
+    },
+    {
+      "page": "strategy\\.(capitalOption)$",
+      "what": "^يُحفظ مع القرار لمن يرجع إليه لاحقاً",
+      "after": "سحب",
+      "why": "The window that withdraws an option keeps this hint under its reason; it was read at the address of the option itself."
+    },
+    {
+      "page": "strategy\\.(capitalOption|entry)$",
+      "what": "^\"(المصدر|عملة أخرى|يُدفع بعد كم شهراً|يدوم كم شهراً)\"$",
+      "why": "A line of cost opens with name, amount and month; source, another currency, the delay of payment and how long it lasts wait behind the one line of that row that says what may be added."
+    },
+    {
+      "page": "strategy\\.(entry|expansion)$",
+      "what": "^\"النشاط هناك\"|^يُسأل مركز الامتثال عن هذا النشاط",
+      "after": "كتابة (نسخة جديدة|دراسة)",
+      "why": "What the company would do there is behind the line of the window that names what may be added, for it is the company's own business unless somebody says otherwise."
+    },
+    {
+      "page": "strategy\\.(expansion)$",
+      "what": "^0% \"(المعروف مما يُحتسب|Only of what counts)",
+      "why": "Markets nothing is known of are named once in one sentence with why they have no score, and no longer each with a share of nought."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "^\\d \"(خط الأرز للتجارة م م ح|شركة خط الأرز|Cedarline (Trading|Medical))",
+      "why": "The countries stood in a list for each company with the number of their place before them. Now both companies share the lines, a country a line with a length for each, so a place has no number."
+    },
+    {
+      "page": "strategy\\.(portfolioCompare)$",
+      "what": "^the table \"مجموعة خط الأرز",
+      "why": "The newest report draws each of its sums as a row with a length; the line that no company fills in is left out."
+    },
+    {
+      "page": "strategy\\.(portfolio|portfolioCapital)$",
+      "what": "^\"العروض المحفوظة\" \\(button\\)|^\"الشركة\" \\(choice\\)|^\"مقارنة جنباً إلى جنب\" is",
+      "why": "The bar holds these for every page: the star keeps and opens views, and the choice of companies stands beside the press that lays several side by side."
+    },
+    {
+      "page": "strategy\\.(incident)$",
+      "what": "^(ما قيل عنها|What people said of it|It was a false alarm)$",
+      "why": "What somebody said of a matter that is over leads the lime piece of that incident, in large with its label under it. The incident read here is still open in this world and nobody has judged it."
+    },
+    {
+      "page": "strategy\\.(paper)$",
+      "what": "\"With a partner(المختارة|Chosen)\" stands",
+      "why": "One way alone was worked out, so there is no grid of ways: its figures head the piece on money under 'as planned', between the worse and the better case, and the other way says it has no figures."
+    },
+    {
+      "page": "strategy\\.(paper)$",
+      "what": "\"(محسوب من بنود الخطة|Worked out from the lines)",
+      "why": "On how sure amounts the figures rest is said once under the three cases, with the count of those by offer and those assumed."
+    },
+    {
+      "page": "strategy\\.(paper)$",
+      "what": "^the table \"The ways beside each other\" had|^the column \"Comes to\" of the table \"Outcome\"",
+      "why": "Each condition is drawn on its own scale with what is asked and what comes out marked on it, and the ways are named beside each other with what sets them apart; both tables went."
+    },
+    {
+      "page": "strategy\\.(partner)$",
+      "what": "\"(يقدّم سيروم|It offers Sahbara)",
+      "why": "What this partner offers is named once, at the reason of its fit; the sizes belong to the names of those products and are not figures of their own."
+    },
+    {
+      "page": "strategy\\.(partner)$",
+      "what": "\"Dalmira Pharma Distribution\" stands under another name",
+      "why": "The score of the partner stands large under 'how far it would do', out of a hundred, in the piece that weighs it, and no longer beside the name."
+    },
+    {
+      "page": "strategy\\.(portfolio)$",
+      "what": "^0 \"(شركة خط الأرز|Cedarline Medical)|^2026-12-28 \"حتى\"|^How they earn$",
+      "why": "What a company does not have is not counted as nought beside its name; how it earns is said beside the name and the day of the books once over all of them."
+    },
+    {
+      "page": "strategy\\.(markets|guard|remedies|opportunity)$",
+      "what": "was called \"a row\" and is \"إلى الصفحة\"",
+      "why": "The row opens the page as before; the way there is announced as 'to the page' now."
+    },
+    {
+      "page": "strategy\\.(market)$",
+      "what": "^\"(لا فجوات|0 gaps)\" to /strategy/gaps",
+      "why": "A market without a gap says nothing of gaps; where there are some their count is the way to them, and the page of gaps stands in the bar."
+    },
+    {
+      "page": "strategy\\.(initiatives)$",
+      "what": "nobody does it yet",
+      "why": "The days of a piece of work are its length on the months; whoever has it stands beside its name, and 'nobody yet' where there is none."
+    },
+    {
+      "page": "strategy\\.(initiatives)$",
+      "what": "^The dashed line is today\\.",
+      "why": "Today is named at its own line and a milestone at its mark, so no sentence explains the signs of the drawing."
+    },
+    {
+      "page": "strategy\\.(incidents)$",
+      "what": "^the table \"الحالات\" had 65 rows",
+      "after": "لكل صفحة",
+      "why": "There are fewer open incidents in the world this was read in; a hundred on a page are still offered at the foot of the list."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "102843\\.538|88147\\.077|\"(ضريبة القيمة المضافة غير مسددة وفق السجلات|Value added tax still owed on record)",
+      "why": "The law of a country begins with three of its sums; the quarters of tax still owed on record that follow them open with 'show all' under them, each with its days and its amount."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(السداد المسجَّل هنا بلا مستند|الضريبة المحتسبة عن الفترة|The payment recorded here has no document|The tax worked out for the period)",
+      "why": "These remarks belong to the quarters of tax that stand behind 'show all' under the first three sums of the country, and open with them."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(ما نُحسنه وما ينقصنا|What we are good at and what we lack|السياسة والاقتصاد والمجتمع والتقنية|Politics, economy, people, technology)",
+      "why": "What a kind of analysis is for is said where one is chosen, at its shape in the list of analyses and in the window that begins it, and not over every analysis of that kind."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(لم يُكتب شيء هنا\\.|Nothing is written here\\.)$",
+      "why": "An analysis with nothing in it names its places alone and one sentence says that nothing was written yet, where every place said so by itself."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "to /legal/rules/versions/\\d+$|(لا توجد قاعدة معتمدة تنص عليه|لم يبحثه أحد)\\.$|\\(بحسب ما قُرئ في # \\)$|\"كما قُرئ في\"",
+      "why": "The law of a country opens with three topics, three rules and three duties; 'show all' with its count under each of them opens the others with their way to the rule."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(شيء محفوظ هنا من قبل\\.|لما لم يُحفظ هنا بعد: |يبدأ بـ https)|^\"(إضافة دليل|حذف السطر \\d|الدليل|المصدر|رابطه)\" \\(|\"حذف السطر\" stands",
+      "after": "إضافة نقطة: ",
+      "why": "What a new point rests on, its evidence, source and address with their hints, waits behind the one line of the window that says it may be added; words, weight and day come first."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "^(Late|بين عُشر الحد المعتاد وعشرة أضعافه\\.)",
+      "why": "That it is late is the first word of the sentence under its next look; the bounds of a limit and the usual one stand as the hint of its box in the fold of the window."
+    },
+    {
+      "page": "strategy\\.opportunities$",
+      "what": "^Change what is shown$|^\"مسح الكل\" cannot be pressed",
+      "why": "The narrowing by what is recorded opens from the choice of the bar; with nothing chosen there is nothing to clear, so that act rests, and the choice names itself."
+    },
+    {
+      "page": "strategy\\.opportunities$",
+      "what": "\"In whose hands\" is no column|^2026-12-23 \"Owner\"|^\"a row\" to /strategy/pipeline/107",
+      "why": "Whoever has an opportunity stands with its next step and day in one column; the way to each stands on its name, and a lesson ends with who wrote it and when."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "^\"مقارنة جنباً إلى جنب\" \\(button\\)$",
+      "why": "The press that lays companies side by side stands in the bar beside the choice of companies on this page as on every other."
+    },
+    {
+      "page": "strategy\\.capitalOption$",
+      "what": "^\"(العروض المحفوظة|الشركة)\" \\(",
+      "why": "Views that were kept open from the star of the bar and the company is chosen beside it, on this page as on every other."
     }
   ]
 }

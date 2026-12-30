@@ -54,9 +54,9 @@ const reaches = (end) => props.rows.find(({ key }) => key === (near.value ?? cho
 .threads__lines { inline-size: 100%; block-size: 100%; overflow: visible; }
 [dir='rtl'] .threads__lines { transform: scaleX(-1); }
 .threads__lines path { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; transition: opacity var(--time-quick); }
-.threads__lines .is-firm { stroke-width: 4; }
+.threads__lines .is-firm { stroke-width: 3; }
 .threads__lines .is-open { stroke: var(--text-3); stroke-dasharray: 2 6; }
-.threads__lines .is-chosen { stroke: var(--signal); stroke-width: 4; }
+.threads__lines .is-chosen { stroke: var(--signal); stroke-width: 3; }
 .threads__lines .is-chosen.is-open { stroke-width: 2; }
 .threads__lines .is-back { opacity: 0.2; }
 .threads__ends li { gap: var(--space-2); min-block-size: 32px; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }

@@ -120,4 +120,6 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 /* A button is taller than the chip and the name beside it, and is read on the same line as they are. */
 .rows__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: calc(-1 * var(--space-1)); }
 .rows__acts:empty { display: none; }
+/* In a hand the acts stand under the words, and one without a ground begins where they begin. */
+@container (max-width: 330px) { .rows__acts > :deep(.btn--ghost:first-child) { margin-inline-start: calc(var(--space-4) * -1); } }
 </style>

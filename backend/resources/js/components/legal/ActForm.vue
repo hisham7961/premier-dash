@@ -30,7 +30,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'done', 'typed']);
 
-const { values, errors, busy, refusals, changed, open: begin, submit } = useForm(props);
+const { values, errors, busy, refusals, wrote, open: begin, submit } = useForm(props);
 
 watch(() => props.open, (open) => { if (open) begin(); }, { immediate: true });
 
@@ -47,7 +47,7 @@ async function done() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="title" :action="action" :body="body" :about="about" :note="note" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="changed()" @close="emit('close')" @done="done">
+  <ActDialog :open="open" :title="title" :action="action" :body="body" :about="about" :note="note" :size="size" :danger="danger" :busy="busy" :refusals="refusals" :holds="wrote()" @close="emit('close')" @done="done">
     <slot :values="values" />
     <!-- What an answer is worked out from stands beside the boxes it goes into, and stays there while they are filled. -->
     <div v-if="$slots.beside" class="bench">

@@ -287,6 +287,8 @@ void main() {
         'POST $_policy2/ending': {'data': policy()},
       },
     );
+    // The versions stand folded under how many there are, each with what may be done with it.
+    await page.tap('Every version');
     await page.tap('Go back to this');
     await page.tap('Go back to this');
     expect(_written(page).single.path, '$_policy2/rollback');

@@ -8,6 +8,7 @@ use App\Domain\Access\DimensionPermissions;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\StatisticsRegistry;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -49,6 +50,17 @@ final class WhatAPageAsksForTest extends TestCase
 
         foreach ($said as $id => $rights) {
             self::assertSame($this->rightsOf([$id]), $rights, "The rights of the figure {$id}.");
+        }
+    }
+
+    #[Test]
+    public function the_engine_is_asked_only_by_whoever_may_open_it(): void
+    {
+        self::assertSame(1, preg_match("/export const ENGINE_WANTS = '([a-z_.]+)';/", (string) file_get_contents(base_path(self::WANTS)), $said), self::WANTS.' says what the engine wants.');
+
+        foreach (['api.v1.statistics.panel', 'api.v1.analytics.query'] as $name) {
+            $rights = array_values(array_filter(Route::getRoutes()->getByName($name)?->gatherMiddleware() ?? [], static fn (mixed $one): bool => is_string($one) && str_starts_with($one, 'permission:')));
+            self::assertSame(["permission:{$said[1]}"], $rights, "What {$name} stands behind.");
         }
     }
 

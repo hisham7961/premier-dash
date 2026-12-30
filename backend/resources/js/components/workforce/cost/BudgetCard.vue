@@ -19,10 +19,12 @@ const props = defineProps({
     mayChange: { type: Boolean, default: false },
     /** What is left of it is drawn beside those of the others, and it stands under a heading that says how it stands. */
     told: { type: Boolean, default: false },
-    /** Its name and its amount stand over it already. */
     /** What the whole office may spend in a month, in dollars: the measure of one that waits. */
     office: { type: [String, Number], default: null },
+    /** Its name stands over it already. */
     named: { type: Boolean, default: false },
+    /** Limits of it that are not drawn over it. */
+    besides: { type: Array, default: () => [] },
     /** The act whose form is being fetched. */
     opening: { type: String, default: null },
 });
@@ -63,18 +65,20 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 </script>
 
 <template>
-  <component :is="plain ? 'div' : 'li'" class="budget" :class="{ 'budget--told': told }">
+  <component :is="plain ? 'div' : 'li'" class="budget" :class="{ 'budget--told': told, 'budget--named': named }">
+    <p v-if="told" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
     <div v-if="!named" class="budget__head">
       <strong><bdi>{{ inLocale(budget, 'name', locale) }}</bdi></strong>
       <StatusChip v-if="!told" :tone="tones[budget.state] ?? 'neutral'" :label="say(`states.${budget.state}`)" />
     </div>
-    <p v-if="!named" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
+    <p v-if="!told" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
     <p v-if="share !== null" class="budget__share">
       <span class="budget__bar" aria-hidden="true"><Stretch look="inked" :round="7" :style="{ inlineSize: `max(6px, ${share}%)` }" /></span>
       {{ isolateFigures(say('ofOffice', { amount: written(budget.in_dollars.month, 'USD', locale, 2), limit: written(office, 'USD', locale, 2) })) }}
     </p>
     <ul class="budget__lines"><li v-for="line in lines" :key="line">{{ isolateFigures(line) }}</li></ul>
     <LimitRows v-if="!plain && !told && budget.standing.length > 0" class="budget__standing" :limits="budget.standing" named />
+    <LimitRows v-if="besides.length > 0" class="budget__standing" :limits="besides" named />
     <p class="budget__why"><bdi>{{ budget.because }}</bdi></p>
     <p v-for="line in history" :key="line" class="budget__who">{{ isolateFigures(line) }}</p>
     <p v-if="budget.cannot_begin" class="budget__why">{{ saidIn(budget.cannot_begin, locale) }}</p>
@@ -86,19 +90,20 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 
 <style scoped>
 .budget { padding: var(--space-4) 0; }
+.budget--named { padding: 0; }
 .budget--told :is(.budget__lines, .budget__who) { color: inherit; }
 .budget p { margin: 0; }
 .budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .budget .budget__amount { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block: var(--space-1) var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; font-variant-numeric: tabular-nums; }
 .budget__lines { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.budget .budget__share { inline-size: 100%; margin-block-end: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.budget .budget__share { inline-size: 100%; margin-block: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .budget__bar { display: block; block-size: 40px; margin-block-end: var(--space-2); border: 2px solid currentColor; border-radius: var(--corner-small); overflow: hidden; }
 .budget__bar > * { block-size: 100%; }
 .budget__standing { margin-block: var(--space-3); }
 .budget .budget__why { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .budget__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .budget__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-.budget--told:only-child { display: flex; flex: 1 1 auto; flex-direction: column; align-items: start; }
-.budget--told:only-child .budget__amount { margin-block: var(--space-3) var(--space-4); font-size: var(--type-6); font-weight: var(--weight-figure); }
-.budget--told:only-child .budget__acts { margin-block-start: auto; padding-block-start: var(--space-5); }
+.budget--told:only-child:not(.budget--named) { display: flex; flex: 1 1 auto; flex-direction: column; align-items: start; }
+.budget--told:only-child:not(.budget--named) .budget__amount { margin-block: 0 var(--space-1); font-size: var(--type-6); font-weight: var(--weight-figure); }
+.budget--told:only-child:not(.budget--named) .budget__acts { margin-block-start: auto; padding-block-start: var(--space-5); }
 </style>

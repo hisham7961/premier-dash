@@ -8,7 +8,7 @@ writeFileSync(out, '');
 let b = await chromium.launch(); let n = 0;
 for (const path of paths) {
   if (n++ % 40 === 39) { await b.close(); b = await chromium.launch(); }
-  const c = await b.newContext({ viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
+  const c = await b.newContext({ bypassCSP: true, viewport: { width: Number(w), height: narrow ? 844 : 900 }, isMobile: narrow, hasTouch: narrow, colorScheme: theme });
   await c.addInitScript(([t, l, th]) => { sessionStorage.setItem('premier.token', t); localStorage.setItem('premier.locale', l); localStorage.setItem('premier.theme', th);
     window.__s = []; const name = (n) => { if (!n || n.nodeType !== 1) return n?.nodeName ?? 'gone'; const p = n.closest?.('.piece, section, header, nav'); return `${n.tagName.toLowerCase()}.${[...n.classList].slice(0, 2).join('.')}${p && p !== n ? ` in ${p.tagName.toLowerCase()}.${[...p.classList].slice(0, 2).join('.')}` : ''}`; };
     new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__s.push({ at: Math.round(e.startTime), v: e.value, had: e.hadRecentInput, src: e.sources.slice(0, 3).map((s) => `${name(s.node)} ${[s.previousRect.x, s.previousRect.y, s.previousRect.width, s.previousRect.height].map(Math.round)}>${[s.currentRect.x, s.currentRect.y, s.currentRect.width, s.currentRect.height].map(Math.round)}`) }); }).observe({ type: 'layout-shift', buffered: true });

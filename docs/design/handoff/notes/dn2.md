@@ -153,3 +153,20 @@ Mended after the judge (part 14), looked at in both languages and grounds, 1440 
 - To be found moved on purpose by a proof: the heading "What rests on it" is for the ear alone; "Why it is asked" is gone where it was empty; the state in the line under the name of a case begins small.
 - Words for whoever closes the lines are in part 13. RUN 52817782691 has answered: `still.mjs` names 105 on questions (each change is a line of its source with its days behind it, asked 50 at a time), 10 on authority, 9 on tolerances. None is held against its page yet.
 - Not done: a contradiction in the invented world for everybody; `app.saved` as what a window says when it is given no `said`; `money` and `money.way` while they fail or are offline.
+- RUN 52822544833: cases, case, conflict, money, money.way, match, matches. Not read yet; it stands for 52809890359 on those pages.
+
+Closed (part 15): the words of every line stand in the register, and what 52792300385, 52817782691 and 52822544833 named has its reason or was mended; `still.mjs` names nothing on those pages.
+
+- `cases`: an amount only one side has stands once, under Difference; a bar in the column of its side says whose it is, a card at 390 opens to both. The age is a sentence and reads "3 أيام" (it had read "أيام 3"). `case`: no plus before nought, and the name of the record keeps its line at 390 (`SideLine`). `questions`: where neither list came the page says so once, and asks for both again. `conflict`: coming and failed have the shape of a lead.
+- Seen failed, forbidden and offline: questions, authority, tolerances, cases, case, money, conflict (`states/bad.mjs` beside `look.mjs`). Windows seen: what did you find, who is believed, say what is expected, propose another, take apart.
+- `connector.version`: what is new was read against versions 1 and 5; each kind of data is a heading over its lines. The raw words come from the labels in PHP.
+- A contradiction for the invented world everybody gets belongs in PHP and is not made.
+- RUN 52830375261: cases, case, conflict, questions, tolerances, authority, money, money.way. Not read yet; 52809890359 no longer matters.
+
+Looked at once more (part 16): `matches` and `holders`, in both languages and grounds, 1440 and 390, `matches` failed, forbidden and offline, both as a reader without the right; `access.mjs` names nothing on either, `shift.mjs` 0.000, `still.mjs` nothing gone.
+
+- Two records of one name are asked about by where each stands (`asked` of `lib/enterprise/things.js`, `isItOneIn`): in the window of the answer, for the ear on the lanes and on a row's box. The app's `matches_screen.dart` still asks by the names alone.
+- Amounts that speak against a match stand with their thousands apart and to the same place (`EvidenceLines`, so `match`, `case` and `cases` too).
+- `holders`: under the rights of one person the line about who else holds them is gone, and so are the names under each right; both come back with "Show every right".
+- `still.mjs` over a single page names what belongs to the frame ("Areas", "Settings and links"); it is asked over several pages at once.
+- RUN 52830375261, first half (30 pages): nothing gone. It named three things, all mended: the drawing of `cases` (`marks/Reflection`) opened by the mouse alone and is one stop of the keyboard now (arrows, Home, End, Enter; each bar has its words for the ear); the rules between the rows of `FacingRows` are gone; the threads of `authority` are nearly of one weight, broken or whole. "Late" on `cases` and `money` has its exception in the register.

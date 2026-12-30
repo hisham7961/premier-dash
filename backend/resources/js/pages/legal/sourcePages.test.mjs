@@ -190,6 +190,18 @@ test('a refusal, a failure and a list with nothing in it are three different pag
     assert.match(await list({ '/legal/sources': sourceList(), '/legal/sources/coverage': none }), /Record the first of those, and its sources can be added\./);
 });
 
+test('the first source is added from the empty register, by whoever may add one and where there is a place to add it for', async () => {
+    const acts = (page) => page.all('button').map((piece) => piece.text());
+    const mayKeep = { permissions: ['legal.view', 'legal.manage_jurisdictions'] };
+
+    await list({ '/legal/sources': sourceList(), '/legal/authorities': none }, mayKeep, async (page) => {
+        await page.click('Add a source');
+        assert.match(page.text(), /Web address/);
+    });
+    await list({ '/legal/sources': sourceList() }, {}, (page) => assert.ok(!acts(page).includes('Add a source')));
+    await list({ '/legal/sources': sourceList(), '/legal/sources/coverage': none }, mayKeep, (page) => assert.ok(!acts(page).includes('Add a source')));
+});
+
 test('a part that could not be read says so and does not pass for an empty one', async () => {
     const text = await list({ '/legal/rules/conflicts': () => refused(500) });
 

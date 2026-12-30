@@ -147,3 +147,19 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `form.outcome`: seen on `/strategy/pipeline/87` with its stage read as abandoned in the browser.
 - Reasons for `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `forecasts`, `opportunity`, `opportunities`, `portfolioCompare` are in `known/strategy.ds2.json`. `N=400 still.mjs strategy '^strategy\.PAGE$'` says what none of them explains yet (without `N` it stops at 25 lines a page).
 - Left: a tie and a kept comparison on `portfolioCapital` (`/strategy/portfolio/capital`, the companies chosen in the bar; the server wants them named), the words of `fileTitle` and `orderTitle`, the filter of `ComparePage`, the parts named by `mine.mjs`.
+- RUN 52825491484 was asked for `forecasts`, `capitalOption`, `opportunity`, `entry`, `paper`; it had not ended when the piece was closed.
+
+## The close (30 December, evening)
+
+- Two real losses that the proofs named and nobody had seen: the press that ties two uses of capital had gone (`Tile` has the slot `acts`, not `actions`), and a way under way could not be ended while nobody had taken the incident. Both stand again, each held by a page test.
+- `incident`: a way that was dropped or refused leaves the choice open; `HangsOnPlans` is one low piece without a plan. `remedies`: the day in large on lime, the answer right under it.
+- `mine.mjs ds2` names nothing without words any more; the judge has the rest. `N=2000 still.mjs strategy PAGES` for all pages in one call takes one load of the files (a call a page takes a minute each).
+- Not explained yet: `opportunities`, `opportunity`, `paper`, `entry`, `capitalOption`, `portfolioCompare` (what each company expects stands as figure, month and bounds), and part of `analysis`, `guardian`, `incident`.
+- RUN 52829723860 holds `incident`, `remedies`, `portfolioCapital`, `guard`, `guardian`, `site`, `analyses`, `analysis`; its words are still to be read.
+
+## Closed again (30 December, night)
+
+- All eleven proofs up to 52829723860 are read. 62 reasons were added to `known/strategy.ds2.json`, held against the page or its words before and after. Without one yet: `opportunity` (57 lines, its picture was not opened in this round), the boxes of the case that go worse or better in the window of `paper` (15), five hints of the window that adds a fact to `market`, four lines of forms.
+- `useForm` tells two things apart: `changed` (any difference, for a page) and `wrote` (something filled in that would be lost, for a window). A window no longer asks whether to leave where only something was taken out or a row stands empty; the tour called that "does not close by Escape" on `analysis`.
+- A stage that is the usual one takes no line in the folded row of `ChanceList`; `remedies` is headed "On their way" with the count beside it; the lines between the rows of `WatchLanes`, `IncidentBeside` and the parts of `PaperWriting` went.
+- **Next, small:** `ProjectFigures` writes "estimate" at every one of its 24 figures though its heading says it; `ScenarioCases` shows how a column says it once.
