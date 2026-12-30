@@ -20,6 +20,9 @@ export function useIndustryActs(dialog, entity, onTheList) {
     const against = () => ({ key: 'checked_against', type: 'text', label: t('legal.industries.form.against'), hint: t('legal.industries.form.againstHint'), wide: true });
     const licensed = ({ kind }) => kind === 'licensed_activity';
 
+    /** An activity is named by its row, a place by its own words. */
+    const named = ({ of, says }) => (of ? [of, says] : [says]);
+
     return {
         /** @param {object} held what is known already: an activity's code, or the words of a licence */
         activity: (held = {}) => dialog.ask({
@@ -51,7 +54,7 @@ export function useIndustryActs(dialog, entity, onTheList) {
             said: t('legal.industries.form.recorded'),
         }),
 
-        confirm: (fact) => dated.confirm((body) => api.confirm(entity.value, fact.id, body)),
-        end: (fact) => dated.end((body) => api.end(entity.value, fact.id, body)),
+        confirm: (fact) => dated.confirm((body) => api.confirm(entity.value, fact.id, body), ...named(fact)),
+        end: (fact) => dated.end((body) => api.end(entity.value, fact.id, body), ...named(fact)),
     };
 }

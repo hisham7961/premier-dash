@@ -159,3 +159,13 @@ test('nought asks for nobody, even where a view names what would', () => {
     assert.equal(opening.signal, null);
     assert.deepEqual([opening.lead, ...opening.beside, ...opening.strip].map(({ key }) => key).sort(), ['fresh', 'never', 'stale']);
 });
+
+test('a report opens with the gravest by its name, and lays the rest along their days', () => {
+    const now = table('now', [{ ...row('gravest', 'bad', null), since: '2026-12-29' }, { ...row('older', 'bad', null), since: '2026-01-04' }].map(({ since, ...one }) => ({ ...one, cells: { ...one.cells, since } })));
+    const { opening, rest } = composed([now], 'tower.report');
+
+    assert.equal(opening.first.key, 'gravest');
+    assert.deepEqual(opening.says, ['why']);
+    assert.deepEqual(opening.days.map(({ key }) => key), ['older', 'gravest']);
+    assert.deepEqual(rest.map(({ key }) => key), ['now'], 'every row still stands below');
+});

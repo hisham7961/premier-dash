@@ -18,6 +18,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../components/PageBody.vue';
+import FadedEnds from '../components/records/FadedEnds.vue';
 import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import AnalysisView from '../components/AnalysisView.vue';
@@ -486,9 +487,9 @@ watch(viewOptions, (options) => {
                             <UiInput v-model="sought" class="choices__seek" type="search" :placeholder="t('app.search')" :aria-label="t('app.search')" />
                         </header>
                         <div class="choices__two">
-                            <div v-if="!sought.trim()" class="choices__groups" role="group" :aria-label="t('explorer.figures')">
+                            <FadedEnds v-if="!sought.trim()" along class="choices__groups" role="group" :aria-label="t('explorer.figures')">
                                 <button v-for="one in metricGroups" :key="one.id" type="button" class="choices__group" :aria-pressed="one === groupInHand ? 'true' : 'false'" @click="group = one.id">{{ one.label }}<b v-if="chosenIn(one.items)" class="num" aria-hidden="true">{{ chosenIn(one.items) }}</b></button>
-                            </div>
+                            </FadedEnds>
                             <div class="choices__of">
                                 <button
                                     v-for="metric in offered" :key="metric.id" type="button" class="choice hue-violet" :aria-pressed="question.metrics.includes(metric.id) ? 'true' : 'false'"

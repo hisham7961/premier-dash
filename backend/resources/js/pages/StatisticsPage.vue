@@ -19,9 +19,12 @@ import PageComing from '../components/layout/PageComing.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatisticsPanelCard from '../components/StatisticsPanelCard.vue';
 import UiField from '../components/UiField.vue';
+import UiIcon from '../components/UiIcon.vue';
+import UiModal from '../components/UiModal.vue';
 import UiSelect from '../components/UiSelect.vue';
 import Wall from '../components/layout/Wall.vue';
 import { intelligence } from '../api/endpoints.js';
+import { useNarrow } from '../composables/useNarrow.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { TAX_PRESENTATIONS } from '../stores/filters.js';
@@ -32,6 +35,8 @@ const { t, locale } = useI18n();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
+const narrow = useNarrow();
+const isChoosing = ref(false);
 const section = ref(null);
 
 const { data, state, load, blocked } = useResource((signal) =>
@@ -101,12 +106,7 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 
 <template>
     <PageBody>
-        <PageHeader :title="t('statistics.title')" :subtitle="t('statistics.subtitle')" show-range @open-filters="filterOpen = true">
-            <template #actions>
-                <AskButton kind="dashboard" :label="t('statistics.title')" />
-                <RouterLink class="explorer-link" :to="{ name: 'explorer' }">{{ t('statistics.explorer') }}</RouterLink>
-            </template>
-        </PageHeader>
+        <PageHeader :title="t('statistics.title')" :subtitle="[t('statistics.subtitle'), active && (locale === 'ar' ? active.description_ar : active.description)].filter(Boolean).join(' ')" show-range @open-filters="filterOpen = true" />
 
         <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :wide="8" :reach="0" :rows="[420, 380]" @retry="load" />
         <StateBlock
@@ -121,14 +121,14 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
             <!-- Which matter is asked about, how far back the answers reach, and with or without tax: said once, over all of them. -->
             <div class="bar">
                 <SegmentedTabs v-if="tabs.length > 1" v-model="section" :options="tabs" :aria-label="t('statistics.sections')" />
-                <div class="bar__controls">
+                <button v-if="narrow" type="button" class="bar__more" :aria-label="t('records.filters')" aria-haspopup="dialog" @click="isChoosing = true"><UiIcon name="sliders" :size="18" /></button>
+                <div v-else class="bar__controls">
                     <button v-if="coverage?.full_range?.start" type="button" class="bar__all" :class="{ 'bar__all--on': isAllHistory }" :aria-pressed="isAllHistory ? 'true' : 'false'" @click="showAllHistory">{{ t('range.all_time') }}</button>
                     <FilterBar><UiField :label="t('explorer.tax')"><UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" /></UiField></FilterBar>
+                    <AskButton kind="dashboard" :label="t('statistics.title')" />
+                    <RouterLink class="explorer-link" :to="{ name: 'explorer' }">{{ t('statistics.explorer') }}</RouterLink>
                 </div>
             </div>
-            <p v-if="active" class="section-note">
-                {{ locale === 'ar' ? active.description_ar : active.description }}
-            </p>
 
             <!-- A wall of answers: the first is the great one, two stand beside it, and the rest share the rows under them in turns. -->
             <Wall v-if="active" :key="active.id" :count="active.panels.length">
@@ -152,6 +152,14 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
             </dl>
         </template>
 
+        <!-- In a small window what narrows the answers, and the ways on from them, stand in one sheet, so that the first answer is in sight. -->
+        <UiModal :open="narrow && isChoosing" :title="t('records.filters')" lightly @close="isChoosing = false">
+            <div class="choices">
+                <UiField :label="t('explorer.tax')"><UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" /></UiField>
+                <button v-if="coverage?.full_range?.start" type="button" class="bar__all" :class="{ 'bar__all--on': isAllHistory }" :aria-pressed="isAllHistory ? 'true' : 'false'" @click="showAllHistory">{{ t('range.all_time') }}</button>
+                <div class="choices__on"><AskButton kind="dashboard" :label="t('statistics.title')" /><RouterLink class="explorer-link" :to="{ name: 'explorer' }">{{ t('statistics.explorer') }}</RouterLink></div>
+            </div>
+        </UiModal>
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
 </template>
@@ -164,7 +172,11 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .bar__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .bar__all { min-block-size: var(--frame-touch); padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); font: inherit; font-size: var(--type-1); cursor: pointer; }
 .bar__all--on { background: var(--bone); color: var(--on-bone); }
-.section-note { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.bar__more { display: grid; flex: none; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--corner-pill); background: var(--tile); color: var(--text); cursor: pointer; }
+.choices, .choices__on { display: grid; gap: var(--space-3); }
+.choices :is(.bar__all, .explorer-link) { justify-content: center; background: var(--control); }
+.choices .bar__all--on { background: var(--bone); }
+@media (max-width: 899px) { .bar { flex-wrap: nowrap; } }
 .rests { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; padding-inline: var(--space-2); color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .rests > div { display: flex; gap: var(--space-2); min-width: 0; }
 .rests dt { flex: none; font-weight: var(--weight-word); color: var(--text-2); }

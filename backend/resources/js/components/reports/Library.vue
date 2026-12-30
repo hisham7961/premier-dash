@@ -13,6 +13,7 @@ import UiIcon from '../UiIcon.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import UiInput from '../UiInput.vue';
 import { useNarrow } from '../../composables/useNarrow.js';
+import { groupsOf } from '../../lib/reportShelf.js';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -38,8 +39,6 @@ const asked = computed(() => words.value.trim().toLocaleLowerCase().split(/\s+/)
 const carries = (...said) => { const all = said.filter(Boolean).join(' ').toLocaleLowerCase(); return asked.value.every((word) => all.includes(word)); };
 const fits = (report) => carries(report.label, report.label_ar, report.id);
 const shelves = computed(() => (asked.value.length ? props.categories.map((category) => ({ ...category, reports: category.reports.filter(fits), closed: [] })).filter(({ reports }) => reports.length) : props.categories));
-/** On a shelf: those that answer, then those that cannot yet, with the word for them. */
-const groupsOf = ({ reports }) => [{ key: 'ready', rows: reports.filter(({ available }) => available) }, { key: 'none', says: t('reports.unavailable'), rows: reports.filter(({ available }) => !available) }].filter(({ rows }) => rows.length);
 const narrow = useNarrow('row');
 const opened = ref(new Set());
 const isFolded = (category) => narrow.value && !asked.value.length && !opened.value.has(category.id);
@@ -87,8 +86,8 @@ const kept = computed(() => (asked.value.length ? props.saved.filter((entry) => 
         <div v-show="!isFolded(category)" :id="`shelf-${category.id}`" class="names__in">
         <p v-if="category.note" class="names__note">{{ inLocale(category, 'note') }}</p>
         <template v-for="group in groupsOf(category)" :key="group.key">
-          <p v-if="group.says" :id="`none-${category.id}`" class="names__apart">{{ group.says }}</p>
-          <ul :aria-labelledby="group.says ? `none-${category.id}` : null">
+          <p v-if="group.isNone" :id="`none-${category.id}`" class="names__apart">{{ t('reports.unavailable') }}</p>
+          <ul :aria-labelledby="group.isNone ? `none-${category.id}` : null">
             <li v-for="report in group.rows" :key="report.id">
               <button type="button" class="names__one" :class="{ 'names__one--none': !report.available }" @click="emit('open', report)">{{ inLocale(report, 'label') }}</button>
             </li>

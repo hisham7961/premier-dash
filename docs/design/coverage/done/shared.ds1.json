@@ -1,0 +1,625 @@
+{
+  "dialog:EveryCompany": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Changing the ceiling opens with 60 dollars and for every company already in it, and the ticks for companies stay away while it is for all."
+    }
+  },
+  "dialog:strategy.board.report.title": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two days and a format are all it asks; that the file holds what was searched, found and changed with its sources, one year at the most, is read right before the button."
+    }
+  },
+  "dialog:strategy.fetch.lists.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind, name and address first, what it leads to and its language and country after; that the address may carry a place for the searched words is said under its box."
+    }
+  },
+  "dialog:strategy.fetch.lists.removeOne": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One line and two buttons: Trade news is named in the title, it is not searched any more and what was read of it stays."
+    }
+  },
+  "dialog:strategy.fetch.sites.close": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The site, a reason from a list and whether its subdomains go with it, then the plain sentence that nothing is asked of it from now on, and a red button that says exclude."
+    }
+  },
+  "dialog:strategy.fetch.ways.*.name": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Service, key, price of one search and the most in a day; the key is kept and never shown again, and without a price nothing is asked, each said under its own box."
+    }
+  },
+  "dialog:strategy.know.fact.askTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Asking somebody to find out takes a question and a day, and says that it becomes a task while the statement stays as it is."
+    }
+  },
+  "dialog:strategy.know.imports.bringTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What the table holds is asked before the file, the limit of ten megabytes and two thousand rows stands under the box, and that nothing is taken before the rows are seen."
+    }
+  },
+  "dialog:strategy.know.papers.bringTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A paper is chosen or dropped, a title may be left empty, and who will be able to read its text is said beside the button."
+    }
+  },
+  "dialog:strategy.know.versions.makeTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A version is made with a note on why, and the sentence that it is kept for good and advice is looked at again stands before the button."
+    }
+  },
+  "dialog:strategy.look.exclusions.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Kind and name in one row, with a site, a company or a word named as examples, then the reason, and that it holds for research and watchlists of this company."
+    }
+  },
+  "dialog:strategy.look.find.correctTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The right value may be left empty if this is not to be relied on at all; the old value is kept beside it and the fit is worked out again, as the line at the button says."
+    }
+  },
+  "dialog:strategy.look.item.change": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The name is filled in, priority, price step and hours between visits may stay empty to follow the list, and following another page is said to be a new item."
+    }
+  },
+  "dialog:strategy.look.watch.add": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Six boxes in two rows, only what is followed and its name needed, and 6 to 720 hours said under the box where a number is typed."
+    }
+  },
+  "dialog:strategy.look.watch.changeList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The rules as they are now in rows of three, Kuwait as a label that can be taken off, and three times as much is a major change said under the five per cent."
+    }
+  },
+  "dialog:strategy.look.watch.newList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "It opens with the usual already chosen, major changes only, five per cent, both languages, so that a name alone makes a list."
+    }
+  },
+  "dialog:strategy.parts.evidence.openOf@EvidenceDialog": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What it rests on opens over the row with the number 22 large and its source, period and day in one grey line; nothing is asked and the cross is the only way out."
+    }
+  },
+  "dialog:strategy.spend.budgets.*": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "For which work, what may be paid, how much and what happens when it is used up; an owner reads beside the button that asking and approving are one step here and take the password."
+    }
+  },
+  "dialog:strategy.spend.budgets.*Title": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Approving or ending shows the budget itself first, amount, reason and who asked, then the note, and that paid sources begin with it."
+    }
+  },
+  "dialog:strategy.spend.everybody.formTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name, for every company or for the ones ticked, dollars or pages at most and whether it holds, in the order somebody would say it."
+    }
+  },
+  "dialog:strategy.spend.everybody.limits": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Fifteen limits in three columns for run, day and month, each box named in full, so a wrong cell is hard to hit."
+    }
+  },
+  "dialog:strategy.spend.still.pauseAll": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Pausing for every company says so in the title, asks what stands still and why, and that the analysis of own records goes on."
+    }
+  },
+  "dialog:strategy.spend.still.pauseTitle": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What stands still is chosen and why it does is written, and before the button it says that what is under way ends at its next step."
+    }
+  },
+  "filter:FactTable": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "State and part of the profile are open, the rest is behind more filters; on a phone all of it folds into one round button."
+    }
+  },
+  "filter:FindsPage": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Search takes the width, the answer stands beside it and kind, closeness and order are behind one button that counts what is set."
+    }
+  },
+  "filter:ResearchPage": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The boxes of the register stay inside its fold, and a narrowed register opens by itself so nobody misses that it is narrowed."
+    }
+  },
+  "form:ImportRecord": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Which column says what: the needed one with its star first, those that can be added folded in one line, and what is still missing named over the button."
+    }
+  },
+  "part:marks/StandMark": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seen, late, closed and resting are told apart by form as well as by colour, so a list reads without its words and also in the dark."
+    }
+  },
+  "part:marks/ValueCourse": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The course of a watched value: green to the day it was due, amber dashes from there to today, with the first day and today written over its two ends."
+    }
+  },
+  "part:strategy/DecisionBar": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The state of the answer with confirm in ink and the others as outlines, and red only in the words of refusing; on the lime tile of a find it keeps to one line."
+    }
+  },
+  "part:strategy/EvidenceDialog": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The frame around evidence is as wide as its text needs and is named after the thing it speaks for, so two of them are never mistaken."
+    }
+  },
+  "part:strategy/EvidenceList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Each piece of evidence is a name, what it says in quotes or as a figure, and where it is from in one grey line; what speaks for and against are counted apart."
+    }
+  },
+  "part:strategy/ScoreRose": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Petals as wide as their weight, violet and blue where points were given, hatched where the pages were silent, and 40 out of 100 in the middle."
+    }
+  },
+  "part:strategy/StatementList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Name, value and state of a statement in the same order in every column, with what it rests on and open as two quiet buttons."
+    }
+  },
+  "part:strategy/board/CameOf": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A span, a ring for the expected and a ball for what came on one track; 512 against 400 is understood before the four small figures under it are read."
+    }
+  },
+  "part:strategy/board/CarriedOut": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One ball for each approved decision, filled when it was carried out, and the states no decision is in said in a single sentence instead of a row of noughts."
+    }
+  },
+  "part:strategy/board/HeldTrue": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Four parts of the center side by side, a green ball for a forecast that held and a hatched red one for a miss, with both counts written under them."
+    }
+  },
+  "part:strategy/board/ResearchReport": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One quiet button in the head of the research page; it does not compete with the lime tile that begins a new search."
+    }
+  },
+  "part:strategy/fetch/PublicLists": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two lists with their address under the name, on or off as a word, and turn off beside remove; the open searches of public bodies lie folded under them."
+    }
+  },
+  "part:strategy/fetch/ReadSites": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The sites with trouble stand first in a row of their own with their reason, the others follow with a blue bar for how many of their pages were read."
+    }
+  },
+  "part:strategy/fetch/WaysToTheWeb": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The way that was pressed on the roads is explained beside them: whom it asks, how fresh, what is taken out, what it costs and how it last went."
+    }
+  },
+  "part:strategy/fetch/WebRoads": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seven roads of the same length, whole for ready, broken and hatched for not ready, a hairline for off; the free ones first and the paid ones last as the sentence under them says."
+    }
+  },
+  "part:strategy/know/BroughtPapers": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Papers keep their own block under the tables with one button, and no paper yet is a single quiet line."
+    }
+  },
+  "part:strategy/know/BroughtTables": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The table that waits is the lime card, those done are white, and each has one bar for what became of its rows: twelve new, two that cannot be read hatched in red."
+    }
+  },
+  "part:strategy/know/ConflictPairs": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Both sides of a dispute stand beside each other with their source and day, the unconfirmed one hatched, and each with its own button that says this is right."
+    }
+  },
+  "part:strategy/know/DecideChosen": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One box chooses all of the page, the count of the chosen and confirm and refuse appear beside it on the lime band only once something is chosen."
+    }
+  },
+  "part:strategy/know/DifferenceList": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What changed is a mark, the name, the kind of change, the old words struck through and the new ones under them; new and changed are told apart by the mark too."
+    }
+  },
+  "part:strategy/know/FactRecord": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One statement large on the dark tile with its state and its acts, what it rests on at its side, and under it by whom, since when and whether searches may name it."
+    }
+  },
+  "part:strategy/know/FactTable": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Thirty five statements under eight parts, four to a line, what a part shares said once under its name, so that the whole page can be confirmed at one glance."
+    }
+  },
+  "part:strategy/know/KnownParts": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A cell for every statement of a part, violet for the word of the company and hatched amber for a dispute; an empty part is one long hatched bar."
+    }
+  },
+  "part:strategy/know/ProfileStanding": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Nine uses with a full or an empty ring; what falls short opens at the end of its own line and names what is missing."
+    }
+  },
+  "part:strategy/know/ProfileVersions": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What the next version would change leads, the three changes not yet in it are the signal with their button, and the versions lie on one line of time under both."
+    }
+  },
+  "part:strategy/know/RowCounts": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One bar cut into what is new, changed, the same and unreadable, with only those kinds named under it that have a row."
+    }
+  },
+  "part:strategy/know/SectionStatements": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Statements of an opened part in columns, whether searches may use them beside the name, so the values and the buttons of a row stand on one height."
+    }
+  },
+  "part:strategy/know/VersionLine": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Points on a line that goes on dashed toward the next version; name, day and note under each, and the point itself opens it."
+    }
+  },
+  "part:strategy/look/ChangeRows": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The change is a whole sentence with both prices and the per cent, major as an amber word at the end, and the two days it was seen in grey under it."
+    }
+  },
+  "part:strategy/look/FitField": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Balls piled up where they fall between does not fit and fits altogether; those nothing is known of are kept apart from a true nought."
+    }
+  },
+  "part:strategy/look/FoundClaims": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What public pages say that can be compared with us is one line when it is nothing, and otherwise ours and theirs beside each other."
+    }
+  },
+  "part:strategy/look/FoundPlaces": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One place, one row: its score at the start, for and against in the middle, and at the end each kind it was found as with its day and answer, none of them broken over two lines."
+    }
+  },
+  "part:strategy/look/HeldOut": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The word, the site and the activity stand side by side as hatched labels, each with the reason in quotes and who said so, and let in again under the two a person left out."
+    }
+  },
+  "part:strategy/look/ListBoard": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A list is its name, who looks after it and a row of marks for how its things stand; the late ones are seen before the list is opened."
+    }
+  },
+  "part:strategy/look/MovedField": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The old price as an empty bar and the new one filled on the same scale, each with its amount at its own end and the step in per cent large above."
+    }
+  },
+  "part:strategy/look/OriginKey": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Three underlines, whole, dashed and dotted, explained once over the words that were sent, so nobody needs the colour to tell them apart."
+    }
+  },
+  "part:strategy/look/OriginWords": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Each word of a search is underlined by where it came from, also in Arabic where the line runs from the right."
+    }
+  },
+  "part:strategy/look/ReadPlaces": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Sites under what became of them, read and unchanged first, then the one that did not let us in with its reason in one grey sentence."
+    }
+  },
+  "part:strategy/look/ResearchAsk": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Only what to look for is asked; languages, own words, countries and limits lie in one line that can be opened, and nothing is sent by its button."
+    }
+  },
+  "part:strategy/look/ResearchPlanned": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The eight searches word for word on the dark tile, each word underlined by its origin, and beside them how much it may take at most with the one button that begins."
+    }
+  },
+  "part:strategy/look/RunColumns": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Columns of balls by search with kind and day under them; a search that found nothing keeps its place as an empty ring and a nought."
+    }
+  },
+  "part:strategy/look/RunFlow": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Six searches, five pages of which one is hatched because the site refused, four finds of which two were set aside: three sorts of marks tell the way of a search without an arrow."
+    }
+  },
+  "part:strategy/look/RunsByKind": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Earlier searches as small cards in the row of what they looked for, blue where something was found and white for a nought, and one line saying that all of them finished."
+    }
+  },
+  "part:strategy/look/SearchesThatLeft": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Every search that left the house by its hour, whether it was answered and what it cost, ten to a page; for a company that never searched it is not there."
+    }
+  },
+  "part:strategy/look/SeenLanes": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Lanes on one scale of days with the first day and now over them: teal while it was fresh, amber dashes since it was due, hatching where nothing could be seen."
+    }
+  },
+  "part:strategy/look/SentWords": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The very words of a search in the direction of their own language, with language, country and hits in one grey line under them."
+    }
+  },
+  "part:strategy/look/StandColumns": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "How the followed things stand as columns that can be pressed; the pressed one stays marked and is let go by a button that says so."
+    }
+  },
+  "part:strategy/look/UseScales": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "A scale from nothing to what is allowed with its end marked, what was taken filled and what is still expected hatched; 4 of 400 stays visible."
+    }
+  },
+  "part:strategy/look/WatchedRows": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What is suggested, resting or paused stands in short columns under the lanes with its state as a mark, since none of them can be late."
+    }
+  },
+  "part:strategy/spend/BudgetRow": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The amount for a month with its bar of what is left, then for what, the reason, how it pays and who decided, and the one act that is open to it."
+    }
+  },
+  "part:strategy/spend/CompaniesBeside": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Two companies in two columns, one with its blue band and what is left, the other hatched as free only, and the sentence that they are not added up."
+    }
+  },
+  "part:strategy/spend/EveryCompany": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The ceiling is a row with its amount first; the table of free limits lies folded under it and opens by itself while everything is paused."
+    }
+  },
+  "part:strategy/spend/LimitsClose": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Today, one run and the end of the month in one sentence for each measure, folded because it is asked for seldom."
+    }
+  },
+  "part:strategy/spend/ModelAdvice": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Works that share an answer are named together in one line with the reason; a proposal would stand as two marks on a scale with its button."
+    }
+  },
+  "part:strategy/spend/MonthRoom": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Cost as columns above the line of days and free pages as balls under it, so a day that cost and a day that only read are never confused."
+    }
+  },
+  "part:strategy/spend/ResearchBudgets": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What holds now is one row beside the button for a new one, earlier budgets and the limits by day are folded under it."
+    }
+  },
+  "part:strategy/spend/ResearchSources": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Free, approved and what each cost this month at the end of the line, last use under the name, and the ways that do not work yet folded."
+    }
+  },
+  "part:strategy/spend/ResearchUse": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Copies, repeated tries, refusals and failures as four small figures under the kinds of work, plain because none of them asks for an act."
+    }
+  },
+  "part:strategy/spend/SpendSignal": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The amount that waits, what it is for and who asked, with approve and refuse on the lime tile; when nothing waits it turns white and says that research goes on."
+    }
+  },
+  "part:strategy/spend/WorkTook": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One ball for a page read and one ring for a search by kind of work, so that digital presence is seen to have taken the most without a figure."
+    }
+  },
+  "tabs:FindsPage.filters.strength": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "All, strong match, weak lead and set aside with their counts, and away altogether where nothing was ever found."
+    }
+  },
+  "tabs:KnowledgePage.tab": {
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Known, to confirm with its count, versions and files; the count tells before the press whether there is work behind it."
+    }
+  }
+}

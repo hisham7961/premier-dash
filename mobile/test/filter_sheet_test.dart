@@ -24,14 +24,14 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Act, Choice, ChoiceRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, Choice, ChoiceRow, HeadBar;
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // The sheet wraps an Odoo account's name in a first-strong isolate, so that a Latin name in an
 // Arabic screen keeps its own direction without dragging the line's alignment with it. The
 // finders here ask for the string the widget actually holds rather than re-typing the markers.
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
 
 import 'fonts.dart';
 
@@ -397,6 +397,69 @@ void main() {
       reason: "the period is still the button's first duty",
     );
   });
+
+  testWidgets(
+    'a page gone into keeps its name in full size, and the days give up their words for it',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      Future<double> name(List<Widget> beside) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            locale: const Locale('ar'),
+            supportedLocales: const [Locale('ar'), Locale('en')],
+            localizationsDelegates: const [
+              Strings.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            theme: withTestFont(AppTheme.light()),
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => Scaffold(
+                      appBar: HeadBar(
+                        title: const ScreenTitle('المالية'),
+                        actions: [
+                          ...beside,
+                          FilterButton(filters: _controller()..companyIds = {1}),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+
+        return tester.getRect(find.text('المالية')).height;
+      }
+
+      final alone = await name(const []);
+      expect(find.text('آخر 30 يوماً'), findsOneWidget);
+
+      final crowded = await name([
+        IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
+        IconButton(onPressed: () {}, icon: const Icon(Icons.star)),
+      ]);
+      expect(crowded, alone);
+      expect(find.text('آخر 30 يوماً'), findsNothing);
+      expect(
+        find.bySemanticsLabel('آخر 30 يوماً'),
+        findsOneWidget,
+        reason: 'the button still says which days it stands for',
+      );
+    },
+  );
 
   // ── Two accounts that happen to share a name — V3 §7 ──────────────────────────────────
 

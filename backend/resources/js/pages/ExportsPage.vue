@@ -200,7 +200,7 @@ onMounted(async () => {
                             <p>{{ formatDateTime(first.created_at, locale) }}</p>
                             <p v-if="first.held">{{ t('exports.held') }}</p>
                             <span v-if="isInFlight(first)" class="file__wave" :class="{ 'is-waiting': first.status === 'queued' }" aria-hidden="true"><i /></span>
-                            <UiButton v-if="first.download_url" variant="primary" icon="down" :loading="downloading === first.id" @click="download(first)">{{ t('exports.download') }}</UiButton>
+                            <UiButton v-if="first.download_url" variant="primary" :loading="downloading === first.id" @click="download(first)">{{ t('exports.download') }}</UiButton>
                             <p v-else-if="first.cancel_requested">{{ t('exports.cancelRequested') }}</p>
                             <UiButton v-else :loading="cancelling === first.id" @click="cancel(first)">{{ t('exports.cancel') }}</UiButton>
                         </div>

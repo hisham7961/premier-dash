@@ -95,7 +95,7 @@ const { columns, same, isUsual } = useQuietColumns(() => [
             <p class="large"><bdi>{{ first.name }}</bdi></p>
             <p v-if="first.classification" class="says">{{ t(`legal.crossBorder.moves.${first.classification.kind}`) }}</p>
             <div v-if="mayWrite" class="tile-acts">
-              <UiButton v-if="first.classification" size="sm" variant="primary" @click="acts.confirmKind(first.classification)">{{ t('legal.shared.confirm') }}</UiButton>
+              <UiButton v-if="first.classification" size="sm" variant="primary" @click="acts.confirmKind(first.classification, first.name)">{{ t('legal.shared.confirm') }}</UiButton>
               <UiButton v-else size="sm" variant="primary" @click="acts.classify(first)">{{ t('legal.crossBorder.supply.classify') }}</UiButton>
             </div>
           </Tile>
@@ -133,7 +133,7 @@ const { columns, same, isUsual } = useQuietColumns(() => [
             </template>
             <template #cell-act="{ row }">
               <div class="acts" :class="{ 'acts--one': !row.classification }">
-                <UiButton v-if="row.classification && !row.classification.is_confirmed" size="sm" @click="acts.confirmKind(row.classification)">{{ t('legal.shared.confirm') }}</UiButton>
+                <UiButton v-if="row.classification && !row.classification.is_confirmed" size="sm" @click="acts.confirmKind(row.classification, row.name)">{{ t('legal.shared.confirm') }}</UiButton>
                 <UiButton size="sm" variant="ghost" @click="acts.classify(row)">{{ t('legal.crossBorder.supply.classify') }}</UiButton>
               </div>
             </template>

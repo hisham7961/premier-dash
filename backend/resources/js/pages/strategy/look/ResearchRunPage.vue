@@ -10,13 +10,13 @@ import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactGrid from '../../../components/legal/FactGrid.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ReadPlaces from '../../../components/strategy/look/ReadPlaces.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RunFlow from '../../../components/strategy/look/RunFlow.vue';
 import SentWords from '../../../components/strategy/look/SentWords.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import UiButton from '../../../components/UiButton.vue';
 import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
@@ -25,11 +25,13 @@ import { paidOf, whereOf } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useRoute } from 'vue-router';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
 
 const { t, tn, locale } = useI18n();
+const opens = useOpenable();
 const auth = useAuthStore();
 const center = useStrategyApi();
 const route = useRoute();
@@ -120,13 +122,13 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
       <Gripping form="step" :rows="[176, 176]" :wide="8">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('way')" :period="one.steps_over < one.steps ? word('steps', { over: count(one.steps_over), all: count(one.steps) }) : null" :wide="12" :grips="grips"><RunFlow :parts="flow" :label="word('way')" /></Tile></template>
         <template #beside="{ grips }">
-          <Tile rank="signal" :title="found.length > 0 ? word('found') : word('next')" :wide="12" :grips="grips">
+          <Tile rank="signal" :title="word('next')" :wide="12" :grips="grips">
             <div class="next">
-              <p class="next__state">{{ found.length > 0 && one.state.code === 'finished' ? formatList(found.map(({ label }) => label), locale) : said(one.state, locale) }}</p>
+              <p class="next__state">{{ said(one.state, locale) }}</p>
               <p v-if="one.reason">{{ said(one.reason, locale) }}</p>
               <p v-if="one.again_at">{{ isolateFigures(word('againAt', { when: at(one.again_at) })) }}</p>
               <p v-if="found.length === 0">{{ word(isUnderWay ? 'nothingYet' : 'nothingFound') }}</p>
-              <OpenableLink v-else class="way" :to="{ path: '/strategy/finds', query: { run_id: String(one.id) } }">{{ word('toFinds') }}</OpenableLink>
+              <UiButton v-else-if="opens('/strategy/finds')" variant="primary" :to="{ path: '/strategy/finds', query: { run_id: String(one.id) } }">{{ word('toFinds') }}</UiButton>
               <DecisionBar :acts="acts" :act="act" @done="run.load()" />
             </div>
           </Tile>
@@ -154,7 +156,6 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 .next { display: grid; gap: var(--space-2); justify-items: start; }
 .next p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .next .next__state { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-2); font-weight: var(--weight-name); color: inherit; }
 .limits { display: grid; gap: var(--space-2); margin: auto 0 0; }
 .limits > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); font-size: var(--type-1); }
 .limits dd { margin: 0; font-weight: var(--weight-figure); }

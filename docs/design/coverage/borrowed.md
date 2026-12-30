@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 168 | 808 | 304 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 53 | 102 | 55 |
-| Any of the three | 259 | 985 of 3343 | 385 |
+| Any of the three | 259 | 985 of 3346 | 385 |
 
 ## Where mending reaches furthest
 
@@ -52,7 +52,7 @@ A place in a shared part goes from every surface at once.
 - paper, `kit/rows.dart:160`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -124,7 +124,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:145`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:134`: "Tax to hold back" (1 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
 - finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
@@ -158,17 +158,17 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 162 lines)
+## Dashboard and analysis (51 of 163 lines)
 
 Built of the new parts, and not finished:
 
 - `web:dashboard`: paper ×2, flow ×3; first components/charts/ChartFrame.vue:131
-- `web:statistics`: paper ×2; first components/AnalysisView.vue:385
-- `web:explorer`: paper ×2; first components/AnalysisView.vue:385
+- `web:statistics`: paper ×2; first components/AnalysisView.vue:389
+- `web:explorer`: paper ×2; first components/AnalysisView.vue:389
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
-- `web:reports`: paper ×4; first pages/ReportsPage.vue:1137
-- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:385
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1145
+- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:389
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
@@ -455,7 +455,7 @@ And 179 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:88
+- `web:strategy.readPage`: finding ×1, paper ×1; first pages/strategy/fetch/ReadPage.vue:97
 - `web:strategy.find`: flow ×1; first components/current/Rose.vue:28
 - `web:strategy.watchlist`: paper ×2; first components/layout/NeedsYou.vue:103
 - `web:strategy.watched`: paper ×1; first components/strategy/look/SeenLanes.vue:68
@@ -519,10 +519,10 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:275
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
-- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:278
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:278
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:278
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:278
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 
@@ -550,7 +550,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (229 of 1289 lines)
+## Between the centers (229 of 1291 lines)
 
 Built of the new parts, and not finished:
 

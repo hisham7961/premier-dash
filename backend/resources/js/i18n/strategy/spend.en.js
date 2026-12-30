@@ -14,6 +14,7 @@ export default {
         nothing: 'Nothing is paid. Free sources only.',
         nothingNote: 'Paid search and paid models stay off until somebody approves a budget for them.',
         leftNote: 'Of {limit}, with {days} days left in the month.',
+        leftOf: 'Of {limit}, with {days} left in the month.',
         here: 'About {amount} at the rate of today.',
         noRateHere: 'No exchange rate to {currency} is on record, so it is not shown in it.',
     },

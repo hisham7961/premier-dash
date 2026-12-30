@@ -55,6 +55,16 @@
       "page": "^cash-flow$",
       "what": "^\"?(Closing balance|Closing with assumptions|Lowest with assumptions|الرصيد الختامي|الختامي مع الافتراضات|الأدنى مع الافتراضات)\"?( is gone)?$",
       "why": "Where the horizon ends at its lowest, the lowest and the closing balance are one figure and it is said once under both names, with the assumptions and without them. Where the two differ each keeps its own name and figure. The closing balance of every period stands in the table. To a reader without that right the lead says why no balance after the first is known, and does not name each of them again."
+    },
+    {
+      "page": "^cash-flow$",
+      "what": "^the column \"(Counted here|المحتسب هنا)\" of the table \"",
+      "why": "What a statement counts of an amount is said beside it only where that is not all of it, or where none of it is counted, with the reason. Counted whole is the rule and is not repeated on each row."
+    },
+    {
+      "page": "^payment$",
+      "what": "^(Yes|نعم)$",
+      "why": "Whether a payment is matched in Odoo is the last step of its way: the step is filled and carries a tick where it is, and stands empty where it is not. It is read aloud with its state."
     }
   ]
 }

@@ -183,7 +183,7 @@
     },
     {
       "page": "^finance$",
-      "what": "^(1|31|61) \"(يوماً|days)\", 2 times before and 1 now$",
+      "what": "^(1|31|61) \"(يوماً|days)\"$",
       "why": "The ages of what is owed stood in a chart and again in the rows beneath it. They are one drawing now, and each band is named once with its amount and its share."
     },
     {
@@ -198,7 +198,7 @@
     },
     {
       "page": "^consolidation\\.line$",
-      "what": "^[\\d.]+ \"(In the report|في التقرير)\", 1 times before and 0 now$|^1 \"(Rate|السعر)\"",
+      "what": "^-?[\\d.]+ \"(In the report|في التقرير)\"$|^1 \"(Rate|السعر)\"",
       "why": "An account in the currency of the report is taken over as its books have it: the amount stood once under its own currency and once more in the report, with a rate of one between them. It is said once now, in the report, and only what was turned has its own currency and its rate."
     },
     {
@@ -208,8 +208,13 @@
     },
     {
       "page": "^consolidation\\.matches$",
-      "what": "^\"(إلغاء|Cancel)\", 3 times before and 2 now$",
+      "what": "^\"(إلغاء|Cancel)\"$",
       "why": "Each of the three forms of the page still holds its Cancel: finding pairs, saying which company a contact is, and saying that a pair is not one dealing. What each of them said was read again in the same proof."
+    },
+    {
+      "page": "^consolidation\\.matches$",
+      "what": "^POST /finance/consolidation/groups/\\d+/matches/\\d+/decision\\?\\S* with \\{\"state\":\"candidate\"\\}$",
+      "why": "A pair that was verified is opened from the list and its decision is taken back beside it, one press deeper than before. The way was walked and asked the same of the server where the page was opened at its first state, in both languages."
     }
   ]
 }

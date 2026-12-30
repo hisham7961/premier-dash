@@ -10,7 +10,7 @@ import { choices as listed, today } from '../../../lib/legalRisk.js';
 import { PARTY_BASES, PARTY_FACTS } from '../../../lib/crossBorder.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -37,11 +37,18 @@ export function usePartyActs(dialog, entity) {
             .map((row) => ({ value: row.id, label: row.name, note: row.country_code ? countryName(row.country_code, locale.value) : null }))),
     });
 
-    const line = (row) => formatList([
+    const line = (row) => [
         asWritten(row.name),
         formatDate(row.on, locale.value),
-        row.amount ? `${formatDecimal(row.amount.amount, { decimals: row.amount.decimals, locale: locale.value })} ${row.amount.currency}` : null,
-    ].filter(Boolean), locale.value);
+        row.amount ? `${formatDecimal(row.amount.amount, { decimals: row.amount.decimals, locale: locale.value })}\u00a0${row.amount.currency}` : null,
+    ].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+
+    /** Which two companies a link opens to each other, and what for. */
+    const between = ({ entities, purpose }) => {
+        const [one, other] = entities.map((entity) => asWritten(inLocale(entity, 'name', locale.value)));
+
+        return { about: t('legal.crossBorder.link.between', { one, other }), note: asWritten(purpose) };
+    };
 
     return {
         /** @param {object|null} held the entry a correction takes the place of */
@@ -67,9 +74,9 @@ export function usePartyActs(dialog, entity) {
             send: (body) => api.recordParty(entity.value, { ...body, ...(held ? { replaces_id: held.id } : {}) }),
         }), 'party'),
 
-        confirm: (party) => dated.confirm((body) => api.confirmParty(entity.value, party.id, body), party.name),
-        end: (party) => dated.end((body) => api.endParty(entity.value, party.id, body)),
-        refuse: (party) => dated.refuse(party, (body) => api.endParty(entity.value, party.id, body)),
+        confirm: (party) => dated.confirm((body) => api.confirmParty(entity.value, party.id, body), asWritten(party.name)),
+        end: (party) => dated.end((body) => api.endParty(entity.value, party.id, body), asWritten(party.name)),
+        refuse: (party) => dated.refuse(party, (body) => api.endParty(entity.value, party.id, body), asWritten(party.name)),
 
         learn: (party) => dialog.ask({
             title: t('legal.crossBorder.party.addFact'),
@@ -85,8 +92,8 @@ export function usePartyActs(dialog, entity) {
             ],
             send: (body) => api.recordPartyFact(entity.value, party.id, body),
         }),
-        confirmFact: (party, fact) => dated.confirm((body) => api.confirmPartyFact(entity.value, party.id, fact.id, body)),
-        endFact: (party, fact) => dated.end((body) => api.endPartyFact(entity.value, party.id, fact.id, body)),
+        confirmFact: (party, fact) => dated.confirm((body) => api.confirmPartyFact(entity.value, party.id, fact.id, body), fact.says, asWritten(party.name)),
+        endFact: (party, fact) => dated.end((body) => api.endPartyFact(entity.value, party.id, fact.id, body), fact.says, asWritten(party.name)),
 
         /**
          * @param {object} row one of the rows of a flow, with one side missing or two that a person reads otherwise
@@ -98,7 +105,8 @@ export function usePartyActs(dialog, entity) {
 
             return dialog.ask({
                 title: t('legal.crossBorder.ledger.pairTitle'),
-                body: `${t('legal.crossBorder.ledger.pairIntro')} ${line(mine)}`,
+                about: line(mine),
+                body: t('legal.crossBorder.ledger.pairIntro'),
                 action: t('legal.crossBorder.ledger.pair'),
                 fields: [
                     { key: 'other', type: 'choice', label: t('legal.crossBorder.ledger.otherEnd'), options: open.map((one) => ({ value: String(one[there].id), label: line(one[there]) })), required: true, wide: true },
@@ -109,6 +117,7 @@ export function usePartyActs(dialog, entity) {
         },
         unpair: (party, row) => dialog.ask({
             title: t('legal.crossBorder.ledger.unpair'),
+            about: [row.ours, row.theirs].filter(Boolean).map(line),
             body: t('legal.crossBorder.ledger.unpairIntro'),
             action: t('legal.crossBorder.ledger.unpair'),
             send: () => api.unpair(entity.value, party.id, row.link_id),
@@ -133,12 +142,14 @@ export function usePartyActs(dialog, entity) {
         }, 'link'),
         approveLink: (link) => dialog.ask({
             title: t('legal.crossBorder.link.approve'),
-            body: t('legal.crossBorder.link.askIntro'),
+            ...between(link),
+            body: t('legal.crossBorder.link.approveIntro'),
             action: t('legal.crossBorder.link.approve'),
             send: () => api.approveLink(link.id, { approval_id: link.approval.id }),
         }),
         revokeLink: (link) => dialog.ask({
             title: t('legal.crossBorder.link.revoke'),
+            ...between(link),
             body: t('legal.crossBorder.link.revokeIntro'),
             action: t('legal.crossBorder.link.revoke'),
             danger: true,

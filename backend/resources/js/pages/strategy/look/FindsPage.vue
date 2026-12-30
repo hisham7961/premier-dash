@@ -70,6 +70,8 @@ const waiting = computed(() => all.value.filter((one) => answerOf(one) === 'wait
 const first = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: said(one.decision, locale.value), title: nameOf(one), to: `/strategy/finds/${one.id}`, note: isolateFigures([formatFacts([said(one.kind, locale.value), one.host], locale.value), ...sentencesOf(one.why, locale.value).slice(0, 2)].map((line) => line.replace(/\.$/, '')).join('. ')) })));
 const yes = computed(() => all.value.filter((one) => answerOf(one) === 'yes').length);
 const isWaiting = computed(() => lately.data.value === null && lately.error.value === null);
+/** Nothing was ever found: there is nothing to choose among. */
+const isBare = computed(() => lately.data.value !== null && all.value.length === 0 && !isNarrowed.value);
 
 /** Enough to know which one to open. The page of a find says all of it. */
 const lines = (some, most) => [...new Set(some.flatMap((one) => sentencesOf(one, locale.value).slice(0, most)))].join(' ');
@@ -114,8 +116,8 @@ async function matchAgain() {
     </Gripping>
 
     <CenterRegion :title="word('title')" :resource="resource">
-      <div v-if="meta" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
-      <FilterBar class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
+      <div v-if="meta && !isBare" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
+      <FilterBar v-if="!isBare" class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
         <SearchField id="finds-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" />
         <UiField :label="word('decision')" for-id="finds-decision"><UiSelect id="finds-decision" :options="choices('decisions')" :model-value="filters.decision" @update:model-value="set({ decision: $event })" /></UiField>
         <template #more>

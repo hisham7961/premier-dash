@@ -66,6 +66,6 @@ const off = computed(() => rows.value.filter((row) => !running.value.includes(ro
 </template>
 
 <style scoped>
-.resting { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
+.resting { margin: var(--space-3) var(--table-inset) 0; color: var(--text-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .resting b { margin-inline-end: var(--space-2); color: var(--text-2); font-weight: var(--weight-name); }
 </style>

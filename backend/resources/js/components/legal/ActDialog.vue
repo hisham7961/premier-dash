@@ -5,19 +5,24 @@
  * The button is the form's own, so Enter in a field presses it. What the act does is said beside it, where the hand
  * is, and is read out with it.
  */
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import RefusalNote from './RefusalNote.vue';
 import UiButton from '../UiButton.vue';
 import UiModal from '../UiModal.vue';
+import { isolateFigures } from '../figureText.js';
 import { useI18n } from '../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     open: { type: Boolean, default: false },
     title: { type: String, required: true },
     /** What the button says: the act, and not "OK". */
     action: { type: String, required: true },
     /** One sentence on what the act does, where the title does not say it. It stands beside the button. */
     body: { type: String, default: null },
+    /** What it is done to, by name, where the page holds several of a kind. More than one where the act is about a pair. */
+    about: { type: [String, Array], default: null },
+    /** One quiet line under that name: what sets this one apart from the others. */
+    note: { type: String, default: null },
     size: { type: String, default: 'md' },
     danger: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
@@ -32,11 +37,18 @@ const emit = defineEmits(['close', 'done']);
 const { t } = useI18n();
 const form = useId();
 const does = useId();
+const named = useId();
+const things = computed(() => [props.about ?? []].flat().filter(Boolean));
+const said = computed(() => [things.value.length > 0 ? named : null, props.body ? does : null].filter(Boolean).join(' ') || null);
 </script>
 
 <template>
   <UiModal :open="open" :title="title" :size="size" :holds="holds" @close="emit('close')">
     <form :id="form" class="act" @submit.prevent>
+      <div v-if="things.length > 0" :id="named" class="act__about">
+        <p v-for="thing in things" :key="thing"><span>{{ isolateFigures(thing) }}</span></p>
+        <p v-if="note" class="act__note"><span>{{ isolateFigures(note) }}</span></p>
+      </div>
       <slot />
       <RefusalNote :reasons="refusals" />
     </form>
@@ -49,7 +61,7 @@ const does = useId();
       <UiButton
         type="submit"
         :form="form"
-        :aria-describedby="body ? does : null"
+        :aria-describedby="said"
         :variant="danger ? 'danger' : 'primary'"
         :loading="busy"
         :disabled="disabled"
@@ -63,6 +75,12 @@ const does = useId();
 <style scoped>
 .act { display: grid; gap: var(--space-3); }
 .act:not(:has(*)) { display: none; }
+/* It belongs to the name of the dialog, and stands close under it. */
+.act__about { margin-block: calc(-1 * var(--space-2)) var(--space-1); }
+.act__about p { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
+/* A name, or words of ours that begin with one: each runs its own way, and stands where the page begins. */
+.act__about span { unicode-bidi: plaintext; }
+.act__about .act__note { font-size: var(--type-1); font-weight: 400; color: var(--text-2); }
 .act__ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); margin-inline-start: auto; }
 .act__does { flex: 1 1 18rem; min-width: 0; margin: 0; align-self: center; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 /* More than two lines stand over the buttons, not squeezed beside them. */

@@ -14,6 +14,7 @@
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import UiIcon from '../UiIcon.vue';
+import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const props = defineProps({
@@ -22,6 +23,7 @@ const props = defineProps({
     hue: { type: String, default: 'violet' },
 });
 const openable = useOpenable();
+const { t } = useI18n();
 const MARKS = { done: 'check', off: 'close', late: 'alert' };
 /** Where something is late, or it stands somewhere now, that station carries the weight and what is behind it rests. */
 const hasOne = computed(() => props.steps.some(({ at }) => at === 'late'));
@@ -34,6 +36,7 @@ const stations = computed(() => props.steps.map((step, n) => ({ ...step, next: p
       <span class="way__mark" aria-hidden="true"><UiIcon v-if="step.mark" :name="step.mark" :size="18" /><i v-if="step.icon && MARKS[step.at]" class="way__told"><UiIcon :name="MARKS[step.at]" :size="11" /></i></span>
       <component :is="step.way ? RouterLink : 'span'" :to="step.way ?? undefined" class="way__said">
         <span class="way__label">{{ step.label }}</span>
+        <span v-if="step.at !== 'off'" class="sr-only">, {{ t(`record.step.${step.at}`) }}</span>
         <span v-if="step.when" class="way__when"><bdi>{{ step.when }}</bdi></span>
       </component>
     </li>

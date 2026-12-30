@@ -49,6 +49,8 @@ const props = defineProps({
     chartHeight: { type: Number, default: 260 },
     /** An answer of one row is written as figures with their names instead of a table of one line. */
     figures: Boolean,
+    /** What the piece it stands in is called. A name that says which figure is drawn is not said again over the drawing, only its currency. */
+    under: { type: String, default: '' },
 });
 
 /*
@@ -207,6 +209,8 @@ const plottedLabel = computed(() => {
     if (!plottedDefinition.value) return '';
     const label = locale.value === 'ar' ? plottedDefinition.value.label_ar : plottedDefinition.value.label;
     const money = plottedDefinition.value.value_type === 'money';
+
+    if (label && props.under.includes(label)) return money ? uniformCurrency.value ?? '' : '';
 
     return money && uniformCurrency.value ? t('app.inCurrency', { label, currency: uniformCurrency.value }) : label;
 });

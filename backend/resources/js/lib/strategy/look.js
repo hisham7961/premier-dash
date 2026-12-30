@@ -36,7 +36,8 @@ export function readValue(one, locale, what = null) {
     if (AS_WRITTEN.includes(what)) return String(one.value);
     if (what === 'country') return countryName(one.value, locale);
     if (/^\d{4}-\d{2}-\d{2}/.test(one.value)) return formatDate(one.value.slice(0, 10), locale);
-    if (/^-?\d+(\.\d+)?$/.test(one.value)) return `${formatNumber(one.value, { locale, decimals: decimalsOf(one.value, 0) })}${one.unit ? ` ${one.unit}` : ''}`;
+    // The server writes the scale of a rating as `of 5` in both languages.
+    if (/^-?\d+(\.\d+)?$/.test(one.value)) return `${formatNumber(one.value, { locale, decimals: decimalsOf(one.value, 0) })}${one.unit ? ` ${locale === 'ar' ? one.unit.replace(/^of (?=\d)/, 'من ') : one.unit}` : ''}`;
 
     return one.value;
 }
