@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow;
 import 'package:premier_dashboard/core/api_client.dart';
 import 'package:premier_dashboard/data/enterprise/enterprise_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
@@ -397,7 +398,14 @@ void main() {
       center: center(),
       answers: {'PUT /enterprise/companies/2/switch': center(secondIsOn: true)},
     );
-    await screen.tap('Turn on');
+    final second = find.descendant(
+      of: find.ancestor(of: find.textContaining('Second Retail'), matching: find.byType(EntryRow)),
+      matching: find.byType(Switch),
+    );
+    await tester.ensureVisible(second);
+    await tester.pumpAndSettle();
+    await tester.tap(second);
+    await tester.pumpAndSettle();
     expect(screen.says('Turn the center on for Second Retail?'), isTrue);
     await screen.enter('Reason', 'We begin here');
     await screen.send('Turn on');
@@ -411,6 +419,10 @@ void main() {
     );
     expect(reader.says('Turn on'), isFalse);
     expect(reader.says('Turn off'), isFalse);
+    // How each company stands is read, and no switch answers.
+    final switches = tester.widgetList<Switch>(find.byType(Switch));
+    expect(switches, hasLength(2));
+    expect(switches.every((one) => one.onChanged == null), isTrue);
   });
 
   test('nothing of one company is asked while several are in view', () {

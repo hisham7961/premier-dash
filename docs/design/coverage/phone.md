@@ -67,9 +67,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 166 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 166 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 166 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 165 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 165 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.Act` | sheet | kit/sheet.dart, on 165 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:legal.atRest.off` | sheet | screens/center/center_nav.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:targets.company` | sheet | screens/targets_screen.dart, on 2 pages |  |
@@ -528,7 +528,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:Start.t` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 189 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 188 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -596,7 +596,8 @@ Counts of everything are in `web.md`.
 | | `phonesheet:strategy.parts.decision.reason@know_parts` | sheet | in it | |
 | ····· | `phone:KnowledgeScreen` | screen | screens/strategy/know/knowledge_screen.dart | empty, waiting |
 | ····· | `phone:strategy/know/VersionScreen` | screen | screens/strategy/know/knowledge_screen.dart |  |
-| ····· | `phone:strategy/know/OnboardingScreen` | screen | screens/strategy/know/onboarding_screen.dart | empty, sending, refused, waiting |
+| r···· | `phone:strategy/know/OnboardingScreen` | screen | screens/strategy/know/onboarding_screen.dart | empty, sending, refused, waiting |
+| | `phonesheet:strategy.know.onboarding.purposeHint` | sheet | in it | |
 | | `phonepart:IsItSo` | part | in it | |
 | ····· | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty |
 | ····· | `phone:BrandScreen` | screen | screens/strategy/know/registers_screens.dart | empty |
@@ -636,14 +637,14 @@ Counts of everything are in `web.md`.
 | ····· | `phone:AnalysisScreen` | screen | screens/strategy/plans/analysis_screen.dart | empty |
 | | `phonepart:DrawnAnalysis`* | part | in it | |
 | r···· | `phone:ObjectivesScreen` | screen | screens/strategy/plans/goals_part.dart | empty |
-| ····· | `phone:strategy/plans/HealthScreen` | screen | screens/strategy/plans/health_screen.dart |  |
+| ····· | `phone:strategy/plans/HealthScreen` | screen | screens/strategy/plans/health_screen.dart | empty |
+| | `phonepart:Rose`* | part | in it | |
+| r···· | `phone:InitiativesScreen` | screen | screens/strategy/plans/initiatives_screen.dart | empty |
 | r···· | `phone:strategy/plans/PlanScreen` | screen | screens/strategy/plans/plan_screen.dart | empty |
 | | `phonepart:StepMatrix`*, `phonepart:KeyOfWay`*, `phonepart:ObjectiveRow`*, `phonepart:PlanReviews`*, `phonepart:PlanLinks`*, `phonepart:PlanAbout`*, `phonepart:PlanHeld`*, `phonepart:PlanGrounds`*, `phonepart:PlanLead`*, `phonepart:ResultsStanding`*, `phonepart:VersionLight`*, `phonepart:PlanVersions`*, `phonepart:DifferenceCard`* | part | in it | |
 | r···· | `phone:strategy/plans/PlansScreen` | screen | screens/strategy/plans/plans_screen.dart | empty, refused |
 | | `phonesheet:PlansScreen.chosen` | sheet | in it | |
 | | `phonepart:PlanSpan`*, `phonepart:ResultsRun`*, `phonepart:PlansLead`*, `phonepart:PlansInTime`*, `phonepart:PlanRow`, `phonepart:PlansCompared`* | part | in it | |
-| ····· | `phone:InitiativesScreen` | screen | screens/strategy/plans/work_part.dart | empty |
-| | `phonepart:PlanHead`, `phonepart:WorkSpan`* | part | in it | |
 | ····· | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart |  |
 | ····· | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
 | ····· | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
@@ -662,7 +663,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
 | ····· | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
 | ····· | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty |
-| ····· | `phone:StrategySettingsScreen` | screen | screens/strategy/settings_screen.dart | empty |
+| r···· | `phone:StrategySettingsScreen` | screen | screens/strategy/settings_screen.dart | empty |
 | ····· | `phone:strategy/spend/BudgetScreen` | screen | screens/strategy/spend/budget_screen.dart | empty, waiting |
 | | `phonesheet:advice.acceptTitle`, `phonesheet:Title`, `phonesheet:still.pauseBody` | sheet | in it | |
 | | `phonepart:BudgetsPart`, `phonepart:PausesPart` | part | in it | |
@@ -672,12 +673,12 @@ Counts of everything are in `web.md`.
 | ·s··· | `phonesheet:requests.title` | sheet | screens/strategy/board/decisions_lead.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 3 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
-| ····· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
+| r···· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:sources_screens._ask` | sheet | screens/strategy/fetch/sources_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 163 pages |  |
+| ····· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 162 pages |  |
 | ····· | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
@@ -688,8 +689,8 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 99 pages |  |
-| ····· | `phonesheet:legal.view.everything@listing` | sheet | screens/strategy/parts/listing.dart, on 99 pages |  |
+| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 98 pages |  |
+| ····· | `phonesheet:legal.view.everything@listing` | sheet | screens/strategy/parts/listing.dart, on 98 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 3 pages |  |
 | ····· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
@@ -703,21 +704,21 @@ Counts of everything are in `web.md`.
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | ····· | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
-| r···· | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
+| r···j | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
-| r···· | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
-| ····· | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
+| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
+| r···j | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
 | | `phonepart:CurriculumForm`, `phonepart:PracticeBooks` | part | in it | |
-| r···· | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
-| r···· | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
+| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
+| r···j | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
 | | `phonepart:ExerciseRing`*, `phonepart:TrialRow`* | part | in it | |
-| r···· | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
-| r···· | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty, refused |
+| r···j | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
+| r···j | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty, refused |
 | | `phonepart:LessonForm`* | part | in it | |
-| r···· | `phone:workforce/academy/PaperScreen` | screen | screens/workforce/academy/paper_screen.dart | empty |
-| r···· | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
+| r···j | `phone:workforce/academy/PaperScreen` | screen | screens/workforce/academy/paper_screen.dart | empty |
+| r···j | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart | empty |
 | | `phonepart:PapersLaid`* | part | in it | |
-| r···· | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
+| r···j | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
 | ····· | `phone:workforce/cost/BudgetsScreen` | screen | screens/workforce/cost/budgets_screen.dart | empty, refused, waiting |
 | | `phonepart:BudgetRow` | part | in it | |
 | ····· | `phone:CostScreen` | screen | screens/workforce/cost/cost_screen.dart | empty, waiting |
@@ -790,9 +791,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ReviewsScreen` | screen | screens/workforce/quality/reviews_screen.dart | empty |
 | ····· | `phone:QualityRulesScreen` | screen | screens/workforce/quality/rules_screen.dart | empty |
 | ····· | `phone:OfficeSettingsScreen` | screen | screens/workforce/shell/settings_screen.dart | empty |
-| r···· | `phone:SkillReviewsScreen` | screen | screens/workforce/skills/reviews_screen.dart | empty, waiting |
-| r···· | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
-| r···· | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |
+| r···j | `phone:SkillReviewsScreen` | screen | screens/workforce/skills/reviews_screen.dart | empty, waiting |
+| r···j | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
+| r···j | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |
 | | `phonesheet:Library.ScopePick` | sheet | in it | |
 | r···· | `phone:workforce/studio/CompareScreen` | screen | screens/workforce/studio/compare_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonesheet:compare.beside`* | sheet | in it | |

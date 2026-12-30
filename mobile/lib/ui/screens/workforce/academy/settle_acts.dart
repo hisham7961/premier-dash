@@ -13,6 +13,16 @@ import 'academy_words.dart';
 String _say(Strings strings, String key, [Map<String, Object?>? args]) =>
     academySay(strings, 'exercises.act.$key', args);
 
+/// What is approved or ended, over what follows from it: the sheet covers the row it was asked from.
+String _about(Strings strings, Json one, String key) {
+  final name = switch (one['title']) {
+    final String title => title,
+    final both => wordOf(strings, both) ?? '',
+  };
+
+  return [if (name.isNotEmpty) isolated(name), _say(strings, key)].join('\n');
+}
+
 /// [where] is `exercises` or `curricula`.
 PageAct approveAct(Strings strings, AcademyRepository academy, String where, Json one) => askAct(
   _say(strings, 'approve'),
@@ -21,7 +31,7 @@ PageAct approveAct(Strings strings, AcademyRepository academy, String where, Jso
       : _say(strings, 'approveCurriculumTitle', {
           'title': isolated(wordOf(strings, one['title']) ?? ''),
         }),
-  body: _say(strings, 'approveBody'),
+  body: where == 'exercises' ? _about(strings, one, 'approveBody') : _say(strings, 'approveBody'),
   about: '$where/${one['id']}',
   asks: () async =>
       (_) => const <FormAsk>[],
@@ -32,7 +42,7 @@ PageAct approveAct(Strings strings, AcademyRepository academy, String where, Jso
 PageAct endAct(Strings strings, AcademyRepository academy, String where, Json one) => askAct(
   _say(strings, 'end'),
   title: _say(strings, 'endTitle'),
-  body: _say(strings, 'endBody'),
+  body: _about(strings, one, 'endBody'),
   danger: true,
   about: '$where/${one['id']}',
   boxes: const {'say_why': 'why'},

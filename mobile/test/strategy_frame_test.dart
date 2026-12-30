@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow;
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/state/strategy_view.dart';
@@ -675,16 +676,40 @@ void main() {
         },
       },
     );
-    expect(screen.says('Administer the center'), isTrue);
     expect(screen.says('turned on by Owner'), isTrue);
+    expect(screen.says('1 of 2'), isTrue);
 
-    await screen.tap('Turn on');
+    // The rights are looked up under their row.
+    expect(screen.says('Administer the center'), isFalse);
+    await screen.tap('Sensitive');
+    expect(screen.says('Administer the center'), isTrue);
+    expect(screen.says('Turns it on and off.'), isTrue);
+
+    // The whole center is turned by the button on the leading piece, and that asks first.
+    await screen.tap('Turn off');
+    expect(screen.says('Turn the center off?'), isTrue);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    expect(screen.says('Turn the center off?'), isFalse);
+
+    // The switch of a company asks, and stands where it stood until the answer is there.
+    final second = find.descendant(
+      of: find.ancestor(of: find.textContaining('Second Retail'), matching: find.byType(EntryRow)),
+      matching: find.byType(Switch),
+    );
+    await tester.ensureVisible(second);
+    await tester.pumpAndSettle();
+    await tester.tap(second);
+    await tester.pumpAndSettle();
     expect(screen.says('Turn the center on for Second Retail?'), isTrue);
+    expect(tester.widget<Switch>(second).value, isFalse);
     await screen.enter('Reason', 'The profile is approved');
     await screen.send('Turn on');
 
     final sent = screen.asked.singleWhere((one) => one.method == 'PUT');
     expect(sent.body, {'on': true, 'reason': 'The profile is approved'});
     expect(screen.says('Turned on.'), isTrue);
+    expect(tester.widget<Switch>(second).value, isTrue);
+    expect(screen.says('2 of 2'), isTrue);
   });
 }
