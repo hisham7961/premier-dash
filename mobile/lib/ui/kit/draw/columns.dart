@@ -25,6 +25,7 @@ class Columns extends StatefulWidget {
     this.hasTable = true,
     this.goodIsUp,
     this.waitsForFinger = false,
+    this.atRest,
     this.isTable,
     this.runsUpToNow = false,
   });
@@ -57,6 +58,9 @@ class Columns extends StatefulWidget {
   /// Nothing is chosen until the finger chooses: the page shows the whole until then.
   final bool waitsForFinger;
 
+  /// Stands in the place of the readout until the finger chooses: the name of what is drawn.
+  final Widget? atRest;
+
   /// Whether it stands as a table, where the page has the button for it. Null leaves both to the drawing.
   final bool? isTable;
 
@@ -69,7 +73,7 @@ class _ColumnsState extends State<Columns> {
 
   int? get _chosen {
     final chosen = widget.waitsForFinger
-        ? widget.chosen
+        ? widget.chosen ?? (widget.onChoose == null ? _own : null)
         : widget.chosen ?? _own ?? _lastKnown(widget.plots);
 
     return chosen == null || chosen >= widget.plots.length ? null : chosen;
@@ -108,7 +112,7 @@ class _ColumnsState extends State<Columns> {
                 ),
             ],
       readout: !widget.hasReadout || chosen == null
-          ? null
+          ? widget.atRest
           : Readout(
               plots[chosen].said(Strings.of(context)),
               plots[chosen].value == null

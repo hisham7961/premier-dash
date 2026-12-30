@@ -44,7 +44,7 @@ test('the next filing leads, then what each period still needs, then who signed 
     inOrder(await visit('/legal/closing', answers),
         'Next filing from books not closed yet', 'Jan 30, 2099', 'Example tax return', 'October 2026, November 2026',
         'Not finished', 'October 2026', 'Every step is done', 'November 2026', '3 steps, 1 answer missing',
-        'Approved', 'September 2026', 'Example owner', 'Oct 12, 2026', DISCLAIMER.en);
+        'Approved', 'Approved by Example owner', 'September 2026', 'Oct 12, 2026', DISCLAIMER.en);
 
     inOrder(await visit('/legal/closing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
         'أقرب إقرار من دفاتر لم تُقفَل بعد', 'إقرار ضريبي مثال', 'أكتوبر 2026 ونوفمبر 2026',

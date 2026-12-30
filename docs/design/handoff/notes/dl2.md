@@ -17,13 +17,15 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - `legal.change`: the paper leads, `ChangeReading` is the piece beside it.
 
 - `legal.controls`, `legal.technology`: `DayLine` leads, `compliance/DueRows.vue` on coral and amber, `AppliesHere` as ranked rows under what is known, `RequirementGroups` with a bar. Over every company the page is as it was.
-- `legal.controls.module`, `legal.technology.module`: ONLY the first window (`ModuleApplies` on the lead over the area's days) and the sheet of what is asked. The fifteen panels in `compliance/panels/` and `RegisterSection` are as they were: not ranked by what fails, not folded. This is the largest thing left of what dl2.md asks for.
+- `legal.controls.module`, `legal.technology.module`: every part thought anew. `OPENS` in the page names the parts that are the work of their area (names, controls, invoices, cases, runs, search, reports, costs, papers): such a part draws the first window itself and takes "does it apply" and the notes in its default slot. All others stand under `ModuleApplies` in a `TileGrid`. The registers are parts of one `Sheet` (`RegisterSection`), sorted by what presses; `HoldsLine.vue` is the one line of names for what stands as it should, `EntryRows.vue` the rows that want something. Over every company (`?entity=all`) `EachCompany` leads.
+- `legal.controls.record`, `legal.technology.record`: `EntryLead.vue` (standing, what is wrong, the length of its time, its days with the ones a rule counts, the one step on lime), then one sheet. `legal.controls.requirement`, `legal.technology.requirement`: the state over the days somebody looked and the ones to come, the look on lime.
 - `legal.scenarioCompare`: only the lines that differ in the table, what is the same on a sky block under it.
 
 ## What the first proof (run 52523626131, seven pages) left open
 - Reasons written in `docs/design/coverage/known/legal.dl2.json` for rule, source, sources (what I could stand behind).
-- NOT settled: the long lists for `legal.jurisdiction`, `legal.jurisdictions`, `legal.rules` (laid out by the first builder): tables that became a grid or a sheet, rows that show fewer, dialogs the tour no longer reaches on some addresses. Each wants a look at the page and either a reason or a mend.
-- NOT settled on `legal.change`: the tour no longer sends the accept and reject of recommendation 6 on change 2, and the proposal dialog no longer offers one rule. By hand the "follow" dialog opens and the page's test opens both; why the tour does not press them I did not find.
+- Settled since: `legal.jurisdictions` (a place without a signature says so wherever another one has it), `legal.rule`, `legal.controls`, `legal.technology`, `legal.scenarioCompare`, `legal.controls.module` as it stood before. Reasons in `known/legal.dl2.json`.
+- NOT settled: `legal.jurisdiction`, `legal.rules`, `legal.change` (the tour no longer sends the accept and reject of recommendation 6 on change 2; by hand the dialog opens and the page's test opens both). They are in part `legal-b2794a8f` of run 52625026097, which had not run when this was written.
+- To read a proof again in this tree: `PROOF_HOME` wants `after-dl2`; a folder of links (`after-dl2` to `after-design`, the rest to their own names) does it.
 - faults: contrast of the centre's name in `SideNav.vue` (frame, not this piece); the count of ready rules and the cut word in the table of places were mended after that run.
 
 ## Settled for the centre's pages of this kind
@@ -31,5 +33,8 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - Facts on a block of colour are a `dl` in two columns (`source/SourceFacts.vue`), never `FactList` (it draws its own ground).
 - A part that was a `PageSection` with a white box becomes a `SheetPart` (`beside` for short ones, `flush` for a table); its act goes into `#acts`, not `#actions`.
 
+- A part whose list is asked for only when somebody opens it stays that way: the run that leads is drawn from the list, and its steps are asked for on the button.
+- What passed its day and a finding of a test stand on coral or lime with their act; what was shown to hold is a `HoldsLine`; nothing recorded is one line of names.
+
 ## Left, in the order I would take them
-the panels of an area · controls and technology record and requirement · simulator, scenario · guardrails, guardrail-policy, guardrail-decision, guardrail-policy-write · industries, industry-coverage · discovery, discovery.duties · monitoring, governance · by-country, by-country-records, presence · rule.write
+simulator, scenario · guardrails, guardrail-policy, guardrail-decision, guardrail-policy-write · industries, industry-coverage · discovery, discovery.duties · monitoring, governance · by-country, by-country-records, presence · rule.write

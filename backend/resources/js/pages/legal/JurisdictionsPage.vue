@@ -135,6 +135,7 @@ const addFirst = () => run(async () => {
                 <p class="land__law">{{ isolateFigures(lawOf(one)) }}</p>
                 <PlaceWord :place="one" :is-usual="usual !== null" />
                 <p v-if="signedBy(one)">{{ signedBy(one) }}</p>
+                <p v-else-if="!nobodySigned">{{ t('legal.place.unsigned') }}</p>
                 <ul v-if="one.inside.some(isHeld)" class="inside">
                   <li v-for="place in one.inside.filter(isHeld)" :key="place.id">
                     <p><OpenableName :to="addressOf(place)"><bdi>{{ nameOf(place) }}</bdi></OpenableName> <span>{{ said(place.level_name, locale) }}</span></p>
@@ -142,6 +143,7 @@ const addFirst = () => run(async () => {
                     <p>{{ isolateFigures(lawOf(place)) }}</p>
                     <PlaceWord :place="place" :is-usual="usual !== null" />
                     <p v-if="signedBy(place)">{{ signedBy(place) }}</p>
+                    <p v-else-if="!nobodySigned">{{ t('legal.place.unsigned') }}</p>
                   </li>
                 </ul>
               </div>

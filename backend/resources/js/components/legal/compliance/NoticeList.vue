@@ -5,7 +5,8 @@
  * Nothing leaves from here. An approval is of these words, so changing one of them asks for a new
  * approval, and what is recorded at the end is that a person handed the text over.
  */
-import PageSection from '../../PageSection.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { compliance as api } from '../../../api/endpoints.js';
@@ -84,10 +85,11 @@ const isOpen = (notice) => !['given', 'withdrawn'].includes(notice.state);
 </script>
 
 <template>
-  <PageSection :title="t('legal.compliance.notice.title')" :subtitle="said(words, locale, 'delivery_note')">
-    <template v-if="actions.mayWrite.value" #actions>
+  <Sheet :title="t('legal.compliance.notice.title')" :notes="[said(words, locale, 'delivery_note')]">
+    <template v-if="actions.mayWrite.value" #acts>
       <UiButton v-for="purpose in record.may.draft_notice" :key="purpose" size="sm" @click="draft(purpose)">{{ t('legal.compliance.notice.draft', { purpose: wordFor(words.purposes, purpose, locale) }) }}</UiButton>
     </template>
+    <SheetPart>
     <p v-if="record.notices.length === 0" class="none">{{ t('legal.compliance.notice.none') }}</p>
     <article v-for="notice in record.notices" :key="notice.id" class="notice">
       <header class="notice__head">
@@ -111,18 +113,19 @@ const isOpen = (notice) => !['given', 'withdrawn'].includes(notice.state);
         <UiButton size="sm" variant="ghost" @click="withdraw(notice)">{{ t('legal.compliance.notice.withdraw') }}</UiButton>
       </p>
     </article>
-  </PageSection>
+    </SheetPart>
+  </Sheet>
 </template>
 
 <style scoped>
-.none, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.notice { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.notice + .notice { margin-block-start: var(--space-3); }
+.none, .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.notice { display: grid; gap: var(--space-2); padding-block: var(--space-3) var(--space-4); }
+.notice + .notice { border-block-start: 1px solid var(--line); }
 .notice__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
-.notice__name { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.notice__to { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.notice__text { max-width: 46rem; padding: var(--space-4) var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-md); }
-.notice__trail { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.notice__name { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.notice__to { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.notice__text { max-width: 46rem; padding: var(--space-4); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); background: var(--up); border-radius: var(--corner-inner); }
+.notice__trail { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
-.link { font-size: var(--type-1); color: var(--brand-ink); text-decoration-line: underline; }
+.link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
 </style>

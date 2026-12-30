@@ -12874,6 +12874,7 @@ export default {
         },
     },
     explorer: {
+        starts: 'ابدأ من سؤال جاهز',
         choose: 'اختيار الأرقام والتجميع',
         by: 'حسب',
         title: 'مستكشف البيانات',
@@ -14797,6 +14798,8 @@ export default {
         scenarioLabel: 'السيناريو',
         days: '{n} يوماً',
         minimumLabel: 'أدنى رصيد نقدي خلال المدى',
+        minimumAndClosing: 'أدنى رصيد نقدي، وهو الختامي',
+        minimumAndClosingPlanned: 'الأدنى والختامي مع الافتراضات',
         minimumOn: 'يتحقق في {date}.',
         minimumInWeek: 'يتحقق في الأسبوع الذي يبدأ في {date}.',
         minimumInMonth: 'يتحقق خلال {date}.',

@@ -19,9 +19,13 @@ import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/primitives.dart' show ProseText, ScreenTitle, isolated;
 import '../widgets/states.dart';
+import 'insights_screen.dart';
 
 class DecisionsScreen extends StatefulWidget {
-  const DecisionsScreen({super.key, required this.auth, this.today});
+  const DecisionsScreen({super.key, required this.auth, this.filters, this.today});
+
+  /// Whose figures and which days the findings are read under, for the way there from an empty book.
+  final FiltersController? filters;
 
   final AuthController auth;
 
@@ -35,6 +39,15 @@ class DecisionsScreen extends StatefulWidget {
 
 class _DecisionsScreenState extends State<DecisionsScreen> {
   final _view = GlobalKey<AsyncViewState<DecisionBook>>();
+
+  /// The findings as they stand now, which is where one is kept from and where a kept one is looked at again.
+  VoidCallback? get _findings => switch (widget.filters) {
+    final filters? when widget.auth.opensPage('insights') => () async {
+      await openPage<void>(context, InsightsScreen(auth: widget.auth, filters: filters));
+      if (mounted) await _view.currentState?.refresh();
+    },
+    _ => null,
+  };
 
   /// True where the server has forgotten it.
   Future<bool> _forget(SavedDecision decision) async {
@@ -158,12 +171,19 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
       ],
       pieces: [
         if (book.decisions.isEmpty)
-          Tile(
-            child: Blank(
-              title: strings('decisions.emptyTitle'),
-              body: strings('decisions.emptyBody'),
-              sign: Signs.bookmark,
-            ),
+          LeadWords(
+            strings('decisions.emptyTitle'),
+            name: strings('decisions.title'),
+            about: strings('decisions.emptyBody'),
+            // They are kept from the findings, and the way there is the one act of an empty book.
+            act: _findings == null
+                ? null
+                : Act(
+                    strings('insights.title'),
+                    kind: ActKind.main,
+                    after: Signs.onward,
+                    onPressed: _findings,
+                  ),
           )
         else
           Sides([
@@ -171,8 +191,9 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
             if (dated.isNotEmpty)
               Matters(
                 key: ValueKey(dated.map((one) => one.id).join(',')),
+                // The others are rows under it, each with its day.
                 [
-                  for (final one in dated)
+                  for (final one in dated.take(1))
                     Matter(
                       key: one.id,
                       kind: _when(one),
@@ -187,6 +208,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
                         () => _forget(one),
                         harms: true,
                       ),
+                      onOpen: _findings,
                     ),
                 ],
                 title: strings('decisions.followUp'),

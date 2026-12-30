@@ -33,5 +33,5 @@ nohup php -d opcache.enable_cli=1 -d opcache.max_accelerated_files=30000 -S "127
 echo $! > "$home/server.pid"
 for _ in $(seq 60); do curl -sf -o /dev/null -m 10 "http://127.0.0.1:$port/up" && break; sleep 1; done
 # What the telephone will do first.
-said=$(curl -s -m 30 -H 'Accept: application/json' -H 'Content-Type: application/json' -d "{\"email\":\"$name\",\"password\":\"$word\",\"device_name\":\"Android phone\"}" "http://127.0.0.1:$port/api/v1/auth/login" | head -c 300)
-case $said in *'"token"'*) echo "The world stands on http://127.0.0.1:$port, and its owner can sign in." ;; *) echo "Nobody can sign in: $said"; tail -20 "$home/server.log"; exit 1 ;; esac
+said=$(curl -s -m 30 -H 'Accept: application/json' -H 'Content-Type: application/json' -d "{\"email\":\"$name\",\"password\":\"$word\",\"device_name\":\"Android phone\"}" "http://127.0.0.1:$port/api/v1/auth/login")
+case $said in *'"token"'*) echo "The world stands on http://127.0.0.1:$port, and its owner can sign in." ;; *) echo "Nobody can sign in: ${said:0:300}"; tail -20 "$home/server.log"; exit 1 ;; esac

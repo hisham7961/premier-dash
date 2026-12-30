@@ -125,12 +125,12 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__mark b { font-weight: var(--weight-word); }
 .falls__mark .num { font-size: var(--type-4); font-weight: var(--weight-figure); }
 .falls__mark--first .num { font-size: var(--type-5); }
-.falls__goal { translate: -50% -50%; inline-size: max(104px, var(--wide)); text-align: center; justify-items: center; pointer-events: none; }
+.falls__goal { translate: -50% -50%; box-sizing: border-box; inline-size: var(--wide); padding-inline: var(--space-1); text-align: center; justify-items: center; pointer-events: none; }
 .falls__goal:dir(rtl) { translate: 50% -50%; }
 .falls__goal .num { font-size: clamp(24px, calc(var(--wide) * 0.27), 36px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .falls__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is left is too narrow to hold its own figure: it stands under it like the others. */
-.falls__goal.is-out { inline-size: 92px; translate: -50% 0; color: var(--text); }
+.falls__goal.is-out { inline-size: 92px; padding-inline: 0; translate: -50% 0; color: var(--text); }
 .falls__goal.is-out:dir(rtl) { translate: 50% 0; }
 .falls__goal.is-out .num { font-size: var(--type-4); }
 /* In a list under the water the share of what is left stands on its block. */

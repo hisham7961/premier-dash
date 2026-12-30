@@ -311,6 +311,28 @@ function chooseOf(matter) {
 }
 const periodSaid = computed(() => (filters.range === 'custom' ? `${formatDate(filters.start, locale.value)} – ${formatDate(filters.end, locale.value)}` : t(`range.${filters.range}`)));
 
+/*
+ * Questions to begin from, each a whole sentence. They are made of the figures and the ways of grouping that the server offers this
+ * reader, so one whose figure they may not see is not there, and nothing is asked before one is pressed.
+ */
+const STARTS = [
+    { metrics: ['revenue', 'gross_profit'], dimensions: ['customer'], visualisation: 'bar' },
+    { metrics: ['revenue', 'order_count'], dimensions: [], grain: 'week', visualisation: 'bar' },
+    { metrics: ['margin_percent'], dimensions: ['product'], visualisation: 'bar' },
+    { metrics: ['operating_expenses'], dimensions: ['expense_category'], visualisation: 'bar' },
+];
+const starts = computed(() => STARTS.map((one) => ({
+    ...one, key: [...one.metrics, ...one.dimensions].join(),
+    figures: one.metrics.map((id) => metrics.value.find((metric) => metric.id === id)),
+    by: one.dimensions.map((id) => dimensions.value.find((dimension) => dimension.id === id)),
+    over: grainOptions.value.find(({ value }) => one.grain && value === one.grain)?.label ?? null,
+})).filter(({ figures, by, over, grain }) => figures.every(Boolean) && (!grain || over)
+    && by.every((dimension) => dimension?.available && figures.every((metric) => metric.dimensions.includes(dimension.id)))));
+function beginWith({ metrics: figures, dimensions: by, grain, visualisation }) {
+    applyDefinition({ metrics: figures, dimensions: by, grain, visualisation });
+    run();
+}
+
 async function run() {
     if (!canRun.value) return;
     isChoosing.value = false;
@@ -417,7 +439,7 @@ watch(viewOptions, (options) => {
                     <div class="line__says">
                         <template v-if="chosenMetrics.length">
                             <button v-for="metric in chosenMetrics" :key="metric.id" type="button" class="line__word hue-violet" @click="chooseOf(metric.group)">{{ metricLabel(metric, locale) }}</button>
-                            <template v-if="chosenDimensions.length || bucket"><span class="line__small">{{ t('explorer.by') }}</span>
+                            <template v-if="chosenDimensions.length || bucket"><span v-if="chosenDimensions.length" class="line__small">{{ t('explorer.by') }}</span>
                                 <button v-for="dimension in chosenDimensions" :key="dimension.id" type="button" class="line__word hue-teal" @click="chooseOf(null)">{{ labelOf(dimension) }}</button>
                                 <button v-if="bucket" type="button" class="line__word hue-teal" @click="chooseOf(null)">{{ grainOptions.find(({ value }) => value === bucket)?.label }}</button>
                             </template>
@@ -432,7 +454,16 @@ watch(viewOptions, (options) => {
                     </div>
                 </div>
 
-                <FilterBar class="how">
+                <h3 v-if="!chosenMetrics.length && starts.length" class="starts__name">{{ t('explorer.starts') }}</h3>
+                <div v-if="!chosenMetrics.length && starts.length" class="starts">
+                    <button v-for="one in starts" :key="one.key" type="button" class="starts__one" @click="beginWith(one)">
+                        <span><b>{{ join(one.figures.map((metric) => metricLabel(metric, locale))) }}</b>{{ one.by.length ? ` ${t('explorer.by')} ` : join(['', '']) }}<i>{{ one.over ?? join(one.by.map(labelOf)) }}</i></span>
+                        <UiIcon name="opens" class="mirror" :size="18" />
+                    </button>
+                </div>
+
+                <!-- How it is counted is asked once something is counted. -->
+                <FilterBar v-if="chosenMetrics.length" class="how">
                     <UiField :label="t('explorer.bucket')">
                         <UiSelect :model-value="question.grain ?? ''" :options="grainOptions" :disabled="grainBlocked" @update:model-value="question.grain = $event || null" />
                     </UiField>
@@ -550,6 +581,15 @@ button.line__word:hover { filter: brightness(1.12); }
 .line__turn { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-inline-start: auto; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); cursor: pointer; }
 .line__turn:hover { background: var(--body); }
 .line__acts { display: flex; gap: var(--space-2); }
+.starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--space-2); }
+.starts__name { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-2); }
+.starts__one { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); min-block-size: 96px; padding: var(--space-4); border: 0; border-radius: var(--corner-inner); background: var(--rest); color: var(--text); font: inherit; font-size: var(--type-2); line-height: var(--leading-head); text-align: start; cursor: pointer; }
+.starts__one span { align-self: start; color: var(--text-2); }
+.starts__one b { color: var(--violet-lit); font-weight: var(--weight-name); }
+.starts__one i { color: var(--teal-lit); font-style: normal; font-weight: var(--weight-name); }
+.starts__one:hover { background: var(--rest-lit); }
+.starts__one > svg { flex: none; }
+@media (max-width: 640px) { .starts__one { align-items: center; min-block-size: 60px; padding: var(--space-3) var(--space-4); } .starts__one span { align-self: center; } }
 .how { margin-block-start: var(--space-3); }
 .how__says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .choices { display: grid; gap: var(--space-5); margin-block-start: var(--space-4); }

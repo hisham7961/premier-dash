@@ -329,7 +329,12 @@ class _ShellScreenState extends State<ShellScreen> {
             'insights',
             () => InsightsScreen(auth: widget.auth, filters: widget.filters),
           ),
-          (Signs.bookmark, 'nav.decisions', 'decisions', () => DecisionsScreen(auth: widget.auth)),
+          (
+            Signs.bookmark,
+            'nav.decisions',
+            'decisions',
+            () => DecisionsScreen(auth: widget.auth, filters: widget.filters),
+          ),
           (
             Signs.picked,
             'nav.targets',

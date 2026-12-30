@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import DateDue from './DateDue.vue';
 import { useI18n } from '../../../i18n/index.js';
-import { said } from '../../../lib/compliance.js';
+import { entryDates } from '../../../lib/compliance.js';
 import { formatDateTime } from '../../../lib/format.js';
 
 const props = defineProps({
@@ -14,13 +14,7 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
-const dates = computed(() => [
-    ['ends_on', props.record.days_left],
-    ['due_on', null],
-    ['review_on', null],
-].filter(([key]) => props.record[key]).map(([key, days]) => ({
-    key, days, on: props.record[key], what: said(props.kind.dates[key], locale.value) || t(`legal.compliance.date.${key}`),
-})));
+const dates = computed(() => entryDates(props.record, props.kind, { t, locale: locale.value }));
 </script>
 
 <template>
@@ -40,5 +34,5 @@ const dates = computed(() => [
 <style scoped>
 .dates { display: grid; gap: var(--space-1); }
 .dates__one { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.dates__what { font-size: var(--type-1); color: var(--text-muted); }
+.dates__what { font-size: var(--type-1); color: var(--text-2); }
 </style>

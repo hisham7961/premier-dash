@@ -6,6 +6,7 @@
  */
 import { computed, watch } from 'vue';
 import ResourceState from '../ResourceState.vue';
+import { isolateFigures } from '../figureText.js';
 import { insights } from '../../api/endpoints.js';
 import { formatNumber } from '../../lib/format.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -31,11 +32,11 @@ watch(() => (read.data.value ? rows.value.length : null), (many) => emit('waits'
 <template>
   <ResourceState :resource="read" :rows="2">
     <div class="waits">
-      <p v-if="!rows.length" class="waits__none">{{ t('insights.clean') }}</p>
+      <p v-if="!rows.length" class="waits__none">{{ t(Object.keys(read.data.value?.meta?.unavailable ?? {}).length ? 'insights.quietPartialTitle' : 'insights.clean') }}</p>
       <template v-else>
         <p class="waits__many"><b class="big">{{ formatNumber(rows.length, { locale }) }}</b>{{ tn('insights.found', rows.length) }}</p>
         <ol>
-          <li v-for="(one, index) in rows.slice(0, FIRST)" :key="`${one.kind}:${one.subject ?? index}`">{{ one.title }}</li>
+          <li v-for="(one, index) in rows.slice(0, FIRST)" :key="`${one.kind}:${one.subject ?? index}`">{{ locale === 'ar' ? isolateFigures(one.title) : one.title }}</li>
         </ol>
       </template>
     </div>

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35391,
-    "web_count": 32609,
+    "count": 35394,
+    "web_count": 32612,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -3288,6 +3288,8 @@
         "cashFlow.legal.subtitle",
         "cashFlow.legal.title",
         "cashFlow.legal.total",
+        "cashFlow.minimumAndClosing",
+        "cashFlow.minimumAndClosingPlanned",
         "cashFlow.minimumInMonth",
         "cashFlow.minimumInWeek",
         "cashFlow.minimumLabel",
@@ -7919,6 +7921,7 @@
         "explorer.sortByLabel",
         "explorer.sortByTime",
         "explorer.source",
+        "explorer.starts",
         "explorer.staysGross",
         "explorer.staysNet",
         "explorer.subtitle",

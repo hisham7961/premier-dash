@@ -28,7 +28,7 @@ const TELEPHONES = {
 const LOOKS = {
     'look/access': ['for whoever cannot see them', 2],
     'look/speed': ['how quickly they come', 1],
-    'look/films': ['in motion', 2],
+    'look/films': ['in motion', 3],
 };
 const isOf = (group) => (word) => word === group || word.startsWith(`${group}/`);
 const isNoPage = (word) => isOf('device')(word) || isOf('look')(word);
