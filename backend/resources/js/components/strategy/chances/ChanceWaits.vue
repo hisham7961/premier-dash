@@ -4,6 +4,7 @@
  * amounts in it are assumptions. A yes is bound to what is shown here; what changed since is not said yes to.
  */
 import { computed } from 'vue';
+import ChanceNext from './ChanceNext.vue';
 import DecisionBar from '../DecisionBar.vue';
 import FactList from '../../legal/FactList.vue';
 import Tile from '../../layout/Tile.vue';
@@ -15,7 +16,7 @@ import { onSignal } from '../../../lib/signal.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi } from '../../../composables/useStrategyView.js';
 
-const props = defineProps({ one: { type: Object, required: true }, grips: { type: Object, default: () => ({}) } });
+const props = defineProps({ one: { type: Object, required: true }, steps: { type: Object, required: true }, grips: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['done']);
 const { t, tn, locale } = useI18n();
 const center = useStrategyApi();
@@ -53,6 +54,7 @@ const act = (key, body) => center.post(`/opportunities/${props.one.id}/moves/${a
     <p class="waits__whose">{{ word(asked.may_answer ? 'yours' : 'others') }}</p>
     <FactList class="waits__facts" :facts="facts" />
     <DecisionBar class="waits__acts" :acts="acts" :act="act" @done="emit('done')" />
+    <ChanceNext follows :one="one" :steps="steps" />
   </Tile>
 </template>
 
