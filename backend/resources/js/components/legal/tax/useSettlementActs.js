@@ -97,6 +97,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }, 'change'),
 
         takeBackChange: (event) => dialog.ask({
+            about: event.reference,
             title: t('legal.taxLedger.event.takeBack'),
             action: t('legal.taxLedger.event.takeBack'),
             body: t(event.take_back_needs_approval ? 'legal.taxLedger.event.takeBackAsks' : 'legal.taxLedger.event.takeBackBody'),
