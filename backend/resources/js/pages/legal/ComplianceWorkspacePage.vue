@@ -24,7 +24,6 @@ import LeftOut from '../../components/legal/LeftOut.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import PageComing from '../../components/layout/PageComing.vue';
-import PageSection from '../../components/PageSection.vue';
 import RequirementGroups from '../../components/legal/compliance/RequirementGroups.vue';
 import RequirementsOfEvery from '../../components/legal/compliance/RequirementsOfEvery.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -81,6 +80,8 @@ const allNext = ref(false);
 const next = computed(() => (allNext.value ? ahead.value : ahead.value.slice(0, NEXT)));
 /** Each on the line of days by its own name; the line itself says how far off it is. */
 const beads = computed(() => items.value.map((item) => ({ key: item.key, name: said(item, locale.value, 'title'), days: item.days_left })));
+/** The line is as tall as what stands beside it, so that no stem hangs under an empty half. */
+const tall = computed(() => (narrow.value ? 250 : Math.min(640, 430 + Math.max(0, late.value.length - 2) * 54)));
 const several = computed(() => (new Set(items.value.map((item) => item.module)).size > 1 ? names.value : null));
 const count = (n) => formatNumber(n, { locale: locale.value });
 function far(days) {
@@ -108,11 +109,17 @@ const notes = computed(() => {
   <LegalPage :title="t(`legal.modules.${workspace}`)" :subtitle="t(`legal.compliance.about.${workspace}`)" entity several :follows="['place', 'activity', 'form']">
     <ResourceState v-if="!every" :resource="due" :rows="3">
       <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="due.load()" /></template>
-      <Gripping form="step" :wide="7">
+      <Tile v-if="items.length === 0" rank="lead" class="dates" :title="t('legal.compliance.due.title')">
+        <p class="dates__none">{{ t('legal.compliance.due.none') }}</p>
+        <ul class="dates__scope">
+          <li>{{ t('legal.law.pair', { label: t('legal.compliance.due.passed'), value: count(facts.overdue ?? 0) }) }}</li>
+          <li v-for="line in scope" :key="line">{{ line }}</li>
+        </ul>
+      </Tile>
+      <Gripping v-else form="step" :wide="7">
         <template #lead="{ grips }">
           <Tile rank="lead" class="dates" :title="t('legal.compliance.due.title')" :wide="12" :grips="grips">
-            <DayLine v-if="beads.length > 0" class="dates__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="narrow ? 250 : 430" @choose="openDue" />
-            <p v-else class="dates__none">{{ t('legal.compliance.due.none') }}</p>
+            <DayLine class="dates__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="tall" @choose="openDue" />
             <ul class="dates__scope"><li v-for="line in scope" :key="line">{{ line }}</li></ul>
           </Tile>
         </template>
@@ -169,7 +176,8 @@ const notes = computed(() => {
     </Sheet>
 
     <RequirementsOfEvery v-if="every" :asked="list" :modules="names" :workspace="workspace" />
-    <PageSection v-if="every && duties.length > 0" :title="t('legal.compliance.registers')">
+    <Sheet v-if="every && duties.length > 0" :title="t('legal.compliance.registers')">
+      <SheetPart>
       <ul class="registers">
         <li v-for="module in duties" :key="module.key">
           <router-link v-if="module.permitted" :to="modulePlace(workspace, module.key, EVERY)" class="tools__name">{{ said(module, locale) }}</router-link>
@@ -177,7 +185,8 @@ const notes = computed(() => {
           <span class="tools__about">{{ module.permitted ? said(module, locale, 'about') : t('legal.compliance.closed') }}</span>
         </li>
       </ul>
-    </PageSection>
+      </SheetPart>
+    </Sheet>
     <ListNotes v-if="every" :notes="[t('legal.compliance.oneByOne')]" />
 
     <ExplainNotes :notes="notes" :title="t('legal.compliance.howToRead')" />
@@ -200,5 +209,5 @@ const notes = computed(() => {
 a.tools__name:hover { text-decoration: underline; }
 .tools__name--closed { color: var(--text-2); }
 .tools__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-@media (min-width: 820px) { .registers li { grid-template-columns: 16rem minmax(0, 1fr); align-items: baseline; } }
+@media (min-width: 820px) { .registers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-7); } }
 </style>
