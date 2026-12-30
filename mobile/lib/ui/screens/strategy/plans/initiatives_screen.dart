@@ -169,7 +169,7 @@ class _FieldState extends State<_Field> {
       for (final one in all)
         for (final key in const ['starts_on', 'due_on']) ?DateTime.tryParse('${one.line[key]}'),
     ]..sort();
-    final read = _held ?? _nextOf(all, today);
+    final read = _held ?? _nextOf(all, today, _which[widget.chosen]!);
 
     return Tile(
       rank: Rank.lead,
@@ -185,7 +185,14 @@ class _FieldState extends State<_Field> {
           children: [
             if (days.length > 1 && days.first != days.last)
               _lanes(context, days.first, days.last, today),
-            _Counts(all, chosen: widget.chosen, onChoose: widget.onChoose),
+            _Counts(
+              all,
+              chosen: widget.chosen,
+              onChoose: (key) {
+                setState(() => _held = null);
+                widget.onChoose(key);
+              },
+            ),
             // It stands in the foot, beside what grips into it.
             if (read != null)
               Padding(
@@ -199,11 +206,12 @@ class _FieldState extends State<_Field> {
   }
 
   /// The one whose last day comes first among those that are not finished and not over their day.
-  static int? _nextOf(List<_Work> all, DateTime today) {
+  static int? _nextOf(List<_Work> all, DateTime today, bool Function(Json line) among) {
     int? found;
     for (final (place, one) in all.indexed) {
       final due = DateTime.tryParse('${one.line['due_on']}');
-      if (due == null || due.isBefore(today) || !_which['open']!(one.line)) continue;
+      if (due == null || due.isBefore(today)) continue;
+      if (!among(one.line) || !_which['open']!(one.line)) continue;
       if (found == null || due.isBefore(DateTime.parse('${all[found].line['due_on']}'))) {
         found = place;
       }
