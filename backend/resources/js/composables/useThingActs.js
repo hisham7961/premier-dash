@@ -5,6 +5,7 @@
 import { useDialog } from './useDialog.js';
 import { useEnterpriseApi } from './useEnterpriseView.js';
 import { useI18n } from '../i18n/index.js';
+import { asked } from '../lib/enterprise/things.js';
 import { sentenceOf } from '../lib/strategy/words.js';
 
 /** @param {() => unknown} after what is read again once something was done */
@@ -30,8 +31,8 @@ export function useThingActs(after) {
 
     return {
         dialog,
-        yes: (one) => ask('yes', word('yes'), `/matches/${one.id}/confirm`, { lock_version: one.lock_version }),
-        no: (one) => ask('no', word('no'), `/matches/${one.id}/reject`, { lock_version: one.lock_version }),
+        yes: (one) => ask('yes', word('yes'), `/matches/${one.id}/confirm`, { lock_version: one.lock_version }, { about: asked(one, t, locale.value) }),
+        no: (one) => ask('no', word('no'), `/matches/${one.id}/reject`, { lock_version: one.lock_version }, { about: asked(one, t, locale.value) }),
         another: (one) => ask('another', word('linkThat'), null, null, {
             fields: [pick(one.kind, [one.thing, one.other_thing]), why], send: ({ other, ...typed }) => api.post(`/matches/${one.id}/another`, { ...typed, lock_version: one.lock_version, thing: Number(other) }),
         }),
@@ -39,6 +40,6 @@ export function useThingActs(after) {
         join: (one) => ask('join', word('join'), null, null, {
             fields: [pick(one.kind, [one.id]), why], send: ({ other, ...typed }) => api.post(`/things/${one.id}/join`, { ...typed, lock_version: one.lock_version, with: Number(other), with_lock_version: found.get(Number(other)).lock_version }),
         }),
-        undo: (change) => ask('undo', word('undo'), `/things/changes/${change.id}/undo`, { lock_version: change.lock_version }),
+        undo: (change) => ask('undo', word('undo'), `/things/changes/${change.id}/undo`, { lock_version: change.lock_version }, { about: [sentenceOf(change.act.title, locale.value), sentenceOf(change.why, locale.value)].filter(Boolean).join(': ') }),
     };
 }
