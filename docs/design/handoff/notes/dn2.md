@@ -141,3 +141,4 @@ Stands (part 13): `questions` (`ChangesLead` over `marks/AgainstUsual`: each sou
   - matches, exception "old clothes": at 390 the question to answer leads, not a figure. match, the same: the comparison of the two sides leads.
 - With the centres on and empty (`XDB=pd_second`) all three stand.
 - Not done: the lines of the register, a contradiction in the invented world that everybody gets (it is written by hand in `pd_dn2`), a look at these three pages while they fail or are forbidden.
+- RUN 52817782691: questions, authority, tolerances, holders. Not read yet, nor 52809890359 (cases, case, conflict, money.way, tolerances as they were before this part: the run above is the one for tolerances).
