@@ -89,7 +89,7 @@ async function send(verdict) {
 </template>
 
 <style scoped>
-.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.say { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
 .say--compact { padding: 0; background: none; border: 0; }
 .say h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .say p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

@@ -25,7 +25,7 @@ export default {
         parts: { one: '{n} part', other: '{n} parts' }, people: { one: '{n} person or employee', other: '{n} people or employees' },
     },
     missing: {
-        parts: { one: 'Nobody has {n} part. It is settled below.', other: 'Nobody has {n} parts. They are settled below.' },
+        parts: { one: '{n} part has nobody yet. It is settled below.', other: '{n} parts have nobody yet. They are settled below.' },
         title: 'What is missing', none: 'Nothing is missing. Every part has somebody who does it.', needed: 'The plan cannot begin without this part.', goesOn: 'The plan goes on without this part, and the result says so.',
         give: 'Give it to {name}', all: 'Give each to who could do it instead', without: 'Leave it out', nobody: 'Nobody else here could do it.', hire: 'See the employees',
     },

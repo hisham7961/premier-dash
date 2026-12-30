@@ -91,6 +91,7 @@ const part = computed(() => (props.drawn && !props.drawn.isTime && props.drawn.r
       </Tile>
     </template>
     <Tile v-if="untold.length > 0" :title="word('unknown')"><Untold :groups="untold" /></Tile>
+    <slot v-else name="under" />
   </Gripping>
 </template>
 
@@ -103,6 +104,7 @@ const part = computed(() => (props.drawn && !props.drawn.isTime && props.drawn.r
 .opens__value { font-size: var(--type-6); font-weight: var(--weight-lead); }
 .opens__value :deep(.value__how) { font-size: var(--type-1); font-weight: var(--weight-text); }
 .opens__was { display: grid; gap: var(--space-2); max-inline-size: 420px; margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.opens__was :deep(.value__how) { display: inline; }
 .opens__lines { display: grid; gap: var(--space-2); max-width: 64ch; font-size: var(--type-2); line-height: var(--leading-read); }
 .opens__first { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .opens__drawing { display: grid; gap: var(--space-3); min-width: 0; }

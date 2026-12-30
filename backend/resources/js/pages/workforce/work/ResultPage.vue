@@ -38,6 +38,7 @@ const title = computed(() => result.value?.title ?? t('workforce.work.pages.resu
 
 const figures = computed(() => figuresOf(result.value));
 const leading = computed(() => figures.value.known[0] ?? null);
+const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value));
 const wantsAWord = ({ key, severity }) => severity === 'urgent' || String(key).startsWith('disagree');
 /** What wants a word of its reader stands open; what is only to be known is behind its count. */
 const open = computed(() => ({ ...result.value, answer: [], findings: result.value.findings.filter(wantsAWord) }));
@@ -77,7 +78,7 @@ const takeFile = () => dialog.ask({
     <template v-if="result?.may.includes('file')" #actions><UiButton @click="takeFile">{{ word('file.title') }}</UiButton></template>
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
       <div class="result">
-        <ResultLead :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" :untold="untoldIn(result, figures.unknown, locale)" />
+        <ResultLead :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" :untold="untold"><template #under><GiveFeedback :order="result.order_id" :result="result.id" /></template></ResultLead>
         <div v-if="says || small.length > 0" class="result__row">
           <ResultPart v-for="{ key, ...one } in small" :key="key" v-bind="one" :reasons="result.unknown" />
           <ResultAnswer v-if="says" :result="open" :level="2" />
@@ -89,7 +90,7 @@ const takeFile = () => dialog.ask({
           <WorkQuality :order="result.order_id" :result="result.id" @changed="record.load()" />
           <div class="result__side">
             <WorkforceRegion v-if="hasRest" :title="word('basis')"><p v-if="result.sources.length === 0" class="result__none">{{ word('noSources') }}</p><ResultBasis rest :result="rest" /></WorkforceRegion>
-            <GiveFeedback :order="result.order_id" :result="result.id" />
+            <GiveFeedback v-if="untold.length > 0" :order="result.order_id" :result="result.id" />
           </div>
         </div>
       </div>
