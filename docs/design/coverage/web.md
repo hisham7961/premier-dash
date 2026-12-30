@@ -18,9 +18,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 0 |
-| Phone sheets | 0 | 195 | 105 | 0 |
+| Phone sheets | 0 | 193 | 103 | 0 |
 | Phone pickers | 0 | 2 | 1 | 0 |
-| Parts | 1418 | 851 | 1570 | 2 |
+| Parts | 1418 | 853 | 1572 | 2 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
 | All | 3183 | 1620 | 3350 | 6 |
@@ -30,7 +30,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 36 | 32 | 155 | 166 |
+| Dashboard and analysis (`dashboard`) | 36 | 30 | 157 | 166 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 76 |
 | Treasury (`treasury`) | 10 | 2 | 12 | 5 |

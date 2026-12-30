@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-596 surfaces. On 75 pages there was more to press than one visit presses.
+594 surfaces. On 75 pages there was more to press than one visit presses.
 
 ## No press led to it (235)
 
@@ -24,14 +24,14 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal and compliance: `dialog:legal.bank.papers`, `dialog:legal.bank.answer`, `dialog:legal.books.rights.rule`, `dialog:legal.books.hand.*`, `dialog:legal.books.close.*`, `dialog:legal.record.companies.undo`, `dialog:legal.books.complete.*`, `dialog:legal.books.months.takeBack`, `dialog:legal.owners.transfer.title@OwnershipPart`, `dialog:legal.owners.transfer.title@OwnershipPart~2`, `dialog:legal.governance.kind.*`, `dialog:legal.decision.discard`, `dialog:legal.decision.askTitle`, `dialog:legal.decision.recordTitle`, `dialog:legal.decision.request.*`, `dialog:legal.decision.replaced.title`, `dialog:legal.decision.led.title`, `dialog:useDecisionActs.noticed`, `dialog:useLifecycleActs.open`, `dialog:useLifecycleActs.isBlocked`, `dialog:useLifecycleActs.saysWhy`, `dialog:legal.lifecycle.promote.title`, `dialog:useRecordActs.addFact`, `dialog:useRecordActs.changeFact`, `dialog:useRecordActs.changePlace`, `dialog:legal.record.place.close`, `dialog:useRecordActs.changeRegistration`, `dialog:legal.inbox.stopTitle`, `filter:EverybodysWorkPage`
 - Sales: `filter:OrdersPage`
 
-## Its screen was not opened (66)
+## Its screen was not opened (64)
 
-- Dashboard and analysis: `phone:RowsSheet`, `phone:RowSheet`, `phone:ReauthSheet`, `phone:_TargetSheet`, `phoneform:reauth_sheet`
 - AI assistant and notices: `phone:screens/_AskSheet`, `phone:AttachmentSheet`
 - Settings and administration: `phone:_BrandSheet`, `phone:_RuleSheet`, `phone:screens/data_quality_screen/_FilterSheet`, `phonesheet:state.inherit`, `phonetabs:PersonPermissionsScreen.build`
 - Finance: `phone:consolidation/_AskSheet`
 - Legal and compliance: `phone:ApprovalSheet`, `phone:AskSheet`, `phone:ReadySheet`, `phone:_ChooseSheet`, `phone:BoxSheet`, `phone:_ChoiceSheet`, `phone:EntrySheet`, `phone:QuestionSheet`, `phone:_PickSheet`, `phone:LinkSheet`, `phone:LoadedSheet`, `phone:PickSheet`, `phone:AnswerSheet`, `phone:SourceSheet`, `phone:_PlaceSheet`, `phone:EstimateSheet`, `phone:RuleSheet`, `phone:KindSheet`, `phonesheet:choosing.chooseOne`, `phonesheet:ChooseField.build`, `phonesheet:legal.shared.addOne`, `phonesheet:BoxSheet._field`, `phonesheet:ChoiceSheet.tell`, `phonesheet:ChoiceSheet.open`, `phonesheet:legal.shared.why`, `phonesheet:ChoiceSheet.sure`, `phonesheet:legal.record.end.title`, `phonesheet:legal.record.companies.confirm`, `phonesheet:legal.compliance.workflow.addStep`, `phonesheet:PickField.PressField@compliance_form`, `phonesheet:PaperField.PressField`, `phonesheet:WritingScreen._cite`, `phonesheet:RedactedCopyScreen.ReachBar`, `phoneform:choosing`, `phonetabs:WritingScreen.PopupMenuItem`, `phonetabs:SourceSheet.ActSheet`
 - Legal: audit and closing: `phone:_StartSheet`, `phone:CorrectionSheet`, `phone:_ExplainSheet`, `phone:legal/_FileSheet`, `phone:_LookBackSheet`
+- Dashboard and analysis: `phone:ReauthSheet`, `phone:_TargetSheet`, `phoneform:reauth_sheet`
 - Strategy: `phone:_RecordSheet`, `phone:strategy/group/_FileSheet`, `phonesheet:group_forms._ask`, `phonesheet:RecordSheet._chosen`, `phonesheet:write.orderTitle`
 - AI workforce and virtual office: `phone:_Sheet`, `phone:MoveSheet`
 - Enterprise center (V7): `phonesheet:undoTitle`, `phonesheet:given`, `phonesheet:KeptScenarioScreen._board`, `phonesheet:KeptScenarioScreen._forget`, `phoneform:file_screen`
