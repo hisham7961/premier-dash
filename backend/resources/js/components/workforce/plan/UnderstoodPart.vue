@@ -7,7 +7,7 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ plan: { type: Object, required: true } });
+const props = defineProps({ plan: { type: Object, required: true }, /** Who decides is told by the drawing of the plan beside it. */ rest: { type: Boolean, default: false } });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.chief.understood.${key}`, values);
@@ -25,7 +25,7 @@ const facts = computed(() => {
         { key: 'purpose', label: word('purpose'), value: text(purpose) },
         ...inputs.map((one) => ({ key: one.key, label: word(`takes.${one.key}`), value: text(one), note: text(one.from) })),
         { key: 'period', label: word('period'), value: span, note: beside || null, sentence: true },
-        { key: 'decides', label: word('decides'), value: purpose ? text(decides) : null, sentence: true },
+        { key: 'decides', label: word('decides'), value: purpose && !props.rest ? text(decides) : null, sentence: true },
         { key: 'by', label: word('by'), value: purpose ? text(props.plan.made_by) : null, note: model ? t('workforce.chief.ask.byModel', { model: asWritten(model) }) : null, sentence: true },
     ];
 });
