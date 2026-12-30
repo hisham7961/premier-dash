@@ -58,6 +58,7 @@ import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { inOneLine } from '../../lib/bilingual.js';
 import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
+import { glide } from '../../lib/motion.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
@@ -225,7 +226,7 @@ async function readBelow(id) {
     if (!rows.value.some((row) => row.id === id)) { filters.value = { state: 'open_ish', surface: '', search: '' }; await load(); }
     chosen.value = id;
     await nextTick();
-    reading.value?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    reading.value?.scrollIntoView({ block: 'start', behavior: glide() });
 }
 const cameBack = (row) => inOneLine([
     row.state_changed_at ? t('admin.errors.back.fixed', { day: formatDate(row.state_changed_at, locale.value) }) : null,

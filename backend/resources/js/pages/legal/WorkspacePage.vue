@@ -14,6 +14,7 @@ import QuestionStreams from '../../components/assistant/QuestionStreams.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
 import AskingTalk from '../../components/AskingTalk.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
 import Tile from '../../components/layout/Tile.vue';
@@ -22,6 +23,7 @@ import WorkspaceTabs from '../../components/legal/workspace/WorkspaceTabs.vue';
 import { ai, legalWorkspace as api } from '../../api/endpoints.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
+import { loadCapabilities } from '../../lib/aiCapabilities.js';
 import { said } from '../../lib/legalDuty.js';
 import { useAsking } from '../../composables/useAsking.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
@@ -57,10 +59,14 @@ const before = computed(() => (earlier.data.value?.data ?? []).map((entry) => ({
 })));
 /** The server has answered that nobody asked about this company yet. */
 const isNew = computed(() => Boolean(earlier.data.value) && !earlier.error.value && before.value.length === 0);
+/** What was asked before stands under the question once it is known: a list, or the line that there is none. */
+const isTold = computed(() => earlier.data.value !== null || !['idle', 'loading'].includes(earlier.state.value));
 
 /** Why nothing can be asked at all, in the server's sentences. Null until it has answered. */
 const standing = ref(null);
-ai.status().then(({ data }) => { standing.value = data; }, () => {});
+/** Whether anything can be asked, and what can be asked at once: both are known, or will not be. The question stands whole then, and nothing under it moves. */
+const isKnown = ref(false);
+Promise.allSettled([ai.status().then(({ data }) => { standing.value = data; }), loadCapabilities()]).then(() => { isKnown.value = true; });
 const closed = computed(() => standing.value !== null && standing.value.ready !== true);
 
 const named = computed(() => (/^[1-9]\d*$/.test(route.query.conversation ?? '') ? Number(route.query.conversation) : null));
@@ -87,7 +93,8 @@ function another() {
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <section v-if="begins" class="ask ink" :aria-label="words('title', { name: asWritten(name) })">
+    <PageComing v-if="begins && !isKnown" state="loading" form="lead" words :rows="[380]" />
+    <section v-else-if="begins" class="ask ink" :aria-label="words('title', { name: asWritten(name) })">
       <h2 class="ask__name">{{ words('title', { name: asWritten(name) }) }}</h2>
       <p class="told">{{ words('body') }}</p>
       <!-- Why nothing can be typed is said where one would type. -->
@@ -104,7 +111,7 @@ function another() {
       </AskingTalk>
       <p class="ask__foot"><OpenableLink to="/assistant" class="link">{{ words('full') }}</OpenableLink></p>
     </section>
-    <TileGrid v-if="!begins || !isNew">
+    <TileGrid v-if="!begins || (isTold && !isNew)">
       <Tile v-if="!begins" :title="words('title', { name: asWritten(name) })" :wide="isNew ? 12 : 8">
         <template v-if="messages.length > 0" #acts><button type="button" class="link" @click="another">{{ words('start') }}</button></template>
         <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
