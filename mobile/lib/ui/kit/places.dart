@@ -222,6 +222,7 @@ class AreaSwitch extends StatelessWidget {
     required this.page,
     required this.onTap,
     this.beside,
+    this.scope,
   });
 
   final String group;
@@ -229,9 +230,26 @@ class AreaSwitch extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? beside;
 
+  /// Whom or what the page is shown for, where that is one short choice. It takes the place of the name of the page, which
+  /// stands over this line already.
+  final Widget? scope;
+
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
+    final held = scope;
+
+    // Letters that are much larger need the line for the names of the pages alone.
+    if (held != null && MediaQuery.textScalerOf(context).scale(10) > 13) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.two,
+        children: [
+          AreaSwitch(group: group, page: page, onTap: onTap, beside: beside),
+          held,
+        ],
+      );
+    }
 
     return Row(
       spacing: 6,
@@ -258,8 +276,8 @@ class AreaSwitch extends StatelessWidget {
                             spacing: Space.two,
                             children: [
                               for (final (words, ink) in [
-                                if (group != page) (group, shades.text2),
-                                (page, shades.text),
+                                if (group != page && held == null) (group, shades.text2),
+                                (held == null ? page : group, shades.text),
                               ])
                                 Text(
                                   words,
@@ -282,6 +300,11 @@ class AreaSwitch extends StatelessWidget {
             ),
           ),
         ),
+        if (held != null)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+            child: held,
+          ),
         ?beside,
       ],
     );

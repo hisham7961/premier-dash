@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
@@ -15,15 +16,15 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Caution;
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bring_pack.dart';
 import 'compliance_pieces.dart' show FirstFew, LinkLine, RowTile, RowsCard;
 import 'jurisdiction_screen.dart' show RulesInForce;
+import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -105,25 +106,13 @@ class RulesScreen extends StatelessWidget {
 
 /// The subjects somebody wrote law for, wherever they apply.
 class _OnRecord extends StatelessWidget {
-  const _OnRecord({
-    required this.desk,
-    required this.subjects,
-    required this.empty,
-    this.onOpen,
-    this.more,
-  });
+  const _OnRecord({required this.desk, required this.subjects, required this.empty});
 
   final Desk desk;
   final List<Json> subjects;
 
   /// Said where there is none.
   final String empty;
-
-  /// Opens one of them. Null where its page is not this reader's.
-  final void Function(Object? subject)? onOpen;
-
-  /// The way on from here, where there is one.
-  final Widget? more;
 
   @override
   Widget build(BuildContext context) {
@@ -150,16 +139,15 @@ class _OnRecord extends StatelessWidget {
                 nameOf(strings, row['jurisdiction']),
                 if (mapOrNull(row['version']) case final version?) versionLine(strings, version),
               ],
-              onTap: onOpen == null ? null : () => onOpen!(row['id']),
             ),
         ],
-        foot: [...rest, ?more],
+        foot: rest,
       ),
     );
   }
 }
 
-class _Rules extends StatelessWidget {
+class _Rules extends StatefulWidget {
   const _Rules({
     required this.desk,
     required this.inHand,
@@ -174,56 +162,101 @@ class _Rules extends StatelessWidget {
   /// Only one place's rules are asked for.
   final bool viewed;
 
-  Future<void> _open(BuildContext context, Object? subject, {Object? version}) async {
+  @override
+  State<_Rules> createState() => _RulesState();
+}
+
+class _RulesState extends State<_Rules> {
+  /// The place whose law alone is read under the sheet.
+  Object? _place;
+
+  Desk get desk => widget.desk;
+
+  Future<void> _open(Object? subject, {Object? version}) async {
     await openSubject(context, desk, subject, version: version);
-    if (context.mounted) await SectionedPage.refresh(context);
+    if (mounted) await SectionedPage.refresh(context);
   }
 
-  Future<void> _brought(BuildContext context, Object made) async {
+  Future<void> _brought(Object made) async {
     if (made is! Json) return;
-    await _open(context, mapOf(made['pack'])['id'], version: mapOf(made['version'])['id']);
+    await _open(mapOf(made['pack'])['id'], version: mapOf(made['version'])['id']);
+  }
+
+  static bool _isInForce(Json pack) => mapOf(pack['standing'])['code'] == 'in_force';
+
+  /// The words of nearly every row, said once under them.
+  static String? _usual(Iterable<String> all) {
+    final times = <String, int>{};
+    for (final one in all) {
+      times[one] = (times[one] ?? 0) + 1;
+    }
+    final most = times.entries.fold<MapEntry<String, int>?>(
+      null,
+      (best, one) => best == null || one.value > best.value ? one : best,
+    );
+
+    return most != null && most.value > 2 && most.value * 2 > all.length ? most.key : null;
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final hand = rowsOf(inHand['data']);
-    final total = (mapOf(inHand['meta'])['total'] as num?)?.toInt() ?? 0;
+    final hand = rowsOf(widget.inHand['data']);
+    final total = (mapOf(widget.inHand['meta'])['total'] as num?)?.toInt() ?? 0;
+    final bring = desk.keepsSources
+        ? ActRow([
+            RecordAct.asking(strings('legal.law.bringIn'), () => BringPack(desk: desk)),
+          ], done: _brought)
+        : null;
+
+    Widget waiting([Cuts? grip]) =>
+        _InHand(rows: hand, total: total, act: bring, onOpen: _open, grip: grip);
+    final hasSheet = widget.subjects.isNotEmpty;
+    final holds = hasSheet && hand.isNotEmpty && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadFigure(
-          label: strings('legal.law.inHand'),
-          metric: counted(total),
-          kind: MetricKind.count,
-          scope: [ProseText(strings('legal.law.inHandMeans'), style: small)],
-        ),
-        RowsCard(
-          title: strings('legal.law.whatWaits'),
-          empty: strings(viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand'),
-          rows: [for (final row in hand) _waits(context, strings, row)],
-          foot: [
-            if (total > hand.length)
-              ProseText(strings.plural('legal.law.moreInHand', total - hand.length), style: small),
-            if (desk.keepsSources)
-              ActRow([
-                RecordAct.asking(strings('legal.law.bringIn'), () => BringPack(desk: desk)),
-              ], done: (made) => _brought(context, made)),
+        if (holds)
+          Gripping(above: (grip) => _sheet(context, strings, grip), below: waiting)
+        else ...[
+          if (hasSheet)
+            _sheet(context, strings)
+          else
+            Tile(
+              title: strings('legal.law.onRecord'),
+              rank: Rank.lead,
+              child: Blank(
+                sign: Signs.map,
+                title: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
+                act: hand.isEmpty ? bring : null,
+              ),
+            ),
+          if (hand.isNotEmpty)
+            waiting()
+          else if (hasSheet)
+            Tile(
+              padding: const EdgeInsets.symmetric(horizontal: Space.five, vertical: Space.two),
+              child: Blank(
+                room: Room.row,
+                title: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand'),
+                act: bring,
+              ),
+            ),
+        ],
+        if (hasSheet) _rows(context, strings),
+        RowPanel(
+          children: [
+            EntryRow(
+              name: strings('legal.law.toPlaces'),
+              goesOn: true,
+              onTap: () => openPage<void>(
+                context,
+                LegalModule.jurisdictions.screen(desk.auth, desk.filters),
+              ),
+            ),
           ],
-        ),
-        _OnRecord(
-          desk: desk,
-          subjects: subjects,
-          empty: strings(viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
-          onOpen: (subject) => _open(context, subject),
-          more: LinkLine(
-            strings('legal.law.toPlaces'),
-            () =>
-                openPage<void>(context, LegalModule.jurisdictions.screen(desk.auth, desk.filters)),
-          ),
         ),
         ?reportLine(context, 'legal_rules', auth: desk.auth, filters: desk.filters),
         ExplainNotes([
@@ -235,35 +268,378 @@ class _Rules extends StatelessWidget {
     );
   }
 
-  /// One version being prepared: how many of its rules are ready, and what the rest wait for.
-  Widget _waits(BuildContext context, Strings strings, Json row) {
+  /// Every place with its subjects as fields. A place that is pressed is read alone underneath.
+  Widget _sheet(BuildContext context, Strings strings, [Cuts? grip]) {
+    final topics = <Object?, String>{
+      for (final pack in widget.subjects)
+        pack['topic']: saidOf(strings, pack['topic_name']) ?? titleIn(strings, pack) ?? '',
+    };
+    final places = <Object?, List<Json>>{};
+    for (final pack in widget.subjects) {
+      (places[mapOf(pack['jurisdiction'])['id']] ??= []).add(pack);
+    }
+    int inForce(List<Json> packs) => packs.where(_isInForce).length;
+    final order = places.entries.toList()
+      ..sort((a, b) => inForce(b.value).compareTo(inForce(a.value)));
+    // The subjects most places have stand first, so that what is missing is at the end of a line.
+    int held(Object? topic) =>
+        places.values.where((packs) => packs.any((pack) => pack['topic'] == topic)).length;
+    final across = topics.keys.toList()..sort((a, b) => held(b).compareTo(held(a)));
+    final hatched = widget.subjects.any((pack) => !_isInForce(pack));
+
+    return Tile(
+      title: strings('legal.law.onRecord'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.sky,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Digits(
+                    Decimal.tryParse('${inForce(widget.subjects)}'),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: Text(
+                      strings('legal.law.inForceToday'),
+                      style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.two),
+              for (final MapEntry(key: id, value: packs) in order)
+                _PlaceLine(
+                  name: isolated(nameOf(strings, packs.first['jurisdiction']) ?? ''),
+                  count: strings.plural('legal.place.inForce', inForce(packs)),
+                  figure: formatsOf(context).count(inForce(packs)),
+                  fields: [
+                    for (final topic in across)
+                      switch (packs.where((pack) => pack['topic'] == topic)) {
+                        final some when some.isEmpty => Held.nothing,
+                        final some => some.any(_isInForce) ? Held.inForce : Held.notYet,
+                      },
+                  ],
+                  isChosen: _place == id,
+                  isBack: _place != null && _place != id,
+                  onTap: () => setState(() => _place = _place == id ? null : id),
+                ),
+              const SizedBox(height: Space.three),
+              // The foot of the piece keeps half of its width where the next one grips into it.
+              FractionallySizedBox(
+                widthFactor: grip == null ? 1 : 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  [
+                    if (hatched) strings('legal.law.sheetOpen'),
+                    strings('legal.law.sheetEmpty'),
+                  ].join(' '),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The subjects by name, each opening on the places it holds in; of a chosen place, its subjects alone.
+  Widget _rows(BuildContext context, Strings strings) {
+    final chosen = [
+      for (final pack in widget.subjects)
+        if (_place == null || mapOf(pack['jurisdiction'])['id'] == _place) pack,
+    ];
+    String? line(Json pack) => switch (mapOrNull(pack['version'])) {
+      final version? => versionLine(strings, version),
+      _ => null,
+    };
+    final usual = _usual([for (final pack in chosen) ?line(pack)]);
+
+    Widget row(Json pack, {required bool byPlace}) {
+      final topic = saidOf(strings, pack['topic_name']) ?? '';
+      final place = nameOf(strings, pack['jurisdiction']) ?? '';
+      final title = titleIn(strings, pack) ?? '';
+      // A title made of the subject and the place says nothing the two did not.
+      final own = title.contains(topic) && title.contains(place) ? null : isolated(title);
+      final held = line(pack);
+
+      return EntryRow(
+        name: isolated(byPlace ? place : topic),
+        state: _isInForce(pack)
+            ? null
+            : NewsMark(
+                saidOf(strings, pack['standing']) ?? '',
+                news: News.from(context, standingTone(context, mapOf(pack['standing'])['code'])),
+              ),
+        about: together(strings, [
+          own,
+          if (pack['test_only'] == true) strings('legal.law.invented'),
+          if (held != usual) held,
+        ]),
+        goesOn: true,
+        onTap: () => _open(pack['id']),
+      );
+    }
+
+    final byTopic = <Object?, List<Json>>{};
+    for (final pack in chosen) {
+      (byTopic[pack['topic']] ??= []).add(pack);
+    }
+
+    return RowPanel(
+      title: _place == null
+          ? strings('legal.law.bySubject')
+          : isolated(nameOf(strings, chosen.first['jurisdiction']) ?? ''),
+      about: usual == null
+          ? null
+          : strings('legal.law.sameForMost', {
+              'name': strings('legal.law.version'),
+              'value': usual,
+            }),
+      beside: _place == null
+          ? null
+          : WordLink(
+              strings('legal.view.everyPlace'),
+              onPressed: () => setState(() => _place = null),
+            ),
+      children: [
+        if (_place != null)
+          for (final pack in chosen) row(pack, byPlace: false)
+        else
+          for (final packs in byTopic.values)
+            if (packs.length == 1)
+              row(packs.single, byPlace: false)
+            else
+              FoldRow(
+                name: isolated(saidOf(strings, packs.first['topic_name']) ?? ''),
+                figureText: formatsOf(context).count(packs.length),
+                about: together(strings, [
+                  for (final pack in packs.take(3)) nameOf(strings, pack['jurisdiction']),
+                  if (packs.length > 3) '…',
+                ]),
+                within: (context) =>
+                    Column(children: [for (final pack in packs) row(pack, byPlace: true)]),
+              ),
+      ],
+    );
+  }
+}
+
+/// One place of the sheet: its name, its fields and how many are in force, pressed as a whole.
+class _PlaceLine extends StatelessWidget {
+  const _PlaceLine({
+    required this.name,
+    required this.count,
+    required this.figure,
+    required this.fields,
+    required this.isChosen,
+    required this.isBack,
+    required this.onTap,
+  });
+
+  final String name;
+  final String count;
+  final String figure;
+  final List<Held> fields;
+  final bool isChosen;
+  final bool isBack;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final words = Text(
+      name,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: context.type.bodySmall?.copyWith(
+        color: isBack ? context.shades.text3 : context.shades.text,
+        fontWeight: isChosen ? FontWeight.w700 : null,
+        height: 1.25,
+      ),
+    );
+    final drawn = Opacity(opacity: isBack ? 0.4 : 1, child: HeldFields(fields));
+    final last = SizedBox(
+      width: large ? 40 : 26,
+      child: Text(
+        figure,
+        textAlign: TextAlign.end,
+        style: context.type.labelLarge?.copyWith(
+          color: isBack ? context.shades.text3 : context.shades.text,
+        ),
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      label: strings(context),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.mark),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: large
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.two),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.one,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: words),
+                          last,
+                        ],
+                      ),
+                      drawn,
+                    ],
+                  ),
+                )
+              : Row(
+                  children: [
+                    SizedBox(width: 92, child: words),
+                    const SizedBox(width: Space.two),
+                    Expanded(child: drawn),
+                    last,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  String strings(BuildContext context) => together(Strings.of(context), [name, count]);
+}
+
+/// The versions being prepared: how many rules of each are ready and what the rest wait for. On the signal where one of
+/// those steps is this reader's.
+class _InHand extends StatelessWidget {
+  const _InHand({
+    required this.rows,
+    required this.total,
+    required this.act,
+    required this.onOpen,
+    this.grip,
+  });
+
+  final List<Json> rows;
+  final int total;
+  final Widget? act;
+  final Cuts? grip;
+  final Future<void> Function(Object? subject, {Object? version}) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final can = context.findAncestorWidgetOfExactType<LegalPage>()?.auth.user;
+    final isMine = rows.any(
+      (row) => rowsOf(row['waiting']).any((one) => can?.can('${one['permission']}') ?? false),
+    );
+
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                strings('legal.law.inHand'),
+                beside: Text(
+                  formatsOf(context).count(total),
+                  style: FigureSize.head.style(context),
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.two),
+            ProseText(strings('legal.law.inHandMeans'), style: context.type.bodySmall),
+            ShortList([for (final row in rows) _version(context, strings, row)], first: 3),
+            if (total > rows.length)
+              ProseText(
+                strings.plural('legal.law.moreInHand', total - rows.length),
+                style: context.type.bodySmall,
+              ),
+            if (act != null) ...[const SizedBox(height: Space.two), act!],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _version(BuildContext context, Strings strings, Json row) {
     final (pack, version) = (mapOf(row['pack']), mapOf(row['version']));
     final waiting = rowsOf(row['waiting']);
     final byModel = (row['proposed_by_a_model'] as num?)?.toInt() ?? 0;
     final rules = (row['rules'] as num?)?.toInt() ?? 0;
-    String count(Object? number) => formatsOf(context).count((number as num?)?.toInt() ?? 0);
+    final done = (row['rules_done'] as num?)?.toInt() ?? 0;
+    String count(int number) => formatsOf(context).count(number);
+    final small = context.type.bodySmall;
+    final ready =
+        '${strings('legal.law.ready')}: ${rules == 0 ? strings('legal.place.noRules') : strings('legal.source.comparedOf', {'n': count(done), 'total': count(rules)})}';
 
-    return RowTile(
-      title: isolated(titleIn(strings, pack) ?? ''),
-      chips: [
-        StatusChip(
-          saidOf(strings, version['worded']) ?? '',
-          tone: standingTone(context, version['status']),
-        ),
-        if (pack['test_only'] == true) StatusChip(strings('legal.law.invented')),
-      ],
-      lines: [
-        together(strings, [nameOf(strings, row['place']), named(version['version_label'])]),
-        '${strings('legal.law.ready')}: ${rules == 0 ? strings('legal.place.noRules') : strings('legal.source.comparedOf', {'n': count(row['rules_done']), 'total': count(rules)})}',
-        if (byModel > 0) strings.plural('legal.place.byModel', byModel),
-        for (final one in waiting)
-          strings('legal.law.waitsTimes', {
-            'what': saidOf(strings, one),
-            'rules': strings.plural('legal.law.rules', (one['count'] as num?)?.toInt() ?? 0),
-          }),
-        if (waiting.isEmpty) saidOf(strings, row['next']),
-      ],
-      onTap: () => _open(context, pack['id'], version: version['id']),
+    return EntryRow(
+      name: isolated(titleIn(strings, pack) ?? ''),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          Text(
+            together(strings, [
+              nameOf(strings, row['place']),
+              named(version['version_label']),
+              saidOf(strings, version['worded']),
+              if (pack['test_only'] == true) strings('legal.law.invented'),
+            ]),
+            style: small,
+          ),
+          Row(
+            spacing: Space.two,
+            children: [
+              Flexible(
+                child: Text(
+                  together(strings, [
+                    ready,
+                    if (byModel > 0) strings.plural('legal.place.byModel', byModel),
+                  ]),
+                  style: small,
+                ),
+              ),
+              if (rules > 0)
+                Expanded(
+                  child: InHue(
+                    (hues) => hues.lime,
+                    child: Dots(done: done, of: rules),
+                  ),
+                ),
+            ],
+          ),
+          for (final one in waiting)
+            ProseText(
+              strings('legal.law.waitsTimes', {
+                'what': saidOf(strings, one),
+                'rules': strings.plural('legal.law.rules', (one['count'] as num?)?.toInt() ?? 0),
+              }),
+              style: small,
+            ),
+          if (waiting.isEmpty && saidOf(strings, row['next']) != null)
+            ProseText(saidOf(strings, row['next'])!, style: small),
+        ],
+      ),
+      goesOn: true,
+      onTap: () => onOpen(pack['id'], version: version['id']),
     );
   }
 }
