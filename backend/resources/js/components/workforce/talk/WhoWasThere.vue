@@ -45,7 +45,7 @@ const hours = ({ stays }) => stays.map(({ from, to }) => [from, to].map((at) => 
 <style scoped>
 .there { display: grid; gap: var(--space-2); }
 .there h3 { margin: 0; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.there ul { margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.there ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 var(--space-5); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
 .there ul:last-child { margin-block-end: 0; }
 .there li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; }
 .there p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }

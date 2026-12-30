@@ -4,6 +4,7 @@
  * row of its pages. Under the bar stands one line at most: the way back (`way`), what is told of a record and what can be done on it. A page that tells
  * nothing there has what can be done at the end of the row of its pages, in the same place on every page and in reach all the way down.
  */
+import { eachItsWay } from '../lib/bilingual.js';
 import NoteLine from './ui/NoteLine.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -48,7 +49,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
             as ".AlNahda Trading Co". The words take their direction from themselves, and the
             line stays on the side the page begins on.
         -->
-        <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
+        <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ eachItsWay(title) }}</bdi></h1></InBar>
         <PageAbout v-if="about" :says="about" />
         <!-- The way back to where a record belongs, on the line of what is told of it. -->
         <slot name="way" />

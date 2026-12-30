@@ -55,3 +55,12 @@ export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');
 
 /** Several things about one record on one line, without those that are missing. They are not a list, so no "and". */
 export const inOneLine = (parts, locale) => parts.filter(Boolean).join(comma(locale));
+
+/** A title that names somebody and goes on in the other script ("Name: a question?"): what follows the colon is held together, so that its last mark stands at its own end. */
+export function eachItsWay(title) {
+    const [, head, rest] = /^([^:]+: )(.+)$/su.exec(title ?? '') ?? [];
+    const first = (words) => /\p{Script=Arabic}|\p{Script=Latin}/u.exec(words)?.[0];
+    const isArabic = (words) => /\p{Script=Arabic}/u.test(first(words) ?? '');
+
+    return rest && first(head) && first(rest) && isArabic(head) !== isArabic(rest) ? `${head}\u2068${rest}\u2069` : title;
+}

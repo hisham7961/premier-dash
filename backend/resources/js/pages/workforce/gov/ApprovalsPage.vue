@@ -1,23 +1,25 @@
 <script setup>
 /*
- * What waits for a decision in an office: first what this reader can answer, then every request with who
- * asked and why it is not theirs. What law and strategy ask stands in the same list and is answered on
+ * What waits for a decision in an office: how many wait for this reader by the center they come from, the first
+ * of them on lime with its act, then every request with who asked and why it is not theirs. What law and strategy ask stands in the same list and is answered on
  * their own pages.
  */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ApprovalRow from '../../../components/workforce/shared/ApprovalRow.vue';
-import FigureText from '../../../components/ui/FigureText.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
-import FirstFew from '../../../components/FirstFew.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MoneyText from '../../../components/MoneyText.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import Register from '../../../components/layout/Register.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
+import WaitingByCenter from '../../../components/workforce/gov/WaitingByCenter.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asRow } from '../../../lib/workforce/gov.js';
@@ -28,15 +30,14 @@ import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const word = (key, values) => t(`workforce.gov.approvals.${key}`, values);
 
 const mine = useWorkforceResource((ask) => ask('/approvals', { for: 'me', per_page: 100 }));
 const waits = computed(() => mine.data.value?.data ?? []);
-const beyond = computed(() => Math.max(0, (mine.data.value?.meta.total ?? 0) - waits.value.length));
 const list = useWorkforceList((ask, params) => ask('/approvals', params), ['status', 'of']);
-const everything = computed(() => list.rows.value.filter((one) => one.status !== 'pending' || !waits.value.some(({ id }) => id === one.id)));
+const everything = computed(() => list.rows.value.filter((one) => one.id !== waits.value[0]?.id));
 const isLast = computed(() => everything.value.length === 0 && !list.isNarrowed.value && (list.meta.value?.last_page ?? 1) === 1);
 
 /** The one that ends first is asked first, on the signal; the others stand under it as rows of their own. */
@@ -60,41 +61,47 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.approvals')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('mine')" plain quiet :resource="mine" :rows="3">
-      <div class="mine" :class="{ 'mine--two': waits.length > 1 }">
+      <Gripping v-if="waits.length > 1" form="step">
+        <template #lead="{ grips }"><WaitingByCenter :waits="waits" :total="mine.data.value.meta.total" :grips="grips" /></template>
+        <template #beside="{ grips }">
+          <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')" :grips="grips">
+            <template #first="{ item }">
+              <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
+              <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
+            </template>
+            <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+          </NeedsYou>
+        </template>
+      </Gripping>
+      <template v-else>
         <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')">
-          <template #first="{ item }">
-            <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
-            <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
-          </template>
-          <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
-        </NeedsYou>
-        <WorkforceRegion v-if="waits.length > 1" :title="word('next')">
-          <template #actions><strong class="many"><FigureText :value="mine.data.value.meta.total" kind="count" /></strong></template>
-          <FirstFew v-slot="{ rows }" :rows="waits.slice(1)" :most="5"><LineRows :label="word('mine')"><ApprovalRow v-for="one in rows" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows></FirstFew>
-          <p v-if="beyond > 0" class="more">{{ tn('workforce.gov.approvals.beyond', beyond) }}</p>
-        </WorkforceRegion>
-      </div>
+            <template #first="{ item }">
+              <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
+              <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
+            </template>
+            <template #acts="{ item }"><UiButton v-if="item.to" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+          </NeedsYou>
+      </template>
     </WorkforceRegion>
 
-    <WorkforceRegion class="others" :title="word('others')" :subtitle="word('othersNote')" :resource="list.resource">
-      <FilterBar class="narrow">
-        <UiField :label="word('status.label')" for-id="approvals-status"><UiSelect id="approvals-status" :model-value="list.filters.value.status" :options="states" @update:model-value="(status) => list.set({ status })" /></UiField>
-        <UiField :label="word('of.label')" for-id="approvals-of"><UiSelect id="approvals-of" :model-value="list.filters.value.of" :options="centers" @update:model-value="(of) => list.set({ of })" /></UiField>
-      </FilterBar>
-      <NothingYet v-if="everything.length === 0" class="none" :text="word(list.isNarrowed.value ? 'noneOfThese' : isLast ? 'othersNone' : 'pageNone')" />
-      <LineRows v-else :label="word('others')"><ApprovalRow v-for="one in everything" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows>
-      <TablePager v-if="list.meta.value" :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" />
-    </WorkforceRegion>
+    <Register opening="line" :label="word('others')" :noun="word('others')" :held="list.meta.value?.total ?? null">
+      <template #bar>
+        <FilterBar>
+          <UiField :label="word('status.label')" for-id="approvals-status"><UiSelect id="approvals-status" :model-value="list.filters.value.status" :options="states" @update:model-value="(status) => list.set({ status })" /></UiField>
+          <UiField :label="word('of.label')" for-id="approvals-of"><UiSelect id="approvals-of" :model-value="list.filters.value.of" :options="centers" @update:model-value="(of) => list.set({ of })" /></UiField>
+        </FilterBar>
+      </template>
+      <ResourceState :resource="list.resource" :rows="6">
+        <NothingYet v-if="everything.length === 0" class="none" :text="word(list.isNarrowed.value ? 'noneOfThese' : isLast ? 'othersNone' : 'pageNone')" />
+        <LineRows v-else :label="word('others')"><ApprovalRow v-for="one in everything" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows>
+      </ResourceState>
+      <template v-if="(list.meta.value?.total ?? 0) > 25" #foot><TablePager :meta="list.meta.value" @page="(page) => list.set({ page })" @per-page="(size) => list.set({ per_page: size })" /></template>
+    </Register>
   </WorkforcePage>
 </template>
 
 <style scoped>
-.mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .first__amount { font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); }
-.many { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
-.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
-.narrow { margin-block-end: var(--space-3); }
 .none { padding-inline: 0; background: none; }
-@media (min-width: 1000px) { .mine--two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 </style>
