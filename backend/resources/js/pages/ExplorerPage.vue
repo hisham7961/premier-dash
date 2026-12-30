@@ -542,16 +542,18 @@ watch(viewOptions, (options) => {
         </TileGrid>
 
         <UiModal :open="saveOpen" :title="t('explorer.saveTitle')" @close="saveOpen = false">
-            <UiField :label="t('explorer.saveName')">
-                <UiInput v-model="saveName" maxlength="120" />
-            </UiField>
-            <UiField :label="t('explorer.saveDescription')">
-                <UiInput v-model="saveDescription" maxlength="500" />
-            </UiField>
-            <p class="kept"><span v-for="metric in chosenMetrics" :key="metric.id" class="line__word line__word--small hue-violet">{{ metricLabel(metric, locale) }}</span><template v-if="chosenDimensions.length">{{ t('explorer.by') }}<span v-for="dimension in chosenDimensions" :key="dimension.id" class="line__word line__word--small hue-teal">{{ labelOf(dimension) }}</span></template></p>
-            <div class="share">
-                <UiSwitch v-model="saveShared" :label="t('explorer.shareIt')" />
-                <small>{{ t('explorer.shareNote') }}</small>
+            <div class="keeping">
+                <UiField :label="t('explorer.saveName')">
+                    <UiInput v-model="saveName" maxlength="120" />
+                </UiField>
+                <UiField :label="t('explorer.saveDescription')">
+                    <UiInput v-model="saveDescription" maxlength="500" />
+                </UiField>
+                <p class="kept"><span v-for="metric in chosenMetrics" :key="metric.id" class="line__word line__word--small hue-violet">{{ metricLabel(metric, locale) }}</span><template v-if="chosenDimensions.length">{{ t('explorer.by') }}<span v-for="dimension in chosenDimensions" :key="dimension.id" class="line__word line__word--small hue-teal">{{ labelOf(dimension) }}</span></template></p>
+                <div class="share">
+                    <UiSwitch v-model="saveShared" :label="t('explorer.shareIt')" />
+                    <small>{{ t('explorer.shareNote') }}</small>
+                </div>
             </div>
 
             <template #footer>
@@ -573,7 +575,7 @@ watch(viewOptions, (options) => {
 .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .line__says { display: flex; flex: 1 1 420px; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-block-size: 60px; min-inline-size: 0; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
 .line__word { min-block-size: 40px; padding: var(--space-1) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue, var(--control)); color: var(--violet-on); font: inherit; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
-button.line__word:hover { filter: brightness(1.12); }
+button.line__word:hover { box-shadow: 0 0 0 2px var(--text-2); }
 .line__word--when { background: var(--control); color: var(--text); }
 .line__word--small { display: inline-flex; align-items: center; min-block-size: 30px; font-size: var(--type-1); cursor: default; }
 .line__small { font-size: var(--type-3); color: var(--text-2); }
@@ -587,7 +589,7 @@ button.line__word:hover { filter: brightness(1.12); }
 .starts__one span { align-self: start; color: var(--text-2); }
 .starts__one b { color: var(--violet-lit); font-weight: var(--weight-name); }
 .starts__one i { color: var(--teal-lit); font-style: normal; font-weight: var(--weight-name); }
-.starts__one:hover { background: var(--rest-lit); }
+.starts__one:hover { box-shadow: inset 0 0 0 1px var(--edge); }
 .starts__one > svg { flex: none; }
 @media (max-width: 640px) { .starts__one { align-items: center; min-block-size: 60px; padding: var(--space-3) var(--space-4); } .starts__one span { align-self: center; } }
 .how { margin-block-start: var(--space-3); }
@@ -621,8 +623,9 @@ button.line__word:hover { filter: brightness(1.12); }
 .saved__description, .saved__author { font-size: var(--type-1); color: var(--text-3); }
 .saved__remove { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-3); cursor: pointer; }
 .saved__remove:hover { color: var(--critical); }
-.kept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-1); }
-.share { margin-block-start: var(--space-3); font-size: var(--type-2); }
+.keeping { display: grid; gap: var(--space-4); }
+.kept { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); }
+.share { font-size: var(--type-2); }
 .share small { display: block; margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 1100px) {
     .choices { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }

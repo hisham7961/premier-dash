@@ -60,7 +60,9 @@ const rows = computed(() => props.now.companies.map((one) => ({
     state: one.is_on ? (one.is_paused ? 'paused' : 'on') : 'off',
 })));
 
-const running = computed(() => rows.value.filter(({ state }) => state === 'on').length);
+const running = computed(() => (props.now.is_on ? rows.value.filter(({ state }) => state === 'on') : []));
+/** A few that it works for are named beside how many they are; many are read in the table. */
+const named = computed(() => (running.value.length <= 4 ? running.value : []));
 
 /* The same reckoning the registers make over a column, made here over how each company stands. */
 const ALL = computed(() => ['company', 'state', 'since', 'by', 'because'].map((key) => ({ key, label: say(key) })).concat([{ key: 'act', label: '' }]));
@@ -121,14 +123,15 @@ async function go() {
       </Tile>
     </template>
     <template v-if="rows.length > 0" #beside="{ grips }">
-      <Tile :hue="running > 0 && now.is_on ? 'teal' : 'graphite'" :title="say('companies')" :wide="12" :grips="grips">
-        <p class="whole__many big">{{ t('enterprise.ground.ofThem', { n: formatNumber(now.is_on ? running : 0, { locale }), all: formatNumber(rows.length, { locale }) }) }}</p>
+      <Tile :hue="running.length > 0 ? 'teal' : 'graphite'" :title="say('companies')" :wide="12" :grips="grips">
+        <p class="whole__many big">{{ t('enterprise.ground.ofThem', { n: formatNumber(running.length, { locale }), all: formatNumber(rows.length, { locale }) }) }}</p>
+        <ul v-if="named.length > 0" class="whole__names"><li v-for="row in named" :key="row.id"><bdi>{{ row.company }}</bdi></li></ul>
         <ul class="whole__dots" aria-hidden="true"><li v-for="row in rows" :key="row.id" :class="{ 'is-on': now.is_on && row.state === 'on' }" /></ul>
       </Tile>
     </template>
   </Gripping>
 
-  <PageSection framed :title="say('companies')" :subtitle="say(now.is_on ? 'companiesNote' : 'waitsForCenter')">
+  <PageSection framed :quiet="rows.length > 0" :title="say('companies')" :subtitle="say(now.is_on ? 'companiesNote' : 'waitsForCenter')">
     <!-- How nearly every company stands, said once over them. -->
     <p v-for="line in grid.forAll" :key="line" class="said">{{ line }}</p>
     <DataTable :columns="columns" :rows="rows" :state="rows.length === 0 ? 'empty' : 'ready'" :empty-text="say('noCompany')">
@@ -163,6 +166,7 @@ async function go() {
 .whole__since { margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--type-1); overflow-wrap: anywhere; }
 .whole__turn { align-self: flex-start; margin-block-start: auto; }
 .whole__many { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.whole__names { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .whole__dots { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: auto 0 0; padding: var(--space-4) 0 0; list-style: none; }
 .whole__dots li { inline-size: 26px; block-size: 26px; border: 2px solid currentColor; border-radius: 50%; }
 .whole__dots .is-on { background: currentColor; }

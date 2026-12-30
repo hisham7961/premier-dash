@@ -163,6 +163,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   String _customerLabel(Strings strings, String key) =>
       widget.auth.terminology.term('customer', strings(key), arabic: strings.isArabic);
 
+  late String _title = widget.title;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -175,13 +177,13 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       page: widget.kind.name,
       child: Scaffold(
         appBar: HeadBar(
-          title: ScreenTitle(widget.title),
+          title: ScreenTitle(_title),
           actions: [
             if (widget.filters != null && widget.askKind != null)
               AskAboutButton(
                 auth: auth,
                 filters: widget.filters!,
-                subject: AskSubject(kind: widget.askKind!, id: '$id', label: widget.title),
+                subject: AskSubject(kind: widget.askKind!, id: '$id', label: _title),
                 compact: true,
               ),
             if (widget.filters != null && kind == RecordKind.product)
@@ -190,7 +192,14 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         ),
         body: AsyncView<Map<String, dynamic>>(
           key: _reload,
-          skeleton: const LeadShape(),
+          skeleton: const PageShape(),
+          // Reached by its address it has no name yet: the record brings its own.
+          onLoaded: (data) {
+            final own = data['number'] ?? data['name'] ?? data['reference'];
+            if (widget.title.isEmpty && own is String && own != _title) {
+              setState(() => _title = own);
+            }
+          },
           load: () => switch (kind) {
             RecordKind.order => auth.records.order(id),
             RecordKind.invoice => auth.records.invoice(id),
@@ -333,7 +342,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       // for, in the first view. A credit note says so here, because it changes what the figure under it means.
       SubjectHead(
         '${customer['name'] ?? '—'}',
-        kind: _customerLabel(strings, 'invoices.customer'),
+        // A bill is owed to a supplier, whatever the field it comes in is called.
+        kind: '${data['move_type'] ?? ''}'.startsWith('in_')
+            ? strings('purchases.supplier')
+            : _customerLabel(strings, 'invoices.customer'),
         about: strings('invoices.due', {'date': formats.date(data['due_date'] as String?)}),
         states: [
           if (data['is_credit_note'] == true)
@@ -733,14 +745,17 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           if (state.isNotEmpty)
             NewsMark(strings.or('payments.states.$state', state), news: paymentNews(state)),
         ],
-        figure: Figure(
-          _Totals._of(
-            data['amount'],
-            currency: data['currency'] as String?,
-            decimals: moneyDecimals([data['currency_decimals']]),
+        // The colour is asked of the black piece it stands on, and not of the page behind it.
+        figure: Builder(
+          builder: (context) => Figure(
+            _Totals._of(
+              data['amount'],
+              currency: data['currency'] as String?,
+              decimals: moneyDecimals([data['currency_decimals']]),
+            ),
+            size: FigureSize.lead,
+            tone: inbound ? context.shades.inflow : context.shades.outflow,
           ),
-          size: FigureSize.lead,
-          tone: inbound ? context.shades.inflow : context.shades.outflow,
         ),
       ),
       Tile(
@@ -1430,20 +1445,6 @@ class _Line extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          )
-                        else if (unitMissing)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 3),
-                            child: Semantics(
-                              label: strings('orders.unitUnknown'),
-                              child: Text(
-                                '—',
-                                style: context.type.bodySmall?.copyWith(
-                                  fontSize: TypeStep.zero,
-                                  color: context.shades.text3,
-                                ),
-                              ),
-                            ),
                           ),
                         Text(
                           ' × ',
@@ -1469,6 +1470,8 @@ class _Line extends StatelessWidget {
                 ],
               ),
             ),
+            // A quantity without its unit is said in words: a dash between two figures reads as a sum.
+            if (unitMissing) aside([strings('orders.unitUnknown')]),
             if (amountOf(line) case final amount? when most > 0)
               Padding(
                 padding: const EdgeInsets.only(top: Space.two, bottom: Space.one),

@@ -69,6 +69,9 @@ const countsOtherwise = computed(() => Boolean(working.value?.ends_on && deadlin
 
 /** What the letter itself says about the day, and more than one of them is for a person to choose from. */
 const passages = computed(() => props.letter.paper?.deadlines ?? []);
+/** Once the day is settled, a passage that is also what the letter asks for is read there, word for word, and here only its place is named. */
+const asked = computed(() => (props.letter.response_due_reviewed_at && !props.letter.masked ? props.letter.requested_action ?? '' : '').split('\n').map((line) => line.trim()));
+const grounds = computed(() => passages.value.map((passage) => (passage.quote && asked.value.includes(passage.quote.trim()) ? { ...passage, quote: null } : passage)));
 const why = computed(() => {
     const { counted: period, on, position, zone } = deadline.value;
     const reviewed = props.letter.response_due_reviewed_at;
@@ -119,7 +122,7 @@ async function chosen(value) {
     </template>
 
     <template v-if="passages.length > 0 || why.length > 0" #facts>
-      <QuoteText v-for="passage in passages" :key="passage.id" class="passage" :passage="passage" />
+      <QuoteText v-for="passage in grounds" :key="passage.id" class="passage" :passage="passage" />
       <p v-for="line in why" :key="line" class="line">{{ isolateFigures(line) }}</p>
       <p v-if="mayRecordDaysOff" class="line">
         <OpenableLink :to="{ name: 'legal.calendar', query: { entity: letter.legal_entity_id } }">{{ t('legal.letter.deadline.recordDaysOff') }}</OpenableLink>

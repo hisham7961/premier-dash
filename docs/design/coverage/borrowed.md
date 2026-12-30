@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 169 | 809 | 307 |
+| Ruled paper (`paper`) | 168 | 805 | 303 |
 | A flow in bands (`flow`) | 38 | 352 | 110 |
 | A heading that states the finding (`finding`) | 55 | 104 | 57 |
-| Any of the three | 262 | 986 of 3340 | 388 |
+| Any of the three | 261 | 982 of 3343 | 384 |
 
 ## Where mending reaches furthest
 
@@ -52,7 +52,7 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/audit_pieces.dart:514`: a line between one row and the next (18 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
-- paper, `components/enterprise/opening/OpeningNeeds.vue:102`: .needs-of__others li has a line of its own (16 lines)
+- paper, `components/enterprise/blocks/FoundBlock.vue:41`: .one + .one has a line of its own (15 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -129,25 +129,25 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/fetch/ReadPage.vue:88`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:53`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
-- finding, `pages/SubscriptionsPage.vue:380`: "No movement can be measured yet" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:432`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:475`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:382`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:434`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:477`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
-- finding, `screens/insights_screen.dart:195`: "Nothing found in what could be checked" (1 lines)
+- finding, `screens/insights_screen.dart:196`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:181`: "{n} waiting" (1 lines)
 - finding, `screens/legal/company_books.dart:313`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_months.dart:275`: "{n} entries" (2 lines)
 - finding, `screens/legal/cost_of_change.dart:112`: "No amount is worked out for these" (3 lines)
 - finding, `screens/legal/risks_screen.dart:603`: "Only one of these can be charged" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
-- finding, `screens/record_detail_screens.dart:446`: "{shown} of the {total} lines of this entry are shown" (1 lines)
+- finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:750`: "This report cannot be answered yet" (1 lines)
-- finding, `screens/subscriptions_screen.dart:729`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:732`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (3 lines)
 
 ## Entrance (4 of 52 lines)
@@ -160,7 +160,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Dashboard and analysis (51 of 161 lines)
+## Dashboard and analysis (51 of 162 lines)
 
 Built of the new parts, and not finished:
 
@@ -168,7 +168,7 @@ Built of the new parts, and not finished:
 - `web:statistics`: paper ×2; first components/AnalysisView.vue:385
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:385
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
-- `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:380
+- `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
 - `web:reports`: paper ×4; first pages/ReportsPage.vue:1137
 - `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:385
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
@@ -180,13 +180,13 @@ Built of the new parts, and not finished:
 - `phone:ExplorerScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:ExportsScreen`: finding ×1; first screens/exports_screen.dart:302
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:160
-- `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:195
-- `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:446
+- `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:196
+- `phone:RecordDetailScreen`: finding ×1, paper ×2, flow ×2; first screens/record_detail_screens.dart:458
 - `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:750
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:160
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:495
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:495
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:729
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:732
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1; first kit/rows.dart:160
 - `phonesheet:legal.letter.write.leave@steps`: paper ×1; first kit/rows.dart:160
@@ -387,7 +387,7 @@ Built of the new parts, and not finished:
 - `web:legal.filing.adjustments`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.filing.connections`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:legal.entity-day`: paper ×1; first pages/legal/EntityDayPage.vue:272
-- `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:214
+- `web:legal.redacted-copy`: paper ×1; first pages/legal/RedactedCopyPage.vue:215
 - `web:legal.onboarding.steps`: paper ×1; first components/legal/WaitingChanges.vue:62
 - `web:legal.duty`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:legal.jurisdiction`: paper ×2; first components/legal/law/RuleLines.vue:61
@@ -500,7 +500,7 @@ Built of the new parts, and not finished:
 
 And 69 that wait for their redesign.
 
-## Enterprise center (V7) (63 of 229 lines)
+## Enterprise center (V7) (59 of 230 lines)
 
 Built of the new parts, and not finished:
 
@@ -508,7 +508,6 @@ Built of the new parts, and not finished:
 - `web:enterprise.account`: finding ×1, paper ×1; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: paper ×1; first components/layout/SheetPart.vue:37
 - `web:enterprise.experiment`: paper ×1; first components/layout/SheetPart.vue:37
-- `web:enterprise.request`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
 - `web:enterprise.catalogue`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.keeping`: paper ×2; first components/layout/LeadArea.vue:132
 - `web:enterprise.holders`: paper ×2; first components/layout/LeadArea.vue:132
@@ -522,13 +521,10 @@ Built of the new parts, and not finished:
 - `web:enterprise.authority`: paper ×2; first components/layout/LeadArea.vue:132
 - `part:enterprise/AreasOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
 - `part:enterprise/CompaniesOfTheCenter`: paper ×1; first components/layout/SheetPart.vue:37
-- `part:enterprise/ViewPage`: paper ×5, flow ×5; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/NoAnswer`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
-- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
-- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:102
-- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:246
+- `part:enterprise/ViewPage`: paper ×4, flow ×5; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×3; first components/enterprise/opening/OpeningDrawing.vue:275
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:495
 
@@ -556,7 +552,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (225 of 1288 lines)
+## Between the centers (225 of 1289 lines)
 
 Built of the new parts, and not finished:
 

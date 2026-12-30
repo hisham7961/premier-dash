@@ -45,11 +45,11 @@ const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
 /*
  * A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.". Its
  * last full stop belongs to nobody in a line that runs the other way, and is painted before the name. A number alone ends the
- * name, for what follows a name in a sentence is as often an amount.
+ * name, for what follows a name in a sentence is as often an amount; after "of" it is a part of it, as in "Box of 24".
  */
 const PART = /[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-\/._][A-Za-z\d]+)*/;
 const SHORT = /(?:[A-Za-z]\.){2,}/;
-const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}))+)`);
+const NAME = new RegExp(`(?:${SHORT.source}|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-\\/._][A-Za-z\\d]+)*(?:,? (?:& )?(?:${SHORT.source}|${PART.source}|(?<= of )\\d+))+)`);
 const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
 const NAME_WORD_OR_FIGURE = new RegExp(`${NAME.source}|${WORD_OR_FIGURE.source}`, 'g');
 const RUNS_THE_OTHER_WAY = /[\u0590-\u08ff]/;

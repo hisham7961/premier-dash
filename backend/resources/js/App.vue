@@ -85,7 +85,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 </div>
             </TopBar>
             <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
-            <div v-if="!bare" class="shell__scope"><div id="row-scope" /></div>
+            <section v-if="!bare" class="shell__scope" :aria-label="t('app.scopeRow')"><div id="row-scope" /></section>
 
             <AlertBanner
                 v-if="!ui.online"

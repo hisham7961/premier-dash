@@ -28,7 +28,7 @@ const drawn = computed(() => {
 
 <template>
   <figure ref="host" class="course">
-    <svg :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="label">
+    <svg class="fits" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="label">
       <defs><pattern id="course-unseen" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" class="unseen" /></pattern></defs>
       <rect :x="drawn.end" y="22" :width="Math.max(0, drawn.now - drawn.end)" :height="height - 48" rx="10" fill="url(#course-unseen)" />
       <path :d="`${drawn.line}V${height - 26}H${drawn.points[0].x}Z`" class="under" />

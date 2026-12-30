@@ -135,9 +135,9 @@ function leave() {
     justify-content: flex-end;
     gap: var(--space-2);
     width: 100%;
-    padding-block: var(--space-3);
-    background: var(--bg);
-    border-block-start: 1px solid var(--border);
+    padding: var(--space-3) var(--space-4);
+    background: var(--up);
+    border-radius: var(--corner-inner);
 }
 .writing__foot p { flex: 1 1 12rem; margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 </style>

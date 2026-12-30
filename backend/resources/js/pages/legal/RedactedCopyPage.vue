@@ -191,6 +191,7 @@ async function make() {
     white-space: pre-wrap;
     /* A paper in both languages: each line runs the way it is written. */
     unicode-bidi: plaintext;
+    text-align: start;
     overflow-wrap: anywhere;
     font-size: var(--type-2);
     line-height: var(--leading-read);

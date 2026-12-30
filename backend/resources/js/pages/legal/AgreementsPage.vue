@@ -76,7 +76,7 @@ const notes = computed(() => [
           </AnswerLead>
         </template>
         <template #beside="{ grips }">
-          <Tile v-if="worst" rank="signal" :title="t('legal.folder.lacksMost')" :wide="12" :grips="grips">
+          <Tile v-if="worst" rank="signal" :title="t('legal.folder.lacksMost')" :to="page(worst)" :wide="12" :grips="grips">
             <p class="worst"><OpenableName :to="page(worst)"><bdi>{{ agreementName(worst, t) }}</bdi></OpenableName></p>
             <p>{{ lacking(worst) }}</p>
           </Tile>

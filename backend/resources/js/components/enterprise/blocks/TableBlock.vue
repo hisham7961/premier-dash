@@ -12,6 +12,7 @@ import { computed, inject } from 'vue';
 import DataTable from '../../DataTable.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import OpenableName from '../../OpenableName.vue';
+import RowFacts from './RowFacts.vue';
 import RowsAndReading from './RowsAndReading.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
@@ -99,6 +100,7 @@ const isMissing = (value) => value === null || value === undefined || (typeof va
 const unknown = computed(() => (props.block.rows.length < 2 ? [] : grid.value.columns.slice(1).filter(({ key }) => key !== sorted.value.key && props.block.rows.every(({ cells }) => isMissing(cells[key])) && !props.block.sums?.[key])));
 const forAll = computed(() => [
     ...grid.value.forAll.map((one) => isolateFigures(one)),
+    ...(nothings.value.length > 0 ? [isolateFigures(t('enterprise.ground.noneOf', { names: formatList(nothings.value.map(({ cells }) => nameOf(cells)), locale.value) }))] : []),
     ...(unknown.value.length > 0 ? [isolateFigures(t('enterprise.ground.unknownHere', { names: formatList(unknown.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
     ...(estimates.value.length > 0 ? [isolateFigures(t('enterprise.ground.estimatedHere', { names: formatList(estimates.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
 ]);
@@ -115,6 +117,8 @@ const AS_A_SENTENCE = 48;
 /** A column the server does call a main one has to be a reading, not a sentence, before it leaves the grid. */
 const AS_A_READING = 120;
 const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.cells[column.key] ?? null) ?? '').length);
+/** Words nearly every row shares: the rows where they differ say so under their name, and the column, empty but for them, is not there. */
+const asExceptions = computed(() => grid.value.columns.slice(1).filter((column) => column.type === 'words' && !column.is_main && grid.value.usual[column.key] !== undefined && !ordersBy(column)));
 /** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. */
 const A_LINE = 28;
 /** Names of more than a line, beside columns enough to press them: the name keeps the width of a line, and the table runs sideways before a name stands in six. */
@@ -132,7 +136,7 @@ const asNotes = computed(() => {
     // A table whose every column but the name would leave is a list of readings and keeps its last column.
     return moved.length >= grid.value.columns.length - 1 ? moved.slice(0, -1) : moved;
 });
-const notesOf = (row) => asNotes.value
+const notesOf = (row) => [...new Set([...asExceptions.value, ...asNotes.value])]
     .map((column) => [column, isQuiet(column.key, row[column.key]) ? null : textOf(column, row[column.key] ?? null)])
     .filter(([, said]) => said).map(([column, said]) => isolateFigures(`${sentenceOf(column.title, locale.value)}: ${said}`));
 
@@ -152,17 +156,33 @@ const measured = computed(() => {
 /** A column whose every figure is an estimate says it under the table and not at each of them. */
 const estimates = computed(() => props.block.columns.filter(({ key, type }) => type === 'figure' && areAllEstimates(props.block.rows.map(({ cells }) => cells[key]))));
 const isEstimated = (key) => estimates.value.some((one) => one.key === key);
-const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
+const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !asExceptions.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
     ...(measured.value?.key === column.key ? { share: measured.value.share, hue: measured.value.hue } : {}),
     key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     prose: at > 0 && column.type === 'words' && Math.max(0, ...lettersOf(column)) > A_LINE, nowrap: ['day', 'moment'].includes(column.type), sortable: ordersBy(column), primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
 })));
-const rows = computed(() => props.block.rows.map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
+/** Rows of which nothing is known but that there is none of them are named once under the table, two and more of them, where all rows are here. */
+const isNothing = ({ cells, link, tone }) => !link && !tone && props.block.columns.slice(1).every(({ key }) => isMissing(cells[key]) || placeOf(cells[key]) === 0) && props.block.columns.slice(1).some(({ key }) => placeOf(cells[key]) === 0);
+const nothings = computed(() => {
+    const none = (props.block.pages ?? 1) > 1 || sorted.value.key ? [] : props.block.rows.filter(isNothing);
+
+    return none.length > 1 && none.length < props.block.rows.length ? none : [];
+});
+const rows = computed(() => props.block.rows.filter((row) => !nothings.value.includes(row)).map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
 const totals = computed(() => (Object.keys(props.block.sums ?? {}).length > 0 ? props.block.sums : null));
 const meta = computed(() => ({ page: props.block.page, last_page: props.block.pages, per_page: question?.asked.value.size ?? 25, total: props.block.all }));
 const figures = computed(() => props.block.columns.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map(({ cells }) => ({ label: nameOf(cells), metric: cells[key] })))
     .filter(({ metric }) => metric));
+/** A single row is read as what it says. What the opening told by the same name and with the same figure is not told again. */
+const isOne = computed(() => props.block.rows.length === 1 && (props.block.pages ?? 1) <= 1 && props.block.columns.length > 2 && totals.value === null);
+const toldAbove = inject('enterprise.above', null);
+const ofOne = computed(() => (isOne.value ? props.block.columns.slice(1).filter(({ key, type }) => {
+    const cell = props.block.rows[0].cells[key];
+    if (cell === null || cell === undefined) return false;
+
+    return !(type === 'figure' && toldAbove?.value.some((tile) => tile.key === key && isAvailable(cell) && tile.value?.value === cell.value));
+}).map((column) => ({ ...column, label: sentenceOf(column.title, locale.value), isLong: column.type === 'words' && (textOf(column, props.block.rows[0].cells[column.key]) ?? '').length > A_LINE })) : []));
 /** Rows that are worked through one by one are read beside their list, where there is room for both. */
 const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
 const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((column) => {
@@ -186,8 +206,16 @@ const nameOf = (cells) => {
 </script>
 
 <template>
-  <div class="rows" :class="{ 'rows--longNames': hasLongNames }">
+  <div class="rows" :class="{ 'rows--longNames': hasLongNames, 'rows--noted': asNotes.length > 0 }">
     <RowsAndReading v-if="isWorked" :columns="grid.columns" :rows="block.rows" :label="sentenceOf(block.title, locale)" :text-of="textOf" :is-missing="isMissing" :sorted="question?.asked.value.sort ?? null" :orders="orders" @order="question.narrow({ sort: $event || null, page: null })" />
+    <RowFacts v-else-if="isOne" :name="isolateFigures(textOf(block.columns[0], block.rows[0].cells[block.columns[0].key]) ?? t('enterprise.ground.unnamed'))" :link="block.rows[0].link" :columns="ofOne">
+      <template #cell="{ column }">
+        <span v-if="column.type === 'figure' && isMissing(block.rows[0].cells[column.key])" class="rows__none">{{ t('metric.unavailable') }}</span>
+        <ViewFigure v-else-if="column.type === 'figure'" :metric="block.rows[0].cells[column.key]" />
+        <StatusChip v-else-if="column.type === 'state'" :tone="chipOf(block.rows[0].cells[column.key].tone)" :label="textOf(column, block.rows[0].cells[column.key])" />
+        <template v-else>{{ isolateFigures(textOf(column, block.rows[0].cells[column.key])) }}</template>
+      </template>
+    </RowFacts>
     <template v-else-if="isNames">
       <div v-if="orders.length > 1 || columns[1]" class="rows__over">
         <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
@@ -247,7 +275,7 @@ const nameOf = (cells) => {
  */
 .rows__notes { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 /* A name and its notes want the room a sentence was taking in a column of its own. */
-@media (min-width: 641px) { .rows:has(.rows__notes) :deep(td:first-child) { min-width: 22rem; } }
+@media (min-width: 641px) { .rows--noted :deep(td:first-child) { min-width: 22rem; } }
 /* Where the reading is all the row has beside its name, it has the width the columns were taking. */
 .rows:has(.rows__notes) :deep(tr > td:first-child:last-child) .rows__notes { max-inline-size: 110ch; }
 @media (min-width: 641px) { .rows--longNames :deep(td:first-child) { min-width: 18rem; } }

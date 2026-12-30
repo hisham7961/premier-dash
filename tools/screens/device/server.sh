@@ -31,7 +31,7 @@ now=$(cat "$world/now")
 export APP_URL="http://127.0.0.1:$port" PHP_CLI_SERVER_WORKERS=6 TOUR_NOW="$now"
 nohup php -d opcache.enable_cli=1 -d opcache.max_accelerated_files=30000 -S "127.0.0.1:$port" -t public ../tools/screens/tour/serve.php > "$home/server.log" 2>&1 < /dev/null &
 echo $! > "$home/server.pid"
-for _ in $(seq 60); do curl -sf -o /dev/null -m 10 "http://127.0.0.1:$port/up" && break; sleep 1; done
-# What the telephone will do first.
-said=$(curl -s -m 30 -H 'Accept: application/json' -H 'Content-Type: application/json' -d "{\"email\":\"$name\",\"password\":\"$word\",\"device_name\":\"Android phone\"}" "http://127.0.0.1:$port/api/v1/auth/login")
+for _ in $(seq 60); do curl -sf -o /dev/null -m 60 "http://127.0.0.1:$port/up" && break; sleep 1; done
+# What the telephone will do first. Beside it the app is being built, and the machine has four processors at most for both.
+said=$(curl -s -m 240 --retry 3 --retry-all-errors -H 'Accept: application/json' -H 'Content-Type: application/json' -d "{\"email\":\"$name\",\"password\":\"$word\",\"device_name\":\"Android phone\"}" "http://127.0.0.1:$port/api/v1/auth/login")
 case $said in *'"token"'*) echo "The world stands on http://127.0.0.1:$port, and its owner can sign in." ;; *) echo "Nobody can sign in: ${said:0:300}"; tail -20 "$home/server.log"; exit 1 ;; esac
