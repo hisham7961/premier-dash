@@ -18,7 +18,7 @@ import Tile from '../../layout/Tile.vue';
 import TurnBands from './TurnBands.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
-import { unitOf } from '../../../lib/enterprise/figures.js';
+import { placeOf, unitOf } from '../../../lib/enterprise/figures.js';
 import { hueOfFigure } from '../../../lib/enterprise/matters.js';
 import { areAllEstimates } from '../../../lib/enterprise/composition.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -31,7 +31,9 @@ const { read } = useTiles();
 const heading = useId();
 
 const lead = computed(() => read(props.opening.lead));
-const beside = computed(() => props.opening.beside.map(read));
+/** Whatever has a picture of its own stands first, in the tallest block: a figure alone would leave the most of it empty. */
+const isDrawn = ({ hasCourse, value }) => hasCourse || (unitOf(value) === 'percent' && placeOf(value) >= 0 && placeOf(value) <= 100) || (unitOf(value) === 'count' && placeOf(value) > 0 && placeOf(value) <= 400);
+const beside = computed(() => props.opening.beside.map(read).sort((one, other) => Number(isDrawn(other)) - Number(isDrawn(one))));
 const signal = computed(() => (props.opening.signal ? read(props.opening.signal) : null));
 const turn = computed(() => { const { turn: own } = props.opening; return own ? { to: read(own.to), plus: own.plus.map(read), less: own.less.map(read) } : null; });
 const figure = computed(() => (props.opening.figure ? read(props.opening.figure) : null));

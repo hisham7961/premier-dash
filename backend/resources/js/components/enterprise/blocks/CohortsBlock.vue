@@ -75,7 +75,7 @@ table { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 
 th { padding: var(--space-2) var(--space-2); font-weight: var(--weight-name); text-align: start; white-space: nowrap; color: var(--text-3); }
 tbody th { color: var(--text); }
 td { padding: var(--space-2) var(--space-2); white-space: nowrap; color: var(--text); border-radius: var(--corner-mark); }
-.cohorts__end { text-align: end; }
+.cohorts__end { text-align: var(--side-of-figures); }
 .cohorts__none { color: var(--text-3); }
 .cohorts__cell--1 { background: color-mix(in srgb, var(--teal-hue) 8%, var(--tile)); }
 .cohorts__cell--2 { background: color-mix(in srgb, var(--teal-hue) 15%, var(--tile)); }

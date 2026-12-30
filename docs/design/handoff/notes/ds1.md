@@ -98,3 +98,13 @@ Proof RUN 52636972454 (ten pages of the third hand) is worked through; its reaso
 - The phone's own `isolateFigures` (Dart) does not know the size in a name nor an address yet.
 
 Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 and strategy-c67498a1). On brand, brands and rivalsChanges what they call gone was opened by hand and stands; the rest is replaced by the proof of this hand.
+
+## Judged (30 December, judge-ds1, second half: knowledge, sources, readPage, watchlists, watchlist, watched, research, run, finds, find, coverage, exclusions, budget, accountability)
+
+- The fourteen pass and have their words, and 89 parts, dialogs, filters and tabs of them in `done/shared.ds1.json`. Those lines still want the builder's words (`mine.mjs ds1 --words`, then `line.mjs shared ds1 --same`).
+- Changed so much while judging that somebody else looks once more: `readPage` (facts lead, `fetch/SaidOnPage`, not judged by its maker), `research` (register of searches folded, open when narrowed), `run`, `exclusions`.
+- A company with nothing yet: watchlists, finds and research show no filter, no register and no words sent; the profile says what falls short once, on the mark that opens it.
+- `EveryCompany`: ceilings first, the free limits folded, open while everything rests. A budget that is decided on stands before the note. `MovedField`: each price at the end of its own bar.
+- Not seen, so not judged: the form that takes a calibration, accepting a model, "the same as" of a find, the tabs of an import, the version chosen to compare with, `ValueBeside`, `TheRest`, `CalibrationRows`: the invented world does not lead there.
+- `strategy.spend` still says "for the 1 days left" in the basis of a figure (written by the server), and the phone says "1 day" with its plural in the budget.
+- Of the proof strategy-a5a41189 the reasons for budget and knowledge are written; the lists of statements were read beside the release before and hold the same (35 waiting; 50 and 29 of all). What it still names is replaced by the proof of this hand.

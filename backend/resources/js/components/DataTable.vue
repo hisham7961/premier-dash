@@ -7,7 +7,7 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric, sentence, prose, pick, nothing, share, hue }
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose, under, pick, nothing, share, hue }
  *
  * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
  * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
@@ -16,6 +16,9 @@
  * reader got the words in the wrong order with the figure at the wrong end. A numeric column
  * whose cells are sentences declares `sentence: true` and takes the digits without the
  * direction.
+ *
+ * `under` is a column of remarks: it stands as a line under its row with its name over it, so that the figures keep the width. On a phone it is
+ * one of the lines of the opened row, like any other.
  *
  * `pick` is the column of boxes that choose rows: on a phone the box stands in the corner of the card.
  * `figure` names the one that stands beside the name on a phone: the day a duty is due on, what a line comes to. `beside` names the one under it:
@@ -137,6 +140,15 @@ const primaryKey = computed(() => {
 });
 
 const isSmall = useNarrow('row');
+const across = computed(() => props.columns.filter((column) => isSmall.value || !column.under));
+const beneath = computed(() => (isSmall.value ? [] : props.columns.filter(({ under }) => under)));
+/** The remarks of one row, each over its part of the columns. One that says nothing leaves its room to the others. */
+function remarksOf(row) {
+    const said = beneath.value.filter(({ key }) => ![null, undefined, ''].includes(row[key]));
+    const [each, over] = [Math.max(1, Math.floor(across.value.length / said.length)), across.value.length % said.length];
+
+    return said.map((column, at) => ({ column, span: each + (at < over ? 1 : 0) }));
+}
 const isFolded = computed(() => isSmall.value && props.columns.filter(({ pick }) => !pick).length > 4);
 const places = computed(() => {
     if (!isFolded.value) return {};
@@ -194,7 +206,7 @@ function ariaSort(column) {
             <thead>
                 <tr>
                     <th
-                        v-for="column in columns"
+                        v-for="column in across"
                         :key="column.key"
                         scope="col"
                         :style="column.width ? { width: column.width } : undefined"
@@ -221,9 +233,8 @@ function ariaSort(column) {
                 </tr>
             </thead>
             <tbody>
+                <template v-for="row in shown" :key="row[rowKey]">
                 <tr
-                    v-for="row in shown"
-                    :key="row[rowKey]"
                     :ref="withinReach"
                     :data-leads="leads(row) ? 'yes' : null"
                     :class="{ 'tr--link': leads(row), 'tr--total': addsUp?.(row), 'tr--open': opened.has(row[rowKey]) }"
@@ -231,7 +242,7 @@ function ariaSort(column) {
                     @keydown.enter.self="leads(row) ? $router.push(leads(row)) : null"
                 >
                     <td
-                        v-for="column in columns"
+                        v-for="column in across"
                         :key="column.key"
                         :data-label="column.label"
                         :class="[
@@ -270,11 +281,18 @@ function ariaSort(column) {
                         ><UiIcon name="down" :size="18" /></button>
                     </td>
                 </tr>
+                <tr v-if="beneath.length > 0 && remarksOf(row).length > 0" class="tr--under">
+                    <td v-for="{ column, span } in remarksOf(row)" :key="column.key" :colspan="span" :data-label="column.label">
+                        <span class="under__name">{{ column.label }}</span>
+                        <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]"><bdi>{{ row[column.key] }}</bdi></slot>
+                    </td>
+                </tr>
+                </template>
             </tbody>
             <tfoot v-if="totals">
                 <tr>
                     <td
-                        v-for="(column, index) in columns"
+                        v-for="(column, index) in across"
                         :key="column.key"
                         :data-label="column.label"
                         :class="[
@@ -397,6 +415,9 @@ function ariaSort(column) {
 }
 .tr--link { cursor: pointer; }
 /* Drawn inside the row: the frame round the table cuts off what stands out of it. */
+/* A remark belongs to the row over it: it stands close under it, begins where the row begins and is quieter. */
+.table .tr--under > td { padding-block-start: 0; vertical-align: top; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
+.under__name { display: block; color: var(--text-3); font-size: var(--type-0); }
 .tr--link:focus-visible { outline-offset: -2px; }
 .table .align-start { text-align: start; }
 .table .align-end { text-align: end; }
@@ -432,7 +453,7 @@ function ariaSort(column) {
     .table thead th:last-child { border-start-end-radius: var(--corner-tile); }
     .table-wrap--runs .table tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--ground); }
     .table-wrap--runs .table thead tr > :first-child { z-index: 3; }
-    .table tbody tr:hover > td { background: var(--up); }
+    .table tbody tr:hover > td, .table tbody tr:hover + .tr--under > td, .table tbody tr:has(+ .tr--under:hover) > td { background: var(--up); }
     .table tbody tr:hover > :first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); }
     .table tbody tr:hover > :last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
     .table tbody tr:last-child > :first-child { border-end-start-radius: var(--corner-tile); }

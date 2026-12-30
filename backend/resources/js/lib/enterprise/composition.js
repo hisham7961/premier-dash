@@ -295,7 +295,7 @@ export function composed(given, view) {
         if (question !== null) return { opening: { register, needs, stands: null, drawing: { kind: 'figures', title: question.title, tiles: question.tiles } }, rest: blocks.filter((block) => !isTold(block)) };
         // Things that come on a day are laid along the days, and the first of them is what the view is about.
         const days = register.kind === 'table' && hint.days ? register.rows.filter(({ cells }) => cells[hint.days]) : [];
-        if (days.length > 1) return { opening: { register, needs, stands: null, drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => !isTold(block)) };
+        if (days.length > 1) return { opening: { register, needs, stands: null, first: hint.isFirst ? register.rows[0] : null, says: hint.says ?? [], drawing: null, days: days.map(({ key, cells }) => ({ key, title: cells[register.columns[0].key], day: cells[hint.days] })).sort((one, other) => one.day.localeCompare(other.day)) }, rest: blocks.filter((block) => !isTold(block)) };
         const points = hint.points && register.kind === 'table' ? pointsOf(register, hint.points) : null;
         if (points !== null) return { opening: { register, needs, stands: null, isCounted: false, drawing: { kind: 'points', block: register, ...points } }, rest: blocks.filter((block) => !isTold(block)).map((block) => (block === register ? { ...block, isDrawn: true } : block)) };
         const stands = register.kind === 'table' ? standsOf(register) : null;

@@ -71,7 +71,8 @@ const send = (body) => api.post(`/budgets/${chosen.value.budget.id}/${chosen.val
       v-if="chosen" open :title="t(`strategy.spend.budgets.${chosen.words}Title`)" :body="t(`strategy.spend.budgets.${chosen.words}Body`)" :action="t(`strategy.spend.budgets.${chosen.words}`)"
       :danger="chosen.danger ?? false" :fields="notes" :send="send" :said="t(`strategy.spend.budgets.${chosen.said}`)" @close="act = null" @done="emit('changed')"
     >
-      <template #aside><BudgetRow :budget="chosen.budget" :sources="choices.sources" plain /></template>
+      <!-- What is decided on is read before the note is asked for. -->
+      <BudgetRow :budget="chosen.budget" :sources="choices.sources" plain />
     </ActForm>
   </CenterRegion>
 </template>

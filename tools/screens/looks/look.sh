@@ -4,6 +4,7 @@
 #   tools/screens/looks/look.sh access 1/2 HOME OUT      what axe-core finds on every page of this release: names, roles, order, contrast
 #   tools/screens/looks/look.sh speed  1/1 HOME OUT      how quickly the pages of both come, and how evenly they move
 #   tools/screens/looks/look.sh films  1/3 HOME OUT      the same way through both, filmed: 1 at a desk, 2 on a telephone's width, 3 the app
+#   tools/screens/looks/look.sh guide  1/1 HOME OUT      the pictures of the user guide, of this release
 #
 # HOME is the folder that `proof/prepare.sh` laid out. What is measured or found is for whoever reads it: this ends well whatever it was.
 set -euo pipefail
@@ -22,7 +23,7 @@ release() { # NAME TREE PORT
 }
 servers=(); trap 'kill "${servers[@]}" 2>/dev/null || true; rm -f "$out"/*.up "$out"/*.log' EXIT
 release after "$own" 8402
-[ "$what" = access ] || release before "$before" 8401
+case $what in access|guide) ;; *) release before "$before" 8401 ;; esac
 
 look=(--tokens="$tokens" --playwright="$playwright/" --now="$now")
 case $what in
@@ -35,6 +36,8 @@ case $what in
     speed)
         node "$here/../speed.mjs" --before=8401 --after=8402 "${look[@]}" --out="$out" / /finance /orders /customers /inventory /reports /insights /legal /strategy /workforce /enterprise /settings
         cat "$out/speed.md" ;;
+    guide)
+        node "$here/../guide.mjs" --port=8402 "${look[@]}" --out="$out/pictures" | tee "$out/guide.md" || true ;;
     films)
         if [ "$part" = 3 ]; then
             cp "$own"/mobile/test/{film,live_app}.dart "$before/mobile/test/"

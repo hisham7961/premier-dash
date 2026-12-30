@@ -1,0 +1,65 @@
+{
+  "dialog:legal.books.rights.close": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "Whose amounts should not be read by everybody?",
+      "leads": "The choice of the account",
+      "why": "One account is chosen by number and name, and the form says that only those with the right still read its entries, and every total it is part of is withheld with it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.books.rights.open": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "May this account be read by everybody again?",
+      "leads": "The account by its number and its name",
+      "why": "The account whose amounts were kept to some people is named before it is opened to all, for the list behind the form shows several, and the reason stays with it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "form:ActDialog": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "What am I about to do, and to what?",
+      "leads": "The name of the act, and under it what it is done to",
+      "why": "The title names the act and the line under it the record, the entry or the month it is done to, because the list behind the form is dimmed. What follows from it stands beside the button and is read with it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:ActForm": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "What does this act still have to know?",
+      "leads": "The first field that has to be filled in",
+      "why": "What nobody has to give is folded behind one line that names it, short answers stand beside each other and long words take the width; the record the act is done to goes to the head of the form."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/ClosedAccounts": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The accounts that only some may read stand apart from the others by name alone in a list of their own, so that it is known something is withheld without its amount."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  }
+}

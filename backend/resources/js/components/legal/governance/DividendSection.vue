@@ -68,7 +68,7 @@ const canAdd = computed(() => canWrite.value && dividend.value.state === 'due' &
     :title="t('legal.dividend.payment.title')" :rows="payments" :earlier="takenBack" :empty="t('legal.dividend.payment.none')"
   >
     <template v-if="canAdd" #actions><UiButton size="sm" @click="writePayment(act)">{{ t('legal.dividend.payment.add') }}</UiButton></template>
-    <template v-if="canWrite" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="takeBackPayment(row.payment)">{{ t('legal.dividend.payment.back') }}</UiButton></template>
+    <template v-if="canWrite" #acts="{ row }"><UiButton size="sm" variant="ghost" @click="takeBackPayment(row.payment, row)">{{ t('legal.dividend.payment.back') }}</UiButton></template>
   </RecordRows>
 </template>
 

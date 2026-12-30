@@ -65,13 +65,16 @@ const currency = computed(() => props.drawing.metric?.currency ?? props.lead.val
 /** A cost in its own colour, the goods first; three that follow each other are never one. */
 const COSTS = ['amber', 'coral', 'orchid', 'sky', 'teal', 'azure', 'coral', 'orchid', 'sky', 'teal'];
 
+/** What a cost is called decides its colour, so that the goods or a fee are the same colour on every page they are taken from. */
+const COST = { paid_from_bank: 'coral', store_given_back_of_orders: 'teal', store_goods_cost: 'amber', store_marketplace_fees: 'coral', store_payment_fees: 'orchid', store_delivery_cost: 'sky', store_way_back_cost: 'teal', store_lost_to_disputes: 'graphite', ad_spend: 'coral', goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite' };
+
 const way = computed(() => (props.drawing.kind === 'steps' ? wayOf(block.value) : null));
 const unknownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) === null).map(({ title: name }) => words(name)) : []));
 const knownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) !== null) : []));
 const money = computed(() => (props.drawing.kind === 'steps' ? block.value.from.value.currency ?? '' : currency.value));
 const falls = computed(() => ({
     sources: [{ key: 'from', name: words(block.value.from.title), value: block.value.from.value.value, say: amount(block.value.from.value), hue: 'violet' }],
-    drops: knownSteps.value.filter(({ value }) => placeOf(value) !== 0).map((step, at) => ({ key: step.key ?? String(at), name: words(step.title), value: withoutSign(step.value.value), say: amount(step.value), hue: step.key === 'paid_from_bank' ? 'coral' : COSTS[at] })),
+    drops: knownSteps.value.filter(({ value }) => placeOf(value) !== 0).map((step, at) => ({ key: step.key ?? String(at), name: words(step.title), value: withoutSign(step.value.value), say: amount(step.value), hue: COST[step.key] ?? COSTS[at] })),
     goal: { name: words(block.value.to.title), say: amount(block.value.to.value), share: block.value.to.share ? formatPercent(block.value.to.share, { locale: locale.value, decimals: 1 }) : null, hue: 'azure' },
     total: block.value.from.value.value,
 }));
@@ -129,7 +132,7 @@ const standing = computed(() => (props.drawing.kind === 'stands' ? props.drawing
 const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
 const PARTS = { in_force: 'teal', waiting: 'amber', draft: 'graphite', answering: 'teal', old: 'amber', never: 'coral', new: 'orchid', again: 'violet' };
-const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'graphite', dispute: 'coral', share: 'violet', free: 'azure', reserved: 'violet', damaged: 'coral', late: 'coral', this_month: 'amber', next_month: 'orchid', later: 'azure', no_day: 'graphite', critical: 'coral', high: 'amber', medium: 'sky' };
+const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite', share: 'violet', free: 'azure', reserved: 'violet', damaged: 'coral', late: 'coral', this_month: 'amber', next_month: 'orchid', later: 'azure', no_day: 'graphite', critical: 'coral', high: 'amber', medium: 'sky' };
 const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
 
 const targets = computed(() => (props.drawing.kind === 'targets' ? props.drawing.rows.map((one, at) => ({ key: one.key, title: words(one.title), link: one.link, value: one.now, of: one.goal, isPast: props.drawing.isPast, beyond: one.tone === 'watch' || one.tone === 'act' ? 'coral' : 'teal', from: one.from, soon: one.soon, hue: hueOf(at) })) : []));
@@ -274,7 +277,7 @@ const table = computed(() => {
 .drawn__way h3 { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); }
 @media (max-width: 760px) { .drawn__way section + section { padding: var(--space-5) 0 0; border-inline-start: 0; border-block-start: 1px dashed var(--edge); } }
 .drawn__rose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); }
-.drawn__rose ul { display: grid; flex: 1 1 260px; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.drawn__rose ul { display: grid; flex: 0 1 420px; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .drawn__rose li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3); }
 .drawn__rose i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--hue); }
 .drawn__rose i.is-none { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4.5px); }
@@ -282,6 +285,7 @@ const table = computed(() => {
 .drawn__among { display: grid; gap: var(--space-3); }
 /* Few enough to be counted: each is a stave, and those that are meant stand in their colour. */
 .drawn__each { display: flex; gap: var(--space-1); block-size: 132px; }
+@media (min-width: 641px) { .drawn__each--tall:not(.drawn__each--many) { block-size: 220px; } }
 .drawn__each i { flex: 1 1 0; max-inline-size: 34px; border-radius: var(--corner-mark); background: var(--rest); }
 .drawn__each i.is-of { background: var(--hue); }
 .drawn__count { display: grid; gap: var(--space-4); margin: 0; }

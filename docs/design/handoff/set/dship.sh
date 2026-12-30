@@ -5,6 +5,7 @@ set -euo pipefail
 S=/tmp/premier-v4
 cd "$S/wt/design"
 if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished"; exit 4; fi
+if git grep -nE '^[^@/*{}]*[^@/*{};[:space:]][^@/*{}]*[[:space:]]@(media|container|supports)[ (]' -- 'backend/resources/**.vue' 'backend/resources/**.css'; then echo "A rule of style with @media or @container behind its name cannot be built: the @… comes first, the rule stands in it"; exit 4; fi
 if git grep -nE '^(<<<<<<<|>>>>>>>) |^={7}$' -- . ':!*.lock'; then echo "These lines are what git leaves at a conflict"; exit 4; fi
 git ls-files '*.json' | python3 -c "
 import json, sys
@@ -16,7 +17,9 @@ if [ -n "$(git status --porcelain)" ]; then echo "The tree is not clean:"; git s
 base=$(git merge-base HEAD origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
 pat="$(paste -sd'|' "$S/private-words.txt" 2>/dev/null || echo no-private-words)"
 if git grep -nIEi -- "$pat" $(git rev-parse HEAD) -- . ':!*.lock' 2>/dev/null | grep -q .; then echo "A REAL NAME IS IN THE TREE"; exit 4; fi
-if [ -x "$S/tools/gitleaks" ] && ! "$S/tools/gitleaks" git --redact --no-banner --config .gitleaks.toml --log-opts="$base..HEAD" . > "$S/tmp/gitleaks-design.out" 2>&1; then
+# What was sent on before was looked through then, and GitHub looks through all of it.
+sent=$(git rev-parse -q --verify refs/remotes/origin/claude/optimistic-ramanujan-uwm3kg || echo "$base")
+if [ -x "$S/tools/gitleaks" ] && ! "$S/tools/gitleaks" git --redact --no-banner --config .gitleaks.toml --log-opts="$sent..HEAD" . > "$S/tmp/gitleaks-design.out" 2>&1; then
     echo "THE SCANNER OF SECRETS STOPPED THIS"; tail -5 "$S/tmp/gitleaks-design.out"; exit 4
 fi
 git push -q origin claude/premier-design-system:claude/optimistic-ramanujan-uwm3kg

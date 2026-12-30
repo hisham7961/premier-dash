@@ -60,7 +60,7 @@ async function done() {
 
 <style scoped>
 .tells { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-.tells--warn { padding: var(--space-2) var(--space-3); border-inline-start: 3px solid var(--warning); background: var(--warning-tint); }
+.tells--warn { padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--warning-tint); }
 .who { margin-block-end: var(--space-3); }
 h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-figure); }
 .who ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }

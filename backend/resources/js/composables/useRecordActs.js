@@ -72,8 +72,11 @@ export function useRecordActs(given = null) {
         };
     });
 
-    const endFact = (kind, fact) => dialog.ask({
-        title: t('legal.record.end.title'), body: t('legal.record.end.body'), action: t('legal.record.end.action'),
+    /** Several stand under each other, so a dialog about one of them says which: the row's own name, and what it is on record as. */
+    const which = (row, kind) => ({ about: row.name, note: kind && nameOf(kind, locale.value) !== row.name ? nameOf(kind, locale.value) : null });
+
+    const endFact = (kind, fact, row) => dialog.ask({
+        title: t('legal.record.end.title'), ...which(row, kind), body: t('legal.record.end.body'), action: t('legal.record.end.action'),
         fields: [
             { key: 'effective_to', type: 'date', label: t('legal.record.end.lastDay'), required: true },
             { key: 'source_note', type: 'text', label: t('legal.record.source'), wide: true },
@@ -81,15 +84,15 @@ export function useRecordActs(given = null) {
         send: (sent) => api.factAct(entityId.value, fact.id, 'end', sent),
     });
 
-    const withdrawFact = (kind, fact) => dialog.ask({
-        title: t('legal.record.never.title'), body: t('legal.record.never.body'), action: t('legal.record.never.action'), danger: true,
+    const withdrawFact = (kind, fact, row) => dialog.ask({
+        title: t('legal.record.never.title'), ...which(row, kind), body: t('legal.record.never.body'), action: t('legal.record.never.action'), danger: true,
         fields: [{ key: 'reason', type: 'text', label: t('legal.shared.why'), required: true, wide: true }],
         send: (sent) => api.factAct(entityId.value, fact.id, 'withdraw', sent),
     });
 
     /** Somebody has held the record against its paper. `send` is the request it is told with. */
-    const check = (send) => dialog.ask({ title: t('legal.record.check.title'), body: t('legal.record.check.body'), action: t('legal.record.check.action'), send });
-    const checkFact = (kind, fact) => check(() => api.factAct(entityId.value, fact.id, 'verify', {}));
+    const check = (row, kind, send) => dialog.ask({ title: t('legal.record.check.title'), ...which(row, kind), body: t('legal.record.check.body'), action: t('legal.record.check.action'), send });
+    const checkFact = (kind, fact, row) => check(row, kind, () => api.factAct(entityId.value, fact.id, 'verify', {}));
 
     /* ── Places ────────────────────────────────────────────────────────────────────────── */
 
@@ -127,13 +130,13 @@ export function useRecordActs(given = null) {
         };
     });
 
-    const closePlace = (place) => dialog.ask({
-        title: t('legal.record.place.close'), body: t('legal.record.place.closeBody'), action: t('legal.record.place.close'),
+    const closePlace = (place, row) => dialog.ask({
+        title: t('legal.record.place.close'), ...which(row), body: t('legal.record.place.closeBody'), action: t('legal.record.place.close'),
         fields: [{ key: 'closed_on', type: 'date', label: t('legal.record.place.closed'), start: today(), required: true }, ...behind(decided('establishment'))],
         send: (sent) => api.establishmentAct(entityId.value, place.id, 'close', plainBody(sent)),
     });
 
-    const checkPlace = (place) => check(() => api.establishmentAct(entityId.value, place.id, 'verify', {}));
+    const checkPlace = (place, row) => check(row, null, () => api.establishmentAct(entityId.value, place.id, 'verify', {}));
 
     /* ── Registrations ─────────────────────────────────────────────────────────────────── */
 
@@ -189,7 +192,7 @@ export function useRecordActs(given = null) {
         };
     });
 
-    const checkRegistration = (registration) => check(() => api.checkRegistration(entityId.value, registration.id, {}));
+    const checkRegistration = (registration, row) => check(row, null, () => api.checkRegistration(entityId.value, registration.id, {}));
 
     /* ── What the company is ───────────────────────────────────────────────────────────── */
 

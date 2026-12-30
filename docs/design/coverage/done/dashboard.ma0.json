@@ -948,6 +948,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "One black piece waits where the black piece comes, bars for name and figure in it; before, the light theme waited in white and turned dark at the answer."
     }
   },
   "phonepart:LeadTile": {
@@ -1139,6 +1144,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Statistics and subscriptions wait with columns, reports and definitions without, each over four quiet rows; the head with company and days is there from the first moment."
     }
   },
   "phonepart:Painted": {
@@ -1357,6 +1367,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Rows wait as two bars at the start and one at the end, just as the rows that follow, pale on white and barely lighter than the piece in the dark."
     }
   },
   "phonepart:ShareDots": {
