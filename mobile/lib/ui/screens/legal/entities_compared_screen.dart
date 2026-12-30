@@ -7,7 +7,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formats.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
@@ -17,18 +16,15 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
+import '../../kit/kit.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'common_asks.dart' show entitiesInView;
-import 'compliance_pieces.dart' show signalColor;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
-import 'paper_pieces.dart';
 
 /// Something asked of every entity: where its figure stands in the answer, and the page that answers
 /// for one entity.
@@ -202,43 +198,61 @@ class _ComparedState extends State<_Compared> with Acts {
     openPage<void>(context, line.opens.screen(widget.auth, widget.filters));
   }
 
+  static final _hues = <String, HueStep Function(Spectrum)>{
+    'in_breach': (hues) => hues.coral,
+    'overdue': (hues) => hues.amber,
+    'unknown': (hues) => hues.mute,
+    'questions': (hues) => hues.sky,
+  };
+
+  static int _countIn(Json entity, String key) =>
+      _figure(_lines.firstWhere((line) => line.key == key), entity).count ?? 0;
+
+  bool _leadsTo(_Line line, Json entity) =>
+      _known(_figure(line, entity)) &&
+      widget.opens.contains(idOf(entity['id'])) &&
+      widget.auth.opens(line.opens);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = Formats(strings.locale.languageCode);
-    String said(String key) => strings('legal.crossBorder.compare.$key');
-    String label(_Line line) => said('line.${line.key}');
+    final formats = formatsOf(context);
 
-    if (_entities.isEmpty) return NothingYet(said('none'));
+    if (_entities.isEmpty) return NothingYet(_said('none'));
 
-    // What no entity has a figure for has no line under any of them, and is said once at the end.
-    final lines = [
-      for (final line in _lines)
-        if (_entities.any((entity) => _known(_figure(line, entity)))) line,
-    ];
-    final missing = [
-      for (final one in _missing(strings, _entities))
+    // What is broken before what is late, and both before what nobody knows.
+    final named =
         [
-          Text(
-            formats.list([for (final line in one.lines) label(line)]),
-            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-          ),
-          ProseText(one.why, style: theme.textTheme.bodySmall),
-          if (one.entities.length < _entities.length)
-            Text(
-              formats.list([
-                for (final entity in one.entities) isolated(nameOf(strings, entity) ?? ''),
-              ]),
-              style: theme.textTheme.bodySmall,
-            ),
-        ],
+          for (final entity in _entities)
+            if (_lines.any((line) => _known(_figure(line, entity)))) entity,
+        ]..sort((a, b) {
+          for (final key in const ['in_breach', 'overdue', 'unknown', 'questions']) {
+            final order = _countIn(b, key).compareTo(_countIn(a, key));
+            if (order != 0) return order;
+          }
+
+          return 0;
+        });
+    final silent = [
+      for (final entity in _entities)
+        if (!named.contains(entity)) entity,
     ];
+    final first = named
+        .where((entity) => _countIn(entity, 'in_breach') + _countIn(entity, 'overdue') > 0)
+        .firstOrNull;
     // What this reader may not see is for them to know at once. Why the records give no figure
     // waits to be asked.
     final withheld = _entities.any(
       (entity) => _lines.any((line) => _figure(line, entity).reason == 'not_permitted'),
     );
+    final missing = _missing(strings, _entities);
+
+    Widget lead([Cuts? grip]) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(builder: (context) => _byCompany(context, named, silent, grip)),
+    );
+    Widget begin([Cuts? grip]) => _begin(first, grip);
 
     // Every line that is an estimate is called one, so its figures go without the mark.
     return SupposedFigures(
@@ -246,72 +260,189 @@ class _ComparedState extends State<_Compared> with Acts {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          SectionCard(
-            title: said('title'),
-            child: ProseText(
-              inLanguage(strings, _meta['note'], _meta['note_ar']) ?? '',
-              style: theme.textTheme.bodyMedium,
-            ),
+          if (named.isNotEmpty && Gripping.isFor(context))
+            Gripping(above: lead, below: begin)
+          else ...[
+            lead(),
+            if (named.isNotEmpty) begin(),
+          ],
+          if (refusals.isNotEmpty) RefusalNote(refusals),
+          if (_of('current_page') < _of('last_page'))
+            Act(strings('app.more'), onPressed: busy ? null : _more, isWide: true),
+          RowPanel(
+            children: [
+              if (missing.isNotEmpty)
+                FoldRow(
+                  name: _said('missing'),
+                  isOpen: withheld,
+                  within: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final one in missing)
+                        EntryRow(
+                          name: formats.list([for (final line in one.lines) _label(line)]),
+                          about: [
+                            one.why,
+                            if (one.entities.length < _entities.length)
+                              formats.list([
+                                for (final entity in one.entities)
+                                  isolated(nameOf(strings, entity) ?? ''),
+                              ]),
+                          ].join('\n'),
+                        ),
+                    ],
+                  ),
+                ),
+              FoldRow(
+                name: strings('legal.compliance.howToRead'),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    for (final note in [
+                      inLanguage(strings, _meta['note'], _meta['note_ar']),
+                      inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
+                      if (_of('planned_left_out') > 0)
+                        strings.plural(
+                          'legal.crossBorder.compare.planned',
+                          _of('planned_left_out'),
+                        ),
+                      if (!widget.auth.may('reports.view_combined')) _said('needsCombining'),
+                    ])
+                      if (note != null) ProseText(note, style: context.type.bodySmall),
+                    const SizedBox(height: Space.one),
+                  ],
+                ),
+              ),
+            ],
           ),
-          for (final entity in _entities)
-            FigureStrip(
-              title: isolated(nameOf(strings, entity) ?? ''),
-              subtitle: together(strings, [
-                countryName(strings, entity['country_code']),
-                entity['currency'] as String?,
+        ],
+      ),
+    );
+  }
+
+  String _said(String key) => Strings.of(context)('legal.crossBorder.compare.$key');
+  String _label(_Line line) => _said('line.${line.key}');
+
+  /// Each company with what is open on it, a dot for every one, and its figures under its name.
+  Widget _byCompany(BuildContext context, List<Json> named, List<Json> silent, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final counted = [
+      for (final MapEntry(:key, value: hue) in _hues.entries)
+        if (named.any((entity) => _countIn(entity, key) > 0)) (key, hue),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Headline(_said('title')),
+        const SizedBox(height: Space.three),
+        if (counted.isNotEmpty)
+          DrawingKey([
+            for (final (key, hue) in counted) (_said('line.$key'), hue(context.hues).hue),
+          ]),
+        const SizedBox(height: Space.two),
+        for (final entity in named)
+          FoldRow(
+            name: isolated(nameOf(strings, entity) ?? ''),
+            about: together(strings, [
+              countryName(strings, entity['country_code']),
+              entity['currency'] as String?,
+            ]),
+            figureText: switch (counted.fold(0, (sum, one) => sum + _countIn(entity, one.$1))) {
+              0 => null,
+              final all => formats.count(all),
+            },
+            beneath: CountDots(
+              [for (final (key, hue) in counted) (_said('line.$key'), _countIn(entity, key), hue)],
+              says: formats.list([
+                for (final (key, _) in counted)
+                  '${_said('line.$key')}: ${formats.count(_countIn(entity, key))}',
               ]),
-              reasons: false,
-              figures: [
-                for (final line in lines)
-                  if (_figure(line, entity) case final figure)
-                    StripFigure(
-                      label(line),
-                      figure,
-                      kind: line.kind,
-                      tone: signalColor(context, line.signal),
-                      onTap:
-                          _known(figure) &&
-                              widget.opens.contains(idOf(entity['id'])) &&
-                              widget.auth.opens(line.opens)
-                          ? () => _open(line, entity)
-                          : null,
+            ),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final line in _lines)
+                  if (_figure(line, entity) case final figure when _known(figure))
+                    EntryRow(
+                      name: _label(line),
+                      figure: MetricText(
+                        figure,
+                        kind: line.kind,
+                        style: FigureSize.row.style(context),
+                      ),
+                      goesOn: _leadsTo(line, entity),
+                      onTap: _leadsTo(line, entity) ? () => _open(line, entity) : null,
                     ),
               ],
             ),
-          if (refusals.isNotEmpty) RefusalNote(refusals),
-          if (_of('current_page') < _of('last_page'))
-            OutlinedButton(onPressed: busy ? null : _more, child: Text(strings('app.more'))),
-          if (missing.isNotEmpty)
-            if (withheld)
-              Panel(
-                title: said('missing'),
-                rows: [for (final one in missing) PanelRow(children: one)],
-              )
-            else
-              FoldedParts([
-                (
-                  title: said('missing'),
-                  said: null,
-                  children: [
-                    for (final (index, one) in missing.indexed) ...[
-                      if (index > 0) const SizedBox(height: 14),
-                      ...one,
-                    ],
-                  ],
-                ),
-              ]),
-          for (final note in [
-            inLanguage(strings, _meta['estimate_note'], _meta['estimate_note_ar']),
-            if (_of('planned_left_out') > 0)
-              strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
-            if (!widget.auth.may('reports.view_combined')) said('needsCombining'),
-          ])
-            if (note != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: ProseText(note, style: theme.textTheme.bodySmall),
-              ),
+          ),
+        if (silent.isNotEmpty) ...[
+          const SizedBox(height: Space.three),
+          Text(
+            strings('metric.unavailable'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+          ),
+          Text(
+            formats.list([for (final entity in silent) isolated(nameOf(strings, entity) ?? '')]),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+          ),
         ],
+        if (grip != null) const SizedBox(height: 56),
+      ],
+    );
+  }
+
+  /// The company to begin with, and why it is this one.
+  Widget _begin(Json? first, Cuts? grip) {
+    final status = _lines.firstWhere((line) => line.key == 'in_breach');
+    final leads = first != null && _leadsTo(status, first);
+
+    return Tile(
+      rank: leads ? Rank.signal : Rank.usual,
+      block: leads ? null : (hues) => first == null ? hues.teal : hues.coral,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final strings = Strings.of(context);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              BesideGrip(grip, child: Headline(strings('legal.folder.beginHere'))),
+              Text(
+                first == null
+                    ? strings('legal.folder.allDone')
+                    : isolated(nameOf(strings, first) ?? ''),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3),
+              ),
+              if (first != null)
+                Text(
+                  together(strings, [
+                    for (final key in const ['in_breach', 'overdue'])
+                      if (_countIn(first, key) > 0)
+                        '${_said('line.$key')}: ${isolated(formatsOf(context).count(_countIn(first, key)))}',
+                  ]),
+                  style: context.type.bodyMedium,
+                ),
+              if (leads)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.two),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Act(
+                      strings('legal.fromFile.openDuties'),
+                      kind: ActKind.main,
+                      onPressed: () => _open(status, first),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
