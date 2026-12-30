@@ -155,8 +155,8 @@ A part that only one page uses stands in the line of that page.
 | ··wk· | `part:consolidation/ReportPeriods` | part | components/consolidation/ReportPeriods.vue, on 2 pages |  |
 | ··w·· | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
 | ··w·· | `part:legal/crossBorder/CrossingLink` | part | components/legal/crossBorder/CrossingLink.vue, on 2 pages |  |
-| ··w·· | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages |  |
-| ··w·· | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages |  |
+| rsw·j | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages |  |
+| rsw·j | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages |  |
 | rs··· | `phonepart:NewPaper` | part | screens/consolidation/drafting.dart, on 2 pages |  |
 | rs··· | `phonepart:GroupRecord` | part | screens/consolidation/group_pieces.dart, on 6 pages |  |
 | rs··· | `phonepart:GroupActs` | part | screens/consolidation/group_pieces.dart, on 7 pages |  |
@@ -173,7 +173,7 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ··wk· | `part:records/PaymentRecord` | part | components/records/PaymentRecord.vue, on 2 pages |  |
+| rswkj | `part:records/PaymentRecord` | part | components/records/PaymentRecord.vue, on 2 pages |  |
 
 ## Sales (1 lines, 0 surfaces within them)
 
