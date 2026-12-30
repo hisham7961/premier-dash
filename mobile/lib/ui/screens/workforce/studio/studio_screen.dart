@@ -10,23 +10,25 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated, ProseText;
 import '../../../widgets/states.dart';
 import '../../../../core/api_client.dart' show refusalIn;
-import '../../../../theme/app_theme.dart';
 import '../../legal/act_sheet.dart' show FormAsk, refusalsOf, sayDone;
 import '../../legal/compliance_pieces.dart';
-import '../../strategy/parts/listing.dart' show CenterTabs;
 import '../../strategy/parts/words.dart' show beside;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
-import '../parts/who.dart' show WhoLine;
+import '../parts/who.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/states.dart';
 import '../workforce_page.dart';
+import '../academy/academy_words.dart' show Quiet, WayOn;
+import '../academy/led_list.dart' show InFoot, LedPair;
 import 'proposals_part.dart';
 import 'step_asks.dart';
+import 'studio_drawings.dart';
 import 'studio_parts.dart';
 
 /// The rights an act takes, by their names.
@@ -167,19 +169,16 @@ class _StudioState extends State<_Studio> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final stages = rowsOf(widget.now['stages']);
-    // The first stage where somebody waits, until one is chosen.
+    // Where this reader can take a step now, or else the first stop where somebody stands, until one is chosen.
     final at =
         _chosen ??
-        '${stages.where((one) => (one['count'] as num? ?? 0) > 0).firstOrNull?['key'] ?? 'draft'}';
-    final rows = rowsOf(stages.where((one) => one['key'] == at).firstOrNull?['employees']);
-    final held = [
-      for (final one in rowsOf(widget.now['held']))
-        if ((one['count'] as num? ?? 0) > 0)
-          strings.plural('workforce.studio.held.${one['state']}', idOf(one['count'])),
+        '${(stages.where((one) => rowsOf(one['employees']).any(_isYours)).firstOrNull ?? stages.where((one) => idOf(one['count'] ?? 0) > 0).firstOrNull)?['key'] ?? 'draft'}';
+    final here = rowsOf(stages.where((one) => one['key'] == at).firstOrNull?['employees']);
+    final mine = here.where(_isYours).firstOrNull;
+    final rest = [
+      for (final one in here)
+        if (!identical(one, mine)) one,
     ];
-    final templates = (widget.now['templates'] as num? ?? 0).toInt();
-    final employees = _to('/workforce/employees');
-    final toTemplates = _to('/workforce/studio/templates');
     final toNew = _to('/workforce/studio/new');
 
     return SaysItsActs(
@@ -189,57 +188,111 @@ class _StudioState extends State<_Studio> {
           PageAct.taking(studioSay(strings, 'begin'), (_) async => toNew()),
         if (_begins) _change(strings),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          CenterTabs(
-            tabs: [
-              for (final one in stages)
-                (
-                  '${one['key']}',
-                  studioSay(strings, 'tab', {
-                    'stage': stateWord(strings, StateOf.deployment, one['key']),
-                    'n': one['count'],
-                  }),
-                ),
-            ],
-            value: at,
-            onChanged: (stage) => setState(() => _chosen = stage),
+      child: Sides([
+        LedPair(
+          above: (grip) => _road(context, stages, at, grip),
+          below: (grip) => mine == null
+              ? _others(context, at, rest, grip: grip)
+              : _MineTile(mine, grip: grip, studio: widget.studio, onOpen: _open(mine)),
+        ),
+        if (mine != null && rest.isNotEmpty) _others(context, at, rest),
+        if (_to('/workforce/studio/templates') case final open?)
+          Tile(
+            padding: const EdgeInsets.symmetric(horizontal: Space.five),
+            child: EntryRow(
+              name: switch (idOf(widget.now['templates'] ?? 0)) {
+                0 => studioSay(strings, 'templatesNone'),
+                final n => strings.plural('workforce.studio.templatesHere', n),
+              },
+              goesOn: true,
+              onTap: open,
+            ),
           ),
-          RowsCard(
-            title: studioSay(strings, 'waits'),
-            note: held.join(' '),
-            action: held.isEmpty || employees == null
-                ? null
-                : (studioSay(strings, 'held.open'), employees),
-            empty: studioSay(strings, 'none.$at'),
-            most: 8,
-            rows: [
-              for (final one in rows)
-                _StageRow(
-                  one,
-                  onTap: _to('/workforce/studio/versions/${mapOf(one['version'])['id']}'),
-                ),
-            ],
-            foot: [
-              if (toTemplates != null)
-                LinkLine(
-                  templates == 0
-                      ? studioSay(strings, 'templatesNone')
-                      : strings.plural('workforce.studio.templatesHere', templates),
-                  toTemplates,
-                ),
-            ],
-          ),
-          if (_begins)
+        if (_begins)
+          Aside(
             ProposalsPart(
               widget.studio,
               office: widget.office,
               auth: widget.auth,
               filters: widget.filters,
             ),
-          ApproversPart(widget.studio),
+          ),
+        Aside(ApproversPart(widget.studio)),
+      ]),
+    );
+  }
+
+  VoidCallback? _open(Json one) => _to('/workforce/studio/versions/${mapOf(one['version'])['id']}');
+
+  /// The road with everybody on it, and at its foot who works with limits or is held back.
+  Widget _road(BuildContext context, List<Json> stages, String at, Cuts? grip) {
+    final strings = Strings.of(context);
+    final held = [
+      for (final one in rowsOf(widget.now['held']))
+        if ((one['count'] as num? ?? 0) > 0)
+          strings.plural('workforce.studio.held.${one['state']}', idOf(one['count'])),
+    ];
+    final employees = _to('/workforce/employees');
+
+    return Tile(
+      title: studioSay(strings, 'waits'),
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.sky,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            StageRoad(
+              [
+                for (final one in stages)
+                  (
+                    key: '${one['key']}',
+                    name: stateWord(strings, StateOf.deployment, one['key']),
+                    count: idOf(one['count'] ?? 0),
+                    who: [
+                      for (final who in rowsOf(one['employees']))
+                        ?Somebody.from({...mapOf(who['employee']), 'being': 'ai'}),
+                    ],
+                  ),
+              ],
+              chosen: at,
+              onChoose: (stage) => setState(() => _chosen = stage),
+            ),
+            InFoot(
+              grip,
+              child: held.isEmpty
+                  ? const SizedBox.shrink()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Quiet(held.join(' ')),
+                        if (employees != null) WayOn(studioSay(strings, 'held.open'), employees),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Whoever else stands at the stop: what is in their way, or whom they wait for.
+  Widget _others(BuildContext context, String at, List<Json> rows, {Cuts? grip}) {
+    final strings = Strings.of(context);
+    final name = Headline(stateWord(strings, StateOf.deployment, at));
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (grip == null) name else BesideGrip(grip, child: name),
+          if (rows.isEmpty)
+            Quiet(studioSay(strings, 'none.$at'))
+          else
+            ShortList([for (final one in rows) _StageRow(one, onTap: _open(one))], first: 8),
         ],
       ),
     );
@@ -303,6 +356,102 @@ class _StudioState extends State<_Studio> {
   }
 }
 
+/// Nothing holds it up and this reader may take the next step.
+bool _isYours(Json one) {
+  final next = mapOrNull(one['next']);
+
+  return next?['you_may'] == true && listOf(next?['in_the_way']).isEmpty;
+}
+
+Somebody _whoOf(Json one) => Somebody.from({...mapOf(one['employee']), 'being': 'ai'})!;
+
+/// The work somebody is there for, and which version of them this is where it is not the first.
+String _aboutOf(Strings strings, Json one) => beside(strings, [
+  _whoOf(one).title(strings),
+  if (one['is_new'] != true)
+    studioSay(strings, 'stage.later', {'n': mapOf(one['version'])['number']}),
+]);
+
+/// The one this reader can move on now, with the step itself under the thumb. An approval is given on the page of the
+/// version, where what is approved stands to be read.
+class _MineTile extends StatelessWidget {
+  const _MineTile(this.one, {required this.studio, this.onOpen, this.grip});
+
+  final Json one;
+  final StudioRepository studio;
+  final VoidCallback? onOpen;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final (who, next) = (_whoOf(one), mapOf(one['next']));
+    final to = '${next['to']}';
+    final open = onOpen == null
+        ? null
+        : PageAct.taking(studioSay(strings, 'stage.open'), (_) async => onOpen!());
+    Json? told;
+    final move = to == 'approved'
+        ? null
+        : moveAct(
+            strings,
+            name: ownWords(strings, one['employee']) ?? '',
+            to: to,
+            reads: () async => told = await studio.builder(idOf(mapOf(one['version'])['id'])),
+            send: (reason) => studio.move(told!, to: to, of: next['of'], reason: reason),
+          );
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final name = Text(
+            isolated(who.name(strings)),
+            style: context.type.headlineSmall,
+            maxLines: 2,
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (grip == null) name else BesideGrip(grip, child: name),
+              Row(
+                spacing: Space.three,
+                children: [
+                  WhoFace(who, size: 64, isMarked: false),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 2,
+                      children: [
+                        ProseText(
+                          studioSay(strings, 'stage.yours.$to'),
+                          style: context.type.titleMedium,
+                        ),
+                        ProseText(_aboutOf(strings, one), style: context.type.bodyMedium),
+                        if (one['since'] != null)
+                          ProseText(
+                            studioSay(strings, 'stage.since', {
+                              'when': dayOf(context, one['since']),
+                            }),
+                            style: context.type.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              ActBar(first: move ?? open, others: [if (move != null) ?open]),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// One on the way: who, since when, what is in the way of the next stage, and whether it is the reader's.
 class _StageRow extends StatelessWidget {
   const _StageRow(this.one, {required this.onTap});
@@ -331,34 +480,27 @@ class _StageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final (next, version) = (mapOrNull(one['next']), mapOf(one['version']));
-    final isYours = next?['you_may'] == true && listOf(next?['in_the_way']).isEmpty;
-    final theme = Theme.of(context).textTheme;
+    final says = _says(context, mapOrNull(one['next']));
 
-    return WhoRow(
-      {...mapOf(one['employee']), 'being': 'ai'},
-      onTap: onTap,
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
-        children: [
-          if (_says(context, next) case final words?)
-            ProseText(
-              words,
-              style: isYours
-                  ? theme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)
-                  : theme.bodyMedium,
-            ),
-          QuietLine(
-            beside(strings, [
-              if (one['is_new'] != true)
-                studioSay(strings, 'stage.later', {'n': version['number']}),
-              if (one['since'] != null)
-                studioSay(strings, 'stage.since', {'when': dayOf(context, one['since'])}),
-            ]),
-          ),
-        ],
+    return EntryRow(
+      lead: WhoFace(_whoOf(one), size: 44, isMarked: false),
+      name: _whoOf(one).name(strings),
+      about: _aboutOf(strings, one),
+      beneath: Padding(
+        // Under the name and not under the face.
+        padding: const EdgeInsetsDirectional.only(start: 44 + Space.three),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            if (says != null) ProseText(says),
+            if (one['since'] != null)
+              Quiet(studioSay(strings, 'stage.since', {'when': dayOf(context, one['since'])})),
+          ],
+        ),
       ),
+      goesOn: onTap != null,
+      onTap: onTap,
     );
   }
 }

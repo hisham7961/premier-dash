@@ -185,25 +185,12 @@ class _VersionState extends State<_Version> {
   /// Takes it on, or refuses it. What is sent is what was read here: if anything changed since, nothing is done.
   PageAct _move(Strings strings, String to, Object? of) {
     final told = widget.told;
-    final name = {'name': isolated(ownWords(strings, _employee) ?? '')};
-    String word(String key) => studioSay(strings, 'acts.$to.$key', name);
 
-    return askAct(
-      word('act'),
-      title: word('title'),
-      body: word('body'),
-      danger: to == 'refused',
-      asks: () async =>
-          (_) => [
-            if (to == 'refused')
-              noteAsk(
-                'reason',
-                studioSay(strings, 'acts.reason'),
-                hint: studioSay(strings, 'acts.reasonHint'),
-              ),
-          ],
-      send: (answers) => widget.studio.move(told, to: to, of: of, reason: reasonIn(answers)),
-      done: word('done'),
+    return moveAct(
+      strings,
+      name: ownWords(strings, _employee) ?? '',
+      to: to,
+      send: (reason) => widget.studio.move(told, to: to, of: of, reason: reason),
     );
   }
 

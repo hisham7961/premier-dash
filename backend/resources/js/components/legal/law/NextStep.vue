@@ -43,7 +43,8 @@ const act = computed(() => (auth.can(next.value.permission) ? props.acts[next.va
 </template>
 
 <style scoped>
-.next { display: grid; align-content: start; gap: var(--space-3); max-inline-size: 40rem; font-size: var(--type-1); line-height: var(--leading-body); }
+.next { container-type: inline-size; display: grid; align-content: start; gap: var(--space-3); max-inline-size: 40rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .next p { margin: 0; }
-.next .next__name { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.next .next__name { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: pretty; }
+@container (min-width: 440px) { .next .next__name { font-size: var(--type-5); } }
 </style>

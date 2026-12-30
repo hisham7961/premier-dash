@@ -2,8 +2,8 @@
 /* What was done without paying, and a model that measured as well for less. It proposes; nothing is changed here. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
-import FigureStrip from '../../FigureStrip.vue';
-import WorkforceRegion from '../WorkforceRegion.vue';
+import DotCount from '../../layout/DotCount.vue';
+import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -14,8 +14,7 @@ import { digitsFor, written } from '../../../lib/workforce/cost.js';
 const props = defineProps({ savings: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
 const say = (key) => t(`workforce.cost.savings.${key}`);
-const counted = (key, label) => ({ key, label: say(label), kind: 'count', metric: { state: 'ok', value: String(props.savings[key]) } });
-const figures = computed(() => [counted('orders_done', 'done'), counted('orders_without_a_model', 'without'), counted('results_used_again', 'again')]);
+const count = (value) => formatNumber(value, { locale: locale.value });
 const again = computed(() => {
     const { charged, estimated, currency, of_uses: known, not_known: open } = props.savings.not_paid_again;
     const digits = digitsFor([charged, estimated]);
@@ -38,8 +37,10 @@ const says = (model, digits) => [
 </script>
 
 <template>
-  <WorkforceRegion :title="say('title')">
-    <FigureStrip :figures="figures" />
+  <Tile :title="say('title')" :hue="savings.orders_without_a_model > 0 ? 'teal' : null">
+    <p class="free"><b class="big">{{ count(savings.orders_without_a_model) }}</b> <span>{{ say('without') }}</span></p>
+    <DotCount v-if="savings.orders_done > 0" :count="savings.orders_without_a_model" :of="savings.orders_done" :lines="3" />
+    <dl class="counts"><div><dt>{{ say('done') }}</dt><dd>{{ count(savings.orders_done) }}</dd></div><div><dt>{{ say('again') }}</dt><dd>{{ count(savings.results_used_again) }}</dd></div></dl>
     <p v-for="line in again" :key="line" class="note">{{ line }}</p>
     <p v-if="rows.length === 0" class="note">{{ say('none') }}</p>
     <template v-else>
@@ -53,11 +54,15 @@ const says = (model, digits) => [
       </DataTable>
       <p class="note">{{ say('change') }}</p>
     </template>
-  </WorkforceRegion>
+  </Tile>
 </template>
 
 <style scoped>
-.head { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--text); }
-.model small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.free { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-2); }
+.free b { font-size: var(--type-6); font-weight: var(--weight-figure); }
+.counts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0 0; font-size: var(--type-1); }
+.counts dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); }
+.head { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: inherit; }
+.model small { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: inherit; }
+.note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: inherit; }
 </style>

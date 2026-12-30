@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Files;
 
+use App\Domain\Support\Figures;
 use Generator;
 use XMLWriter;
 
@@ -138,7 +139,8 @@ final class XbrlDocument
         $xml->writeElement('h1', self::plain($title));
 
         foreach ($about as $line) {
-            $xml->writeElement('p', self::plain($line));
+            // After an Arabic letter the hyphens of a day no longer hold it together.
+            $xml->writeElement('p', $arabic ? Figures::inSentence(self::plain($line)) : self::plain($line));
         }
 
         $xml->startElement('table');

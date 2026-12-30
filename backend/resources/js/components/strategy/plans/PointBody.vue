@@ -27,6 +27,8 @@ const props = defineProps({
     /** It was found in the figures and waits for somebody to keep it or to leave it out. */
     waits: Boolean,
     isUnder: Boolean,
+    /** What it says beside its words stands right over it. */
+    readAlready: Boolean,
     /** The place it is written under is not said around it. */
     placed: Boolean,
 });
@@ -60,7 +62,7 @@ const decide = (decision, { reason } = {}) => center.post(`${at.value}/decision`
 <template>
   <div class="point">
     <p v-if="!isUnder" class="point__words"><bdi>{{ isolateFigures(name) }}</bdi></p>
-    <p v-for="line in says" :key="line.text ?? line" :class="{ 'is-warned': line.tone }">{{ isolateFigures(line.text ?? line) }}</p>
+    <p v-for="line in readAlready ? [] : says" :key="line.text ?? line" :class="{ 'is-warned': line.tone }">{{ isolateFigures(line.text ?? line) }}</p>
     <dl>
       <div v-for="fact in facts" :key="fact.key"><dt>{{ word(`read.${fact.key}`) }}</dt><dd>{{ isolateFigures(fact.said) }}</dd></div>
       <div v-if="point.standing"><dt>{{ word('read.rests') }}</dt><dd><StandingChip :standing="point.standing" /></dd></div>

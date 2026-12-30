@@ -15,7 +15,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/words.dart' show countOf;
-import '../parts/asking.dart' show QuietLine;
+import '../parts/asking.dart';
 import '../parts/who.dart' show WhoLine;
 import '../workforce_links.dart';
 import 'step_asks.dart';
@@ -25,6 +25,39 @@ import '../parts/ways_out.dart';
 Future<void> thenAgain(BuildContext context, Future<Object?> Function() go) async {
   await go();
   if (context.mounted) await SectionedPage.refresh(context);
+}
+
+/// Takes somebody on to the next stage, or refuses them. [reads] fetches what is sent where the page has not read it: it is
+/// asked for before it is confirmed, so that nothing goes on that changed since.
+PageAct moveAct(
+  Strings strings, {
+  required String name,
+  required String to,
+  Future<void> Function()? reads,
+  required Future<void> Function(String? reason) send,
+}) {
+  String word(String key) => studioSay(strings, 'acts.$to.$key', {'name': isolated(name)});
+
+  return askAct(
+    word('act'),
+    title: word('title'),
+    body: word('body'),
+    danger: to == 'refused',
+    asks: () async {
+      await reads?.call();
+
+      return (_) => [
+        if (to == 'refused')
+          noteAsk(
+            'reason',
+            studioSay(strings, 'acts.reason'),
+            hint: studioSay(strings, 'acts.reasonHint'),
+          ),
+      ];
+    },
+    send: (answers) => send(reasonIn(answers)),
+    done: word('done'),
+  );
 }
 
 /// The way to another page of the center, or null where it is not the reader's.

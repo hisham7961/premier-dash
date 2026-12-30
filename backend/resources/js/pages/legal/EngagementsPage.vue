@@ -147,7 +147,7 @@ const whose = computed(() => entity.value && (entity.value.display_name || entit
       <template #coming="{ state, closed }"><PageComing :state="state" :told="closed" form="step" @retry="list.load()" /></template>
       <NothingYet v-if="engagements.length === 0 && over.length === 0 && !every" :text="t('legal.adviser.nobodyEngaged')" />
       <LeadArea
-        v-else form="step" :label="t('legal.adviser.engagedNow')" kind="count" :rows="[190, 120]"
+        v-else form="step" :beside-first="waiting.length > 0 && isMine" :label="t('legal.adviser.engagedNow')" kind="count" :rows="[190, 120]"
         :metric="engagements.length > 0 ? counted(current.length) : null" :statement="engagements.length > 0 ? null : t('legal.adviser.lead.nobody')"
       >
         <MayBeGiven v-if="engagements.length > 0" :engagements="engagements" :choices="meta.choices" />

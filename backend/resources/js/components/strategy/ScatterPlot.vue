@@ -32,6 +32,8 @@ const props = defineProps({
     /** What the picture shows, for whoever cannot see it. */
     label: { type: String, default: null },
     height: { type: Number, default: 340 },
+    /** The names stand on the picture and no numbers do: for the few that have the room. */
+    named: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -47,11 +49,12 @@ const rows = computed(() => {
         id: one.key,
         isPlaced: index < placed.length,
         // One that is only in the list has no number, because nothing in the picture carries it.
-        number: index < Math.min(placed.length, MOST) ? index + 1 : null,
+        number: !props.named && index < Math.min(placed.length, MOST) ? index + 1 : null,
+        isDrawn: index < Math.min(placed.length, MOST),
         groupName: props.groups.find(({ key }) => key === one.group)?.label ?? null,
     }));
 });
-const drawn = computed(() => rows.value.filter(({ number }) => number !== null));
+const drawn = computed(() => rows.value.filter(({ isDrawn }) => isDrawn));
 const counts = computed(() => ({ placed: rows.value.filter(({ isPlaced }) => isPlaced).length, without: rows.value.filter(({ isPlaced }) => !isPlaced).length }));
 const says = computed(() => props.label ?? word('scatterSays', { count: props.points.length, across: props.across.label, up: props.up.label }));
 const written = (value, axis) => (axis.write && isKnown(value) ? axis.write(value) : valueOf(value, axis.kind ?? 'number', locale.value));
@@ -67,17 +70,19 @@ const columns = computed(() => [
 ]);
 
 /** The two measures as the picture takes them. On an axis there is no room for the unit, which its name says. */
-const axisOf = (axis) => ({ name: axis.label, kind: axis.kind, low: axis.min ?? (axis.kind === 'percent' ? 0 : undefined), high: axis.max, line: axis.line, lineName: axis.lineLabel, write: (value) => written(value, axis) ?? word('notKnown'), tick: (value) => ticked(String(value), axis) });
+/** A share begins at nought, unless one of them has fallen below it. */
+const startOf = (axis, side) => axis.min ?? (axis.kind === 'percent' && !props.points.some((one) => Number(one[side]) < 0) ? 0 : undefined);
+const axisOf = (axis, side) => ({ name: axis.label, kind: axis.kind, low: startOf(axis, side), high: axis.max, line: axis.line, lineName: axis.lineLabel, write: (value) => written(value, axis) ?? word('notKnown'), tick: (value) => ticked(String(value), axis) });
 </script>
 
 <template>
   <div class="scatter">
-    <Points v-if="drawn.length > 0" :items="drawn" :across="axisOf(across)" :up="axisOf(up)" :groups="groups.map(({ key, label: name }) => ({ key, name }))" :label="says" :height="height" bare />
+    <Points v-if="drawn.length > 0" :items="drawn" :across="axisOf(across, 'across')" :up="axisOf(up, 'up')" :groups="groups.map(({ key, label: name }) => ({ key, name }))" :label="says" :height="height" bare />
     <p v-else class="scatter__note">{{ word('nothing') }}</p>
     <p v-if="counts.placed > drawn.length" class="scatter__note">{{ isolateFigures(word('drawn', { n: drawn.length })) }}</p>
     <p v-if="counts.without > 0 && drawn.length > 0" class="scatter__note">{{ isolateFigures(tn('strategy.parts.chart.unplaced', counts.without)) }}</p>
     <DataTable :columns="columns" :rows="rows" :most="6" :row-to="(row) => row.to ?? null">
-      <template #cell-name="{ row }"><span class="scatter__name"><span class="scatter__number num">{{ row.number ?? '' }}</span>{{ ' ' }}<bdi>{{ row.name }}</bdi></span></template>
+      <template #cell-name="{ row }"><bdi v-if="named">{{ row.name }}</bdi><span v-else class="scatter__name"><span class="scatter__number num">{{ row.number ?? '' }}</span>{{ ' ' }}<bdi>{{ row.name }}</bdi></span></template>
       <template #cell-across="{ row }">{{ written(row.across, across) ?? word('notKnown') }}</template>
       <template #cell-up="{ row }">{{ written(row.up, up) ?? word('notKnown') }}</template>
     </DataTable>
