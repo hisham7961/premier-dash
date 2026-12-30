@@ -13,6 +13,11 @@
     },
     "with": {
       "dialog:strategy.board.calibration.take": "What it does, and a note why."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The one outcome is a track with the expected span hatched, what was expected as a ring and what came as a ball beyond it, plus 28 per cent beside; whether decisions were carried out is one ball for each, and how forecasts held is told in balls by part."
     }
   },
   "web:strategy.assets": {
@@ -119,6 +124,11 @@
       "dialog:strategy.spend.everybody.formTitle": "Name, companies and the amount.",
       "dialog:EveryCompany": "What holds for all, opened from the piece it changes.",
       "dialog:strategy.spend.advice.acceptTitle": "The model by its name, and that the others stay behind it."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What is left of 40 USD is the largest figure and also a filled band, the days of the month under it with cost above the line and free pages under it; the budget that waits is approved or refused where it is read, and what may be taken is five measures beside it."
     }
   },
   "web:strategy.channels": {
@@ -156,6 +166,11 @@
     },
     "with": {
       "filter:CoveragePage": "A press on a column leaves only what is in it, and the press that takes it off stands over the list."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "How many of the followed things were seen in time is said large out of all, columns split them by how they stand and can be pressed, and every one of them is a lane that ends today."
     }
   },
   "web:strategy.exclusions": {
@@ -172,6 +187,11 @@
     },
     "with": {
       "dialog:strategy.look.exclusions.add": "What it is, its name and the reason."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "What is left out stands in columns by its kind with who did it and on which day, and an act at the end of each line that lets it in again; the lime tile says what leaving out means and holds the only button that adds."
     }
   },
   "web:strategy.find": {
@@ -189,6 +209,11 @@
     "with": {
       "dialog:strategy.look.find.sameTitle": "Who it is the same as, and why.",
       "dialog:strategy.look.find.correctTitle": "The right value and the reason, over what stays of the old one."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The score of 40 sits in a rose whose petals are its parts, those nobody could read of hatched, with weight and points beside each; the answer with its four acts is the signal, and what public pages say is set beside our own words."
     }
   },
   "web:strategy.finds": {
@@ -206,6 +231,11 @@
     "with": {
       "tabs:FindsPage.filters.strength": "All, strong, weak and set aside with their numbers, over the search.",
       "filter:FindsPage": "Search and answer; kind, closeness and order folded."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seventeen balls lie on one scale from does not fit to fits altogether, green for a yes, a ring for what waits, hatched for a no; under it one place has one row with its score, what speaks for it, against it and every kind it was found as."
     }
   },
   "web:strategy.gaps": {
@@ -252,6 +282,11 @@
       "dialog:strategy.parts.evidence.openOf@ConflictPairs": "What one side rests on, opened from that side.",
       "dialog:strategy.know.fact.askTitle": "What to find out and until when.",
       "dialog:strategy.know.versions.makeTitle": "One note, and over it what a version changes."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The eleven parts stand as violet cells with their counts, the two that sources dispute hatched in amber, and the lime tile says what waits in its order; pressing a part opens its statements right under it. A company with nothing written shows 0% over empty hatched parts and where to begin."
     }
   },
   "web:strategy.presence": {
@@ -331,6 +366,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The price and whether it is in stock stand large as the first thing a page said, its state and its days beside them; a page never read says so in one large line instead of claiming a text."
     }
   },
   "web:strategy.reputation": {
@@ -370,6 +410,11 @@
       "filter:ResearchPage": "Kind and state over the searches.",
       "form:ResearchAsk": "What to look for, then words, places and addresses; it opens under the drawing.",
       "form:ResearchPlanned": "The words that would be sent, what they may cost beside the button, and what was held back."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Eight searches stand as columns of balls for what each found, an empty ring where nothing was found, and beside them the promise that the exact words are shown before anything leaves. The words it may use take the whole width in five columns."
     }
   },
   "web:strategy.rival": {
@@ -482,6 +527,11 @@
     "seen": {
       "by": "ds1",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "The way of one search runs from words to places to finds with its count at each step; the signal says how it ended and leads to what it found, and the sites it read stand under it by what became of them."
     }
   },
   "web:strategy.sources": {
@@ -501,6 +551,11 @@
       "dialog:strategy.fetch.lists.removeOne": "One sentence: what was read of it stays.",
       "dialog:strategy.fetch.sites.close": "The site, the reason, and whether its subdomains go with it.",
       "dialog:strategy.fetch.ways.*.name": "The service, its key and its price; without a price nothing is asked."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Seven ways to the web as roads: the free ones run through to their ball, the browser that is not set up breaks off hatched in red and is the signal with its button, the paid ones lie as thin grey lines. Sites below carry a bar for the pages read of each."
     }
   },
   "web:strategy.watched": {
@@ -517,6 +572,11 @@
     },
     "with": {
       "dialog:strategy.look.item.change": "How often, from what change on and only which product; what it is stays."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "In stock and 8.400 KWD lead in letters larger than anything else, over one line of days that turns amber where a visit is overdue; when we look, with its four acts, is the only lime on the page."
     }
   },
   "web:strategy.watchlist": {
@@ -534,6 +594,11 @@
     "with": {
       "dialog:strategy.look.watch.changeList": "The same fields as when it was made, filled in.",
       "dialog:strategy.look.watch.add": "What it is, then its address or words."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "Every followed thing has its lane from the first day to now: the ball where it was last seen, amber dashes for the days it is overdue, hatching for the page that is closed; the rules of the list stand beside them in one narrow column."
     }
   },
   "web:strategy.watchlists": {
@@ -551,6 +616,11 @@
     "with": {
       "filter:WatchlistsPage": "Period, weight and kind over every change, under the lists.",
       "dialog:strategy.look.watch.newList": "Name and subject first, then who looks after it and what it may take."
+    },
+    "judged": {
+      "by": "judge-ds1",
+      "on": "2026-12-30",
+      "words": "One price is seen falling from its old bar to its new one, the list that needs a look is the signal, and each list below is a row of marks for what it follows. Without a list the page is one line that names the first step and nothing to filter."
     }
   }
 }

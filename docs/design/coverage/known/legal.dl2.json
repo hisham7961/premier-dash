@@ -310,6 +310,81 @@
       "page": "legal.simulator",
       "what": "\"(مقارنة|Compare)\" is \"(مقارنة|Compare) |2026-12-28 \"آخر احتساب\", 12 times",
       "why": "The box that takes a scenario into a comparison is called after the scenario it takes. The tour worked one of them out again on another day."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "(under \"(موضوعاً بموضوع|لا شيء مسجَّل عن|مواضيع لها قواعد سارية|Subjects with rules in force|اكتب قاعدة)\"|/legal/rules/packs/\\d+\\?back=/legal/jurisdictions|2026-01-01 \"من\")",
+      "why": "The table of subjects is a list to choose from beside the rules of the chosen one: each subject with its count, then its rules, the day they apply from said once where all share it, the texts they rest on and the way to the subject by name."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "(2026-12-29 \"كما كانت? في\"|word: (كما كانت في|لم تكن هنا قاعدة سارية في ذلك اليوم))",
+      "why": "The day a place is looked at stands on the choice in the bar, 'as it stood on' and the day, and a place without a law on that day says so in the line under its lead."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "(under \"(إيقاف|إزالة) المنطقة الحرة بجبل علي\"|under \"(أضف جهة|تسجيل أسعار صرف)\"|act: \"(إيقاف|إزالة|أضف جهة|تسجيل أسعار صرف)\", 2 times|field: \"(العملة|ملاحظات)\", 2 times|POST /legal/jurisdictions/\\d+/authorities|DELETE /legal/jurisdictions/22)",
+      "why": "Each act of a place stands with what it is about and opens the same dialog with the same fields, which the round did not open at this place and saw at another. Opened by hand since: 'Remove' at the place it was missed at, 'Switch off' at another."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "POST /legal/packs\\?",
+      "why": "A subject nobody has begun is a button on 'nothing on record about', and choosing it begins the subject and opens it, as before. The tour reads those buttons as one group and does not press each."
+    },
+    {
+      "page": "legal.jurisdiction",
+      "what": "(GET /legal/jurisdictions/coverage|POST /legal/jurisdictions/\\d+/(rule-research|discoveries))",
+      "why": "Searching the sites of a place and asking for drafts stand on this page with their buttons, 'Search now' and 'Ask for drafts', and call the same addresses. This round did not send the two forms, nor did it open the list of places, which is what asks for the coverage. The form of the search was opened by hand since."
+    },
+    {
+      "page": "legal.simulator",
+      "what": "(\"آخر احتساب\" is no column|2026-12-28 \"(آخر احتساب|Last worked out)\", 12 times)",
+      "why": "When a scenario was last worked out stands in the line of the scenario beside its state, and where all share the day it is said once."
+    },
+    {
+      "page": "legal.guardrail-decision",
+      "what": "word: (ما حدث بعد ذلك|What happened since)",
+      "why": "What came after a decision stands with the decision itself, on the piece that leads: what happened, or that nothing has happened since."
+    },
+    {
+      "page": "legal.guardrail-decision",
+      "what": "الشركات المعروضة: كل الشركات",
+      "why": "The choice of companies belongs to the frame, and is named by it."
+    },
+    {
+      "page": "legal.guardrail-policy",
+      "what": "(under \"(ما كانت ستفعله|إنهاء هذه السياسة)\"|\"إنهاء هذه السياسة\", 2 times|GET /legal/guardrails/versions/\\d+/dry-run)",
+      "why": "A policy is tried on this page over 30, 90 or 365 days, with the count of what was done, what would have ended differently, the table of operations and the way to each. Ending a policy asks for its reason in the same dialog. The figures are of the days the tour chose, and it chose others."
+    },
+    {
+      "page": "legal.guardrail-policy",
+      "what": "the table \"(ما تنص عليه|What it says)\" had 9 rows",
+      "why": "What a policy says is no table: each thing it says is a name with its answer, four beside each other, and why it is needed under them."
+    },
+    {
+      "page": "legal.guardrail-policy-write",
+      "what": "\\(radio\\)",
+      "why": "The four things a policy can do are the same four choices with the same words, now with a space between the name and what it means, so they are read as other names."
+    },
+    {
+      "page": "legal.guardrail-policy-write",
+      "what": "(POST /legal/guardrails/(dry-run|policies/2/versions)\\?)",
+      "why": "Trying the words of a policy and proposing it stand on the page and call the same addresses. The form begins with what the policy says, as before; the round chose other answers in it this time, and did not send it where a policy asks for a person."
+    },
+    {
+      "page": "legal.guardrails",
+      "what": "(under \"(ما تقابله كل عملية الآن|What each operation meets now|إخراج ملف من تقرير|Producing a file from a report)\"|6 \"(في آخر يوماً مضت مع تنبيه|In the last days Went ahead with a warning)\")",
+      "why": "What each operation meets now is a lane that runs through a gate, warned, held or refused, with the word for it, the policy that decides by name, why, and what happened in the last thirty days under the name of the operation."
+    },
+    {
+      "page": "legal.guardrails",
+      "what": "under \"الرد على هذه العملية\"",
+      "why": "The four answers are the same four choices with the same words, with a space between the name and what it means."
+    },
+    {
+      "page": "legal.guardrails",
+      "what": "(\"(النتيجة|السياسة|Outcome|Policy)\" is no column of the table \"(ما تقرّر من قبل|What was decided)\"|(ما وُجد|What was found)\" \\(choice\\)|note: Anything)",
+      "why": "What is the same on every line of the history is said once under it. What was found is asked for among the further filters, a press away."
     }
   ]
 }

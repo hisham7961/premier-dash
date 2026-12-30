@@ -131,6 +131,6 @@ const isOff = (spot) => props.off.includes(spot.kind);
 .shoal__card { display: grid; gap: 0; min-inline-size: 200px; }
 .shoal__card b { font-size: var(--type-2); }
 .shoal__card span { display: flex; justify-content: space-between; gap: var(--space-3); }
-@media (prefers-reduced-motion: no-preference) { .shoal__body { animation: body-up var(--time-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * var(--time-quick) + var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .shoal__body { animation: body-up var(--time-slow) cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(var(--n) * var(--time-quick) + var(--time-quick)) backwards; } }
 @keyframes body-up { from { opacity: 0; transform: translateY(26px); } }
 </style>

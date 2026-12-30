@@ -30,7 +30,7 @@ export function useLessonActs(after) {
         if (result) works.set(result, one?.order_id ?? from.order);
 
         return dialog.ask({
-            title: one ? word('change') : t('workforce.academy.lessons.add'), body: word('addBody'), action: word('save'), said: word('saved'), size: 'lg',
+            title: one ? word('changeTitle') : t('workforce.academy.lessons.add'), body: word('addBody'), action: word('save'), said: word('saved'), size: 'lg',
             held: {
                 title: one?.title, language: one?.language ?? locale.value, recommended: one?.recommended, assumed: one?.assumed.map((said) => ({ said })), deliverable_id: result ?? '', measure: one?.measure, unit: one?.unit,
                 before: plain(one?.before), forecast: plain(one?.forecast), observed: plain(one?.observed), observed_on: one?.observed_on, decided: one?.decided, decided_on: one?.decided_on, came_of_it: one?.came_of_it,

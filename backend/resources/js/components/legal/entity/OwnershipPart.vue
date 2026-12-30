@@ -113,12 +113,12 @@ const transfer = () => dialog.ask(async () => {
   </Gripping>
 
   <Desk even>
-    <FactSection kind="shareholder">
+    <FactSection kind="shareholder" told="beside">
       <template v-if="may.write && holdings.length > 0" #actions>
         <UiButton size="sm" :loading="dialog.opening.value === 'transfer'" @click="transfer">{{ t('legal.owners.transfer.title') }}</UiButton>
       </template>
     </FactSection>
-    <FactSection kind="share_capital" />
+    <FactSection kind="share_capital" told="name" />
     <template #side>
       <Paper v-if="through.length > 0" :title="t('legal.owners.through.title')" :subtitle="t('legal.owners.through.body')">
         <ul class="lines">

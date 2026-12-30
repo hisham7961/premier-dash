@@ -106,7 +106,7 @@ watch(() => route.path, () => { if (props.open) emit('close'); });
 /* What was found takes the place of the map. */
 .map:has(.search__panel) .map__all { display: none; }
 .map__all { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--frame-gap); }
-.map__area { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
+.map__area { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: var(--space-3); min-block-size: 104px; padding: var(--space-4); overflow: clip; border: 0; border-radius: var(--corner-inner); font: inherit; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; cursor: pointer; animation: mark-appear var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 28ms); transition: scale var(--time-quick) var(--spring), opacity var(--time-quick) var(--spring); }
 .map__area:not(.map__area--on) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent); }
 .map__area:hover { scale: 1.02; }
 .map__area:active { scale: 0.98; }

@@ -41,7 +41,7 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
 summary.ans__head { cursor: pointer; list-style: none; }
 summary.ans__head::before, summary.ans__head::-webkit-details-marker { display: none; }
 summary.ans__head:hover .ans__title { text-decoration: underline; }
-.ans__mark { display: grid; place-items: center; inline-size: 26px; block-size: 16px; margin-block-start: var(--space-1); border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
+.ans__mark { display: grid; place-items: center; inline-size: 28px; block-size: 16px; margin-block-start: var(--space-1); border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .ans--right .ans__mark { background: var(--teal); box-shadow: none; color: var(--on-signal); }
 .ans--wrong .ans__mark { background: var(--coral); box-shadow: none; color: var(--on-signal); }
 .ans__is { display: grid; min-width: 0; line-height: var(--leading-body); }
@@ -50,7 +50,7 @@ summary.ans__head:hover .ans__title { text-decoration: underline; }
 .ans__about { font-size: var(--type-0); color: var(--text-3); }
 .ans__open { margin-block-start: var(--space-1); color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
 .ans[open] .ans__open { rotate: 180deg; }
-.ans__in { display: grid; gap: var(--space-3); --mark: 26px; padding-block-end: var(--space-4); padding-inline-start: calc(var(--mark) + var(--space-3)); }
+.ans__in { display: grid; gap: var(--space-3); --mark: 28px; padding-block-end: var(--space-4); padding-inline-start: calc(var(--mark) + var(--space-3)); }
 .ans .ans__how { max-inline-size: 76ch; color: var(--text-2); }
 .ans__how > span:first-child { display: block; font-size: var(--type-0); color: var(--text-3); }
 .ans:focus-visible { box-shadow: 0 0 0 2px var(--text); border-radius: var(--corner-small); }

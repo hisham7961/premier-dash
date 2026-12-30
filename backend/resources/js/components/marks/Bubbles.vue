@@ -67,7 +67,7 @@ const unknown = computed(() => props.items.filter(({ value }) => value === null 
 <style scoped>
 .bubbles { position: relative; min-width: 0; }
 svg { display: block; direction: ltr; font-family: var(--face); }
-.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 6ms); }
+.bubble { cursor: pointer; transform-box: fill-box; transform-origin: 50% 50%; animation: blow var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 6ms); }
 @keyframes blow { from { opacity: 0; transform: scale(0.2); } }
 .bubble circle { transition: fill var(--time-quick); }
 .bubble--best circle { fill: var(--text); }

@@ -70,5 +70,5 @@ html[dir='rtl'] .lanes__mark { background: linear-gradient(270deg, var(--hue-lit
 .lanes--thin .lanes__mark::after { display: none; }
 @media (hover: hover) { :is(a, button).lanes__way:hover .lanes__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
 @media (max-width: 640px) { .lanes, .lanes--thin { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { gap: var(--space-1) var(--space-3); min-block-size: 0; } .lanes__bed { grid-column: 1 / -1; grid-row: 2; block-size: 18px; } .lanes__mark::after { display: none; } }
-@media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .lanes li { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 </style>

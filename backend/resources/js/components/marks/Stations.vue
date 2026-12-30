@@ -65,6 +65,6 @@ const isBehind = (n) => ['done', 'now'].includes(props.items[n].state) || props.
 .way--down .way__line { display: none; }
 .way--down .way__under { display: block; position: absolute; inset-block: 28px -6px; inset-inline-start: calc((var(--mark) - var(--thick)) / 2); inline-size: var(--thick); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 7px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .way--down .way__under.is-solid { background: var(--hue); box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) { .way__mark { animation: way-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; } }
+@media (prefers-reduced-motion: no-preference) { .way__mark { animation: way-in var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; } }
 @keyframes way-in { from { opacity: 0; transform: scale(0.6); } }
 </style>

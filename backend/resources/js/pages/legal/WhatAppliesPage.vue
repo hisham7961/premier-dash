@@ -1,27 +1,33 @@
 <script setup>
 /*
- * One company's duties: whether each applies, what its rule was told, the version that answered and
- * the text behind it. A duty opens on its own page, with its evidence.
+ * One company's duties: how many apply as one bar of all answers, and beside it what is missing for the ones nobody can decide,
+ * with the way to where it is recorded. Then the list: the day of each, what its rule was told, the version that answered and the
+ * text behind it. A duty opens on its own page, with its evidence.
  *
  * What was asked about, a place or an activity, narrows every count. An answer and a subject only
  * narrow the list, so that what nobody can decide stays in sight.
  */
 import { computed, shallowRef, watch } from 'vue';
 import AddDuty from '../../components/legal/duty/AddDuty.vue';
+import AnswerBar from '../../components/legal/duty/AnswerBar.vue';
+import AnswerKey from '../../components/legal/duty/AnswerKey.vue';
 import AnsweredDuties from '../../components/legal/duty/AnsweredDuties.vue';
 import DiscoveryTabs from '../../components/legal/duty/DiscoveryTabs.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UncoveredSubjects from '../../components/legal/duty/UncoveredSubjects.vue';
+import WhatWouldSettle from '../../components/legal/duty/WhatWouldSettle.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
@@ -43,7 +49,7 @@ const about = shallowRef(null);
 watch(list.resource.data, (answer) => { if (answer) about.value = answer.data; }, { immediate: true });
 watch(entityId, () => { about.value = null; });
 
-const counts = computed(() => about.value.counts);
+const counts = computed(() => about.value?.counts);
 const rows = computed(() => list.resource.data.value?.data.rows ?? []);
 const cleared = Object.fromEntries(NARROWS.map((name) => [name, undefined]));
 
@@ -53,13 +59,14 @@ const covers = computed(() => [
     t('legal.duty.judgedOn', { date: formatDate(about.value.today, locale.value) }),
 ].map(isolateFigures));
 
-const strip = computed(() => [...OTHER_ANSWERS, 'by_a_person'].map((key) => ({
-    key,
-    label: t(`legal.applies.counts.${key}`),
-    metric: counted(counts.value[key]),
-    kind: 'count',
-    to: key !== 'by_a_person' && counts.value[key] > 0 ? { ...list.address({ answer: key, topic: undefined }), hash: '#duties' } : undefined,
-})));
+const withAnswer = (answer) => ({ ...list.address({ answer, topic: undefined }), hash: '#duties' });
+/** Kept while the list is narrowed: what is missing for the ones nobody can decide does not depend on what is looked at. */
+const undecided = shallowRef([]);
+watch([rows, counts], () => {
+    const found = rows.value.filter(({ answer }) => answer === 'unknown');
+    if (found.length > 0 || counts.value?.unknown === 0) undecided.value = found.length >= undecided.value.length || counts.value?.unknown < undecided.value.length ? found : undecided.value;
+}, { immediate: true });
+watch(entityId, () => { undecided.value = []; });
 
 const menus = computed(() => [
     { key: 'answer', label: t('legal.duty.applies'), options: [{ value: '', label: t('legal.applies.anyAnswer') }, ...optionsOf(['yes', ...OTHER_ANSWERS], t, 'legal.duty.applicability')] },
@@ -87,37 +94,52 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
     <template v-else>
       <StateBlock v-if="nothing" v-bind="nothing" :retryable="false" />
       <template v-else>
-        <div class="head">
-          <LeadFigure :label="t('legal.applies.counts.yes')" :metric="counted(counts.yes)" kind="count">
-            <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
-          </LeadFigure>
-          <FigureStrip :figures="strip" />
-        </div>
-
-        <PageSection id="duties" :title="t('legal.duty.list')">
-          <template v-if="list.narrowed(NARROWS) > 0" #actions>
-            <router-link :to="list.address(cleared)" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+        <Gripping form="step" :wide="8">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="t('legal.applies.counts.yes')" :wide="12" :grips="grips">
+              <div class="told">
+                <p class="count"><FigureText class="big" :metric="counted(counts.yes)" kind="count" /></p>
+                <ul class="covers"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
+              </div>
+              <AnswerBar big :counts="counts" :most="counts.in_all" />
+              <AnswerKey :counts="counts" :to="withAnswer" />
+            </Tile>
           </template>
-          <FilterBar class="menus">
-            <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`applies-${menu.key}`">
-              <UiSelect :id="`applies-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
-            </UiField>
-          </FilterBar>
-          <ResourceState :resource="list.resource">
-            <StateBlock v-if="rows.length === 0" state="empty" :body="t('legal.duty.noneMatch')" :retryable="false" />
-            <AnsweredDuties v-else :duties="rows" />
-            <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
-          </ResourceState>
-        </PageSection>
+          <template #beside="{ grips }">
+            <Tile :hue="counts.unknown > 0 ? 'amber' : null" :title="t('legal.applies.counts.unknown')" :wide="12" :grips="grips">
+              <p class="count"><FigureText class="big" :metric="counted(counts.unknown)" kind="count" /></p>
+              <WhatWouldSettle v-if="undecided.length > 0" class="settle" :duties="undecided" />
+            </Tile>
+          </template>
+        </Gripping>
+
+        <Sheet id="duties">
+          <SheetPart :title="t('legal.duty.list')">
+            <template v-if="list.narrowed(NARROWS) > 0" #acts>
+              <router-link :to="list.address(cleared)" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
+            </template>
+            <FilterBar class="menus">
+              <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`applies-${menu.key}`">
+                <UiSelect :id="`applies-${menu.key}`" :model-value="filters[menu.key]" :options="menu.options" @update:model-value="list.set({ [menu.key]: $event })" />
+              </UiField>
+            </FilterBar>
+            <ResourceState :resource="list.resource">
+              <StateBlock v-if="rows.length === 0" state="empty" :body="t('legal.duty.noneMatch')" :retryable="false" />
+              <AnsweredDuties v-else :duties="rows" />
+              <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
+            </ResourceState>
+          </SheetPart>
+        </Sheet>
       </template>
 
-      <PageSection v-if="about.not_worked_out.length > 0" :title="t('legal.applies.notWorkedOut')" :subtitle="t('legal.applies.notWorkedOutBody')">
-        <ul class="stopped"><li v-for="one in about.not_worked_out" :key="one.en">{{ said(one, locale) }}</li></ul>
-      </PageSection>
-
-      <PageSection v-if="about.unspoken.places.length > 0" :title="t('legal.duty.uncovered')" :subtitle="said(about.unspoken.note, locale)">
-        <UncoveredSubjects :places="about.unspoken.places" />
-      </PageSection>
+      <Sheet v-if="about.not_worked_out.length + about.unspoken.places.length > 0">
+        <SheetPart v-if="about.not_worked_out.length > 0" :title="t('legal.applies.notWorkedOut')" :note="t('legal.applies.notWorkedOutBody')">
+          <ul class="stopped"><li v-for="one in about.not_worked_out" :key="one.en">{{ said(one, locale) }}</li></ul>
+        </SheetPart>
+        <SheetPart v-if="about.unspoken.places.length > 0" :title="t('legal.duty.uncovered')" :note="said(about.unspoken.note, locale)">
+          <UncoveredSubjects :places="about.unspoken.places" />
+        </SheetPart>
+      </Sheet>
 
       <ExplainNotes :notes="notes" />
     </template>
@@ -125,17 +147,11 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
 </template>
 
 <style scoped>
-.head { display: grid; gap: var(--space-3); }
-.covers { margin: 0; padding: 0; list-style: none; }
+.told { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-6); margin-block-end: var(--space-5); }
+.count { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.covers { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.settle { margin-block-start: var(--space-4); }
 .menus { margin-block-end: var(--space-3); }
-.clear { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.stopped {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-}
-.stopped li { padding: var(--space-3) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.stopped li + li { border-block-start: 1px solid var(--border); }
+.clear { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
+.stopped { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 </style>

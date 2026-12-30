@@ -62,7 +62,7 @@ const inside = (one) => { const [a, b] = [known(one.first), known(one.second)]; 
 .twin__key i { flex: none; }
 .twin__key i.is-inner { background: var(--inner); }
 .twin__field { display: flex; align-items: flex-end; justify-content: center; inline-size: 100%; block-size: var(--tall); padding-block-start: var(--space-5); }
-.twin__bar { position: relative; inline-size: min(100%, 84px); block-size: var(--part); min-block-size: 6px; border-radius: 16px 16px var(--corner-mark) var(--corner-mark); background: color-mix(in oklab, var(--outer) 42%, var(--fill-b)); transform-origin: 50% 100%; animation: twin-up var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) both; }
+.twin__bar { position: relative; inline-size: min(100%, 84px); block-size: var(--part); min-block-size: 6px; border-radius: 16px 16px var(--corner-mark) var(--corner-mark); background: color-mix(in oklab, var(--outer) 42%, var(--fill-b)); transform-origin: 50% 100%; animation: twin-up var(--time-slow) var(--spring) calc(var(--n) * var(--time-quick)) backwards; }
 .twin__bar b { position: absolute; inset-block-end: calc(100% + 4px); inset-inline: -10px; text-align: center; font-size: var(--type-1); font-weight: var(--weight-name); }
 .twin__bar i { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--part); border-radius: var(--corner-small) var(--corner-small) var(--corner-mark) var(--corner-mark); background: var(--inner); }
 .twin__bar i.is-loss { background: var(--coral-hue); }

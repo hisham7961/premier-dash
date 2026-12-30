@@ -87,7 +87,7 @@ const notes = computed(() => {
 .pair { width: 100%; border-collapse: collapse; font-size: var(--type-2); }
 .pair th { padding: 0 0 var(--space-2); font-size: var(--type-0); font-weight: 400; text-align: start; color: var(--text-2); }
 .pair td { padding: var(--space-2) 0; line-height: var(--leading-body); text-align: start; vertical-align: baseline; color: var(--text); }
-.pair :is(th, td) + :is(th, td) { padding-inline-start: var(--space-4); text-align: var(--side-of-figures); }
+.pair :is(th, td):not(:first-child) { padding-inline-start: var(--space-4); text-align: var(--side-of-figures); }
 .pair tfoot td { padding-block-start: var(--space-4); font-weight: 500; }
 .pair__bar { block-size: 10px; margin-block-start: var(--space-2); }
 .after { margin: 0; padding-block-start: var(--space-3); }

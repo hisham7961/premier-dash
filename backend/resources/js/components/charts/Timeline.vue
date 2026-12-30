@@ -107,7 +107,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 a.time__name { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
 .time__dates { color: var(--text-3); font-size: var(--type-0); }
 .time li div { position: relative; block-size: 28px; }
-.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: var(--corner-small); background: var(--hatching-own), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); overflow: hidden; }
+.time__bar { position: absolute; inset-block: 0; min-inline-size: 8px; border-radius: var(--corner-small); background: repeating-linear-gradient(135deg, var(--b) 0 2.6px, transparent 2.6px 7px), var(--behind); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b) 60%, transparent); overflow: hidden; }
 .time__bar i { display: block; block-size: 100%; border-radius: var(--corner-small) var(--corner-mark) var(--corner-mark) var(--corner-small); }
 .is-late { --a: var(--coral-lit); --b: var(--coral-hue); --c: var(--coral-deep); }
 .time__one { position: absolute; inset-block-start: 5px; inline-size: 18px; block-size: 18px; margin-inline-start: -9px; border-radius: 50%; background: var(--behind); box-shadow: 0 0 0 3px var(--behind), inset 0 0 0 4px var(--b); }

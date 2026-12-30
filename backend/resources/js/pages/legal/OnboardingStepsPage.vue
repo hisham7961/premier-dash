@@ -196,7 +196,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 .rail__state { display: block; font-size: var(--type-0); font-weight: 400; color: var(--text-muted); }
 @media (min-width: 900px) {
     .entering { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--space-6); }
-    .rail { display: block; position: sticky; inset-block-start: 16px; }
+    .rail { display: block; position: sticky; inset-block-start: 148px; }
     .entering__pick { display: none; }
 }
 </style>

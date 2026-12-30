@@ -63,7 +63,8 @@ test('a requirement names the activity that brings it and every rule that asks f
     }));
 
     assert.match(text, /Requirements its activities bring\n1/);
-    assert.match(text, /Kuwait, because of Cosmetics,? (and )?Import and export/);
+    // It stands under the name of its country and under the reason, so its line names the activities alone.
+    assert.match(text, /Kuwait[\s\S]*Because of what it does[\s\S]*Requirement 10\n?[\s\S]*Cosmetics,? (and )?Import and export/);
     inOrder(text, 'Quarterly return', 'Version 2026.1, in force since Jan 1, 2026', 'Asks about Import and export.', 'Supplements annex', 'Asks about Cosmetics. Leaves out Trading.');
     // The title of the requirement, and its name among what the activity brings.
     assert.equal(times(text, 'Requirement 10'), 2);
@@ -102,7 +103,7 @@ test('an exemption stands beside the requirement it lets off, and says when it e
         requirement(12, { group: 'regardless', activities: [], exemptions: [{ ...letOff, ended_on: '2026-06-30' }] }),
     ] }));
 
-    assert.match(text, /Exempt from\n1/);
+    assert.match(text, /1\s*Exempt from/);
     inOrder(text, 'Requirement 11', 'Small importers', 'Exempt for importers', 'since Jan 1, 2026', 'Requirement 12', 'ended on Jun 30, 2026');
 });
 

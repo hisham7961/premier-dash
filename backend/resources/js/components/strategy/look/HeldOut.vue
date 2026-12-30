@@ -29,11 +29,11 @@ defineProps({ kinds: { type: Array, required: true } });
 </template>
 
 <style scoped>
-.left { display: grid; gap: var(--space-5); margin-block: auto; }
+.left { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-6) var(--space-5); margin-block: auto; }
 .left h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .left ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.left li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-4); }
-.left__says { flex: 0 1 18rem; min-inline-size: 0; }
+.left li { display: grid; justify-items: start; gap: var(--space-3); }
+.left__says { min-inline-size: 0; }
 .left strong { display: inline-block; max-inline-size: 100%; padding: 3px 14px; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--ring-rest) 0 4px, transparent 4px 10px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .left p { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .left small { font-size: var(--type-1); color: var(--text-3); }
