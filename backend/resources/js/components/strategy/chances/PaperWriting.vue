@@ -1,12 +1,12 @@
 <script setup>
 /*
  * A new version while it is written: its parts, each with what stands in it and a button that opens it. The
- * paper beneath already shows what the server makes of it. Nothing of this is kept before somebody keeps it.
+ * outcome beside it already shows what the server makes of it. Nothing of this is kept before somebody keeps it.
  */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { DO_NOTHING } from '../../../composables/usePaperForms.js';
 import { formatNumber } from '../../../lib/format.js';
@@ -17,6 +17,7 @@ const props = defineProps({
     draft: { type: Object, required: true },
     busy: { type: Boolean, default: false },
     refusals: { type: Array, default: () => [] },
+    grips: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['write', 'remove', 'keep', 'drop']);
 const { t, locale } = useI18n();
@@ -35,12 +36,9 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
 </script>
 
 <template>
-  <CenterRegion framed :title="word('title')" :subtitle="word('note')">
-    <template #actions>
-      <UiButton size="sm" variant="ghost" @click="emit('drop')">{{ word('drop') }}</UiButton>
-      <UiButton size="sm" variant="primary" :loading="busy" :disabled="!draft.changed" @click="emit('keep')">{{ word('keep') }}</UiButton>
-    </template>
+  <Tile hue="graphite" :title="word('title')" :wide="12" :grips="grips">
     <div class="writing">
+      <p class="writing__none">{{ word('note') }}</p>
       <RefusalNote :reasons="refusals" />
       <RowList bare :rows="parts"><template #acts="{ row }"><UiButton size="sm" :aria-label="word('changeOf', { what: row.name })" @click="emit('write', row.key)">{{ word('change') }}</UiButton></template></RowList>
       <div class="writing__head"><h3>{{ word('ways') }}</h3><UiButton size="sm" @click="emit('write', 'way')">{{ word('addWay') }}</UiButton></div>
@@ -59,13 +57,17 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
         </template>
       </RowList>
       <p v-else class="writing__none">{{ word('noMeasures') }}</p>
+      <div class="writing__ends">
+        <UiButton variant="primary" :loading="busy" :disabled="!draft.changed" @click="emit('keep')">{{ word('keep') }}</UiButton>
+        <UiButton variant="ghost" @click="emit('drop')">{{ word('drop') }}</UiButton>
+      </div>
     </div>
-  </CenterRegion>
+  </Tile>
 </template>
 
 <style scoped>
-.writing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-5) var(--space-4); }
-@media (max-width: 640px) { .writing { padding: var(--space-2) 0; } }
+.writing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.writing__ends { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-3); }
 .writing__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
 .writing h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
 .writing__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }

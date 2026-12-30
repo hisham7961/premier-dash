@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
-use App\Domain\Intelligence\ValueType;
 use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\Files\LaidOut;
 use App\Domain\Reporting\Files\LaidOutDocument;
 use App\Domain\Reporting\Files\PageWidth;
+use App\Domain\Reporting\Files\PaperTable;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlDocument;
 use App\Domain\Reporting\Files\XbrlFacts;
@@ -17,8 +17,13 @@ use App\Domain\Support\Figures;
 use App\Domain\Support\TemporaryFolder;
 use Generator;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Border;
+use OpenSpout\Common\Entity\Style\BorderPart;
 use OpenSpout\Common\Entity\Style\CellAlignment;
+use OpenSpout\Common\Entity\Style\CellVerticalAlignment;
 use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\AutoFilter;
+use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Options as XlsxOptions;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\Process\Exception\ProcessFailedException;
@@ -140,13 +145,13 @@ final class ReportWriter
                 $names === [] || $writer->addNewSheetAndMakeItCurrent();
                 $names[] = $name = self::sheetName($table->title, $names);
                 $writer->getCurrentSheet()->setName($name);
-                $count += $this->sheet($writer, [...$about, ...$table->notes], $table->headings(), $table->lines());
+                $count += $this->sheet($writer, $table->title, [...$about, ...$table->notes], $table->headings(), $table->types(), $table->lines(), self::languageOf($meta) === 'ar');
                 // What is said of the whole workbook stands on its first sheet.
                 $about = [];
             }
         } else {
             $writer->getCurrentSheet()->setName(self::sheetName($title));
-            $count = $this->sheet($writer, $about, $headers, $rows);
+            $count = $this->sheet($writer, $title, $about, $headers, (array) ($meta['column_types'] ?? []), $rows, self::languageOf($meta) === 'ar');
         }
 
         $writer->close();
@@ -155,36 +160,60 @@ final class ReportWriter
     }
 
     /**
+     * One sheet: what it is, what holds for all of it, and the rows, with a filter on their headings. It is as
+     * wide as what is in it, its headings stay while it is gone through, and an Arabic one begins at the right.
+     *
      * @param  list<string>  $about  what stands above the headings
      * @param  list<string>  $headers
+     * @param  array<int|string, mixed>  $types
      * @param  Generator<int, list<string|int|null>>  $rows
      * @return int how many rows there were
      */
-    private function sheet(XlsxWriter $writer, array $about, array $headers, Generator $rows): int
+    private function sheet(XlsxWriter $writer, string $title, array $about, array $headers, array $types, Generator $rows, bool $isArabic): int
     {
-        $headerStyle = (new Style)
-            ->setFontBold()
-            ->setShouldWrapText(false)
-            ->setCellAlignment(CellAlignment::LEFT);
+        $sheet = $writer->getCurrentSheet();
+        $quiet = (new Style)->setFontColor('43454F')->setShouldWrapText(false);
+        $figures = array_map(static fn (string $class): bool => $class === 'num', PaperTable::classes($types));
+        $atItsEnd = array_map(static fn (): Style => (new Style)->setCellAlignment(CellAlignment::RIGHT), array_filter($figures));
+        $words = $isArabic ? (new Style)->setCellAlignment(CellAlignment::RIGHT) : null;
+        $heading = ($isArabic ? (new Style)->setCellAlignment(CellAlignment::RIGHT) : new Style)->setFontBold()->setCellVerticalAlignment(CellVerticalAlignment::BOTTOM)
+            ->setBorder(new Border(new BorderPart(Border::BOTTOM, '0A0A0C', Border::WIDTH_THIN)));
 
-        $noteStyle = (new Style)->setFontItalic()->setFontColor('5B6176');
-
-        foreach ($about as $line) {
-            $writer->addRow(Row::fromValues([$line], $noteStyle));
+        // A sheet of which nothing more is to be said begins with its headings: its name is what it is.
+        foreach ($about === [] ? [] : [$title, ...$about, ''] as $at => $line) {
+            $writer->addRow(Row::fromValues([$line], $at === 0 ? (new Style)->setFontBold()->setFontSize(18)->setShouldWrapText(false) : $quiet));
         }
 
-        if ($about !== []) {
-            $writer->addRow(Row::fromValues(['']));
-        }
+        $isTable = $headers !== [] && $headers !== [''];
+        ! $isTable || $writer->addRow(Row::fromValuesWithStyles($headers, $heading, $atItsEnd));
 
-        $headers === [''] || $writer->addRow(Row::fromValues($headers, $headerStyle));
-
+        $top = $about === [] ? 1 : count($about) + 3;
+        $long = array_map(static fn (string $header): int => (int) ceil(mb_strlen($header) / 2) + 2, array_values($headers));
         $count = 0;
 
         foreach ($rows as $row) {
-            $writer->addRow(Row::fromValues($this->stringify($row)));
+            $cells = $this->stringify($row);
+            $writer->addRow(Row::fromValuesWithStyles($cells, $words, $isTable ? $atItsEnd : []));
             $count++;
+
+            foreach ($cells as $at => $cell) {
+                $long[$at] = max($long[$at] ?? 0, mb_strlen($cell));
+            }
         }
+
+        $view = (new SheetView)->setRightToLeft($isArabic);
+
+        if ($isTable) {
+            foreach ($long as $at => $signs) {
+                $sheet->setColumnWidth((float) min(48, max(9, $signs + 2)), $at + 1);
+            }
+
+            // Not where what stands over the headings would leave no room for the rows.
+            $top > 14 || $view->setFreezeRow($top + 1);
+            $count === 0 || $sheet->setAutoFilter(new AutoFilter(0, $top, count($headers) - 1, $top + $count));
+        }
+
+        $sheet->setSheetView($view);
 
         return $count;
     }
@@ -224,11 +253,12 @@ final class ReportWriter
     private function pdf(string $path, string $title, array $headers, Generator $rows, array $meta): array
     {
         $htmlPath = $path.'.html';
-        $handle = self::open($htmlPath);
+        $rowsPath = $path.'.rows';
         $width = new PageWidth;
+        // The first sheet leads with a figure that is known when the last row is, so the rows are written first.
+        $handle = self::open($rowsPath);
 
         if ($meta['is_of_tables'] ?? false) {
-            fwrite($handle, $this->documentHead($title, $meta));
             $count = 0;
 
             foreach ($rows as $table) {
@@ -236,15 +266,29 @@ final class ReportWriter
                 $count += $this->sectionRows($handle, $table, $table->lines(), $meta, $width);
                 fwrite($handle, '</section>');
             }
+
+            $leads = [];
         } else {
-            $width->table($headers);
-            fwrite($handle, $this->pdfHead($title, $headers, $meta));
-            $count = $this->pdfRows($handle, $rows, $meta, $width);
+            $table = new PaperTable($width, $meta);
+            $isSaid = ($meta['columns'] ?? []) === ['note'];
+            $count = $isSaid ? $this->nothing($handle, $rows, $meta) : $table->write($handle, $headers, $rows);
+            $count > 0 || fwrite($handle, '<p class="nothing">'.e(self::said($meta, 'There are no rows in this file.', 'لا صفوف في هذا الملف.')).'</p>');
+            fwrite($handle, $table->style());
+            $leads = $isSaid || $count === 0 ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(self::said($meta, 'Rows', 'عدد الصفوف'))]]);
+            // What is no figure of the report's own does not stand there a second time.
+            $meta['rows'] = $isSaid || $count === 0 || $table->leads() === [] ? null : PaperTable::figure((string) $count);
         }
 
-        fwrite($handle, $width->style(self::languageOf($meta)));
-        fwrite($handle, self::pdfFoot($count, $meta));
+        fwrite($handle, self::pageSize($width, $meta).'</body></html>');
         fclose($handle);
+
+        $handle = self::open($htmlPath);
+        fwrite($handle, $this->documentHead($title, $meta, $leads));
+        $written = fopen($rowsPath, 'rb');
+        $written === false || stream_copy_to_stream($written, $handle);
+        $written === false || fclose($written);
+        fclose($handle);
+        @unlink($rowsPath);
 
         self::printToPdf($htmlPath, $path);
 
@@ -279,48 +323,40 @@ final class ReportWriter
             return $count;
         }
 
-        $types = ['column_types' => $table->types()];
-        $width->table($table->headings());
-        fwrite($handle, $this->tableHead($table->headings(), $types));
-
-        return $this->pdfRows($handle, $lines, $types, $width);
+        return (new PaperTable($width, ['column_types' => $table->types(), 'columns' => array_keys($table->columns), 'locale' => self::languageOf($meta)], isDrawn: false))
+            ->write($handle, $table->headings(), $lines);
     }
 
     /**
-     * The rows of one table of a PDF, and the end of the table its head opened.
+     * A report that has no rows to give says why, and the sentence stands where they would.
      *
      * @param  resource  $handle
      * @param  Generator<int, list<string|int|null>>  $rows
-     * @param  array<string, mixed>  $meta
-     * @return int how many rows there were, printed or not
+     * @param  array<string, mixed>  $meta  whose notes say it no second time
      */
-    private function pdfRows($handle, Generator $rows, array $meta, PageWidth $width, int $atMost = PHP_INT_MAX): int
+    private function nothing($handle, Generator $rows, array &$meta): int
     {
-        $cellClasses = $this->cellClasses($meta);
         $count = 0;
 
         foreach ($rows as $row) {
+            $said = (string) (array_values($row)[0] ?? '');
+            $meta['notes'] = array_diff((array) ($meta['notes'] ?? []), [$said]);
+            fwrite($handle, '<p class="nothing">'.self::prose($said, $meta).'</p>');
             $count++;
-
-            if ($count > $atMost) {
-                continue;
-            }
-
-            $cells = '';
-
-            // As it is. On a printed page nothing is taken for a formula, and a mark against that would be read.
-            foreach (array_values(array_map(static fn ($value): string => Figures::plain((string) $value), $row)) as $index => $value) {
-                $class = $cellClasses[$index] ?? '';
-                $width->cell($index, (string) $value, $class !== '');
-                $cells .= '<td'.$class.'>'.self::isolated((string) $value, $class).'</td>';
-            }
-
-            fwrite($handle, '<tr>'.$cells.'</tr>');
         }
 
-        fwrite($handle, '</tbody></table>');
-
         return $count;
+    }
+
+    /**
+     * What the pages are told once every row is written: a wider sheet where the table needs one, and one that
+     * stands upright where that holds it.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    private static function pageSize(PageWidth $width, array $meta): string
+    {
+        return $width->isUpright() ? '<style>@page { size: A4; }</style>' : $width->style(self::languageOf($meta));
     }
 
     /**
@@ -602,7 +638,7 @@ final class ReportWriter
                 fwrite($handle, '</section>');
             }
 
-            fwrite($handle, $width->style(self::languageOf($meta)).'</body></html>');
+            fwrite($handle, self::pageSize($width, $meta).'</body></html>');
             fclose($handle);
 
             $copy = null;
@@ -1186,27 +1222,17 @@ final class ReportWriter
      */
     private function tableHead(array $headers, array $meta): string
     {
-        $cellClasses = $this->cellClasses($meta);
-        $cells = '';
-
-        foreach (array_values($headers) as $index => $header) {
-            $cells .= '<th'.($cellClasses[$index] ?? '').'><bdi>'.e($header).'</bdi></th>';
-        }
-
-        return '<table><thead><tr>'.$cells.'</tr></thead><tbody>';
+        return PaperTable::head($headers, PaperTable::classes((array) ($meta['column_types'] ?? [])));
     }
 
-    /** @param array<string, mixed> $meta */
-    private function documentHead(string $title, array $meta): string
+    /**
+     * @param  array<string, mixed>  $meta
+     * @param  list<array{figure: string, says: string}>  $leads  what the report comes down to, already markup
+     */
+    private function documentHead(string $title, array $meta, array $leads = []): string
     {
         $isRtl = ($meta['locale'] ?? 'en') === 'ar';
         $dir = $isRtl ? 'rtl' : 'ltr';
-
-        // Chromium honours the @page margin boxes, so the page number is real rather than a
-        // repeated line of text that cannot count. Verified on this machine's Chromium:
-        // "Page 1 of 3" through "Page 3 of 3" on a three-page document.
-        $pageWord = $isRtl ? 'صفحة' : 'Page';
-        $ofWord = $isRtl ? 'من' : 'of';
 
         /*
          * Escaped here, like every other piece of text in this document.
@@ -1226,19 +1252,41 @@ final class ReportWriter
 
         // Each fact under its own name and fenced off from the next: a line of Latin names and dates
         // run together is laid out from the wrong end on a page that reads from the right.
+        $days = (string) ($meta['period'] ?? '');
         $subtitle = implode('', array_map(
             static fn (array $fact): string => '<span><b>'.e($fact[0]).'</b> <bdi>'.self::prose($fact[1], $meta).'</bdi></span>',
-            self::facts($meta),
-        ));
+            self::facts(['period' => null] + $meta),
+        )).(($meta['rows'] ?? null) === null ? '' : '<span><b>'.e(self::said($meta, 'Rows', 'عدد الصفوف')).'</b> <bdi>'.$meta['rows'].'</bdi></span>');
 
-        // Method and availability go under the title rather than in a footnote: a reader who
+        // Method and availability stand on the first sheet rather than in a footnote: a reader who
         // only looks at page one is exactly the reader who needs them.
         $notes = self::noteLines([...self::standing($meta), ...(array) ($meta['notes'] ?? [])], $meta);
+        $notes = $notes === '' ? '' : '<div class="notes'.(substr_count($notes, '<p') > 2 ? ' in-two' : '').'">'.$notes.'</div>';
 
-        // And on every page after it, because a page is printed and handed over on its own. One of
-        // a few fixed phrases with nothing in it to escape.
-        $standing = isset($meta['artifact_class']) ? (ArtifactClass::label((string) $meta['artifact_class'])[self::languageOf($meta)] ?? '') : '';
+        // And on every page, because a page is printed and handed over on its own: what kind of paper it is,
+        // when it was made, and from the second on what, over which days, whose and in what money.
         $language = self::languageOf($meta);
+        [$start, $end] = $isRtl ? ['right', 'left'] : ['left', 'right'];
+        $css = view('paper.report', [
+            'direction' => $dir,
+            'page' => $isRtl ? 'صفحة' : 'Page',
+            'of' => $isRtl ? 'من' : 'of',
+            'running' => array_map(self::marginText(...), [
+                'top-'.$start => $title,
+                'top-center' => $isRtl ? Figures::inSentence($days) : $days,
+                'top-'.$end => implode($isRtl ? '، ' : ', ', array_filter([mb_strimwidth((string) ($meta['companies'] ?? $meta['entity'] ?? ''), 0, 140, '…'), (string) ($meta['currency'] ?? '')])),
+                'bottom-'.$start => isset($meta['artifact_class']) ? (ArtifactClass::label((string) $meta['artifact_class'])[$language] ?? '') : '',
+                'bottom-'.$end => ($meta['generated'] ?? '') === '' ? '' : self::said($meta, 'Generated', 'تاريخ الإصدار').": \u{2066}".$meta['generated']."\u{2069}",
+            ]),
+        ])->render();
+        $house = view('house.mark')->render().($isRtl ? 'لوحة بريمير' : 'Premier Dashboard');
+        $says = $days === '' ? '' : '<p class="days"><b>'.e(self::said($meta, 'Period', 'الفترة')).'</b> '.self::prose($days, $meta).'</p>';
+        $figures = $leads === [] ? '' : '<div class="figures'.match (count($leads)) {
+            1 => '', 4 => ' of-many of-four', default => ' of-many'
+        }.'">'.implode('', array_map(
+            static fn (array $one): string => '<p class="figure"><b><bdi dir="ltr">'.$one['figure'].'</bdi></b><span>'.$one['says'].'</span></p>',
+            $leads,
+        )).'</div>';
 
         return <<<HTML
         <!DOCTYPE html>
@@ -1246,74 +1294,41 @@ final class ReportWriter
         <head>
         <meta charset="utf-8">
         <title>{$heading}</title>
-        <style>
-          @page {
-            size: A4 landscape; margin: 14mm 10mm 16mm;
-            @bottom-center {
-              content: "{$pageWord} " counter(page) " {$ofWord} " counter(pages);
-              font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif;
-              font-size: 7.5pt; color: #5b6176;
-            }
-            @top-center {
-              content: "{$standing}";
-              font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif;
-              font-size: 7.5pt; font-weight: 600; color: #5b6176;
-            }
-          }
-          * { box-sizing: border-box; }
-          body {
-            font-family: "Noto Sans Arabic", "DejaVu Sans", system-ui, sans-serif;
-            font-size: 8.5pt; color: #1a1d29; margin: 0;
-          }
-          header { border-bottom: 2px solid #1e2a5a; padding-bottom: 8px; margin-bottom: 12px; }
-          h1 { font-size: 15pt; margin: 0 0 3px; color: #1e2a5a; letter-spacing: -0.01em; }
-          .subtitle { font-size: 8pt; color: #5b6176; display: flex; flex-wrap: wrap; gap: 2px 16px; }
-          .subtitle b { font-weight: 600; margin-inline-end: 3px; }
-          .note { font-size: 7.5pt; color: #5b6176; margin: 4px 0 0; max-width: 150mm; }
-          table { width: 100%; border-collapse: collapse; }
-          thead { display: table-header-group; }
-          th {
-            background: #1e2a5a; color: #fff; text-align: start; font-weight: 600;
-            padding: 5px 7px; font-size: 8pt;
-            /*
-             * Headers wrap; cells do not. A report with eleven columns and a header like
-             * "Signed total (company currency)" was forcing the table wider than the page,
-             * and the last column's figures were being cut off at the edge — the leading
-             * digit of a total, gone. Two lines of header is the cheaper cost by far.
-             */
-            white-space: normal;
-          }
-          /* Said again for a column of figures: ".num" below is the stronger rule, and its nowrap won. */
-          th.num, th.tight { white-space: normal; }
-          th.num { text-align: end; }
-          td { padding: 4px 7px; border-bottom: 1px solid #e6e8ef; vertical-align: top; }
-          .num {
-            text-align: end; white-space: nowrap;
-            font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
-          }
-          .tight { white-space: nowrap; }
-          tr { break-inside: avoid; }
-          tbody tr:nth-child(even) { background: #f7f8fb; }
-          footer { margin-top: 10px; font-size: 7.5pt; color: #5b6176; }
-          section { margin: 0 0 14px; }
-          h2 { font-size: 11pt; margin: 14px 0 4px; color: #1e2a5a; break-after: avoid; }
-          section table { margin-top: 6px; }
-          .said { font-size: 9.5pt; line-height: 1.6; margin: 4px 0 0; max-width: 220mm; }
-        </style>
+        <style>{$css}</style>
         </head>
         <body>
         <header>
-          <h1>{$heading}</h1>
+          <div class="house">{$house}</div>
+          <div class="named"><h1>{$heading}</h1>{$says}</div>
+          {$figures}
           <div class="subtitle">{$subtitle}</div>
           {$notes}
         </header>
         HTML;
     }
 
+    /**
+     * Words as a string of the stylesheet, which is where the margins of a sheet take theirs from. Whatever is
+     * no letter, figure or space is written as its number, so nothing in a name can end the string or the sheet.
+     */
+    private static function marginText(string $words): string
+    {
+        return $words === '' ? '' : (string) preg_replace_callback('/[^\p{L}\p{M}\p{N} ]/u', static fn (array $sign): string => sprintf('\\%X ', mb_ord($sign[0])), $words);
+    }
+
     /** A sentence as it goes onto the page, with its figures the right way round. @param array<string, mixed> $meta */
     private static function prose(string $text, array $meta): string
     {
-        return e(self::languageOf($meta) === 'ar' ? Figures::inSentence($text) : $text);
+        return self::fenced(self::languageOf($meta) === 'ar' ? Figures::inSentence($text) : $text);
+    }
+
+    /**
+     * Words with what is fenced off in them fenced by the page. The signs that do it in plain text have no letter
+     * to stand for them, and whoever looks for a day in the finished file would not find it beside one.
+     */
+    public static function fenced(string $text): string
+    {
+        return (string) preg_replace(["/\u{2066}([^\u{2069}]*)\u{2069}/u", "/\u{2068}([^\u{2069}]*)\u{2069}/u"], ['<bdi dir="ltr">$1</bdi>', '<bdi>$1</bdi>'], e($text));
     }
 
     /**
@@ -1331,42 +1346,6 @@ final class ReportWriter
         }
 
         return $lines;
-    }
-
-    /**
-     * The class for each column of the PDF table, from the report's own declared types.
-     *
-     * A figure belongs at the end of its column so decimal points line up and the digits
-     * stay the same width between rows. A date must not break in half across two lines
-     * because a hyphen offered somewhere to wrap. Neither is guessed from the text in the
-     * cell — the report declared what each column holds.
-     *
-     * @param  array<string, mixed>  $meta
-     * @return list<string>
-     */
-    private function cellClasses(array $meta): array
-    {
-        return array_map(
-            static fn (mixed $type): string => match ((string) $type) {
-                ValueType::MONEY, ValueType::QUANTITY, ValueType::COUNT,
-                ValueType::PERCENT, ValueType::DECIMAL => ' class="num"',
-                'date' => ' class="tight"',
-                default => '',
-            },
-            array_values((array) ($meta['column_types'] ?? [])),
-        );
-    }
-
-    /** @param array<string, mixed> $meta */
-    private static function pdfFoot(int $count, array $meta): string
-    {
-        $rows = number_format($count);
-        $said = self::prose(self::said($meta, "Rows: {$rows}. Made by Premier Dashboard.", "عدد الصفوف: {$rows}. صدر من Premier Dashboard."), $meta);
-
-        return <<<HTML
-        <footer>{$said}</footer>
-        </body></html>
-        HTML;
     }
 
     /**
@@ -1405,36 +1384,6 @@ final class ReportWriter
      * @var array<string, ?string>
      */
     private static array $resolvedBrowser = [];
-
-    /**
-     * One cell's content, kept in its own direction.
-     *
-     * An Arabic report is laid out right to left, and the text in a cell inherits that. A
-     * Latin company name then has its full stop moved to the front — `.Medora Trading Co` —
-     * and, far worse, a negative figure has its minus sign moved to the end: `-30.16` is
-     * printed as `30.16-`, which a reader takes for a different number, or for a positive
-     * one with a typo. Neither is the application getting the figure wrong; both are the
-     * bidirectional algorithm doing exactly what it is specified to do to a neutral
-     * character in a paragraph it does not know the direction of.
-     *
-     * So each cell says what it is. A figure is marked left-to-right outright, because a
-     * number has no strong character to infer a direction from and the sign belongs on the
-     * left in both languages. Everything else is isolated with the direction read from its
-     * own first strong character, which keeps an Arabic name Arabic and a Latin one Latin
-     * in the same column. The cell is still aligned to the column's end by the table's own
-     * direction, so nothing moves on the page; only the characters inside stop being
-     * reordered across the boundary.
-     *
-     * Seen rather than reasoned about: the Arabic revenue-by-customer PDF printed `30.16-`
-     * and `.Medora Trading Co` before this, and `-30.16` and `Medora Trading Co.` after.
-     */
-    private static function isolated(string $value, string $class): string
-    {
-        // A number in a column of words is still a number.
-        return str_contains($class, 'num') || preg_match('/^[-+]?\d[\d,.]*%?$/', $value) === 1
-            ? '<bdi dir="ltr">'.e($value).'</bdi>'
-            : '<bdi>'.PageWidth::breakable($value).'</bdi>';
-    }
 
     public static function safeCell(string $value): string
     {

@@ -13,6 +13,7 @@ use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\HoweverWritten;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Support\Figures;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
 use App\Models\User;
@@ -274,20 +275,26 @@ final class RedactedCopies
     private static function page(array $says, string $title, string $left): string
     {
         $title = e($title);
+        $letters = view('paper.letters')->render();
         $front = '';
 
         foreach ($says as $locale => [$heading, $called, $said]) {
-            $front .= sprintf('<section lang="%s" dir="%s"><h1>%s</h1><p>%s</p><p>%s</p></section>', $locale, $locale === 'ar' ? 'rtl' : 'ltr', e($heading), e($called), e($said));
+            $front .= sprintf('<section lang="%s" dir="%s"><h1>%s</h1><p>%s</p><p>%s</p></section>', $locale, $locale === 'ar' ? 'rtl' : 'ltr', e($heading), e($called), ReportWriter::fenced($locale === 'ar' ? Figures::inSentence($said) : $said));
         }
 
-        $pages = implode('', array_map(static fn (string $page): string => '<pre dir="auto">'.e(trim($page, "\n")).'</pre>', explode("\f", $left)));
+        $pages = implode('', array_map(static fn (string $page): string => '<pre dir="auto">'.ReportWriter::fenced(Figures::inSentence(trim($page, "\n"))).'</pre>', explode("\f", $left)));
 
         return <<<HTML
             <!DOCTYPE html><html><head><meta charset="utf-8"><title>{$title}</title><style>
             @page{size:A4;margin:18mm 16mm 22mm}
-            html,body{margin:0;font-family:"Noto Sans Arabic","DejaVu Sans",sans-serif;font-size:10.5pt;line-height:1.55}
-            h1{font-size:16pt;margin:0 0 4mm}
-            section{margin-bottom:12mm}
+            {$letters}
+            body{font-size:10.5pt;line-height:1.65}
+            /* What was done to the paper fills its first sheet: whoever is handed it reads that before the words. */
+            section{display:grid;align-content:center;min-height:122mm;max-width:150mm}
+            [dir=rtl]{margin-left:auto}
+            h1{font-size:26pt;font-weight:700;line-height:1.3;margin:0 0 4mm}
+            h1 + p{margin:0 0 3mm;font-size:13pt;font-weight:600}
+            section p:last-child{color:var(--ink-2)}
             pre{break-before:page;margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
             </style></head><body>{$front}{$pages}</body></html>
             HTML;

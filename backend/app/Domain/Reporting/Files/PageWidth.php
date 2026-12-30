@@ -18,11 +18,17 @@ namespace App\Domain\Reporting\Files;
 final class PageWidth
 {
     /** Between the margins of an A4 sheet on its side. */
-    private const SHEET = 277.0;
+    private const SHEET = 273.0;
 
-    private const MARGINS = 20.0;
+    /** And of one that stands upright: 186 there, and what the count of characters errs by. */
+    private const UPRIGHT = 208.0;
+
+    private const MARGINS = 24.0;
 
     private const PROPORTION = 1.41421356;
+
+    /** A column is given no more room than this for a sentence, in ems. */
+    private const LONG = 30.0;
 
     /** One em of the cells, and the space either side of what is in one. */
     private const EM = 3.0;
@@ -38,19 +44,63 @@ final class PageWidth
     /** @var array<int, float> of the table being written */
     private array $columns = [];
 
+    /** @var array<int, float> how long the longest text of each column is, on two lines where it may take them */
+    private array $calm = [];
+
+    /** @var array<int, float> how long the longest text of each column is, up to a measure */
+    private array $long = [];
+
+    private int $tables = 0;
+
     private float $widest = 0.0;
+
+    /** What the widest of them would like to have. */
+    private float $calmest = 0.0;
 
     /** @param  list<string>  $headers */
     public function table(array $headers): void
     {
         $this->close();
         $this->columns = array_map(static fn (string $header): float => 1.1 * self::longestWord($header), array_values($headers));
+        $this->calm = $this->columns;
+        // A heading may take three lines, and no more.
+        $this->long = array_map(static fn (string $header, float $least): float => max($least, self::ems($header) / 2.6), array_values($headers), $this->columns);
+        $this->tables++;
+    }
+
+    /** The place of the table being written among those of the document. */
+    public function place(): int
+    {
+        return $this->tables;
+    }
+
+    /**
+     * How much of a sheet each column of the table being written is given, so that the names have what the long
+     * headings of figures would take from them. Asked once its last row is written.
+     *
+     * @return list<float> of a hundred
+     */
+    public function shares(): array
+    {
+        $wide = array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, array_values($this->long));
+
+        return array_map(static fn (float $one): float => round(100 * $one / max(1.0, array_sum($wide)), 2), $wide);
     }
 
     /** One cell, and whether it stays on one line whatever its length. */
     public function cell(int $column, string $value, bool $onOneLine): void
     {
         $this->columns[$column] = max($this->columns[$column] ?? 0.0, $onOneLine ? self::ems($value) : self::longestWord($value));
+        $this->calm[$column] = max($this->calm[$column] ?? 0.0, $onOneLine ? self::ems($value) : self::ems($value) / 2);
+        $this->long[$column] = max($this->long[$column] ?? 0.0, min(self::LONG, self::ems($value)));
+    }
+
+    /** Whether a sheet that stands upright holds every table, with no name on more than two lines. */
+    public function isUpright(): bool
+    {
+        $this->close();
+
+        return $this->calmest <= self::UPRIGHT;
     }
 
     /** What the pages have to be told, or nothing where a sheet is wide enough. */
@@ -68,8 +118,7 @@ final class PageWidth
             ? 'الجدول أعرض من ورقة A4. اطبعه ملائماً لحجم الصفحة.'
             : 'The table is wider than an A4 sheet. Print it fitted to the page.';
 
-        return '<style>@page { size: '.$width.'mm '.$height.'mm; @bottom-right { content: "'.$said.'"; '
-            .'font-family: "Noto Sans Arabic", "DejaVu Sans", sans-serif; font-size: 7.5pt; color: #5b6176; } }</style>';
+        return '<style>@page { size: '.$width.'mm '.$height.'mm; } @page :first { @top-center { content: "'.$said.'"; direction: '.($language === 'ar' ? 'rtl' : 'ltr').'; font-weight: 600; } }</style>';
     }
 
     /** The same text with somewhere to break in a word that has nowhere. Escaped here, a piece at a time. */
@@ -86,7 +135,9 @@ final class PageWidth
     private function close(): void
     {
         $this->widest = max($this->widest, array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->columns)));
+        $this->calmest = max($this->calmest, $this->widest, array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->calm)));
         $this->columns = [];
+        $this->calm = [];
     }
 
     private static function longestWord(string $value): float

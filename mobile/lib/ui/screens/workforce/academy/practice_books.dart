@@ -7,10 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated, written;
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
-import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import 'academy_words.dart';
 
@@ -38,50 +37,36 @@ class BooksCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return RowsCard(
+    return RowPanel(
       title: academySay(strings, 'exercises.books'),
-      note: academySay(strings, 'exercises.booksNote'),
-      rows: [
+      about: academySay(strings, 'exercises.booksNote'),
+      children: [
         for (final company in rowsOf(told['companies']))
-          Folded(
-            title: _called(strings, company['name']),
-            subtitle: QuietLine(isolated('${company['currency']}')),
-            children: [
-              for (final product in rowsOf(company['products']))
-                FactRow(
-                  '${_called(strings, product['name'])} ${isolated('${product['code'] ?? ''}')}',
-                  value: together(strings, [
-                    '${academySay(strings, 'exercises.price')} ${isolated('${product['price']}')}',
-                    if (product['cost'] != null)
-                      '${academySay(strings, 'exercises.cost')} ${isolated('${product['cost']}')}',
-                  ]),
-                ),
-              for (final row in rowsOf(company['rows']))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        spacing: 12,
-                        alignment: WrapAlignment.spaceBetween,
-                        children: [
-                          QuietLine(dayOf(context, row['on'])),
-                          if (row['amount'] != null)
-                            Text(
-                              isolated('${row['amount']}'),
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                        ],
-                      ),
-                      ProseText(
-                        _called(strings, row['what']),
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
+          FoldRow(
+            name: _called(strings, company['name']),
+            about: isolated('${company['currency']}'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final product in rowsOf(company['products']))
+                  EntryRow(
+                    name: _called(strings, product['name']),
+                    about: together(strings, [
+                      isolated('${product['code'] ?? ''}'),
+                      if (product['cost'] != null)
+                        '${academySay(strings, 'exercises.cost')} ${isolated('${product['cost']}')}',
+                    ]),
+                    figureText: '${product['price']}',
+                    under: academySay(strings, 'exercises.price'),
                   ),
-                ),
-            ],
+                for (final row in rowsOf(company['rows']))
+                  EntryRow(
+                    name: _called(strings, row['what']),
+                    about: dayOf(context, row['on']),
+                    figureText: row['amount'] == null ? null : '${row['amount']}',
+                  ),
+              ],
+            ),
           ),
       ],
     );
