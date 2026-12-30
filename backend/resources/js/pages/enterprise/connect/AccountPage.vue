@@ -38,7 +38,7 @@ import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { asWritten, calledBy, inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { motionAllowed } from '../../../lib/motion.js';
+import { glide } from '../../../lib/motion.js';
 import { onSignal } from '../../../lib/signal.js';
 import { opensPart } from '../../../lib/pages.js';
 import { say } from '../../../lib/enterprise/hub.js';
@@ -136,7 +136,7 @@ const under = ref(null);
 async function goTo(one) {
     if (one !== part.value) await router.replace(partAt(one));
     await nextTick();
-    under.value?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
+    under.value?.scrollIntoView?.({ block: 'start', behavior: glide() });
 }
 const isStorage = computed(() => next.value?.code === 'decide_storage' && (life.value.storages ?? []).some(({ state }) => state === 'asked'));
 /** The page where it is done may be read by whoever cannot take the step there: for them the piece is not on lime. */

@@ -8,6 +8,7 @@ export 'draw/draw.dart';
 export 'field.dart';
 export 'figure.dart';
 export 'fold.dart';
+export 'glide.dart';
 export 'hatch.dart';
 export 'head.dart';
 export 'light.dart';

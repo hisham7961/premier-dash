@@ -479,10 +479,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         PositionedDirectional(
           end: room.right,
           bottom: room.bottom + Space.three,
-          child: ToTop(
-            isShown: _deep,
-            onPressed: () => _controller.animateTo(0, duration: Time.slow, curve: spring),
-          ),
+          child: ToTop(isShown: _deep, onPressed: () => _controller.glideTo(context, 0)),
         ),
       ],
     );

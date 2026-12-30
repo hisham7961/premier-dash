@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { byStore, endsNext, reachOf } from '../../../lib/enterprise/priceRules.js';
 import { plain } from '../../../testing/enterpriseViews.mjs';
 
 const said = (text) => ({ key: 'x', text, text_ar: `ع ${text}` });
@@ -44,8 +45,8 @@ test('a difference that is meant is proposed with a reason, and it says that a s
 test('one that holds is ended by one person, and whoever only reads is offered neither', async () => {
     const sent = [];
     const page = await open({ [at]: { data: [rule(2)], meta }, [`POST ${at}/2/end`]: () => { sent.push(2); return { data: rule(2) }; } });
+    await page.click('End it: Rose soap');
     await page.click('End it');
-    await page.click('End it', 1);
     page.close();
     assert.deepEqual(sent, [2]);
 
@@ -87,4 +88,13 @@ test('whoever may answer a request of the center is led to it, with the legal ce
     };
     assert.deepEqual(await ways(), ['/legal/approvals']);
     assert.deepEqual(await ways({ permissions: ['enterprise.view', 'enterprise.view_commerce', 'enterprise.approve_terms'] }), ['/enterprise?view=tower.decisions&entity=7']);
+});
+
+test('the drawing stands store by store on what holds and what waits, and one that is over is in none of it', () => {
+    const differs = (id, percent, state) => rule(id, { kind: word('differs', 'Another price'), state: word(state, state), amount: null, percent, store: { id: 9, name: 'Second store' } });
+    const lanes = byStore([differs(1, '12.5', 'proposed'), differs(2, '8', 'holds'), differs(3, '40', 'ended'), rule(4), rule(5, { state: word('proposed', 'Waits') })]);
+    assert.deepEqual(lanes.map(({ name, floors, asked, differs: some }) => [name, floors, asked, some.map((one) => [one.percent, one.isAsked])]), [[null, 1, 1, []], ['Second store', 0, 0, [[8, false], [12.5, true]]]]);
+    assert.equal(reachOf(lanes), 15);
+    assert.equal(endsNext([rule(1, { until: '2026-12-31' }), rule(2, { until: '2026-12-01' }), rule(3, { until: '2027-02-01' })], '2026-12-30').id, 1);
+    assert.equal(endsNext([rule(1)], '2026-12-30'), null);
 });

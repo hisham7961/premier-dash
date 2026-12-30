@@ -1,0 +1,35 @@
+{
+  "part:enterprise/ApprovalsLink": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The way to where a request is answered is now asked of one place (useApprovalsWay), so a piece can know whether its reader may answer before it takes the lime; as the step of a piece it is a button, elsewhere a link."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/assure/WorthSaid": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The five words for the worth of an improvement as lanes on one scale: a said range hatched to its least and an outline to its most, the measured teal, the confirmed violet, a loss coral on the other side of nought. The form that begins one draws the typed estimate with it."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/keep/FactsOf": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "Short facts beside their names in as many columns as have room, and two beside each other in a hand, where every one took two lines of its own over the whole width."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  }
+}

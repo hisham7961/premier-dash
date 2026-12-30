@@ -748,3 +748,292 @@ class _Petals extends Painted {
       ..close();
   }
 }
+
+/// What a kind of analysis looks like, as a mark: the shape its own page draws. Points on a stem, forces pressing on a
+/// middle, a field in four, two axes, one way that parts in three, sums over each other. Hollow where nothing was
+/// written into it yet.
+class KindShape extends StatelessWidget {
+  const KindShape(this.kind, {super.key, this.isOpen = false, this.hue, this.size = 40});
+
+  final String kind;
+  final bool isOpen;
+  final HueStep? hue;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size), painter: _Kind(this, context)),
+  );
+
+  /// The threads of a shape, each a run of points, and its marks as (x, y, r), on a field of 64.
+  static const _shapes =
+      <String, ({List<List<(double, double)>> lines, List<(double, double, double)> dots})>{
+        'swot': (
+          lines: [
+            [(32, 6), (32, 58)],
+            [(32, 16), (14, 16)],
+            [(32, 26), (52, 26)],
+            [(32, 38), (16, 38)],
+            [(32, 48), (46, 48)],
+          ],
+          dots: [(12, 16, 5), (54, 26, 7), (13, 38, 7), (49, 48, 4)],
+        ),
+        'pestle': (
+          lines: [
+            [(32, 6), (32, 58)],
+            [(32, 12), (12, 12)],
+            [(32, 20), (52, 20)],
+            [(32, 29), (12, 29)],
+            [(32, 37), (52, 37)],
+            [(32, 46), (12, 46)],
+            [(32, 54), (52, 54)],
+          ],
+          dots: [(10, 12, 4), (54, 20, 4), (10, 29, 4), (54, 37, 4), (10, 46, 4), (54, 54, 4)],
+        ),
+        'forces': (
+          lines: [
+            [(32, 6), (32, 20)],
+            [(7, 26), (20, 29)],
+            [(57, 26), (44, 29)],
+            [(15, 56), (24, 43)],
+            [(49, 56), (40, 43)],
+          ],
+          dots: [
+            (32, 33, 9),
+            (32, 6, 3.5),
+            (7, 26, 3.5),
+            (57, 26, 3.5),
+            (15, 56, 3.5),
+            (49, 56, 3.5),
+          ],
+        ),
+        'bcg': (
+          lines: [
+            [(6, 6), (58, 6), (58, 58), (6, 58), (6, 6)],
+            [(32, 6), (32, 58)],
+            [(6, 32), (58, 32)],
+          ],
+          dots: [(20, 19, 8), (45, 22, 4), (18, 46, 5), (46, 46, 3)],
+        ),
+        'positioning': (
+          lines: [
+            [(32, 4), (32, 60)],
+            [(4, 32), (60, 32)],
+          ],
+          dots: [(46, 16, 6), (18, 24, 4), (22, 48, 4), (50, 44, 4)],
+        ),
+        'scenarios': (
+          lines: [
+            [(6, 32), (22, 32), (52, 12)],
+            [(22, 32), (52, 32)],
+            [(22, 32), (52, 52)],
+          ],
+          dots: [(6, 32, 4), (55, 12, 5), (55, 32, 5), (55, 52, 5)],
+        ),
+        'capital': (
+          lines: [
+            [(6, 8), (6, 58)],
+            [(6, 16), (54, 16)],
+            [(6, 32), (36, 32)],
+            [(6, 48), (22, 48)],
+          ],
+          dots: [(56, 16, 5), (40, 32, 5), (26, 48, 5)],
+        ),
+      };
+}
+
+class _Kind extends Painted {
+  _Kind(this.of, super.context);
+
+  final KindShape of;
+
+  @override
+  List<Object?> get drawn => [of.kind, of.isOpen, of.hue?.hue];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final its = KindShape._shapes[of.kind];
+    if (its == null) return;
+    final by = size.width / 64;
+    final ink = of.isOpen ? shades.text3 : of.hue?.hue ?? shades.text;
+    final thread = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..color = of.isOpen ? ink.withValues(alpha: 0.6) : ink.withValues(alpha: 0.7);
+    for (final line in its.lines) {
+      final way = Path()..moveTo(line.first.$1 * by, line.first.$2 * by);
+      for (final (x, y) in line.skip(1)) {
+        way.lineTo(x * by, y * by);
+      }
+      canvas.drawPath(way, thread);
+    }
+    final mark = Paint()
+      ..style = of.isOpen ? PaintingStyle.stroke : PaintingStyle.fill
+      ..strokeWidth = 1.5
+      ..color = ink;
+    for (final (x, y, r) in its.dots) {
+      canvas.drawCircle(Offset(x, y) * by, r * by, mark);
+    }
+  }
+}
+
+/// One of those that stand in a [MarkField]: how far across and how far up it is, each as a part of the whole way.
+class FieldMark {
+  const FieldMark(this.name, this.across, this.up, {required this.hue, this.isUnsure = false});
+
+  final String name;
+  final double across;
+  final double up;
+  final HueStep hue;
+
+  /// Not measured, but put in the place of what was: hollow.
+  final bool isUnsure;
+}
+
+/// Where several stand between two pairs of ends, across from left to right and up from the foot, each a ball with its
+/// name. The finger holds one, and the page reads it.
+class MarkField extends StatelessWidget {
+  const MarkField(
+    this.marks, {
+    super.key,
+    required this.says,
+    required this.lines,
+    this.ends = (left: '', right: '', foot: '', top: ''),
+    this.chosen,
+    required this.onChoose,
+  });
+
+  final List<FieldMark> marks;
+  final String says;
+
+  /// The two lines that part the field in four, or null where nobody drew one.
+  final (double?, double?) lines;
+  final ({String left, String right, String foot, String top}) ends;
+  final int? chosen;
+  final ValueChanged<int?> onChoose;
+
+  static const double high = 240;
+  static const double _ball = 9;
+
+  /// A mark at the very end stands whole inside the field.
+  static const double _edge = Space.five;
+
+  static Offset _at(double across, double up, Size size) => Offset(
+    _edge + across.clamp(0, 1) * (size.width - _edge * 2),
+    size.height - _edge - up.clamp(0, 1) * (size.height - _edge * 2),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final size = Size(room.maxWidth, high);
+
+      return Semantics(
+        container: true,
+        image: true,
+        label: says,
+        child: GestureDetector(
+          onTapUp: (tap) {
+            int? nearest;
+            var least = 32.0;
+            for (final (index, one) in marks.indexed) {
+              final far = (_at(one.across, one.up, size) - tap.localPosition).distance;
+              if (far < least) (nearest, least) = (index, far);
+            }
+            Feel.choose();
+            onChoose(nearest == chosen ? null : nearest);
+          },
+          child: CustomPaint(size: size, painter: _Marks(this, context)),
+        ),
+      );
+    },
+  );
+}
+
+class _Marks extends Painted {
+  _Marks(this.of, super.context);
+
+  final MarkField of;
+
+  @override
+  List<Object?> get drawn => [
+    of.chosen,
+    of.ends,
+    of.lines,
+    for (final one in of.marks) ...[one.name, one.across, one.up, one.hue.hue, one.isUnsure],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (across, up) = of.lines;
+    final thread = Paint()
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..color = shades.text3.withValues(alpha: 0.6);
+    canvas.drawRRect(
+      RRect.fromRectXY(Offset.zero & size, Corner.inner, Corner.inner),
+      Paint()..color = hues.track,
+    );
+    final cross = MarkField._at(across ?? 0, up ?? 0, size);
+    if (across != null) canvas.drawLine(Offset(cross.dx, 0), Offset(cross.dx, size.height), thread);
+    if (up != null) canvas.drawLine(Offset(0, cross.dy), Offset(size.width, cross.dy), thread);
+    final ends = of.ends;
+    final half = size.width / 2 - Space.three;
+    if (ends.top.isNotEmpty) {
+      words(canvas, ends.top, Offset(size.width / 2, Space.one), hasPlate: true);
+    }
+    if (ends.foot.isNotEmpty) {
+      words(
+        canvas,
+        ends.foot,
+        Offset(size.width / 2, size.height - line - Space.one),
+        hasPlate: true,
+      );
+    }
+    if (ends.left.isNotEmpty) {
+      words(
+        canvas,
+        ends.left,
+        Offset(Space.two, cross.dy + Space.one),
+        align: TextAlign.left,
+        widest: half,
+      );
+    }
+    if (ends.right.isNotEmpty) {
+      words(
+        canvas,
+        ends.right,
+        Offset(size.width - Space.two, cross.dy + Space.one),
+        align: TextAlign.right,
+        widest: half,
+      );
+    }
+
+    for (final (index, one) in of.marks.indexed) {
+      final at = MarkField._at(one.across, one.up, size);
+      final isQuiet = of.chosen != null && of.chosen != index;
+      final ink = isQuiet ? one.hue.hue.withValues(alpha: 0.35) : one.hue.hue;
+      final ball = Paint()..color = ink;
+      if (one.isUnsure) {
+        ball
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5;
+      }
+      canvas.drawCircle(at, MarkField._ball, ball);
+      // Beyond a handful the names would lie on each other: then only the one that is held says its own.
+      if (of.marks.length > 6 && of.chosen != index) continue;
+      final isRight = one.across < 0.55;
+      words(
+        canvas,
+        one.name,
+        at + Offset((isRight ? 1 : -1) * (MarkField._ball + Space.two), -line / 2),
+        color: isQuiet ? shades.text3 : shades.text,
+        align: isRight ? TextAlign.left : TextAlign.right,
+        isStrong: !isQuiet,
+        hasPlate: true,
+        widest: size.width * 0.45,
+      );
+    }
+  }
+}

@@ -18,6 +18,7 @@ import WaysToTheWeb from '../../../components/strategy/fetch/WaysToTheWeb.vue';
 import WebRoads from '../../../components/strategy/fetch/WebRoads.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
+import { glide } from '../../../lib/motion.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
@@ -45,7 +46,7 @@ const pressed = ref(null);
 const detail = ref(null);
 const chosen = computed({
     get: () => pressed.value ?? broken.value[0]?.key ?? roads.value[0]?.key ?? null,
-    set: async (key) => { pressed.value = key; await nextTick(); detail.value?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); },
+    set: async (key) => { pressed.value = key; await nextTick(); detail.value?.scrollIntoView?.({ block: 'nearest', behavior: glide() }); },
 });
 const look = async () => { if (await run(() => center.post('/sources/browser/look'))) { useUiStore().toast(t('strategy.fetch.ways.lookedAt')); await sources.load(); } };
 const turn = async () => { if (await run(() => center.put('/sources/pause', { paused: !now.value.is_paused }))) await sources.load(); };

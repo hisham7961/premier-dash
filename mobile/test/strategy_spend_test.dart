@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
-import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show FoldedPart;
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -102,10 +102,12 @@ Future<LegalScreen> _open(
 
 /// Opens every part that is folded, so that what it holds is read as well.
 Future<void> _unfold(WidgetTester tester) async {
-  for (var part = 0; part < find.byType(FoldedPart).evaluate().length; part++) {
+  // What opens holds others: they stand after it, and are come to in their turn.
+  for (var part = 0; part < find.byType(FoldRow).evaluate().length; part++) {
+    if (tester.widget<FoldRow>(find.byType(FoldRow).at(part)).isOpen) continue;
     final tile = find.descendant(
-      of: find.byType(FoldedPart).at(part),
-      matching: find.byType(ListTile),
+      of: find.byType(FoldRow).at(part),
+      matching: find.byType(EntryRow),
     );
     await tester.ensureVisible(tile.first);
     await tester.tap(tile.first);
@@ -146,7 +148,7 @@ void main() {
     expect(screen.lines, contains('Left to spend this month'));
     expect(screen.says('Of 50.38 USD, with 11 days left in the month.'), isTrue);
     expect(screen.says('About 9.766 KWD at the rate of today.'), isTrue);
-    expect(screen.says('Pages read: 769 of 6,000'), isTrue);
+    expect(screen.lines, containsAll(['Pages read', '769 of 6,000']));
 
     await _unfold(tester);
     expect(screen.lines, contains('769 of 6,000'));
@@ -183,6 +185,7 @@ void main() {
         }),
       },
     );
+    await _unfold(tester);
 
     expect(screen.lines, contains('Nothing is paid. Free sources only.'));
     expect(screen.lines, isNot(contains('Spent')));
@@ -203,6 +206,7 @@ void main() {
         }),
       },
     );
+    await _unfold(tester);
 
     expect(
       screen.says(
@@ -331,8 +335,8 @@ void main() {
 
     expect(screen.lines, contains('Quiet Studio'));
     expect(screen.lines, contains('A budget waits'));
-    expect(screen.lines, contains('Free only'));
-    expect(screen.lines, contains('12 of 6,000'));
+    await _unfold(tester);
+    expect(screen.says('Free only, Pages this month: 12 of 6,000'), isTrue);
     expect(screen.lines, isNot(contains('Left to spend this month')));
   });
 
@@ -343,7 +347,8 @@ void main() {
         'POST /ai/profiles/3/advice': {'data': <String, dynamic>{}},
       },
     );
-    expect(screen.lines, contains('95.0% right in 40 answers'));
+    await _unfold(tester);
+    expect(screen.says('95.0% right in 40 answers'), isTrue);
     expect(screen.lines, contains('No model was measured on this work.'));
 
     await screen.tap('Ask it first');

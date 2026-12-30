@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../theme/tokens.dart' show Time;
+import '../../../kit/glide.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import 'facts.dart';
@@ -78,13 +80,7 @@ class _CompareCardsState extends State<CompareCards> {
 
   void _go(int to) {
     final target = (to * _step).clamp(0.0, _scroll.position.maxScrollExtent);
-    MediaQuery.disableAnimationsOf(context)
-        ? _scroll.jumpTo(target)
-        : _scroll.animateTo(
-            target,
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-          );
+    _scroll.glideTo(context, target, within: Time.base);
     setState(() => _at = to);
   }
 
