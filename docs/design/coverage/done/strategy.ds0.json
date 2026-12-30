@@ -12,7 +12,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Take it under an incident of /strategy/decisions?severity=high"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The question before an act that is done at once says what it is about in the words of the row pressed."
+    }
   },
   "dialog:LessonRows.review": {
     "rethought": {
@@ -27,7 +32,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Retire under the lesson of /strategy/decisions/2"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Retiring a lesson asks for a note and says that it stays on record and is told to no further question."
+    }
   },
   "dialog:strategy.board.form.assumptions": {
     "rethought": {
@@ -42,7 +52,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the assumptions of /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Each assumption has its text, how it is known and its source, and the hint says when a source is needed."
+    }
   },
   "dialog:strategy.board.form.change": {
     "rethought": {
@@ -55,6 +70,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Who has it, how grave it is, by when and why now fit one small window filled with what holds today."
     }
   },
   "dialog:strategy.board.form.choice": {
@@ -70,7 +90,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Choose on /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The choice, why, who carries it out, until when and by which figure it is judged, all before anything can be sent."
+    }
   },
   "dialog:strategy.board.form.drop": {
     "rethought": {
@@ -83,6 +108,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Taking an option out names it in the sentence and has the only red button of the window."
     }
   },
   "dialog:strategy.board.form.lesson": {
@@ -96,6 +126,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "One field for what was learned, and the foot says which questions are told of it once it is approved."
     }
   },
   "dialog:strategy.board.form.money": {
@@ -111,7 +146,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the money of an option of /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Months and lines come first in three columns, and the better and the worse case wait folded until they are wanted."
+    }
   },
   "dialog:strategy.board.form.optionChange": {
     "rethought": {
@@ -126,7 +166,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an option of /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Only the name is asked for at first; what is known besides opens under it, with countries and goals to choose from."
+    }
   },
   "dialog:strategy.board.form.outcome@useBoardForms": {
     "rethought": {
@@ -139,6 +184,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Where no book holds the figure it asks for the number and its source, and warns that it cannot be changed later."
     }
   },
   "dialog:strategy.board.form.outcome@useBoardForms~2": {
@@ -152,6 +202,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Where the books hold the figure it asks for nothing: a sentence and the button that measures it now."
     }
   },
   "dialog:strategy.board.form.task": {
@@ -165,6 +220,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Opened from an open point it brings the words of that point with it, and leaves person and day to choose."
     }
   },
   "dialog:strategy.board.form.weights": {
@@ -180,7 +240,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside what counts for how much on /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seven criteria in two columns with the weights that hold now, and the reason they differ is asked for at the end."
+    }
   },
   "dialog:strategy.board.form.wording": {
     "rethought": {
@@ -193,6 +258,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The question, how far it reaches and where things stand are three fields, with a warning that the board has to be asked again."
     }
   },
   "dialog:strategy.board.inbox.acts.*": {
@@ -208,7 +278,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Take it under an incident of /strategy/decisions?severity=high"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Taking something on is a small window with the name of the matter and one main button that repeats the act."
+    }
   },
   "dialog:strategy.board.inbox.bring": {
     "rethought": {
@@ -223,7 +298,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Make it a question under an opened matter of /strategy/decisions"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "One choice, what kind of question it is, with a sentence that the matter itself stays where it waits."
+    }
   },
   "dialog:strategy.board.inbox.putOff": {
     "rethought": {
@@ -238,7 +318,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Put off under an opened matter of /strategy/decisions"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Asks for the day and a reason and names the matter that is put off under its title."
+    }
   },
   "dialog:strategy.cso.officer.mandate.write": {
     "rethought": {
@@ -251,6 +336,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Ten duties and the limits of a day stand three to a row with what each means, and the foot says nothing changes before approval."
     }
   },
   "dialog:strategy.office.acts.followUpTitle": {
@@ -264,6 +354,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "First only what should come of the point; the rest of the fields follow the answer to that."
     }
   },
   "dialog:strategy.office.office.addReport": {
@@ -279,7 +374,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the act of the reports beside the meeting of /strategy/office"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A single list of my finished reports, and the main button says what happens: lay it beside the meeting."
+    }
   },
   "dialog:strategy.plans.form.assumptionChange": {
     "rethought": {
@@ -294,7 +394,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an assumption of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What is taken for granted, how sure it is and the figure that would give it away are asked in that order."
+    }
   },
   "dialog:strategy.plans.form.beginTitle": {
     "rethought": {
@@ -307,6 +412,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Name, days and who looks after it begin a plan, and the rest is offered folded and not demanded."
     }
   },
   "dialog:strategy.plans.form.countTitle": {
@@ -320,6 +430,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The field says what is counted, pharmacies here, beside the day of the count and a note."
     }
   },
   "dialog:strategy.plans.form.dropTitle": {
@@ -333,6 +448,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The title carries the name of what is taken out, and the sentence says earlier versions keep it."
     }
   },
   "dialog:strategy.plans.form.frameTitle": {
@@ -348,7 +468,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change on /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The whole frame of the plan is filled in with what it says now; countries are chips and products are ticked."
+    }
   },
   "dialog:strategy.plans.form.linkTitle": {
     "rethought": {
@@ -361,6 +486,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The thing is found by typing part of its name, then its place in the plan and what it is to it."
     }
   },
   "dialog:strategy.plans.form.objectiveChange": {
@@ -376,7 +506,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an objective of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Words, theme, day, person and why of one objective; it says that the figures come with the key results."
+    }
   },
   "dialog:strategy.plans.form.projectTitle": {
     "rethought": {
@@ -391,7 +526,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Calculate beside a work of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Names the work whose worth is reckoned, and the foot says that nothing is taken from the books by itself."
+    }
   },
   "dialog:strategy.plans.form.questionTitle": {
     "rethought": {
@@ -404,6 +544,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A question, its horizon and its mandate become a draft, and the window says that nothing is approved by it."
     }
   },
   "dialog:strategy.plans.form.resultChange": {
@@ -419,7 +564,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change in the opened line of a key result of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "How it is measured decides the fields after it, and period, target and day stand in the same row of three."
+    }
   },
   "dialog:strategy.plans.form.riskChange": {
     "rethought": {
@@ -434,7 +584,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside a risk of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Likelihood and effect side by side, then what is done in that case, with the reason for writing it now."
+    }
   },
   "dialog:strategy.plans.form.stepTitle": {
     "rethought": {
@@ -447,6 +602,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The title names the milestone; state and day are enough unless it is held up, and the hint says so."
     }
   },
   "dialog:strategy.plans.form.taskTitle": {
@@ -460,6 +620,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Names the work the task is for and says that an empty day means the day of the work itself."
     }
   },
   "dialog:strategy.plans.form.themesTitle": {
@@ -475,7 +640,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change the themes on /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Themes are numbered rows, each with its rank and its why, and one can be added or removed in place."
+    }
   },
   "dialog:strategy.plans.form.workChange": {
     "rethought": {
@@ -490,7 +660,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside a work of /strategy/plans/1?version=6"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Objectives are ticked, days and cost stand in threes, and the currency is part of the field for the amount."
+    }
   },
   "dialog:strategy.plans.list.compareTitle": {
     "rethought": {
@@ -503,6 +678,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Two plans are chosen and nothing else, and the main button stays the only black thing in it."
     }
   },
   "filter:BriefRhythms": {
@@ -516,6 +696,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A switch for each brief, and hour and weekday appear only under the ones that are on."
     }
   },
   "filter:DecisionList": {
@@ -529,6 +714,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "How grave is a strip of five, and state, kind and whose are three lists beside it that say what holds."
     }
   },
   "filter:DecisionVersions": {
@@ -542,6 +732,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Two short lists, from and to, decide which versions are held against one another right beneath them."
     }
   },
   "filter:OnboardingPage": {
@@ -555,6 +750,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The purpose is chosen over the questions it puts in order, and a sentence under it says just that."
     }
   },
   "filter:RequestList": {
@@ -568,6 +768,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A state that does not exist is answered by the page with a sentence and a way to try again."
     }
   },
   "form:OfficePage": {
@@ -581,6 +786,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Opening a meeting needs its days and its company, and for an onlooker the form is not there at all."
     }
   },
   "part:charts/Range": {
@@ -592,6 +802,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The space between worst and best is hatched and the likely case a solid mark, so nothing guessed looks certain."
     }
   },
   "part:motion/OpensUnder": {
@@ -605,7 +820,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed rows of /strategy/decisions, /strategy/plans/1 and /strategy/plans"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What a row holds opens right beneath it and pushes the rest down; nothing jumps and the row stays in place."
+    }
   },
   "part:strategy/CasesRange": {
     "rethought": {
@@ -618,7 +838,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/war-room/3"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Two options share one scale with nought marked, and the amounts stand at the end of each line with their currency."
+    }
   },
   "part:strategy/CenterRegister": {
     "rethought": {
@@ -629,6 +854,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "One register for the lists of the centre: count, filters, rows and pages always in the same places."
     }
   },
   "part:strategy/ModelWords": {
@@ -642,7 +872,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw where it is asked for on /strategy/war-room/3 and /strategy/plans/4"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What a model wrote stands on a surface of its own, and the line under it says so and that nothing is kept."
+    }
   },
   "part:strategy/SeverityChip": {
     "rethought": {
@@ -655,7 +890,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions/8 and /strategy/briefings/82"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Shape and word say how grave it is before the colour does: a triangle for critical, an eye for high."
+    }
   },
   "part:strategy/StepMatrix": {
     "rethought": {
@@ -666,6 +906,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Amber and coral steps with the counts in their middle, and the risks themselves as rows beside the grid that a cell narrows."
     }
   },
   "part:strategy/board/AlongDays": {
@@ -679,7 +924,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions, in the questions and in the requests"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Each question lies between its opening and its day on one scale, today a white line; those without a day are grey."
+    }
   },
   "part:strategy/board/BoardAnswer": {
     "rethought": {
@@ -690,6 +940,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "No option can be recommended is said as plainly as a recommendation would be, with the reason under it."
     }
   },
   "part:strategy/board/BoardFacts": {
@@ -701,6 +956,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Goals, figures, law and forecasts lie in one table with what each rests on and the day it held."
     }
   },
   "part:strategy/board/BoardInbox": {
@@ -712,6 +972,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A bar behind each matter shows how long it waits, and its acts appear only when the row is opened."
     }
   },
   "part:strategy/board/BoardMarks": {
@@ -723,6 +988,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Was it useful asks for one mark a person, and says that nobody has given one yet instead of a nought."
     }
   },
   "part:strategy/board/BoardMatrix": {
@@ -734,6 +1004,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Every criterion is a bar away from the fifty of leaving things as they are; what is the same for all is folded."
     }
   },
   "part:strategy/board/BoardOpenPoints": {
@@ -745,6 +1020,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Every unknown has its own button to give it to somebody, and what was given out is listed under them."
     }
   },
   "part:strategy/board/BoardTurns": {
@@ -756,6 +1036,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Money counted for nothing, for half and for twice, and the one case where another leads is marked in amber."
     }
   },
   "part:strategy/board/BoardVoices": {
@@ -767,6 +1052,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Short voices stand on the colour of people, the long ones as text, and the unheard are named."
     }
   },
   "part:strategy/board/BoardWords": {
@@ -778,6 +1068,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What a model may add stands last over the whole width, and says it decides nothing before anybody asks for it."
     }
   },
   "part:strategy/board/DecisionContent": {
@@ -789,6 +1084,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Options, choice, reach and assumptions are filled pieces, and what is not written yet is one list with a button a row."
     }
   },
   "part:strategy/board/DecisionHearings": {
@@ -802,7 +1102,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the board of /strategy/decisions/2"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Each meeting is a row with who called it, who sat and when it ended, and the way to it is its name."
+    }
   },
   "part:strategy/board/DecisionHistory": {
     "rethought": {
@@ -815,7 +1120,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the history of /strategy/decisions/2"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What happened runs from the latest down, with who and when under it and quotations set as quotations."
+    }
   },
   "part:strategy/board/DecisionStanding": {
     "rethought": {
@@ -826,6 +1136,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The black piece answers what was chosen or what there is to choose from; the lime holds the first act."
     }
   },
   "part:strategy/board/DecisionWork": {
@@ -837,6 +1152,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The work given out, the figure it was judged by and the lesson follow one another in the order they happen."
     }
   },
   "part:strategy/board/FirstToAnswer": {
@@ -850,7 +1170,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on the three lists of /strategy/decisions, as the owner and as an onlooker"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The one matter to look at first, in large words on lime, with the day since when it waits."
+    }
   },
   "part:strategy/board/HearingInShort": {
     "rethought": {
@@ -861,6 +1186,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The board in short on the page of the decision: result, range of money and a way to the whole meeting."
     }
   },
   "part:strategy/board/LessonRows": {
@@ -874,7 +1204,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the work of /strategy/decisions/2"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A line at the side of the approved lesson parts it from the rest, and its state is a word under it."
+    }
   },
   "part:strategy/board/MoneyOfOptions": {
     "rethought": {
@@ -885,6 +1220,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The range is drawn at the left and its figures stand at the right in the same order of options."
     }
   },
   "part:strategy/board/OptionsBeside": {
@@ -896,6 +1236,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Leaving things as they are is always a column, and rows no option has an answer to are named in one sentence."
     }
   },
   "part:strategy/board/OptionsDrawn": {
@@ -909,7 +1254,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions/5 and /strategy/decisions/8"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Coming in and going out are bars in one scale for every option, each with how its figure is known."
+    }
   },
   "part:strategy/board/OptionsScale": {
     "rethought": {
@@ -922,7 +1272,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/war-room/3 and 4"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "One line marks where doing nothing lies, and every option is seen to stand before or behind it."
+    }
   },
   "part:strategy/board/OutcomeFacts": {
     "rethought": {
@@ -933,6 +1288,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Came to 512 is set large, expected and difference smaller beside it, then the days it was judged over."
     }
   },
   "part:strategy/board/VersionDifferences": {
@@ -944,6 +1304,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What was and what is now stand in two columns under the field that changed; an empty one says nothing."
     }
   },
   "part:strategy/board/WorkRows": {
@@ -957,7 +1322,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the work of /strategy/decisions/2"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A ring to tick, the task, who does it and until when: enough to see whose turn it is."
+    }
   },
   "part:strategy/guard/SourceTable": {
     "rethought": {
@@ -968,6 +1338,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Data, state and last reading in three quiet columns, so a source that is late stands out by its colour alone."
     }
   },
   "part:strategy/office/BriefBody": {
@@ -979,6 +1354,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Parts of a brief stand in two columns that end near one another, and what is not known closes them."
     }
   },
   "part:strategy/office/BriefHead": {
@@ -990,6 +1370,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The headline finding, sixty days of sales and the four acts of the reader share the black piece without crowding."
     }
   },
   "part:strategy/office/BriefLines": {
@@ -1001,6 +1386,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "One line of net sales with the last day labelled on it, and accounts of other money get lines of their own."
     }
   },
   "part:strategy/office/BriefPoints": {
@@ -1012,6 +1402,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The mark of gravity, what happened and its day; evidence and acts only come when the row is opened."
     }
   },
   "part:strategy/office/BriefingSettings": {
@@ -1023,6 +1418,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "When, what and by which way are three pieces, and a way that is not connected says so instead of seeming to work."
     }
   },
   "part:strategy/office/GraveEvents": {
@@ -1034,6 +1434,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Coral with its count while nobody has taken them on, the first one open with its button, and the last look at the foot."
     }
   },
   "part:strategy/office/GravityField": {
@@ -1047,7 +1452,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/briefings/82 and pressed its rows on /strategy/decisions"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A dot for every matter, four rows from critical to low, and pressing a row narrows the list below."
+    }
   },
   "part:strategy/office/GravityMark": {
     "rethought": {
@@ -1060,7 +1470,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/office and /strategy/decisions"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Full, half, ring and point: the four marks are told apart in grey as well as in colour."
+    }
   },
   "part:strategy/office/GroupTower": {
     "rethought": {
@@ -1073,7 +1488,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy with all companies chosen"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Each company keeps a row for itself and what waits there leads to that company, never to a sum."
+    }
   },
   "part:strategy/office/MeetingAnswers": {
     "rethought": {
@@ -1084,6 +1504,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Six questions at the side with who looks after each, and the open one is answered next to them."
     }
   },
   "part:strategy/office/MeetingReports": {
@@ -1095,6 +1520,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Reports laid beside the meeting, or none yet, with the two buttons that change that."
     }
   },
   "part:strategy/office/MeetingRoom": {
@@ -1106,6 +1536,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The brief of the meeting is black and what waits is lime, and the four smaller pieces close the grid under them."
     }
   },
   "part:strategy/office/MeetingTalk": {
@@ -1117,6 +1552,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Without a model it says so first in amber and still leaves the ready questions and the field readable."
     }
   },
   "part:strategy/office/NotKnown": {
@@ -1128,6 +1568,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Names the parts that could not say anything and counts those I may not see, in small text at the end."
     }
   },
   "part:strategy/office/StandMark": {
@@ -1141,7 +1586,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440, saw it on /strategy"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A small mark for how a company stands, told by its form and by the word beside it."
+    }
   },
   "part:strategy/office/TodaysBrief": {
     "rethought": {
@@ -1152,6 +1602,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Black for the brief and coral for the critical, then what waits over the whole row: first told large, four listed."
     }
   },
   "part:strategy/officer/AsksFirst": {
@@ -1165,7 +1620,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/officer"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Six rows on lime with the day each was due, go ahead in black and leave it out as plain words."
+    }
   },
   "part:strategy/officer/DayLights": {
     "rethought": {
@@ -1178,7 +1638,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/officer"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A light for every piece of work, stacked by day, today on its own ground; lime asks, teal is done."
+    }
   },
   "part:strategy/officer/MandateWaiting": {
     "rethought": {
@@ -1189,6 +1654,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Only what would change is written out, old struck through and new after it, with who asked and why."
     }
   },
   "part:strategy/officer/OfficerDay": {
@@ -1200,6 +1670,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Done and left out are two groups side by side, so a day with little in it is a short piece."
     }
   },
   "part:strategy/officer/OfficerDays": {
@@ -1213,7 +1688,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed Every day it worked on /strategy/officer"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "All its days stay folded behind one row that says how many are kept, and open as a list."
+    }
   },
   "part:strategy/officer/OfficerLists": {
     "rethought": {
@@ -1224,6 +1704,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "By itself, prepared for a person, never: three columns headed by their count, each duty a chip."
     }
   },
   "part:strategy/officer/OfficerMandate": {
@@ -1235,6 +1720,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Work, minutes and tasks a day in three large figures, and earlier mandates folded under them."
     }
   },
   "part:strategy/officer/OfficerStands": {
@@ -1246,6 +1736,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "It works when something is due is the sentence of the page, with pause and stop close to it."
     }
   },
   "part:strategy/officer/WorkLines": {
@@ -1257,6 +1752,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The work of a day by how it ended, a name and a time a row, the reason only where it was left out."
     }
   },
   "part:strategy/plans/DifferenceLines": {
@@ -1270,7 +1770,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1?tab=versions&version=7"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Tells a changed target as it was and as it is now in one sentence, with days and units."
+    }
   },
   "part:strategy/plans/FarthestBehind": {
     "rethought": {
@@ -1283,7 +1788,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/objectives"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Three results by how far they are behind, each with a wide bar and its share in figures."
+    }
   },
   "part:strategy/plans/GoalLines": {
     "rethought": {
@@ -1294,6 +1804,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Now, target and still to go in fixed columns under each objective, and the word for how it stands."
     }
   },
   "part:strategy/plans/GoalWay": {
@@ -1305,6 +1820,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "From where it began to the target on one bar, with a dashed mark for where it should be today."
     }
   },
   "part:strategy/plans/PlanAsks": {
@@ -1318,7 +1838,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1, its version 7 and /strategy/plans/4, as the owner and as an onlooker"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The version that waits is on lime with approve first, and a target made easier is pointed out there."
+    }
   },
   "part:strategy/plans/PlanDoubts": {
     "rethought": {
@@ -1329,6 +1854,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Assumptions with how they are known, then the grid of risks with each risk told a single time."
     }
   },
   "part:strategy/plans/PlanFacts": {
@@ -1342,7 +1872,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1 and 4"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Days, person and budget of the version looked at, with ways to the one in force and to the draft."
+    }
   },
   "part:strategy/plans/PlanFrame": {
     "rethought": {
@@ -1353,6 +1888,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Why this way, what it gives up and where beside an amber piece with what is still open."
     }
   },
   "part:strategy/plans/PlanGoals": {
@@ -1364,6 +1904,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Objectives in the order of the plan with their acts at the end of the line, the themes after them."
     }
   },
   "part:strategy/plans/PlanLinks": {
@@ -1375,6 +1920,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Analyses and tasks that belong to the plan are grouped by kind, and linking is one button at the head."
     }
   },
   "part:strategy/plans/PlanReviews": {
@@ -1386,6 +1936,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The latest review is open with planned against now for each point; older ones are folded by their day."
     }
   },
   "part:strategy/plans/PlanTop": {
@@ -1397,6 +1952,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What the plan is for in one sentence, large while there is no goal yet, and the bars of the results under it."
     }
   },
   "part:strategy/plans/PlanVersions": {
@@ -1408,6 +1968,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Versions from the newest down with who wrote and who approved them, and which one is in force."
     }
   },
   "part:strategy/plans/PlanWork": {
@@ -1419,6 +1984,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Work and its order drawn over the months, then a row for each with milestones, cost and what it serves."
     }
   },
   "part:strategy/plans/PlansCompared": {
@@ -1430,6 +2000,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Two plans in two columns under the same headings, what one lacks reads not written, and nothing is ranked."
     }
   },
   "part:strategy/plans/PlansInTime": {
@@ -1443,7 +2018,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/plans and opened its lines"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "All plans over the same months with today as a dashed line, their names whole beside the bars."
+    }
   },
   "part:strategy/plans/ResultsBar": {
     "rethought": {
@@ -1454,6 +2034,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Behind, on track and not known as parts of one bar, the unknown part hatched and never empty."
     }
   },
   "part:strategy/plans/ResultsRun": {
@@ -1467,7 +2052,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1 and /strategy/objectives"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Results grouped by late, on their way and not known, each with a bar and a tick for today."
+    }
   },
   "part:strategy/plans/RoadmapBars": {
     "rethought": {
@@ -1478,6 +2068,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The done part of a bar is solid and the coming part hatched, milestones are squares on it, time runs rightwards."
     }
   },
   "part:strategy/plans/WorkLines": {
@@ -1489,6 +2084,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Name, days, milestones and cost of each work keep the same three places in every row, late in red words."
     }
   },
   "tabs:BriefingPage.show": {
@@ -1504,7 +2104,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Today and how I am told are parted by two words, and the settings no longer push the brief down."
+    }
   },
   "tabs:DecisionPage.tab": {
     "rethought": {
@@ -1517,6 +2122,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Options, board, work, versions and history hold one address each, and the lead of the decision stays above all five."
     }
   },
   "tabs:DecisionsPage.view": {
@@ -1530,6 +2140,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "What waits, the questions and the requests are three lists under one name; each keeps its own filters."
     }
   },
   "tabs:PlanPage.tab": {
@@ -1545,7 +2160,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, in a window of 1000, pressed the words of /strategy/plans/1 one after the other"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seven parts of a plan on one line, and in a small window they are slid sideways without the page moving."
+    }
   },
   "tabs:SessionPage.tab": {
     "rethought": {
@@ -1558,6 +2178,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Answer, voices, facts, open points and the question itself: five short words that fit one line in both languages."
     }
   },
   "tabs:TowerPage.days@TowerPage~2": {
@@ -1573,7 +2198,12 @@
       "on": "2026-12-30",
       "words": "2026-12-30, ds0, at 1440, saw it on /strategy with all companies chosen"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The span of days is chosen over the companies it holds for, the chosen one black in light and white in dark."
+    }
   },
   "web:strategy.boardSession": {
     "rethought": {
@@ -1595,6 +2225,11 @@
     ],
     "with": {
       "tabs:SessionPage.tab": "The answer first, then the voices, the facts and what is open. What the board came to is on the first, so that the others are read only by who doubts it."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The answer opens the meeting, points of every option by criterion fill eight columns beside what would turn the order, and money takes a full row, the drawing beside its table."
     }
   },
   "web:strategy.brief": {
@@ -1614,7 +2249,12 @@
         "what": "old clothes",
         "why": "A brief is led by its gravest finding, a sentence with its own numbers in it; how many points there are of each gravity follows it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The gravest finding is the headline over sixty days of net sales, dots count the points by how grave they are, and every part of the brief is a list whose rows open."
+    }
   },
   "web:strategy.briefing": {
     "rethought": {
@@ -1639,6 +2279,11 @@
         "words": "Today and how I am told are two words in the bar over the page; today is the one that opens.",
         "looked": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
       }
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The brief on black and the critical on coral lead, what waits is one row under them; how I am told is a tab of its own, and an onlooker sees amber and no buttons."
     }
   },
   "web:strategy.briefings": {
@@ -1683,7 +2328,12 @@
         "what": "old clothes",
         "why": "The page is led by the option that was chosen, by its name; on a phone the first figure is the day it is to be decided by."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "With a choice made it is the largest thing in the window, with none made the options themselves stand there, and seven steps under it say how far the question came."
+    }
   },
   "web:strategy.decisions": {
     "rethought": {
@@ -1705,6 +2355,11 @@
       "dialog:BoardInbox.doIt": "The question names the matter and what the act does to it.",
       "filter:DecisionList": "How a question stands is a select; how grave it is are presses, since that is asked most.",
       "filter:RequestList": "Whose requests and in which state: two selects in the one bar of the register."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Dots by gravity make 128 matters readable at a glance, the gravest stands on lime with its way in, and the list says that more waits than was gathered."
     }
   },
   "web:strategy.health": {
@@ -1724,7 +2379,12 @@
         "what": "old clothes",
         "why": "The score stands in the middle of its rose, which on a phone comes under the name of the page and of the piece."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Score and course lead together, every part says its own share and what it rests on, and somebody without the right gets a page that says so instead of a hole."
+    }
   },
   "web:strategy.objectives": {
     "rethought": {
@@ -1737,6 +2397,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Results stand under the objective they belong to with now, target and what is left in the same columns, so the one furthest away is found without opening a row."
     }
   },
   "web:strategy.office": {
@@ -1760,7 +2425,12 @@
         "what": "old clothes",
         "why": "The page is led by an answer in sentences, for the meeting is six questions; how many matters wait stands beside it, and on a phone after it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The six questions of the meeting lead on black with who answers each, the count that waits is lime, and asking on has reports, earlier meetings and the end at its side with no hole between."
+    }
   },
   "web:strategy.officer": {
     "rethought": {
@@ -1782,7 +2452,12 @@
         "what": "old clothes",
         "why": "The page is led by whether the adviser works, in words, over the drawing of its last days; on a phone the first figure is how many pieces of work ask for a yes, right under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Fifteen days of work as stacked lights lead on black, the six tasks that wait for a yes are answered on the lime itself, and an old rule stands struck through before the new one of the proposed mandate."
+    }
   },
   "web:strategy.onboarding": {
     "rethought": {
@@ -1836,7 +2511,12 @@
         "what": "old clothes",
         "why": "The page is led by what the plan is for, in its own words, with its key results drawn under it on one way; their figures stand on the goals."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Late, on their way and not known part the key results on the black lead, a tick marks where each should be by now, and a risk is told once beside its place in the grid."
+    }
   },
   "web:strategy.plans": {
     "rethought": {
@@ -1852,6 +2532,11 @@
     },
     "with": {
       "dialog:strategy.plans.list.compareTitle": "Two to four plans are ticked by name; what stands beside each other afterwards is only what differs."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Which key results are farthest behind fills its piece, all plans lie on one line of time from left to right, and the filter for replaced plans has a proper empty state."
     }
   },
   "web:strategy.request": {
@@ -1918,6 +2603,11 @@
         "words": "How many days the figures of the companies run over, as words beside the heading they belong to and not in a bar of their own.",
         "looked": "2026-12-30, ds0, at 1440, saw it on /strategy with all companies chosen"
       }
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "With two companies each has its own line and its own currency, nothing is added across the wall, and the days stand from left to right in Arabic too."
     }
   },
   "web:strategy.warRoom": {
