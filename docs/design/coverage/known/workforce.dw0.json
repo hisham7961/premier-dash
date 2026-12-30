@@ -679,6 +679,80 @@
             "what": "\"Dalal Al-Marsa\" is \"Dalal Al-Marsa المستشارة القانونية\" now",
             "after": "كتابة رسالة",
             "why": "In the list of whom a message may go to, a colleague stands with the title of the work beside the name"
+        },
+        {
+            "page": "^workforce\\.costs(\\.budgets)?$",
+            "what": "(بقي|USD left until|حتى 2027|2027-01-01)",
+            "why": "What is left stands at the bar of its limit as \"12.415 USD left\"; the day all of them open again is said once over the bars (Opens again on Jan 1, 2027), and beside the limit nearest its end on the page of the month."
+        },
+        {
+            "page": "^workforce\\.costs\\.budgets$",
+            "what": "^Estimated$",
+            "under": "In force",
+            "why": "The part of a bar that is an estimate is hatched, and the key under the bars says so: Hatched is an estimate."
+        },
+        {
+            "page": "^workforce\\.costs\\.budgets$",
+            "what": "(العروض المحفوظة|\"المكتب\" \\(choice)",
+            "why": "The kept views are the star at the end of the row of the pages, and the office is the first pill of the bar; both stand on every page of the center."
+        },
+        {
+            "page": "^workforce\\.costs\\.budgets$",
+            "what": "offices/1/now",
+            "why": "The office is chosen in the bar of the frame, whose own list asks for what each office has in hand."
+        },
+        {
+            "page": "^workforce\\.costs$",
+            "what": "(ينتظر ميزانية|Waits for a budget)",
+            "why": "Where no task waits for money one line at the foot says so, No task waits for money; where one does it has a piece of its own under that name."
+        },
+        {
+            "page": "^workforce\\.costs$",
+            "what": "(محجوز لطلبات جارية|Held for calls under way|محاسَب عليه|Charged)",
+            "why": "What is held stands beside Charged and Estimated in the lead with its nought; a column of Where it went in which no row has anything is left out, and comes back with the first amount."
+        },
+        {
+            "page": "^workforce\\.costs$",
+            "what": "2026-12 .*(أُنفق في|Spent in)",
+            "why": "The month is the pill of the bar and stands in the name of the lead, Spent in December 2026; it was said a third time over the figure."
+        },
+        {
+            "page": "^workforce\\.projects\\.item$",
+            "what": "(إسناد جزء إلى شخص آخر|أجزاء يُستغنى عنها|\"الجزء \\*\"|Give a part to somebody else|Parts to leave out)",
+            "after": "(تغيير الخطة|Change the plan)",
+            "why": "Every part of the plan has a box called after it: it stays with whoever has it, goes to somebody else, or is left out."
+        },
+        {
+            "page": "^workforce\\.projects\\.item$",
+            "what": "(\"جزء آخر\"|سبب التغيير|Another part|Why it changes)",
+            "after": "(تغيير الخطة|Change the plan)",
+            "why": "Parts to add and the reason of the change wait behind the line at the end of the window, which names both."
+        },
+        {
+            "page": "^workforce\\.projects\\.item$",
+            "what": "(خطوة أخرى|من يقوم به|Another step|Who does it)",
+            "after": "(قبول النتيجة|Accept the result)",
+            "why": "The press says Add a step, for there is none before it; who does it begins with You and needs no line that says Choose."
+        },
+        {
+            "page": "^workforce\\.projects\\.item$",
+            "what": "(ما الخلل فيها|What is wrong with it)",
+            "why": "The box asks What is wrong with the result, so that it is read alone."
+        },
+        {
+            "page": "^workforce\\.projects$",
+            "what": "(المقر الافتراضي|إدارة القوى العاملة|التعلّم والأداء|الحوكمة والرقابة|Virtual Headquarters|Workforce Management|Learning and Performance|Governance and Control)\" to /workforce/",
+            "why": "The groups of the center are the first pill of the row of its pages, which opens to all of them, and stand in the rail once it is opened."
+        },
+        {
+            "page": "^workforce\\.projects$",
+            "what": "(البحث في هذا المكتب|Search this office)",
+            "why": "The office is searched with the round button at the end of the row of its pages, which opens the same field."
+        },
+        {
+            "page": "^workforce\\.projects$",
+            "what": "Written by the tour to be compared",
+            "why": "The view of the tour is kept from the star beside the pages; the tour had not opened it on this page in that window."
         }
     ],
     "faults": [

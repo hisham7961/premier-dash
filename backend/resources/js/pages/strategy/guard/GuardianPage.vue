@@ -1,20 +1,24 @@
 <script setup>
-/* One guardian: when it looked and looks again, what it asks, how it watches, and what it learned. */
+/*
+ * One guardian. What it asks and what its last look found leads, with its looks so far; beside it when it looks again. How it watches is one
+ * sentence with the rest behind it, and what it learned and the data it read stand once.
+ */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import AlertBanner from '../../../components/AlertBanner.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
-import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactList from '../../../components/legal/FactList.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
 import GuardianHistory from '../../../components/strategy/guard/GuardianHistory.vue';
 import GuardianLearned from '../../../components/strategy/guard/GuardianLearned.vue';
+import GuardianNext from '../../../components/strategy/guard/GuardianNext.vue';
 import GuardianQuestions from '../../../components/strategy/guard/GuardianQuestions.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
-import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { costOf, hourOf, plainOf, spanOf } from '../../../lib/strategy/guard.js';
@@ -27,7 +31,7 @@ import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, tn, locale } = useI18n();
-const { center, mayPrepare, mayAdminister } = useGuardAct();
+const { center, mayAdminister } = useGuardAct();
 const route = useRoute();
 const key = computed((before) => (route.name === 'strategy.guardian' || !before ? route.params.guardian : before));
 const path = computed(() => `/guard/guardians/${key.value}`);
@@ -39,18 +43,6 @@ const dialog = useDialog(() => read.load());
 const word = (name, values) => t(`strategy.guard.guardian.${name}`, values);
 const said = (what) => sentenceOf(what, locale.value);
 const at = (value) => (value ? formatDateTime(value, locale.value) : null);
-
-const standing = computed(() => {
-    const { latest, is_on: isOn } = one.value;
-
-    return [
-        { key: 'state', label: word('state'), value: word(isOn ? 'on' : 'off'), sentence: true },
-        { key: 'last', label: word('last'), value: latest ? word('lastBy', { day: at(latest.started_at), why: said(latest.because_said) }) : t('strategy.guard.guardians.never'), sentence: true, note: latest && latest.state !== 'done' ? said(latest.state_said) : null },
-        { key: 'next', label: word('next'), value: isOn ? (one.value.is_waiting_to_look ? t('strategy.guard.guardians.waiting') : at(one.value.next_look_at)) : null, sentence: true, note: one.value.heard_since && isOn ? t('strategy.guard.guardians.heard') : null },
-        { key: 'looked', label: word('looked'), value: latest ? spanOf(latest.days, locale.value) : null, sentence: true },
-        { key: 'data', label: word('dataAsOf'), value: at(latest?.data_as_of), sentence: true },
-    ];
-});
 
 const often = computed(() => {
     const { cadence, hour, weekday, month_day: day } = one.value.settings;
@@ -77,6 +69,11 @@ const watches = computed(() => {
     ].map((fact) => ({ ...fact, sentence: true }));
 });
 
+/** What is asked first of how it watches, in one sentence each; the others lie behind a press with their values. */
+const FIRST = ['often', 'hears', 'tasks'];
+const briefly = computed(() => [...watches.value.filter((fact) => FIRST.includes(fact.key)).map(({ value }) => `${value}.`), word('tellsWhom', { from: t(`strategy.parts.severity.${one.value.settings.tells_from}`), who: one.value.told_to.map(({ name }) => name).join(locale.value === 'ar' ? '، ' : ', ') || word('toldAll') })]);
+const behind = computed(() => watches.value.filter((fact) => ![...FIRST, 'tells', 'told'].includes(fact.key)));
+
 const budget = computed(() => {
     const { minutes_a_day: minutes, tasks_a_day: tasks, opens_tasks: opens } = one.value.settings;
     const said = [minutes === null ? null : tn('strategy.guard.guardian.minutesADay', minutes), tasks === null || !opens ? null : tn('strategy.guard.guardian.tasksAtMost', tasks)].filter(Boolean);
@@ -90,7 +87,6 @@ const cost = computed(() => {
 
     return [word(told.unit === 'minutes' ? 'costMinutes' : 'costSeconds', told), word(told.isMeasured ? 'costMeasured' : 'costEstimated'), word('costNothingOutside')].join(' ');
 });
-const looks = computed(() => (mayPrepare.value && one.value.is_on && !one.value.is_waiting_to_look ? [{ key: 'look', label: word('look'), said: word('looks') }] : []));
 function setHow() {
     const { settings } = one.value;
     dialog.ask({ title: word('settings'), about: said(one.value.name), body: [word('settingsBody'), cost.value].filter(Boolean).join(' '), held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value, settings }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
@@ -108,24 +104,21 @@ function askWhat() {
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="word('missing')" :body="word('missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="one" :title="said(one.name)" :subtitle="said(one.objective)">
-      <template #actions><DecisionBar v-if="looks.length > 0" :acts="looks" :act="() => center.post(`${path}/look`)" @done="read.load()" /></template>
-      <AlertBanner v-if="!one.is_on" :body="[word('offBody'), cost].filter(Boolean).join(' ')" />
-      <AlertBanner v-else-if="one.is_late" :title="t('strategy.guard.guardians.lateOne')" :body="t('strategy.guard.guardians.lateBody')" />
-      <CenterRegion :title="word('standing')">
-        <FactList :facts="standing" />
-        <OpenableLink class="way" :to="{ path: '/strategy/incidents', query: { guardian: one.key } }">{{ word('incidents') }}</OpenableLink>
-      </CenterRegion>
-      <GuardianQuestions :questions="one.settings.questions" :latest="one.latest" />
-      <GuardianLearned :guardian="one" @done="read.load()" />
+      <Gripping form="step" stacked :wide="8" :rows="[260, 120]">
+        <template #lead="{ grips }"><GuardianQuestions :guardian="one" :grips="grips" /></template>
+        <template #beside="{ grips }"><GuardianNext :guardian="one" :cost="cost" :grips="grips" @done="read.load()" @settings="setHow" /></template>
+        <Tile v-if="one.latest" :title="word('sources')" :wide="4"><SourceTable :sources="one.latest.sources" /></Tile>
+      </Gripping>
       <CenterRegion :title="word('watches')">
         <template v-if="mayAdminister" #actions>
           <UiButton size="sm" @click="setHow">{{ word('settings') }}</UiButton>
           <UiButton size="sm" @click="askWhat">{{ word('limits') }}</UiButton>
         </template>
-        <FactList :facts="watches" />
+        <p class="brief">{{ isolateFigures(briefly.join(' ')) }}</p>
         <p v-if="cost" class="cost">{{ isolateFigures(cost) }}</p>
+        <FoldedPart :label="word('watchesMore')"><FactList :facts="behind" /></FoldedPart>
       </CenterRegion>
-      <CenterRegion v-if="one.latest" framed :title="word('sources')"><SourceTable :sources="one.latest.sources" /></CenterRegion>
+      <GuardianLearned :guardian="one" @done="read.load()" />
       <GuardianHistory :guardian="one" @done="read.load()" />
       <LegalDialog :dialog="dialog" />
     </StrategyPage>
@@ -133,6 +126,6 @@ function askWhat() {
 </template>
 
 <style scoped>
+.brief { margin: 0; max-width: 60rem; font-size: var(--type-3); line-height: var(--leading-read); text-wrap: pretty; }
 .cost { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 </style>

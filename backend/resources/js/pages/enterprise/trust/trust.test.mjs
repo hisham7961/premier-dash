@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
+import { leadingAmount, placesOf } from '../../../lib/enterprise/trust.js';
 import { plain } from '../../../testing/enterpriseViews.mjs';
 
 const said = (text, key = 'x') => ({ key, text, text_ar: `ع ${text}` });
@@ -49,10 +50,9 @@ test('one contradiction shows both, hides what is of a person, and sends the ans
     const page = await open('/enterprise/questions/conflicts/5?entity=7', { [`${at}/conflicts/5`]: { data: whole(), meta: { may_decide: true } }, [`POST ${at}/conflicts/5/decide`]: ({ body }) => { sent.push(body); return { data: whole() }; } });
     const text = read(page);
     for (const words of ['Amount', '12', '10', 'Differs, and is not shown here', 'Sales of the stores', 'What counts means']) assert.ok(text.includes(words), words);
-    await page.click('Answer');
-    await page.fill('Which one is right', 'other');
+    await page.fill('Which one is right?', 'other');
     await page.fill('Why', 'The paper of the shop says 10');
-    await page.click('Keep the answer');
+    await page.fire(page.all('form')[0], 'submit');
     page.close();
     assert.deepEqual(sent, [{ believed: 'other', why: 'The paper of the shop says 10', lock: '2026-05-21T08:00:00+00:00' }]);
 
@@ -87,4 +87,15 @@ test('who is believed says that nobody approved the usual, and a change shows th
     await page.click('Ask for approval');
     page.close();
     assert.deepEqual(asked, [{ origins: ['source:1'], from: '2026-05-15', fact: 'order_amount' }, { origins: ['source:1'], from: '2026-05-15', fact: 'order_amount', because: 'Only the store sends amounts with tax' }]);
+});
+
+test('the amount a contradiction is weighed by leads, a withheld one never does, and it is written with the places of its currency', () => {
+    const field = (name, counts, other, is_shown = true) => ({ field: name, is_shown, counts, other });
+    const fields = [field('shipping', '2.000000', '0.000000'), field('total', '48.500000', '41.250000'), field('quantity', '48.500000', '1.000000')];
+    assert.equal(leadingAmount({ fields, amount: '48.500000' }).field, 'total');
+    assert.equal(leadingAmount({ fields: fields.map((one) => ({ ...one, is_shown: false })), amount: '48.500000' }), null);
+    assert.equal(leadingAmount({ fields: [fields[2]], amount: null }), null);
+    assert.equal(placesOf('KWD', '48.500000', null), 3);
+    assert.equal(placesOf('AED', '48.500000', '1.000000'), 2);
+    assert.equal(placesOf('AED', '1.234500'), 4);
 });

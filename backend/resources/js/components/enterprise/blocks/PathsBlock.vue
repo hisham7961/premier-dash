@@ -58,7 +58,7 @@ const ways = computed(() => [...props.block.ways].sort((one, other) => other.num
 
 <style scoped>
 .paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--up); border: 1px solid var(--edge); border-radius: var(--corner-inner); }
+.activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--up); border-radius: var(--corner-inner); }
 .activity__name { font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
 .activity__number { justify-self: start; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .activity__takes { color: var(--text-3); }

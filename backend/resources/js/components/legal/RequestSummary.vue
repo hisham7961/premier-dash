@@ -54,6 +54,8 @@ const span = ({ from, to }) => (from && to
 .about__row { display: grid; gap: 0 var(--space-5); }
 .about dt { font-size: var(--type-1); color: var(--text-3); }
 .about dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+/* The first line is what the request is about, and is read before any other. */
+.about__row:first-child dd { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 /* What somebody wrote, in the direction and the lines they wrote it in. */
 .about p { margin: 0; white-space: pre-line; }
 .about ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }

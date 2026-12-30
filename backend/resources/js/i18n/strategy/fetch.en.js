@@ -172,6 +172,7 @@ export default {
         hostHint: 'Such as example.com',
     },
     site: {
+        reading: 'Whether it is read', lastRead: 'Read last on {at}.', neverRead: 'It was never read.', lastFailed: 'It failed last on {at}. {why}', restsUntil: 'It rests until {at}.', wants: 'What it wants of us', wantsNothing: 'Nothing. It is read by the rules below.', usualRules: '{n} rules as for every site',
         subtitle: 'A public site, and how it is read',
         missing: 'This site is not here',
         missingBody: 'The address names no site that was read or closed.',
@@ -215,6 +216,7 @@ export default {
         },
     },
     visits: {
+        each: 'Each visit by itself', counted: { one: 'One visit.', other: '{n} visits.' },
         title: 'Last visits',
         subtitle: 'Kept for 90 days.',
         none: 'No visit yet',

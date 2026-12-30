@@ -58,6 +58,8 @@ const done = (row) => (row.done_by
 .works__one { display: grid; justify-items: start; gap: 0; padding: var(--space-3) 0; }
 .works p { margin: 0; overflow-wrap: anywhere; }
 .works .works__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
+/* Each is a line of its own, whatever word it begins with. */
+.works__line::first-letter { text-transform: capitalize; }
 .works__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .works__said { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-line; color: var(--text-2); }
 </style>

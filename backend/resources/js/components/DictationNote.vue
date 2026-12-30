@@ -24,7 +24,7 @@ const { t } = useI18n();
       <span class="listening__fill" :style="{ transform: `scaleX(${Math.max(0.04, level)})` }"></span>
     </span>
     <UiButton variant="ghost" type="button" @click="cancel">{{ t('assistant.recordingCancel') }}</UiButton>
-    <UiButton type="button" @click="stop">{{ t('assistant.recordingStop') }}</UiButton>
+    <UiButton variant="primary" type="button" @click="stop">{{ t('assistant.recordingStop') }}</UiButton>
   </div>
   <p v-else-if="transcribing" class="listening" role="status" aria-live="polite">{{ t('assistant.transcribing') }}</p>
   <p v-else-if="transcribed" class="listening" :class="{ 'listening--heard': heardOther !== '' }">
