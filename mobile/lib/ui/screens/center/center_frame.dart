@@ -9,6 +9,7 @@ import '../../kit/head.dart';
 import '../../widgets/own_page.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'title_of_whom.dart';
 
 class CenterFrame extends StatelessWidget {
   const CenterFrame({
@@ -19,12 +20,16 @@ class CenterFrame extends StatelessWidget {
     required this.nav,
     required this.body,
     this.actions = const [],
+    this.whose,
     this.scope,
     this.floatingAction,
     this.foot,
   });
 
   final String title;
+
+  /// Whose records the page reads, under its name in the head: in words, and the press that changes it.
+  final HeadChoice? whose;
   final AuthController auth;
 
   /// The id the server knows the page by.
@@ -50,7 +55,10 @@ class CenterFrame extends StatelessWidget {
     final isOpen = auth.user?.opens(page) ?? false;
 
     return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(title), actions: [if (isOpen) ...actions, ?scope]),
+      appBar: HeadBar(
+        title: isOpen && whose != null ? TitleOfWhom(title, whose!) : ScreenTitle(title),
+        actions: [if (isOpen) ...actions, ?scope],
+      ),
       floatingActionButton: isOpen ? floatingAction : null,
       bottomNavigationBar: isOpen ? foot : null,
       body: SectionedPage(
