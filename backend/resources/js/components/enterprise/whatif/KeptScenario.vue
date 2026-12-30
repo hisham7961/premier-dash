@@ -79,7 +79,7 @@ const ask = () => { isForgetting.value = false; dialog.ask({
     fields: boards.value.length > 1 ? [{ key: 'company', type: 'choice', label: word('boardOf'), options: boards.value.map((of) => ({ value: of.id, label: locale.value === 'ar' ? of.name_ar : of.name })), required: true }] : [],
     send: (body) => api.ask(props.id, props.companies, body.company ?? one.value.companies[0]),
 }); };
-const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forget'), body: word('forgetHow'), action: word('forget'), said: word('forgotten'), danger: true, fields: [], send: () => api.forget(props.id, props.companies) }); };
+const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forget'), about: one.value.name, body: word('forgetHow'), action: word('forget'), said: word('forgotten'), danger: true, fields: [], send: () => api.forget(props.id, props.companies) }); };
 </script>
 
 <template>

@@ -5,17 +5,18 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/compliance_pieces.dart' show PageAct, settledOn;
 import '../../notifications_screen.dart';
 import '../parts/asked_acts.dart';
 import '../parts/said.dart';
-import '../parts/words.dart' show PartsBelow;
+import '../parts/words.dart' show beside;
+import 'brief_points.dart';
 import 'office_parts.dart';
 import 'write_brief.dart' show rhythms;
 
@@ -35,21 +36,129 @@ class HowToldPart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<(Json, List<Json>)>(
-    rows: 6,
+    shape: const LeadShape(),
     load: () => (desk.repository.settings(), desk.repository.people()).wait,
     builder: (context, answer) {
       final (settings, people) = answer;
 
-      return PartsBelow([
-        RowsCard(
-          title: _t(context, 'rhythms'),
-          note: _t(context, 'rhythmsNote', {'zone': isolated('${settings['zone']}')}),
-          rows: [for (final kind in rhythms) _Rhythm(kind, settings: settings, desk: desk)],
+      return Sides([
+        _Week(settings),
+        RowPanel(
+          about: _t(context, 'rhythmsNote', {'zone': isolated('${settings['zone']}')}),
+          children: [for (final kind in rhythms) _Rhythm(kind, settings: settings, desk: desk)],
         ),
-        _Mine(settings, people: people, desk: desk),
-        _Ways(rowsOf(settings['channels']), desk: desk),
+        Aside(_Mine(settings, people: people, desk: desk)),
+        Aside(_Ways(rowsOf(settings['channels']), desk: desk)),
       ]);
     },
+  );
+}
+
+/// Each kind of brief that has a day of the week has a hue of its own on the drawing and beside its name.
+HueStep? _hueOfRhythm(String kind, Spectrum hues) => switch (kind) {
+  'daily' => hues.teal,
+  'weekly' => hues.violet,
+  _ => null,
+};
+
+/// The week as this reader is told of it: on which days a brief comes, and at what hour. What is turned off is not there.
+class _Week extends StatelessWidget {
+  const _Week(this.settings);
+
+  final Json settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final all = mapOf(settings['rhythms']);
+    final comes = [
+      for (final kind in const ['daily', 'weekly'])
+        if (mapOf(all[kind]) case final one when one['is_on'] == true)
+          (
+            kind,
+            one['hour'],
+            kind == 'daily'
+                ? [for (final day in listOf(one['weekdays'])) howMany(day)]
+                : [howMany(one['weekday'])],
+          ),
+    ];
+
+    return Tile(
+      rank: Rank.lead,
+      title: _t(context, 'rhythms'),
+      child: Builder(
+        builder: (context) => Semantics(
+          label: [
+            for (final (kind, hour, days) in comes)
+              beside(strings, [
+                say(context, 'kinds.$kind'),
+                _clock(hour),
+                for (final day in days) _weekday(context, day),
+              ]),
+          ].join('. '),
+          excludeSemantics: true,
+          child: Row(
+            // Time runs from left to right in both languages.
+            textDirection: TextDirection.ltr,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.one,
+            children: [
+              for (var day = 0; day < 7; day++)
+                Expanded(
+                  child: Column(
+                    spacing: Space.one,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          strings('weekday.short.$day'),
+                          style: context.type.labelSmall?.copyWith(color: context.shades.text2),
+                        ),
+                      ),
+                      for (final kind in const ['daily', 'weekly'])
+                        switch (comes
+                            .where((one) => one.$1 == kind && one.$3.contains(day))
+                            .firstOrNull) {
+                          final one? => _Hour(_clock(one.$2), _hueOfRhythm(kind, context.hues)),
+                          null => const _Hour(null, null),
+                        },
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A brief that comes at an hour of a day, or the place it would have.
+class _Hour extends StatelessWidget {
+  const _Hour(this.at, this.hue);
+
+  final String? at;
+  final HueStep? hue;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 44,
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: Space.one),
+    decoration: BoxDecoration(
+      color: hue?.hue ?? context.shades.up,
+      borderRadius: BorderRadius.circular(Corner.mark),
+    ),
+    child: at == null
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              at!,
+              textDirection: TextDirection.ltr,
+              style: context.type.labelSmall?.copyWith(color: hue?.on),
+            ),
+          ),
   );
 }
 
@@ -83,29 +192,34 @@ class _RhythmState extends State<_Rhythm> with Acts {
   });
 
   String get _when {
+    final strings = Strings.of(context);
     final formats = formatsOf(context);
     String says(String name, String value) =>
-        Strings.of(context)('strategy.parts.says', {'name': name, 'value': value});
+        strings('strategy.parts.says', {'name': name, 'value': value});
 
-    return [
-      says(_t(context, 'hour'), isolated(_clock(_set['hour']))),
+    return beside(strings, [
+      isolated(_clock(_set['hour'])),
       for (final part in _parts)
         switch (part) {
-          'weekdays' => says(
-            _t(context, 'weekdays'),
-            formats.list([for (final day in listOf(_set[part])) _weekday(context, day)]),
-          ),
-          'weekday' => says(_t(context, 'weekday'), _weekday(context, _set[part])),
-          'month' => says(_t(context, 'month'), formats.monthName(howMany(_set[part]))),
+          'weekdays' =>
+            listOf(_set[part]).length == 7
+                ? strings('strategy.phone.brief.everyDay')
+                : formats.list([for (final day in listOf(_set[part])) _weekday(context, day)]),
+          'weekday' => _weekday(context, _set[part]),
+          'month' => formats.monthName(howMany(_set[part])),
           _ => says(_dayLabel, countOf(context, _set[part])),
         },
-    ].join('\n');
+    ]);
   }
+
+  Future<void> _turn({required bool isOn}) => act(() async {
+    await _keep({'is_on': isOn});
+    if (mounted) await settledOn(context, _t(context, 'saved'));
+  });
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final name =
         sentence(
           context,
@@ -115,39 +229,44 @@ class _RhythmState extends State<_Rhythm> with Acts {
         ) ??
         say(context, 'kinds.${widget.kind}');
     final isOn = _set['is_on'] == true;
+    final hue = _hueOfRhythm(widget.kind, context.hues);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(name),
-            subtitle: isOn ? Text(_when, style: small) : null,
-            value: isOn,
-            onChanged: busy
-                ? null
-                : (on) => act(() async {
-                    await _keep({'is_on': on});
-                    if (context.mounted) await settledOn(context, _t(context, 'saved'));
-                  }),
-          ),
-          if (isOn)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: Space.two,
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: isOn ? '${strings('app.edit')}: $name' : name,
+                value: isOn ? _when : null,
+                excludeSemantics: true,
+                child: EntryRow(
+                  name: name,
+                  about: isOn ? _when : null,
+                  lead: PointLight(isOn ? hue ?? context.hues.teal : null),
+                  // One that is told of is changed by its row, one that is not is turned on by it.
+                  onTap: busy
+                      ? null
+                      : isOn
+                      ? () => act(() => _change(name).form!(context))
+                      : () => _turn(isOn: true),
                 ),
-                onPressed: busy ? null : () => act(() => _change(name).form!(context)),
-                child: Text(strings('app.edit'), semanticsLabel: '${strings('app.edit')}: $name'),
               ),
             ),
-          RefusalNote(refusals),
-        ],
-      ),
+            Semantics(
+              label: name,
+              child: Switch(
+                value: isOn,
+                onChanged: busy ? null : (on) => _turn(isOn: on),
+              ),
+            ),
+          ],
+        ),
+        RefusalNote(refusals),
+      ],
     );
   }
 
@@ -230,10 +349,10 @@ class _Weekdays extends StatelessWidget {
         runSpacing: 4,
         children: [
           for (var day = 0; day < 7; day++)
-            FilterChip(
-              label: Text(_weekday(context, day)),
-              selected: chosen.contains(day),
-              onSelected: (on) => onChanged([
+            Choice(
+              _weekday(context, day),
+              isOn: chosen.contains(day),
+              onChange: (on) => onChanged([
                 for (final one in chosen)
                   if (one != day) one,
                 if (on) day,
@@ -265,39 +384,42 @@ class _Mine extends StatelessWidget {
         sentence(context, sections.where((one) => one['key'] == key).firstOrNull?['name']);
     final within = settings['answer_within_hours'];
 
-    return SectionCard(
+    return Tile(
       title: _t(context, 'mine'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
           if (isGone)
-            NoteBox(
-              tone: Urgency.danger,
-              lines: [
-                _t(context, 'standInGone', {'name': named(standIn['name'])}),
-              ],
-            ),
-          for (final (index, place) in _places.indexed)
-            if (index == 0 || first.length > index)
-              FactRow(
-                _t(context, place),
-                value: named_(first.elementAtOrNull(index)) ?? _t(context, 'asWritten'),
+            StateLine([
+              Caution(
+                title: _t(context, 'standInGone', {'name': named(standIn['name'])}),
+                news: News.critical,
+                isGrave: true,
               ),
-          FactRow(
-            _t(context, 'language'),
-            value: _t(context, 'languages.${settings['language'] ?? 'none'}'),
+            ]),
+          Pairs([
+            (_t(context, 'tellsFrom'), _t(context, 'tells.${settings['tells_from']}')),
+            if (settings['paused_until'] case final day?)
+              (_t(context, 'paused'), isolated(dayOf(context, day) ?? '')),
+            if (!isGone)
+              (
+                _t(context, 'standIn'),
+                standIn == null ? _t(context, 'nobody') : named(standIn['name']),
+              ),
+            if (within != null) (_t(context, 'within'), countOf(context, within)),
+            (_t(context, 'language'), _t(context, 'languages.${settings['language'] ?? 'none'}')),
+            for (final (index, place) in _places.indexed)
+              if (index == 0 || first.length > index)
+                (
+                  _t(context, place),
+                  named_(first.elementAtOrNull(index)) ?? _t(context, 'asWritten'),
+                ),
+          ]),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Edit(_change(context, isGone ? null : standIn)),
           ),
-          FactRow(_t(context, 'tellsFrom'), value: _t(context, 'tells.${settings['tells_from']}')),
-          if (settings['paused_until'] case final day?)
-            FactRow(_t(context, 'paused'), value: isolated(dayOf(context, day) ?? '')),
-          if (!isGone)
-            FactRow(
-              _t(context, 'standIn'),
-              value: standIn == null ? _t(context, 'nobody') : named(standIn['name']),
-            ),
-          if (within != null) FactRow(_t(context, 'within'), value: countOf(context, within)),
-          const SizedBox(height: 8),
-          ActBar(firm: false, first: _change(context, isGone ? null : standIn)),
         ],
       ),
     );
@@ -324,24 +446,12 @@ class _Mine extends StatelessWidget {
       },
       asks: () async =>
           (_) => [
-            for (final place in _places)
-              FormAsk.choice(place, _t(context, place), hint: _t(context, 'asWritten'), [
-                for (final one in rowsOf(settings['sections']))
-                  ('${one['key']}', sentence(context, one['name']) ?? '${one['key']}', null),
-              ]),
-            FormAsk.choice(
-              'language',
-              _t(context, 'language'),
-              hint: _t(context, 'languages.none'),
-              choices('languages', const ['ar', 'en']),
-            ),
             FormAsk.choice(
               'tells_from',
               _t(context, 'tellsFrom'),
               choices('tells', const ['critical', 'high', 'none']),
               required: true,
             ),
-            FormAsk.day('paused_until', _t(context, 'paused'), hint: _t(context, 'pausedHint')),
             FormAsk.choice('stand_in_id', _t(context, 'standIn'), hint: _t(context, 'nobody'), [
               for (final one in people) ('${one['id']}', named(one['name']), null),
             ]),
@@ -351,6 +461,18 @@ class _Mine extends StatelessWidget {
               hint: _t(context, 'withinHint'),
               number: true,
             ),
+            FormAsk.day('paused_until', _t(context, 'paused'), hint: _t(context, 'pausedHint')),
+            FormAsk.choice(
+              'language',
+              _t(context, 'language'),
+              hint: _t(context, 'languages.none'),
+              choices('languages', const ['ar', 'en']),
+            ),
+            for (final place in _places)
+              FormAsk.choice(place, _t(context, place), hint: _t(context, 'asWritten'), [
+                for (final one in rowsOf(settings['sections']))
+                  ('${one['key']}', sentence(context, one['name']) ?? '${one['key']}', null),
+              ]),
           ],
       send: (answers) {
         Object? said(String name) => switch ('${answers[name] ?? ''}'.trim()) {
@@ -374,7 +496,31 @@ class _Mine extends StatelessWidget {
   }
 }
 
-/// Which ways a message can go. One that is not set up says why.
+class _Edit extends StatefulWidget {
+  const _Edit(this.change);
+
+  final PageAct change;
+
+  @override
+  State<_Edit> createState() => _EditState();
+}
+
+class _EditState extends State<_Edit> with Acts {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Act(
+        Strings.of(context)('app.edit'),
+        isUnderWay: busy,
+        onPressed: () => act(() => widget.change.form!(context)),
+      ),
+      RefusalNote(refusals),
+    ],
+  );
+}
+
+/// Which ways a message can go: a light for one that works, a ring and the reason for one that does not.
 class _Ways extends StatelessWidget {
   const _Ways(this.ways, {required this.desk});
 
@@ -385,30 +531,31 @@ class _Ways extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return RowsCard(
+    return RowPanel(
       title: _t(context, 'channels'),
-      note: _t(context, 'channelsNote'),
-      rows: [
+      children: [
         for (final one in ways)
-          RowTile(
-            title: nameOf(strings, one) ?? '',
-            chips: [
-              one['available'] == true
-                  ? StateChip(_t(context, 'ready'), Signal.positive)
-                  : StateChip(_t(context, 'notReady'), Signal.none),
-            ],
-            lines: [inLanguage(strings, one['reason'], one['reason_ar'])],
+          EntryRow(
+            name: nameOf(strings, one) ?? '',
+            about: [
+              '${_t(context, one['available'] == true ? 'ready' : 'notReady')}.',
+              ?inLanguage(strings, one['reason'], one['reason_ar']),
+            ].join(' '),
+            lead: PointLight(one['available'] == true ? context.hues.teal : null),
           ),
-      ],
-      foot: [
         if (desk.auth.opensPage('notifications'))
-          LinkLine(
-            _t(context, 'toNotifications'),
-            () => openPage<void>(
+          EntryRow(
+            name: _t(context, 'toNotifications'),
+            about: _t(context, 'channelsNote'),
+            lead: Icon(Signs.bell, size: 16, color: context.shades.text2),
+            goesOn: true,
+            onTap: () => openPage<void>(
               context,
               NotificationsScreen(auth: desk.auth, filters: desk.filters),
             ),
-          ),
+          )
+        else
+          ProseText(_t(context, 'channelsNote'), style: context.type.bodySmall),
       ],
     );
   }

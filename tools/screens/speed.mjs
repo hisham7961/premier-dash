@@ -4,7 +4,8 @@
  *   node tools/screens/speed.mjs --before=8400 --after=8590 --tokens=/path/tokens.json --out=FOLDER [--runs=5] [--as=owner] [--corners=ar-dark-1440,ar-dark-390] / /finance /legal …
  *   … --after=8590 alone      one release by itself
  *
- * Every opening is a new browser with nothing kept, the hardest there is. A window as narrow as a telephone's has a processor a
+ * Every opening is a new browser with nothing kept, the hardest there is, and begins when the one before has ended: a page with a building
+ * keeps the graphics of the machine busy for a while after it was closed, and the next one would be measured behind it. A window as narrow as a telephone's has a processor a
  * quarter as quick. It writes FOLDER/speed.md, for a person, and FOLDER/speed.json. Each number is the middle one of its runs.
  *
  *   sent      what the page took over the wire, scripts and styles as a server compresses them, in KB
@@ -55,8 +56,21 @@ function watcher() {
 }
 
 const sizes = new Map(); // of each script and style sheet, compressed
-const browser = await chromium.launch();
-async function opened(port, path, [locale, theme, width]) {
+async function opened(port, path, corner) {
+    const browser = await chromium.launch();
+    try {
+        // Something is drawn once before, so that no page pays for the start of the browser itself.
+        const first = await browser.newPage();
+        await first.setContent('<p>…</p>');
+        await first.waitForTimeout(400);
+
+        return await openedIn(browser, port, path, corner);
+    } finally {
+        await browser.close();
+    }
+}
+
+async function openedIn(browser, port, path, [locale, theme, width]) {
     const isNarrow = Number(width) < 600;
     const context = await browser.newContext({ locale, bypassCSP: true, viewport: { width: Number(width), height: isNarrow ? 844 : 900 }, isMobile: isNarrow, hasTouch: isNarrow });
     await context.addInitScript(({ is, language, ground }) => { sessionStorage.setItem('premier.token', is); localStorage.setItem('premier.locale', language); localStorage.setItem('premier.theme', ground); }, { is: token, language: locale, ground: theme });
@@ -110,7 +124,6 @@ for (const corner of corners) for (const path of paths) {
     all.push(row);
     console.log(`${path} (${corner}): ${releases.map(([name]) => `${name} come ${Math.round(row[name].come)} ms, ${Math.round(row[name].sent)} KB, even ${Math.round(row[name].even)}%`).join('; ')}`);
 }
-await browser.close();
 
 const written = { sent: (n) => Math.round(n), asked: (n) => n, first: (n) => Math.round(n), largest: (n) => Math.round(n), answered: (n) => Math.round(n), come: (n) => Math.round(n), worked: (n) => Math.round(n), held: (n) => Math.round(n), moved: (n) => n.toFixed(3), even: (n) => Math.round(n) };
 const lines = ['# How quickly the pages come', '', `The middle one of ${runs} openings each, with nothing kept from before. KB and milliseconds.`, ''];

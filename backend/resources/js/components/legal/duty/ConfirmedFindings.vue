@@ -11,6 +11,7 @@ import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { comma, placeAndPeriod, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useMayAct } from '../../../composables/useMayAct.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
 
 defineProps({
@@ -22,6 +23,8 @@ defineProps({
 
 const { t, tn, locale } = useI18n();
 const opens = useOpenable();
+/** On lime for whoever can do something about it, on coral for whoever may only read of it. */
+const mayAct = useMayAct();
 
 /** A risk's own words can name people, so it is called what it is and read where they may be. */
 const titleOf = (item) => (item.kind === 'risk' ? t('legal.duty.confirmedRisk') : said(item.title, locale.value));
@@ -35,7 +38,7 @@ const address = (item) => ({
 </script>
 
 <template>
-  <section v-if="findings?.count > 0" class="found on-signal" :aria-label="t('legal.duty.confirmed')"><div>
+  <section v-if="findings?.count > 0" class="found" :class="mayAct ? 'on-signal' : 'block block--coral'" :aria-label="t('legal.duty.confirmed')"><div>
     <h2 class="found__title">{{ t('legal.duty.confirmed') }}</h2>
     <ul class="found__list">
       <li v-for="item in findings.items" :key="`${item.kind}-${item.id}`" class="found__item">

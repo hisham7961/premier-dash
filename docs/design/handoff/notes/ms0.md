@@ -24,6 +24,17 @@
 - A choice of one out of few rows that already are there is a sheet of rows, and the press does it (`_Finished`).
 - `PageShape` is a list of its own and breaks inside a page: `LeadShape` in a column.
 
-**For whoever takes the briefings next:** the sheets "Make something of it" (`followUpAct`) and "Have one written" (`WriteBrief`), and the parts `NotKnownNote`, `LinesOverTime`, are shared with those pages and still as before; the first opens on one choice of two behind a field, which would be two rows.
+**Stands as well:** BriefingScreen, BriefingsScreen, BriefScreen (`office/brief_head.dart`, `brief_body.dart`, `brief_points.dart`, `briefings_lead.dart`, `telling_part.dart`, `write_brief.dart`), WarRoomScreen and SessionScreen (`board/session_lead.dart`, `board/session_parts.dart`).
 
-**To look at it:** `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`.
+- A point of a brief is `BriefPoint` with `PointLight`, `PointLights` and `hueOfGravity` (`office/brief_points.dart`), in a brief and in a meeting alike. `pointsOf` is gone.
+- What is critical and with nobody, what is not settled and what is not known are `Matters`, one at a time, with all of them in a sheet.
+- The parts of a long record are `FoldRow`s in panels, folded, each with its number or its lights; a link to a part opens that part. No tabs over one record.
+- To have something written is a sheet of its kinds, and the press on one does it.
+- `RecordSection(shape: const LeadShape())` for a record that opens with a lead.
+- `share` of `Gripping` is the part of the width the lead keeps: 0.57 where its foot carries a button with words, 0.4 where it carries one round button.
+- The options of a question have the hues of `huesOfOptions`, leaving things as they are an outline; a stage of a question that of `hueOfStage` (`board/session_lead.dart`). Options stand on one line of nought to a hundred from left to right in both languages.
+- `asSaid` is for a sentence of the server as the name of a row; what somebody wrote as a name stays `isolated`.
+
+**Still as before:** `DecisionContent`, `OptionsJudged` and `moneyOfOptions` belong to DecisionScreen as well: whoever takes that page can lead it with `OptionsOnScale` and `JudgedBy`. The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
+
+**To look at it:** `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.

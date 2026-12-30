@@ -3,7 +3,7 @@
  * The critical breaches somebody or an authority has confirmed and that are still open.
  *
  * The amount leads; to a reader who may not see it, or where none is known, how far off its legal day is leads in its place.
- * On the signal and outside every filter, because a filter that hid one would look exactly like the breach being over.
+ * On the signal, for whoever can act on it, and outside every filter, because a filter that hid one would look exactly like the breach being over.
  */
 import DaysAway from '../DaysAway.vue';
 import DueDay from '../DueDay.vue';
@@ -13,6 +13,7 @@ import UiButton from '../../UiButton.vue';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { companyOf, underItsCompany } from '../../../lib/everyCompany.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
+import { useMayAct } from '../../../composables/useMayAct.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
@@ -25,6 +26,8 @@ defineProps({
 
 const { t, tn, locale } = useI18n();
 const { choose } = useLegalEntity();
+/** On lime for whoever can do something about it, on coral for whoever may only read of it. */
+const mayAct = useMayAct();
 
 /** Whether the day speaks for a breach: its amount is withheld or not known, and its day is on record. */
 const isDated = (risk) => Boolean(risk.statutory_deadline) && (risk.exposure_withheld || risk.penalty?.currency == null);
@@ -32,7 +35,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 </script>
 
 <template>
-  <section v-if="risks.length > 0 || elsewhere.length > 0" class="breaches on-signal" :aria-label="t('legal.risk.criticalTitle')"><div>
+  <section v-if="risks.length > 0 || elsewhere.length > 0" class="breaches" :class="mayAct ? 'on-signal' : 'block block--coral'" :aria-label="t('legal.risk.criticalTitle')"><div>
     <h2 class="breaches__title">{{ t('legal.risk.criticalTitle') }}</h2>
     <ul class="breaches__list">
       <li v-for="risk in risks" :key="risk.id" class="breach">
@@ -60,7 +63,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 .breaches__list { display: grid; flex: 1 1 auto; align-content: space-evenly; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .breaches__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .breach { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
-.breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
+.breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); }
 .breach__amount { font-size: var(--type-3); overflow-wrap: anywhere; }
 .breach__amount :deep(.fig__code) { font-size: var(--type-2); font-weight: 400; }
 .breach__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }

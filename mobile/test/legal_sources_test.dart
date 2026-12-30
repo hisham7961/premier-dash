@@ -52,6 +52,7 @@ final _gazette = sourceRow(
     'name': 'Example Gazette',
     'name_ar': 'الجريدة التجريبية',
     'last_checked_at': '2026-11-11T08:00:00+00:00',
+    'last_succeeded_at': '2026-11-11T08:00:00+00:00',
   },
 );
 
@@ -220,16 +221,14 @@ void main() {
   ) async {
     final page = await _list(tester);
 
-    expect(page.reads(['Changed texts waiting for a decision', '1']), isTrue);
-    expect(page.says('1 source was read on time'), isTrue);
+    expect(page.reads(['Read on time', '1']), isTrue);
     expect(page.says('1 source was not read in time'), isTrue);
     expect(
       page.reads([
         'Example Revenue Office: sales tax law',
-        'Kuwait, found on 22 Dec 2026',
         '1 passage changed and 1 passage added',
-        'Nobody has read it yet',
-        'Concerns 1 of your entities',
+        'Kuwait, found on 22 Dec 2026',
+        'Nobody has read it yet, Concerns 1 of your entities',
         'With Example owner, by 29 Dec 2026',
       ]),
       isTrue,
@@ -253,8 +252,8 @@ void main() {
       page.reads([
         'Example Gazette',
         'Official gazette, Kuwait',
+        '11 Nov 2026',
         'Not read in time',
-        'Last read on 11 Nov 2026',
       ]),
       isTrue,
     );
@@ -266,12 +265,12 @@ void main() {
     await page.settle();
     await page.tap('Apply');
 
-    expect(page.lines, contains('Example Gazette'));
-    expect(page.lines, isNot(contains('Example Ministry')));
+    expect(_from(page, 'Sources'), contains('Example Gazette'));
+    expect(_from(page, 'Sources'), isNot(contains('Example Ministry')));
 
     await tester.tap(find.byTooltip('Clear'));
     await page.settle();
-    expect(page.lines, contains('Example Ministry'));
+    expect(_from(page, 'Sources'), contains('Example Ministry'));
   });
 
   testWidgets('changes announced and not in force are asked for apart from those that wait', (
@@ -295,13 +294,12 @@ void main() {
         },
       },
     );
-    await page.tap('Announced');
+    await page.tap('Changed texts announced, not in force yet');
 
-    expect(page.says('Announced, and not in force yet'), isTrue);
     expect(page.says('1 Apr 2027'), isTrue);
     expect(page.says('Accepted by Example owner on 22 Dec 2026'), isTrue);
 
-    await page.tap('Decided');
+    await page.tap('Changed texts already decided');
     expect(page.last('/legal/changes').query['state'], 'all');
   });
 
@@ -331,6 +329,7 @@ void main() {
     expect(
       page.reads([
         'Texts to bring',
+        'Example Customs Office',
         'Somebody has to open each source and bring its text.',
         'Example Customs Office',
         'The source was not working when it was read.',
@@ -383,14 +382,16 @@ void main() {
     expect(
       page.reads([
         'Rules that disagree',
-        '',
+        'Nothing is worked out from them until one gives way.',
         'Kuwait',
         'Both cover the same days.',
+        '5%',
         'First example rule',
-        '5%, 2026.01',
+        '2026.01',
         'From 1 Jan 2026',
+        '7.5%',
         'Second example rule',
-        '7.5%, 2026.02',
+        '2026.02',
         'From 1 Jan 2026',
       ]),
       isTrue,
@@ -410,6 +411,7 @@ void main() {
       'POST /legal/restatements/9/answer': {'data': _handedIn},
     };
     final reader = await _list(tester, more: answers);
+    await reader.tap('Settled under an earlier rule');
     expect(
       reader.reads(['Sales tax return (example)', 'First Trading, Q3 2026', 'Handed in']),
       isTrue,
@@ -423,6 +425,7 @@ void main() {
       more: answers,
       permissions: const ['legal.view', 'legal.approve_actions'],
     );
+    // The part stands open, as the reader before left it.
     await page.tap('It has to be corrected');
     await page.tap('It has to be corrected');
     expect(page.says('This is needed first.'), isTrue, reason: 'an answer needs its reason');
@@ -467,10 +470,11 @@ void main() {
     );
 
     expect(
-      page.reads(['Kuwait', 'Not signed', '2 sources', 'Compared by a person 1 of 2']),
+      page.reads(['Not signed', 'Kuwait', '2 sources', '1 of 2', 'Compared by a person']),
       isTrue,
     );
-    expect(page.reads(['Dubai', 'Nothing on record']), isTrue);
+    expect(page.reads(['Nothing on record', 'Dubai']), isTrue);
+    await page.tap('Kuwait');
     expect(page.times('Sign'), 1, reason: 'only one place has a text to sign for');
 
     await page.tap('Sign');
@@ -599,14 +603,13 @@ void main() {
     final page = await _one(tester);
 
     expect(page.reads(['Example Revenue Office: sales tax law', 'Tax authority, Kuwait']), isTrue);
-    expect(page.reads(['Reading it', 'Read on time', 'Sentence about current.']), isTrue);
-    expect(page.reads(['Read again', 'Every 30 days']), isTrue);
+    expect(page.reads(['Kuwait', 'Read on time', 'Last read', '22 Dec 2026']), isTrue);
+    expect(page.reads(['Read again', 'Every 30 days', 'Sentence about current.']), isTrue);
     expect(
       page.reads([
         'Example law 7 of 2025',
-        'Accepted',
-        'Applies from 1 Jan 2026',
-        'A person compared it with the official text.',
+        'From 1 Jan 2026',
+        'Accepted, A person compared it with the official text.',
       ]),
       isTrue,
     );
@@ -744,6 +747,7 @@ void main() {
 
     expect(page.reads(['Over the network', needs]), isTrue);
     expect(page.lines, isNot(contains('Allow reading')));
+    await page.tap('Copies that came in');
     expect(page.lines, contains('Bring the text'), reason: 'a person can still bring it');
   });
 
@@ -785,7 +789,9 @@ void main() {
       },
     );
 
+    await page.tap('About this source');
     await page.tap('Correct');
+    await page.tap('What can be added later');
     await page.enter('What its terms say', '');
     await page.enter('Days between readings', '14');
     await page.tap('Save');
@@ -817,6 +823,7 @@ void main() {
         ),
       },
     );
+    await page.tap('About this source');
     await page.tap('Correct');
     expect(page.lines, contains('The authorities are not open to you.'));
   });
@@ -1526,11 +1533,11 @@ void main() {
     }
 
     final list = await _list(tester, permissions: _everything, locale: 'ar');
-    expect(list.reads(['نصوص تغيّرت وتنتظر قراراً', '1']), isTrue);
+    expect(list.reads(['قُرئت في موعدها', '1']), isTrue);
     sound(list);
 
     final one = await _one(tester, permissions: _everything, locale: 'ar');
-    expect(one.reads(['قراءته', 'قُرئ في موعده']), isTrue);
+    expect(one.reads(['قُرئ في موعده', 'آخر قراءة']), isTrue);
     sound(one);
 
     final changed = await _changed(

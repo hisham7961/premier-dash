@@ -1,0 +1,114 @@
+{
+  "reasons": [
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "^(أصبحت|It is now): |^\\S+ \"(أصبحت|It is now)\"",
+      "why": "What the version says now stands in the ink of a name and what it was is quiet beneath it, so the words It is now are not repeated before each line of the difference."
+    },
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "^(أين وصل|Where it stands)$|2026\\.01\\.101، من|2026\\.01\\.101, From|قورنت نصوصها بالأصل|Its texts were compared with the original",
+      "why": "Where a version stands is the way of marks on the black piece with its state, name and days beside it; whether its texts were compared stands at each text it rests on, and as a step of the way folded beneath."
+    },
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "^(كُتبت|تستند إلى نص مقبول|لها يوم بدء|تجتاز حالاتها|راجعها شخص|طُلب اعتمادها|اعتُمدت|بدأ العمل بها|نُشرت حزمتها|Written|Rests on an accepted text|Has the day it starts|Passes its own cases|Checked by somebody|Approval asked for|Approved|Put in force|Its pack is published)$|^Owner[،,] #|\"Owner\"$",
+      "why": "All eleven steps of the way, with who did each and when, stand behind the one line that says how many are done; ml2 opened it on version 134 and read every one of them there."
+    },
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "^(عدد صحيح|A whole number)$|^(مأخوذ من|Taken from): |التصنيف الجمركي|Tariff classification|اكتب كيف تكون الشركة|Type what a company would be like|/simulate\\?",
+      "why": "What a rule looks at is one line that names it all and opens on its kind and where it is taken from; trying the rule asks for the same things in a sheet of its own, so nothing is sent before they are given."
+    },
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "أين ورد ذلك|Where it says so|نسختان منها|2 versions of it",
+      "why": "The heading over the texts and the one over the versions were read as part of their first row; each row says itself now, and the pack a version belongs to stands on the row when the versions are opened."
+    },
+    {
+      "page": "^RuleVersionScreen$",
+      "what": "to /PackScreen|to /JurisdictionScreen|^(gone: )?GET /legal/(packs/64|jurisdictions/11|rules/in-force\\?companies\\[\\]=1&jurisdiction_id=11)",
+      "why": "The ways to the subject and to the place are the last two rows of the page; they were not pressed in the time a page is given, and ml2 saw both on version 134."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "^(ما تنتظره كل منها|What each waits for|ساري|عرض أقل)$|\\(مثال\\)|\\(example\\)|(ساري|In force) .*(20\\d\\d)|^(عرض الكل|Show all)|\"(عرض الكل|Show all)\"",
+      "why": "The list of one row for each pack became the sheet of places and subjects: each subject opens on the places that have it, and each of those on its pack, so a title that is the subject and the place put together is not written a second time."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "\"(من|From)\"",
+      "why": "Nearly all versions carry the same name and first day, so both are said once at the head of the list, and a row says its own only where they are others."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "to /legal/SourcesScreen|الدول والقواعد القواعد|حزمة مختلقة|Invented pack for trying a rule",
+      "why": "The official sources are a page of the same area and are chosen in the row of pages over the sheet; that a pack is invented and a draft stands in the line under its name instead of on marks beside it."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "(ساري|In force) .*20\\d\\d|\"(من|From|آخر مقارنة في|Last compared on|عرض الكل|Show all)\"|^(ساري|القواعد السارية|In force|Rules in force)$|\\(مثال\\)|\\(example\\)|(عرض الكل|عرض أقل|Show all|Show less)",
+      "why": "A subject opens on its own rules in force, which were a second list below; the version, the first day and the last comparison that nearly all of them share are said once at the head, and a row says its own only where they are others."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "stands under another name|was called .* and is \"افتح الموضوع|was called .* to /RuleVersionScreen|the link to /(RuleVersionScreen|PackScreen) was called|الموضوع كل المواضيع",
+      "why": "The figure is the number of rules in force and stands at the end of the row of its subject, which opens on them; the way to the page of the subject is the last line of what opens."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "ابحث الآن|Search now|اطلب مسودات|Ask for drafts|تسجيل أسعار صرف|Record exchange rates|المواقع التي يُقرأ منها|تُفتَّش مواقع|تُقرأ المواقع|gazette-kw|tax\\.example|https?://|لم يُحتفظ بها|Not kept|جديدة، ومرصودة|طلبه شخص|قُرئت|لم يُقرأ|يقرأ النصوص|النصوص التي يقرؤها|موضعها في ذلك النص|تُستخدم فقط|Used only where|لا يوجد سعر|None is on record|ما تنشره جهاته|What its public bodies|مسودات من نصوصه|Drafts from its official|أين يُنشر قانونه|Where its law is published",
+      "why": "What is fetched for this place, its sites, drafts, looks for sources and exchange rates, is one line each that says how it stands and opens on all of it with its act; ml2 opened the four of them on Kuwait and found every site, page and act there."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "to /RulesScreen|to /legal/SourcesScreen|الدول والقواعد الدول والأماكن|الأماكن التي فيه|Places in it|^act: \"(إزالة|صحّح)\"|\"(إزالة|صحّح)\"|اختيار التاريخ",
+      "why": "The other pages of the area are chosen in the row of pages, and the official sources are a row at the foot of the panel; the row of a place inside this one says its own name without the heading, and an act says what it corrects."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "^(gone: )?GET /legal/(packs|rules|jurisdictions|sources|changes|legal|authorities)",
+      "why": "What a press asked for is asked for by the same press where it stands now: a subject opens on its rules first, and its pack is asked for from the line at the end of them."
+    },
+    {
+      "page": "^JurisdictionsScreen$",
+      "what": "لا شيء مسجَّل|Nothing on record|القواعد معتمدة|Rules approved|(عرض الكل|عرض أقل|Show all|Show less)|جزء من|part of|\"(عرض الكل|Show all)\"",
+      "why": "Places are held together under their country, which opens on them; the many of which nothing is on record stand by name in one row that says so once, and the emirates and free zones say what they belong to when their country is opened."
+    },
+    {
+      "page": "^JurisdictionsScreen$",
+      "what": "الدول والقواعد الدول والأماكن|^الفترة$|^Period$|^link: ",
+      "why": "The page is named with its area in the row of pages, which opens on every other page of the centre; no period belongs to a list of places, so none is offered."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "^\\S+ \"(النسبة الضريبة|Rate Tax)|\"سارية\"|\"in force replaced\"",
+      "why": "What a rule lays down is read under its own subject, and the number in force at the end of the row; both stand there when the subject is opened, once and not in two lists."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "^(أدرجه شخص بصفته موقع جهة رسمية|يُنشر فيه مصدر رسمي مقبول|بحث|لم يقل أحد إن جهة رسمية تنشر في هذا الموقع\\.)$|\"(Correct|Remove)\"",
+      "why": "Who listed a site and why a page was not kept stand with the sites, behind the line of what the public bodies publish; to correct or remove an authority stands within that authority when it is opened."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "to /CalendarScreen|GET /legal/calendar",
+      "why": "The way to its days off and last days is the last row under what is fetched for the place, on every place; it was not pressed there in the time a page is given."
+    },
+    {
+      "page": "^JurisdictionsScreen$",
+      "what": "GET /legal/(jurisdictions/2|rules/in-force)",
+      "why": "A place inside a country is opened from under its country, so the first press opens the country in the list and the second its page, which asks for the same."
+    },
+    {
+      "page": "^JurisdictionsScreen$",
+      "what": "subject invented for trying|Jurisdictions & rules Countries|Nothing held Free zone",
+      "why": "What is invented for trying the software is said on the page of the place; the name of the area carries the page that is open, and a free zone says that it is one under its own name."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "(عرض الكل|Show all) \\(?\\d+",
+      "why": "There is no first page of packs to widen: every subject on record stands in the list, and its places open under it."
+    }
+  ]
+}

@@ -79,6 +79,7 @@ HELD=1 bash $T/join.sh $key || { git merge --abort 2>/dev/null; echo "The joinin
 bash $T/dship.sh 9>&- || exit 4
 exec 9>&-
 [ -n "$only" ] && exit 0
+node $T/asked.mjs "$pages" || { echo "It is joined and pushed, and nothing is being proven: put these names right and run this again (a page of the web is called CENTER.name, a page of the app by its class, with its folder where two have the same class)."; exit 5; }
 since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
 gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
 for i in $(seq 20); do sleep 5; run=$(gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=5" --jq "[.workflow_runs[]|select(.created_at>=\"$since\")][0].id // empty"); [ -n "$run" ] && break; done
