@@ -85,3 +85,11 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 **Files that only hand on**: `AdviserAssigned.report`, `AdviserPortal.download`, `LegalCorrespondence.evidence` give a kept file as it is (`sendExportedFile`, `LegalDocumentDelivery`) and have no look of their own. Notices in the app, by push and by WhatsApp have no template.
 
 **Left: `View.file`** (paper of the connected companies). Three were made and read (`integrations.sources_today` in Arabic, `commerce.orders`, `marketing.campaigns` in English) by calling `ViewFile::make` within a transaction that was taken back. Two things to mend: no figure leads the first sheet, though the first row of "At a glance" is that figure (`PaperTable::leads`, line 191; its values come as words, "about 31,585.326 KWD"); and the sources of today begin with some twenty-five sentences, one for each source, which the table under them says again (`ReportWriter::AHEAD`, `ViewFile::notes`).
+
+**The closing** (30 December, night).
+
+- **A form that was only looked at closes without a question.** `holds` of `ActDialog` is for what the dialog cannot see typed (an order changed by buttons, `CallMeeting`), never a bare word: five pages of the settings asked before leaving a form nobody had written in. `typedText.test.mjs` holds it for two of them.
+- Every line of this piece has its question, what leads and its why. What still wants a judge: `node tools/mine.mjs dp0`. Four were signed without a picture of the thing itself: `file:Reconciliation.export`, `part:LeaveSheet`, `part:FigureStrip`, `part:consolidation/GroupCenter` (its first page was seen).
+- Proofs read: 52857047575 (statistics and explorer whole; one press in English at 1440 met the open talk over "Table"), 52790080857 (overtaken by it), 52819141923, 52851191012 without `legal.guardrail-policy`, sales of 52782814556. Reasons of ours: `known/{enterprise,strategy,dashboard}.dp0.json`.
+- `legal.guardrail-policy`: trying a policy takes the server longer than the tour waited; the button turns meanwhile and the result comes. `legal.risks`, `legal.approvals` and `strategy.brands` miss only what stood behind one press of one window. All are asked for again in the last proof.
+- `workforce.approvals` (page of `dw2`) misses two sentences over its list and the word Colleague; nobody has said why yet.
