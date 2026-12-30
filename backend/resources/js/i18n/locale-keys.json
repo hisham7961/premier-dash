@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36162,
-    "web_count": 33330,
+    "count": 36163,
+    "web_count": 33331,
     "handset_count": 22709,
     "keys": [
         "abc.bandCount",
@@ -33622,6 +33622,7 @@
         "workforce.parts.move.field.successor",
         "workforce.parts.move.field.title",
         "workforce.parts.move.heirHint",
+        "workforce.parts.move.heirUsual",
         "workforce.parts.move.inHand.one",
         "workforce.parts.move.inHand.other",
         "workforce.parts.move.levelHint",
