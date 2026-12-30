@@ -13,6 +13,7 @@ import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import GateLanes from '../../components/legal/guardrails/GateLanes.vue';
+import FirstWaiting from '../../components/legal/guardrails/FirstWaiting.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import HowReached from '../../components/legal/guardrails/HowReached.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -45,7 +46,7 @@ import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
-const { next, operation, operations: allOperations, options, pick, sentence, withWords, word } = useGuardrailWords();
+const { operation, operations: allOperations, options, pick, sentence, withWords, word } = useGuardrailWords();
 /** What the assistant only suggested is on no decision, so there is nothing to look for by it. */
 const found = () => options('finding').filter(({ value }) => value !== 'proposed');
 const { entityId } = useLegalEntity();
@@ -189,18 +190,7 @@ const any = (label) => ({ value: '', label });
         </Tile>
       </template>
       <template v-if="first" #beside="{ grips }">
-        <Tile rank="signal" :title="t(isHere ? 'legal.guardrail.waitingHere' : 'legal.guardrail.waitingElsewhere')" :grips="grips">
-          <div class="first">
-            <router-link :to="{ name: 'legal.guardrail-decision', params: { decision: first.id } }" class="first__name">{{ pick(first.what) || operation(first.operation) }}</router-link>
-            <p v-if="first.what">{{ operation(first.operation) }}</p>
-            <p v-if="!isHere"><bdi>{{ nameOf(first.entity) }}</bdi></p>
-            <p><bdi>{{ first.actor?.name ?? word('made_by', first.made_by) }}</bdi></p>
-            <p>{{ isolateFigures(t('legal.guardrail.since', { at: formatDateTime(first.decided_at, locale) })) }}</p>
-            <p v-if="next(first)">{{ isolateFigures(next(first)) }}</p>
-            <p class="first__reason">{{ isolateFigures(pick({ en: first.reason_en, ar: first.reason_ar })) }}</p>
-          </div>
-          <div class="first__act"><UiButton variant="primary" @click="answering = first">{{ t('legal.guardrail.answer') }}</UiButton></div>
-        </Tile>
+        <FirstWaiting :hold="first" :here="isHere" :grips="grips" @answer="answering = first" />
       </template>
       <template v-if="isFew" #default><Tile :title="first && isHere ? t('legal.folder.others') : t('legal.guardrail.waitingHere')">
         <WaitingList :holds="othersHere" narrow :told="isHere ? told : null" :may-ask="mayAsk" :asking="asking" @answer="answering = $event" @ask="askMore" />
@@ -308,12 +298,6 @@ const any = (label) => ({ value: '', label });
 .quiet { margin: 0; color: var(--text-2); }
 p.quiet, .none { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .if { margin: var(--space-6) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.first { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
-.first p { margin: 0; overflow-wrap: anywhere; }
-.first .first__reason { margin-block-start: var(--space-3); }
-.first__name { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
-.first__name:hover { text-decoration: underline; text-underline-offset: 4px; }
-.first__act { margin-block-start: auto; padding-block-start: var(--space-4); }
 .name { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 a.name:hover { text-decoration: underline; text-underline-offset: 4px; }
 .under { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); color: var(--text-2); }

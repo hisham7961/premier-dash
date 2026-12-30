@@ -7,7 +7,7 @@
  * pointed at is named over the lines; until one is, that is the latest.
  */
 import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import OpenableName from '../../OpenableName.vue';
 import { isolateFigures } from '../../figureText.js';
 import { laidInTime } from '../../../lib/decisionsInTime.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -40,9 +40,9 @@ const HUES = { done: 'teal', awaited: 'amber', refused: 'coral' };
       <span class="time__says time__says--there">{{ t('legal.decision.registered') }}</span>
       <span v-for="one in line.years" :key="one.year" class="time__year" :style="{ '--at': `${one.at}%` }" aria-hidden="true">{{ String(one.year) }}</span>
       <ul>
-        <li v-for="bead in line.beads" :key="bead.id" :style="{ '--at': `${bead.at}%`, '--level': bead.level }" :class="{ 'is-near': named.id === bead.id }">
+        <li v-for="bead in line.beads" :key="bead.id" :style="{ '--at': `${bead.at}%`, '--level': bead.level }" :class="{ 'is-near': named.id === bead.id }" @pointerover="near = bead.id" @focusin="near = bead.id" @focusout="near = null">
           <i v-if="bead.authority" class="time__stem" :class="[`hue-${HUES[bead.authority]}`, `is-${bead.authority}`]" aria-hidden="true" />
-          <RouterLink :to="to(bead.id)" class="bead" @pointerenter="near = bead.id" @focus="near = bead.id" @blur="near = null"><i :class="{ hatched: !bead.held }" aria-hidden="true" /><span class="sr-only">{{ rowOf(bead.id).title }}</span></RouterLink>
+          <OpenableName :to="to(bead.id)" class="bead"><i :class="{ hatched: !bead.held }" aria-hidden="true" /><span class="sr-only">{{ rowOf(bead.id).title }}</span></OpenableName>
           <i v-if="bead.authority" class="time__there" :class="[`hue-${HUES[bead.authority]}`, `is-${bead.authority}`]" aria-hidden="true" />
         </li>
       </ul>
