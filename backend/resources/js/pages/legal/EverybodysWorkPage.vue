@@ -12,6 +12,7 @@ import Shelves from '../../components/records/Shelves.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Register from '../../components/layout/Register.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import TablePager from '../../components/TablePager.vue';
@@ -142,7 +143,8 @@ const cut = computed(() => (meta.value?.is_cut
       </ResourceState>
       <template v-if="meta.last_page > 1" #foot><TablePager :meta="meta" @page="list.set({ page: String($event) })" @per-page="ask({ per_page: String($event) })" /></template>
     </Register>
-    <ResourceState v-else :resource="list.resource" :rows="6">
+    <ResourceState v-else :resource="list.resource">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 240px" :state="state" :told="closed" form="step" :rows="[160, 120]" @retry="again" /></template>
       <StateBlock state="empty" :title="t('legal.everybody.none')" :body="t('legal.everybody.noneBody')" :retryable="false" />
     </ResourceState>
   </LegalPage>

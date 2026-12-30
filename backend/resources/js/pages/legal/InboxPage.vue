@@ -21,6 +21,7 @@ import HeadFigure from '../../components/records/HeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import RecurringWork from '../../components/legal/work/RecurringWork.vue';
 import Register from '../../components/layout/Register.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiField from '../../components/UiField.vue';
@@ -180,7 +181,8 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
         </DueGroups>
       </ResourceState>
     </Register>
-    <ResourceState v-else :resource="list.resource" :rows="5">
+    <ResourceState v-else :resource="list.resource">
+      <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 240px" :state="state" :told="closed" form="step" :rows="[160, 120]" @retry="again" /></template>
       <StateBlock state="empty" :title="t(elsewhere ? 'legal.inbox.noneHere' : 'legal.inbox.none')" :body="elsewhere ?? t('legal.inbox.noneBody')" :retryable="false" />
     </ResourceState>
     <WorkBehind v-if="items.length > 0" :tasks="items.filter((item) => String(item.key).startsWith('task:')).map(({ id, title }) => ({ id, title: saidIn(title, locale) }))" />

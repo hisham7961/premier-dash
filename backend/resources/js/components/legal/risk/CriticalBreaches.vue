@@ -2,8 +2,10 @@
 /*
  * The critical breaches somebody or an authority has confirmed and that are still open.
  *
+ * The amount leads; to a reader who may not see it, or where none is known, how far off its legal day is leads in its place.
  * On the signal and outside every filter, because a filter that hid one would look exactly like the breach being over.
  */
+import DaysAway from '../DaysAway.vue';
 import DueDay from '../DueDay.vue';
 import OpenableName from '../../OpenableName.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
@@ -24,6 +26,8 @@ defineProps({
 const { t, tn, locale } = useI18n();
 const { choose } = useLegalEntity();
 
+/** Whether the day speaks for a breach: its amount is withheld or not known, and its day is on record. */
+const isDated = (risk) => Boolean(risk.statutory_deadline) && (risk.exposure_withheld || risk.penalty?.currency == null);
 const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.legal_entity_ar));
 </script>
 
@@ -32,11 +36,13 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
     <h2 class="breaches__title">{{ t('legal.risk.criticalTitle') }}</h2>
     <ul class="breaches__list">
       <li v-for="risk in risks" :key="risk.id" class="breach">
-        <PenaltyAmount :risk="risk" class="breach__amount" />
+        <DaysAway v-if="isDated(risk)" :on="risk.statutory_deadline" class="breach__amount" />
+        <PenaltyAmount v-else :risk="risk" class="breach__amount" />
         <OpenableName :to="{ name: 'legal.risk', params: { risk: risk.id }, query: underItsCompany(risk, several) }" class="breach__title">{{ nameIn(titleOf(risk, locale) ?? t('legal.risk.titleWithheld')) }}</OpenableName>
         <p v-if="several" class="breach__says"><bdi>{{ companyOf(risk, locale) }}</bdi></p>
-        <p v-if="risk.statutory_deadline" class="breach__day"><span>{{ t('legal.risk.deadline') }}</span> <DueDay :on="risk.statutory_deadline" /></p>
+        <p v-if="risk.statutory_deadline" class="breach__day"><span>{{ t('legal.risk.deadline') }}</span> <DueDay :on="risk.statutory_deadline" :over="isDated(risk)" /></p>
         <p v-else class="breach__says">{{ t(`legal.risk.determinationNote.${risk.determination}`) }}</p>
+        <p v-if="isDated(risk)" class="breach__day"><span>{{ t('legal.risk.penalty') }}</span> <PenaltyAmount :risk="risk" /></p>
       </li>
       <li v-for="one in elsewhere" :key="one.legal_entity_id" class="breach">
         <p class="breach__title figures">{{ tn('legal.risk.criticalElsewhere', one.count, { entity: nameOf(one) }) }}</p>
@@ -51,7 +57,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 .breaches { flex: 1 1 auto; padding: var(--space-5); border-radius: var(--corner-tile); }
 .breaches > div { display: flex; flex-direction: column; gap: var(--space-4); block-size: 100%; }
 .breaches__title { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
-.breaches__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.breaches__list { display: grid; flex: 1 1 auto; align-content: space-evenly; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .breaches__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .breach { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
 .breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }

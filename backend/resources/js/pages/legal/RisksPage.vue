@@ -21,6 +21,7 @@ import LeadArea from '../../components/layout/LeadArea.vue';
 import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskForm from '../../components/legal/risk/RiskForm.vue';
 import RiskGrid from '../../components/legal/risk/RiskGrid.vue';
@@ -170,6 +171,10 @@ function recorded() {
     recording.value = false;
     [register.resource, exposure, grid].forEach((resource) => resource.load());
 }
+/** Neither the head nor the list has an answer: that is said once, over the place of both, and asked again for both. */
+const hasNone = (...all) => all.every((one) => one.data.value === null && !['idle', 'loading'].includes(one.state.value));
+const isWithout = computed(() => hasNone(exposure, register.resource));
+const askAgain = () => { exposure.load(); grid.load(); register.resource.load(); };
 </script>
 
 <template>
@@ -188,6 +193,7 @@ function recorded() {
     </ResourceState>
     <template v-else-if="together">
       <ResourceState :resource="exposure">
+        <template #coming="{ state, closed }"><PageComing style="--coming-lead: 380px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
         <LeadArea
           class="cost"
           :class="{ 'cost--drawn': hasGrid }"
@@ -232,6 +238,7 @@ function recorded() {
     </template>
 
     <LegalRegister
+      v-if="!isWithout"
       ref="list"
       :list="register"
       :noun="t('legal.risk.register')"
@@ -260,7 +267,7 @@ function recorded() {
       <template #default="{ rows }"><RiskTable :rows="rows" :every="every" /></template>
     </LegalRegister>
 
-    <ForecastTile v-if="mayReadMoney && !every && together" />
+    <ForecastTile v-if="mayReadMoney && !every && together && !isWithout" />
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 
