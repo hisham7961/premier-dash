@@ -121,7 +121,7 @@ const about = computed(() => [
     :record="t('legal.duty.duty')"
     :under="duty ? isolateFigures(placeAndPeriod(place, duty.period_key, { t, locale })) : null"
     :figure-label="duty ? t('legal.duty.due') : null"
-    whose
+    :whose="duty ? inLocale(duty, 'legal_entity', locale) : false"
   >
     <template v-if="duty" #figure><DueDay v-if="due" :on="due" :over="settled" /><template v-else>{{ t('legal.duty.noDate') }}</template></template>
     <template v-if="spans" #course><LifeSpan :from="duty.period_start" :to="due" :near="meta.due_soon_days ?? 30" :first-name="t('legal.duty.periodBegins')" :last-name="t('legal.duty.due')" /></template>

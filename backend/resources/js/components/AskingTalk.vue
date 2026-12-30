@@ -72,9 +72,11 @@ function send() {
     </form>
     <DictationNote v-if="dictation" :dictation="dictation" />
     <slot v-if="startsUnder" name="start" />
-    <div v-if="startsUnder && offered.length > 0" class="asking__offered">
-      <UiButton v-for="one in offered" :key="one.intent" size="sm" variant="secondary" :disabled="sending || closed" @click="ask({ intent: one.intent })">{{ one.label }}</UiButton>
-    </div>
+    <slot v-if="startsUnder && offered.length > 0" name="offers" :offered="offered" :shut="sending || closed" :ask="ask">
+      <div class="asking__offered">
+        <UiButton v-for="one in offered" :key="one.intent" size="sm" variant="secondary" :disabled="sending || closed" @click="ask({ intent: one.intent })">{{ one.label }}</UiButton>
+      </div>
+    </slot>
   </div>
 </template>
 
