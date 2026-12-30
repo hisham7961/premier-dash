@@ -37,7 +37,7 @@ const newest = computed(() => one.value.versions[0] ?? null);
 const facts = computed(() => [
     { key: 'canonical', label: t('strategy.fetch.page.canonical'), value: one.value.canonical_address === one.value.address ? null : one.value.canonical_address },
     { key: 'visited', label: t('strategy.fetch.page.visited'), value: at(one.value.visited_at), sentence: true },
-    { key: 'read', label: t('strategy.fetch.page.read'), value: at(one.value.read_at) ?? t('strategy.fetch.neverYet'), sentence: true },
+    { key: 'read', label: t('strategy.fetch.page.read'), value: at(one.value.read_at) ?? t('strategy.fetch.neverYet'), sentence: true, note: versions.value.length === 1 && things.value.length > 0 ? versions.value[0].when : null },
     { key: 'published', label: t('strategy.fetch.page.published'), value: day(newest.value?.published_on), sentence: true },
     { key: 'changed', label: t('strategy.fetch.page.changed'), value: at(one.value.changed_at), sentence: true },
 ]);

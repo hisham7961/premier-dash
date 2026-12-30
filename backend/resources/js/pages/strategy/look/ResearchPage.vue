@@ -118,7 +118,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
     </CenterRegion>
 
     <!-- The last searches are drawn over this, each with its day and its finds: who began each, its state and those before them are one press away. -->
-    <FoldedPart :label="word('runs')" :says="word('runsSubtitle')" :open="runs.isNarrowed.value || isUneven">
+    <FoldedPart v-if="!isFirst" :label="word('runs')" :says="word('runsSubtitle')" :open="runs.isNarrowed.value || isUneven">
       <ResourceState :resource="runs.resource">
         <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
           <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
@@ -130,7 +130,7 @@ const { isSaid, usual } = useUsualState(() => rows.value);
       </ResourceState>
     </FoldedPart>
 
-    <SearchesThatLeft />
+    <SearchesThatLeft v-if="!isFirst" />
   </StrategyPage>
 </template>
 
