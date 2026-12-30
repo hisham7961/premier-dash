@@ -60,7 +60,11 @@
       "phonesheet:legal.law.tryIt": "asks only what the rule looks at; the answer comes as the largest word under the cases, with the way it was reached",
       "phonepart:Clause": "a ring at whom it falls on and a stem down to a full point at what it lays down, in sky",
       "phonepart:WayMarks": "a stretch a step along the foot of the clause: whole where done, lime where it stands",
-      "phonepart:StepsTaken": "the whole way under one folded line, each step with who took it and when"
+      "phonepart:StepsTaken": "the whole way under one folded line, each step with who took it and when",
+      "phonepart:RuleTexts": {
+        "words": "The texts a rule rests on, each with how it was compared; a rule that rests on nothing says so and offers to name one.",
+        "looked": "ml2 saw it on versions 38 and 134"
+      }
     }
   },
   "phone:RulesScreen": {
@@ -92,6 +96,12 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:ReadingLane": {
+        "words": "A source is a lane of days from its last reading to the day it is due again: late runs past the post in coral, never read is hatched, and where no interval was set no length is drawn.",
+        "looked": "ml2 saw it on the sources page and on sources 1, 113, 116 and 135"
+      }
     }
   },
   "phone:WriteRuleScreen": {
@@ -139,6 +149,10 @@
       "phonepart:FoundSource": {
         "words": "a page nobody entered leads with the day it takes effect and the sentence that day was read from; taking it up or setting it aside is its lime step, and how it was found is one line",
         "looked": "ml2 opened sources 133 observed, 134 set aside and 135 taken up in the made-up world"
+      },
+      "phonepart:SourceTexts": {
+        "words": "The texts of a source are lines that open; the latest and those that wait stand open, and only a state other than accepted is marked.",
+        "looked": "ml2 opened sources 113, 115 and 119 and read a text from each"
       }
     }
   },
@@ -158,6 +172,10 @@
       "phonesheet:filters.title@sources_screen": {
         "words": "three questions in the words of the register itself, state first since that is what a list of sources is narrowed by",
         "looked": "ml2 opened it with Filters on the sources, ar dark phone and en light tablet"
+      },
+      "phonepart:LineBetween": {
+        "words": "A broken line between two answers that do not agree, since nothing is worked out from either of them until one gives way.",
+        "looked": "ml2 saw it between the rules that disagree on the sources page"
       }
     }
   },
