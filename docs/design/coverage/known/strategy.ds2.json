@@ -452,6 +452,79 @@
       "page": "strategy\\.(capitalOption)$",
       "what": "^\"(سحب|Take back|Withdraw)\"",
       "why": "The act stands once: on the lime on a desk, at the foot of the page in a hand."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(كيف سار الرقم|How the figure went)$",
+      "why": "The course of the figure stands on the black lead now, headed by the name of the figure itself, so no heading above it says that a figure went."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(الخطورة|How grave)$",
+      "why": "The gravity is the chip at the end of the head of what was found, with its sign and its word, High or Critical; it needs no label before it."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(ما يمكن فعله|What can be done)$",
+      "why": "The acts stand in two places by themselves: the next step on the lime, and giving, putting off, muting and closing in the row under the pages."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "^(حرّاس الدفاتر|Guardians of the books|حرّاس ما هو موصول|Guardians of what is connected)$",
+      "why": "The two tables became one drawing with a lane for each guardian; those of connected systems that are off are named together in one line under it."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "column \"(المفتوح|Open)\" of the table",
+      "why": "What is open is drawn at each guardian's lane, a dot for each find with the count and the gravity in words beside it."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "column \"(آخر قراءة|Last read)\" of the table",
+      "why": "The sources that are up to date are said in one line with the day they were read; only a source that differs has a row, and its day stands in it."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "column \"(السؤال|Question|آخر نظرة|Last look)\" of the table",
+      "why": "The table of questions is a list now: the question is the name of its row and what the last look came to stands under it, with the limit as a bead."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "column \"(آخر قراءة|Last read)\" of the table",
+      "why": "What the guardian looked at is said in one line with the day it was read; only a source that is behind has a row with a day of its own."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "أقل عدد من الساعات بين نظرتين|أيام الهدوء بعد إغلاق الحالة|دقائق العمل في اليوم|مكانه بين الحرّاس",
+      "after": "تغيير طريقة المراقبة",
+      "why": "These four boxes wait in the fold at the foot of the window, which names each of them and the value it begins with, and opens at one press."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "^(آخر نجاح|Last success|آخر خطأ|Last error)$",
+      "why": "Two sentences under the word for whether the site is read say when it was read last and when and why it failed last, so the labels went."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "الترخيص|عنوان شروطه|الثواني بين طلبين|أقصى عدد للصفحات في اليوم|أيام حفظ النص|أقصى أحرف للمقتطف",
+      "after": "تعديل القواعد",
+      "why": "These six boxes are in the fold of the window for the rules, whose line names them all; left empty, what holds for every site holds here."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(النقاط المعتمدة|What was kept)$",
+      "why": "The points that were kept are the stem that leads the page, each at its place; pressing one reads it beside the stem, so the section below went."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^(مقترحات من الأرقام|Suggested from the figures|لا يدخل شيء منها في التحليل حتى يعتمده شخص\\.|Nothing here is part of the analysis until somebody keeps it\\.)$",
+      "why": "Suggestions wait on the lime beside the stem, one in full with keeping and turning down under it, the others at a press on their count."
+    },
+    {
+      "page": "strategy\\.guardian$",
+      "what": "(نقص متوقع في النقد|دفعات تستحق قريباً|فواتير مفتوحة تتزايد|منتجات صغيرة تنمو|فئات صغيرة تنمو|أسواق صغيرة تنمو): ",
+      "after": "طلب تغيير ما يبحث عنه",
+      "why": "The limits of each question wait in the fold of the window that asks for the change; its line names every one of them, and a press opens them."
     }
   ]
 }

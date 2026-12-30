@@ -1277,7 +1277,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `tabs:DecisionPage.tab` | tabs | pages/strategy/board/DecisionPage.vue, on 2 pages |  |
 | rs·kj | `tabs:DecisionsPage.view` | tabs | pages/strategy/board/DecisionsPage.vue, on 2 pages |  |
 | rs··j | `tabs:SessionPage.tab` | tabs | pages/strategy/board/SessionPage.vue, on 2 pages |  |
-| ····· | `tabs:OpportunityPage.tab` | tabs | pages/strategy/chances/OpportunityPage.vue, on 2 pages |  |
+| rs··· | `tabs:OpportunityPage.tab` | tabs | pages/strategy/chances/OpportunityPage.vue, on 2 pages |  |
 | rs··j | `tabs:PipelinePage.view` | tabs | pages/strategy/chances/PipelinePage.vue, on 2 pages |  |
 | rs··j | `tabs:ForecastsPage.which` | tabs | pages/strategy/guard/ForecastsPage.vue, on 2 pages |  |
 | rs··j | `tabs:BrandsPage.tab` | tabs | pages/strategy/know/BrandsPage.vue, on 2 pages |  |
@@ -1327,7 +1327,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.parts.evidence.openOf@EvidenceDialog` | dialog | components/strategy/EvidenceDialog.vue, on 14 pages |  |
 | rs··j | `dialog:strategy.parts.lawLink.noteTitle` | dialog | components/strategy/LawLink.vue, on 4 pages |  |
 | rs··j | `dialog:strategy.parts.lawLink.away` | question | components/strategy/LawLink.vue, on 4 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.web.saved.title` | dialog | components/strategy/SavedViews.vue |  |
+| rs··· | `dialog:strategy.web.saved.title` | dialog | components/strategy/SavedViews.vue |  |
 | rs·kj | `dialog:strategy.board.inbox.putOff` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
 | rs·kj | `dialog:strategy.board.inbox.bring` | dialog | components/strategy/board/BoardInbox.vue, on 2 pages |  |
 | rs·kj | `dialog:strategy.board.inbox.acts.*` | question | components/strategy/board/BoardInbox.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
@@ -1397,8 +1397,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:workforce.studio.proposals.renewTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages |  |
 | rs··j | `dialog:workforce.studio.proposals.backTitle` | question | components/workforce/studio/ProposalsPart.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `dialog:workforce.talk.call.inviteTitle` | dialog | components/workforce/talk/InviteMore.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ·s··j | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
-| ····j | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
+| rs··j | `dialog:strategy.plans.points.form.openTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
+| rs··j | `dialog:strategy.plans.points.form.changeTitle` | dialog | composables/useAnalysisForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.board.form.begin` | dialog | composables/useBoardForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.board.form.change` | dialog | composables/useBoardForms.js, on 5 pages |  |
 | rs··j | `dialog:strategy.board.form.wording` | dialog | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
@@ -1413,7 +1413,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.board.form.outcome@useBoardForms~2` | question | composables/useBoardForms.js, on 5 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:strategy.board.form.lesson` | dialog | composables/useBoardForms.js, on 5 pages |  |
 | rs·kj | `dialog:strategy.office.acts.followUpTitle` | dialog | composables/useBriefWork.js, on 4 pages |  |
-| ····· | `dialog:strategy.group.form.changeTitle` | dialog | composables/useCapitalForms.js, on 3 pages |  |
+| rs··· | `dialog:strategy.group.form.changeTitle` | dialog | composables/useCapitalForms.js, on 3 pages |  |
 | rs··j | `dialog:strategy.chances.form.begin` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | rs··j | `dialog:strategy.chances.form.plan` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | rs··j | `dialog:strategy.chances.form.sayMoney` | dialog | composables/useChanceForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -1421,7 +1421,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.chances.form.task` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | rs··j | `dialog:strategy.chances.form.join` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | rs··j | `dialog:strategy.chances.form.countedNote` | dialog | composables/useChanceForms.js, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ·s··· | `dialog:strategy.chances.form.outcome` | dialog | composables/useChanceForms.js, on 4 pages |  |
+| rs··· | `dialog:strategy.chances.form.outcome` | dialog | composables/useChanceForms.js, on 4 pages |  |
 | ····· | `dialog:legal.closing.people.takeBack` | dialog | composables/useCompanyGrants.js, on 2 pages |  |
 | rs·kj | `dialog:workforce.people.department.addTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
 | rs·kj | `dialog:workforce.people.department.changeTitle` | dialog | composables/useDepartmentForms.js, on 3 pages |  |
@@ -1440,11 +1440,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:workforce.gov.acts.grantTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.gov.acts.withdrawTitle` | question | composables/useGovernanceActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.gov.acts.takeBackTitle` | dialog | composables/useGovernanceActs.js, on 3 pages |  |
-| ····· | `dialog:strategy.group.write.changeTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
-| ····· | `dialog:strategy.group.write.orderTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
-| ····· | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.group.write.untieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
-| ·s··· | `dialog:strategy.guard.ways.chooseTitle` | dialog | composables/useIncidentActs.js, on 2 pages |  |
+| rs··· | `dialog:strategy.group.write.changeTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
+| rs··· | `dialog:strategy.group.write.orderTitle` | dialog | composables/useGroupForms.js, on 5 pages |  |
+| rs··· | `dialog:strategy.group.write.tieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
+| rs··· | `dialog:strategy.group.write.untieTitle` | dialog | composables/useGroupForms.js, on 5 pages, not reached: no press led to it |  |
+| rs··· | `dialog:strategy.guard.ways.chooseTitle` | dialog | composables/useIncidentActs.js, on 2 pages |  |
 | ···k· | `dialog:workforce.memory.act.addTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
 | ···k· | `dialog:workforce.memory.act.approveTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
 | ···k· | `dialog:workforce.memory.act.refuseTitle` | dialog | composables/useKnowledgeActs.js, on 4 pages |  |
@@ -1462,10 +1462,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:strategy.markets.form.changeMarket` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs··j | `dialog:strategy.markets.form.replaceFact` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs··j | `dialog:strategy.markets.form.tryPrices` | dialog | composables/useMarketForms.js, on 8 pages |  |
-| ····· | `dialog:strategy.markets.form.enterGap` | dialog | composables/useMarketForms.js, on 8 pages |  |
+| rs··· | `dialog:strategy.markets.form.enterGap` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs··j | `dialog:strategy.markets.form.namePartner` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs··j | `dialog:strategy.markets.form.describePartner` | dialog | composables/useMarketForms.js, on 8 pages |  |
-| ····j | `dialog:useMarketForms.answerCheck` | dialog | composables/useMarketForms.js, on 8 pages, not reached: it is called by a name the source does not say |  |
+| rs··j | `dialog:useMarketForms.answerCheck` | dialog | composables/useMarketForms.js, on 8 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:strategy.markets.form.reviseEntry` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs··j | `dialog:strategy.markets.form.tryPlan` | dialog | composables/useMarketForms.js, on 8 pages |  |
 | rs·kj | `dialog:useMeetingActs.asks` | question | composables/useMeetingActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1539,12 +1539,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `dialog:workforce.people.act.finishTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
 | rs·kj | `dialog:workforce.people.act.closeTitle` | question | composables/useWorkActs.js, on 3 pages |  |
 | rs·kj | `dialog:workforce.people.act.reassignTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
-| ····j | `dialog:strategy.chances.paper.leaveOut` | question | pages/strategy/chances/PaperPage.vue, on 2 pages |  |
-| ·s··· | `dialog:strategy.fetch.site.change` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages |  |
-| ·s··· | `dialog:exclude` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `dialog:strategy.group.portfolio.fileTitle` | dialog | pages/strategy/group/PortfolioPage.vue, on 2 pages |  |
-| ·s··· | `dialog:strategy.guard.guardian.settings` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
-| ·s··· | `dialog:strategy.guard.guardian.limits` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
+| rs··j | `dialog:strategy.chances.paper.leaveOut` | question | pages/strategy/chances/PaperPage.vue, on 2 pages |  |
+| rs··· | `dialog:strategy.fetch.site.change` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages |  |
+| rs··· | `dialog:exclude` | dialog | pages/strategy/fetch/SitePage.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `dialog:strategy.group.portfolio.fileTitle` | dialog | pages/strategy/group/PortfolioPage.vue, on 2 pages |  |
+| rs··· | `dialog:strategy.guard.guardian.settings` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
+| rs··· | `dialog:strategy.guard.guardian.limits` | dialog | pages/strategy/guard/GuardianPage.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.look.exclusions.add` | dialog | pages/strategy/look/ExclusionsPage.vue, on 2 pages |  |
 | rs··j | `dialog:strategy.look.find.sameTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:strategy.look.find.correctTitle` | dialog | pages/strategy/look/FindPage.vue, on 2 pages |  |
@@ -1613,8 +1613,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
 | ·s··j | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |
-| ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
-| ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
+| rs··· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
+| rs··· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | rs·kj | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
 | rs·kj | `filter:DecisionVersions` | filter | components/strategy/board/DecisionVersions.vue, on 2 pages |  |
 | rs·kj | `filter:RequestList` | filter | components/strategy/board/RequestList.vue, on 2 pages |  |
@@ -1622,7 +1622,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:ChanceHistory` | steps | components/strategy/chances/ChanceHistory.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `steps:PaperWork` | steps | components/strategy/chances/PaperWork.vue, on 2 pages |  |
 | rs··j | `filter:AheadFilters` | filter | components/strategy/group/AheadFilters.vue, on 2 pages, not reached: no press led to it |  |
-| ·s··· | `steps:IncidentNext` | steps | components/strategy/guard/IncidentNext.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `steps:IncidentNext` | steps | components/strategy/guard/IncidentNext.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:AssetList` | filter | components/strategy/know/AssetList.vue, on 2 pages |  |
 | rs··j | `filter:BrandList` | filter | components/strategy/know/BrandList.vue, on 2 pages |  |
 | rs··j | `filter:FactTable` | filter | components/strategy/know/FactTable.vue, on 2 pages |  |
@@ -1681,9 +1681,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `steps:RunSteps` | steps | components/workforce/work/RunSteps.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `filter:WorkList` | filter | components/workforce/work/WorkList.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `filter:PapersPage` | filter | pages/strategy/chances/PapersPage.vue, on 2 pages |  |
-| ·s··· | `filter:ComparePage@ComparePage` | filter | pages/strategy/group/ComparePage.vue, on 2 pages |  |
-| ····· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
-| ·s··· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
+| rs··· | `filter:ComparePage@ComparePage` | filter | pages/strategy/group/ComparePage.vue, on 2 pages |  |
+| rs··· | `filter:IncidentsPage` | filter | pages/strategy/guard/IncidentsPage.vue, on 2 pages |  |
+| rs··· | `filter:RemediesPage` | filter | pages/strategy/guard/RemediesPage.vue, on 2 pages |  |
 | rs·kj | `filter:OnboardingPage` | filter | pages/strategy/know/OnboardingPage.vue, on 2 pages |  |
 | rs··j | `filter:FindsPage` | filter | pages/strategy/look/FindsPage.vue, on 2 pages |  |
 | rs··j | `filter:ResearchPage` | filter | pages/strategy/look/ResearchPage.vue, on 2 pages |  |

@@ -81,7 +81,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/marks/Passing.vue:34`: a shape with edges that curve (1 lines)
 - flow, `components/marks/Passing.vue:35`: a shape with edges that curve (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
-- finding, `components/strategy/guard/IncidentNext.vue:62`: "Nothing waits for you now" (18 lines)
+- finding, `components/strategy/guard/IncidentNext.vue:64`: "Nothing waits for you now" (18 lines)
 - finding, `components/strategy/know/AssetList.vue:113`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
@@ -964,7 +964,7 @@ Built of the new parts, and not finished:
 - `steps:Waterfall`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `filter:DecisionList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:RequestList`: flow ×1; first components/ui/FirstShape.vue:43
-- `steps:IncidentNext`: paper ×1, finding ×1, flow ×1; first components/strategy/guard/IncidentNext.vue:120
+- `steps:IncidentNext`: paper ×1, finding ×1, flow ×1; first components/strategy/guard/IncidentNext.vue:126
 - `filter:AssetList`: paper ×2, finding ×2, flow ×1; first components/strategy/know/AssetList.vue:156
 - `filter:BrandList`: finding ×1, paper ×1, flow ×1; first components/strategy/know/DecideChosen.vue:28
 - `filter:FactTable`: finding ×1, flow ×1; first components/strategy/know/DecideChosen.vue:28

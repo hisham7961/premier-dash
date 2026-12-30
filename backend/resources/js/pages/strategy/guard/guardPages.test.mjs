@@ -94,6 +94,15 @@ test('the ways stand beside leaving it as it is, and one that is material is sen
     view.close();
 });
 
+test('a way that is under way can be ended though nobody has taken the incident', async () => {
+    const { remedies } = fixture('guard-incidents-one').data;
+    const begun = remedies.map((one, index) => (index === 0 ? { ...one, state: 'underway', weight: 'small' } : one));
+    const view = await open('/strategy/incidents/7?entity=7', { [`${AT}/incidents/7`]: incident({ id: 7, state: 'open', remedies: begun }) });
+    assert.match(view.text(), /I take it/);
+    assert.match(view.text(), /It is done/);
+    view.close();
+});
+
 test('what a way costs is not known until somebody writes it down, and is told as their word', async () => {
     const view = await open('/strategy/incidents/7?entity=7', { [`PUT ${AT}/remedies/3/cost`]: { data: {} } });
     for (const words of ['Not known', 'Old price', 'Written down by Invented Person', 'do not change the order', 'Nobody here knows what a way costs.']) assert.ok(view.text().includes(words), words);

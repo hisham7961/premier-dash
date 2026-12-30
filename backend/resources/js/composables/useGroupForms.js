@@ -59,7 +59,7 @@ export function useGroupForms(scope, done) {
     const ownCompanies = (one) => companies(one?.companies);
     const orderFields = () => [
         { key: 'currency', type: 'text', label: word('currency'), hint: word('currencyHint'), required: true },
-        { key: 'available', type: 'number', label: word('available'), hint: word('availableHint') },
+        { key: 'available', type: 'number', label: word('available'), hint: word('availableHint'), rest: false },
     ];
     const weightFields = () => CRITERIA.map((key, index) => ({ key: `weight_${key}`, type: 'number', label: t(`strategy.group.weights.${key}`), hint: index === 0 ? word('weightHint') : undefined }));
     const weightsHeld = (weights) => Object.fromEntries(CRITERIA.map((key) => [`weight_${key}`, weights?.[key]]).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => [key, String(value)]));
