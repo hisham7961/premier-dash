@@ -16,7 +16,7 @@ import { useI18n } from '../i18n/index.js';
 const props = defineProps({
     title: { type: String, required: true },
     /** What is told of a record under its name: its kind, its days, whose it is. It is read every time and stays in sight. */
-    subtitle: { type: String, default: null },
+    subtitle: { type: [String, Array], default: null },
     /** What a page is there for, the same on every visit: behind the mark. A `subtitle` alone on a page of no record is taken for it. */
     purpose: { type: String, default: null },
     /** The subtitle is about what is on the page now and not about the page: it stays in sight. Of a record it always does. */
@@ -48,7 +48,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
         -->
         <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
         <PageAbout v-if="about" :says="about" />
-        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle]"><bdi>{{ subtitle }}</bdi></NoteLine>
+        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><bdi>{{ [subtitle].flat().join(' ') }}</bdi></NoteLine>
         <div class="head__side">
             <!--
                 The scope is not behind `showRange`: a record list has no period to filter, and its rows

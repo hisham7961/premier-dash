@@ -139,7 +139,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
     </RecordHead>
     <div v-else-if="!record" class="named">
       <NoteLine v-if="now.length > 0" class="named__line" :notes="now" />
-      <PageHeader :title="title" :subtitle="usual.join(' ') || null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
+      <PageHeader :title="title" :subtitle="usual.length ? usual : null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
     </div>
 
     <StateBlock
