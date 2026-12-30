@@ -230,7 +230,7 @@ const table = computed(() => {
     <div v-else-if="drawing.kind === 'among'" class="drawn__among">
       <span v-if="drawing.of <= 160" class="drawn__each" :class="[`hue-${hueOfFigure(drawing.tile.key)}`, { 'drawn__each--many': drawing.of > 60, 'drawn__each--tall': isTall }]" aria-hidden="true"><i v-for="n in drawing.of" :key="n" :class="{ 'is-of': n <= drawing.count }" /></span>
       <DotCount v-else :count="drawing.count" :of="drawing.of" :lines="7" :hue="hueOfFigure(drawing.tile.key)" />
-      <p><b>{{ t('enterprise.ground.ofThem', { n: isolate(formatNumber(drawing.count, { locale })), all: isolate(formatNumber(drawing.of, { locale })) }) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="drawing.tile.key !== lead.key && drawing.tile.says">{{ isolateFigures(words(drawing.tile.says)) }}</small></p>
+      <p><b>{{ t('enterprise.ground.ofThem', { n: isolate(formatNumber(drawing.count, { locale })), all: isolate(formatNumber(drawing.of, { locale })) }) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="drawing.tile.key !== lead.key && drawing.tile.says">{{ isolateFigures(words(drawing.tile.says)) }}</small><small v-if="drawing.says">{{ words(drawing.whole) }}: {{ isolateFigures(words(drawing.says)) }}</small></p>
     </div>
     <PartBands v-else-if="drawing.kind === 'bands'" :rows="drawing.rows" :hues="bandHues" :of-hundred="drawing.isOfHundred" :is-own="drawing.isOwn" :asked="drawing.isOfHundred ? drawing.rows[0].parts.at(-1).key : null" :label="label" />
     <LongBars v-else-if="drawing.kind === 'targets'" :bars="targets" :hue="hue" />

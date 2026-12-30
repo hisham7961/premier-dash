@@ -236,6 +236,58 @@
       "page": "enterprise.technology",
       "what": "^0 \"(تكلفة الخدمات|Cost of services)\", 2 times|^2026-\\d\\d-\\d\\d \"(المعروف من|Known from|What is known is from)[^\"]*\", 2 times",
       "why": "Nought and the days that are known stood once for each figure they were true of. Each is said once, with the names of the figures it is of."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "(LOT[- ]\\d|LOT 20 BAD|بين عدّين لا أحد|قُدّم أو أُرسل|طلباً|between two counts|/legal/products/recalls\\?new=1)",
+      "after": "^(a row|صف)",
+      "why": "What became of one lot and the way to open a file on it stand at the address of that lot, where its row leads. The walk pressed the row of another lot: LOT-20-BAD was opened by hand on 2026-12-30 with every sentence, the orders by country and the link."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "5 figures called \"(تكلفة الطريق|Cost of the way)\"",
+      "why": "The cost of the way by its kind stands at the address of one consignment. It is drawn there in short figures, and to the last digit, in the currency that was chosen, in the table that opens under the picture."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "\"(التخليص|الرسوم الجمركية|الشحن|المناولة|التأمين|Clearance|Customs|Freight|Handling|Insurance)\"",
+      "after": "^(العملة|Currency)",
+      "why": "What the way adds is drawn as one band with its key in short figures. To the last digit, in the currency that was chosen, they stand in the table that opens under the picture."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "\"(وُعد بالطلب P\\d+ من |Order P\\d+ of )",
+      "why": "What needs a look shows the four gravest, and the others open behind the words that say how many more there are. Every late order stands with its days in the table under it."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^غير معروف;",
+      "why": "A day nobody told of a consignment is a dash in its place, and a column nobody knows is named once under the table."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^مضى على آخر عدّ أكثر من أسبوعين: ",
+      "why": "What the page does not know stands behind the mark in the bar that says how far it can be relied on."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^(687\\.008|523\\.958|\\S+) \"(تكلفة الطريق|Cost of the way)\", 2 times before and 1 now$",
+      "why": "A consignment alone was told in its own figures and again as the one row of a table. It is told once."
+    },
+    {
+      "page": "enterprise.weights",
+      "what": "^\"(اقتراح أوزان أخرى|Propose other weights)\"(,| \\()|^1 \"(الإصدار تقال الدرجة|Version A score is told)",
+      "why": "Weights that are proposed and wait for somebody else are not proposed over, so such a one says who proposed them where its button was. Kinds of company that have the version and the least that has to be known alike say it once for all of them, and a score that stands alone keeps its own sentence."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^طريقة الحساب$|^How it was worked out$",
+      "why": "How the figures of a view were worked out is said wherever the server tells it, behind the mark in the bar that says how far the answer can be relied on."
+    },
+    {
+      "page": "enterprise.treasury",
+      "what": "^(Captured|تم التحصيل);",
+      "why": "The state every payment of the list shares is said once under it."
     }
   ]
 }
