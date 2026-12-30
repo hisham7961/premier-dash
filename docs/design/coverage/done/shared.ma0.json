@@ -1,0 +1,112 @@
+{
+  "phonepart:AnalysisBlock": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "One answer takes the shape its question calls for, a course, a ranking or plain figures, and is the same in the statistics, the explorer and an own dashboard."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisConditionsNote": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "How it was counted is one line that opens: the days, the currency, the tax, how many rows of how many, and why an estimate is one."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisFigures": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "An answer that ranks nothing is its figures, each under its name; those missing for the same reason stand together and the reason is said once."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisLead": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The first figure of an answer on black: its whole where it has one, else its first row by name. Where neither is known the reason leads in words."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisRanking": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The rows of an answer by name with the figure they are ranked by at the end. A bar stands under it only where the order is that figure's own, the others follow in a quiet line, and the row that leads is not said twice."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisSeries": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "An answer over time as columns or hills. While no finger is on it the place that is now is read, and the highest of its places where that is nought."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AnalysisTotals": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "What the rows come to in all, under them, and only the figures that may be added."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:FactsLine": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A few short facts on one line, kept apart by space and not by dots. What does not fit goes on beneath, and a screen reader stops at it once."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:FreshnessBanners": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "Figures that are old, never read or from the example say so in one line over them; where all is fresh nothing stands there."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:MetricFigure": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A figure of an answer with what it is worth: one that could not be measured says why in its place, one that is an estimate carries the mark of an estimate."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  }
+}
