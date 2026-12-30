@@ -119,9 +119,9 @@ class StageRoad extends StatelessWidget {
             Text(
               stop.name,
               textAlign: TextAlign.center,
-              style: context.type.bodySmall?.copyWith(
+              style: (isHere ? context.type.labelMedium : context.type.bodySmall)?.copyWith(
                 color: isHere ? shades.text : shades.text2,
-                fontWeight: isHere ? FontWeight.w600 : null,
+                fontSize: TypeStep.zero,
               ),
             ),
           ],
