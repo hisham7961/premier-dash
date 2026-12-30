@@ -73,6 +73,7 @@ export default {
     ways: {
         none: 'No way to search works now. Addresses can still be read.',
         some: '{n} of {all} ways to search work now',
+        each: 'Every way and how it stands',
         lastSuccess: 'Last success: {when}',
         more: 'Open sources and research',
         does: { search: 'Searches the web', read: 'Reads pages', render: 'Opens pages that need a browser', statistics: 'Asks for official statistics' },
