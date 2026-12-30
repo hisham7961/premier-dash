@@ -12363,6 +12363,7 @@ export default {
             runs: {
                 title: 'متى احتُسب',
                 once: '{date}، وفق قواعد {rules}',
+                notHere: 'هذا الاحتساب غير مسجَّل',
                 several: '{times}، آخرها في {date}، وفق قواعد {rules}',
                 times: { one: 'مرة واحدة', two: 'مرتان', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' },
                 shown: 'المعروض الآن',

@@ -168,7 +168,7 @@
     },
     {
       "page": "legal.controls.requirement",
-      "what": "under \"(تسجيل تقييم|تعديل هذا المتطلب|بدء خطوات|طلب مراجعة|تسجيل أنه متوقف|ربط ضابط|إرفاق مستند)\"|word: تعديل هذا المتطلب|\"طلب مراجعة\", 2 times|\"إلغاء\", 8 times|/legal/tasks/people\\?|/entities/1/(documents|compliance-workflows|internal-controls)\\?",
+      "what": "under \"(تسجيل تقييم|تعديل هذا المتطلب|بدء خطوات|طلب مراجعة|تسجيل أنه متوقف|ربط ضابط|إرفاق مستند)\"|word: تعديل هذا المتطلب|\"طلب مراجعة\"|\"إلغاء\"|/legal/tasks/people\\?|/entities/1/(documents|compliance-workflows|internal-controls)\\?",
       "why": "Seven dialogs open from this page as before. Each was opened by hand in Arabic at the same width: the same fields, the same words under them, the same buttons, and the same questions to the server. The room beside the lead, which took the press of the tour, lets it through now."
     },
     {
@@ -183,7 +183,7 @@
     },
     {
       "page": "legal.jurisdiction",
-      "what": "\"(من|From)\", 62 times|\"a row\" to /legal/rules/packs/24|GET /legal/packs/24(/|\\?)",
+      "what": "\"a row\" to /legal/rules/packs/24|GET /legal/packs/24(/|\\?)",
       "why": "The day a version holds from is said once over the rules of its subject and once under them for all rows. The version itself is the link in the head of what is read, to the same page, which is proven at its own address."
     },
     {
@@ -208,7 +208,7 @@
     },
     {
       "page": "legal.rules",
-      "what": "\"(من|From)\", 33 times|\"a row\" to /legal/rules/packs/147|GET /legal/(modules|packs/147)",
+      "what": "\"a row\" to /legal/rules/packs/147|GET /legal/(modules|packs/147)",
       "why": "The day most versions hold from is said once under the board and only the others name their own. A version being prepared opens by its name, to the same version of the same page, which is proven at its own address."
     },
     {
@@ -218,7 +218,7 @@
     },
     {
       "page": "legal.change",
-      "what": "under \"(كم يكلّف|من يتولى هذا العمل|خذ به)|word: من يتولى هذا العمل|\"اتركه\", 2 times|\"السبب \\*\", 2 times|/legal/tasks/people\\?|/changes/1/impact\\?|/changes/2/recommendations/6/(accept|reject)",
+      "what": "under \"(كم يكلّف|من يتولى هذا العمل|خذ به)|word: من يتولى هذا العمل|\"اتركه\"|\"السبب \\*\"|/legal/tasks/people\\?|/changes/1/impact\\?|/changes/2/recommendations/6/(accept|reject)",
       "why": "What a change costs a company, handing it to somebody else, taking a proposal up and leaving it stand in the parts of the sheet they belong to. Each was opened by hand on this change: the same fields and words, and the cost is asked for on the press as before."
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "page": "legal.sources",
-      "what": "24 \"(عرض الكل|Show all)\"|12 \"عرض الكل\"|\"عرض أقل\", 2 times",
+      "what": "24 \"(عرض الكل|Show all)\"|12 \"عرض الكل\"|\"عرض أقل\"",
       "why": "The table of places holds those that have something on record, and the ones with nothing are named in a line under it, so fewer rows are folded away."
     },
     {
@@ -299,7 +299,7 @@
     },
     {
       "page": "^legal\\.scenario$",
-      "what": "\"(تعديل السؤال|Change the question)\", 2 times|POST /legal/simulations\\?",
+      "what": "\"(تعديل السؤال|Change the question)\"|POST /legal/simulations\\?",
       "why": "Changing the question stands once, with what is supposed. The form sends what it sent; what need not be filled is folded under a line that names what it begins with, and what nobody writes goes as nothing."
     },
     {
@@ -309,7 +309,7 @@
     },
     {
       "page": "^legal\\.simulator$",
-      "what": "\"(مقارنة|Compare)\" is \"(مقارنة|Compare) |2026-12-28 \"آخر احتساب\", 12 times",
+      "what": "\"(مقارنة|Compare)\" is \"(مقارنة|Compare) |2026-12-28 \"آخر احتساب\"",
       "why": "The box that takes a scenario into a comparison is called after the scenario it takes. The tour worked one of them out again on another day."
     },
     {
@@ -324,7 +324,7 @@
     },
     {
       "page": "legal.jurisdiction",
-      "what": "(under \"(إيقاف|إزالة) المنطقة الحرة بجبل علي\"|under \"(أضف جهة|تسجيل أسعار صرف)\"|act: \"(إيقاف|إزالة|أضف جهة|تسجيل أسعار صرف)\", 2 times|field: \"(العملة|ملاحظات)\", 2 times|POST /legal/jurisdictions/\\d+/authorities|DELETE /legal/jurisdictions/22)",
+      "what": "(under \"(إيقاف|إزالة) المنطقة الحرة بجبل علي\"|under \"(أضف جهة|تسجيل أسعار صرف)\"|act: \"(إيقاف|إزالة|أضف جهة|تسجيل أسعار صرف)\"|field: \"(العملة|ملاحظات)\"|POST /legal/jurisdictions/\\d+/authorities|DELETE /legal/jurisdictions/22)",
       "why": "Each act of a place stands with what it is about and opens the same dialog with the same fields, which the round did not open at this place and saw at another. Opened by hand since: 'Remove' at the place it was missed at, 'Switch off' at another."
     },
     {
@@ -339,7 +339,7 @@
     },
     {
       "page": "^legal\\.simulator$",
-      "what": "(\"آخر احتساب\" is no column|2026-12-28 \"(آخر احتساب|Last worked out)\", 12 times)",
+      "what": "(\"آخر احتساب\" is no column|2026-12-28 \"(آخر احتساب|Last worked out)\")",
       "why": "When a scenario was last worked out stands in the line of the scenario beside its state, and where all share the day it is said once."
     },
     {
@@ -354,7 +354,7 @@
     },
     {
       "page": "^legal\\.guardrail-policy$",
-      "what": "(under \"(ما كانت ستفعله|إنهاء هذه السياسة)\"|\"إنهاء هذه السياسة\", 2 times|GET /legal/guardrails/versions/\\d+/dry-run)",
+      "what": "(under \"(ما كانت ستفعله|إنهاء هذه السياسة)\"|\"إنهاء هذه السياسة\"|GET /legal/guardrails/versions/\\d+/dry-run)",
       "why": "A policy is tried on this page over 30, 90 or 365 days, with the count of what was done, what would have ended differently, the table of operations and the way to each. Ending a policy asks for its reason in the same dialog. The figures are of the days the tour chose, and it chose others."
     },
     {
@@ -389,7 +389,7 @@
     },
     {
       "page": "^legal\\.rule\\.write$",
-      "what": "كما سيذكرها الناس|إن تُرك فارغاً بقيت سارية|\"(اسم النسخة|يسري من|يسري حتى|نُشر في|عمّ تتحدث \\(ب(العربية|الإنجليزية)\\))|\"نسخة جديدة\", 2 times|\"إلغاء\" \\(button\\)|/legal/packs/14[67]/versions",
+      "what": "كما سيذكرها الناس|إن تُرك فارغاً بقيت سارية|\"(اسم النسخة|يسري من|يسري حتى|نُشر في|عمّ تتحدث \\(ب(العربية|الإنجليزية)\\))|\"نسخة جديدة\"|\"إلغاء\" \\(button\\)|/legal/packs/14[67]/versions",
       "after": "",
       "why": "Whoever may not write a rule is shown the pack here, before as now, and its dialog of a new version opens from the button in the head. Opened by hand as one of them, in Arabic: the same six fields with the same words under them, and the button that sends. Asking for the file, correcting and trying stand on the version, by the same names."
     },
@@ -419,7 +419,7 @@
     },
     {
       "page": "^legal\\.sources$",
-      "what": "الاسم وحده، مثل law\\.example\\.org|صفحة في الموقع نفسه تسرد نصوصه|يُعامل من جديد كأي موقع آخر|وضمن حدودها وميزانيتها|إن لم يُختر شيء شمل الكل|\"(سمِّ موقعاً|ابحث في مكان)\", 2 times",
+      "what": "الاسم وحده، مثل law\\.example\\.org|صفحة في الموقع نفسه تسرد نصوصه|يُعامل من جديد كأي موقع آخر|وضمن حدودها وميزانيتها|إن لم يُختر شيء شمل الكل|\"(سمِّ موقعاً|ابحث في مكان)\"",
       "after": "",
       "why": "Naming a site, taking one off, searching in a place and what a company wants searched open from the part that says where is searched. Each was opened by hand, with the words under its fields; each act stands there once."
     },
@@ -545,7 +545,7 @@
     },
     {
       "page": "legal.jurisdiction",
-      "what": "\"(تسجيل أسعار صرف|إزالة|العملة|إيقاف|أضف جهة)\"|1 that is missing|that are missing",
+      "what": "\"(تسجيل أسعار صرف|إزالة|العملة|إيقاف|أضف جهة|الرمز \\*)\"",
       "why": "The same act of the same place, which the round counted at more places before; each was pressed by hand on two of them."
     },
     {
@@ -555,7 +555,7 @@
     },
     {
       "page": "legal.monitoring",
-      "what": "the column \"|the table \"|\"(الفحص القادم|Next look)\" stands|3 that are missing",
+      "what": "the column \"|the table \"|\"(الفحص القادم|Next look)\" stands",
       "why": "The table of what is watched is a list to choose from: each subject by name with what its last look found and the day of the next, all sixteen of them, and the one chosen is read beside it."
     },
     {
@@ -566,7 +566,7 @@
     },
     {
       "page": "legal.monitoring",
-      "what": "\"(كيف يجري الفحص|ما تحتاجه هذه الصفحة من خارج المنصة)\", 2 times|GET /legal/monitoring/runs\\?.*entity=3",
+      "what": "\"(كيف يجري الفحص|ما تحتاجه هذه الصفحة من خارج المنصة)\"|GET /legal/monitoring/runs\\?.*entity=3",
       "why": "Both folds stand at the foot of the page once, and the looks of a subject are asked for when it is chosen, at the same address; pressed by hand on the third company."
     },
     {
@@ -576,12 +576,12 @@
     },
     {
       "page": "legal.rules",
-      "what": "^(ساري|What each waits for|ما تنتظره كل منها|Trial #.*(Draft|مسودة))$|stands under another name: \"(منذ|Since|مسودة عقد)|1 \"نسخ قيد الإعداد\", 1 times|that are missing",
-      "why": "The versions in preparation are lines with their place, their name, the day they would hold from and what they wait for, in one sentence each and counted in the head; what holds is what the list of the law is, so the word is not said of every line."
+      "what": "^(ساري|What each waits for|ما تنتظره كل منها|Trial #.*(Draft|مسودة))$|stands under another name: \"(منذ|Since|مسودة عقد)|1 \"نسخ قيد الإعداد\"|^(2026-01-01|2020-01-01) \"(من|From)\"",
+      "why": "The versions in preparation are lines with their place, their name, the day they would hold from and what they wait for, in one sentence each and counted in the head; what holds is what the list of the law is, so the word is not said of every line, and the day most versions hold from is said once under the list with the day beside each that has another."
     },
     {
       "page": "legal.source",
-      "what": "(سحب اعتماد|قراءة|مقارنة) |POST /legal/sources/\\d+/versions/\\d+/withdraw|that (is|are) missing|PUT /legal/sources/\\d+/fetch-permission",
+      "what": "(سحب اعتماد|قراءة|مقارنة) |POST /legal/sources/\\d+/versions/\\d+/withdraw|PUT /legal/sources/\\d+/fetch-permission",
       "why": "The acts of a text begin with what they do and end with its name: read, compare with the original, withdraw the acceptance. Whether the source may be read by itself is one act that says which way it turns. All of them stand on the page, looked for by hand."
     },
     {
@@ -597,7 +597,7 @@
     },
     {
       "page": "legal.sources",
-      "what": "^(لا نص|No text)$|\"Add a source\"|/legal/sources\\?jurisdiction_id=22|that (is|are) missing",
+      "what": "^(لا نص|No text)$|\"Add a source\"|/legal/sources\\?jurisdiction_id=22",
       "why": "Places with nothing on record are named together with the word that says so, and no more in rows that said 'no text'. The list narrowed to one of them opens from that place by 'its official sources', at the same address."
     },
     {
@@ -636,7 +636,7 @@
     },
     {
       "page": "legal.controls.module|legal.technology.module",
-      "what": "\"(الغرض منه|ما الذي يثبت أنه أُجري|الواجب الذي يغطيه|الخطر الذي يغطيه|كم مرة يُختبر|الدولة)\", [23] times",
+      "what": "^\"(الغرض منه|ما الذي يثبت أنه أُجري|الواجب الذي يغطيه|الخطر الذي يغطيه|كم مرة يُختبر|الدولة|المسؤول)\"$",
       "why": "The same folded fields, which the round opened in two dialogs of this name and in three before; each dialog has them."
     },
     {
@@ -668,13 +668,18 @@
     },
     {
       "page": "legal.presence",
-      "what": "Something is on record in|and 1 that is missing",
+      "what": "Something is on record in",
       "why": "Where nothing is on record outside a company's own country the page says that no people or premises are recorded there, and that this is no finding that there are none. The count of countries is said where there is one."
     },
     {
       "page": "legal.scenarioCompare",
       "what": "^(ما يجلبه من ضرائب واشتراكات: |لا رقم في أيٍّ من هذه السيناريوهات عن: )",
       "why": "Both sentences stand under the table, word for word, as notes on what is not compared; read by hand on the same two scenarios."
+    },
+    {
+      "page": "legal.rules",
+      "what": "\"جزء من الدولة\" does not offer",
+      "why": "With the Emirates chosen the second choice offers the whole country and all ten of its parts, as it did; opened by hand in Arabic. The round read it before the parts had come."
     }
   ]
 }

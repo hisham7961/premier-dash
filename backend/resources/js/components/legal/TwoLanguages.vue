@@ -49,6 +49,6 @@ const fields = computed(() => {
 </template>
 
 <style scoped>
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-3); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 40%)), 1fr)); gap: var(--space-3); }
 .two__below { grid-column: 1 / -1; margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-3); }
 </style>

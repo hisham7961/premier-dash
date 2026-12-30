@@ -11824,6 +11824,7 @@ export default {
             runs: {
                 title: 'When it was worked out',
                 once: '{date}, under the rules of {rules}',
+                notHere: 'This working is not on record',
                 several: '{times}, last on {date}, under the rules of {rules}',
                 times: { one: 'Once', other: '{n} times' },
                 shown: 'Shown now',

@@ -488,7 +488,8 @@
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-30"
+      "on": "2026-12-30",
+      "words": "dl2 looked at it in the invented world, on the area of privacy under one country"
     }
   },
   "part:legal/compliance/AppliesHere": {
@@ -675,7 +676,8 @@
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-30"
+      "on": "2026-12-30",
+      "words": "dl2 looked at the paper of a contract with three things read in it, wide in Arabic and at 390 in the dark, with answers written into the browser by hand, for the invented world holds none"
     }
   },
   "part:legal/compliance/RecordDeadlines": {
@@ -814,7 +816,8 @@
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-30"
+      "on": "2026-12-30",
+      "words": "dl2 opened it on the forecast of costs, wide in Arabic and at 390 in the dark, with answers written into the browser by hand, for the invented world holds none"
     }
   },
   "part:legal/contracts/ItsDraft": {
@@ -831,6 +834,18 @@
       "by": "judge-dl2",
       "on": "2026-12-30",
       "words": "Nobody began to write it, and the button that begins with what the entry holds. One line on a sheet of its own at the foot of the contract."
+    }
+  },
+  "part:legal/crossBorder/DutyList": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What is owed in a country was a list in the order it was written. Each duty is a line now with its name, whose it is and its day at the end with how far off it is, the nearest first; the country is said only where the lines are of several."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "words": "dl2 looked at three duties of one country in both languages, wide and at 390, with answers written into the browser by hand, for the invented world holds none"
     }
   },
   "part:legal/duty/AnswerBar": {
@@ -1497,14 +1512,14 @@
   "web:legal.controls.module": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What in this area of control fails, what is past its day, and what has to be decided?",
-      "leads": "Whether the area applies as one word over the line of its days, with what is past on coral and what comes on amber. Where a part of the area is its work, that part leads instead: the pair of names to decide, the fault a test found, the short invoices, the run under way.",
+      "leads": "Whether the area applies as one word over the line of its days, with what is past on coral and what comes on amber. Where a part of the area is its work, that part leads instead: the pair of names to decide, how many controls failed of those tested, the short invoices, the run under way.",
       "why": "All fifteen parts under the first window were thought anew. What fails or is missing is told in full and first, what was shown to hold is one line of names that opens, and registers with nothing in them are named together. The registers share one sheet, sorted by what presses."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:RegisterSection": "One quiet button in the side column of the register it narrows, only where there is something to narrow",
@@ -1522,8 +1537,8 @@
         "looked": "dl2, in the invented world: one unread change, both ways"
       },
       "panel:ControlsPanel": {
-        "words": "What worked in the last test leads with a lane of tests for each control; the open fault stands on lime with its plan and its closing",
-        "looked": "dl2, in the invented world: one failed control, its plan opened, and a company without controls"
+        "words": "How many failed at the last test leads, of how many, with a lane of tests for each control that fills the piece; a share that cannot be given is one line with its reason. The open fault stands on lime, what is past and what comes under it",
+        "looked": "dl2, in the invented world: one failed control of two, a company with none; a day already past was written into the browser by hand"
       },
       "filter:CostBudget": "The year stands at the head of the budget's own sheet",
       "panel:CostPanel": {
@@ -1583,7 +1598,7 @@
       "filter:ComplianceModulePage": "The state of what is asked is chosen over the groups, where there are more than six",
       "part:legal/LeftOut": {
         "words": "One quiet line at the foot of what it is about",
-        "looked": "dl2: nothing is left out for the owner of the invented world"
+        "looked": "dl2 looked at it under a country the registers of the area do not name"
       },
       "part:legal/compliance/DueRows": {
         "words": "What is past its day on the coral block beside the lead, what comes next on the amber one",
@@ -1603,7 +1618,7 @@
       },
       "part:legal/compliance/ListedMark": {
         "words": "A name confirmed on a list is said under the row it is about",
-        "looked": "dl2: no entry of the invented world is on a list, so read and tested only"
+        "looked": "dl2 looked at it on a contract, in both languages, with answers written into the browser by hand, for the invented world holds none"
       },
       "part:legal/compliance/ModuleApplies": {
         "words": "The answer leads an area; where a part of the area opens the page it is one line on the ground under the first window",
@@ -1614,8 +1629,8 @@
         "looked": "dl2, in the invented world: contracts and privacy over every company"
       },
       "part:legal/compliance/ReportTable": {
-        "words": "The lines of a report keep their table, on a sheet of the whole width",
-        "looked": "dl2, in the invented world: 24 and 8 lines"
+        "words": "Each line is called by what it asks, on a wide page and on a phone; what is the same in every line is said once under the table",
+        "looked": "dl2, in the invented world: 24 lines, wide in the dark and at 390"
       },
       "part:legal/compliance/RequirementGroups": {
         "words": "A part of the sheet at the foot; each who asks is one line with a bar and its rows under it",
@@ -1631,7 +1646,7 @@
       },
       "part:legal/compliance/panels/MethodsTried": {
         "words": "Folded in the forecast's own piece",
-        "looked": "dl2: no forecast in the invented world is made, so its table was seen in the tests only"
+        "looked": "dl2 opened it wide and at 390, with answers written into the browser by hand, for the invented world holds none"
       },
       "part:legal/source/ChangeRows": {
         "words": "The changes stand beside the count of the unread ones",
@@ -1643,29 +1658,30 @@
         "what": "the fifteen kinds of panel and the registers of an area",
         "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
       }
-    ],
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "All nineteen areas opened. Whether the area applies is one large word, the days hang under it, and where the area is work the work leads: names to decide with their per cent, a failed test on lime, 4,440.750 spent with a dot for each payment. Registers stand on one sheet, late first. Over every company one black table leads and the second is plain."
-    }
+    ]
   },
   "web:legal.controls.record": {
     "rethought": {
       "by": "dl2",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "How does this entry stand, what is wrong with it, and what does it wait for?",
       "leads": "Its standing as one word with what is wrong under it, over a bar of the time between its first and its last day. Its days stand beside it, on coral once one is gone, and the one step it waits for from a person on lime.",
       "why": "A chip in a box and nine small acts in a row became one word, one length of time and one step. The day a rule counts for a country now stands with the other days. What nobody recorded is one line of names, and what it says, its decision, clauses and papers are parts of one sheet."
     },
     "seen": {
       "by": "dl2",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dl2",
       "on": "2026-12-30",
       "words": "A lease that nobody approved says so in one word over the length of its term; five days past the notice stands on coral, and the one step that would change it on lime. What it states is one sheet of names and values, with the fields left empty named in a single line at the foot."
+    },
+    "with": {
+      "part:legal/compliance/ListedMark": {
+        "words": "A name confirmed on a list is said under the name",
+        "looked": "dl2 looked at it on a contract, in both languages, with answers written into the browser by hand, for the invented world holds none"
+      }
     }
   },
   "web:legal.controls.requirement": {
@@ -2101,7 +2117,7 @@
         "looked": "dl2, in the page tests with two looks; the invented world has one of each"
       },
       "part:legal/monitoring/OneSubject": "one subject: the last look over the sheet of those before it",
-      "part:legal/monitoring/WatchedSubjects": "the page itself: found, in order, never looked at",
+      "part:legal/monitoring/WatchedSubjects": "the page itself: found, in order, never looked at; where all that was found is new that is said once over the lines",
       "part:legal/monitoring/Rounds": "a new drawing: how often each subject comes round and what it brought back, each bead a way into it",
       "part:legal/monitoring/NextLooks": "the days to come with whose turn each is, in place of a column that said the same day nine times",
       "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
@@ -2124,7 +2140,7 @@
       "on": "2026-12-30",
       "question": "In which country may we have made ourselves taxable, and what is it about us there?",
       "leads": "how many countries an adviser has to look at; then each country, its answer on amber beside what is on record there",
-      "why": "The answer and the record behind it lay under each other as two boxes of small text. The answer now stands large, and beside it what a rule reads: how many people, how many days, premises, who signs, and the time it has run, hatched while nobody has confirmed it."
+      "why": "The answer and the record behind it lay under each other as two boxes of small text. The answer now stands large, and beside it what a rule reads: how many people, how many days, premises, who signs, and the time it has run, hatched while nobody has confirmed it. What is owed there stands under its own name, by its day."
     },
     "seen": {
       "by": "dl2",
@@ -2137,18 +2153,13 @@
         "looked": "dl2 opened it at 390"
       },
       "dialog:legal.crossBorder.presence.conclude@usePresenceActs": {
-        "words": "it repeats the approved words and asks for none",
-        "looked": "opened by the test of the approved conclusion, not in a picture"
+        "words": "it names the country, repeats what was approved and why, and asks for nothing but the one press",
+        "looked": "dl2 opened it in both languages, wide and at 390, with answers written into the browser by hand, for the invented world holds none"
       },
       "part:legal/crossBorder/PresenceRows": {
         "words": "what was counted large, the time it has run as a lane",
         "looked": "dl2 opened the correction from it"
       }
-    },
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "One country for an adviser to look at, then the country itself: on amber the answer in large words and that it is no legal opinion, beside it what is on record, four people for 190 days, with time hatched while nobody has confirmed it. An entity with nothing abroad is one black piece whose sentence says that this proves nothing. Recording, correcting and asking for a conclusion were opened; the dialog that records a conclusion was not, for it wants the password again."
     }
   },
   "web:legal.rule": {
