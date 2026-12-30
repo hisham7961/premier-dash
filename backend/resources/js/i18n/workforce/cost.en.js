@@ -125,6 +125,6 @@ export default {
         priority: 'Priority', priorities: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
     },
     of: {
-        title: 'What it cost', spent: 'Since the beginning', under: 'With everything that was cut from this task.', underProject: 'With everything that was cut from its tasks.', nothing: 'Nothing was paid for it.', noLimit: 'It has no limit of its own. The limits of the office and of whoever does the work hold.', see: 'See its own calls of this month',
+        title: 'What it cost', spent: 'Since the beginning', under: 'With everything that was cut from this task.', underProject: 'With everything that was cut from its tasks.', nothing: 'Nothing was paid for it.', allCharged: 'All of it was charged.', noLimit: 'It has no limit of its own. The limits of the office and of whoever does the work hold.', see: 'See its own calls of this month',
     },
 };

@@ -10,6 +10,8 @@ import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceApi } from '../../../composables/useWorkforceView.js';
 
 const props = defineProps({
+    /** What the meeting is about. */
+    about: { type: String, default: null },
     /** The ids of whoever is asked already. */
     there: { type: Array, required: true },
     /** Whether an AI employee can be asked now as well. */
@@ -50,7 +52,7 @@ async function invite() {
 </script>
 
 <template>
-  <ActDialog open size="lg" :title="word('inviteTitle')" :action="word('inviteDo')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || who.length === 0" :holds="who.length > 0" @close="$emit('close')" @done="invite">
+  <ActDialog open size="lg" :title="word('inviteTitle')" :about="about" :action="word('inviteDo')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || who.length === 0" :holds="who.length > 0" @close="$emit('close')" @done="invite">
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <AskWho v-else v-model="who" v-model:asked="asked" :people="people" />
   </ActDialog>
