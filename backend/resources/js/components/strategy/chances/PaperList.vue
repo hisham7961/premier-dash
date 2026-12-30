@@ -72,7 +72,7 @@ const rows = computed(() => props.papers.map((one, at) => ({
 .papers ol { display: grid; margin: 0; padding: 0; list-style: none; }
 .papers__head, .paper { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(6.5rem, auto); align-items: center; gap: var(--space-2) var(--space-6); }
 .papers__head { font-size: var(--type-1); color: var(--text-3); }
-.papers__scale { grid-column: 2; display: flex; justify-content: space-between; gap: var(--space-3); padding-inline-end: 1px; }
+.papers__scale { grid-column: 2; display: flex; justify-content: space-between; gap: var(--space-3); }
 .papers__scale b { margin-inline-start: auto; font-weight: var(--weight-name); color: var(--text); }
 .papers__money { text-align: end; }
 .paper { padding-block: var(--space-4); border-block-start: 1px solid var(--edge); }
