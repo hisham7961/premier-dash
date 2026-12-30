@@ -154,4 +154,5 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Two real losses that the proofs named and nobody had seen: the press that ties two uses of capital had gone (`Tile` has the slot `acts`, not `actions`), and a way under way could not be ended while nobody had taken the incident. Both stand again, each held by a page test.
 - `incident`: a way that was dropped or refused leaves the choice open; `HangsOnPlans` is one low piece without a plan. `remedies`: the day in large on lime, the answer right under it.
 - `mine.mjs ds2` names nothing without words any more; the judge has the rest. `N=2000 still.mjs strategy PAGES` for all pages in one call takes one load of the files (a call a page takes a minute each).
-- Not explained yet: `opportunities`, `opportunity`, `paper`, `entry`, `capitalOption`, `portfolioCompare` (its "about X, most likely between" of `ReportsOfTheGroup` has to be looked for on the page), and part of `analysis`, `guardian`, `incident`.
+- Not explained yet: `opportunities`, `opportunity`, `paper`, `entry`, `capitalOption`, `portfolioCompare` (what each company expects stands as figure, month and bounds), and part of `analysis`, `guardian`, `incident`.
+- RUN 52829723860 holds `incident`, `remedies`, `portfolioCapital`, `guard`, `guardian`, `site`, `analyses`, `analysis`; its words are still to be read.

@@ -525,6 +525,11 @@
       "what": "(نقص متوقع في النقد|دفعات تستحق قريباً|فواتير مفتوحة تتزايد|منتجات صغيرة تنمو|فئات صغيرة تنمو|أسواق صغيرة تنمو): ",
       "after": "طلب تغيير ما يبحث عنه",
       "why": "The limits of each question wait in the fold of the window that asks for the change; its line names every one of them, and a press opens them."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "نحو .*(KWD|AED) في|والأرجح بين|^About .*(KWD|AED) in |most likely between",
+      "why": "What each company expects stands beside its own course as a figure now: the amount, the month under it and the bounds it most likely lies between, no longer as one sentence."
     }
   ]
 }
