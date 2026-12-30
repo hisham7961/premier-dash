@@ -10,7 +10,7 @@
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import DataTable from '../DataTable.vue';
-import NoteMark from '../ui/NoteMark.vue';
+import UiIcon from '../UiIcon.vue';
 import RecordFacts from './RecordFacts.vue';
 import Share from './Share.vue';
 import Way from './Way.vue';
@@ -144,8 +144,8 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
                 record's own standing says why, and nothing was counted to print.
             -->
             <span v-else-if="row.state === 'done'" class="line__none">{{ t('deliveries.movedUnknown') }}</span>
-            <span v-if="short(row)" class="line__word"><NoteMark />{{ t('deliveries.short') }}</span>
-            <span v-else-if="over(row)" class="line__word"><NoteMark />{{ t('deliveries.over') }}</span>
+            <span v-if="short(row)" class="line__word"><UiIcon name="info" :size="14" class="line__sign" />{{ t('deliveries.short') }}</span>
+            <span v-else-if="over(row)" class="line__word"><UiIcon name="info" :size="14" class="line__sign" />{{ t('deliveries.over') }}</span>
           </template>
         </DataTable>
         <div v-else class="ship__none"><StateBlock state="empty" :body="t('deliveries.noLines')" :retryable="false" /></div>
@@ -169,5 +169,6 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
 .ship__none { padding: var(--space-4) var(--table-inset); }
 .line__sku { display: block; font-family: var(--font-mono); font-size: var(--type-0); color: var(--text-3); margin-top: var(--space-1); }
 .line__word { display: block; font-size: var(--type-0); color: var(--text-2); margin-top: var(--space-1); }
+.line__sign { margin-inline-end: var(--space-1); vertical-align: -2px; }
 .line__none { color: var(--text-3); }
 </style>

@@ -161,7 +161,7 @@ const form = computed(() => {
       <template #cell-acts="{ row }">
         <span class="acts">
           <UiButton v-if="canBeRead(row)" variant="ghost" size="sm" :aria-label="t('legal.source.readOf', { name: row.version_label })" @click="open(row)">{{ t('legal.source.read') }}</UiButton>
-          <UiButton v-for="act in actsOn(row)" :key="act" :variant="weight(act, row)" size="sm" :aria-label="t(`legal.source.${act}Of`, { name: row.version_label })" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
+          <UiButton v-for="act in actsOn(row)" :key="act" :variant="weight(act, row)" size="sm" :aria-label="`${t(`legal.source.${act}`)}: ${row.version_label}`" @click="doing = { act, version: row }">{{ t(`legal.source.${act}`) }}</UiButton>
         </span>
       </template>
     </DataTable>

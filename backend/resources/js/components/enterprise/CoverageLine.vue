@@ -52,7 +52,7 @@ const rests = computed(() => [
 </script>
 
 <template>
-  <DropMenu class="rests" :class="`rests--${told.state}`" :label="t(`enterprise.ground.state.${told.state}`)">
+  <DropMenu class="rests" :class="`rests--${told.state}`">
     <template #opener>
       <StatusChip :tone="STATES[told.state] ?? 'neutral'" :label="t(`enterprise.ground.state.${told.state}`)" />
       <span v-for="one in line" :key="one" class="figures rests__word">{{ isolateFigures(one) }}</span>

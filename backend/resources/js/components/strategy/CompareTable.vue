@@ -50,7 +50,7 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
 
 <template>
   <div class="compare">
-    <div class="compare__open" tabindex="0" role="region" :aria-label="caption">
+    <div class="compare__open" tabindex="0" role="group" :aria-label="caption">
       <table :style="{ '--things': things.length }">
         <caption class="sr-only">{{ caption }}</caption>
         <thead>

@@ -22,7 +22,7 @@ const stands = computed(() => (step?.value ? Math.min(props.level, step.value) :
 </script>
 
 <template>
-  <section class="part" :class="{ 'part--flush': flush, 'part--beside': beside }" :aria-labelledby="title ? heading : null">
+  <section class="part" role="group" :class="{ 'part--flush': flush, 'part--beside': beside }" :aria-labelledby="title ? heading : null">
     <header v-if="title || $slots.acts" class="part__head">
       <div class="part__names">
         <component :is="`h${stands}`" v-if="title" :id="heading" class="part__title">{{ title }}</component>

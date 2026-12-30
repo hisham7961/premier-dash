@@ -34,9 +34,10 @@ const KEY = [['held', 'list.held'], ['empty', 'list.nobody'], ['held-up', 'list.
   <Piece class="library" hue="ink" :grips="grips">
     <ul class="library__shelves">
       <li v-for="shelf in shelves" :key="shelf.key">
-        <button type="button" class="shelf" :aria-pressed="chosen === shelf.key" :aria-label="shelf.says" @click="emit('choose', chosen === shelf.key ? '' : shelf.key)">
+        <button type="button" class="shelf" :aria-pressed="chosen === shelf.key" @click="emit('choose', chosen === shelf.key ? '' : shelf.key)">
           <span class="shelf__books" aria-hidden="true"><i v-for="book in shelf.books" :key="book.key" :class="book.look" :style="{ blockSize: `${book.tall}px` }" /></span>
-          <span class="shelf__name">{{ shelf.name }}</span><span class="shelf__count"><FigureText :value="shelf.count" kind="count" /></span>
+          <span class="sr-only">{{ shelf.says }}</span>
+          <span class="shelf__name" aria-hidden="true">{{ shelf.name }}</span><span class="shelf__count" aria-hidden="true"><FigureText :value="shelf.count" kind="count" /></span>
         </button>
       </li>
     </ul>
