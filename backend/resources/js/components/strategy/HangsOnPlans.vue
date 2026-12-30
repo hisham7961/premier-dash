@@ -6,7 +6,6 @@
 import { computed } from 'vue';
 import CenterRegion from './CenterRegion.vue';
 import DecisionBar from './DecisionBar.vue';
-import NothingYet from '../legal/NothingYet.vue';
 import RowList from '../legal/RowList.vue';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatDate } from '../../lib/format.js';
@@ -45,6 +44,8 @@ const rows = computed(() => props.plans.map((one) => ({
         one.stands?.due_on && !['done', 'dropped'].includes(one.stands.value) ? word('dueOn', { day: day(one.stands.due_on) }) : null,
     ].filter(Boolean),
 })));
+/** Nothing hangs on a plan yet: one low piece with that sentence under its name and the one act beside it. */
+const isBare = computed(() => props.plans.length === 0 && props.withheld === 0);
 const acts = computed(() => (places.value.length === 0 ? [] : [{
     key: 'hang', label: word('add'), said: t('strategy.plans.form.linked'), fields: [
         { key: 'place', type: 'choice', label: t('strategy.plans.form.hangsOn'), required: true, options: places.value.map((one) => ({ value: `${one.plan_id}/${one.item}/${one.key}`, label: `${asWritten(one.plan)}: ${asWritten(one.name)}` })) },
@@ -60,10 +61,9 @@ function hang(_key, { place, because }) {
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="plans.length > 0 ? note : null" :withheld="withheld > 0">
+  <CenterRegion :title="word('title')" :subtitle="isBare ? word(mayPrepare && material.data.value && places.length === 0 ? 'noPlan' : 'none') : plans.length > 0 ? note : null" :withheld="withheld > 0">
+    <template v-if="acts.length > 0" #actions><DecisionBar :acts="acts" :act="hang" @done="emit('done')" /></template>
     <RowList v-if="rows.length > 0" :rows="rows" />
-    <NothingYet v-else-if="withheld === 0" :text="word(mayPrepare && material.data.value && places.length === 0 ? 'noPlan' : 'none')" />
-    <DecisionBar v-if="acts.length > 0" class="hang" :acts="acts" :act="hang" @done="emit('done')" />
   </CenterRegion>
 </template>
 

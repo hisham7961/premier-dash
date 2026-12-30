@@ -32,7 +32,7 @@ const outside = computed(() => props.worked.outside.map((one) => ({ key: one.id,
 
 <template>
   <Tile v-if="forms || ties.length > 0 || guesses.length > 0 || outside.length > 0" :title="word('ties')" :wide="6">
-    <template v-if="forms" #actions><UiButton size="sm" :loading="forms.dialog.opening.value === 'tie'" @click="forms.tie()">{{ word('tie') }}</UiButton></template>
+    <template v-if="forms" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'tie'" @click="forms.tie()">{{ word('tie') }}</UiButton></template>
     <div class="ties">
     <div v-for="one in guesses" :key="one.key" class="ties__ask">
       <p>{{ isolateFigures(sentenceOf(one.said, locale)) }}</p>

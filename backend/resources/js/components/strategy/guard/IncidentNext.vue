@@ -34,7 +34,8 @@ const STEPS = ['detect', 'diagnose', 'approve', 'work', 'measure', 'learn'];
 const at = computed(() => STEPS.indexOf(stepOf(props.incident)));
 const way = computed(() => nextWay(props.incident));
 const main = computed(() => props.can.acts.value.filter((one) => one.main));
-const ways = computed(() => (chosenOf(props.incident).length > 0 ? [] : props.incident.remedies.filter(({ state }) => state === 'offered')));
+/** One that was turned down or dropped leaves the choice open again. */
+const ways = computed(() => (chosenOf(props.incident).some(({ state }) => !['dropped', 'refused'].includes(state)) ? [] : props.incident.remedies.filter(({ state }) => state === 'offered')));
 
 /** What it waits for: `take`, `choose`, `way`, or `rest` where nothing is to be done by hand. */
 const waits = computed(() => {
@@ -44,6 +45,7 @@ const waits = computed(() => {
     return way.value ? 'way' : ways.value.length > 0 ? 'choose' : 'rest';
 });
 const steps = computed(() => (way.value ? workActs(way.value, t, props.can.mayPrepare.value).filter((one) => one.main) : []));
+const step = (key, body) => props.can.center.post(`/guard/remedies/${way.value.id}/${key}`, body);
 const isLit = computed(() => props.can.mayPrepare.value && (waits.value === 'take' || (waits.value === 'choose' && ways.value.some((one) => props.can.choosing(one).length > 0)) || (waits.value === 'way' && steps.value.length > 0)));
 const look = computed(() => (isLit.value ? onSignal(true) : props.incident.state === 'settled' ? { hue: 'teal' } : onSignal(false)));
 const title = computed(() => ({
@@ -61,13 +63,13 @@ const about = computed(() => (way.value ? [
 <template>
   <Tile v-bind="look" class="next" :title="title" :period="word('stepAt', { n: formatNumber(at + 1, { locale }), of: formatNumber(STEPS.length, { locale }) })" :wide="12" :grips="grips">
     <ol class="next__steps" :aria-label="word('stepsTitle')">
-      <li v-for="(key, index) in STEPS" :key="key" :class="{ 'is-past': index < at, 'is-at': index === at }" :aria-current="index === at ? 'step' : undefined"><span>{{ word(`steps.${key}`) }}</span></li>
+      <li v-for="(key, index) in STEPS" :key="key" :class="{ 'is-past': index < at, 'is-at': index === at }" :aria-current="index === at ? 'step' : undefined"><span class="sr-only">{{ word(`steps.${key}`) }}</span></li>
     </ol>
+    <p v-if="STEPS[at]" class="next__at" :class="{ 'is-late-on': at > 2 }" :style="{ '--at': at }" aria-hidden="true"><span>{{ word(`steps.${STEPS[at]}`) }}</span></p>
 
     <template v-if="waits === 'take'">
       <p class="next__says">{{ said(incident.urgency_said) }}<small>{{ word('urgency') }}</small></p>
       <p v-if="incident.escalated_at">{{ isolateFigures(word('escalated', { day: day(incident.escalated_at) })) }}</p>
-      <p v-if="ways.length > 0">{{ word('thenChoose') }}</p>
     </template>
     <template v-else-if="waits === 'choose'">
       <ul class="next__ways">
@@ -94,10 +96,15 @@ const about = computed(() => (way.value ? [
       <p class="next__says">{{ said(way.name) }}</p>
       <p>{{ isolateFigures(inOneLine(about, locale)) }}</p>
       <AlertBanner v-if="way.is_late" :body="t('strategy.guard.remedies.lateSince', { day: day(way.due_on) })" />
+      <DecisionBar v-if="waits === 'take'" class="next__begin" :acts="steps.map((one) => ({ ...one, main: false }))" :act="step" :about="said(way.name)" @done="emit('done')" />
       <OpenableLink v-if="way.state === 'waiting' && way.approval_id" class="next__to" :to="`/strategy/decisions/requests/${way.approval_id}`">{{ t('strategy.parts.decision.toRequest') }}</OpenableLink>
     </div>
+    <div v-if="waits === 'take' && ways.length > 0" class="next__way is-second">
+      <p>{{ word('thenChoose') }}</p>
+      <ul class="next__then"><li v-for="one in ways" :key="one.id">{{ isolateFigures(said(one.name)) }}</li></ul>
+    </div>
     <div class="next__acts">
-      <DecisionBar v-if="waits === 'way'" :acts="steps" :act="(key, body) => can.center.post(`/guard/remedies/${way.id}/${key}`, body)" :about="said(way.name)" @done="emit('done')" />
+      <DecisionBar v-if="waits === 'way'" :acts="steps" :act="step" :about="said(way.name)" @done="emit('done')" />
     </div>
     <p v-if="!can.mayPrepare.value" class="next__note">{{ t('strategy.guard.acts.none') }}</p>
     <p v-else-if="isLive(incident) && (waits !== 'rest' || way)" class="next__note">{{ said(incident.closes) }}</p>
@@ -109,13 +116,12 @@ const about = computed(() => (way.value ? [
 .next .next__says { margin-block-end: var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .next__says small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); line-height: var(--leading-body); }
 /* The way of the matter: what is over is full, where it stands is named, what comes is open. */
-.next__steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: 0 0 var(--space-5); padding: 0; list-style: none; }
+.next__steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .next__steps li { height: 8px; border: 1.5px solid currentcolor; border-radius: var(--corner-pill); }
 .next__steps .is-past, .next__steps .is-at { background: currentcolor; }
-.next__steps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.next__steps .is-at { position: relative; margin-block-end: var(--space-5); }
-.next__steps .is-at span { inset-block-start: 14px; inset-inline-start: 0; width: max-content; height: auto; overflow: visible; clip-path: none; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.next__steps .is-at:nth-child(n + 4) span { inset-inline: auto 0; }
+.next__at { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.next__at span { grid-column: calc(var(--at) + 1) / -1; }
+.next__at.is-late-on span { grid-column: 1 / calc(var(--at) + 2); text-align: end; }
 .next__ways { margin: 0; padding: 0; list-style: none; }
 .next__ways li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-block-start: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
 .next__ways li > span { min-width: 0; }
@@ -123,6 +129,8 @@ const about = computed(() => (way.value ? [
 .next__ways small, .next__way small { display: block; font-size: var(--type-1); line-height: var(--leading-body); }
 .next__way.is-second { margin-block-start: auto; padding-block-start: var(--space-3); border-block-start: 1px solid color-mix(in srgb, currentcolor 28%, transparent); }
 .next__way.is-second .next__says { font-size: var(--type-3); }
+.next__then { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.next__begin { margin-block-end: var(--space-2); }
 .next__to { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-2); font-weight: var(--weight-name); }
 .next .next__asks { margin-block: auto 0; }
 .next__acts { padding-block: var(--space-2); }
