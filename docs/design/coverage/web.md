@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 233 | 122 | 0 |
 | Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1485 | 853 | 1629 | 5 |
+| Parts | 1487 | 853 | 1630 | 5 |
 | Tables | 34 | 0 | 23 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3256 | 1663 | 3433 | 41 |
+| All | 3258 | 1663 | 3434 | 41 |
 
 5 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 17 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
-| Legal and compliance (`legal`) | 580 | 293 | 717 | 800 |
+| Legal and compliance (`legal`) | 580 | 293 | 719 | 801 |
 | Strategy (`strategy`) | 77 | 125 | 130 | 287 |
 | AI workforce and virtual office (`workforce`) | 73 | 109 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 212 | 72 | 102 | 230 |
@@ -336,7 +336,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | rswk· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (267 lines, 613 surfaces within them)
+## Legal and compliance (267 lines, 614 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -381,9 +381,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.contractText.fill.do`*, `dialog:legal.letter.approval.ask@ContractTextPage`, `dialog:legal.contractText.end.signed`*, `dialog:legal.contractText.end.aside`, `dialog:legal.contractText.model.ask`* | dialog | in it | |
 | | `form:ClauseWriting`* | form | in it | |
 | | `part:legal/contracts/ClauseWords`, `part:legal/contracts/ContractAside`, `part:legal/contracts/ContractStanding` | part | in it | |
-| ····· | `web:legal.product-file` | T5 Record | `/legal/products/files/:file` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.product-file` | T5 Record | `/legal/products/files/:file` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.products.file.addClass`, `dialog:legal.products.file.correctClass`, `dialog:legal.products.file.endClass`, `dialog:legal.products.file.updateResearch`, `dialog:legal.products.file.addPaper`, `dialog:legal.products.file.paperKind.*`*, `dialog:legal.products.file.addParty`, `dialog:legal.products.file.endRole`, `dialog:legal.products.file.coverCertificate`, `dialog:legal.products.file.addLabel`, `dialog:legal.products.file.addSafety`, `dialog:legal.products.file.addLimit`, `dialog:legal.products.file.suggest`, `dialog:legal.products.file.rejectTitle`* | dialog | in it | |
-| | `part:legal/products/FileStanding`, `part:legal/products/MarketAsks`*, `part:legal/products/MarketClaims`, `part:legal/products/MarketClasses`, `part:legal/products/MarketLabel`, `part:legal/products/MarketLimits`, `part:legal/products/MarketPapers`, `part:legal/products/MarketPeople`, `part:legal/products/MarketSafety`* | part | in it | |
+| | `part:legal/products/FileBeside`*, `part:legal/products/FileStanding`, `part:legal/products/MarketAskRows`*, `part:legal/products/MarketAsks`*, `part:legal/products/MarketClaims`, `part:legal/products/MarketLabel`, `part:legal/products/MarketPapers`, `part:legal/products/MarketPeople`, `part:legal/products/MarketReads`* | part | in it | |
 | ····· | `web:legal.product-recall` | T5 Record | `/legal/products/recalls/:recall` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.products.recalls.move`, `dialog:legal.products.recalls.widen`, `dialog:legal.products.recalls.addText` | dialog | in it | |
 | | `dialog:legal.shared.askApproval@ProductRecallPage`, `dialog:legal.products.recalls.useApproval`*, `dialog:legal.products.recalls.withdrawText` | question | in it | |
@@ -443,8 +443,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/contracts/ContractRows`*, `part:legal/contracts/DraftLead`*, `part:legal/contracts/DraftWays`*, `part:legal/contracts/TextList`* | part | in it | |
 | ····· | `web:legal.product-recalls` | T3 Register | `/legal/products/recalls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.product-reports` | T6 Paper | `/legal/products/reports` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
-| ····· | `web:legal.product-parties` | T3 Register | `/legal/products/parties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.product-parties` | T3 Register | `/legal/products/parties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.products.parties.add`, `dialog:legal.products.parties.addSite`, `dialog:legal.products.parties.addCertificate`, `dialog:legal.products.parties.withdrawTitle` | dialog | in it | |
+| | `part:legal/products/SitesWhere`* | part | in it | |
 | r···j | `web:legal.industry-coverage` | T3 Register | `/legal/industries/coverage` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
 | | `part:legal/industries/CoverageBoard`* | part | in it | |
 | r···j | `web:legal.supply-kinds` | T3 Register | `/legal/cross-border/classifications` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -550,7 +551,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.letter.checklist.choose`, `dialog:legal.folder.removeAsked`*, `dialog:legal.letter.checklist.add`, `dialog:legal.letter.demand.edit`, `dialog:legal.letter.form.edit`, `dialog:legal.letter.tasks.add`, `dialog:legal.letter.send.record`, `dialog:legal.letter.write.addSource`*, `dialog:legal.letter.approval.ask@LetterPage`, `dialog:legal.letter.reply.revise`* | dialog | in it | |
 | | `form:ReplyComposer`* | form | in it | |
 | | `part:legal/letters/LetterAmounts`*, `part:legal/letters/LetterApproval`*, `part:legal/letters/LetterChecklist`, `part:legal/letters/LetterDeadline`, `part:legal/letters/LetterDemand`, `part:legal/letters/LetterDetails`, `part:legal/letters/LetterExchange`, `part:legal/letters/LetterPapers`, `part:legal/letters/LetterReply`*, `part:legal/letters/LetterStanding`*, `part:legal/letters/LetterTasks`, `part:legal/letters/LetterTimeline`, `part:legal/letters/MoveDialog`, `part:legal/letters/ReplyWords`*, `part:legal/letters/SourceDialog`*, `part:legal/letters/SourceList`* | part | in it | |
-| ····· | `web:legal.product` | T5 Record | `/legal/products/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.product` | T5 Record | `/legal/products/:id` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/products/HappenedRows`*, `part:legal/products/MadeOf`*, `part:legal/products/SellsWhere`*, `part:legal/products/WaitsBeside`* | part | in it | |
 | ····· | `web:legal.advisor` | T5 Record | `/legal/advisors/:advisor` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.adviser.invite.takeBack` | question | in it | |
@@ -705,10 +706,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:legal.products.reports.add` | dialog | components/legal/products/useCaseActs.js, on 6 pages |  |
 | ····· | `dialog:legal.products.recalls.add` | dialog | components/legal/products/useCaseActs.js, on 6 pages |  |
 | ····· | `dialog:legal.products.recalls.addTask` | dialog | components/legal/products/useCaseActs.js, on 6 pages |  |
-| ·s··· | `dialog:legal.products.one.openFile` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
-| ·s··· | `dialog:legal.products.one.recordVersion` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
-| ·s··· | `dialog:legal.products.one.recordClaim` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
-| ·s··· | `dialog:legal.products.one.retire` | question | components/legal/products/useProductActs.js, on 2 pages |  |
+| rs··· | `dialog:legal.products.one.openFile` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
+| rs··· | `dialog:legal.products.one.recordVersion` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
+| rs··· | `dialog:legal.products.one.recordClaim` | dialog | components/legal/products/useProductActs.js, on 2 pages |  |
+| rs··· | `dialog:legal.products.one.retire` | question | components/legal/products/useProductActs.js, on 2 pages |  |
 | rs·kj | `dialog:legal.risk.correct` | dialog | components/legal/risk/RiskForm.vue, on 2 pages |  |
 | rs·kj | `dialog:legal.risk.fine.record` | dialog | components/legal/risk/useFineActs.js, on 2 pages |  |
 | rs·kj | `dialog:legal.risk.fine.putOnTax` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
