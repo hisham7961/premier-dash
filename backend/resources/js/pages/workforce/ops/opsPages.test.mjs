@@ -19,12 +19,12 @@ const refused = (status, code, en) => () => new Response(JSON.stringify({ messag
 const linkOf = (page, words) => page.all('a').find((one) => words.test(one.text().replace(/\s+/g, ' ')));
 const leadsTo = (page, words) => String(linkOf(page, words)?.props?.href ?? linkOf(page, words)?.attributes?.href ?? linkOf(page, words)?.getAttribute?.('href')).split('?')[0];
 
-test('the fleet and what waits for the reader stand first, then what is wrong and what was finished, each number with its own list', async () => {
+test('the open work and what was finished stand first, then what waits for the reader and what is wrong, each number with its own list', async () => {
     const page = await open('/workforce/tower?office=21');
     const text = page.text();
-    const at = ['The fleet now', 'requests for you to decide', 'Is anything wrong?', 'Finished today', 'Beside this, now'].map((one) => text.indexOf(one));
+    const at = ['Open work now', 'Finished today', 'requests for you to decide', 'Is anything wrong?', 'What comes next', 'Beside this, now'].map((one) => text.indexOf(one));
     assert.ok(at.every((one, n) => one >= 0 && (n === 0 || one > at[n - 1])), String(at));
-    for (const [words, list] of [[/^3 stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^result for you to review ?1$/, 'quality.for_you'], [/^5 finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^6 at work$/, 'employees.at_work']]) {
+    for (const [words, list] of [[/^3 Stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^result for you to review ?1$/, 'quality.for_you'], [/^5 Finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^at work ?6$/, 'employees.at_work']]) {
         assert.equal(leadsTo(page, words), `/workforce/tower/${list}`, String(words));
     }
     // Noughts are no news: neither a failure nor a project held up is told of.
@@ -36,7 +36,7 @@ test('the fleet and what waits for the reader stand first, then what is wrong an
 test('a quiet office says so in words and shows no row of noughts', async () => {
     const page = await open('/workforce/tower?office=21', { '/tower': quietTower({ not_counted: [{ group: 'projects', why: { key: 'its_piece_is_not_there', en: 'This is not counted yet.', ar: 'لا يُعدّ هذا بعد.' } }] }) });
     says(page, /Nothing is stuck, late or missed\./, /Nothing waits for you\./, /Nothing was finished yet today\./, /No schedule is on\./, /No books are read for this company\./, /This is not counted yet\./, /None is connected\./);
-    saysNot(page, /0 stuck/, /0 late/, /Cost today/);
+    saysNot(page, /0 stuck/i, /0 late/i, /0 queued/i, /Cost today/);
     page.close();
 });
 
@@ -46,7 +46,7 @@ test('a clock that does not look is said first, and then nothing is told to be i
     saysNot(page, /Nothing is stuck, late or missed/);
     page.close();
     const never = await open('/workforce/tower?office=21', { '/tower': tower({ clock: { late: true, last: null } }) });
-    says(never, /The clock of the server has never looked[\s\S]*3 stuck/);
+    says(never, /The clock of the server has never looked[\s\S]*1 late/);
     never.close();
 });
 

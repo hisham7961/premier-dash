@@ -2,6 +2,8 @@
 export default {
     pages: { tower: 'Control tower', count: 'What is counted', day: 'The day', schedules: 'Schedules', schedule: 'Schedule', health: 'Health' },
     tower: {
+        work: 'Open work now', openWork: 'All open work', way: 'Where the work stands', standing: 'Who stands here now',
+        station: { work: { queued: 'Queued', waiting: 'Waits for other work', running: 'Under way', needs_answer: 'Waits for an answer', needs_approval: 'Waits for approval', in_review: 'In review', stuck: 'Stuck', done_today: 'Finished today' } },
         fleet: 'The fleet now', open: 'Open the list', subtitle: 'What is so in this office at this moment.', counted: 'Counted {when}. Each number opens the list it was counted from.',
         wrong: 'Is anything wrong?', nothingWrong: 'Nothing is stuck, late or missed.', yours: 'Waits for you', nothingYours: 'Nothing waits for you.', others: 'Waits for somebody',
         done: 'Finished today', nothingDone: 'Nothing was finished yet today.', withResult: { one: '{n} of them with a result that passed its checks', other: '{n} of them with a result that passed their checks' }, toDay: 'The whole day',

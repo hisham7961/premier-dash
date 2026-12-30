@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
-import WorkforceRegion from '../WorkforceRegion.vue';
+import Tile from '../../layout/Tile.vue';
 import { asWritten, saidIn } from '../../../lib/bilingual.js';
 import { formatDateTime, formatList } from '../../../lib/format.js';
 import { formatDecimal } from '../../../lib/money.js';
@@ -31,8 +31,7 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
 </script>
 
 <template>
-  <WorkforceRegion :title="word('rests')">
-    <template #actions><OpenableLink class="health" to="/workforce/health">{{ word('health') }}</OpenableLink></template>
+  <Tile :title="word('rests')" :wide="5">
     <dl class="rests">
       <div><dt>{{ word('books') }}</dt><dd>{{ now.books_read.oldest ? isolateFigures(word('oldest', { when: formatDateTime(now.books_read.oldest, locale) })) : saidIn(now.books_read.why, locale) }}</dd></div>
       <div v-if="cost">
@@ -46,7 +45,8 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
       <div><dt>{{ word('models') }}</dt><dd :class="{ bad: now.models.state === 'open' }">{{ isolateFigures(model) }}</dd></div>
       <div v-if="switches.length > 0"><dt>{{ word('research') }}</dt><dd :class="{ bad: off.length > 0 }">{{ off.length === 0 ? word('researchOn') : word('researchOff', { names: formatList(off, locale) }) }}</dd></div>
     </dl>
-  </WorkforceRegion>
+    <p class="health"><OpenableLink to="/workforce/health">{{ word('health') }}</OpenableLink></p>
+  </Tile>
 </template>
 
 <style scoped>
@@ -55,6 +55,7 @@ const off = computed(() => switches.value.filter(({ on }) => !on).map(({ name })
 .rests dt { font-weight: 500; color: var(--text); }
 .rests dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .rests .bad { color: var(--warning-text); }
-.health { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
-@media (min-width: 640px) { .rests > div { grid-template-columns: 190px minmax(0, 1fr); } }
+.health { margin: var(--space-2) 0 0; font-size: var(--type-1); }
+.health :deep(a) { display: inline-flex; align-items: center; min-height: 40px; }
+@media (min-width: 640px) { .rests > div { grid-template-columns: 150px minmax(0, 1fr); } }
 </style>

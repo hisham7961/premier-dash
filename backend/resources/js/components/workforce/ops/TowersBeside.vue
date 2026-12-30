@@ -1,19 +1,20 @@
 <script setup>
 /*
- * The towers of all offices of the reader beside each other: what is wrong and what waits first and large, the rest
- * small. Each number is the one the tower of its office tells and leads to its list there. Nothing is added up over
- * two offices, and an office whose counts are not known says so in their place.
+ * The towers of all offices of the reader under each other: of each its open work along the stations of its way, what is wrong and
+ * what waits there. Each number is the one the tower of its office tells and leads to its list there. Nothing is added up over two
+ * offices, and an office whose counts are not known says so in their place.
  */
 import { computed } from 'vue';
 import CountLinks from './CountLinks.vue';
-import DataTable from '../../DataTable.vue';
 import MoneyText from '../../MoneyText.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import ResourceState from '../../ResourceState.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
+import Tile from '../../layout/Tile.vue';
 import TablePager from '../../TablePager.vue';
 import UiIcon from '../../UiIcon.vue';
-import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
+import WorkWay from './WorkWay.vue';
+import { asWritten, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { besideIn, clockOf, clockStands, listOf, waitsForSomebody, waitsForYou, wrongIn } from '../../../lib/workforce/ops.js';
 import { digitsFor } from '../../../lib/workforce/cost.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -29,10 +30,11 @@ const now = computed(() => list.resource.data.value?.data ?? null);
 const meta = computed(() => list.resource.data.value?.meta ?? null);
 /** The clock of the server is one for all of them: while it stands no number of what is wrong can be trusted. */
 const stands = computed(() => clockStands(now.value.clock, t, locale.value));
-const columns = computed(() => ['office', 'wrong', 'yours', 'now', 'cost'].map((key) => ({ key, label: word(key), width: { wrong: '26%', yours: '22%' }[key] })));
+/** What has its station on the way of the work is not said again beside it. */
+const offTheWay = (some) => some.filter(({ key }) => !['work.stuck', 'work.needs_answer', 'work.needs_approval'].includes(key));
 const rows = computed(() => now.value.offices.map((office) => ({
     ...office, called: asWritten(inLocale(office, 'name', locale.value)), to: `/workforce/tower?office=${office.id}`,
-    ...(office.counts === null ? {} : { wrong: wrongIn(office.counts), yours: waitsForYou(office.counts), others: waitsForSomebody(office.counts), beside: besideIn(office.counts) }),
+    ...(office.counts === null ? {} : { wrong: offTheWay(wrongIn(office.counts)), yours: [...waitsForYou(office.counts), ...offTheWay(waitsForSomebody(office.counts))], beside: besideIn(office.counts) }),
 })));
 const digits = ({ total, actual, estimated, held }) => digitsFor(total, actual, estimated, held);
 
@@ -43,43 +45,37 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
   <ResourceState :resource="list.resource" :rows="8">
     <div v-if="now" class="towers">
       <p v-if="stands" class="towers__stands" role="alert"><UiIcon name="alert" :size="20" />{{ isolateFigures(stands) }}</p>
-      <DataTable :columns="columns" :rows="rows" :empty-text="word('none')" framed>
-        <template #cell-office="{ row }">
-          <div class="office">
-            <OpenableLink :to="row.to" class="office__name">{{ row.called }}</OpenableLink>
-            <span v-if="row.held" class="office__held">{{ word(`held.${row.held.scope}.${row.held.kind}`) }} <SinceWhen :since="row.held.since" :zone="row.zone" /></span>
-            <span class="office__small">{{ row.kind === 'group' ? `${word('group')}${locale === 'ar' ? '،' : ','} ` : '' }}{{ clockOf(row.zone, locale) }}</span>
+      <p v-if="rows.length === 0" class="quiet">{{ word('none') }}</p>
+      <Tile v-for="(row, at) in rows" :key="row.id" :title="row.called" :period="inOneLine([row.kind === 'group' ? word('group') : null, clockOf(row.zone, locale)], locale)" :to="row.to" :rank="at === 0 ? 'lead' : null" :wide="12">
+        <p v-if="row.held" class="held">{{ word(`held.${row.held.scope}.${row.held.kind}`) }} <SinceWhen :since="row.held.since" :zone="row.zone" /></p>
+        <p v-if="row.why" class="unknown">{{ saidIn(row.why, locale) }}</p>
+        <div v-else class="office">
+          <div class="office__work">
+            <p class="office__open"><router-link :to="listOf('work.open', row.id)"><strong class="num">{{ formatNumber(row.counts.work.open, { locale }) }}</strong> {{ t('workforce.ops.counts.work.open') }}</router-link></p>
+            <WorkWay :counts="row.counts" :office="row.id" small />
           </div>
+          <section :aria-label="word('wrong')">
+            <CountLinks v-if="row.wrong.length > 0" :counts="row.wrong" :office="row.id" small />
+            <p v-else-if="stands" class="quiet">{{ word('notKnown') }}</p>
+            <p v-else-if="row.counts.work.stuck === 0" class="well"><UiIcon name="check" :size="18" />{{ word('nothingWrong') }}</p>
+          </section>
+          <section :aria-label="word('yours')">
+            <CountLinks v-if="row.yours.length > 0" :counts="row.yours" :office="row.id" small />
+            <p v-else class="quiet">{{ t('workforce.ops.tower.nothingYours') }}</p>
+          </section>
+        </div>
+        <template #foot>
+          <p class="beside">
+            <template v-if="!row.why"><router-link v-for="one in row.beside" :key="one.key" :to="listOf(one.key, row.id)"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> <span>{{ t(`workforce.ops.counts.${one.key}`) }}</span></router-link></template>
+            <span v-if="row.why">{{ word('cost') }} {{ word('notKnown') }}</span>
+            <span v-else-if="row.cost_today === null">{{ word('cost') }} {{ saidIn(row.cost_why, locale) }}</span>
+            <template v-else>
+              <OpenableLink :to="`/workforce/costs?office=${row.id}`"><span>{{ word('cost') }}</span> <MoneyText :value="row.cost_today.total" :currency="row.cost_today.currency" :decimals="digits(row.cost_today)" /></OpenableLink>
+              <span v-if="row.cost_today.unmeasured > 0">{{ isolateFigures(tn('workforce.ops.tower.unmeasured', row.cost_today.unmeasured)) }}</span>
+            </template>
+          </p>
         </template>
-        <template #cell-wrong="{ row }">
-          <span v-if="row.why" class="unknown">{{ saidIn(row.why, locale) }}</span>
-          <CountLinks v-else-if="row.wrong.length > 0" :counts="row.wrong" :office="row.id" inline />
-          <span v-else-if="stands" class="quiet">{{ word('notKnown') }}</span>
-          <span v-else class="well"><UiIcon name="check" :size="18" />{{ word('nothingWrong') }}</span>
-        </template>
-        <template #cell-yours="{ row }">
-          <span v-if="row.why" class="quiet">{{ word('notKnown') }}</span>
-          <div v-else>
-            <CountLinks v-if="row.yours.length > 0" :counts="row.yours" :office="row.id" inline />
-            <CountLinks v-if="row.others.length > 0" :counts="row.others" :office="row.id" inline small />
-            <span v-if="row.yours.length + row.others.length === 0" class="quiet">{{ word('nothingYours') }}</span>
-          </div>
-        </template>
-        <template #cell-now="{ row }">
-          <span v-if="row.why" class="quiet">{{ word('notKnown') }}</span>
-          <div v-else class="beside">
-            <router-link v-for="one in row.beside" :key="one.key" :to="listOf(one.key, row.id)" :class="{ 'beside--nought': one.count === 0 }"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong> <span>{{ t(`workforce.ops.counts.${one.key}`) }}</span></router-link>
-          </div>
-        </template>
-        <template #cell-cost="{ row }">
-          <span v-if="row.why" class="quiet">{{ word('notKnown') }}</span>
-          <span v-else-if="row.cost_today === null" class="quiet">{{ saidIn(row.cost_why, locale) }}</span>
-          <div v-else class="cost">
-            <OpenableLink :to="`/workforce/costs?office=${row.id}`" :class="{ 'beside--nought': Number(row.cost_today.total) === 0 }"><MoneyText :value="row.cost_today.total" :currency="row.cost_today.currency" :decimals="digits(row.cost_today)" /></OpenableLink>
-            <span v-if="row.cost_today.unmeasured > 0" class="quiet">{{ isolateFigures(tn('workforce.ops.tower.unmeasured', row.cost_today.unmeasured)) }}</span>
-          </div>
-        </template>
-      </DataTable>
+      </Tile>
       <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="list.set({ page: $event })" />
       <p class="towers__counted" role="status">{{ isolateFigures(word('counted', { when: formatDateTime(meta.as_of, locale) })) }}</p>
     </div>
@@ -87,29 +83,24 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 </template>
 
 <style scoped>
-.towers { display: grid; gap: var(--space-3); }
+.towers { display: flex; flex-direction: column; gap: var(--space-2); }
 .towers > * { min-width: 0; }
-.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--danger-text); }
-.towers__counted { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.office { display: grid; gap: var(--space-1); }
-.office__name { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-2); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.office__held { font-size: var(--type-1); line-height: var(--leading-body); font-weight: 500; color: var(--warning-text); }
-.office__small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet, .unknown { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.unknown { font-weight: 500; color: var(--text); }
-.well { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--positive-text); }
-.beside { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--type-1); }
-.beside a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 36px; color: var(--text-muted); text-decoration: none; }
-.beside a:hover, .beside a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--corner-tile); background: var(--critical-soft); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--critical); }
+.towers__counted { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.held, .unknown, .quiet, .well { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.held { margin-block-end: var(--space-3); color: var(--watch); }
+.unknown { font-size: var(--type-2); color: var(--text); }
+.well { display: flex; align-items: center; gap: var(--space-2); color: var(--good); }
+.office { display: grid; gap: var(--space-4) var(--space-6); }
+.office > * { min-width: 0; }
+.office__work { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-6); }
+.office__work > :last-child { flex: 1 1 260px; }
+.office__open { margin: 0; font-size: var(--type-1); }
+.office__open a { display: grid; color: var(--text-2); text-decoration: none; }
+.office__open strong { font-size: var(--type-6); line-height: var(--leading-figure); font-weight: var(--weight-lead); color: var(--text); }
+.beside { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.beside a { display: inline-flex; align-items: baseline; gap: var(--space-1); min-height: 32px; color: var(--text-2); text-decoration: none; }
+.beside a:hover, .beside a:focus-visible, .office__open a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .beside strong { font-size: var(--type-2); color: var(--text); }
-.beside .beside--nought strong { font-weight: 400; color: var(--text-muted); }
-.cost { display: grid; gap: var(--space-1); font-size: var(--type-1); }
-/* The questions are read across, so what answers them begins at one height. */
-.towers :deep(.table td) { vertical-align: top; }
-/* On a card the numbers stand under their question from one edge, however many there are. */
-@media (max-width: 640px) {
-  .towers :deep(.table td:not(.td--primary)) { display: block; padding-block: var(--space-2); text-align: start; }
-  .towers :deep(.table td:not(.td--primary)::before) { display: block; max-width: none; }
-  .towers :deep(.table td:not(.td--primary) > div) { justify-items: start; text-align: start; }
-}
+@media (min-width: 900px) { .office { grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); } }
 </style>
