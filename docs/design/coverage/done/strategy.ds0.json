@@ -60,6 +60,11 @@
     },
     "with": {
       "filter:BriefingsPage": "Whether somebody took it on stands in the bar, the days from and to one press behind it."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "77 written and 76 not taken on stand side by side, and the lime one narrows the list. Rows are told apart by what happened. Annual gives an honest nought with the way back to all. The two dates behind More filters open on a phone."
     }
   },
   "web:strategy.decision": {
@@ -250,6 +255,11 @@
     },
     "with": {
       "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "With one company in view: twenty-four threads run from four questions to act, watch, as it is and well, and 128 matters wait on the lime beside them. Read as onlooker the block turns amber and says that somebody else is waited for. On a phone the threads become counted strips that open. Several companies side by side are GroupTower's own line and are not passed with this."
     }
   },
   "web:strategy.warRoom": {
@@ -263,6 +273,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Four meetings on black, two questions not settled on amber, and the rows say only what differs: the question, who called it when, and where the question is now. Everything stands in one window of a desk, and the one act opens a short form."
     }
   },
   "web:strategy.workspace": {
@@ -276,6 +291,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The company's name and the box to write in stand first on black, in the first window of a phone too; eight questions lie under them in two even rows. A reader without the right to ask sees which right is missing, and five pages that need no assistant."
     }
   }
 }

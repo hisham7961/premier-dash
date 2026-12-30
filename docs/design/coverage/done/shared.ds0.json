@@ -3,33 +3,54 @@
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "The question, its kind and by when are asked; why it matters, how grave it is (medium) and who has it are folded under a line that names them."
+      "why": "The question, its kind and by when are asked; why it matters, how grave it is (medium) and who has it are folded under a line that names them.",
+      "question": "What has to be decided, and by when?",
+      "leads": "the question in the asker's own words"
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Three fields instead of six: it fits the sheet of a phone without scrolling, in Arabic and in English, and the folded line names the usual gravity."
     }
   },
   "dialog:strategy.office.write.title": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "Which brief is asked first and as of which day beside it, with what an empty day means under it and what will be written beside the button."
+      "why": "Which brief is asked first and as of which day beside it, with what an empty day means under it and what will be written beside the button.",
+      "question": "Which brief do I want written, and as of which day?",
+      "leads": "the kind of brief"
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Two fields in one row on a desk and under each other in the sheet of a phone; an empty day is explained at its field and the days it will cover beside the press."
     }
   },
   "filter:BriefingsPage": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "The answer stands in the bar and the two days behind one press; on a phone they open under the bar."
+      "why": "The answer stands in the bar and the two days behind one press; on a phone they open under the bar.",
+      "question": "Which of the briefs do I want to see?",
+      "leads": "whether somebody took it on"
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "All or not taken on in the bar; the days from and to float under it at 1440 and stand in the page at 390, and Escape closes them."
     }
   },
   "part:strategy/TowerCard": {
@@ -41,6 +62,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "111, 8, 1 and 66 lead their names on coral grounds; the adviser without a count keeps a dot. The state is still said to whoever listens and is not printed five times."
     }
   },
   "part:strategy/office/CompanyTower": {
@@ -52,6 +78,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The Weave fills its piece in both grounds, five matters stand in one line at 1440 and four for the onlooker, and the rose, the dots, the posts and the stages are four different drawings of four matters."
     }
   },
   "part:strategy/office/SentToMe": {
@@ -63,6 +94,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Three messages beside each other fill the width at 1440 and lie under each other on a phone; the way that was held back for the quiet hours is the only amber word."
     }
   },
   "part:strategy/office/WaitingList": {
@@ -74,6 +110,11 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seen as owner on lime with 128 and as onlooker on amber with 24: the first matter whole, then three lines with how grave and since when; the heading no longer claims a matter that is not the reader's."
     }
   },
   "part:strategy/office/WriteBrief": {
@@ -85,17 +126,29 @@
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A grey press beside the pages at 1440 and above the count at 390, shown only to whoever may prepare briefs: the onlooker has none."
     }
   },
   "tabs:TowerPage.days@TowerPage": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "why": "Seven, thirty or ninety days stand in the head of the leading piece and change the sales drawn below as well."
+      "why": "Seven, thirty or ninety days stand in the head of the leading piece and change the sales drawn below as well.",
+      "question": "Over how many days do I look?",
+      "leads": "thirty days, chosen from the start"
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Three lengths of time on the black head, thirty chosen; at 390 they stand under the title and over the sentence they govern."
     }
   }
 }
