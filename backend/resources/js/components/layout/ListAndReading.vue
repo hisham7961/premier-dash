@@ -13,7 +13,7 @@
  *     </ListAndReading>
  *
  * `under` stands beneath the list, on a piece of its own. `--both-columns` on the part gives the two sides other widths, where the
- * list is drawn and the record is short.
+ * list is drawn and the record is short; `--both-row` gives a list of names alone rows that are closer.
  *
  * In a wide window the first row is open until one is chosen, and the arrows go through the rows. In a small one the row opens
  * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row. The head of the record
@@ -118,7 +118,7 @@ function onKeydown(event) {
 .both__side { display: flex; flex-direction: column; gap: var(--frame-gap); min-width: 0; }
 .both__list { min-width: 0; }
 .both__rows { margin: 0; padding: 0; list-style: none; }
-.both__row { position: relative; display: block; inline-size: 100%; min-height: 64px; padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.both__row { position: relative; display: block; inline-size: 100%; min-height: var(--both-row, 64px); padding: var(--space-2) var(--table-inset); border: 0; border-radius: var(--corner-inner); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .both__row:hover { background: var(--up); }
 /* On black the chosen row is lighter than the others, as it is darker on white, and its quiet words are a step lighter with it. */
 html[data-theme='dark'] .both__row.ink { --text-3: var(--text-2); --up: color-mix(in srgb, var(--body) 70%, var(--tile)); --ring-rest: var(--rest-lit); background: var(--body); }
