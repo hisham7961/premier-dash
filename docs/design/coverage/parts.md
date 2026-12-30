@@ -380,7 +380,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:legal/law/PlaceWord` | part | components/legal/law/PlaceWord.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/officer/OfficerMark` | part | components/legal/officer/OfficerMark.vue, on 6 pages |  |
 | rs··j | `part:legal/portal/AskedAnswered` | part | components/legal/portal/AskedAnswered.vue, on 2 pages, not reached: no press led to it |  |
-| rs··j | `part:legal/portal/AskedDays` | part | components/legal/portal/AskedDays.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:legal/portal/AskedDays` | part | components/legal/portal/AskedDays.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/portal/Facing` | part | components/legal/portal/Facing.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/portal/PaperSheets` | part | components/legal/portal/PaperSheets.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `part:legal/portal/PortalTabs` | part | components/legal/portal/PortalTabs.vue, on 9 pages, not reached: no press led to it |  |
