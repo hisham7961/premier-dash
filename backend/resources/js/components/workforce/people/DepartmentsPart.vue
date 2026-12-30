@@ -6,6 +6,7 @@ import LegalDialog from '../../legal/LegalDialog.vue';
 import LineRows from '../shared/LineRows.vue';
 import OneLine from '../shared/OneLine.vue';
 import UiButton from '../../UiButton.vue';
+import WhoFace from '../shared/WhoFace.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
@@ -42,8 +43,9 @@ defineExpose({ change: (id) => { const one = rows.value.find((row) => row.id ===
 <template>
   <WorkforceRegion :title="word('title')" :resource="read" :is-empty="() => rows.length === 0" :empty="word('none')">
     <template v-if="tree.may.includes('staff')" #actions><UiButton size="sm" @click="add(read.data.value?.data.could_open ?? [])">{{ word('add') }}</UiButton></template>
-    <LineRows :label="word('title')">
+    <LineRows :label="word('title')" two>
       <OneLine v-for="one in open" :key="one.id" :name="names[one.id]">
+        <template #mark><WhoFace v-if="one.lead" :who="{ ...one.lead, being: one.lead.kind === 'employee' ? 'ai' : 'human' }" :size="36" /><span v-else class="nobody" aria-hidden="true" /></template>
         <template #under><bdi v-for="line in says(one)" :key="line">{{ isolateFigures(line) }}</bdi></template>
         <template v-if="one.may.length > 0" #acts>
           <UiButton v-if="one.may.includes('change')" size="sm" :aria-label="`${word('change')} ${names[one.id]}`" @click="change(one)">{{ word('change') }}</UiButton>
@@ -62,3 +64,7 @@ defineExpose({ change: (id) => { const one = rows.value.find((row) => row.id ===
     <LegalDialog :dialog="dialog" />
   </WorkforceRegion>
 </template>
+
+<style scoped>
+.nobody { display: inline-block; inline-size: 36px; block-size: 36px; border: 1px dashed var(--edge); border-radius: var(--corner-inner); }
+</style>

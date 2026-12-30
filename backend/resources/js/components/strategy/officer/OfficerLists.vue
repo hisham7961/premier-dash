@@ -36,7 +36,7 @@ const inWords = (groups) => groups.map(({ says, items }) => ({ says: sentenceOf(
 /** The three as one list of parts: `told` are names that open what they mean, `groups` names under one sentence. */
 const said = computed(() => [
     { key: 'alone', many: props.lists.alone.length, why: word(props.lists.alone.length > 0 ? 'aloneBody' : 'aloneNone'), told: props.lists.alone, groups: [] },
-    { key: 'prepares', many: props.lists.prepares.length, why: word('preparesBody'), told: [], groups: [...(asks.value.length > 0 ? [{ says: word('asksFirst'), items: asks.value }] : []), ...inWords(drafts.value)] },
+    { key: 'prepares', many: props.lists.prepares.length, why: word('preparesBody'), toldUnder: asks.value.length > 0 ? word('asksFirst') : null, told: asks.value, groups: inWords(drafts.value) },
     { key: 'never', many: props.lists.never.length, why: null, told: [], groups: never.value },
 ]);
 </script>
@@ -48,6 +48,7 @@ const said = computed(() => [
         <h3 class="list__name"><i aria-hidden="true" />{{ word(list.key) }}<b class="num">{{ formatNumber(list.many, { locale }) }}</b></h3>
         <component :is="isNarrow ? FoldedPart : 'div'" class="list__within" v-bind="isNarrow ? { label: word('whatIsIn') } : {}">
         <p v-if="list.why" class="list__why">{{ list.why }}</p>
+        <p v-if="list.toldUnder" class="list__says">{{ list.toldUnder }}</p>
         <ul v-if="list.told.length > 0" class="list__told">
           <li v-for="one in list.told" :key="one.key"><details><summary>{{ sentenceOf(one.name, locale) }}</summary><p class="list__says">{{ sentenceOf(one.says, locale) }}</p></details></li>
         </ul>

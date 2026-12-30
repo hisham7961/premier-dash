@@ -98,7 +98,7 @@ const facts = computed(() => [
           <Tile v-bind="onSignal(meta.may_conclude || mayAsk)" :title="first.whose" :grips="grips">
             <p class="asks">{{ first.says }}</p>
             <p class="says">{{ first.asks }}</p>
-            <div class="act"><ApprovalStep :approval="first.approval" :may="meta.may_conclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(first)" @carry-out="acts.conclude(first)" /></div>
+            <div class="act"><ApprovalStep leads :approval="first.approval" :may="meta.may_conclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(first)" @carry-out="acts.conclude(first)" /></div>
           </Tile>
         </template>
         <template v-if="first" #others>

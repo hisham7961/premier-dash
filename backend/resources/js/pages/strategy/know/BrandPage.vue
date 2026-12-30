@@ -50,7 +50,7 @@ const acts = computed(() => (may.value ? registerActs(one.value.state, t) : []))
 const act = (key, body) => api.post('/brands/decisions', { what: key, ids: [one.value.id], ...(body.reason ? { because: body.reason } : {}) });
 
 const facts = computed(() => [
-    { key: 'other', label: word('otherName'), value: locale.value === 'ar' ? (one.value.name_ar ? one.value.name : null) : one.value.name_ar },
+    { key: 'other', label: word('otherName'), lang: locale.value === 'ar' ? 'en' : 'ar', value: locale.value === 'ar' ? (one.value.name_ar ? one.value.name : null) : one.value.name_ar },
     { key: 'books', label: word('books'), value: word(one.value.is_in_the_books ? 'inBooks' : 'notInBooks'), sentence: true },
     { key: 'public', label: t('strategy.know.fact.public'), value: t(`strategy.know.fact.${one.value.is_public ? 'isPublic' : 'isNotPublic'}`), sentence: true },
     { key: 'by', label: t('strategy.know.fact.statedBy'), value: one.value.stated_by?.name },

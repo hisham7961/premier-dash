@@ -15,6 +15,9 @@ const CODES = {
     'excellence.today': ['returning'],
     'excellence.holdups': ['returning', 'confirmed'],
 };
+/** Figures that are named a share and come with no unit: each is so many of a hundred. */
+const SHARES = { 'tower.areas': ['supply', 'technology'], 'treasury.gateways': ['payment_failure_rate', 'payment_fee_rate'], 'treasury.fees': ['payment_fee_rate'] };
+const OF_HUNDRED = ['value', 'before'];
 const AS_TOLD = /\.as_told$/;
 const NAMED = /\.connected\.named$/;
 const GRAVE = /\.severity\.[a-z]+$/;
@@ -33,10 +36,14 @@ const upper = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 export function asSaid(answer, view, say, join) {
     const codes = CODES[view] ?? [];
     const wordOf = (text) => (codes.includes(text) ? say(text, null) : view === 'marketing.claims' && WINDOW.test(text) ? join([...text.matchAll(/(\d+)d_(click|view)/g)].map(([, days, what]) => say(what, Number(days)))) : null);
+    const shares = SHARES[view] ?? [];
+    const isShare = (one) => shares.includes(one.key) && OF_HUNDRED.some((name) => one[name]?.value !== undefined && !one[name].currency && !one[name].meta?.unit);
+    const inHundred = (one) => (one?.value === undefined || one.currency || one.meta?.unit ? one : { ...one, meta: { ...one.meta, unit: 'percent' } });
     const cell = (value) => (typeof value === 'string' ? wordOf(value) ?? value : read(value));
     const read = (one) => {
         if (Array.isArray(one)) return one.map(read);
         if (one === null || typeof one !== 'object') return one;
+        if (isShare(one)) return { ...one, ...Object.fromEntries(OF_HUNDRED.filter((name) => name in one).map((name) => [name, inHundred(one[name])])) };
         if (typeof one.key !== 'string' || typeof one.text !== 'string') return Object.fromEntries(Object.entries(one).map(([name, value]) => [name, name === 'cells' ? Object.fromEntries(Object.entries(value).map(([key, its]) => [key, cell(its)])) : read(value)]));
         const words = AS_TOLD.test(one.key) ? wordOf(one.text) : null;
         if (words !== null) return { ...one, text: words, text_ar: words };

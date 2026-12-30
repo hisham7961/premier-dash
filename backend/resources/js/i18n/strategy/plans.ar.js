@@ -67,7 +67,8 @@ export default {
     top: {
         version: 'النسخة {n}',
         madeBy: 'كتبها {name}، {at}',
-        draftOne: 'النسخة {n} مسودة',
+        fromReview: 'أعدّتها مراجعة، لأن ما تستند إليه الخطة قد تغيّر.',
+        draftOne: 'المسودة، النسخة {n}', forApproval: 'للاعتماد، النسخة {n}',
         planIs: 'الخطة: {state}',
         versionIs: 'هذه النسخة: {state}',
         toForce: 'عرض النسخة السارية',

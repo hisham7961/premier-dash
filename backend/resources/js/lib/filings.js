@@ -2,7 +2,7 @@
  * How a filing is put into words and colours. A colour only ever repeats the word beside it.
  */
 import { formatDate, formatDateRange } from './format.js';
-import { asWritten, inLocale } from './bilingual.js';
+import { asWritten, inLocale, inOneLine } from './bilingual.js';
 
 /** Where a filing stands in the register. */
 export const STATUS_TONES = { draft: 'neutral', in_review: 'info', approved: 'info', submitted: 'info', accepted: 'positive', rejected: 'danger' };
@@ -13,6 +13,9 @@ export const SENDING = 'legal.filing.submit_external';
 
 /** A format by the name people call it. They are names, and the same in both languages. */
 export const formatName = (format) => ({ ixbrl: 'iXBRL' }[format] ?? String(format).toUpperCase());
+
+/** Which filing it is, for the form that does something to it: what is filed, whose it is and for which days. */
+export const filingName = (one, locale) => inOneLine(['obligation', 'legal_entity', 'period'].map((key) => inLocale(one, key, locale)), locale);
 
 /** "PDF, in Arabic", or the authority's own layout where it is in one: what a document is told from the others by. */
 export function documentName(row, { t, locale }) {

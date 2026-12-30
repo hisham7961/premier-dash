@@ -2,9 +2,10 @@
 /*
  * Stock thresholds: when stock counts as low, and for what.
  *
- * What leads is the order they are asked in, drawn from the narrowest to the widest, with how many stand on each level: it is as
- * true before the first of them is set as after it. In the list they stand in the same order. What a
- * threshold is for leads its row, and beside it stand its two figures; that it is off, or the owner's, stands under the name.
+ * What leads is the order they are asked in, drawn from the narrowest to the widest, with how many stand on each level; the level that is
+ * pressed is the one listed. Beside it stands what holds where nothing narrower is set, in its two figures, or, where nobody has set that,
+ * that such a product is not monitored. In the list what a threshold is for leads its row, with its two figures; that it is off, or the
+ * owner's, stands under the name.
  *
  * A threshold says when a product counts as low. They are layered: a rule for one product
  * beats a rule for its brand, which beats a rule for its company. A product that no rule
@@ -20,11 +21,11 @@ import AskOnce from '../../components/legal/AskOnce.vue';
 import FoldedPart from '../../components/legal/FoldedPart.vue';
 import ClosedPart from '../../components/ClosedPart.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import Tile from '../../components/layout/Tile.vue';
-import UiIcon from '../../components/UiIcon.vue';
 import WhoIsAsked from '../../components/access/WhoIsAsked.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
@@ -78,7 +79,19 @@ const brandOptions = computed(() => [
 ]);
 
 /** Every level by how many thresholds stand on it, the one asked first on top. */
-const levels = computed(() => ASKED.map((scope) => ({ key: scope, name: levelOf({ scope }), held: rows.value.filter((row) => row.scope === scope && row.is_active).length })));
+const levels = computed(() => ASKED.map((scope) => ({ key: scope, name: levelOf({ scope }), held: rows.value.filter((row) => row.scope === scope && row.is_active).length, off: rows.value.some((row) => row.scope === scope && !row.is_active) })));
+/** The level that is pressed: only what stands on it is listed. */
+const level = ref(null);
+const listed = computed(() => (level.value === null ? rows.value : rows.value.filter(({ scope }) => scope === level.value)));
+/** What the widest level says of each figure: of two on one level the smaller priority is taken, and one that is silent on it does not claim it. */
+const widest = computed(() => {
+    const all = rows.value.filter((row) => row.scope === 'all companies' && row.is_active);
+    const first = (key) => all.find((row) => row[key] !== null && row[key] !== undefined)?.[key] ?? null;
+
+    return { low: first('low_stock_qty'), days: first('expiry_warning_days') };
+});
+/** That nothing holds everywhere waits for the owner, who alone can set it; that there is none at all, for whoever keeps them. */
+const waits = computed(() => Boolean(data.value) && (rows.value.length === 0 || (auth.isOwner && widest.value.low === null && widest.value.days === null)));
 const columns = computed(() => [
     { key: 'target', label: t('admin.thresholds.target'), primary: true, prose: true },
     { key: 'low_stock_qty', label: t('admin.thresholds.lowStockQty'), align: 'end', numeric: true, nothing: (row) => row.low_stock_qty === null },
@@ -122,7 +135,8 @@ function startEdit(row) {
         company_id: row.company_id == null ? '' : String(row.company_id),
         product_id: row.product_id == null ? '' : String(row.product_id),
         product_brand_id: row.product_brand_id == null ? '' : String(row.product_brand_id),
-        low_stock_qty: row.low_stock_qty ?? '',
+        // Written as it was typed: the places the server keeps are not the reader's.
+        low_stock_qty: row.low_stock_qty == null ? '' : String(row.low_stock_qty).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''),
         expiry_warning_days: row.expiry_warning_days ?? '',
         priority: row.priority ?? 100,
         is_active: row.is_active,
@@ -194,39 +208,39 @@ onMounted(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.thresholds.title')" />
+        <PageHeader :title="t('admin.thresholds.title')" :purpose="[t('admin.thresholds.hint'), precedence]">
+            <template v-if="data && !waits" #actions><UiButton variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton></template>
+        </PageHeader>
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[210, 110]" />
         <template v-else>
-            <Gripping form="step" :rows="rows.length ? [210, 170] : [300, 270]">
+            <Gripping form="step" :wide="8" :rows="[320]">
                 <template #lead="{ grips }">
                     <Tile rank="lead" :title="t('admin.thresholds.precedence')" :wide="12" :grips="grips">
-                        <div class="order">
-                            <WhoIsAsked :levels="levels" :none="t('admin.thresholds.noneOnLevel')" />
-                            <p>{{ t('admin.thresholds.hint') }}</p>
-                        </div>
+                        <WhoIsAsked v-model="level" :levels="levels" :none="t('admin.thresholds.noneOnLevel')" />
                     </Tile>
                 </template>
                 <template #beside="{ grips }">
-                    <Tile :hue="data && rows.length === 0 ? 'lime' : 'teal'" :title="t('admin.thresholds.inForce')" :wide="12" :grips="grips">
-                        <p class="many"><bdi>{{ data ? formatNumber(rows.length, { locale }) : '' }}</bdi></p>
-                        <p v-if="data && rows.length === 0" class="tells">{{ t('admin.thresholds.none') }}</p>
-                        <UiButton class="at-foot" variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton>
+                    <!-- What holds for every product no narrower one reaches. With none, such a product is monitored by nobody. -->
+                    <Tile v-if="widest.low !== null || widest.days !== null" hue="teal" :title="t('admin.thresholds.elsewhere')" :wide="12" :grips="grips">
+                        <dl class="widest">
+                            <div v-if="widest.low !== null"><dd>{{ formatNumber(widest.low, { locale }) }}</dd><dt>{{ t('admin.thresholds.lowSays') }}</dt></div>
+                            <div v-if="widest.days !== null"><dd>{{ formatNumber(widest.days, { locale }) }}</dd><dt>{{ t('admin.thresholds.daysSay') }}</dt></div>
+                        </dl>
+                    </Tile>
+                    <Tile v-else :hue="waits ? 'lime' : 'graphite'" :title="t('admin.thresholds.elsewhere')" :wide="12" :grips="grips">
+                        <p class="none">{{ t(rows.length ? 'admin.thresholds.unmonitored' : 'admin.thresholds.none') }}</p>
+                        <UiButton v-if="waits" class="at-foot" variant="primary" icon="plus" @click="startCreate">{{ t('admin.thresholds.create') }}</UiButton>
                     </Tile>
                 </template>
-                <Tile hue="amber" :title="t('admin.thresholds.whatItSays')" :wide="12">
-                    <ul class="says">
-                        <li><UiIcon name="inventory" :size="22" /><span><b>{{ t('admin.thresholds.lowStockQty') }}</b> {{ t('admin.thresholds.lowSays') }}</span></li>
-                        <li><UiIcon name="calendar" :size="22" /><span><b>{{ t('admin.thresholds.expiryDays') }}</b> {{ t('admin.thresholds.expirySays') }}</span></li>
-                    </ul>
-                </Tile>
             </Gripping>
 
-            <Sheet v-if="rows.length > 0" :title="t('admin.thresholds.title')" :notes="precedence ? [precedence] : []">
-            <DataTable :columns="columns" :rows="rows" :loading="state === 'loading' && !rows.length" :state="state" row-key="id" :empty-text="t('admin.thresholds.none')" @retry="load">
+            <Sheet v-if="rows.length > 0" :title="t('admin.thresholds.title')" :period="level ? levelOf({ scope: level }) : null">
+            <DataTable :columns="columns" :rows="listed" :loading="state === 'loading' && !rows.length" :state="state" row-key="id" :empty-text="t('admin.thresholds.none')" @retry="load">
                 <template #cell-target="{ row }">
                     <bdi>{{ targetLabel(row) }}</bdi>
-                    <span class="under">{{ levelOf(row) }}<template v-if="row.company && row.scope !== 'company'">. <bdi>{{ row.company }}</bdi></template></span>
+                    <span v-if="levelOf(row) !== targetLabel(row)" class="under">{{ levelOf(row) }}<template v-if="row.company && row.scope !== 'company'">. <bdi>{{ row.company }}</bdi></template></span>
                     <span v-if="!row.is_active" class="under under--off">{{ t('admin.thresholds.off') }}</span>
                     <span v-if="!mayChange(row)" class="under">{{ t('admin.thresholds.setByTheOwner') }}</span>
                 </template>
@@ -288,15 +302,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.order { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); }
-.order p, .tells { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
-.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.widest { display: grid; gap: var(--space-5); margin: 0; }
+.widest dd { margin: 0; font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.widest dt { margin-block-start: var(--space-1); line-height: var(--leading-body); }
+.none { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .at-foot { align-self: start; margin-block-start: auto; }
 p:has(+ .at-foot) { margin-block-end: var(--space-3); }
-.says { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.says li { display: flex; gap: var(--space-3); line-height: var(--leading-body); }
-.says b { display: block; font-weight: var(--weight-name); }
-.says svg { flex: none; }
 .under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .under--off { color: var(--warning-text); }
 .acts { display: flex; justify-content: flex-end; gap: var(--space-1); }

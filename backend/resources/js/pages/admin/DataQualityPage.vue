@@ -2,14 +2,16 @@
 /*
  * Data quality: what is wrong in the data, and which figures it spoils.
  *
- * The confirmed faults stand on the signal and are listed first. A finding is a row under its own title, with where it is;
+ * How many need somebody leads, over the figures they spoil, each with a bead for every cause; the gravest fault stands beside it on the
+ * signal with what to do about it. A figure that is pressed narrows the list to its causes, and the four heaps choose which findings are
+ * listed. A finding is a row under its own title, with where it is;
  * what it means, what it was seen by, which figures it touches and what to do about it stand in its reading beside the list.
  *
  * The most important thing on this screen is the number that is NOT on it. §30 asks for every
  * condition and its state; it does not ask for a quality percentage, and the engine refuses to
  * publish one because weighing an unclassified tax against a month of missing invoices has no
  * defensible answer. An owner would act on a single number, so the headline here is a count of
- * conditions that need them, and the refusal is printed in words beside it rather than left as
+ * conditions that need them, and the refusal is printed in words behind the mark of the page rather than left as
  * an absence a reader has to notice.
  *
  * Three states, three different claims, and the page keeps them apart: `confirmed` is a fault
@@ -22,14 +24,16 @@
  * what the synchronisation and the reconciliation already wrote down. That is why the refresh
  * button carries no warning and no confirmation.
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import FactList from '../../components/legal/FactList.vue';
 import InSheet from '../../components/access/InSheet.vue';
 import ListAndReading from '../../components/layout/ListAndReading.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecordHead from '../../components/layout/RecordHead.vue';
+import FiguresTouched from '../../components/access/FiguresTouched.vue';
 import FoundHeaps from '../../components/access/FoundHeaps.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -38,6 +42,7 @@ import RowLine from '../../components/layout/RowLine.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import { quality } from '../../api/endpoints.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
@@ -108,16 +113,55 @@ const lenses = computed(() => GROUPS.map((key) => ({ key, label: t(`quality.grou
 /** Worst first within a group, and each finding under a name of its own: one check may find the same in two companies. */
 const SEVERITY_ORDER = ['critical', 'high', 'medium', 'low'];
 const rank = ({ severity }) => (SEVERITY_ORDER.indexOf(severity) + SEVERITY_ORDER.length + 1) % (SEVERITY_ORDER.length + 1);
-const findings = computed(() => mattersOf((data.value?.[group.value] ?? [])
+const mattersIn = (key) => mattersOf((data.value?.[key] ?? [])
     .map((row, index) => ({ ...row, id: `${row.check}-${row.company_id ?? 'all'}-${index}` }))
-    .sort((one, other) => rank(one) - rank(other)), text));
+    .sort((one, other) => rank(one) - rank(other)), text);
+const confirmed = computed(() => mattersIn('confirmed'));
+/** The figure that is pressed over the list: only what spoils it is listed. */
+const figure = ref(null);
+const findings = computed(() => (group.value === 'confirmed' ? confirmed.value : mattersIn(group.value))
+    .filter((row) => figure.value === null || (row.affected_figures ?? []).some(({ key }) => key === figure.value)));
+
+/** Every figure a confirmed fault spoils, with how grave each of its causes is: the gravest first, then the most causes. */
+const touched = computed(() => {
+    const figures = new Map();
+    for (const row of confirmed.value) {
+        for (const one of row.affected_figures ?? []) {
+            if (!figures.has(one.key)) figures.set(one.key, { key: one.key, name: inLocale(one, 'name', locale.value), causes: [] });
+            figures.get(one.key).causes.push(row.severity ?? 'none');
+        }
+    }
+
+    return [...figures.values()].sort((one, other) => rank({ severity: one.causes[0] }) - rank({ severity: other.causes[0] }) || other.causes.length - one.causes.length);
+});
+const figureName = computed(() => (figure.value === null ? null : touched.value.find(({ key }) => key === figure.value)?.name ?? null));
+const gravest = computed(() => confirmed.value[0] ?? null);
+const narrow = useNarrow('row');
+const purpose = computed(() => [text(method.value?.why_no_score), meta.value?.note ? (locale.value === 'ar' ? (meta.value.note_ar ?? meta.value.note) : meta.value.note) : null].filter(Boolean));
 /** One cause found many times is one row that says of how many. */
 const nameOf = (row) => (row.members
     ? [tn(`quality.together.${TOGETHER.has(row.check) ? row.check : 'any'}`, row.members.length), row.says].filter(Boolean).join(': ')
     : text(row.title));
 const TOGETHER = new Set(['stale_records', 'missing_optional_fields', 'missing_fields']);
 const chosen = ref(null);
-watch(group, () => { chosen.value = null; });
+watch([group, figure], () => { chosen.value = null; });
+/** Which of the four is listed. A figure belongs to the confirmed ones, so another heap lets go of it. */
+function look(key) {
+    if (key !== 'confirmed') figure.value = null;
+    group.value = key;
+}
+watch(figure, (key) => { if (key !== null) group.value = 'confirmed'; });
+
+/** Opens one in the list, and brings it into the window. */
+const list = ref(null);
+async function read(row) {
+    figure.value = null;
+    group.value = 'confirmed';
+    await nextTick();
+    chosen.value = row.id;
+    await nextTick();
+    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+}
 
 /** How many of the confirmed ones are how bad, in words. */
 const severitySays = computed(() => SEVERITY_ORDER
@@ -125,6 +169,10 @@ const severitySays = computed(() => SEVERITY_ORDER
     .map((key) => `${t(`quality.severity.${key}`)}: ${formatNumber(Number(severities.value[key]), { locale: locale.value })}`)
     .join(locale.value === 'ar' ? '، ' : ', '));
 const standing = (row) => (row.severity && row.severity !== 'none' ? t(`quality.severity.${row.severity}`) : t(`quality.state.${row.state}`));
+
+/** In the list a word has the colour its grade has in the drawing over it. */
+const GRADES = { critical: { hue: 'coral' }, high: { hue: 'coral' }, medium: { hue: 'amber' }, low: { hue: 'amber', rests: true } };
+const graded = (row) => ({ word: standing(row), ...GRADES[row.severity] });
 
 const names = (list) => formatList((list ?? []).map(({ name }) => name), locale.value);
 const notes = computed(() => [
@@ -172,46 +220,55 @@ function evidence(row) {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('quality.title')" />
+        <PageHeader :title="t('quality.title')" :purpose="purpose" />
 
-        <StateBlock v-if="report.state.value !== 'ready'" :state="report.state.value" page :rows="5" @retry="report.load()" />
+        <PageComing v-if="['idle', 'loading'].includes(report.state.value)" state="loading" :wide="8" :rows="[230, 170]" />
+        <StateBlock v-else-if="report.state.value !== 'ready'" :state="report.state.value" page @retry="report.load()" />
 
         <template v-else-if="data">
-            <!-- A count of conditions that need somebody, and never a percentage: the last part of the page says why. -->
-            <Gripping form="step" :wide="8" :rows="[200, 190]">
+            <!-- A count of conditions that need somebody, and never a percentage: the mark in the head says why. -->
+            <Gripping form="step" :wide="8" :rows="[230, 170]">
                 <template #lead="{ grips }">
-                    <Tile rank="lead" :title="t('quality.checksRun')" :wide="12" :grips="grips">
+                    <Tile rank="lead" :title="t('quality.headline')" :wide="12" :grips="grips">
                         <div class="checks">
-                            <p class="many"><bdi>{{ formatNumber(method?.checks_run ?? 0, { locale }) }}</bdi></p>
-                            <!-- As of when, for the checks that go through every record: they ran after the last reading that changed something
-                                 and not when this page was opened. -->
-                            <p v-if="workedOut" class="quiet">
-                                {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
-                                <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
-                            </p>
-                            <FoundHeaps v-model="group" :heaps="lenses" :label="t('quality.title')" />
+                            <p class="many"><bdi>{{ formatNumber(held('confirmed'), { locale }) }}</bdi><span>{{ touched.length ? tn('quality.touches', touched.length) : t(held('confirmed') ? 'quality.touchesNone' : 'quality.emptyBody.confirmed') }}</span></p>
+                            <FiguresTouched v-if="touched.length" v-model="figure" :figures="touched" :most="narrow ? 6 : 10" :label="t('quality.affects')" />
                         </div>
                     </Tile>
                 </template>
                 <template #beside="{ grips }">
-                    <Tile :hue="held('confirmed') ? 'lime' : 'teal'" :title="t('quality.headline')" :wide="12" :grips="grips">
-                        <p class="many"><bdi>{{ formatNumber(held('confirmed'), { locale }) }}</bdi></p>
-                        <UiButton v-if="workedOut" class="at-foot" variant="primary" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">{{ t('quality.again') }}</UiButton>
+                    <Tile v-if="gravest" rank="signal" :title="standing(gravest)" :wide="12" :grips="grips">
+                        <div class="first">
+                            <p class="first__name">{{ nameOf(gravest) }}</p>
+                            <p v-if="gravest.remediation" class="first__does">{{ text(gravest.remediation) }}</p>
+                            <UiButton class="at-foot" variant="primary" @click="read(gravest)">{{ t('quality.readIt') }}</UiButton>
+                        </div>
+                    </Tile>
+                    <Tile v-else hue="teal" :title="t('quality.group.confirmed')" :wide="12" :grips="grips"><p class="first__name">{{ t('quality.empty.confirmed') }}</p></Tile>
+                </template>
+                <Tile hue="petrol" :title="t('quality.checksRun')" :wide="12">
+                    <div class="run">
+                        <p class="many many--second"><bdi>{{ formatNumber(method?.checks_run ?? 0, { locale }) }}</bdi><span v-if="method?.conditions_total">{{ t('admin.sync.ofAll', { total: formatNumber(method.conditions_total, { locale }) }) }}</span></p>
+                        <!-- As of when, for the checks that go through every record: they ran after the last reading that changed something
+                             and not when this page was opened. -->
+                        <p v-if="workedOut" class="quiet">
+                            {{ t('quality.workedOutAt', { at: formatDateTime(workedOut.at, locale) }) }}
+                            <span role="status">{{ workedOut.being_worked_out ? t('quality.beingWorkedOut') : workedOut.changed_since ? t('quality.changedSince') : '' }}</span>
+                        </p>
+                        <UiButton v-if="workedOut" class="at-foot" :loading="starting" :disabled="workedOut.being_worked_out" @click="again">{{ t('quality.again') }}</UiButton>
                         <UiButton v-else class="at-foot" :loading="report.isLoading.value" @click="report.load()">{{ t('app.refresh') }}</UiButton>
                         <p v-if="notStarted" class="wrong" role="alert">{{ t('quality.againFailed') }}</p>
-                    </Tile>
-                </template>
-                <Tile hue="petrol" :title="t(method?.why_no_score ? 'quality.whyNoScore' : 'quality.title')" :wide="12">
-                    <p class="detail">{{ text(method?.why_no_score) ?? notes.find(Boolean) }}</p>
+                    </div>
                 </Tile>
             </Gripping>
 
-            <Sheet :title="t(`quality.group.${group}`)" :notes="notes">
+            <Sheet ref="list" :title="t(`quality.group.${group}`)" :period="figureName" :notes="notes">
+                <FoundHeaps class="heaps" :model-value="group" :heaps="lenses" :label="t('quality.title')" @update:model-value="look" />
                 <InSheet>
-                <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf">
+                <ListAndReading v-model:chosen="chosen" :items="findings" :label="t(`quality.group.${group}`)" :name-of="nameOf" :told="group === 'confirmed' && figure === null && gravest ? [gravest.id] : []">
                     <template #nothing><StateBlock state="empty" depth="line" :body="`${t(`quality.empty.${group}`)} ${t(`quality.emptyBody.${group}`)}`" /></template>
                     <template #item="{ item: row }">
-                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [standing(row)]">
+                        <RowLine :name="nameOf(row)" :standing="group === 'healthy' ? [] : [graded(row)]">
                             <template v-if="where(row)" #under>{{ where(row) }}</template>
                         </RowLine>
                     </template>
@@ -245,16 +302,21 @@ function evidence(row) {
                 </ListAndReading>
                 </InSheet>
             </Sheet>
-            <p v-if="meta?.note" class="quiet">{{ locale === 'ar' ? (meta.note_ar ?? meta.note) : meta.note }}</p>
         </template>
     </PageBody>
 </template>
 
 <style scoped>
 .checks { display: flex; flex: 1; flex-direction: column; gap: var(--space-3); }
-.many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.many { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0; font-size: var(--figure-great); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.many span { font-size: var(--type-3); font-weight: var(--weight-text); line-height: var(--leading-head); color: var(--text-2); }
+.many--second { font-size: var(--figure-lead); }
+.first, .run { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); }
+.first p { margin: 0; line-height: var(--leading-body); }
+.first__name { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.heaps { margin: 0 var(--space-5) var(--space-4); }
+@media (max-width: 640px) { .heaps { margin-inline: var(--space-4); } }
 .at-foot { align-self: start; margin-block-start: auto; }
-p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .last { margin-block-start: var(--space-4); }
 .wrong { margin: 0; color: var(--critical); }

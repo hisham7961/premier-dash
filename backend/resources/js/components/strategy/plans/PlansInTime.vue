@@ -88,8 +88,7 @@ const rows = computed(() => props.plans.map((one) => {
 <style scoped>
 .time { container-type: inline-size; padding: var(--space-4) var(--table-inset); }
 .time ul { margin: 0; padding: 0; list-style: none; }
-.time li { padding-block: var(--space-3); border-block-end: 1px solid var(--line); }
-.time li:last-child { border: 0; }
+.time li { padding-block: var(--space-3); }
 .time p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .time__scale { display: flex; justify-content: space-between; font-size: var(--type-0); color: var(--text-3); }
 .plan { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: var(--space-2) var(--space-4); }

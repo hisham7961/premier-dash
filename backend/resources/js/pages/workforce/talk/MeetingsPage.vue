@@ -6,6 +6,7 @@ import CallMeeting from '../../../components/workforce/talk/CallMeeting.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MeetingRow from '../../../components/workforce/talk/MeetingRow.vue';
+import MeetingsAhead from '../../../components/workforce/talk/MeetingsAhead.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import Register from '../../../components/layout/Register.vue';
@@ -48,17 +49,24 @@ const called = (meeting) => { if (opens(meeting.to)) router.push(meeting.to); el
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.meetings')" :subtitle="word('subtitle')">
     <template v-if="mayCall" #actions><UiButton variant="primary" @click="isCalling = true">{{ word('call') }}</UiButton></template>
-    <Register :label="word(part)" :noun="word(part)" :held="meta?.total ?? null" opening="band">
+    <template v-if="part === 'coming' && !filters.q">
+      <div class="bar"><SegmentedTabs :model-value="part" :options="parts" :aria-label="t('workforce.talk.pages.meetings')" @update:model-value="set({ part: $event === 'coming' ? '' : $event })" />
+        <FilterBar><SearchField id="meetings-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" /></FilterBar></div>
+      <ResourceState :resource="list.resource" :rows="5">
+        <NothingYet v-if="rows.length === 0" :text="word('none')"><UiButton v-if="mayCall" size="sm" @click="isCalling = true">{{ word('call') }}</UiButton></NothingYet>
+        <MeetingsAhead v-else :rows="rows" />
+      </ResourceState>
+      <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
+    </template>
+    <Register v-else :label="word(part)" :noun="word(part)" :held="meta?.total ?? null" opening="band">
       <template #bar>
         <div class="bar">
           <SegmentedTabs :model-value="part" :options="parts" :aria-label="t('workforce.talk.pages.meetings')" @update:model-value="set({ part: $event === 'coming' ? '' : $event })" />
-              <FilterBar>
-          <SearchField id="meetings-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
-        </FilterBar>
+          <FilterBar><SearchField id="meetings-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" /></FilterBar>
         </div>
       </template>
       <ResourceState :resource="list.resource" :rows="5">
-        <NothingYet v-if="rows.length === 0" class="none" :text="filters.q ? word('noneFits') : word(part === 'past' ? 'nonePast' : 'none')"><UiButton v-if="filters.q" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
+        <NothingYet v-if="rows.length === 0" class="none" :text="filters.q ? word('noneFits') : word('nonePast')"><UiButton v-if="filters.q" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
         <LineRows v-else class="list" :label="word(part)"><MeetingRow v-for="one in rows" :key="one.id" :meeting="one" /></LineRows>
       </ResourceState>
       <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>

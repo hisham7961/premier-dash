@@ -22,8 +22,12 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import BarField from '../../components/frame/BarField.vue';
+import DotCount from '../../components/layout/DotCount.vue';
+import FoldedLines from '../../components/layout/FoldedLines.vue';
 import FirstFew from '../../components/FirstFew.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
@@ -43,9 +47,11 @@ import InvoiceLines from '../../components/odoo/InvoiceLines.vue';
 import { parseConnectionId } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
 import { useAsk } from '../../composables/useAsk.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
+import { inView } from '../../lib/share.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime, formatAge, formatNumber, formatList } from '../../lib/format.js';
 
@@ -245,6 +251,14 @@ const longest = computed(() => {
 
     return steps.value.filter((step) => !isWell(step)).sort((a, b) => waited(b) - waited(a)).slice(0, NAMED);
 });
+/** The matter that is pressed in the drawing: the list under it holds the sets of data it is about. */
+const narrow = useNarrow('row');
+const matter = ref(null);
+const matterName = computed(() => (matter.value === null ? null : t(`admin.sync.matters.${matter.value}`)));
+const read = computed(() => worstFirst(
+    [...steps.value].filter(({ model }) => matter.value === null || matterOf(model) === matter.value).sort((a, b) => (b.unique_records ?? 0) - (a.unique_records ?? 0)),
+    ({ state }) => HOW_BAD[state] ?? 3,
+));
 const loomWords = computed(() => ({ on: t('admin.sync.onTime'), late: t('admin.sync.stale'), wrong: t('admin.sync.failing'), never: t('admin.sync.never_synced') }));
 /** Seconds since anything of this account arrived, or null where nothing ever did. */
 const newest = computed(() => {
@@ -266,7 +280,6 @@ const about = computed(() => {
         { key: 'off', label: t('admin.odoo.accountActive'), value: connection?.is_active === false ? t('admin.odoo.accountDisabled') : null, sentence: true },
         { key: 'reads', label: t('admin.sync.readsOnly'), value: connection?.read_only_verified ? t('admin.odoo.readOnlyVerified') : null, sentence: true },
         { key: 'key', label: t('admin.odoo.apiKey'), value: days === null ? null : `${n(days)} ${t('inventory.daysRemaining')}`, sentence: true },
-        { key: 'scope', label: t('admin.sync.account'), value: accountOptions.value.length > 1 ? t('admin.sync.accountScope') : null, sentence: true },
     ];
 });
 
@@ -291,11 +304,15 @@ function standingOf(row) {
     ].filter(Boolean).join('. ');
 }
 
+/** Where all of them arrived in the same hour that is said once over the list, and a row says only how much it holds. */
+const agesAlike = computed(() => steps.value.length > 1 && steps.value.every(({ seconds_since_success: age }) => typeof age === 'number') && new Set(steps.value.map(({ seconds_since_success: age }) => formatAge(age, tn))).size === 1);
+const ageOfAll = computed(() => (agesAlike.value ? t('admin.sync.allArrived', { age: formatAge(steps.value[0].seconds_since_success, tn) }) : null));
+
 const stepColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step'), primary: true, prose: true },
-    { key: 'last_success_at', label: t('admin.sync.lastSuccess'), nowrap: true },
-    { key: 'unique_records', label: t('admin.sync.mirrored'), align: 'end', numeric: true },
-    { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true, nothing: (row) => !row.consecutive_failures },
+    ...(agesAlike.value ? [] : [{ key: 'last_success_at', label: t('admin.sync.lastSuccess'), nowrap: true }]),
+    { key: 'unique_records', label: t('admin.sync.mirrored'), align: 'end', numeric: true, figure: true, share: inView(read.value, (row) => row.unique_records), hue: 'teal' },
+    ...(steps.value.some((row) => row.consecutive_failures) ? [{ key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true, nothing: (row) => !row.consecutive_failures }] : []),
 ]);
 
 const jobColumns = computed(() => [
@@ -403,38 +420,26 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.sync.title')" />
+        <PageHeader :title="t('admin.sync.title')" :purpose="[t('admin.sync.accountScope'), t('admin.sync.mirroredHint')]" />
+        <!-- Which account this page is about: a choice only where more than one is connected. With one, every figure is about it already. -->
+        <BarField v-if="accountOptions.length > 1" :label="t('admin.sync.account')" for-id="sync-account">
+            <UiSelect id="sync-account" :model-value="connectionId === null ? '' : String(connectionId)" :options="accountOptions" :disabled="running || !!activeRun" @update:model-value="chooseAccount" />
+        </BarField>
 
         <StateBlock v-if="status.blocked.value" :state="status.state.value" page @retry="status.load" />
-        <StateBlock v-else-if="!payload" state="loading" :rows="5" />
+        <PageComing v-else-if="!payload" state="loading" :wide="8" :rows="[230, 180]" />
 
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[230, 180]">
                 <template #lead="{ grips }">
-                <Tile :title="accountOptions.length > 1 ? t('admin.sync.account') : payload.connection?.name ?? t('admin.sync.account')" rank="lead" :wide="12" :grips="grips">
-                    <!--
-                        Which account this page is about. Drawn only when more than one is connected: with one, every figure
-                        below is already about it.
-                    -->
-                    <template v-if="accountOptions.length > 1" #acts>
-                        <label class="sr-only" for="sync-account">{{ t('admin.sync.account') }}</label>
-                        <UiSelect
-                            id="sync-account"
-                            class="pick"
-                            :model-value="connectionId === null ? '' : String(connectionId)"
-                            :options="accountOptions"
-                            :disabled="running || !!activeRun"
-                            @update:model-value="chooseAccount"
-                        />
-                    </template>
-
+                <Tile :title="t('admin.sync.arrives')" :period="payload.connection?.name" rank="lead" :wide="12" :grips="grips">
                     <div class="comes">
                         <div class="comes__says">
                             <p class="lead"><bdi>{{ n(onTime) }}</bdi><span class="lead__of">{{ t('admin.sync.ofAll', { total: n(steps.length) }) }}</span></p>
                             <p>{{ t('admin.sync.onTime') }}</p>
                             <p>{{ newest === null ? t('admin.sync.diagnosis.neverSynchronised') : t('admin.sync.newest', { age: formatAge(newest, tn) }) }}</p>
                         </div>
-                        <DataLoom v-if="loom.length > 0" :groups="loom" :words="loomWords" />
+                        <DataLoom v-if="loom.length > 0" v-model:chosen="matter" :groups="loom" :words="loomWords" />
                     </div>
 
                     <template #foot>
@@ -474,6 +479,10 @@ onMounted(async () => {
                 <Tile :title="t('admin.sync.account')" :period="payload.connection?.name" :wide="12">
                     <AccountHealth :health="payload.connection?.health" />
                     <FactList :facts="about" />
+                    <!-- What the last run came to, a dot for each set of data it was to read. -->
+                    <div v-if="lastRun && !activeRun && lastRun.steps_total > 0" class="ran">
+                        <DotCount :count="lastRun.steps_succeeded ?? lastRun.steps_done" :of="lastRun.steps_total" :lines="2" hue="teal" />
+                    </div>
                 </Tile>
             </Gripping>
 
@@ -492,24 +501,39 @@ onMounted(async () => {
 
             <FirstReading v-if="firstReading" :reading="firstReading" />
 
-            <Sheet :title="t('admin.sync.step')" :notes="[historySays, t('admin.sync.mirroredHint')]">
-                <SheetPart flush>
-                    <DataTable :columns="stepColumns" :rows="steps" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
-                        <!-- What a data set is failing on stands under its name, with whether it will mend itself. -->
-                        <template #cell-step_key="{ row }">
-                            <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
-                            <span v-if="standingOf(row)" class="under" :class="{ 'under--bad': row.state === 'failing' }">{{ standingOf(row) }}</span>
-                            <span v-if="row.last_failure && row.consecutive_failures" class="under">{{ said(row.last_failure.title) }}. {{ t(`admin.sync.diagnosis.${row.last_failure.permanent ? 'permanent' : 'transient'}`) }}.</span>
-                        </template>
-                        <template #cell-last_success_at="{ row }"><span :title="formatDateTime(row.last_success_at, locale)">{{ formatAge(row.seconds_since_success, tn) }}</span></template>
-                        <template #cell-unique_records="{ row }">{{ row.unique_records === null || row.unique_records === undefined ? '—' : n(row.unique_records) }}</template>
-                        <template #cell-consecutive_failures="{ row }">{{ row.consecutive_failures ? n(row.consecutive_failures) : '' }}</template>
-                    </DataTable>
-                </SheetPart>
-            </Sheet>
+            <div class="held" :class="{ 'held--alone': !canRun }">
+                <Sheet :title="t('admin.sync.step')" :period="matterName" :notes="[ageOfAll, historySays, narrow && stepColumns.length === 2 ? t('admin.sync.barsAre') : null]">
+                    <SheetPart flush>
+                        <DataTable :class="{ 'sets--one': stepColumns.length === 2 }" :columns="stepColumns" :rows="read" row-key="step_key" :most="many(steps, ({ state }) => state === 'failing')">
+                            <!-- What a data set is failing on stands under its name, with whether it will mend itself. -->
+                            <template #cell-step_key="{ row }">
+                                <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
+                                <span v-if="standingOf(row)" class="under" :class="{ 'under--bad': row.state === 'failing' }">{{ standingOf(row) }}</span>
+                                <span v-if="row.last_failure && row.consecutive_failures" class="under">{{ said(row.last_failure.title) }}. {{ t(`admin.sync.diagnosis.${row.last_failure.permanent ? 'permanent' : 'transient'}`) }}.</span>
+                            </template>
+                            <template #cell-last_success_at="{ row }"><span :title="formatDateTime(row.last_success_at, locale)">{{ formatAge(row.seconds_since_success, tn) }}</span></template>
+                            <template #cell-unique_records="{ row }">{{ row.unique_records === null || row.unique_records === undefined ? '—' : n(row.unique_records) }}</template>
+                            <template #cell-consecutive_failures="{ row }">{{ row.consecutive_failures ? n(row.consecutive_failures) : '' }}</template>
+                        </DataTable>
+                    </SheetPart>
+                </Sheet>
+                <!-- The heavy actions, each asked once more before it begins. -->
+                <Tile v-if="canRun" :title="t('admin.sync.control.title')" :wide="5">
+                    <ul class="controls">
+                        <li v-for="action in CONTROL_ACTIONS" :key="action.key">
+                            <div>
+                                <p>{{ t(`admin.sync.control.${action.key}`) }}</p>
+                                <p class="quiet">{{ t(`admin.sync.control.${action.key}Hint`) }}</p>
+                            </div>
+                            <UiButton size="sm" :loading="running" :disabled="!!activeRun" :aria-label="t(`admin.sync.control.${action.key}`)" @click="control(action)">{{ t('admin.sync.control.start') }}</UiButton>
+                        </li>
+                    </ul>
+                    <template #foot><p class="quiet">{{ t('admin.sync.control.body') }}</p></template>
+                </Tile>
+            </div>
 
             <!-- What is looked up and not watched: each part says what it stands at, and stands open where something is wrong in it. -->
-            <div class="parts">
+            <Tile :title="t('admin.sync.lookedUp')" :wide="12"><FoldedLines>
                 <FoldedPart v-if="lastRun && !activeRun" :label="t('admin.sync.run.lastTitle')" :says="lastRunSays" :open="Boolean(lastRun.blocked_by_step && !blocking) || (lastRun.anything_synchronised === false && !lastRun.blocked_by_step)">
                     <!-- Blocked before it began: no data set was attempted, so the counts below describe nothing. -->
                     <div v-if="lastRun.blocked_by_step && !blocking" class="told">
@@ -586,19 +610,7 @@ onMounted(async () => {
                         <p v-for="row in shown" :key="row.step_key" class="quiet">{{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}</p>
                     </FirstFew>
                 </FoldedPart>
-
-                <FoldedPart v-if="canRun" :label="t('admin.sync.control.title')" :says="t('admin.sync.control.body')">
-                    <ul class="controls">
-                        <li v-for="action in CONTROL_ACTIONS" :key="action.key">
-                            <div>
-                                <p>{{ t(`admin.sync.control.${action.key}`) }}</p>
-                                <p class="quiet">{{ t(`admin.sync.control.${action.key}Hint`) }}</p>
-                            </div>
-                            <UiButton size="sm" :loading="running" :disabled="!!activeRun" :aria-label="t(`admin.sync.control.${action.key}`)" @click="control(action)">{{ t('admin.sync.control.start') }}</UiButton>
-                        </li>
-                    </ul>
-                </FoldedPart>
-            </div>
+            </FoldedLines></Tile>
         </template>
         <AskOnce :asked="asked" @answer="answer" />
     </PageBody>
@@ -611,7 +623,6 @@ p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 @media (min-width: 900px) { .comes { grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr); align-items: center; } }
 .comes p, .wrong, .wrong ~ p { margin: 0; line-height: var(--leading-body); }
 .comes p + p, .wrong ~ p { margin-block-start: var(--space-1); }
-.pick { width: auto; min-width: 180px; }
 .comes .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .lead__of { font-size: var(--type-3); font-weight: 400; color: var(--text-3); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
@@ -628,10 +639,18 @@ p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .bar { inline-size: 100%; margin-block: var(--space-2) var(--space-4); }
 .under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
 .under--bad { color: var(--warning-text); }
-.parts { display: grid; gap: var(--space-2); }
+.ran { margin-block-start: auto; padding-block-start: var(--space-4); }
 .told { margin: 0 0 var(--space-4); max-width: 46rem; color: var(--warning-text); line-height: var(--leading-body); }
 .told p { margin: 0; }
-.controls { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.held { display: grid; gap: var(--space-2); }
+.held > * { min-width: 0; }
+@media (min-width: 1100px) { .held:not(.held--alone) { grid-template-columns: repeat(12, minmax(0, 1fr)); } .held:not(.held--alone) > :first-child { grid-column: span 7; } }
+/* Where a set of data says one figure alone, on a phone that stands beside its name; what it counts is the heading over the list. */
+@media (max-width: 640px) {
+    .sets--one :deep(.table tbody tr) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding-block: var(--space-2); }
+    .sets--one :deep(.table tbody td)::before { content: none; }
+}
+.controls { display: grid; flex: 1; align-content: space-between; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .controls li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .controls p { margin: 0; }
 </style>

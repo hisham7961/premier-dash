@@ -608,6 +608,59 @@
       "page": "enterprise.weights",
       "what": "^the link to /enterprise/settings was called |^\"(اقتراح أوزان أخرى|Propose other weights)\"",
       "why": "The settings are one of the areas in the bar and the link says where it leads. Other weights are proposed at each company they are of, nine here, and not once more over them."
+    },
+    {
+      "page": "enterprise.supply",
+      "what": "^# طلبات من .+ متأخرة\\.$|^# orders of .+ are late\\.$",
+      "why": "The lime names the suppliers that press most, and \"and 5 more\" under them opens the others. Pressed on a telephone on 2026-12-30: seven stood there at rest and twelve after it."
+    },
+    {
+      "page": "^enterprise(\\.treasury)?$",
+      "what": "^(90\\.80?|98\\.81|99\\.96|99\\.99|1\\.23|3\\.14) \"",
+      "why": "A share of a hundred came without its unit and stood as a bare number. It has its sign now, 90.80%, 99.96%, 1.23% and 3.14%, and is drawn as so many dots of a hundred: read on 2026-12-30 in the areas of the tower, the gateways and the fees."
+    },
+    {
+      "page": "^enterprise\\.excellence$",
+      "what": "^(لم يحدث شيء في هذه الأيام|لا جديد منذ أكثر من ثلاثة أيام\\.?|Nothing happened in these days|Nothing new for more than three days\\.?)$",
+      "why": "Where no goal is in force other days would bring none, so the view of the goals says that none is in force and what one would tell. How old the sources are stands in the bar."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^enterprise(\\.(integrations|data|marketing|commerce|treasury|supply|technology|excellence|alert))?$",
+      "kind": "language",
+      "what": "English written by the server: \"(Majlis Social|Marsa Shop|Nakhla Marketplace|Orders typed by hand|Qafila Express|Tadfuq Pay|Taqseet Later|Rimal Bank)[^\"]*\"",
+      "why": "The name of a connected system or account, as the company typed it when it was connected. A name is read as it was given, in either language."
+    },
+    {
+      "page": "^enterprise\\.marketing$",
+      "kind": "language",
+      "what": "English from the server: \"(New people|White Friday)\"",
+      "why": "The name of a campaign, as it stands at its platform. A name is read as it was given, and whoever looks for it there finds it."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "kind": "language",
+      "what": "English written by the server: \"Those who looked already\"",
+      "why": "The name of a campaign, as it stands at its platform. A name is read as it was given, and whoever looks for it there finds it."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "kind": "plural",
+      "what": "\"(0 of 1 orders|For 1 of 1 lines |What is lost is not told yet for 1 of 1 disputed orders)",
+      "why": "The sentence is written whole by the server, which has one form for every number in English. The number is right, and the Arabic has its forms."
+    },
+    {
+      "page": "^enterprise\\.supply$",
+      "kind": "plural",
+      "what": "\"(1 orders of .* are late|Order PUR-.* is 1 days late)",
+      "why": "The sentence is written whole by the server, which has one form for every number in English. The number is right, and the Arabic has its forms."
+    },
+    {
+      "page": "^enterprise\\.commerce$",
+      "kind": "state",
+      "what": "هذا الرابط يطلب ما ليس في هذه الصفحة",
+      "why": "The address asks for a state that the reader of marketing may not choose, and the page says so and leads to itself without it. That is the right answer to it."
     }
   ]
 }

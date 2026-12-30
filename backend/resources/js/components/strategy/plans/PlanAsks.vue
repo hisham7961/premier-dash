@@ -27,12 +27,13 @@ const { version, acts, act, done, easier, otherwise, goalOf, isMine, isAmongWrit
 const isShown = computed(() => ['draft', 'waiting'].includes(version.value.state.value));
 const told = computed(() => (isShown.value ? props.plan.versions.find((one) => one.version === version.value.version) : props.plan.versions.find((one) => one.version === props.plan.waiting_version)) ?? null);
 const isAnswered = computed(() => (isShown.value ? isMine.value : mayApprove.value));
-const title = computed(() => (isShown.value && version.value.state.value === 'draft' ? word('draftOne', { n: version.value.version }) : t('strategy.plans.list.waits', { n: told.value?.version ?? props.plan.waiting_version })));
+const title = computed(() => (isShown.value && version.value.state.value === 'draft' ? word('draftOne', { n: version.value.version }) : word('forApproval', { n: told.value?.version ?? props.plan.waiting_version })));
 </script>
 
 <template>
   <Tile :rank="isAnswered ? 'signal' : null" :hue="isAnswered ? null : 'amber'" :title="title" :wide="wide" :grips="grips">
-    <p v-if="told?.because" class="asks__why"><bdi>{{ told.because }}</bdi></p>
+    <p v-if="told?.origin?.value === 'review' && !told.made_by" class="asks__why">{{ word('fromReview') }}</p>
+    <p v-else-if="told?.because" class="asks__why"><bdi>{{ told.because }}</bdi></p>
     <p v-if="told?.made_by">{{ isolateFigures(word('madeBy', { name: asWritten(told.made_by), at: formatDateTime(told.made_at, locale) })) }}</p>
     <template v-if="isShown">
       <p v-if="version.withheld">{{ word('withheld') }}</p>

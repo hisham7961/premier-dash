@@ -23,7 +23,7 @@ export default {
     steps: { low: 'منخفض', medium: 'متوسط', high: 'مرتفع' },
     center: { subtitle: 'ما ينتظر جواباً، وكل سؤال طرحته الشركة وما آل إليه.', view: 'ما يُعرض', waits: 'ما ينتظر', decisions: 'الأسئلة', requests: 'طلبات الاعتماد' },
     inbox: {
-        gravest: 'الأخطر', byGravity: 'حسب درجة الخطورة',
+        gravest: 'الأخطر', byGravity: 'درجة الخطورة',
         late: 'تجاوزت موعدها', openIt: 'فتحه',
         title: 'ما ينتظر', subtitle: 'كل ما يحتاج إلى شخص في المركز، مرة واحدة لكل أمر، والأخطر أولاً.',
         whose: 'لمن', whoseAll: 'كل ما هو متاح لي', mine: 'ما يخصني', others: 'متاح لمن يتولاه',

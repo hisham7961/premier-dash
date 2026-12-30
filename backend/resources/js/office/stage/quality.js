@@ -45,6 +45,13 @@ export function firstStep({ small = false, cores = 8, memory = 8, processor = fa
 }
 
 /**
+ * How long the picture rests, in milliseconds, before the next one where nobody does more than breathe at their desk and the machine is at
+ * its lowest step and still cannot follow. It paints for the whole page as well: without the rest nothing beside the house would
+ * scroll or answer in time. Whatever is pressed, walks or turns is drawn at once.
+ */
+export const restAfter = (step, ms) => (step === 'low' && ms > SLOW ? Math.min(3000, ms * 6) : 0);
+
+/**
  * Told the time between two pictures that followed each other without a pause. Steps down when half of the last pictures
  * came too late, one step at a time, and stays there: a picture that changes back and forth is worse than a plain one.
  */

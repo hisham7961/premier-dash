@@ -55,7 +55,8 @@ const agrees = computed(() => word(props.session.do_they_disagree === null ? 'ca
 
 <template>
   <Tile v-if="session.state !== 'heard'" :title="word('title')"><NothingYet :text="word('notHeard')" /></Tile>
-  <Tile v-else-if="short" :title="agrees" hue="violet" :wide="5" :grips="grips ?? {}">
+  <Tile v-else-if="short" :title="word('title')" hue="violet" :wide="5" :grips="grips ?? {}">
+    <p class="aside">{{ agrees }}</p>
     <dl class="sides"><div v-for="side in sides" :key="side.says"><dt :class="{ 'is-for': side.isFor }">{{ isolateFigures(side.says) }}</dt><dd><span v-for="voice in side.voices" :key="voice.voice">{{ voice.title }}</span></dd></div></dl>
     <UiButton size="sm" @click="emit('read')">{{ word('read') }}</UiButton>
   </Tile>
@@ -89,11 +90,11 @@ const agrees = computed(() => word(props.session.do_they_disagree === null ? 'ca
 <style scoped>
 .agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); padding-inline: var(--space-5); }
 .agree p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.sides { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-4); margin: 0 0 var(--space-3); }
+.sides { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-4); margin: var(--space-3) 0; }
 .sides dt { font-size: var(--type-2); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .sides dt.is-for { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .sides dd { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
-.sides dd span { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, currentColor 14%, transparent); font-size: var(--type-1); }
+.sides dd span { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); font-size: var(--type-1); }
 .voices { display: grid; grid-template-columns: minmax(0, 1fr); }
 .voice { padding-block: var(--space-1); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .voice:first-child { border: 0; }

@@ -181,7 +181,7 @@ async function takeOver(row) {
                     </li>
                 </ul>
 
-                <FoldedPart class="more" :label="t('admin.odoo.hosts.another')" :open="rows.length === 0">
+                <FoldedPart class="more" :label="t('admin.odoo.hosts.another')" :open="rows.length === 0 && fromEnvironment.length === 0">
                     <form class="add" @submit.prevent="authorize">
                         <UiField class="add__wide" :label="t('admin.odoo.hosts.host')" :hint="t('admin.odoo.hosts.hostHint')" for-id="odoo-host-name">
                             <UiInput id="odoo-host-name" v-model="form.host" dir="ltr" placeholder="example.odoo.com" autocomplete="off" />

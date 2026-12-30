@@ -67,7 +67,8 @@ export default {
     top: {
         version: 'Version {n}',
         madeBy: 'written by {name}, {at}',
-        draftOne: 'Version {n} is a draft',
+        fromReview: 'A review wrote it, because what the plan rests on has moved.',
+        draftOne: 'Draft, version {n}', forApproval: 'For approval, version {n}',
         planIs: 'The plan: {state}',
         versionIs: 'This version: {state}',
         toForce: 'See the version in force',

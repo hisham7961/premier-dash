@@ -15,7 +15,7 @@ import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
-import { answered, nextOf, versionName } from '../../../lib/filings.js';
+import { answered, filingName, nextOf, versionName } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -56,6 +56,7 @@ async function chooseForm() {
 
     return {
         title: t('legal.filing.lines.chooseForm'),
+        about: filingName(props.one, locale.value),
         action: t('app.save'),
         body: t(forms.length > 0 ? 'legal.filing.lines.chooseFormBody' : 'legal.filing.lines.noForms'),
         fields: [{

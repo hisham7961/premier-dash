@@ -160,8 +160,11 @@ const usualClass = computed(() => theUsual(entries.value.slice(0, 8).map((entry)
 /** Every class keeps the hue it has in the lead; what stands outside the classes has the quiet one. */
 const HUE_OF = { a: 'violet', b: 'teal' };
 
+/** What contributed nothing or could not be measured has no place in the order. */
+const keyOf = (entry) => entry.rank ?? `out ${label(entry)}`;
 const bars = computed(() => entries.value.map((entry) => ({
-    key: entry.rank,
+    key: keyOf(entry),
+    rank: entry.rank === null || entry.rank === undefined ? null : formatNumber(entry.rank, { locale: locale.value }),
     colour: HUE_OF[entry.class] ?? 'graphite',
     name: label(entry),
     note: entry.class === usualClass.value ? null : said(entry, 'class_label'),
@@ -177,9 +180,9 @@ const decimals = computed(() => data.value?.net_total?.decimals ?? 3);
 const table = computed(() => ({
     head: [t('abc.column.rank'), t('abc.column.entity'), t('abc.column.class'), currency.value ? `${t('abc.column.contribution')} (${currency.value})` : t('abc.column.contribution'), t('abc.column.share'), t('abc.column.cumulative')],
     rows: entries.value.map((entry) => ({
-        key: entry.rank,
+        key: keyOf(entry),
         cells: [
-            String(entry.rank),
+            entry.rank === null || entry.rank === undefined ? '—' : formatNumber(entry.rank, { locale: locale.value }),
             label(entry),
             said(entry, 'class_label'),
             formatNumber(entry.contribution?.value ?? null, { locale: locale.value, decimals: decimals.value }),
@@ -257,7 +260,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     <Bars
                         :items="bars" :currency="currency" :decimals="decimals" :label="t('abc.ranked')" :first="8" :table="table" :height="420" hue="violet"
                         :state="ranking.state.value === 'loading' ? 'loading' : 'ready'" ranked shares
-                    />
+                    ><template #mark="{ item }">{{ item.rank }}</template></Bars>
                 </Tile>
                 <Tile rank="quiet" :title="t('abc.boundaryTitle')" :wide="4">
                     <p class="said">{{ said(data.thresholds, 'boundary') }}</p>

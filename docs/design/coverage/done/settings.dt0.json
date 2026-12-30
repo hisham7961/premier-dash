@@ -1,0 +1,603 @@
+{
+  "part:access/Outlets": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "One account of Odoo and a stream to each of its companies, in the company's own colour, and what is switched off is held at a bar before its end"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "How far a stream comes says how a thing stands: dotted all the way to a question where nobody has asked, ended in the open where nothing is set up, torn in coral where no answer came. For companies the same streams wear the company's own colour, and at 390 the ends stand under each other with their words whole."
+    }
+  },
+  "part:recovery/WayBack": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "The hours of one recovery from left to right: hatched until the link opens, now as a white mark, so that somebody sees how long is left without working it out from three dates"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "One track of hours with three marks: opened, the link opens, and agree by. The hours in which nobody gets in are hatched, so the wait is seen before it is read. On an Arabic telephone the times under the track are now read from the right like the sentence over them."
+    }
+  },
+  "web:admin.accounts": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does each account mean, and which has nobody said it of?",
+      "leads": "How many accounts have a category, over a drawer for each category with its accounts in it",
+      "why": "Number bricks said which accounts there are and not where they go. Now the categories are drawers, empty ones hatched, and the next account nobody has classified waits on lime: a drawer is pressed, says what it means, and the account goes into it. The roles are drawers of the same kind"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:AccountCategoriesPage.side": {
+        "words": "Expenses, revenues and roles, over the lead",
+        "looked": "dt0: all three opened"
+      },
+      "filter:AccountCategoriesPage": {
+        "words": "In the lime piece where the account belongs, and on every account its category",
+        "looked": "dt0: put an account under rent and saw the drawer fill and the next one come; asked for payroll and saw the question first"
+      },
+      "part:AccountRoleSheet": {
+        "words": "Five of nineteen accounts have a role; ten roles as drawers, the pressed one says what it means and which right opens it",
+        "looked": "dt0: seen ar 1440, en 1280 and en 390; accountRoles.test.mjs holds the choices"
+      },
+      "part:access/MeaningDrawers": {
+        "words": "A drawer for each meaning with the numbers of its accounts, hatched while empty",
+        "looked": "dt0: pressed, filled and seen at both widths in both looks"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Thirteen drawers of meaning stand hatched until an account is laid in them, none of nine so far, and the account to decide next is on lime with its name and the choice. Another can be taken first, and all nine stand below with their own choice."
+    }
+  },
+  "web:admin.audit": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is the log whole, and who did what?",
+      "leads": "Whether the log was read through and what was found, as the sentence itself, with the rope of its seals beside it",
+      "why": "The number of entries and the latest of them stood in a coloured piece over a list that begins with that same entry; the count is in the opening line of the list now. The same act of one person several times on end is one row that says how often, and its reading holds every one of them."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:AuditLogPage": "Act, from and to in one line over the list",
+      "part:access/SealedRope": {
+        "words": "Two strands and a seal at every turn, dashed where nobody has read the log yet, parted where it was changed",
+        "looked": "seen dashed; whole and parted were read in the part, since the invented log has not been through a night"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "A sentence says that the log was not yet read through, and the rope of seals beside it is dashed for that reason alone. The same act done four times is one line, the entry opens beside the list, and what it was about is now named in Arabic and English for every kind the log holds here."
+    }
+  },
+  "web:admin.benchmarks": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which model answers how well, and where is it weak?",
+      "leads": "How many questions a model answered right, over a field for each kind of question filled as far as its answers were right",
+      "why": "The field told only how many questions there are, in six colours that meant nothing. Now it is the score itself, hatched until something is measured, and the run that is pressed is the one drawn. The start stands whole beside it with models, cost, budget and authorisation; what is said on every visit went behind the mark, and what is looked up stands as lines"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/QuestionField": {
+        "words": "Fifteen kinds of question, each as wide as its questions and filled by what was right; hatched before the first run",
+        "looked": "dt0: seen with three invented runs and with none, ar and en, 1440 and 390"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "A field of 445 questions is hatched until a run answers them; with three runs put in, 303 of them were filled and the marks of each run stood in rows. The start stands on lime, and what is measured is now written under it on petrol, so the page has something to read before the first run."
+    }
+  },
+  "web:admin.brands": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which products belong to which brand, and how many to none?",
+      "leads": "A shelf for each brand with a point for each of its products, its rules and its acts, and the open points of those that belong to none",
+      "why": "The brands were drawn in one piece and listed again in another; the shelf is both, and all shelves share one measure. Before there is a brand the open products fill the drawing and adding the first one stands on lime."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@BrandsPage": "Two names, colour and order, in pairs",
+      "dialog:admin.brands.addMapping": "What is looked at first, since it changes the field under it, and beside the act when the rule begins to count",
+      "part:access/WhatBelongs": {
+        "words": "The points of one shelf, full in the colour of the brand or open",
+        "looked": "seen with three invented brands at 1440 and 390, and with none"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Each brand is a shelf with its products on it, and the 91 products nobody has given a brand are open amber rings, which is the work that is left. Rules, their order and the acts of a brand stand in one row; without a brand the page says how the first is made."
+    }
+  },
+  "web:admin.companies": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which companies does the house know, and which of them come from which account of Odoo?",
+      "leads": "The accounts of Odoo and the streams that run from each into its companies",
+      "why": "The last reading and the currencies of the books were two coloured pieces of one line each and are one. That a company comes from Odoo was said twice on the page and is said once."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@CompaniesPage": "Only what is ours to change: names, colour, order and whether it is shown"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The Odoo account sends one stream to each company in the colour that company has everywhere else, so the page is also the place where the colour is learnt. Currencies stand on teal beside it, and the form of a company opens from its row and is saved once."
+    }
+  },
+  "web:admin.dataQuality": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What is wrong in the data, which figures does it spoil, and what comes first?",
+      "leads": "How many conditions need somebody, over every figure they spoil with a bead for each cause",
+      "why": "The count of checks led and said nothing; now the spoiled figures lead and one that is pressed narrows the list to its causes. The gravest fault stands on lime with what to do, the refusal of a score went behind the mark in the head, and the heaps became the choice over the list"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/FiguresTouched": {
+        "words": "Nineteen figures with their causes as beads, coral for grave and amber for medium",
+        "looked": "dt0: pressed Cost of sales and saw the list fall to its two causes"
+      },
+      "part:access/FoundHeaps": {
+        "words": "The four outcomes of the checks as heaps over the list, pressed to change what is listed",
+        "looked": "dt0: seen at both widths; pressing it is held by dataQualityPage.test.mjs"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Forty conditions are told by the figures they spoil: a line for revenue, for cost, for stock, with a bead for each cause in the colour of its weight, and the list below has the same colours. The gravest stands on lime with what to do, and the checks that ran are counted on petrol."
+    }
+  },
+  "web:admin.files": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is every file looked at, and does one wait for me?",
+      "leads": "The scanner and what becomes of the files that pass it; the file that has waited longest grips into it on lime with its two acts",
+      "why": "The file that waits stood on lime and again as the first row of the list, with the same acts; the list holds the others now and is not there while there are none. What the page is for went behind the mark in the head, and what is known of the scanner stands with its state."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:filesAside.destroyTitle": "What was found, where it came in and its fingerprint before the reason is asked, and that nobody can bring it back",
+      "part:access/Sieve": {
+        "words": "Files run in, what is found falls out, and a hatched ring where nothing looks",
+        "looked": "seen with no scanner connected and one file waiting; the other two states were read"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Files come in as a stream and stop at a scanner with a question mark, since none is connected, which is the honest state of this house. The one file that waits stands on lime with keep shut and destroy, and destroying shows the fingerprint and asks for a reason."
+    }
+  },
+  "web:admin.integrations": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What leaves for somebody else's service, does that service answer, and since when?",
+      "leads": "How many are in use, over one track for each service through set up, turned on and proven, whole as far as it has come",
+      "why": "The streams that all ended in the same open air became three tracks with their days, so the next step is seen; the pieces that repeated each service became one reading of the pressed one; on a phone each service is one row that opens in its place"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:IntegrationsPage.label": {
+        "words": "The address and the key of one service; the note about keys stands beside its button and only here",
+        "looked": "dt0: pressed Edit on Sentry at 1440 with an invented address and closed it again"
+      },
+      "steps:ServiceTracks": {
+        "words": "Set up, turned on, proven to answer: what is done is whole, what is ahead is hatched",
+        "looked": "dt0: seen in four states of the invented database: none, one untried, one refused, two well"
+      },
+      "part:access/ServiceHeld": {
+        "words": "Address, key, last check, and folded what may leave with a fault; before the setup it lists what will be asked for",
+        "looked": "dt0: opened the fold at 1440 in both languages and the row of Apple at 390"
+      },
+      "part:access/ServiceNext": {
+        "words": "The one step that comes next with what it sends said beside it; on lime only where a service is untried or refused",
+        "looked": "dt0: seen as set up, send a test, refused, and proven"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Three services on three tracks from set up over turned on to proven; the one that did not answer stops in coral at the last station and has its trial on lime below. What leaves the house with a fault report is a folded line under it, and the two that nobody set up stay dotted."
+    }
+  },
+  "web:admin.odoo": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which Odoo accounts answer, what has to be done next, and what is read from each?",
+      "leads": "How many accounts answer, over one stream to each of them, with the next step of the chosen one on lime beside it",
+      "why": "The petrol piece that only explained reading became what is read: thirty of thirty-six tables as dots with the test and the switch; the explanation went behind the mark in the head; the eleven grey boxes became lines with their value beside the name, said once each"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:admin.odoo.addAccount": "Name, address and database, with what follows said beside the button",
+      "dialog:admin.odoo.keyEndTitle": "Only the end of a key that is installed, without the key itself",
+      "dialog:admin.odoo.removeAccount": "What is lost with the account in three counts, and the word that it cannot be removed while rows remain",
+      "dialog:admin.odoo.clearKey": "The account by name in its title and the password that confirms it",
+      "dialog:admin.odoo.setup.act.goLive": {
+        "words": "Two switches to be meant before the live server is asked",
+        "looked": "dt0: read in the code; the button waits for a key that the invented account does not have"
+      },
+      "form:AuthorizedHosts": "Host, port and note, folded while the server already names a host",
+      "form:KeyDialog": "Key, its end, whose it is and the password, in the order Odoo gives them",
+      "form:PrivateDestination": "One address inside the own network, or the two settings that would allow it",
+      "steps:PrivateDestination": "What has to be true before a private address is opened",
+      "form:ProtocolCard": "What the account speaks now stands over the four choices that change it",
+      "steps:SetupGuide": "Eleven beads on lime, and the same steps by name behind one line",
+      "form:OdooPage": "Address, database, waiting time and page size behind the line that names the address",
+      "form:OdooPage~2": "The name of the account, and under it the way to end it",
+      "part:odoo/AddConnectionDialog": "Three fields and what the page will tell next",
+      "part:odoo/ConnectionCompanies": "The companies of this database under the line that counts them",
+      "part:odoo/ReleaseDifferences": "What this release of Odoo does otherwise, or that nobody knows it yet",
+      "part:odoo/RemoveConnectionDialog": "Asks the server what hangs on the account before it offers anything"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Two accounts reach the platform on dotted streams, since neither was asked yet, and the next of eleven steps stands on lime with its one act. Thirty of thirty-six tables are filled beads on petrol. Key, host, address and protocol are folded lines that say their value before they are opened."
+    }
+  },
+  "web:admin.permissions": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What may this person do, and which of it could do harm?",
+      "leads": "The person and how much of everything opens for them, a bead for each permission, with the sensitive ones they hold by name beside it",
+      "why": "The sensitive ones were a number that had to be looked for in the list; they stand by name on coral. Parts in which somebody has something come first with their beads, and shut parts are small outlined names after them. A permission is found by typing. Who may decide was a list of sentences with the same names in each; it is a table of people by permission."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:PermissionCenterPage.filter": "All, held, decided here, sensitive: the four things asked of one person",
+      "dialog:permissions.byCompany.give": "What, from when, until when and what for, and beside the act that it can be taken back",
+      "filter:PermissionCenterPage": "One field over the parts, and a part with something found opens by itself",
+      "panel:PermissionCenterPage": "A part opens over the whole width, so its permissions stand beside one another",
+      "part:access/CompanyGrants": "What is given for named companies only, under the permissions it adds to",
+      "part:access/PermissionDots": {
+        "words": "Full where it is held, half for some companies, hatched where it opens nothing yet, coral where sensitive",
+        "looked": "seen on every picture of the page, with its key under the search"
+      },
+      "part:access/WhoDecides": {
+        "words": "People across and decisions down, so one look finds a decision nobody or only one person may take",
+        "looked": "seen at 1440 as a table and at 390 as a list"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "One person, 11 of 153 beads filled, the sensitive one called by name on coral. Groups open in place, a change waits in a bar at the foot that names it before it is saved, and the table of who may decide shows by the shape of a bead whether it came by role, by name or through an engagement."
+    }
+  },
+  "web:admin.reconciliation": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Do the figures here say what Odoo says, and where do they not?",
+      "leads": "How many comparisons disagree, over a field of every measure by its periods, where one that differs is seen before it is read",
+      "why": "A list of eight measures hid two hundred comparisons behind presses; now all of them are on one field, the measure that is pressed says beside it how far apart the two sides are, and its periods stand under it. The account is chosen in the bar and what is compared went behind the mark in the head"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ReconciliationPage": {
+        "words": "The account, and the one company where several may not be seen together, stand as pills in the bar",
+        "looked": "dt0: seen at both widths; the company pill only read, for the owner sees several"
+      },
+      "part:access/MeasureField": {
+        "words": "Eight measures by twelve periods as points, one that differs large and coral, one not answered dashed",
+        "looked": "dt0: seeded an invented comparison with three differences and three unanswered; pressed two measures"
+      },
+      "part:access/TwoBooks": {
+        "words": "Before the first comparison: two dotted streams into a ring that asks",
+        "looked": "dt0: seen with nothing compared, both widths"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Measures against months are one field; with three differences put in, three points burn coral in it and the largest is written out in dinars beside it, while agreeing months stay quiet. Before a first comparison the same field is hatched and the lime piece starts it."
+    }
+  },
+  "web:admin.recoveries": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Who is locked out and waits, and what does it wait for?",
+      "leads": "Whoever waits, by name, with the hours of their recovery drawn from its opening to its end and now upon it",
+      "why": "The rule about waiting led while a person waited in a row beneath it. The person leads now, and the rule is a small piece with the act that changes it; it leads only while nobody waits. Beside it stands what the reader has to do first, or the act that opens a recovery."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:recovery.open": {
+        "words": "Who it is, then how they were checked, then what they still have",
+        "looked": "read: it opens for somebody whose own second step is on, and the invented reader has none"
+      },
+      "dialog:recovery.one.withdrawTitle": "Says what stops working and that they come in again as before",
+      "dialog:recovery.terms.change": "Two waits, each with the least it can be, and why there is a least beside the act",
+      "part:recovery/OpenRecovery": {
+        "words": "The steps in the order they are done, on one sheet",
+        "looked": "read, for the same reason as its dialog"
+      },
+      "part:recovery/WaitGate": {
+        "words": "The two waits as lengths of one line",
+        "looked": "read: it leads only while nobody waits, and in the invented world somebody does"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The one recovery that is open leads by the name of the person, with the hours that must pass drawn hatched up to the moment the link opens. What should be done first stands on lime, how long everybody waits is a line with its change beside it, and the settled ones are rows."
+    }
+  },
+  "web:admin.recovery": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does this recovery wait for, and is it for me to do?",
+      "leads": "The person, the state in a word and the hours of the recovery with now upon them; beside it the next step with its acts",
+      "why": "The next step was under a list of facts. It stands beside the person, on lime only where this reader can take it. Opened, opens from and has to be agreed by left the facts for the drawing, where the distance between them is seen."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:RecoveryPage.agree@RecoveryPage": {
+        "words": "Whoever agrees proves once more who they are, at the press and not before",
+        "looked": "read: agreeing takes a second step that the invented reader has not set up"
+      },
+      "dialog:RecoveryPage.agree@RecoveryPage~2": {
+        "words": "The same proof is asked before a link is made",
+        "looked": "read, for the same reason"
+      },
+      "dialog:RecoveryPage": "One dialog for not agreeing and for withdrawing, in the words of the one that was pressed"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The same person and the same track of hours, now beside the next step: agree or do not agree, with the withdrawal quieter. Amber says that nobody was told by the platform and that you must do it. How the person was checked can be read before agreeing, and the times read from the right in Arabic."
+    }
+  },
+  "web:admin.roles": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What does each role open, and what is open to nobody but the owner?",
+      "leads": "Every role as a column across every part of the house, a full mark where all of a part is open and a ring where some of it is",
+      "why": "The list of the roles and the matrix said the same names twice. The matrix is the list now: a pressed column lights up and is read under it in the full width. Until one is pressed it is the role that most people hold and that opens something. A narrow window has a row for each role with its marks as a strip, which opens in its place."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:app.edit@RolesPage": "The two names, then the permissions by part, each part with how many of it are ticked",
+      "dialog:app.delete@RolesPage": "Named after the role, and offered only for a role somebody added",
+      "form:RolesPage": "The permissions stand under the parts of the house, in the order of the matrix",
+      "part:access/RoleMatrix": {
+        "words": "Parts down, roles across, the chosen column on lime",
+        "looked": "a column was pressed at 1440 and its role was read under the table"
+      },
+      "part:access/RoleRecord": "Who holds it and how many in the black head, what it opens by part beside it",
+      "part:access/RoleStrip": {
+        "words": "One role on a line for a narrow window, its marks in the order of the parts, a point where nothing opens",
+        "looked": "seen at 390 in both languages, closed and open"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Ten roles against sixteen parts of the platform as one field of beads; the chosen role is a lime column with round ends and its record opens under it. The key says all, some and none, the telephone gets one strip for each role, and a role of the platform offers no way to change it."
+    }
+  },
+  "web:admin.sync": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Does everything arrive from Odoo on time, and what holds the rest back?",
+      "leads": "How many of the data sets are on time, over a band for each of five matters that can be pressed",
+      "why": "The account is chosen in the bar; a matter that is pressed narrows the list under it; the hour all of them share is said once and the rows show how much each holds as a bar; the heavy actions stand beside the list and the six grey boxes became lines"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:SyncPage": "The Odoo account, one pill of the bar, only where more than one is connected",
+      "part:access/DataLoom": {
+        "words": "Each matter is a press now: its band keeps its light, the others step back, and the list shows its sets",
+        "looked": "dt0: pressed Goods and stock at 1440 in English"
+      },
+      "part:odoo/FirstReading": "The first reading of a new account while it runs, with what waits for it",
+      "part:odoo/InvoiceLines": "One line among the runs and checks: settled, or how many invoices still want their lines"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Thirty-two data sets run as threads in five bands into the platform, hatched amber because none is on time, and pressing a band narrows the list under it. Which have waited longest stands on amber by name, each data set has a bar for its rows, and the five ways to read again say what they do."
+    }
+  },
+  "web:admin.thresholds": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "When does stock count as low, for what, and what holds everywhere else?",
+      "leads": "The order the thresholds are asked in, from one product to every company, with how many stand on each level",
+      "why": "Two of three pieces only explained. Now the piece beside the order says in two figures what holds where nothing narrower is set, or on lime that such a product is not monitored; a level that is pressed is the one listed, and the explanation went behind the mark in the head"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/WhoIsAsked": {
+        "words": "Five levels widening from a product to every company, whole where a threshold stands and hatched where none does",
+        "looked": "dt0: seen empty and with four thresholds; pressed Company and saw its two listed"
+      },
+      "dialog:app.edit@ThresholdsPage": {
+        "words": "What the threshold is for, its two figures, and folded its priority and whether it is used",
+        "looked": "dt0: opened on a product at ar dark 390"
+      }
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Five bars from narrow to wide say in which order a limit is looked for: product, supplier, brand, company, any company; the steps that hold one are filled teal, the others hatched. The 10 and the 90 that count where nothing narrower is set stand large beside them; without any limit that piece says that every product is unwatched and adds the first."
+    }
+  },
+  "web:admin.users": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Who can come in, and who among them needs me?",
+      "leads": "Everybody as a bead, heaped by the role they hold; a pressed heap becomes the list under it",
+      "why": "Beside the heaps those without a company, or locked out, stand by name and open from there, where only a count and a button stood. Adding somebody left its own coloured block for the row of the pages. The role that nearly all have is said once under the list, and twelve names are in view until the others are asked for."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:UsersPage.lens": "Only the lenses that hold somebody, each with how many, in the head of the list they narrow",
+      "dialog:app.edit@UsersPage": "The name and the way in first, then the role, then the companies; the same sheet adds somebody",
+      "dialog:admin.users.setPasswordTitle": "One password and one switch, and says that every open session closes",
+      "dialog:admin.users.remove": "The name in the question, and that what they did stays recorded under it",
+      "dialog:admin.users.restoredTitle": {
+        "words": "The new password once, with the person's name over it",
+        "looked": "read in the page: nobody in the invented world has been removed"
+      },
+      "form:UsersPage": "In the order somebody is described: who, how they come in, what they may do, where",
+      "form:UsersPage~2": "The password alone with the switch that asks for a new one at the first sign-in",
+      "part:access/PeopleByRole": {
+        "words": "A heap for a role, a bead for a person, and a press makes the heap the list",
+        "looked": "a heap was pressed and the list followed"
+      },
+      "part:access/PersonRecord": "Name and role in the head, the facts under them, and the acts in the order of how much they change"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Forty-three beads heaped by role on one ground say who has an account, and the ten who belong to no company stand by name on lime with the way to them. The list and the record of the person lie side by side; on a telephone the four choices over the list now move inside their box."
+    }
+  },
+  "web:settings": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Is my way in safe, and where am I signed in?",
+      "leads": "The word that says whether the second step is on, over two gates and everything that wants through them, with the one act that puts it on",
+      "why": "The count of the devices and the list of them were two pieces with one name; they are one, the beads beside the browsers and the act that ends them all in its head. The Google and Apple accounts moved in with the password, since both open this account. Theme and language are chosen by looking at small pages of them."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:settings.enableTwoFactor": "Asks for the password alone, since nothing counts before a code was right",
+      "dialog:settings.regenerate": {
+        "words": "Password and code, and says that the old codes stop",
+        "looked": "read in SecondFactor.vue: the act `codes` of the same form, offered once a second step is on"
+      },
+      "dialog:settings.secondFactor.offTitle": {
+        "words": "Says what closes with it beside the button, in the colour of an end",
+        "looked": "read in SecondFactor.vue: the act `off` of the same form"
+      },
+      "dialog:auth.changePassword": {
+        "words": "Three fields in the order they are thought of, nothing beside them",
+        "looked": "opened at 1440 in Arabic and 390 in English, dark"
+      },
+      "dialog:settings.federated.removeOf": {
+        "words": "One sentence: that way in closes and the password still works",
+        "looked": "read in the page: nobody in the invented world has linked an account"
+      },
+      "dialog:settings.revokeOf": "Under its name it says when this sign-in began and was last used, for one browser holds a hundred of one name",
+      "dialog:settings.revokeAll": "Says that this browser is among them before it is meant",
+      "part:access/AuthenticatorSetup": {
+        "words": "The picture to scan first, the key to type folded beside it",
+        "looked": "read: it comes after the password was right"
+      },
+      "part:access/QrPicture": {
+        "words": "Drawn in the page, so the key goes to no other service",
+        "looked": "read: it stands inside the setting up"
+      },
+      "part:access/RecoveryCodes": {
+        "words": "The codes once, with copy and keep, in the place of the gates",
+        "looked": "read: it comes once the second step is on"
+      },
+      "part:access/SecondFactor": "State, drawing and act are one black piece, and what follows the act takes the place of the drawing",
+      "part:access/SignedInDevices": "One line for a browser with how often and when last, which opens into its sign-ins",
+      "part:access/TwoGates": {
+        "words": "The missing gate is hatched and open, and all that passes the first is inside",
+        "looked": "seen on every picture of the page"
+      },
+      "part:access/WordsAndTheme": "Two rows of small pages drawn in the look they stand for"
+    },
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "The second step stands as a drawing: coloured lines pass the open first gate and find the second one only hatched, and the one lime act turns it on. Profile on violet, password on petrol, the devices and the look of the house below; somebody from outside sees the same page with what is theirs alone."
+    }
+  }
+}

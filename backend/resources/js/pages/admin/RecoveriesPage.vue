@@ -3,21 +3,24 @@
  * Letting colleagues back in who lost their phone and their recovery codes: every recovery that was
  * opened, and the form that opens another.
  *
- * What leads is how long a link waits before it opens, drawn: it is what protects everybody here. In its shoulder stands what is to
- * be done first, which is a second factor of the reader's own where they have none. In the list the ones that are still open stand
- * first, because each of them waits for somebody; then those whose time ran out, with the act that ends them; then what is over.
+ * Whoever is locked out and waits leads, by name, each with the hours of their recovery drawn (`WayBack`). While nobody waits that place
+ * is held by how long a link waits before it opens, which is what protects everybody here. In its shoulder stands what is to be done
+ * first, a second factor of the reader's own where they have none, and otherwise opening one. The list holds what is over, and first
+ * those whose time ran out, with the act that ends them.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
-import NothingYet from '../../components/legal/NothingYet.vue';
 import OpenRecovery from '../../components/recovery/OpenRecovery.vue';
 import PageBody from '../../components/PageBody.vue';
+import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import RecoveryLink from '../../components/recovery/RecoveryLink.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Tile from '../../components/layout/Tile.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import WayBack from '../../components/recovery/WayBack.vue';
 import WaitGate from '../../components/recovery/WaitGate.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RowList from '../../components/legal/RowList.vue';
@@ -61,8 +64,10 @@ const line = (row) => ({
 /** Its time ran out and nobody ended it: the account stays shut until somebody does. */
 const hasExpired = (row) => !row.ended_at && row.state?.code === 'expired';
 /** Each that is open waits for somebody, so they come first; then what only waits to be withdrawn; what is over is there to be looked up. */
+const waiting = computed(() => rows.value.filter((row) => !row.ended_at && !hasExpired(row)));
+const LEADING = 3;
 const parts = computed(() => [
-    { key: 'open', label: t('recovery.stillOpen'), note: null, rows: rows.value.filter((row) => !row.ended_at && !hasExpired(row)).map(line) },
+    { key: 'open', label: t('recovery.stillOpen'), note: null, rows: waiting.value.slice(LEADING).map(line) },
     { key: 'expired', label: t('recovery.expired'), note: t('recovery.expiredNote'), rows: rows.value.filter(hasExpired).map(line) },
     { key: 'over', label: t('recovery.over'), note: null, rows: rows.value.filter((row) => row.ended_at).map(line) },
 ].filter((part) => part.rows.length > 0));
@@ -151,12 +156,25 @@ onMounted(async () => {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('recovery.title')" />
+    <PageHeader :title="t('recovery.title')" :purpose="t('recovery.subtitle')" />
 
-    <ResourceState :resource="list" :rows="6">
-      <Gripping form="step" :rows="[190, 170]">
+    <ResourceState :resource="list">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :rows="[210, 150]" @retry="again" /></template>
+      <Gripping form="step" :rows="[210, 150]" stacked>
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="t('recovery.waitTitle')" :wide="12" :grips="grips">
+          <Tile v-if="waiting.length > 0" rank="lead" :title="t('recovery.stillOpen')" :wide="12" :grips="grips">
+            <ul class="waiting">
+              <li v-for="row in waiting.slice(0, LEADING)" :key="row.id">
+                <div class="waiting__who">
+                  <router-link class="waiting__name" :to="`/admin/recoveries/${row.id}`"><bdi>{{ row.account.name }}</bdi></router-link>
+                  <StatusChip :tone="toneOf(row.state)" :label="word(row.state, locale)" />
+                </div>
+                <WayBack :recovery="row" />
+                <p class="waiting__by">{{ t('recovery.openedBy') }}: <bdi>{{ row.opened_by }}</bdi></p>
+              </li>
+            </ul>
+          </Tile>
+          <Tile v-else rank="lead" :title="t('recovery.waitTitle')" :wide="12" :grips="grips">
             <div class="wait">
               <WaitGate :waits="gates" />
               <p class="tells">{{ isolateFigures(waits) }}</p>
@@ -180,11 +198,15 @@ onMounted(async () => {
           <p class="says">{{ t('recovery.alone.title') }}</p>
           <p class="tells">{{ alone }}</p>
         </Tile>
-        <Tile v-else-if="!meta.has_second_factor" hue="petrol" :title="t('recovery.whatFor')" :wide="12"><p class="tells">{{ t('recovery.subtitle') }}</p></Tile>
+        <Tile v-if="waiting.length > 0" :title="t('recovery.waitTitle')" :wide="12">
+          <template v-if="meta.terms.may_change" #acts><UiButton size="sm" @click="changing = true">{{ t('recovery.terms.change') }}</UiButton></template>
+          <p class="tells tells--small">{{ isolateFigures(waits) }}</p>
+        </Tile>
+        <Tile v-else-if="!alone && !meta.has_second_factor" hue="petrol" :title="t('recovery.whatFor')" :wide="12"><p class="tells">{{ t('recovery.subtitle') }}</p></Tile>
       </Gripping>
 
-      <Sheet :title="t('recovery.title')">
-        <NothingYet v-if="rows.length === 0" class="none" :text="t('recovery.none')" />
+      <p v-if="rows.length === 0" class="none">{{ t('recovery.none') }}</p>
+      <Sheet v-if="parts.length > 0 || meta.total > meta.per_page" :title="t('recovery.title')">
         <SheetPart v-for="part in parts" :key="part.key" :title="part.label" :note="part.note">
           <RowList bare :rows="part.rows">
             <template v-if="part.key === 'expired'" #acts="{ row }"><UiButton :aria-label="`${t('recovery.one.withdraw')}: ${row.name}`" @click="askToWithdraw(row)">{{ t('recovery.one.withdraw') }}</UiButton></template>
@@ -232,5 +254,12 @@ p:has(+ .at-foot) { margin-block-end: var(--space-3); }
 .tells { margin: 0; max-width: 46rem; line-height: var(--leading-body); color: var(--text-2); }
 .says { margin: 0 0 var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .change { justify-self: start; }
-.none { padding: var(--space-2) var(--table-inset) var(--space-5); }
+.none { margin: 0; padding: 0 var(--space-4); color: var(--text-2); }
+.tells--small { font-size: var(--type-1); }
+.waiting { display: grid; gap: var(--space-6); align-content: center; flex: 1; margin: 0; padding: var(--space-3) 0 0; list-style: none; }
+.waiting li { display: grid; gap: var(--space-4); }
+.waiting__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); max-inline-size: calc(100% - var(--reach, 0px)); }
+.waiting__name { color: var(--text); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
+.waiting__name:hover { text-decoration: underline; }
+.waiting__by { margin: 0; color: var(--text-2); font-size: var(--type-1); }
 </style>
