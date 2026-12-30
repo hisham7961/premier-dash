@@ -593,13 +593,16 @@ void main() {
       'Countries with approved rules about an activity',
       '1',
       'Out of 2 countries on record.',
-      'It does not mean that nothing applies.',
       'Kuwait',
-      '3 rules for every business',
-      'Approved rules about 1 activity',
+      '3 rules for every business, Approved rules about 1 activity',
+      'Not researched in any country',
+      '2',
+      'Trading and Import and export',
+      // Said over the countries it is true of, and not again in each.
+      'No activity researched',
+      'It does not mean that nothing applies.',
       'Oman',
       '0 rules for every business',
-      'No activity researched',
     ]);
 
     await page.tap('Kuwait');
