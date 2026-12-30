@@ -104,6 +104,11 @@
       "page": "enterprise.account",
       "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر قراءة ناقصة|Last reading incomplete|Returns and cancellations|Payouts and settlements|every dayComplete up to|Example head of connections)\"",
       "why": "Up to when a source is complete and its first day are said once over and under the lines of its kinds, where each kind said them again; who asked for the readings is said once over the list and the day of each stands at its end."
+    },
+    {
+      "page": "enterprise.account",
+      "what": "^\"(لا تقرأه بعد الآن|استرده)\"",
+      "why": "Each act of a source and of a kind of data is called by its word and the name of what it is for, so the bare word is counted once less; all of them stand on the account whose connector is gone, and each was opened there by hand on 2026-12-30."
     }
   ],
   "faults": [
