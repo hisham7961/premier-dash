@@ -3,6 +3,7 @@
 import StatusChip from '../StatusChip.vue';
 import Tile from '../layout/Tile.vue';
 import { isolateFigures } from '../figureText.js';
+import { runs } from '../../lib/bilingual.js';
 import { chipOf } from '../../lib/enterprise/tones.js';
 import { sentenceOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -33,7 +34,7 @@ function along(event) {
     <p class="list__says">{{ words(now.says) }}</p>
     <div class="list" role="radiogroup" :aria-label="words(now.title)" @keydown="along">
       <button v-for="one in now.rows" :key="one.key" type="button" role="radio" class="list__one" :data-key="one.key" :aria-checked="one.key === chosen ? 'true' : 'false'" :tabindex="one.key === chosen ? 0 : -1" @click="chosen = one.key">
-        <span class="list__name" dir="auto">{{ words(one.cells[name]) }}</span>
+        <span class="list__name" :dir="runs(words(one.cells[name]), locale)">{{ words(one.cells[name]) }}</span>
         <StatusChip v-if="one.cells[state]" class="list__state" :tone="chipOf(one.cells[state].tone)" :label="words(one.cells[state])" />
       </button>
     </div>

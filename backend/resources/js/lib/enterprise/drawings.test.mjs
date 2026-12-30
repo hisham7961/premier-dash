@@ -113,6 +113,7 @@ test('where most figures are not known yet, the step that makes them known is wh
 test('a page of one company does not repeat its name, and names of others are left as they are', () => {
     assert.equal(withoutCompany('Advertising, Example Trading, version 1', { name: 'Example Trading' }), 'Advertising, version 1');
     assert.equal(withoutCompany('Example Trading', { name: 'Example Trading' }), 'Example Trading');
+    assert.equal(withoutCompany('شركة المثال، الإعلانات: 27 يوماً', { name_ar: 'شركة المثال' }), 'الإعلانات: 27 يوماً', 'nor does a sentence begin with it');
     assert.equal(withoutCompany('Advertising, Other, version 1', { name: 'Example Trading' }), 'Advertising, Other, version 1');
 });
 

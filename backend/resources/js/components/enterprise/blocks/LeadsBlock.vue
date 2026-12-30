@@ -27,7 +27,7 @@ const leads = computed(() => props.block.leads.filter(({ link }) => opens(link))
 .leads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-2)); padding: 0; list-style: none; }
 .lead { display: grid; align-content: start; min-block-size: 48px; block-size: 100%; padding: var(--space-3); border-radius: var(--corner-inner); color: var(--text); font-size: var(--type-1); line-height: var(--leading-body); text-decoration: none; transition: background-color var(--time-quick) var(--spring); }
 .lead:hover { background: var(--up); }
-.lead__title { font-weight: var(--weight-name); }
-.lead:hover .lead__title { text-decoration: underline; text-underline-offset: 0.3em; }
+.lead__title { font-weight: var(--weight-name); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
+.lead:hover .lead__title { text-decoration-color: currentColor; }
 .lead__says { color: var(--text-3); font-size: var(--type-0); }
 </style>
