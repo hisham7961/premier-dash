@@ -164,18 +164,11 @@ void main() {
     testWidgets('says a unit is unrecorded rather than leaving the quantity bare', (tester) async {
       await open(tester);
 
-      // The line whose product names no unit either. A dash is a statement; silence would read
-      // as pieces, and twenty-three pieces is not twenty-three of whatever this is.
-      expect(find.text('—'), findsWidgets);
-      expect(
-        tester
-            .widget<Semantics>(
-              find.ancestor(of: find.text('—'), matching: find.byType(Semantics)).first,
-            )
-            .properties
-            .label,
-        'No unit recorded',
-      );
+      // The one line whose product names no unit either says so in words that everybody reads, and
+      // not by a dash that only a screen reader could explain. Silence would read as pieces, and
+      // twenty-three pieces is not twenty-three of whatever this is. The other lines do not say it.
+      expect(drawn(tester).where((text) => text.contains('No unit recorded')), hasLength(1));
+      expect(find.text('—'), findsNothing);
     });
 
     testWidgets('explains a discounted line with the price before the discount', (tester) async {

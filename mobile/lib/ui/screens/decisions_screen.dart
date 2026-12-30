@@ -138,7 +138,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
       appBar: HeadBar(title: ScreenTitle(Strings.of(context)('decisions.title'))),
       body: AsyncView<DecisionBook>(
         key: _view,
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(),
         load: widget.auth.intelligence.decisions,
         builder: (context, book, state) => _page(context, book),
       ),
@@ -173,7 +173,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> {
         if (book.decisions.isEmpty)
           LeadWords(
             strings('decisions.emptyTitle'),
-            name: strings('decisions.title'),
+            name: strings('decisions.followUp'),
             about: strings('decisions.emptyBody'),
             // They are kept from the findings, and the way there is the one act of an empty book.
             act: _findings == null

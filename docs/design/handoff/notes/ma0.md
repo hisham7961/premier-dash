@@ -67,3 +67,9 @@ Tests: `flutter test` over 18 files of the touched screens and `test/left_test.d
 RUN 52525304108 (phone/finance) and RUN 52525490027 (phone/dashboard, phone/treasury): every job green. `faults.md` empty in all five parts. `clothes.md`: no old clothes; "a line between one row and the next" on StatisticsScreen, DashboardScreen, ReportsScreen, mended in 97f50162 (`widgets/metric_hint.dart`, `widgets/report_tables.dart`), not proven again. `whole.md`: finance 9 of 78 windows whole, dashboard 9 of 48, treasury 4 of 11. Reasons written only for my own three changes (81f15503); the rest is not read item by item. Three families seen in it: (1) a screen reached by its name is only "led to" in the large, tablet and English windows after, so `page: /Name` is named gone there and echoed in the other windows; (2) what stood behind a chip in sight and now stands behind a choice in a sheet (cash plan: horizon, basis, scenario; concentration: measure and grouping) is named gone with every figure behind it; (3) what a row now opens under itself (findings, accounts without a kind) is not seen in the windows where nothing is pressed. One I hold to be the page's: on the pairs page two of the five lists (without a pair, contacts to settle) lie beyond the edge of the row at 390 points.
 
 Last commit of wt/ma0: 81f15503, joined.
+
+## Judged (30 December)
+
+Changed while judging: the shape of waiting (`PageShape`), sheets keep the ground and the clock of their page, a search over long choices and over the figures of the explorer, the shelves of the reports, the definitions by matter, the supplier on a bill, the ink of money in and out on the black piece of a payment, the year under a course of months. The words of the judge stand in `done/dashboard.ma0.json`, signed judge-ma0.
+
+Left: `PanelScreen` has no piece that leads and says "highest first" over an order made by another figure. The filled book of subscriptions and the new shape of waiting were not seen.
