@@ -48,6 +48,19 @@
       "on": "2026-12-30"
     }
   },
+  "phone:SessionScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What did the board come to, how far apart are the options, and what is still in the way?",
+      "leads": "The answer in one sentence over the options on a line of nought to a hundred, with what each could still come to and which voices are for and against it; on lime what is not known, with Give it to somebody.",
+      "why": "Five tabs hid the voices, the facts and the open points from the answer they belong to. They are one page: the options stand on one scale, each criterion shows in one line what parts them, and voices, open points, facts and the meeting are panels of rows that open. A link to a part opens that part."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phone:StrategyPage": {
     "rethought": {
       "by": "ms0",
@@ -66,6 +79,19 @@
         "looked": "strategy_frame_test opens it from the mark, keeps one and opens it again"
       },
       "phonepart:StrategyNav": "The pages of the centre by the name of their group, since the head says the page, with the signs beside it"
+    }
+  },
+  "phone:WarRoomScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which questions the board heard are not settled, and where did each of the others end?",
+      "leads": "The questions by the stage they stand at now on black, each stage a row of lights that opens on its questions, and gripping into it on lime the unsettled one with the nearest day.",
+      "why": "The page opened on a sentence and a list of cards with six lines each whose chip said Heard on every one. What tells them apart is where the question stands, so that leads and lights each row; when and by whom it was called is one line."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
     }
   },
   "phone:strategy/cso/OfficerScreen": {
@@ -184,6 +210,28 @@
       }
     }
   },
+  "phonepart:AboutSession": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Who called it and when, the words of a model and the marks of people are about the meeting and not about the answer, so they come last and folded."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BeforeIt": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Eighty facts in one list are grouped by what they are about with their number, and the question as it was asked that day stands with them."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:BriefActs": {
     "rethought": {
       "by": "ms0",
@@ -272,6 +320,39 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:GapRows": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "All that is not known as rows, each with the option and the criterion it is about and its own press, the same in the sheet and in the panel."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:GapsDeck": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What stands between the board and an answer comes one at a time with the press that gives it to somebody; it stays until somebody found out."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:JudgedBy": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Seven criteria in three cards had to be compared from memory; each is one line now with the options as dots, the heaviest first, and opens on the reasons."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:LinesOverTime": {
     "rethought": {
       "by": "ms0",
@@ -283,11 +364,44 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:MoneyOfEach": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The likely case stands beside each option, the bad and the good one and the lowest cash under it once opened, and the whole calculation after that."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:NotKnownNote": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
       "why": "What could not be said opens under the line that counts it in a brief, and stands in full under the question it answers in a meeting."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OpenPoints": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What is not known, what the audit found, what would turn the order and who was asked to find out are four questions of one kind and stand together."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OptionsOnScale": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Points, span and what is known were three rows of a card for each option; they are a dot on its band, with the figures in words once it is opened."
     },
     "seen": {
       "by": "ms0",
@@ -332,6 +446,28 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "The points of a part as a row of small lights, the gravest first, so that a part that presses is seen before it is opened."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:SessionLead": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The answer, how sure it is and the scale of the options were three cards; they are one piece, whose corner leads to the question itself."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:VoicesPanel": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Eight cards became eight rows, those that speak for an option first in the hue of that option, those against one in amber, and those for none with a ring."
     },
     "seen": {
       "by": "ms0",
