@@ -222,7 +222,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
         children: [Act(ar ? 'راجع ووافق' : 'Review', kind: ActKind.bone, onPressed: () {})],
       ),
     ),
-    RowSheet(
+    RowPanel(
       title: ar ? 'أكبر العملاء' : 'Largest customers',
       about: ar ? 'آخر 30 يوماً' : 'last 30 days',
       onOpen: (_) {},
@@ -270,7 +270,7 @@ final _pages = <String, List<Widget> Function(bool ar)>{
     ),
   ],
   'acts': (ar) => [
-    RowSheet(
+    RowPanel(
       title: ar ? 'ينتظرك' : 'Waiting for you',
       children: [
         MatterRow(

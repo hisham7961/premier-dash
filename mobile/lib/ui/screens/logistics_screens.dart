@@ -128,6 +128,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             if (payment.partner != null) payment.name,
             formats.dayInList(payment.date),
             if (!payment.isInbound) strings('payments.outbound'),
+            // One that went through is the usual one and has no word; one still on its way says so.
+            if (paymentNews(payment.state) != News.calm)
+              strings.or('payments.states.${payment.state}', payment.state),
           ]),
           // Three states. A payment Odoo never classified is not a payment that is not a transfer, and the mark
           // says which of the two it is; a payment that is neither carries no mark at all.

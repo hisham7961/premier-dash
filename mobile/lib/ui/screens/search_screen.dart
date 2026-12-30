@@ -357,7 +357,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
         if (name != null && own.length == 1) own.single,
     ];
     if (alone.length > 2) groups.removeWhere((name, own) => name != null && own.length == 1);
-    Widget sheet(String name, List<NamedPage> own) => RowSheet(
+    Widget sheet(String name, List<NamedPage> own) => RowPanel(
       title: name,
       children: [
         for (final page in own)
@@ -417,7 +417,7 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
     Widget group(String type, String name, int total, List<Widget> rows, {int left = 0}) {
       final (sign, hue) = _kindOf(type);
 
-      return RowSheet(
+      return RowPanel(
         title: name,
         beside: Row(
           mainAxisSize: MainAxisSize.min,
