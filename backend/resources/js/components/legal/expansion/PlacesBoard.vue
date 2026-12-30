@@ -82,7 +82,7 @@ const named = (says, row, place) => inOneLine([says, t('legal.expansion.board.op
         <tr v-for="{ row, isCost, cells } in rows" :key="row.dimension" :class="{ 'is-cost': isCost }">
           <th scope="row" class="board__subject">{{ labelOf(row) }}</th>
           <td v-for="cell in cells" :key="cell.place.id">
-            <button v-if="cell.has" type="button" class="answer" :class="isCost ? 'answer--figure' : `answer--said block--${cell.hue}`" :aria-label="isCost ? null : named(cell.says, row, cell.place)" @click="emit('open', row.dimension)">
+            <button v-if="cell.has" type="button" class="answer" :class="isCost ? 'answer--figure' : `answer--said block--${cell.hue}`" :aria-label="isCost ? null : named(cell.says, row, cell.place)" @click="emit('open', { subject: row.dimension, place: cell.place.id })">
               <bdi v-if="isCost" class="answer__place">{{ called(cell.place) }}</bdi>
               <FigureValue v-if="cell.figure" :metric="cell.figure" />
               <template v-else>{{ isCost ? t('legal.expansion.noCost') : cell.says }}</template>

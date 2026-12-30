@@ -8,6 +8,81 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "From the sales page at 1440: eleven coloured doors beside the pages of the open center, the page one is on in lime; on a phone the doors first and a word that more lie below."
+    }
+  },
+  "dialog:strategy.web.several.title": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Two that can be compared are ticked, the six the center is off for are said once under them; pressed with none it says to choose two."
+    }
+  },
+  "filter:EntityPicker": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Which legal company is read is one pill of the bar, with its full Arabic name and form; it opens the list of the companies."
+    }
+  },
+  "filter:PeriodPicker": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The quarter of the transfer prices is one more pill beside the company, and nothing of it is left on the page."
+    }
+  },
+  "filter:SearchBox": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The field of the map, ringed in lime as it opens: page or record, typed at once without a press."
+    }
+  },
+  "filter:SearchField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On permissions and on makers: a sign and a word that says what is searched, as wide as the row leaves it."
+    }
+  },
+  "filter:TableBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The measures of the house in one list that is ordered by one choice, with the chosen one told in full beside it."
+    }
+  },
+  "filter:TablePager": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "How many to a page in a capsule of its own beside the steps, and the total at the other end of the line."
+    }
+  },
+  "filter:ViewBar": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The company of the center and the comparison beside it in one capsule of the bar; on a phone the company takes the line it needs."
+    }
+  },
+  "filter:ViewPicker": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "As it stands today, or on another day, is a pill of the bar on the tax ledger, and says so in words."
+    }
+  },
+  "form:AskPanel": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Four questions about this page are one press each, one's own is written at the foot, and the way to the full talk closes it."
     }
   },
   "form:FormAndEffect": {
@@ -21,6 +96,13 @@
       "on": "2026-12-30"
     }
   },
+  "form:PlainForm": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Beginning with a company asks for name, name in Arabic and country and has one white button; its boxes are as wide as what is written into them."
+    }
+  },
   "letter:email": {
     "rethought": {
       "by": "dp0",
@@ -30,6 +112,13 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    }
+  },
+  "panel:AskPanel": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Opened from the home page: it stands at the far edge and leaves the figures in sight, and on a phone rises over the lower half with the figure still above it."
     }
   },
   "panel:FormAndEffect": {
@@ -52,6 +141,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The catalogue of what can be connected, from one paper: subjects at the side, three columns of names, only hairlines between the subjects."
     }
   },
   "paper:about": {
@@ -76,6 +170,90 @@
       "on": "2026-12-30"
     }
   },
+  "part:AlertBanner": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On the assistant: sign, what is wrong and its reason on one inner ground, the way to mend it at the far end, and under the words on a phone."
+    }
+  },
+  "part:AskButton": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Beside the change on the home page and in the head of an invoice: one low capsule that takes the ink of the block it stands on."
+    }
+  },
+  "part:ChangeBadge": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Beside net profit and in finance: triangle, sign and percentage, green on charcoal, white on violet, and the comparison said in words after it."
+    }
+  },
+  "part:CompanyChip": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the bar of transfer pricing and of cash flow: the name in the hue of the company with its dot, never the hue alone."
+    }
+  },
+  "part:CompanyMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the chips of the companies: a dot before each name that keeps to be seen on white, black and charcoal, chosen or not."
+    }
+  },
+  "part:DataTable": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Cases at 1440 and customers at 390: hairline under the head alone, points under each other, and in a hand name, figure and bar with the rest behind the arrow of the row."
+    }
+  },
+  "part:DateFilterSheet": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Two fields instead of three heaps: ten ways back from today, then week, month, quarter and year with this, last and so far under each other; own days open right under their button. Seen in both languages and at 390."
+    }
+  },
+  "part:DateRangePill": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The days in the bar with a calendar before them, on a phone the days alone; it opens the same sheet as the companies, named for the days."
+    }
+  },
+  "part:EstimateMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A quiet word with dots under it after the figure in finance and after a percentage in what hangs on what; it never takes the place of the figure."
+    }
+  },
+  "part:ExplainNotes": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "How the figures are worked out is one quiet line at the foot of discovery and opens there; the page stays free of it."
+    }
+  },
+  "part:FigureValue": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "From 14 million at the size of a lead on the bank accounts to 0.11 in a row of supply: places and currency quiet, the same hand at every size."
+    }
+  },
+  "part:FirstFew": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The checks of the law in their settings stop after eight rows and say how many there are in all; a short list shows no word of it."
+    }
+  },
   "part:ForecastChart": {
     "rethought": {
       "by": "dp0",
@@ -85,6 +263,53 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The history breaks where April has no figure, a ring marks the odd month, and four capsules grow with the doubt behind the line of today; the tag in outline says 226.0K is only expected."
+    }
+  },
+  "part:MoneyText": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A gap of the budget with its plus in green and a budget of another connection in dollars: currency and places step back."
+    }
+  },
+  "part:MoreRows": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Show all, with how many there are, at the foot of the calendar and of the accounts in finance; it opens the rest in its place."
+    }
+  },
+  "part:OpenableName": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Even a matter of three lines on lime in marketing opens as a whole, and a name in the settings is just its name."
+    }
+  },
+  "part:PageBody": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Between the bar and the first piece lies one step of space on every page looked at, and the page ends with one as well."
+    }
+  },
+  "part:PageHeader": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Name, search, company, days and person share one row; at 390 the name may take two lines and the round buttons stay beside it."
+    }
+  },
+  "part:PageSection": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What these movements were, on the bank accounts: a name with a line under it, its two choices, then the rows; nothing boxed twice."
     }
   },
   "part:ProgressBar": {
@@ -96,6 +321,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The use of the assistant this month is nearly nothing, and that is a chalk dot at the head of a long quiet track."
     }
   },
   "part:ResourceState": {
@@ -107,6 +337,25 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Whole pages stand in it without a box of its own, seen with the catalogue and with governance; while it comes it has lines in the shape of rows."
+    }
+  },
+  "part:ScopePill": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The company in the bar on every page of figures; pressed, the sheet opens on the companies first and carries their name."
+    }
+  },
+  "part:SegmentedTabs": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Users by whether they ever signed in with the count in each, and only days with movement on the cash plan: one capsule, the chosen one lit."
     }
   },
   "part:SideNav": {
@@ -118,6 +367,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Black in light as well, the open center lime, a coral bead at the law; names come with one press at its foot."
     }
   },
   "part:Sparkline": {
@@ -131,6 +385,13 @@
       "on": "2026-12-30"
     }
   },
+  "part:StatusChip": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "An address confirmed but not allowed to be called: amber words with a sign on their own ground, while the usual state has neither."
+    }
+  },
   "part:StepGraph": {
     "rethought": {
       "by": "dp0",
@@ -142,6 +403,13 @@
       "on": "2026-12-30"
     }
   },
+  "part:TablePager": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Page 1 of 9 between two round buttons, the one that can be pressed lit; at 390 it stands under the choice of how many."
+    }
+  },
   "part:TopBar": {
     "rethought": {
       "by": "dp0",
@@ -151,6 +419,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On sales, users and the cash plan at 1440 one line high whatever stood in it; the state of the data turns amber once it is older than it should be."
     }
   },
   "part:TrendChart": {
@@ -162,6 +435,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On the health of a company the teal ground carries 60.5 at its end; over a year of an incident the last month falls away in dashes, and two missing months open the ground down to nought."
     }
   },
   "part:UiButton": {
@@ -173,6 +451,53 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "White on charcoal and black on white for the act, grey for the others, one word that is a verb; three heights and no fourth."
+    }
+  },
+  "part:UiField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Name over the box, what helps under it, and in its place what is wrong with a sign; the name brightens while one writes."
+    }
+  },
+  "part:UiIcon": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One line weight at 15 to 20 in rail, bar, fields and rows; arrows turn with the reading and clocks do not."
+    }
+  },
+  "part:UiInput": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Capsule with a fine edge, 46 high, its day with a calendar; ringed while written in, and tinted coral when refused."
+    }
+  },
+  "part:UiModal": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the middle on a desk, from the foot with a grip on a phone; name and ways out stay while the rest runs between them."
+    }
+  },
+  "part:UiSelect": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Its list opens in the ground of the window with rows of 40 and the chosen one lit; refused, it is marked as every other box is."
+    }
+  },
+  "part:UiTextArea": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What is wrong with a contract in two boxes of four lines, pulled larger by the corner, the same edge as a single line."
     }
   },
   "part:WaterfallChart": {
@@ -184,6 +509,32 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Seven steps from revenue to profit with a glass that says 2.2 times; in a hand they lie down and the glass becomes a dashed line with words. What goes out is coral now, as in every sibling."
+    }
+  },
+  "part:center/CenterFrame": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Law, strategy, connected companies and offices stand in one frame, each with its own light and its choices in the bar."
+    }
+  },
+  "part:center/CenterNav": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The part of the center first, then its pages, and a search of the center alone at the end; at 390 two choosers and the search."
+    }
+  },
+  "part:center/SeveralCompanies": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Opened from the control tower at both widths: that totals come only from an approved report is said before anything is ticked."
     }
   },
   "part:charts/Bars": {
@@ -195,6 +546,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Seven customers with a name over three lines, a loss that runs the other way from one common nought, an unknown hatched and a nought left bare; in a hand the bar goes under its name and keeps the full width."
     }
   },
   "part:charts/ChartFrame": {
@@ -206,6 +562,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Head, unit, key and the button of the table keep their places in both languages; empty says its sentence over an outline of columns, a failure gives its place to the broken current and one button."
     }
   },
   "part:charts/Columns": {
@@ -217,6 +578,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Twelve months, two hundred days, a loss, a plan cut across, two months unknown: each is told at a glance. The small one now draws its line at the month it reads and names it, before it lay at the highest."
     }
   },
   "part:charts/Course": {
@@ -228,6 +594,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The last figure hangs on the end of the line, below it where the head has no room; pushed far off by two hundred days it is now tied by a stem. A gap stays open and a single month stands on nought."
     }
   },
   "part:charts/Flow": {
@@ -239,6 +610,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Three doors into revenue and four ways out, thickness on one scale, net profit the only lime. On white and black every plate is read; a link without a figure is hatched and the note now calls it so."
     }
   },
   "part:charts/FrameActs": {
@@ -250,6 +626,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Compare, records and table stand at the end of the head and grow to 44 under a finger; the chosen one is filled. In a chart with neither head nor key the button shares the foot with the notes."
     }
   },
   "part:charts/HueDefs": {
@@ -261,17 +642,27 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Nothing of it is seen by itself: the wave for now and the hatch of plan, unknown and loss came out alike in columns, slices, bands and stations over both grounds."
     }
   },
   "part:charts/Network": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Who hands work to whom, as bands with counts on their ends; where the server named a link without a number the band is hatched and the note below tells which."
+      "why": "Who waits for whom, as chips in the columns the work passes through and arrows that are thicker where more is handed over; a way back runs round the outside, and in a hand each chip says in words whom it hands to."
     },
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Six stations and a way back round the outside, 71 thicker than 9, arrows turned with the language; at 375 it becomes six cards that say to whom and how many. The words of the maker were put right."
     }
   },
   "part:charts/Plot": {
@@ -283,6 +674,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Ticks of 0, 50B, 200B and 100K round and short, months thinned to every second and third in a hand with the latest always kept; one nought makes the field low instead of an empty box."
     }
   },
   "part:charts/Points": {
@@ -294,6 +690,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Goal and middle part the field; circle, square and diamond tell the groups without a hue. A name of sixty letters is left to the pointer and the table rather than laid over its neighbour."
     }
   },
   "part:charts/Radar": {
@@ -305,6 +706,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Two teams over six measures, one solid and one dashed, both scores written at each corner so no length has to be guessed; the missing score breaks the web, two measures become plain bars."
     }
   },
   "part:charts/RangeStrip": {
@@ -316,6 +722,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The whole of the two hundred days in a groove under the drawing with a grip at each end, black on chalk and white on black; at 375 it is taller and still shows the four swells of the year."
     }
   },
   "part:charts/SmallMultiples": {
@@ -327,6 +738,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Eight categories on one scale, so gifts lie flat under skin care as they should; each keeps the hue it has in the pile above it, and a name of two lines pushes no field out of its row."
     }
   },
   "part:charts/Spark": {
@@ -338,6 +754,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "White or green in the height of a word, a gap left open, a dot at the end on the side of time in Arabic too, a dash where nothing was measured. It never pretends to be read exactly."
     }
   },
   "part:charts/Stacks": {
@@ -349,6 +770,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Eight parts in twelve piles keep their order and hue, the month that still runs is hatched through; margins stand beside each other, and in a hand turn into strokes at their height."
     }
   },
   "part:charts/Timeline": {
@@ -360,6 +786,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Today cuts through all five undertakings; what is done is solid even where it ran ahead of the day, what is agreed is hatched, a signature is a dot and the one without a date is named beneath."
     }
   },
   "part:charts/Treemap": {
@@ -371,6 +802,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The first customer is a third of the field and looks it. Names on the paler tiles were white at 2.8 to 1 on chalk and are black now at 4.5 and more; the smallest speak when pointed at."
     }
   },
   "part:current/Laps": {
@@ -382,6 +818,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "64 stops short, 100 closes in teal, 423 lies as four rings with a black end on the fifth, nought is an empty groove and the unknown a ring of strokes: five states nobody mixes up."
     }
   },
   "part:current/Streams": {
@@ -393,6 +834,39 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Five kinds of goods swell together towards August; the month not over is hatched to its edge with a ring on every seam, and two months known in part are left out as hatched posts, no guess across."
+    }
+  },
+  "part:enterprise/ViewBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Late orders with their days as coral bars, and what is unexplained by its age: a name, what it counts, then the rows."
+    }
+  },
+  "part:enterprise/blocks/CourseBlock": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Advertising and orders of the shops over thirty days with three numbered days on it that are told under the drawing."
+    }
+  },
+  "part:enterprise/opening/BigFigure": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "84,744 dinars lead marketing and 2 stands on a sky block of supply: the same figure at the size its piece allows."
+    }
+  },
+  "part:frame/BarField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Which books, which measure or which connection stands in the bar as one more pill, seen on the ABC and on connecting; long Arabic names keep their arrow."
     }
   },
   "part:frame/CenterLight": {
@@ -404,6 +878,25 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Rings for the law, dots for the offices, threads for the strategy at the foot of the rail, faint enough that no name is read over them."
+    }
+  },
+  "part:frame/InBar": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The act of the page stands at the end of the row of its pages on users and on costs, so the first figure begins under two rows."
+    }
+  },
+  "part:frame/KeptMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A star at the end of the row in the strategy; its window says what a view keeps, that only you see it, and how one is named."
     }
   },
   "part:frame/PageAbout": {
@@ -415,6 +908,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One round mark at the far end of the row says what the page is for; nothing of it is over the figures at any width."
     }
   },
   "part:frame/PageMap": {
@@ -426,6 +924,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Search over everything lies on top and has the keyboard at once; the pages of the chosen center stand on black with its threads behind them."
     }
   },
   "part:frame/PagesRow": {
@@ -437,6 +940,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Ten names of administration on one line with the open one lit and the rest under one word; at 390 two names and the word."
     }
   },
   "part:layout/Gripping": {
@@ -448,6 +956,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "On the home page the lime piece reaches into the corner of the sales; at 390 both are whole and stand in the order of reading."
     }
   },
   "part:layout/LeadArea": {
@@ -459,6 +972,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The cash plan: the day it falls under nought at the size of a lead, its amount, and the water line with money in and out under it on one piece."
     }
   },
   "part:layout/ListAndReading": {
@@ -470,6 +988,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Invoices: customer, day and amount at the side, the chosen one in coral beside them; at 390 each is a card with its day in front."
     }
   },
   "part:layout/NeedsYou": {
@@ -481,6 +1004,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What is to be invoiced on sales: 149 as as many dots, who waits longest and since when, and one black button."
     }
   },
   "part:layout/Piece": {
@@ -492,6 +1020,25 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "One outline around a cut corner and a neighbour that reaches in, its edge lit above in dark and drawn by white alone in light."
+    }
+  },
+  "part:layout/RecordActs": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the head of an invoice and of a delivery: before, after, where one is among the 25, and the question; they take the ink of the block."
+    }
+  },
+  "part:layout/Register": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The work of everybody in the law: the counts by day as dots over the same rows, what nobody has on lime beside them, and filters between the two."
     }
   },
   "part:layout/RoundWay": {
@@ -503,6 +1050,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the cut corner of net profit and of the river; the arrow leans to the other side in English and the block under it stays empty."
     }
   },
   "part:layout/RowLine": {
@@ -514,6 +1066,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A tax that falls due on the cash plan: day in its box, name with its period under it, amount with its hatched share at the end."
     }
   },
   "part:layout/SheetPart": {
@@ -525,6 +1082,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What changed at the sources: a name, a line that says what is asked, then rows; no line is ruled around it."
     }
   },
   "part:layout/Tile": {
@@ -536,6 +1098,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Net profit in violet and what was collected in azure on the home page, each with its own drawing and its change; no two of them alike."
     }
   },
   "part:layout/TileGrid": {
@@ -547,6 +1114,53 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Advisers without a task beside accounts nobody confirmed: two halves of one height, and a table takes the whole row in supply."
+    }
+  },
+  "part:legal/DaysAway": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Twelve days ago in coral, tomorrow in amber, in 31 days quiet: the day itself stands over it and the colour is only for what presses."
+    }
+  },
+  "part:legal/FactList": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What is known of an account on users and of a connection: names in the third ink, values beside them, a sentence under the value it explains."
+    }
+  },
+  "part:legal/FilterBar": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Kind, state, currency and order of the cases say name and choice in one capsule each; at 390 the search has the line and the rest one button."
+    }
+  },
+  "part:legal/FoldedPart": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Products without a limit under the stock and how this was decided under the matters: one line with its arrow that says what lies in it."
+    }
+  },
+  "part:legal/FormFields": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Recording a risk: words first, then how grave and how likely, the rest folded by name; what is needed is now said at each box and the hand is led to the first."
+    }
+  },
+  "part:legal/LegalDialog": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Its name, the fields and what will happen beside the two ways out; at 390 the fields no longer run into that sentence."
     }
   },
   "part:legal/LegalPage": {
@@ -558,6 +1172,32 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Risks and transfer pricing with their company in the bar; without one the act or the person to ask is the page, as its sentence says."
+    }
+  },
+  "part:legal/LegalTrail": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The way back from the price rules to commerce is one small arrow with the name of where it leads, over the row and not a chain of names."
+    }
+  },
+  "part:legal/ListNotes": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "That there is no total of these unless it is said stands once under the list of the law and of tax, small and with its sign."
+    }
+  },
+  "part:legal/ModuleTabs": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Markets, recalls, reports and makers with a line under the open one, and the filter or the search of the list in the same row."
     }
   },
   "part:legal/NothingYet": {
@@ -569,6 +1209,74 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The price rules on their first day: the sentence in the size of a lead, threads around a free place, two ways to begin and the shape of the table below."
+    }
+  },
+  "part:legal/OpenableLink": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The number of a case and the name a shop gave to an article: it is the name itself that opens, under a fine line."
+    }
+  },
+  "part:legal/OpeningRows": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Checks of the books: the one with remarks is open and shows its entries, the four without are one line; a treaty opens in its place."
+    }
+  },
+  "part:legal/RefusalNote": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Over the ways out of a form and under the choice of companies: why it was not done, on one tinted ground with its sign."
+    }
+  },
+  "part:legal/RowList": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What each kind of setting is for in three columns, and what changed at a source in full rows with its state at the end."
+    }
+  },
+  "part:legal/RowsField": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The steps of a procedure: one line on when to use them, one button to begin, and as many rows as somebody adds."
+    }
+  },
+  "part:legal/TickList": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Which companies stand side by side: two boxes with whole names, each a line of 44, and no box one could not tick."
+    }
+  },
+  "part:legal/TwoLanguages": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Two boxes beside each other, the language one reads in first; the one that is empty and needed is marked by itself."
+    }
+  },
+  "part:legal/WhatItNeeds": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What discovery needs from outside is one closed line at its very foot, beside how the figures are worked out."
+    }
+  },
+  "part:legal/work/HandOn": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "To give it to a person where nobody has it, to somebody else where one has: a quiet word at each row of the work."
     }
   },
   "part:marks/Capsules": {
@@ -580,6 +1288,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Five companies against four goals in one look: 7% is a sliver with its figure outside, 118% wears a second rim in lime or black, and the unmeasured one is hatched with its word on a plate."
     }
   },
   "part:marks/Climb": {
@@ -591,6 +1304,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A year comes together from the corner up and leaves the dashed stair of last year behind from June on; with losses it steps down in coral, and a month without a figure floats hatched at its place."
     }
   },
   "part:marks/DoorMark": {
@@ -602,6 +1320,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In the settings of the workforce four blue doors stand open on the black corridor, the group with two leaves, and five plans in dashes wait below; at 390 each keeps its size beside its button."
     }
   },
   "part:marks/Posts": {
@@ -613,6 +1336,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In a violet block the month now is white, on black it is lime with waves, and the line of what was collected runs over the posts; a loss hangs under nought with a stem from its figure."
     }
   },
   "part:marks/Ranks": {
@@ -624,6 +1352,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Four quarters read from left to right with the names at the end where the race ended; every crossing is followed without a finger, a shop that dropped out in the last quarter is named at the foot."
     }
   },
   "part:marks/Stretch": {
@@ -635,6 +1368,18 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Whole, hatched in its hue, hatched in grey, a dashed outline and a bare groove lie one below the other and each means one thing only, the same on chalk as on black."
+    }
+  },
+  "part:records/Share": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Under an amount in the accounts and on the cash plan, hatched where it is an estimate, against the largest of its column."
     }
   },
   "part:strategy/ChartFigure": {
@@ -646,6 +1391,32 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "In an incident the sentence under the name says that the last month is unfinished and the dashes show it; days and currency stand opposite the name, how it is read is folded at the foot."
+    }
+  },
+  "part:strategy/FactValue": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The counts of what calls for action on the tower: a figure on its tinted round, and a dot where something runs and nothing is counted."
+    }
+  },
+  "part:strategy/FreshNote": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Until which day a finding of the tower holds is one quiet line under its name."
+    }
+  },
+  "part:strategy/SaidLines": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What the costs of the offices contain and leave out: short sentences under each other, without points and without boxes."
     }
   },
   "part:strategy/ScatterPlot": {
@@ -657,6 +1428,25 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Six numbered marks and a list that opens with the same numbers, so a name of eight words costs the field nothing; the one with half its figures is said to be missing under the drawing."
+    }
+  },
+  "part:ui/DateRange": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "From and to with the way between them; on a phone the way now runs from box to box at the end where no label stands."
+    }
+  },
+  "part:ui/DirectionMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A small triangle up or down before the percentage, never without its sign, in the ink of the block it is on."
     }
   },
   "part:ui/DropMenu": {
@@ -668,6 +1458,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "The person, the state of the data and the rest of the pages open from it, under their button and inside the window at 390."
     }
   },
   "part:ui/FigureText": {
@@ -679,6 +1474,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Ten million in the lead of the stock and ten in a cell of the skills are one hand; the point stands where the eye looks for it."
     }
   },
   "part:ui/FirstShape": {
@@ -690,6 +1490,25 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Under an empty register of filings lie the outlines of its rows, and of a matrix under the transfer prices; faint, and gone with the first entry."
+    }
+  },
+  "part:ui/NoteLine": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What an anomaly of the advertising means, cut after two lines with a word for the rest, under the drawing it belongs to."
+    }
+  },
+  "part:ui/NoteMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What each class of the ABC means and which figures were used, each a sign and a few words that open."
     }
   },
   "part:ui/Progression": {
@@ -712,6 +1531,67 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Threads that part around a free place where nothing is yet, and torn ends in coral where the way back from a connection failed."
+    }
+  },
+  "part:workforce/WorkforceRegion": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "What waits on lime, where the work stands as four rows of dots beside it, and what is on you in orchid below."
+    }
+  },
+  "part:workforce/shared/StateMark": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Something is missing in amber with its sign on the skills, done in plain words on the work: a colour only where one is asked."
+    }
+  },
+  "part:workforce/shared/WhoFace": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A face with its small sign of what it does in the building, letters in a ring for a person, from 24 to 90."
+    }
+  },
+  "part:workforce/shared/WhoLine": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Face, name and duty in one line, black on lime where the chief of finance hands it over, quiet beside a skill."
+    }
+  },
+  "steps:Funnel": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "41,200 visits narrow to 6,180 through a wedge that says 15 per cent of the step before; the step nobody counted is a hatched bar, and the one after it claims no share. Stands in both grounds."
+    }
+  },
+  "steps:Stations": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "A guardrail in three ticks beside its rule and a recall whose way turns lime at the inquiry and hatched beyond it; at 390 the way runs down the page with date and person at every stop."
+    }
+  },
+  "steps:Waterfall": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "Seen in the consolidated line of bank and cash in blue at 1440 and lying at 390, and with a hole, a loss under nought and a sum that does not meet its total: each says so in line and words."
+    }
+  },
+  "tabs:DateFilterSheet.taxBasis": {
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-30",
+      "words": "With or without tax stands beside the currency at the foot of the sheet, two words in one capsule, the chosen one lit; nothing moves before it is applied."
     }
   }
 }

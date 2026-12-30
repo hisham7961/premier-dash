@@ -10,6 +10,7 @@ const props = defineProps({
     id: { type: String, default: null },
     disabled: { type: Boolean, default: false },
     placeholder: { type: String, default: null },
+    invalid: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:modelValue']);
 
@@ -39,7 +40,8 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
         :id="id"
         ref="box"
         class="select"
-        :class="{ 'select--chosen': said !== null }"
+        :aria-invalid="invalid ? 'true' : null"
+        :class="{ 'select--chosen': said !== null, 'select--wrong': invalid }"
         :value="modelValue"
         :disabled="disabled"
         :aria-labelledby="$attrs['aria-label'] ? null : label"
@@ -77,6 +79,7 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
 }
 .select:hover:not(:disabled) { background-color: var(--well-lit); }
 .select:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
+.select--wrong { border-color: var(--critical); background-color: color-mix(in srgb, var(--critical) 7%, transparent); }
 .select:disabled { color: var(--text-3); border-color: transparent; background-color: var(--control); box-shadow: none; cursor: not-allowed; }
 .select option { background: var(--float); color: var(--text); }
 .select optgroup { font-weight: var(--weight-name); color: var(--text-2); }

@@ -54,7 +54,7 @@ const isMany = computed(() => squares.value.length > 31);
 .asked__days { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-1); padding: var(--space-1); color: var(--mark); direction: ltr; }
 .asked__days i > * { block-size: 100%; }
 .asked__days--many { gap: 0; }
-.asked__days i { block-size: var(--space-6); border-radius: var(--space-2); background: var(--mark); }
+.asked__days i { block-size: var(--space-6); border-radius: var(--corner-mark); background: var(--mark); }
 .asked__days--many i { border-inline-end: 1px solid transparent; border-radius: 0; background-clip: padding-box; }
 .asked__days .is-late { background: var(--coral-hue); }
 .asked__days .is-left { overflow: hidden; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 55%, transparent); }

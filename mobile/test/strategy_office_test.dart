@@ -397,12 +397,15 @@ void main() {
         expect(screen.says(words), isTrue, reason: words);
       }
       final closed = screen.lines.indexOf('Not open to you');
-      expect(screen.lines.sublist(closed), contains('Competitors'));
+      expect(screen.lines.sublist(closed).join('\n'), contains('Competitors'));
       expect(
         screen.says('4 points are not known: 2 Dec 2026, 3 Dec 2026, 4 Dec 2026 and 1 more.'),
         isTrue,
       );
 
+      // What could not be said is a line that counts it, and opens on its names.
+      await screen.tap('What is not known');
+      expect(screen.says('Could not say anything of these days'), isTrue);
       await screen.tap('What it was written from');
       expect(screen.says('Last read'), isTrue);
     },
@@ -467,11 +470,13 @@ void main() {
         'POST $_at/briefs/9/tasks': {'data': <String, dynamic>{}},
       },
     );
-    final fact = rowsOf(
-      rowsOf(mapOf(_whole()['data'])['sections'])
-          .lastWhere((one) => rowsOf(one['facts']).isNotEmpty)['facts'],
-    ).last;
+    final section = rowsOf(mapOf(_whole()['data'])['sections'])
+        .lastWhere((one) => rowsOf(one['facts']).isNotEmpty);
+    final fact = rowsOf(section['facts']).last;
 
+    // A part of the brief opens on its points, and a point on what can be made of it.
+    await screen.tap('${mapOf(section['title'])['text']}');
+    await screen.tap('${mapOf(fact['said'])['text']}');
     await screen.tap('Follow up');
     await _choose(screen, 'What should come of it?', 'A question for a decision');
     await _choose(screen, 'What kind of decision', 'Investment');
@@ -547,8 +552,7 @@ void main() {
     expect(screen.says('No daily brief has been written yet'), isTrue);
 
     await screen.tap('Have one written');
-    await _choose(screen, 'Which one', 'Daily');
-    await screen.tap('Have it written');
+    await screen.tap('Daily');
     expect(_sent(screen).single.body, {'kind': 'daily'});
     // One that is on its way is not asked for again.
     expect(screen.lines, isNot(contains('Have one written')));
@@ -583,8 +587,7 @@ void main() {
       },
     );
     await screen.tap('Have one written');
-    await _choose(screen, 'Which one', 'Weekly');
-    await screen.tap('Have it written');
+    await screen.tap('Weekly');
     expect(looks, 1);
 
     const away = [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused];
@@ -618,8 +621,7 @@ void main() {
       },
     );
     await screen.tap('Have one written');
-    await _choose(screen, 'Which one', 'Weekly');
-    await screen.tap('Have it written');
+    await screen.tap('Weekly');
     expect(screen.says('The brief could not be written.'), isTrue);
     expect(screen.lines, contains('Have one written'));
   });
@@ -640,8 +642,8 @@ void main() {
         }),
       },
     );
-    expect(screen.lines, contains('Critical in the last two days'));
-    expect(screen.lines, contains('Two parts could not be asked.'));
+    expect(screen.lines, contains('Critical in the last two days: Two parts could not be asked.'));
+    await screen.tap('Critical in the last two days: Two parts could not be asked.');
     expect(screen.lines, contains('Last looked 22 Dec 2026, 08:10'));
   });
 
@@ -780,7 +782,11 @@ void main() {
     'written briefs are narrowed by what nobody took on, and what was sent says its way',
     (tester) async {
       final screen = await _open(tester, 'strategy.briefings', at: {'answered': 'no'});
-      expect(screen.asked.last.query, containsPair('answered', 'no'));
+      // The piece that leads counts them as well, and asks for the first page of each list.
+      expect(
+        screen.asked.where((one) => one.path == '$_at/briefs' && one.query['answered'] == 'no'),
+        hasLength(2),
+      );
       // Two grave ones are told apart by what they are about.
       expect(screen.lines, contains('The site with our price list stopped answering.'));
 

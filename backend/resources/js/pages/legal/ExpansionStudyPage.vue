@@ -176,7 +176,7 @@ const changedIn = (version) => (version.changed.length === 0
                 <li v-for="problem in one.details" :key="problem.code">{{ inLanguage(locale, problem.en, problem.ar) }}</li>
               </ul>
               <ResourceState v-else :resource="matrix" :rows="8">
-                <PlacesBoard v-if="something" :comparison="comparison" :writable="writable" @open="(subject) => table.show(subject)" @record="write" />
+                <PlacesBoard v-if="something" :comparison="comparison" :writable="writable" @open="({ subject, place }) => table.show(subject, place)" @record="write" />
                 <template v-else>
                   <p class="quiet">{{ t(compared.length === 0 ? 'legal.expansion.nothingToCompare' : 'legal.expansion.nothingLookedUp') }}</p>
                   <UiButton v-if="mayRecord && compared.length > 0" class="begin" :variant="first && recordsFor(first.id) ? 'secondary' : 'primary'" @click="write()">{{ t('legal.expansion.record') }}</UiButton>

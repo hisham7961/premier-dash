@@ -19,18 +19,21 @@ import 'board_words.dart';
 Json? _factOf(Object? facts, String key) =>
     mapOrNull(rowsOf(facts).where((one) => one['key'] == key).firstOrNull?['more']);
 
+/// What the engine of projects and the simulation said of each option, where they said anything.
+List<({Json option, Json? more, Json? change})> workedOptions(Json session) => [
+  for (final option in rowsOf(mapOf(session['version'])['options']))
+    (
+      option: option,
+      more: _factOf(session['facts'], 'money.${option['key']}'),
+      change: _factOf(session['facts'], 'whatif.${option['key']}'),
+    ),
+].where((one) => one.more != null || one.change != null).toList();
+
 /// What each option may bring or cost: in the likely case, in a bad and a good one. Worked out by the
 /// engine of projects, never drawn into one figure. Null where nothing was worked out.
 Widget? moneyOfOptions(BoardWords words, Json session, {bool isWhole = false}) {
   String word(String key, [Json? args]) => words('money.$key', args);
-  final worked = [
-    for (final option in rowsOf(mapOf(session['version'])['options']))
-      (
-        name: '${option['name']}',
-        more: _factOf(session['facts'], 'money.${option['key']}'),
-        change: _factOf(session['facts'], 'whatif.${option['key']}'),
-      ),
-  ].where((one) => one.more != null || one.change != null).toList();
+  final worked = workedOptions(session);
   final lines = [
     for (final line in const ['base', 'worst', 'best', 'lowest_cash'])
       if (worked.any((one) => one.more?[line] != null)) line,
@@ -47,7 +50,7 @@ Widget? moneyOfOptions(BoardWords words, Json session, {bool isWhole = false}) {
       items: [
         for (final one in worked)
           Compared(
-            title: isolated(one.name),
+            title: isolated('${one.option['name']}'),
             lines: [
               for (final line in lines)
                 said(
@@ -76,7 +79,7 @@ Widget? moneyOfOptions(BoardWords words, Json session, {bool isWhole = false}) {
       for (final one in worked)
         if (mapOrNull(one.more?['figures']) case final figures? when figures['cases'] != null)
           Folded(
-            title: word('work', {'what': isolated(one.name)}),
+            title: word('work', {'what': isolated('${one.option['name']}')}),
             children: [ProjectFigures(figures)],
           ),
   ]);

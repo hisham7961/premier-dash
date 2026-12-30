@@ -57,7 +57,6 @@ table { width: 100%; border-collapse: collapse; font-size: var(--type-1); line-h
 th, td { padding: var(--space-3) 0; padding-inline-end: var(--space-4); text-align: start; vertical-align: top; }
 thead th { font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
 tbody th { font-weight: 500; color: var(--text); }
-tbody tr > * { border-block-start: 1px solid var(--border); }
 td { white-space: nowrap; color: var(--text); }
 .silent { color: var(--text-muted); }
 /* A bead for each rule, and a ring where the rules say nothing. */

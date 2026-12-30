@@ -71,7 +71,7 @@ const reading = computed(() => (shown.value === null ? null : props.read(shown.v
 /** The reader points at one, or chose it: the others step back. Before that nothing does, also where the page opens with one of them read. */
 const asked = computed(() => near.value !== null || isAsked.value || (at.value !== null && hasChosen.value && !props.rests));
 /** While nobody asks, the name under the mark is enough and the figure is as short as it may be. Where the name has no room there, it stands beside the figure. */
-const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames && (props.isTime || written.value.has(shown.value)));
+const isBrief = computed(() => !asked.value && Boolean(reading.value?.brief) && !props.noNames && written.value.has(shown.value));
 const wordsOf = ({ name, note, lines }) => [name, lines[0]?.text, lines[1]?.text, note].filter(Boolean).join(' ').length * 7.2 + 30;
 /** On a narrow screen a figure with much beside it takes two lines, and has the room for both from the start. */
 const over = computed(() => (props.head > 0 && width.value < 480 && Array.from({ length: props.count }, (_, index) => wordsOf(props.read(index))).some((wide) => wide > width.value + 40) ? props.head + 16 : props.head));

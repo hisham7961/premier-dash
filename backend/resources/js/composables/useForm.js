@@ -1,7 +1,7 @@
 /*
  * One form: what its boxes hold, sending them, and why each was not taken.
  *
- * A reason that names a box is said under it, and everything else at the foot of the form. What was
+ * A reason that names a box is said under it, what is still needed as well, and everything else at the foot of the form. What was
  * typed stays on screen when the server refuses. `ActForm` draws it in a dialog and `PlainForm` on
  * the page.
  */
@@ -12,6 +12,7 @@ import { notChosen, openWith, sendable, shownFields, stillNeeded } from '../lib/
 import { refusedFields } from '../lib/refusals.js';
 import { useAct } from './useAct.js';
 import { useI18n } from '../i18n/index.js';
+import { useNeeded } from './useNeeded.js';
 import { useUiStore } from '../stores/ui.js';
 
 /** @param {{fields: Array, held: object, send: Function, said: string|Function|null}} form a component's props */
@@ -21,20 +22,22 @@ export function useForm(form) {
     const values = ref({});
     const errors = ref({});
     let opened = '{}';
+    const needed = useNeeded(() => form.fields, values, errors);
 
     function open() {
         forget();
-        errors.value = {};
+        needed.forget();
         values.value = openWith(form.fields, form.held);
         opened = JSON.stringify(values.value);
     }
 
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
     async function submit() {
-        errors.value = {};
+        needed.forget();
         const lacks = [['needed', stillNeeded(form.fields, values.value, t('legal.frame.inEnglish'))], ['unchosen', notChosen(form.fields, values.value)]].filter(([, labels]) => labels.length > 0);
 
         if (lacks.length > 0) {
+            needed.ask();
             refusals.value = lacks.map(([why, labels]) => t(`legal.form.${why}`, { fields: formatList(labels, locale.value) }));
 
             return null;

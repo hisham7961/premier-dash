@@ -27,7 +27,7 @@ const { t, locale } = useI18n();
 sayFiguresAreSupposed();
 const word = (key) => t(`strategy.group.options.${key}`);
 const numberOf = (metric) => (isAvailable(metric) ? Number(metric.value) : 0);
-/** By currency, the one most of them are in first; what has no sum yet stands last. */
+/** By currency, the one most of them are in first; what has no sum yet stands last. In each what is asked for stands before the drafts. */
 const groups = computed(() => {
     const by = new Map();
     for (const one of props.options) {
@@ -38,7 +38,7 @@ const groups = computed(() => {
     return [...by].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1].length - a[1].length).map(([currency, list]) => {
         const most = Math.max(0, ...list.flatMap((one) => [numberOf(one.need), numberOf(one.need_at_worst)]));
 
-        return { currency, lines: list.map((one) => ({
+        return { currency, lines: [...list].sort((a, b) => (b.state === 'asked') - (a.state === 'asked')).map((one) => ({
             one, begins: monthOf(one.begins_in, locale.value), worst: isAvailable(one.need_at_worst) ? one.need_at_worst : null,
             about: formatFacts([t(`strategy.group.acts.${one.act}`), t(`strategy.group.subjects.${one.subject}`), countryName(one.country, locale.value)].filter(Boolean), locale.value),
             wide: most > 0 ? (numberOf(one.need) / most) * 100 : 0, tail: most > 0 ? (Math.max(0, numberOf(one.need_at_worst) - numberOf(one.need)) / most) * 100 : 0,

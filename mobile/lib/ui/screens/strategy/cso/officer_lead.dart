@@ -151,15 +151,7 @@ class _Light extends StatelessWidget {
   Widget build(BuildContext context) {
     final hue = hueOfWork(state, context.hues);
 
-    return Container(
-      height: high,
-      width: wide,
-      decoration: BoxDecoration(
-        color: hue?.hue,
-        border: hue == null ? Border.all(color: context.shades.text3) : null,
-        borderRadius: BorderRadius.circular(high / 2),
-      ),
-    );
+    return Container(height: high, width: wide, decoration: bead(context, hue?.hue));
   }
 }
 

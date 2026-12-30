@@ -112,7 +112,8 @@ Time runs from left to right in both languages, everything else with the reading
 
 <Balance :days="[{ key, name, short, balance: '2980000', in: '41000', out: '38500', to }]" :ahead="[{ key, name, short, low, middle, high }]" />
 
-<!-- sign 1 or -1 for a step, 0 for a total; the value has no sign. The small half is magnified and says by how much; glass=false leaves that out -->
+<!-- sign 1 or -1 for a step, 0 for a total; the value has no sign. The small half is magnified and says by how much; glass=false leaves that out.
+     A step down is coral, as what went out is everywhere; the cost of goods takes colour: 'amber', a step that is no money out its own hue -->
 <Waterfall :steps="[{ key: 'rev', name: 'Revenue', value: '1744916.709', sign: 0 }, { key: 'cogs', name: 'Cost of goods', value: '935303.300', sign: -1 }]" />
 
 <!-- parts open under a line, v-model:opened holds their keys; change in per cent, isBetter says whether that is good -->
@@ -201,7 +202,7 @@ Pointer, finger and arrow keys move over it, Enter opens. `v-model:near` ties a 
   of a column `footOf(hue)`; on hatching and across several bands a word has a plate of the tile behind it.
 - The build writes `:dir(rtl)` as the language of the page, and a field over time runs from the left in both languages: a rule that mirrors names such a
   field out, `:where(.plot:not([dir='ltr']))`.
-- **The bubble belongs to one mark.** Where it stands higher than its neighbours a stem goes down to the mark it speaks of.
+- **The bubble belongs to one mark.** Where it stands higher than its neighbours a stem goes down to the mark it speaks of. The tag at the end of a `Course` as well.
 - Nothing is dimmed before somebody points.
 - `Posts` takes `ends` where a long row of days names its first, its last and some between them.
 

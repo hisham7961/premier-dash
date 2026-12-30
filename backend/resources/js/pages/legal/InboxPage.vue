@@ -39,10 +39,12 @@ import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
+import { itIsTheirs } from '../../composables/useMayAct.js';
 import { useNamedRow } from '../../composables/useNamedRow.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
+itIsTheirs();
 const auth = useAuthStore();
 const selection = useFilterStore();
 

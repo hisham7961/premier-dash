@@ -49,7 +49,7 @@ const notes = computed(() => {
         rests ? word('rests', { of: formatList(Object.entries(rests).map(([basis, count]) => `${word(`bases.${basis}`)} ${number(count)}`), locale.value) }) : null,
         rate ? word('rate', { percent: formatPercent(rate.percent, { locale: locale.value, decimals: Number(rate.percent) % 1 === 0 ? 0 : 2 }), source: rate.source ?? word('noSource') }) : word('noRate'),
         rates.length > 0 ? word('ratesOf', { day: formatDate(rates[0].on ?? start, locale.value) }) : null,
-        unknown.value.length > 0 ? t('strategy.parts.compare.unknown', { what: formatList(unknown.value, locale.value) }) : null,
+        unknown.value.length > 0 ? `${t('strategy.parts.compare.unknown', { what: formatList(unknown.value, locale.value) })}.` : null,
         ...why,
         ...nought.map((one) => inLocale(one, 'said', locale.value)),
         props.figures.cases_in_order === false ? word('notInOrder') : null,

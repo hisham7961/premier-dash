@@ -19,7 +19,6 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'law_drawings.dart';
 import 'law_pieces.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
