@@ -121,8 +121,8 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/ErrorsPage.vue:353`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/SyncPage.vue:457`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
@@ -623,7 +623,7 @@ Built of the new parts, and not finished:
 - `web:strategy.remedies`: paper ×1, flow ×1; first components/strategy/guard/RemedyTracks.vue:57
 - `web:strategy.health`: flow ×2, paper ×1; first components/current/Rose.vue:28
 - `web:strategy.plans`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:strategy.objectives`: paper ×1, flow ×1; first components/strategy/plans/GoalLines.vue:149
+- `web:strategy.objectives`: paper ×1, flow ×1; first components/strategy/plans/GoalLines.vue:151
 - `web:strategy.initiatives`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.capitalOptions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolio`: paper ×1, flow ×2; first components/strategy/group/WhoTheyAre.vue:114
@@ -810,7 +810,7 @@ Built of the new parts, and not finished:
 - `web:admin.roles`: finding ×1, flow ×1; first components/access/RoleRecord.vue:70
 - `web:admin.companies`: flow ×2; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×2; first components/access/Outlets.vue:68
-- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:456
+- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:457
 - `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:294
 - `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:220
 - `web:admin.ai`: paper ×1, flow ×3; first components/access/WhoAnswers.vue:96
