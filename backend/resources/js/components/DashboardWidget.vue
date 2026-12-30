@@ -93,6 +93,10 @@ const title = computed(() => {
     return names.length > 0 ? formatList(names, locale.value) : kindLabel.value;
 });
 
+/** By what a drawing groups its figure: two of the same figure on one dashboard are told apart by it. */
+const groupedBy = computed(() => (isChart(kind.value) && !named.value ? (props.widget.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`, {}, '')).filter(Boolean).map((name) => (name.startsWith('Odoo') ? name : name.charAt(0).toLowerCase() + name.slice(1))) : []));
+const by = computed(() => (groupedBy.value.length ? t('builder.by', { names: formatList(groupedBy.value, locale.value) }) : null));
+
 /** A chart needs the answer in the shape `AnalysisView` reads. */
 const result = computed(() => ({
     rows: props.widget.rows ?? [],
@@ -139,7 +143,7 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 </script>
 
 <template>
-    <Tile class="widget" :class="[`widget--${state}`, { 'is-chosen': chosen, 'is-arranged': editing }]" :wide="12" :title="title" :rank="rank" :hue="worn" :to="state === 'panel' && !editing ? route : null">
+    <Tile class="widget" :class="[`widget--${state}`, { 'is-chosen': chosen, 'is-arranged': editing }]" :wide="12" :title="title" :period="by" :rank="rank" :hue="worn" :to="state === 'panel' && !editing ? route : null">
         <template v-if="editing" #acts>
             <div class="widget__tools">
                 <button type="button" class="widget__tool widget__tool--grip" draggable="true" :title="t('builder.hold')" @keydown="byKey" @dragstart="emit('hold', $event)" @dragend="emit('drop')">
@@ -203,7 +207,7 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 .is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; margin: 0; }
 .widget__tools { display: flex; inline-size: 100%; }
 .widget__tools > :first-child { margin-inline-end: auto; }
-.widget__tool { display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: inherit; cursor: pointer; }
+.widget__tool { display: grid; flex: 0 1 32px; place-items: center; inline-size: 32px; min-inline-size: 24px; block-size: 32px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: inherit; cursor: pointer; }
 .widget__tool:hover, .widget__tool[aria-pressed='true'] { background: color-mix(in srgb, currentColor 16%, transparent); }
 .widget__tool:disabled { opacity: 0.4; cursor: default; }
 .widget__tool--grip { cursor: grab; }
