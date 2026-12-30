@@ -74,7 +74,7 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course { --dot: 16px; display: grid; gap: var(--space-3); min-inline-size: 0; }
 .course ol, .course ul { margin: 0; padding: 0; list-style: none; }
 .course__days { direction: ltr; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: end; }
-.course__days li { position: relative; display: grid; gap: var(--space-2); min-inline-size: 0; padding-block-end: 26px; }
+.course__days li { position: relative; display: grid; gap: var(--space-2); min-inline-size: 0; padding-block-end: var(--space-6); }
 .course button { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: var(--space-1); min-block-size: 44px; padding: 0 var(--space-1); border: 0; border-radius: var(--corner-small); background: none; cursor: pointer; }
 .course i { flex: none; display: block; inline-size: var(--dot); block-size: var(--dot); border-radius: var(--corner-pill); background: var(--dyed, var(--text-3)); }
 .course .is-teal { --dyed: var(--teal-hue); }
@@ -82,7 +82,7 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course .is-coral { --dyed: var(--coral-hue); }
 .course .is-mine { --dyed: var(--signal); }
 .course .is-waits { border: 2px solid var(--text-2); background: none; }
-.course__foot { display: block; block-size: 4px; margin-inline: 2px; border-radius: var(--corner-pill); background: var(--up); }
+.course__foot { display: block; block-size: 4px; margin-inline: calc(var(--space-1) / 2); border-radius: var(--corner-pill); background: var(--up); }
 .is-now .course__foot { background: var(--text); }
 .course small { position: absolute; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
 .course .is-now small { font-weight: var(--weight-name); color: var(--text); }
@@ -92,5 +92,5 @@ const point = (day) => { near.value = day.reviews.map(({ id }) => id); };
 .course__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); }
 .course__key li { display: flex; align-items: center; gap: var(--space-2); }
 .course__key i { --dot: 12px; }
-@media (max-width: 640px) { .course { --dot: 9px; } .course button { gap: 2px; padding: 0; } }
+@media (max-width: 640px) { .course { --dot: 9px; } .course button { gap: calc(var(--space-1) / 2); padding: 0; } }
 </style>
