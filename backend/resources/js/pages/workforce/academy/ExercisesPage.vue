@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import AcademyTabs from '../../../components/workforce/academy/AcademyTabs.vue';
 import ExerciseForm from '../../../components/workforce/academy/ExerciseForm.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
 import OwnCurriculum from '../../../components/workforce/academy/OwnCurriculum.vue';
 import OwnExercise from '../../../components/workforce/academy/OwnExercise.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
@@ -39,7 +40,11 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
     <RefusalNote :reasons="refusals" />
-    <div class="sets">
+    <NothingYet v-if="exercises.isFirst.value && curricula.isFirst.value" shape="paper" :text="word('none')">
+      <UiButton v-if="exercises.meta.value?.may?.teach" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton>
+      <UiButton v-if="curricula.meta.value?.may?.teach" :loading="dialog.opening.value === 'curriculum'" @click="curriculum()">{{ word('addCurriculum') }}</UiButton>
+    </NothingYet>
+    <div v-else class="sets">
       <WorkforceRegion plain :title="t('workforce.academy.pages.exercises')" :subtitle="word('ownNote')" :resource="exercises.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
         <template v-if="exercises.meta.value?.may?.teach" #actions><UiButton :variant="leads ? 'secondary' : 'primary'" :loading="dialog.opening.value === 'exercise'" @click="add">{{ word('add') }}</UiButton></template>
         <ul class="rows"><OwnExercise v-for="one in exercises.rows.value" :key="one.id" :one="one" :leads="one.id === leads" :opens="busy && opens?.id === one.id ? opens.act : null" @act="(act) => onExercise(act, one)" /></ul>

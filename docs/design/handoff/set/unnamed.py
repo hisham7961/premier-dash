@@ -25,6 +25,8 @@ for d,_,fs in os.walk(root):
 out=[]
 for f,l,b,has in rows:
     if 'about' in has or not re.search(r'\bdanger\b',b): continue
+    # What names the thing may be spread into it (`...about(row)`), or be asked in a sentence that is built before.
+    if re.search(r'\.\.\.(about|of|between|names?)\(',b) or re.search(r'\bbody: question\b',b): continue
     head=' '.join(re.findall(r'\b(?:title|body):\s*(.{0,160})',b))
     if re.search(r"\{\s*(name|title|what|who|month|paper|product|page|company|entity|from|person|subject|key|of|one|host|record|place|figure|field|rule)\b|nameOf|asWritten|\.name|\.title|saidIn|inLocale",head) or re.search(r'which\(|agreedOn\(',b): continue
     out.append((f,l,re.sub(r'\s+',' ',head)[:130]))

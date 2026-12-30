@@ -37,7 +37,7 @@ const outside = computed(() => props.worked.outside.map((one) => ({ key: one.id,
       <p class="ties__pair"><span v-for="title in one.pair" :key="title">{{ title }}</span></p>
       <UiButton v-if="forms" size="sm" @click="forms.tie({ option_id: one.option_ids[0], other_option_id: one.option_ids[1], kind: AS[one.kind] })">{{ word(`write.${one.kind}`) }}</UiButton>
     </div>
-    <RowList v-if="ties.length > 0" :rows="ties"><template v-if="forms" #acts="{ row }"><UiButton size="sm" @click="forms.untie(row.one)">{{ word('untie') }}</UiButton></template></RowList>
+    <RowList v-if="ties.length > 0" :rows="ties"><template v-if="forms" #acts="{ row }"><UiButton size="sm" @click="forms.untie(row.one, [named(row.one.option_id), named(row.one.other_option_id)])">{{ word('untie') }}</UiButton></template></RowList>
     <p v-else class="ties__none">{{ word('noTies') }}</p>
     <RowList v-if="outside.length > 0" :rows="outside" />
   </section>

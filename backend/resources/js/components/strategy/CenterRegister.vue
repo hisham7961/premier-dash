@@ -43,11 +43,14 @@ defineEmits(['lens']);
 const { t } = useI18n();
 const meta = computed(() => props.list.meta.value);
 const held = computed(() => meta.value?.total ?? (meta.value ? props.list.rows.value.length : null));
+const isFirst = computed(() => props.list.isFirst?.value === true && !props.withheld && [props.lacks ?? []].flat().length === 0);
 const says = computed(() => [...props.notes, props.withheld ? t('strategy.parts.region.withheld') : null]);
 </script>
 
 <template>
-  <Register :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
+  <!-- Nothing was ever written in it: what the page says of that, and no head, no count of nought and no filter over nothing. -->
+  <div v-if="isFirst" class="held"><slot /></div>
+  <Register v-else :label="label" :noun="label" :held="held" :notes="says" :exception="exception ? { key: 'exception', ...exception } : null" :opening="opening" :drawn="drawn" :hue="hue" :lenses="lenses" :on="on" @lens="$emit('lens', $event)">
     <template v-if="$slots.drawing" #drawing><slot name="drawing" /></template>
     <template v-if="$slots.second" #second><slot name="second" /></template>
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>

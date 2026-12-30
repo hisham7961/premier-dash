@@ -3,11 +3,18 @@
     "rethought": {
       "by": "dg0",
       "on": "2026-12-30",
-      "why": "what a list is ordered by, with its direction, in one pill"
+      "why": "The order of the rows and its direction are one field at the end of the row of filters, where a list beside its record has no headings to press; on a phone it stands in the sheet of the filters",
+      "question": "By what do these rows stand, and which end comes first?",
+      "leads": "The order in use, by name, with the arrow that turns it beside it"
     },
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on orders, purchase orders and deliveries: the field says by what the rows stand and the arrow beside it turns them. Every order it offers was asked of the server when pressed, and it takes no more room than the state before it."
     }
   },
   "part:FreshnessBanners": {
@@ -186,6 +193,22 @@
       "on": "2026-12-30"
     }
   },
+  "part:records/Slabs": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "One whole in a few large parts, each as wide as its count and textured by how far it has come, with a thin line for how many of them share something else; it chooses the list under it"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on purchase orders and with invented suggestions on reorder: solid, hatched and outlined say come, partly and not yet without a legend, and the count stands large in each. A part with nothing in it keeps its name and its nought."
+    }
+  },
   "part:records/Sums": {
     "rethought": {
       "by": "dg0",
@@ -201,11 +224,16 @@
     "rethought": {
       "by": "dg0",
       "on": "2026-12-30",
-      "why": "a small count as dots"
+      "why": "A small count as dots beside its number, so that one order and six are told apart down a column without reading"
     },
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen in the columns of orders of customers and of suppliers: the dots make a column of small numbers into something the eye compares, and the number stands beside them for who wants it."
     }
   },
   "part:ui/LongValue": {

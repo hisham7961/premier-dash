@@ -48,20 +48,20 @@ const itsBooks = computed(() => ({ name: 'legal.entity', params: { entity: entit
 </script>
 
 <template>
-  <BookDays name="checks" :days="days" />
+  <Teleport defer to="#audit-days"><BookDays name="checks" :days="days" /></Teleport>
   <ResourceState v-if="days.refused.value.length === 0" :resource="made" :rows="6">
     <template v-if="it">
       <NothingYet v-if="it.why_not" :text="unavailableText(it.why_not, t, locale)" />
       <template v-else>
         <TileGrid>
-          <Tile rank="lead" :wide="8" :title="t('legal.books.checks.lead')">
+          <Tile rank="lead" :wide="9" :title="t('legal.books.checks.lead')">
             <p class="stands big">{{ standing.word }}</p>
             <p v-if="missing" class="why">{{ isolateFigures(missing) }}</p>
             <CheckCells class="push" :findings="it.findings" :not-checked="it.not_checked" />
           </Tile>
-          <Tile hue="sky" :wide="4" :title="t('legal.books.checks.over')">
-            <p class="days"><bdi>{{ formatDateRange(it.from, it.to, locale) }}</bdi></p>
-            <p class="why">{{ t('legal.books.checks.read') }}: {{ tn('legal.books.lines', it.lines) }}</p>
+          <Tile hue="sky" :wide="3" :title="t('legal.books.checks.read')">
+            <p class="stands big">{{ tn('legal.books.lines', it.lines) }}</p>
+            <p class="why">{{ t('legal.books.checks.over') }}<br><bdi>{{ formatDateRange(it.from, it.to, locale) }}</bdi></p>
             <p class="push"><OpenableLink class="go" :to="itsBooks">{{ t('legal.books.checks.open') }}</OpenableLink></p>
           </Tile>
         </TileGrid>
@@ -82,7 +82,6 @@ const itsBooks = computed(() => ({ name: 'legal.entity', params: { entity: entit
 <style scoped>
 .stands { margin: 0; font-size: var(--type-6); line-height: var(--leading-head); }
 .why { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
-.days { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
 .checks { display: grid; gap: var(--space-3); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

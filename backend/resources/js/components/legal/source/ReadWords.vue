@@ -61,8 +61,10 @@ const none = computed(() => (words.value || notes.value.length > 0 || props.text
 
 <style scoped>
 .note { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+/* A text read from top to foot begins every line where its own language begins it. */
 .words {
     max-width: 46rem;
+    text-align: start;
     font-size: var(--type-2);
     line-height: var(--leading-read);
     white-space: pre-wrap;

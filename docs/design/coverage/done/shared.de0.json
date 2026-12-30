@@ -1,0 +1,52 @@
+{
+  "panel:AnswerTurn": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "question": "What is the answer, and what does it rest on?",
+      "leads": "The first figure of the answer on a block in the hue of its matter, with its sources on it",
+      "why": "The first figure of an answer is a block in the hue of its matter and carries what it was read from, where the sources were a list under everything. A table with one measured column draws a bar under each name, periods are written as months or days, and what the answer cost to find stands in one quiet line."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Seen on answers with figures and a table, on a refusal and on one that failed. The report with its exports stood before the answer and pushed the figure under the box; now words, violet figure with its sources, bars by customer, and the report under them. At 390 each row of the table is a name over its bar."
+    }
+  },
+  "part:StateBlock": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Where it is all a page has it takes the window: its first sentence leads, the act that begins the page stands under it, the threads in the hues of the center beside it and the outline of the page at the foot; beside other pieces it is as small as it was"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Failed, empty, narrowed to nothing, forbidden within a page and forbidden as the page were each brought up: broken, dry and gated current are told apart without reading. In a sheet at 390 the drawing stands over its words, on the bare page beside them, and only a failure offers to ask again."
+    }
+  },
+  "part:workforce/shared/WhoWorksOn": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "why": "It keeps its one line, for it is an aside to what the page is about. The office went from beside the name to under the name it belongs to, so that several employees stay apart, and the way to the work is underlined as a way."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "On the page of the strategy adviser two employees of one name stand beside each other and the office under each says which is which; at 390 they go one under the other. On the legal officer nobody works for the entity and nothing is there, not even its heading."
+    }
+  }
+}

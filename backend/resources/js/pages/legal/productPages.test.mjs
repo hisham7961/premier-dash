@@ -75,9 +75,11 @@ test('a product nobody opened a file for is not recorded anywhere, and that is n
 
     assert.match(text, /Products with a market file\n1/);
     assert.match(text, /83 are not recorded in any market\. That does not mean they may be sold\./);
-    // One product is registered in one of two markets: the other three squares say that nothing is known.
-    assert.equal(times(text, 'Not recorded'), 3);
-    assert.equal(text.match(/^Registered$/gm).length, 1);
+    // One product is registered in one of two markets. The markets looked at are named under the list, and what is not named beside a product is not recorded.
+    assert.match(text, /The markets looked at are Kuwait, Oman\. One that is not named beside a product is not recorded: no file of it is open there, and that is not permission to sell it\./);
+    assert.doesNotMatch(text, /Oman\s*(Registered|Not recorded)/);
+    assert.equal(text.match(/Kuwait\s*Registered$/gm).length, 1);
+    assert.equal(times(text, 'Registered'), 2, 'the word over the count of files, and the one product');
     assert.doesNotMatch(text, /allowed|compliant/i);
 });
 
@@ -439,9 +441,9 @@ const openProduct = (answers = {}, options, look) => visit('/legal/products/39',
 test('one product shows its markets, what it is made of now and before, and where each batch is', async () => {
     const text = await openProduct();
 
-    inOrder(text, 'Example Hand Gel 50ml', 'Markets', 'Kuwait', 'Importer', 'Registered', '20 days ago', 'Safety data sheet');
-    inOrder(text, 'Version 2', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1');
-    inOrder(text, 'Gentle on the skin', 'Kuwait', 'Not decided here', 'How a batch moved is not copied here.', 'LOT-1', '1,719');
+    inOrder(text, 'Example Hand Gel 50ml', 'Files in force', 'Kuwait', 'Importer', 'Registered', 'Next to run out', 'Safety data sheet', 'Kuwait', '20 days ago');
+    inOrder(text, 'Composition', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1', 'Version 2');
+    inOrder(text, 'Gentle on the skin', 'Not decided here', 'Kuwait', 'LOT-1', '1,719', 'How a batch moved is not copied here.');
     assert.match(text, /Sales and stock/);
 });
 

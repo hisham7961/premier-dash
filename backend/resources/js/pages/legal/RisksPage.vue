@@ -191,7 +191,7 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
       <EachCompany :meta="open.data.value?.meta" :address="register.address" :figures="each" />
       <p class="none">{{ t('legal.risk.oneByOne') }}</p>
     </ResourceState>
-    <template v-else-if="together">
+    <template v-else-if="together && !register.isFirst.value">
       <ResourceState :resource="exposure">
         <template #coming="{ state, closed }"><PageComing style="--coming-lead: 380px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
         <LeadArea
@@ -267,7 +267,7 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
       <template #default="{ rows }"><RiskTable :rows="rows" :every="every" /></template>
     </LegalRegister>
 
-    <ForecastTile v-if="mayReadMoney && !every && together && !isWithout" />
+    <ForecastTile v-if="mayReadMoney && !register.isFirst.value && !every && together && !isWithout" />
 
     <ExplainNotes :notes="[inLanguage(locale, meta?.note, meta?.note_ar), inLanguage(locale, money.caveat, money.caveat_ar), t('legal.risk.independentJudgements')]" />
 

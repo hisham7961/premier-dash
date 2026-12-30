@@ -12,6 +12,7 @@
  * a precision: if the server did not say, the column does not claim.
  */
 
+import { countryName } from './countries.js';
 import { formatFacts, quantityDecimals } from './format.js';
 import { metricDecimals } from './metric.js';
 
@@ -67,6 +68,13 @@ export function decimalsFor(metric, definition, fallbackDecimals) {
  * than as arrays.
  */
 
+/** What a group is called. A country has a name in the reader's language, and the books hold the English one beside its code. */
+export function groupName(row, dimension, locale) {
+    const [name, code] = [row?.labels?.[dimension] ?? null, row?.keys?.[dimension]];
+
+    return dimension === 'country' && locale === 'ar' && name && /^[A-Z]{2}$/.test(code ?? '') ? countryName(code, locale) : name;
+}
+
 /**
  * The label of one row: the dimension labels joined, or the time bucket for a series.
  *
@@ -84,7 +92,7 @@ export function rowLabel(row, { bucketFormatter = null, unnamed = '—', meta = 
             .map(([dimension, label]) => {
                 if (label === null || label === '') return unnamed;
                 const word = words?.[dimension]?.[label];
-                if (!word) return label;
+                if (!word) return groupName(row, dimension, locale);
                 return (locale === 'ar' ? word.ar : word.en) || label;
             }), locale);
     }

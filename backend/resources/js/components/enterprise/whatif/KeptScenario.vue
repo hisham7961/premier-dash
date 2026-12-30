@@ -85,8 +85,9 @@ const forget = () => { isForgetting.value = true; dialog.ask({ title: word('forg
 </template>
 
 <style scoped>
-.kept { display: grid; gap: var(--space-4); justify-items: stretch; }
-.kept > :first-child { justify-self: start; }
+/* A column and no grid: a block of a view asks for twelve columns, and would make them here, the head one of them. */
+.kept { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.kept > :first-child { align-self: flex-start; }
 .kept__for, .kept__method { margin: 0; line-height: var(--leading-body); }
 .kept__method { color: var(--text-3); font-size: var(--type-1); }
 </style>

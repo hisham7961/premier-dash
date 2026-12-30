@@ -9,6 +9,7 @@ import MeetingRoom from '../../../components/strategy/office/MeetingRoom.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -52,7 +53,16 @@ const open = () => run(async () => {
     <ResourceState :resource="read" :rows="6">
       <div class="office">
         <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="5"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
-        <CenterRegion v-if="running === null" :title="word('start')" :subtitle="word('startBody')">
+        <!-- Nobody met yet: the way in is all there is, and it has the window. -->
+      <StateBlock v-if="meetings.length === 0" state="empty" shape="reading" :title="word('start')" :body="word('startBody')" :retryable="false">
+        <form class="start" @submit.prevent="open">
+          <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>
+          <UiButton type="submit" variant="primary" :loading="busy">{{ word('open') }}</UiButton>
+        </form>
+        <RefusalNote :reasons="refusals" />
+        <WriteBrief v-if="hasNoBrief" @written="open" />
+      </StateBlock>
+      <CenterRegion v-else-if="running === null" :title="word('start')" :subtitle="word('startBody')">
           <form class="start" @submit.prevent="open">
             <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>
             <UiButton type="submit" variant="primary" :loading="busy">{{ word('open') }}</UiButton>

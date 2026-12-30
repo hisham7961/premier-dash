@@ -8,6 +8,7 @@
 
 import { shallowRef } from 'vue';
 import { roundDecimalString } from './money.js';
+import { daysIn, listsIn, numbersIn } from './intl.js';
 
 const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
@@ -25,7 +26,7 @@ export const tellBy = (zone) => { toldBy.value = zone || TZ; };
 export const clockInView = () => toldBy.value;
 
 function dtf(locale, options, zone = toldBy.value) {
-    return new Intl.DateTimeFormat(locale, { timeZone: zone, ...options });
+    return daysIn(locale, { timeZone: zone, ...options });
 }
 
 /**
@@ -147,7 +148,7 @@ export function formatTime(value, locale = 'en') {
 
 /** Y-m-d in the business timezone, for sending back to the API. */
 export function toApiDate(date) {
-    const parts = new Intl.DateTimeFormat('en-CA', {
+    const parts = daysIn('en-CA', {
         timeZone: TZ,
         year: 'numeric',
         month: '2-digit',
@@ -181,12 +182,12 @@ export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
     if (asString.includes('.')) {
         const [int, frac] = asString.split('.');
         const trimmed = decimals > 0 ? `${int}.${frac.slice(0, decimals).padEnd(decimals, '0')}` : int;
-        return new Intl.NumberFormat(locale, {
+        return numbersIn(locale, {
             minimumFractionDigits: decimals,
             maximumFractionDigits: decimals,
         }).format(Number(trimmed));
     }
-    return new Intl.NumberFormat(locale, {
+    return numbersIn(locale, {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
     }).format(Number(asString));
@@ -276,16 +277,17 @@ export function formatChoice(items, locale = 'en') {
 
 /**
  * A name in Latin letters stands apart in an Arabic list, or the word that joins it to the next is drawn on its wrong side. A list that
- * begins with one says first that it is read from the right, for a cell that asks its first letter would turn all of it round.
+ * begins with one says first that it is read from the right, for a cell that asks its first letter would turn all of it round. In English
+ * the names may come set apart already, and a list keeps the way it is read.
  */
 function joined(items, locale, how) {
     const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String)
         .map((item) => (locale === 'ar' && /^[A-Za-z]/.test(item) ? `\u2068${item}\u2069` : item));
 
     try {
-        const list = new Intl.ListFormat(locale, how).format(clean);
+        const list = listsIn(locale, how).format(clean);
 
-        return clean.length > 1 && list.startsWith('\u2068') ? `\u200f${list}` : list;
+        return locale === 'ar' && clean.length > 1 && list.startsWith('\u2068') ? `\u200f${list}` : list;
     } catch {
         return clean.join(', ');
     }

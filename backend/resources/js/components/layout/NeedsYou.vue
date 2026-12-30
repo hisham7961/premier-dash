@@ -4,7 +4,7 @@
  * lines. Where it grips into what leads (`grips`), the others are the lines at its foot, and a round button leads to all.
  *
  *     <NeedsYou :title="…" :items="[{ key, kind, figure, title, note, when, to, isLate }]">
- *         <template #acts="{ item }"><UiButton …>…</UiButton></template>
+ *         <template #acts="{ item }"><UiButton variant="primary" …>…</UiButton></template>
  *     </NeedsYou>
  *
  * A matter is NAMED by its `kind`, which is the heading; where it has a figure of its own that figure leads, and

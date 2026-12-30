@@ -110,7 +110,8 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
 <style scoped>
 .now__in { display: grid; align-content: start; justify-items: start; gap: var(--space-4); }
 .now__state { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); }
-.now__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; font: inherit; }
+.now__state :deep(.chip) { padding: 0; min-height: 0; border: 0; background: none; font: inherit; white-space: normal; text-align: start; }
+@media (max-width: 480px) { .now__state { font-size: var(--type-5); } }
 .now__state :deep(.chip--positive) { color: inherit; }
 .now__says { display: grid; gap: var(--space-2); justify-items: start; max-width: 68ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .now__says :deep(p) { margin: 0; }

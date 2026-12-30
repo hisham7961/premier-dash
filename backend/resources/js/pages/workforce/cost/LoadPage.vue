@@ -5,6 +5,8 @@ import CostTabs from '../../../components/workforce/cost/CostTabs.vue';
 import DataTable from '../../../components/DataTable.vue';
 import FigureStrip from '../../../components/FigureStrip.vue';
 import LeadFigure from '../../../components/LeadFigure.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import DueDay from '../../../components/workforce/shared/DueDay.vue';
@@ -38,7 +40,8 @@ const skillsOf = (row) => row.skills.map((one) => inLocale(one, 'name', locale.v
   <WorkforcePage :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
     <CostTabs />
     <ResourceState :resource="load" :rows="6">
-      <div v-if="now" class="parts">
+      <NothingYet v-if="now && now.open === 0 && now.employees.length === 0" shape="columns" :text="`${say('nothingOpen')}.`" :means="say('noEmployees')"><OpenableLink to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></NothingYet>
+      <div v-else-if="now" class="parts">
         <section class="lead" :aria-label="say('open')">
           <LeadFigure :label="say('open')" kind="count" :metric="now.open > 0 ? { state: 'ok', value: String(now.open) } : null" :statement="now.open > 0 ? null : say('nothingOpen')">
             <template v-if="now.waiting_since || now.may_be_more" #answer>

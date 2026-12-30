@@ -8,6 +8,7 @@ import AlertBanner from '../../../components/AlertBanner.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import ResourceState from '../../../components/ResourceState.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import TalkWith from '../../../components/workforce/shared/TalkWith.vue';
 import TickList from '../../../components/legal/TickList.vue';
@@ -64,13 +65,10 @@ const waits = computed(() => [
 <template>
   <WorkforcePage :title="t('workforce.talk.pages.assistant')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
-      <section v-if="mine && assistant === null" class="none">
-        <h2>{{ word('none') }}</h2>
-        <p>{{ word('noneBody') }}</p>
-        <p>{{ word('noneThen') }}</p>
+      <StateBlock v-if="mine && assistant === null" state="empty" shape="reading" :title="word('none')" :body="`${word('noneBody')} ${word('noneThen')}`" :retryable="false">
         <RefusalNote :reasons="asks.refusals.value" />
         <UiButton v-if="mine.may_ask_for_one" variant="primary" :loading="asks.busy.value" @click="ask">{{ word('ask') }}</UiButton>
-      </section>
+      </StateBlock>
       <div v-else-if="mine" class="mine">
         <div class="mine__main">
           <div v-if="mine.context === null" class="mine__waits">
@@ -111,9 +109,6 @@ const waits = computed(() => [
 </template>
 
 <style scoped>
-.none { display: grid; gap: var(--space-2); justify-items: start; max-width: 62ch; }
-.none h2 { margin: 0; font-size: var(--type-3); font-weight: 500; }
-.none p, .mine__waits p, .ticks__change p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text-muted); }
 .mine, .mine__main, .mine__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-content: start; }
 .mine__waits { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
 .ticks { display: grid; gap: var(--space-3); }

@@ -49,8 +49,8 @@ const many = computed(() => formatList([[first.value.persons, 'people'], [first.
         <p class="ahead__who"><span v-if="who">{{ who }}</span><span v-if="many">{{ isolateFigures(many) }}</span></p>
       </Tile>
     </template>
-    <template v-if="dated.length > 0" #beside="{ grips }"><Tile hue="sky" :class="{ 'is-few': dated.length < 3 }" :title="word('comingDays')" :grips="grips"><LineRows :label="word('comingDays')"><MeetingRow v-for="one in dated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
-    <template v-else-if="undated.length > 0" #beside="{ grips }"><Tile hue="amber" :class="{ 'is-few': undated.length < 3 }" :title="word('noTime')" :grips="grips"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
+    <template v-if="dated.length > 0" #beside="{ grips }"><Tile hue="sky" :class="{ 'is-few': dated.length < 3, 'is-one': others.length === 1 }" :title="word('comingDays')" :grips="grips"><LineRows :label="word('comingDays')"><MeetingRow v-for="one in dated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
+    <template v-else-if="undated.length > 0" #beside="{ grips }"><Tile hue="amber" :class="{ 'is-few': undated.length < 3, 'is-one': others.length === 1 }" :title="word('noTime')" :grips="grips"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" /></LineRows></Tile></template>
     <Tile v-if="dated.length > 0 && undated.length > 0" hue="amber" :class="{ 'is-few': undated.length < 3 }" :title="word('noTime')"><LineRows :label="word('noTime')"><MeetingRow v-for="one in undated" :key="one.id" :meeting="one" untimed /></LineRows></Tile>
   </Gripping>
 </template>
@@ -65,4 +65,6 @@ const many = computed(() => formatList([[first.value.persons, 'people'], [first.
 .is-few :deep(.one__name) { font-size: var(--type-4); font-weight: var(--weight-name); }
 .is-few :deep(.day) { inline-size: 64px; min-block-size: 64px; }
 .is-few :deep(.day strong) { font-size: var(--type-6); }
+/* A single one is as high as it says, however tall the table beside it stands. */
+.is-one { align-self: start; }
 </style>

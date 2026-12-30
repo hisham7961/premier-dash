@@ -149,8 +149,9 @@ export function useGroupForms(scope, done) {
                 send: (body) => center.post('/capital/ties', { ...body, option_id: Number(body.option_id), other_option_id: Number(body.other_option_id), language: locale.value }),
             };
         }, 'tie'),
-        untie: (tie) => dialog.ask({
-            title: word('untieTitle'), action: word('untie'), said: word('untied'), danger: true,
+        /** @param {object} tie @param {string[]} [names] what the two are called, as the row says it */
+        untie: (tie, names = null) => dialog.ask({
+            title: word('untieTitle'), about: names, action: word('untie'), said: word('untied'), danger: true,
             fields: [{ key: 'because', type: 'text', wide: true, label: word('tieWhy'), required: true }],
             send: (body) => center.delete(`/capital/ties/${tie.id}`, body),
         }),

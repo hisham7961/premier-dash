@@ -17,6 +17,8 @@ const props = defineProps({
     came: { type: Object, default: null },
     /** The work it belongs to: `{ stage, to, why }`. */
     order: { type: Object, default: null },
+    /** Its first line and the way to it, where several stand under each other. */
+    brief: { type: Boolean, default: false },
 });
 
 const { t, tn, locale } = useI18n();
@@ -34,6 +36,10 @@ const rests = computed(() => (props.came === null ? [] : [
       <OpenableLink v-if="order?.to" class="came__way" :to="order.to">{{ t('workforce.talk.came.openWork') }}</OpenableLink>
     </template>
     <p v-else-if="came.withheld" class="came__note">{{ t('workforce.talk.came.withheld') }}</p>
+    <template v-else-if="brief">
+      <p v-if="came.lines.length > 0" class="came__line">{{ isolateFigures(saidIn(came.lines[0], locale)) }}</p>
+      <OpenableLink v-if="came.to" class="came__way" :to="came.to">{{ t('workforce.talk.came.open') }}</OpenableLink>
+    </template>
     <template v-else>
       <FirstFew v-slot="{ rows }" :rows="came.lines" :most="4"><p v-for="(line, i) in rows" :key="i" class="came__line">{{ isolateFigures(saidIn(line, locale)) }}</p></FirstFew>
       <p class="came__rests"><span v-for="one in rests" :key="one">{{ isolateFigures(one) }}</span></p>
