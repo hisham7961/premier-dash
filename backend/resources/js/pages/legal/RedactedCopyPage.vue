@@ -113,7 +113,7 @@ async function make() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.redaction.title')" :subtitle="t('legal.redaction.subtitle')" whose :within="original">
+  <LegalPage :title="t('legal.redaction.title')" :purpose="t('legal.redaction.subtitle')" whose :within="original">
     <StateBlock v-if="refused" state="forbidden" :title="t('legal.document.file.withheld')" :body="refused" />
     <RecordState v-else :resource="record" :title="t('legal.document.notFoundTitle')" :body="t('legal.document.notFoundBody')">
       <template v-if="words === null">

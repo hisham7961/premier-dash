@@ -66,7 +66,7 @@ export function amongOf({ within }, { lead, tiles }) {
     const all = tileOf(tiles, within);
     const [count, of] = [placeOf(lead?.value), placeOf(all?.value)];
 
-    return count > 0 && of !== null && count <= of ? { kind: 'among', tile: lead, whole: all.title, count, of, told: [within] } : null;
+    return count > 0 && of !== null && count <= of ? { kind: 'among', tile: lead, whole: all.title, says: all.says ?? null, count, of, told: [within] } : null;
 }
 
 /** One figure stands large and another of the same matter, a number of things, is drawn under it. */

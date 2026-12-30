@@ -18,6 +18,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart' show calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
+import '../../kit/sheet.dart' show pickDay;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -441,11 +442,12 @@ class MomentField extends StatelessWidget {
   Future<void> _choose(BuildContext context) async {
     final here = formatsOf(context).clock.there(DateTime.now());
     final from = DateTime.tryParse('${value ?? ''}:00Z') ?? here;
-    final day = await showDatePicker(
-      context: context,
-      initialDate: from,
-      firstDate: DateTime.utc(here.year - 20),
-      lastDate: DateTime.utc(here.year + 5, 12, 31),
+    final day = await pickDay(
+      context,
+      title: label,
+      opensOn: from,
+      first: DateTime.utc(here.year - 20),
+      last: DateTime.utc(here.year + 5, 12, 31),
     );
     if (day == null || !context.mounted) return;
 

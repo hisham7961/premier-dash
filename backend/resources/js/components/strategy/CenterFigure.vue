@@ -10,6 +10,7 @@ import FigureValue from '../FigureValue.vue';
 import FreshNote from './FreshNote.vue';
 import LeadArea from '../layout/LeadArea.vue';
 import SaidLines from './SaidLines.vue';
+import { inOneLine } from '../../lib/bilingual.js';
 import { daysOf, sentenceOf } from '../../lib/strategy/words.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { isAvailable } from '../../lib/metric.js';
@@ -37,7 +38,7 @@ const from = computed(() => sentenceOf(props.source, locale.value));
 /** Why there is none the large figure says itself. */
 const notes = computed(() => (props.lead && !isAvailable(metric.value) ? [] : figureNotes([{ label: props.label, metric: metric.value }], { t, locale: locale.value, basis: true }).map(({ text }) => text)));
 const ofParts = computed(() => figureNotes(parts.value.map((one) => ({ label: one.name, metric: one.metric })), { t, locale: locale.value, basis: true })
-    .filter(({ text }) => !notes.value.includes(text)).map(({ text, labels, all }) => (all ? text : `${labels.join(', ')}: ${text}`)));
+    .filter(({ text }) => !notes.value.includes(text)).map(({ text, labels, all }) => (all ? text : `${inOneLine(labels, locale.value)}: ${text}`)));
 const hasMore = computed(() => (props.lead && notes.value.length > 0) || (days.value !== null && !props.lead) || from.value !== null || parts.value.length > 0 || props.asOf !== null || Boolean(props.stale));
 </script>
 

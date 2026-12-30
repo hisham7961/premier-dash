@@ -129,12 +129,12 @@ function corrected(answer) {
             <ChangeRows :changes="waiting" of-one />
           </Tile>
           <Tile v-else hue="sky" :title="t('legal.source.about')" :grips="grips">
-            <template v-if="mayKeep" #acts><UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
+            <template v-if="mayKeep" #acts><UiButton size="sm" :loading="correcting && known.length === 0 && !places.error.value" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
             <SourceFacts :facts="facts" :url="source.url" />
           </Tile>
         </template>
         <Tile v-if="waiting.length > 0" hue="sky" :title="t('legal.source.about')">
-          <template v-if="mayKeep" #acts><UiButton size="sm" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
+          <template v-if="mayKeep" #acts><UiButton size="sm" :loading="correcting && known.length === 0 && !places.error.value" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
           <SourceFacts :facts="facts" :url="source.url" />
         </Tile>
       </Gripping>

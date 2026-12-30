@@ -18,3 +18,6 @@ What to watch:
 - The page without a connection says that what stands below is the last that was loaded, also where nothing stands below (`state.offlineBody`).
 - A save that is refused without words of the server shows "HTTP 405": the number of the protocol is not for the reader.
 - The picker of a day outside the kit is the plain one of the system and closes with "OK": one picker in the clothes of the kit, whose button says what it does.
+- About fifty-five parts that the whole app shares have no words or no judge yet: `Once`, `Later`, `Spark`, `Reach`, `Strata`, `Pillars`, `Swipe`, `ToTop`, `MoreRows`, `FindPick`, `Panes`, `NamedPicks`, `CenterFrame`, `KeptViews`, the parts of the analyses, `AskAboutButton`, `FreshnessBanners`, `FactsLine`. Each is seen in the screens that stand on it.
+- A row that can be pressed shows that it opens: a row with an `onTap` and no `goesOn` looks like one that only tells. A test over `EntryRow` and what is built of it holds that.
+- A date of this year stands without its year in the quiet line of a row: with it the line breaks at 390.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { directionOf, runs } from './bilingual.js';
+import { calledBy, directionOf, runs } from './bilingual.js';
 
 test('a line of ours runs as its reader reads, whichever name it begins with or holds', () => {
     assert.equal(directionOf('old.cedarline.example: لم يستجب الموقع عند 11 ديسمبر', 'ar'), 'rtl');
@@ -24,4 +24,9 @@ test('a sentence that begins with a long name of the other script runs with its 
     assert.equal(runs('شركة خط الأرز للتجارة والمستلزمات: open', 'en'), 'ltr');
     assert.equal(runs('Shop example: عطل', 'en'), 'ltr');
     assert.equal(runs(null, 'ar'), 'auto');
+});
+
+test('a button is called by its phrase where the word on it stands in the phrase, and otherwise by the word and the name', () => {
+    assert.equal(calledBy('Sign', 'Sign for Kuwait', 'Kuwait'), 'Sign for Kuwait');
+    assert.equal(calledBy('وقّع', 'التوقيع على الكويت', 'الكويت'), 'وقّع: الكويت');
 });

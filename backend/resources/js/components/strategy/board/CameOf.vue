@@ -48,7 +48,7 @@ const drawn = computed(() => props.outcomes.map((one) => {
 </template>
 
 <style scoped>
-.came { display: grid; gap: var(--space-6); margin: auto 0 0; padding: 0; list-style: none; }
+.came { display: grid; gap: var(--space-6); margin: auto 0; padding: 0; list-style: none; }
 .came li { display: grid; gap: var(--space-3); min-width: 0; --mark: var(--teal-hue); }
 .came .is-worse { --mark: var(--coral-hue); }
 .came__name { display: grid; justify-items: start; gap: 2px; margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
@@ -65,4 +65,9 @@ const drawn = computed(() => props.outcomes.map((one) => {
 .came dt { font-size: var(--type-1); color: var(--text-3); }
 .came dd { margin: 2px 0 0; font-size: var(--type-2); font-weight: var(--weight-figure); }
 .came .came__real dd { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+/* One alone is told as large as the piece it stands in. */
+.came li:only-child { gap: var(--space-4); }
+.came li:only-child .came__name { font-size: var(--type-4); }
+.came li:only-child .came__real dd { font-size: var(--type-6); }
+.came li:only-child dd { font-size: var(--type-3); }
 </style>

@@ -661,10 +661,13 @@ async function destroy() {
         <UiModal :open="createOpen" :size="fromPattern ? 'md' : 'lg'" :title="t('builder.create')" @close="createOpen = false">
             <div class="config">
                 <div class="choices" :class="{ 'choices--one': fromPattern }" role="group" :aria-label="t('builder.template')">
-                    <button v-for="(template, index) in templates" v-show="!fromPattern || template.key === newForm.template" :key="template.key" type="button" class="choice" :aria-pressed="newForm.template === template.key ? 'true' : 'false'" @click="newForm.template = template.key">
+                    <component
+                        :is="fromPattern ? 'div' : 'button'" v-for="(template, index) in templates" v-show="!fromPattern || template.key === newForm.template" :key="template.key" class="choice"
+                        v-bind="fromPattern ? {} : { type: 'button', 'aria-pressed': newForm.template === template.key ? 'true' : 'false', onClick: () => { newForm.template = template.key; } }"
+                    >
                         <PlanCells :count="template.widget_count" :hue="PLAN_HUES[index % PLAN_HUES.length]" />
                         <b>{{ nameIn(template) }}</b><small>{{ locale === 'ar' ? template.description_ar : template.description }}</small>
-                    </button>
+                    </component>
                 </div>
                 <div class="config__row">
                     <UiField :label="t('builder.name')" :error="errors.name?.[0]" for-id="new-name">
@@ -742,7 +745,7 @@ async function destroy() {
 .choice[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--signal); }
 /* The one already chosen is said, and no longer asked. */
 .choices--one { grid-template-columns: minmax(0, 1fr); }
-.choices--one .choice { box-shadow: none; cursor: default; pointer-events: none; }
+.choices--one .choice { box-shadow: none; cursor: default; }
 /* In a small window a pattern is a row: its parts small at the end of it, its words beside them, and its act under both. */
 @media (max-width: 640px) {
     .start--row > :deep(.tile__body) { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: start; }

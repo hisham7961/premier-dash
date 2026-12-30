@@ -17,9 +17,10 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -50,6 +51,13 @@ const rows = computed(() => props.places.map((row) => ({ ...row, id: row.jurisdi
 const isBare = (row) => row.sources.total === 0 && row.support.rule_versions.length === 0 && textsOf(row) === 0 && !row.request && row.state.code === 'unknown';
 const onFile = computed(() => rows.value.filter((row) => !isBare(row)));
 const bare = computed(() => rows.value.filter(isBare).map(({ jurisdiction }) => jurisdiction));
+/** The word nearly every place has earned stands once under them, and a row keeps what earned it. */
+const usualLevel = computed(() => theUsual(onFile.value.map(({ support }) => support.level.code)));
+const usually = computed(() => {
+    const like = onFile.value.find(({ support }) => support.level.code === usualLevel.value);
+
+    return like && t('legal.frame.sameForMost', { name: t('legal.source.support'), value: said(like.support.level, locale.value) });
+});
 const count = (n) => formatNumber(n, { locale: locale.value });
 const onRecord = ({ sources }) => formatList([
     sources.total === 0 ? t('legal.source.noSource') : tn('legal.source.sourcesOf', sources.total),
@@ -102,7 +110,7 @@ const form = computed(() => {
       <template #cell-place="{ row }"><bdi>{{ nameOf(row) }}</bdi></template>
       <template #cell-support="{ row }">
         <span class="cell">
-          <b class="level">{{ said(row.support.level, locale) }}</b>
+          <b class="level" :class="{ 'sr-only': earnedBy(row) && row.support.level.code === usualLevel }">{{ said(row.support.level, locale) }}</b>
           <span v-if="earnedBy(row)" class="under">{{ isolateFigures(earnedBy(row)) }}</span>
         </span>
       </template>
@@ -123,11 +131,12 @@ const form = computed(() => {
       </template>
       <template #cell-acts="{ row }">
         <span class="acts">
-          <UiButton v-if="mayBeSigned(row) && !row.request" variant="ghost" size="sm" :aria-label="t('legal.source.askToSignFor', { place: nameOf(row) })" @click="doing = { act: 'ask', row }">{{ t('legal.source.askToSign') }}</UiButton>
-          <UiButton v-if="mayBeSigned(row)" size="sm" :aria-label="t('legal.source.signFor', { place: nameOf(row) })" @click="doing = { act: 'sign', row }">{{ t('legal.source.sign') }}</UiButton>
+          <UiButton v-if="mayBeSigned(row) && !row.request" variant="ghost" size="sm" :aria-label="calledBy(t('legal.source.askToSign'), t('legal.source.askToSignFor', { place: nameOf(row) }), nameOf(row))" @click="doing = { act: 'ask', row }">{{ t('legal.source.askToSign') }}</UiButton>
+          <UiButton v-if="mayBeSigned(row)" size="sm" :aria-label="calledBy(t('legal.source.sign'), t('legal.source.signFor', { place: nameOf(row) }), nameOf(row))" @click="doing = { act: 'sign', row }">{{ t('legal.source.sign') }}</UiButton>
         </span>
       </template>
     </DataTable>
+    <p v-if="usually" class="usually">{{ usually }}</p>
     <div v-if="bare.length > 0" class="bare"><p>{{ said(rows.find(isBare).worded.state, locale) }}</p><BarePlaces :places="bare" /></div>
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="emit('changed')" />
   </PageSection>
@@ -137,6 +146,7 @@ const form = computed(() => {
 <style scoped>
 /* How far a place is supported is a word of its own weight: a word turns onto a second line where a mark would be cut. */
 .level { font-weight: var(--weight-name); color: var(--text); }
+.usually { margin: 0; padding: var(--space-3) var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .bare { display: grid; gap: var(--space-2); padding: var(--space-4); }
 .bare p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .cell { display: inline-block; }

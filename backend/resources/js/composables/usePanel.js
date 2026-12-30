@@ -4,8 +4,11 @@
  *
  * `byDay` is for what is booked on a day and has no hour, payments and invoices: a stretch of a day or two is asked for in
  * days, where the server would take hours of itself.
+ *
+ * `after` is for what stands under the first screen: it is asked for once that is true for the first time, so that the server
+ * is not busy with the end of a page while somebody waits for its beginning. From then on it is asked with everything else.
  */
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { intelligence } from '../api/endpoints.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useResource } from './useResource.js';
@@ -14,12 +17,21 @@ import { inLocale } from '../lib/bilingual.js';
 import { today } from '../lib/legalRisk.js';
 import { useI18n } from '../i18n/index.js';
 
-export function usePanel(id, { byDay = false } = {}) {
+export function usePanel(id, { byDay = false, after = null } = {}) {
     const filters = useFilterStore();
     const { locale } = useI18n();
     const read = useResource((signal) => intelligence.panel(id, { ...filters.analyticsQuery, ...(byDay && isWithinDays(filters.analyticsQuery, today()) ? { grain: 'day' } : {}) }, signal));
-    onMounted(() => read.load());
-    watch(() => filters.analyticsQuery, () => read.load(), { deep: true });
+    const isItsTurn = ref(after === null || after.value === true);
+    onMounted(() => { if (isItsTurn.value) read.load(); });
+    if (!isItsTurn.value) {
+        const stop = watch(after, (is) => {
+            if (!is) return;
+            isItsTurn.value = true;
+            read.load();
+            stop();
+        });
+    }
+    watch(() => filters.analyticsQuery, () => { if (isItsTurn.value) read.load(); }, { deep: true });
     const answer = computed(() => read.data.value?.data ?? null);
     const rows = computed(() => answer.value?.rows ?? []);
     const grain = computed(() => answer.value?.meta?.grain ?? 'day');

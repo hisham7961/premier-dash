@@ -38,7 +38,7 @@ import { api } from '../api/client.js';
 import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDateTime, formatNumber } from '../lib/format.js';
+import { formatDateTime, formatFacts, formatNumber } from '../lib/format.js';
 
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
@@ -215,7 +215,7 @@ onMounted(async () => {
                         <span class="row__mark"><UiIcon :name="MARKS[row.status] ?? 'info'" :size="20" /></span>
                         <div class="row__is">
                             <h3><bdi>{{ inLocale(row, 'name', locale) }}</bdi><span>{{ row.format.toUpperCase() }}</span></h3>
-                            <p v-if="kindOf(row) || row.held">{{ [kindOf(row), row.held ? t('exports.held') : null].filter(Boolean).join(' · ') }}</p>
+                            <p v-if="kindOf(row) || row.held">{{ formatFacts([kindOf(row), row.held ? t('exports.held') : null], locale) }}</p>
                             <p v-if="row.error" class="row__wrong">{{ isolateFigures(inLocale(row, 'error', locale)) }}</p>
                             <!-- The row stays, because the reader ran it, but the file is no longer theirs to fetch, and which of the two reasons it is, is said. -->
                             <p v-else-if="row.revoked">{{ t(`exports.revoked_${row.revoked}`) }}</p>

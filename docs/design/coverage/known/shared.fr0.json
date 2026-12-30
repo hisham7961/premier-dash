@@ -39,6 +39,12 @@
       "page": "frame",
       "what": "^\\d+ \"(?:بانتظارك|wait for you)\"$",
       "why": "What waits for the reader in the compliance centre is counted by the server at the moment a page is opened. The number stands beside the name of the centre as before, in the rail when its names are shown and on the map of all centres."
+    },
+    {
+      "page": "frame",
+      "what": "^(?:عقد إيجار مستودع الشويخ|تكليف مستشار خارجي لكيان قانوني واحد|\"إدارة العقود\" to /legal/controls/contracts\\?entity=\\d+|\"الضوابط\" to /legal/guardrails\\?entity=\\d+)$",
+      "after": "^(?:ابحث في المركز|البحث في المركز|البحث في هذا المكتب|Find in the center|Search the center|Search this office)$",
+      "why": "The name of the record and the way back to its register, read late by the page behind the open search. Both stand on the page of the record itself (legal.controls.record, legal.guardrail-decision), where the search was opened."
     }
   ]
 }

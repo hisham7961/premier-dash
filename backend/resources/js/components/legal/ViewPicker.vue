@@ -12,6 +12,7 @@ import { useLegalPlaceStore } from '../../stores/legalPlaces.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { placeName } from '../../lib/legalPlaces.js';
 import { formatDate } from '../../lib/format.js';
+import { inOneLine } from '../../lib/legalDuty.js';
 import { useI18n } from '../../i18n/index.js';
 import UiIcon from '../UiIcon.vue';
 import { usePageLine } from '../../composables/usePageLine.js';
@@ -60,7 +61,7 @@ const said = usePageLine('view', hint);
 <template>
   <BarField :label="t('legal.view.shownFor')" :hint="said ? null : hint" :for-id="id">
     <button :id="id" type="button" class="picker" aria-haspopup="dialog" @click="open = true">
-      <span class="picker__words"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
+      <span class="picker__words" :title="inOneLine(words, locale)"><template v-for="(word, index) in words" :key="index">{{ index > 0 ? (locale === 'ar' ? '، ' : ', ') : '' }}<bdi>{{ word }}</bdi></template></span>
       <UiIcon class="picker__caret" name="down" :size="14" />
     </button>
     <DateFilterSheet :open="open" section="jurisdiction" :follows="follows" @close="open = false" />

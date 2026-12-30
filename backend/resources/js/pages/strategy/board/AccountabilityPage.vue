@@ -81,6 +81,7 @@ const asks = computed(() => [
 ].slice(0, 1));
 /** What stands on the signal is not said again below. */
 const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `${kind}${id}`);
+const isRated = computed(() => marks.value.length > 0 || others(all.value.calibrations, 'c').length > 0);
 </script>
 
 <template>
@@ -126,9 +127,12 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
         <template v-if="accounts.length > 0"><HeldTrue :parts="accounts" /><p v-if="tooFew" class="note few">{{ isolateFigures(tooFew) }}</p></template>
         <NothingYet v-else :text="word('noOthers')" />
       </CenterRegion>
-      <div class="pair">
-        <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')"><LessonRows ref="learned" leads :lessons="others(all.lessons, 'l')" :empty="all.lessons.length === 0 ? t('strategy.board.work.noLessons') : null" @done="read.load()" /></CenterRegion>
-        <CenterRegion :title="word('marks')" :subtitle="word('marksNote')" :plain="marks.length === 0 && others(all.calibrations, 'c').length === 0">
+      <div class="pair" :class="{ 'is-one': !isRated }">
+        <CenterRegion :title="word('lessons')" :subtitle="word('lessonsNote')"><LessonRows ref="learned" leads :lessons="others(all.lessons, 'l')" :empty="all.lessons.length === 0 ? t('strategy.board.work.noLessons') : null" @done="read.load()" />
+          <!-- Marks nobody gave are a line under what was learned, and no panel beside it. -->
+          <p v-if="!isRated" class="note unrated"><b>{{ word('marks') }}</b> {{ unmarked }}</p>
+        </CenterRegion>
+        <CenterRegion :title="word('marks')" :subtitle="word('marksNote')" v-show="isRated">
           <HeldTrue v-if="marks.length > 0" :parts="[{ key: 'marks', name: null, to: null, value: null, why: null, counts: marks }]" />
           <p v-else class="note">{{ unmarked }}</p>
           <CalibrationRows ref="measured" :calibrations="others(all.calibrations, 'c')" @done="read.load()" />
@@ -143,8 +147,10 @@ const others = (list, kind) => list.filter(({ id }) => asks.value[0]?.key !== `$
 .so b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .none { margin: 0; max-inline-size: 30rem; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .note { margin: 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.unrated { margin-block-start: var(--space-4); }
+.unrated b { margin-inline-end: var(--space-2); font-weight: var(--weight-word); color: var(--text); }
 .few { margin-block-start: var(--space-4); }
 .calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-@media (min-width: 1000px) { .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+@media (min-width: 1000px) { .pair:not(.is-one) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 </style>

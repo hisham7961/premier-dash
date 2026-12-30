@@ -1031,7 +1031,7 @@ void main() {
       },
     );
 
-    final closed = await _open(
+    await _open(
       tester,
       '$_page/reports/7/lines/11',
       answers: {

@@ -42,3 +42,16 @@ export function eachSentenceOnce(reasons) {
         .map((reason) => (reason ?? '').split(/(?<=[.!?؟])\s+/).filter((sentence) => sentence !== '' && !said.has(sentence) && said.add(sentence)).join(' '))
         .filter((reason) => reason !== '');
 }
+
+/**
+ * What a button is called where several on a page say the same word: the whole phrase where the written word stands in it, and otherwise the
+ * word with the name after it. Arabic bends the word in the phrase ("وقّع", "التوقيع على الكويت"), and whoever says the word they read has
+ * to reach the button.
+ */
+export const calledBy = (written, whole, name) => (whole.includes(written) ? whole : `${written}: ${name}`);
+
+/** Between two things said one after the other. */
+export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');
+
+/** Several things about one record on one line, without those that are missing. They are not a list, so no "and". */
+export const inOneLine = (parts, locale) => parts.filter(Boolean).join(comma(locale));

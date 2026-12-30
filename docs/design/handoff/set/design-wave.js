@@ -77,20 +77,27 @@ async function piece(P) {
   }
 
   const back = judged.flatMap((one) => one.back), everywhere = judged.flatMap((one) => one.everywhere)
+  // Few things that came back and the proofs go to one agent; many are mended by one and closed by the next, so that neither carries the other's pages about.
   let mended = null, last = null
-  if (back.length + everywhere.length + left.length + runs.length > 0) {
-    mended = await agent(
-      `${first}\n**You finish the piece.** A severe judge went over it. In this order:\n1. What was sent back, the gravest first:\n${back.length > 0 ? JSON.stringify(back, null, 1) : '(nothing)'}\n${everywhere.length > 0 ? `What goes wrong on many pages, to be mended in the shared part:\n${list(everywhere)}\n` : ''}${left.length > 0 ? `What the builders left:\n${list(left)}\n` : ''}` +
-      `2. What the proofs name (${runs.join(' · ') || 'none is open'}): \`told.sh RUN\`, then \`left.py\`; what was lost goes back on the page, what was meant gets its reason, \`faults.md\` ends empty.\n3. \`node /tmp/premier-v4/tools/mine.mjs ${P.key}\` names every line of this piece that still wants something, those counted as \`shared\` too: at your end none wants words or a look (\`mine.mjs ${P.key} --words\` is the sheet to fill in; \`line.mjs CENTER ${P.key} --same\` where the thing stands as it was judged and only its words were missing).\n` +
-      'Look at each thing yourself before you change it; where the judge is wrong, say so in `settled`. Hand over what you changed and work through the answer before you end (`proof.sh --wait RUN`, as often as it takes). Write no judgement. In `pages` name every page you changed. End with the structured hand-in.',
-      { label: `${P.key}: finish`, phase: 'Mend', agentType: maker, effort, schema: BUILT },
-    )
-    if (mended) {
-      runs = mended.runs
-      const again = [...new Set([...back.map(({ page }) => page), ...mended.pages.map((one) => one.split(/[:,]/)[0].trim())])]
-      last = await judge(again.length > 0 ? again.join(', ') : 'none was changed', 'Look also for whatever of the piece has no judgement yet (`node /tmp/premier-v4/tools/mine.mjs KEY` names it), and give it one or say what is wrong with it.', true)
-      if (last) log(`${P.key}: at the end ${last.passed.length} more lines pass, ${last.back.length} still go back`)
-    }
+  const things = back.length + everywhere.length + left.length
+  const sent = `1. What was sent back, the gravest first:\n${back.length > 0 ? JSON.stringify(back, null, 1) : '(nothing)'}\n${everywhere.length > 0 ? `What goes wrong on many pages, to be mended in the shared part:\n${list(everywhere)}\n` : ''}${left.length > 0 ? `What the builders left:\n${list(left)}\n` : ''}`
+  const closing = (n) => `${n}. What the proofs name (${runs.join(' · ') || 'none is open'}): \`told.sh RUN\`, then \`left.py\`; what was lost goes back on the page, what was meant gets its reason, \`faults.md\` ends empty.\n${n + 1}. \`node /tmp/premier-v4/tools/mine.mjs ${P.key}\` names every line of this piece that still wants something, those counted as \`shared\` too: at your end none wants words or a look (\`mine.mjs ${P.key} --words\` is the sheet to fill in; \`line.mjs CENTER ${P.key} --same\` where the thing stands as it was judged and only its words were missing).\n`
+  const wait = 'Hand over what you changed and work through the answer before you end (`proof.sh --wait RUN`, as often as it takes). Write no judgement. In `pages` name every page you changed. End with the structured hand-in.'
+  const look = 'Look at each thing yourself before you change it; where the judge is wrong, say so in `settled`. '
+  const finish = (what, label) => agent(`${first}\n${what}`, { label: `${P.key}: ${label}`, phase: 'Mend', agentType: maker, effort, schema: BUILT })
+  if (things > 8) {
+    mended = await finish(`**You mend what came back.** A severe judge went over the piece. In this order:\n${sent}${look}The proofs and the lines of the register are not yours: whoever comes after you closes them. Hand over what you changed with proof.sh and do not wait for its answer. Write no judgement. In \`pages\` name every page you changed. End with the structured hand-in.`, 'mend')
+    if (mended) { runs = [...new Set([...runs, ...mended.runs])].slice(-10); left.length = 0; left.push(...mended.left) }
+    const closed = await finish(`**You close the piece.** What a judge sent back was mended by somebody before you${mended ? `; it changed: ${mended.pages.join(' · ')}` : ', who ended without a hand-in: `git log` says how far it came'}. In this order:\n${left.length > 0 ? `What is still left, as far as it can be done:\n${list(left)}\n` : ''}${closing(1)}${look}${wait}`, 'close')
+    if (closed) mended = { ...closed, pages: [...(mended?.pages ?? []), ...closed.pages] }
+  } else if (things + runs.length > 0) {
+    mended = await finish(`**You finish the piece.** A severe judge went over it. In this order:\n${sent}${closing(2)}${look}${wait}`, 'finish')
+  }
+  if (mended) {
+    runs = mended.runs
+    const again = [...new Set([...back.map(({ page }) => page), ...mended.pages.map((one) => one.split(/[:,]/)[0].trim())])]
+    last = await judge(again.length > 0 ? again.join(', ') : 'none was changed', 'Look also for whatever of the piece has no judgement yet (`node /tmp/premier-v4/tools/mine.mjs KEY` names it), and give it one or say what is wrong with it.', true)
+    if (last) log(`${P.key}: at the end ${last.passed.length} more lines pass, ${last.back.length} still go back`)
   }
   return { key: P.key, built: built.map(({ pages, left: rest }) => ({ pages: pages.length, left: rest })), back: back.length, mended: mended?.left ?? null, still: last?.back ?? (mended ? 'no last judge' : back), everywhere, runs: last?.runs ?? runs }
 }

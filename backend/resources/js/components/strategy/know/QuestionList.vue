@@ -15,7 +15,8 @@ const { t } = useI18n();
   <ul class="questions">
     <li v-for="row in rows" :key="row.key">
       <p v-if="row.isNow" class="question question--now" aria-current="step"><span class="question__name">{{ row.name }}</span></p>
-      <button v-else type="button" class="question" :aria-label="`${t('strategy.know.onboarding.open')}: ${row.name}`" @click="$emit('open', row.question)">
+      <button v-else type="button" class="question" @click="$emit('open', row.question)">
+        <span class="sr-only">{{ t('strategy.know.onboarding.open') }}: </span>
         <span class="question__name">{{ row.name }}</span>
         <span v-if="row.says" class="question__says">{{ isolateFigures(row.says) }}</span>
         <span v-else class="sr-only">{{ row.stands }}</span>

@@ -990,7 +990,7 @@ void main() {
       find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
       '01/31/2027',
     );
-    await page.tap('OK');
+    await page.tap('Take this day');
     await page.enter('What it is for', 'While the owner is away in January.');
     await page.tap('Give it');
 

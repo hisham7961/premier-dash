@@ -644,6 +644,7 @@ class TrendChart extends StatelessWidget {
             daysOf(strings, points, grain: grain, partialFrom: partialFrom, isNotYet: isNotYet),
             says: says,
             measure: measure,
+            waitsForFinger: !isBalance,
           )
         : Columns(
             plotsOf(strings, points, grain: grain, partialFrom: partialFrom),

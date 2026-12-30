@@ -585,7 +585,7 @@ void main() {
       await screen.tap('The door count');
       await screen.tap('Apply');
       await screen.tap('Look at it again on');
-      await screen.tap('OK');
+      await screen.tap('Take this day');
       await screen.tap('Save');
       final body = _sent(screen).single.body! as Map;
       expect(body, containsPair('kind', 'progress'));

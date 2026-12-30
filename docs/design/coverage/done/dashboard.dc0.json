@@ -1,16 +1,116 @@
 {
-  "part:AnalysisView": {
-    "judged": {
-      "by": "judge-dc0",
+  "file:Analytics.export": {
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "The same answer as table, bars, line, ground or ring. In a table a gap has its reason in a few words and the full sentence stands once below with the names of its rows, where stock by warehouse said it nine times. Drawn, it keeps the inset of its card, the last figure in a pill at the end of the line and the table one press away."
+      "question": "What did the question I put together answer, outside the platform?",
+      "leads": "The figures that were chosen, with their currency, the days and the companies, then the rows",
+      "why": "A question of the Explorer (revenue and orders by customer) was made and opened as CSV, XLSX and PDF, in Arabic and in English. It says its currency and what is estimated in the language of the reader. The look of the file is as it was and is settled with the papers."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the server's way of making it is untouched; the file holds the figures, the companies and the days of the answer on the page"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: made in the Explorer from revenue and orders by customer, downloaded as CSV, XLSX and PDF in Arabic and English, and each opened"
+    }
+  },
+  "file:Export.download": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "question": "What did the report say, on paper or in a sheet?",
+      "leads": "The name of the report, its companies, its days and its basis, then the rows",
+      "why": "A report (sales by customer) was made and opened as CSV, XLSX and PDF, in Arabic and in English. Words, heads and notes are in the language of the reader and the days are right. The look of the file is as it was: the heads are navy, a sheet holds its figures as text and an Arabic one does not run from the right. What a paper looks like is settled for all of them in one place, with the papers."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the server's way of making it is untouched; the file holds the rows, the notes and the basis of the report"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: sales by customer made as CSV, XLSX and PDF in Arabic and English, downloaded by the button of the page and each opened"
+    }
+  },
+  "file:Export.index": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "question": "Which files have I made, and which can still be opened?",
+      "leads": "The newest file with its state and its button, over the list of the others",
+      "why": "This is the list behind the page of the exports and no file of its own. The page gives the newest file a piece of its own in lime, and each of the others is a row with its form, its rows and its hour."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: every file that is listed keeps its report, form, rows, hour and state"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the list was read with files that are ready and with one that is held"
+    }
+  },
+  "file:Export.store": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "question": "What shall be in the file, and in which form?",
+      "leads": "The report that is chosen, then its form and its days",
+      "why": "This is the order that makes a file and brings none back. It is given in the dark piece of the page of the exports, and a held one says there why it waits. The order itself is as it was."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: the order asks for the same report, form and days and sends the same"
+    },
+    "works": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "words": "dc0, 2026-12-30: given for each of the three forms in both languages, and the file came to the head of the list"
+    }
+  },
+  "part:AnalysisView": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "why": "One answer as a drawing, a ranking or a table. It is told the title it stands under and does not say it again: over the drawing stands only the currency. A gap says its reason in short, and the whole sentence stands once beneath."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Units": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "A share as a field of small rings, filled to where it reaches: the margin of 73% on the home page and the nearest target. Open rings mean an estimate, full ones a counted figure, and the number stands beside them, so nobody has to count."
+      "why": "How often a goal was reached: each capsule is the goal once. What is over it fills more of them, and what is missing of it is hatched."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "web:abc": {
@@ -256,48 +356,45 @@
   "web:statistics": {
     "rethought": {
       "by": "dc0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What do the figures of one matter look like over these days?",
       "leads": "The first answer of the chosen matter, great and as columns, with the highest of its whole periods under it",
-      "why": "A wall of answers instead of a grid of equal cards: the first is the great one on ink, the second wears the hue of its matter, the rest share the rows. An answer of one row is written as figures, each as large as it deserves, and one that nobody has is a quiet word. What all of them rest on is said once at the foot."
+      "why": "The first look of each section is a wall of pieces of unlike size: what matters most is wide and dark, the companies beside it stand on violet with their figures. What the page is for stands behind the mark in the row of the pages. On a phone the tax, all history, the assistant and the way into the Explorer stand behind one round button, so the first figure comes at once."
     },
     "seen": {
       "by": "dc0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:StatisticsPage.section": "The matters asked about, one bar over the wall",
       "filter:StatisticsPage": "All the history on hand as one press, and with or without tax, beside the matters",
       "part:StatisticsPanelCard": "One answer with the forms it can take; the leading one of a course stands as columns",
-      "part:layout/Wall": "The wall that gives the first answer the most room and the others their turns"
-    },
-    "judged": {
-      "by": "judge-dc0",
-      "on": "2026-12-30",
-      "words": "The columns of revenue lead with their highest days named, companies beside them on violet, and each answer turns from drawing to table on the spot. In Arabic a unit called Box of 24 now stays one name in the sentence that says why quantities are not added. On a phone five rows of controls come before the first figure."
+      "part:layout/Wall": "The wall that gives the first answer the most room and the others their turns",
+      "dialog:records.filters": {
+        "words": "On a phone one round button opens the tax, all history, the assistant and the Explorer in one sheet",
+        "looked": "dc0 pressed the round button at 390 in Arabic and in English"
+      }
     }
   },
   "web:subscriptions": {
     "rethought": {
       "by": "dc0",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Is the recurring money growing, and what moved it?",
       "leads": "The recurring revenue of the day, or, where nothing was observed yet, how many days were and what is needed",
       "why": "Four views under one bar. Each leads with its own figure and draws what it has: the movement as steps, what falls due by its reach, the cohorts as a grid of heat, the coverage by connection. Where the platform has not observed long enough, the drawing stands hatched in the shape of what comes with the reason in words."
     },
     "seen": {
       "by": "dc0",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:SubscriptionsPage.view": "Movement, renewals, cohorts and coverage as one bar; what is not observed is said beside it once",
-      "part:charts/HeatGrid": "The cohorts kept over the months as a grid of heat, with its table for a reader",
+      "part:charts/HeatGrid": {
+        "words": "Each month in which customers began is a row and how many of them are left runs along the months; a month nobody observed is hatched and no nought, and the scale of a share ends in lowest and highest",
+        "looked": "dc0 opened the view of the cohorts in English light at 1440 and Arabic dark at 390. The invented world has no cohort yet, so the answer of the server was replaced in that window by six invented ones"
+      },
       "part:marks/Reaches": "What falls due within seven, fourteen, thirty, sixty and ninety days as reaches of one line"
-    },
-    "judged": {
-      "by": "judge-dc0",
-      "on": "2026-12-30",
-      "words": "Seen with nothing recorded, where it says so and what is missing, and filled with invented answers in all four views: the opening book falling and rising to the closing one, renewals on a line with today, cohorts as a grid with hatched months to come, and reach of the record. Days and months are written as such."
     }
   },
   "web:targets": {

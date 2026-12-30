@@ -126,6 +126,7 @@ const withheld = computed(() => untoldOf([
     ...['net_profit', 'operating_profit', 'gross_profit', 'gross_margin_percent', 'cost_of_sales', 'operating_expenses', 'unclassified_expenses'].map((key) => ({ name: t(`finance.${key}`), metric: profit.value?.[key] })),
     { name: t('finance.cash_position'), metric: cash.value?.cash_position },
     ...['receivables', 'payables'].map((key) => ({ name: t(`finance.${key}`), metric: capital.value?.[key] })),
+    ...(ageing.value ? [{ name: t('finance.ageing'), metric: ageing.value.current }] : []),
     ...(billed.read.state.value === 'forbidden' ? [{ name: t('look.invoicedCollected'), metric: profit.value?.net_profit }] : []),
 ], { t, locale: locale.value, least: 1 }).untold);
 const opensKinds = computed(() => hasUnknown.value && auth.can('finance.view_expenses'));

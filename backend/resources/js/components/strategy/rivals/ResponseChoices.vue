@@ -62,7 +62,10 @@ const act = (chosen, body) => center.post('/rival-responses', { ...props.about, 
 .choices__label { display: block; color: var(--text-3); }
 .choices .choices__heads { display: none; font-size: var(--type-1); color: var(--text-3); }
 @media (min-width: 1000px) {
-  .choices li, .choices .choices__heads { display: grid; grid-template-columns: minmax(0, 5fr) repeat(var(--columns), minmax(0, 4fr)) minmax(6rem, max-content); gap: 0 var(--space-5); align-items: center; }
+  /* One grid for the heads and every choice, so that each head stands over its own column. */
+  .choices { display: grid; grid-template-columns: minmax(0, 5fr) repeat(var(--columns), minmax(0, 4fr)) max-content; column-gap: var(--space-5); }
+  .choices ol, .choices li, .choices .choices__heads { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  .choices li { gap: 0 var(--space-5); }
   .choices .choices__heads { padding-block-end: var(--space-2); }
   .choices__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .choices__say { position: relative; }
