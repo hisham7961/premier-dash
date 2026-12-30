@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36575,
-    "web_count": 33679,
+    "count": 36578,
+    "web_count": 33682,
     "handset_count": 22775,
     "keys": [
         "abc.bandCount",
@@ -32205,6 +32205,7 @@
         "workforce.cost.budgets.now",
         "workforce.cost.budgets.nowAct",
         "workforce.cost.budgets.nowBody",
+        "workforce.cost.budgets.ofOffice",
         "workforce.cost.budgets.pays",
         "workforce.cost.budgets.paysNothing",
         "workforce.cost.budgets.refuse",
@@ -32334,6 +32335,8 @@
         "workforce.cost.load.free",
         "workforce.cost.load.freePlace",
         "workforce.cost.load.full",
+        "workforce.cost.load.lateBegun.one",
+        "workforce.cost.load.lateBegun.other",
         "workforce.cost.load.more",
         "workforce.cost.load.nWaiting.one",
         "workforce.cost.load.nWaiting.other",
