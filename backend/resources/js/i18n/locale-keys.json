@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36031,
-    "web_count": 33219,
+    "count": 36032,
+    "web_count": 33220,
     "handset_count": 22687,
     "keys": [
         "abc.bandCount",
@@ -12407,6 +12407,7 @@
         "legal.crossBorder.supply.classesNote",
         "legal.crossBorder.supply.classify",
         "legal.crossBorder.supply.confirm",
+        "legal.crossBorder.supply.confirmNext",
         "legal.crossBorder.supply.correct",
         "legal.crossBorder.supply.describe",
         "legal.crossBorder.supply.describeClass",

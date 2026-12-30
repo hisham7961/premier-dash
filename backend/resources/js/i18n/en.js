@@ -10916,7 +10916,7 @@ export default {
                 booksPartial: 'Books were not read for the whole period, so documents may be missing.',
                 byHand: 'What it supplies or receives abroad can be described by hand, as a kind.',
                 list: 'Documents with a party abroad',
-                inside: 'Inside {country}', outside: 'Outside {country}', next: 'Next to describe',
+                inside: 'Inside {country}', outside: 'Outside {country}', next: 'Next to describe', confirmNext: 'Next to check',
                 listNote: 'A customer’s address abroad does not make a sale an export. What was sent, and to where, does.',
                 search: 'Number, reference or name',
                 anyDirection: 'Any direction',
