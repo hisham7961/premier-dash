@@ -138,12 +138,12 @@
     },
     {
       "page": "legal.(controls|technology).record",
-      "what": "^figure: \\d{4}-\\d\\d-\\d\\d \"[^\"]+\" stands under another name: \"",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"[^\"]+\" stands under another name: \"",
       "why": "The day of an entry left the line under its title for the length of its time and the blocks of its days, each with what falls on it and how far off it is; the same day stands in both places by its name."
     },
     {
       "page": "legal.controls.record",
-      "what": "word: (عُلم به في|Known since)|(2026-12-26|08:05) \"(عُلم به في|Known since)\"",
+      "what": "^(عُلم به في|Known since)$|(2026-12-26|08:05) \"(عُلم به في|Known since)\"",
       "why": "When a loss became known is a field of the entry, by name, with its day and its hour, and the day a notice is due says from when it is counted."
     },
     {
@@ -158,12 +158,12 @@
     },
     {
       "page": "legal.controls.record",
-      "what": "word: (الفئات أو الموضوع|التجديد قبل|لا تنتهي مدته), under \"ما يذكره\"",
+      "what": "^(الفئات أو الموضوع|التجديد قبل|لا تنتهي مدته)$",
       "why": "What an entry does not hold is one line at the foot of its facts that names every such field, in place of a row with a dash for each. Read by hand as the same reader."
     },
     {
       "page": "legal.technology.record",
-      "what": "word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب), under \"ما يذكره\"|word: (مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب)$",
+      "what": "^(مزوّد التوقيع|السبب ومَن صنّفها|المراجعة التالية|سجل النقل|سجل موقع البيانات|ما تقرر بشأنه|السبب)$",
       "why": "The fields nobody filled are named together in the line «not recorded» under the facts; each of these was read there by hand on the entry it belongs to."
     },
     {
@@ -173,7 +173,7 @@
     },
     {
       "page": "legal.(controls|technology).requirement",
-      "what": "word: (التقييمات|Assessments), under \"(أين هو مكتوب|Where it is written)\"",
+      "what": "^(التقييمات|Assessments)$",
       "why": "The earlier looks have a part of their own on the sheet once there is one; where nobody has looked yet the lead says so, and no empty part repeats it."
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "page": "legal.governance",
-      "what": "word: (ما يمكن أن يتغير في وضعها|Changes of standing it could make)",
+      "what": "^(ما يمكن أن يتغير في وضعها|Changes of standing it could make)$",
       "why": "The part of the standing that lists what may change has the shorter name «changes of standing»; what it lists, and why a change is held, is said under it as before."
     },
     {
@@ -472,55 +472,55 @@
     },
     {
       "page": "^legal\\.industries$",
-      "what": "(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)(,|\" stands under another name)",
+      "what": "^(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)$|^0 \"(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)\" stands under another name",
       "after": "",
       "why": "Activities to confirm and those without a licence lead the lime piece where there are any. This company has no activity on record: the piece says so and offers to record one, in place of two noughts."
     },
     {
       "page": "^legal\\.industries$",
-      "what": "word: (بسبب نشاطها|Because of what it does), under",
+      "what": "^(بسبب نشاطها|Because of what it does)$",
       "after": "",
       "why": "Where no activity is recorded nothing can follow from one; the first piece says that in a sentence, so the empty heading is not drawn. A company with activities has the heading in each country."
     },
     {
       "page": "^legal\\.industries$",
-      "what": "(word: |the column \"[^\"]+\" of the table \")(الدول التي تخضع لها|Countries it answers to)",
+      "what": "^(الدول التي تخضع لها|Countries it answers to)$|^the column \"[^\"]+\" of the table \"(الدول التي تخضع لها|Countries it answers to)\"",
       "after": "",
       "why": "Each country the company answers to has a piece of its own: its name with why it counts beside it, its rules for every business, and how many of its activities have rules. The table is gone."
     },
     {
       "page": "^legal\\.industries$",
-      "what": "act: \"[^\"]*(\\(مثال\\)|\\(example\\)) (الكويت|Kuwait) [^\"]*\" is \"",
+      "what": "^\"[^\"]*(\\(مثال\\)|\\(example\\)) (الكويت|Kuwait) [^\"]*\" is \"[^\"]*\" now, without \"(الكويت|kuwait)\"$",
       "after": "",
       "why": "A requirement stands in the piece of its country, whose name heads it, so the row does not repeat the country."
     },
     {
       "page": "^legal\\.industries$",
-      "what": "figure: 0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\", 1 times",
+      "what": "^0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\", 1 times before and 0 now",
       "after": "",
       "why": "The three counts stand in one piece, What is asked of it, and a nought is written there like any other count."
     },
     {
       "page": "^legal\\.industry-coverage$",
-      "what": "word: (ما بُحث منها|What has been researched), under",
+      "what": "^(ما بُحث منها|What has been researched)$",
       "after": "",
       "why": "The heading over the old list is gone with the list: the board of countries and activities is the first piece, with its key above it, and the sentence on what is not researched stands under the amber list."
     },
     {
       "page": "^legal\\.by-country$",
-      "what": "word: (غير متاح|Not available), under \"(المبيعات خارج الكويت|Sold outside Kuwait)\"",
+      "what": "^(غير متاح|Not available)$",
       "after": "",
       "why": "The books of this company do not say where a customer is. The first piece gives that sentence at once, without the words «not available» above it."
     },
     {
       "page": "^legal\\.by-country$",
-      "what": "(word: (السلع|المشتريات المطلوبة من الموردين|Goods), under|the column \"[^\"]+\" of the table|the table) ?\"(ما باعه الكيان|ما اشتراه وما أنفقه|What it sold|What it bought and spent)\"",
+      "what": "^(السلع|المشتريات المطلوبة من الموردين|Goods)$|^the (column \"[^\"]+\" of the )?table \"(ما باعه الكيان|ما اشتراه وما أنفقه|What it sold|What it bought and spent)\"",
       "after": "",
       "why": "Lines without a figure stand together by their reason, each by its name, five of what was sold and eight of what was bought; counted by hand beside the release before. A line with a figure has its bar."
     },
     {
       "page": "^legal\\.by-country-records$",
-      "what": "word: (لا يوجد شيء هنا بعد|Nothing here yet), under",
+      "what": "^(لا يوجد شيء هنا بعد|Nothing here yet)$",
       "after": "",
       "why": "Why nothing is listed is said in one sentence: the books do not name whom a sale was made to. The general words above it are gone."
     }
