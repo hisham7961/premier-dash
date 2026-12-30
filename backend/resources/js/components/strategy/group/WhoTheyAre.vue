@@ -98,7 +98,7 @@ const has = (as) => rows.value.some(({ places }) => places.some((one) => one.as 
 .who h3 small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .who dl { display: grid; gap: var(--space-1); }
 .who dl div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
-.who dt, .who header p > span { color: var(--text-3); }
+.who dt, .who header p > span { font-weight: var(--weight-text); color: var(--text-3); }
 .who__says { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .who__thread { margin: 0; padding: 0; list-style: none; }
 .who__thread li { position: relative; display: grid; justify-items: start; gap: var(--space-1); min-width: 0; min-block-size: var(--bead); }
@@ -109,7 +109,7 @@ const has = (as) => rows.value.some(({ places }) => places.some((one) => one.as 
 .who i.is-sells { background: linear-gradient(var(--sky-lit), var(--sky-hue)); }
 .who i.is-plans { border: 4px solid var(--sky-hue); background: var(--tile); }
 .who i.is-none { inline-size: 10px; block-size: 10px; margin: var(--space-1); border: 2px solid var(--text-3); background: var(--tile); }
-.who__thread small { color: var(--text-2); }
+.who__thread small { font-size: var(--type-1); color: var(--text-2); }
 .who__silent { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--bead); color: var(--text-2); }
 .who__silent i { flex: 0 1 6rem; block-size: 2px; border-radius: 0; background: repeating-linear-gradient(to right, var(--text-3) 0 6px, transparent 6px 12px); }
 .who__lacks { display: grid; justify-items: start; gap: var(--space-1); color: var(--text-2); }
@@ -118,6 +118,10 @@ const has = (as) => rows.value.some(({ places }) => places.some((one) => one.as 
 .who__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .who__key i { inline-size: 12px; block-size: 12px; }
 .who__key i.is-plans { border-width: 3px; }
+/* What a bead means is said once, in the key; beside each it is for whoever hears it. */
+@media (min-width: 720px) {
+  .who__thread small { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 719px) {
   .who__head, .who__key, .who__thread li.is-none { display: none; }
   .who article { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }

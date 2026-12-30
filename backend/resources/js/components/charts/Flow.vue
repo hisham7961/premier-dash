@@ -89,7 +89,7 @@ const reading = computed(() => {
 });
 /** The sum of what goes through, without the dust that adding leaves. */
 const round = (value) => Number(value.toFixed(Math.max(props.decimals, 0)));
-const said = computed(() => [...['unknown', 'none'].filter((kind) => flow.value[kind].length > 0).map((kind) => tn(`chart.kit.${kind}`, flow.value[kind].length, { n: flow.value[kind].length, names: say.names(flow.value[kind].map(between)) })), ...props.notes]);
+const said = computed(() => [...['unknown', 'none'].filter((kind) => flow.value[kind].length > 0).map((kind) => tn(`chart.kit.${kind === 'unknown' ? 'hatched' : kind}`, flow.value[kind].length, { n: flow.value[kind].length, names: say.names(flow.value[kind].map(between)) })), ...props.notes]);
 const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('chart.kit.to'), t('chart.kit.carries')], rows: props.links.map((link) => ({ key: `${link.from}>${link.to}`, cells: [name.value.get(link.from) ?? '', name.value.get(link.to) ?? '', say.full(link.value)] })) });
 </script>
 

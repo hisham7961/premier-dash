@@ -94,6 +94,32 @@
       "on": "2026-12-30"
     }
   },
+  "phone:strategy/board/DecisionsScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What waits for me, how grave is it, and what is past its day?",
+      "leads": "The number of all that waits over a dot for each in the hue of how grave it is; what is past its day grips in on lime",
+      "why": "The caution, the row of counts and the acts under every row are gone: the counts are four presses that narrow the list, a matter opens in its own row with its acts, the questions lead with the days to their decision, the requests with the one that waits for a yes"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:strategy/board/RequestScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What exactly am I asked to say yes to, and does it still hold?",
+      "leads": "What is asked as one large sentence with the lines the yes is bound to, and the answer on lime under it",
+      "why": "Four grey panels became one pair: the whole request is read on black and answered on lime, approve and refuse of the same size; that nothing has changed since stands right over them, what happened to it is an aside"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phone:strategy/cso/OfficerScreen": {
     "rethought": {
       "by": "ms0",
@@ -479,6 +505,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "What waits after the first is a plain row with its gravity and its day, since the first of them stands on the lime with its answer."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:WhatWaits": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Four counts in a row of chips became one field of dots with the total over it, and each of the four narrows the list by a press"
     },
     "seen": {
       "by": "ms0",

@@ -65,7 +65,7 @@ const home = computed(() => entity.value?.jurisdiction?.country_code ?? entity.v
 const kindFacts = computed(() => (description.value ? [
     { key: 'since', label: t('legal.crossBorder.supply.since'), value: formatDate(description.value.effective_from, locale.value) },
     { key: 'until', label: t('legal.shared.until'), value: description.value.effective_to ? formatDate(description.value.effective_to, locale.value) : null },
-    { key: 'by', label: t('legal.crossBorder.supply.byPeople'), value: inOneLine([asWritten(description.value.recorded_by), formatDate(description.value.recorded_at, locale.value)], locale.value) },
+    { key: 'by', label: t('legal.crossBorder.supply.byPeople'), value: inOneLine([asWritten(description.value.recorded_by), formatDate(description.value.recorded_at, locale.value)], locale.value), sentence: true },
     { key: 'note', label: t('legal.shared.note'), value: description.value.source_note },
 ] : []));
 const books = computed(() => (supply.value.document && auth.can('finance.view') ? `/invoices/${id.value}` : null));

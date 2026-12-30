@@ -41,13 +41,15 @@ test('the tower answers its four questions, and what is not known stands apart f
     view.close();
 });
 
-test('the tower is asked before anything else that stands on its page, and what stands under it right behind it', async () => {
-    const under = ['strategic-health', 'guard', 'opportunities/board', 'objectives', 'decisions'].map((part) => `/strategy/companies/7/${part}`);
-    for (const answer of [NOT_YET, read('office-tower'), refused(500, { message: 'Broken.' })]) {
+test('the tower is asked before anything else that stands on its page, what takes as long right behind it, and the rest once it has said something', async () => {
+    const at = (parts) => parts.map((part) => `/strategy/companies/7/${part}`);
+    const [slow, quick] = [at(['strategic-health', 'guard']), at(['opportunities/board', 'objectives', 'decisions'])];
+    for (const [answer, under, notYet] of [[NOT_YET, slow, quick], [read('office-tower'), [...slow, ...quick], []], [refused(500, { message: 'Broken.' }), [...slow, ...quick], []]]) {
         const view = await open('/strategy?entity=7', { [`${AT}/tower`]: answer });
         const paths = view.asked.map(({ path }) => path);
-        for (const address of under) assert.ok(paths.indexOf(address) > paths.indexOf(`${AT}/tower`), address);
         assert.ok(paths.includes(`${AT}/tower`));
+        for (const address of under) assert.ok(paths.indexOf(address) > paths.indexOf(`${AT}/tower`), address);
+        assert.deepEqual(notYet.filter((address) => paths.includes(address)), []);
         view.close();
     }
 });

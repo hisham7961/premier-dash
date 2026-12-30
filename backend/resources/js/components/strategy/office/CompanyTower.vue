@@ -75,15 +75,17 @@ const heldBy = (state) => formatNumber(groups.value.reduce((sum, { rows }) => su
 const tells = computed(() => t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) }));
 
 /* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. They stand under
- * the first window and are asked for right behind the tower: it is what the page is opened for, and it takes the server longest. */
+ * the first window. The two that take the server about as long as the tower begin right behind it; those it answers at once wait for the
+ * tower, so that what the page is opened for is not held up by them. */
 const opens = useOpenable();
-const afterTheTower = { ready: () => read.state.value !== 'idle' };
-const health = useStrategyResource((ask) => ask('/strategic-health'), afterTheTower);
+const behindTheTower = { ready: () => read.state.value !== 'idle' };
+const afterTheTower = { ready: () => !['idle', 'loading'].includes(read.state.value) };
+const health = useStrategyResource((ask) => ask('/strategic-health'), behindTheTower);
 const score = computed(() => health.data.value?.data ?? null);
 const petals = computed(() => (score.value?.score?.parts ?? []).map((part) => ({ key: part.key, name: sentenceOf(score.value.names?.[part.key], locale.value) ?? part.key, weight: part.weight, value: part.value, why: sentenceOf(part.missing, locale.value) })));
 const PETAL = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 const nearPart = ref(null);
-const guard = useStrategyResource((ask) => ask('/guard'), afterTheTower);
+const guard = useStrategyResource((ask) => ask('/guard'), behindTheTower);
 const GRAVE = [['critical', 'coral'], ['high', 'amber'], ['medium', 'petrol'], ['low', 'graphite']];
 const cases = computed(() => { const open = guard.data.value?.data?.open; return open ? GRAVE.map(([key, hue]) => ({ key, hue, name: t(`strategy.parts.severity.${key}`), value: open[key] ?? 0 })) : []; });
 const allCases = computed(() => cases.value.reduce((sum, { value }) => sum + value, 0));

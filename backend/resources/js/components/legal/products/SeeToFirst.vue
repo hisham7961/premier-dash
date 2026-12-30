@@ -96,7 +96,7 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
 </script>
 
 <template>
-  <Sheet v-if="first.state.value !== 'off'" :title="t('legal.products.first.title')" :notes="[t('legal.products.first.note')]">
+  <Sheet v-if="first.state.value !== 'off'" :class="{ awaited: first.data.value === null && ['idle', 'loading'].includes(first.state.value) }" :title="t('legal.products.first.title')" :notes="[t('legal.products.first.note')]">
     <template v-if="$slots.actions" #acts><slot name="actions" /></template>
     <ResourceState :resource="first" :rows="5">
       <SheetPart v-if="accounts.length === 0"><NothingYet :text="t('legal.products.first.noBooks')" /></SheetPart>
@@ -140,6 +140,8 @@ const leftOut = ({ rows, total }) => (rows.length >= most.value && total > rows.
 </template>
 
 <style scoped>
+/* While it is awaited it holds the room of its first rows, so that what stands under it does not come into the window and leave it again. */
+.awaited { min-block-size: 30rem; }
 .account { margin: 0; padding: var(--space-5) var(--table-inset) 0; font-size: var(--type-3); font-weight: var(--weight-name); color: var(--text); }
 .told { margin: 0; padding: 0 var(--table-inset) var(--space-4); }
 .firsts, .lacks { display: grid; margin: 0; padding: 0; list-style: none; }

@@ -18,7 +18,7 @@ defineProps({ kinds: { type: Array, required: true } });
         <li v-for="row in kind.rows" :key="row.id">
           <div class="left__says">
             <strong><bdi>{{ row.name }}</bdi></strong>
-            <p><q v-if="row.isQuoted"><bdi>{{ row.because }}</bdi></q><template v-else>{{ row.because }}</template></p>
+            <p><bdi v-if="row.isQuoted"><q>{{ row.because }}</q></bdi><template v-else>{{ row.because }}</template></p>
             <small v-if="row.line">{{ isolateFigures(row.line) }}</small>
           </div>
           <slot name="acts" :row="row" />

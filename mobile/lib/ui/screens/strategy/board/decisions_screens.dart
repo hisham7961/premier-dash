@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/approval_sheet.dart' show RequestLine;
@@ -14,14 +15,17 @@ import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../guard/guard_words.dart' show openOf;
-import '../guard/guardians_screens.dart' show SeverityCount;
 import '../look/look_words.dart' show NamedByItsList, doesAtOnce;
+import '../office/brief_points.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
+import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
 import 'board_forms.dart';
 import 'board_words.dart';
+import 'decisions_lead.dart';
+import 'session_lead.dart' show hueOfStage;
 
 const _views = ['waits', 'decisions', 'requests'];
 
@@ -49,6 +53,19 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   /// was taken keeps its name, with none of it.
   final _kindsNamed = <String, Map<String, Object?>>{};
 
+  /// The first page of each list as it stands with nothing narrowed: what leads is made of these.
+  final _whole = <String, List<Json>>{};
+
+  /// How grave, where a press on the piece that leads narrowed the list to it.
+  String? _gravity;
+
+  Future<Json> _kept(String key, Map<String, String> filters, int page, Future<Json> answer) async {
+    final all = await answer;
+    if (filters.isEmpty && page == 1 && mounted) setState(() => _whole[key] = rowsOf(all['data']));
+
+    return all;
+  }
+
   /// The filters of a list whose choices the list itself names. What a link narrowed it to holds until then.
   FormAsk _named(BoardWords words, String name, String label, List<Choice> choices) =>
       FormAsk.choice(name, label, [
@@ -66,8 +83,6 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       final desk = BoardDesk(auth: widget.auth, filters: widget.filters, subject: subject);
 
       return [
-        ProseText(words('center.subtitle')),
-        if (desk.can(mayPrepare)) ActBar(firm: false, first: beginQuestion(desk, words)),
         CenterTabs(
           tabs: [for (final one in _views) (one, words('center.$one'))],
           value: _view,
@@ -76,13 +91,33 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         KeyedSubtree(
           key: ValueKey(_view),
           child: switch (_view) {
-            'decisions' => _questions(context, desk, words),
+            'decisions' => _questions(context, desk, words, subject),
             'requests' => _requests(context, desk, words, subject),
             _ => _inbox(context, desk, words, subject),
           },
         ),
-        if (desk.tap(context, '/strategy/war-room') case final open?)
-          LinkLine(words('pages.warRoom'), open),
+        if (_view != 'decisions' && desk.can(mayPrepare) ||
+            desk.tap(context, '/strategy/war-room') != null)
+          RowPanel(
+            children: [
+              // Among the questions themselves it stands on the piece that leads.
+              if (_view != 'decisions' && desk.can(mayPrepare))
+                EntryRow(
+                  name: beginQuestion(desk, words).label,
+                  lead: const SignMark(Signs.add),
+                  goesOn: true,
+                  onTap: () => beginQuestion(desk, words).form!(context),
+                ),
+              if (desk.tap(context, '/strategy/war-room') case final open?)
+                EntryRow(
+                  name: words('pages.warRoom'),
+                  about: words('room.subtitle'),
+                  lead: const SignMark(Signs.scale),
+                  goesOn: true,
+                  onTap: open,
+                ),
+            ],
+          ),
       ];
     },
   );
@@ -113,26 +148,60 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     final overdue = shareOf(counts['overdue']) ?? 0;
     final open = openOf(counts['by_severity']);
 
+    final rows = _whole['waits ${subject.desk}'] ?? const <Json>[];
+    final late = [
+      for (final one in rows)
+        if (one['is_overdue'] == true && one['is_yours'] == true) one,
+    ];
+    final first = late.isNotEmpty
+        ? late
+        : rows.where((one) => one['is_yours'] == true).take(1).toList();
+    final pastDay = overdue > 0 ? words.counted('inbox.overdue', overdue) : null;
+    Widget lead([Cuts? grip]) => WhatWaits(
+      open,
+      chosen: _gravity,
+      note: late.isEmpty ? pastDay : null,
+      grip: grip,
+      onChoose: (severity) => setState(() => _gravity = severity),
+    );
+    Widget look([Cuts? grip]) => LookFirst(
+      first,
+      title: late.isEmpty
+          ? words.strings('strategy.phone.inbox.first')
+          : (pastDay ?? '').replaceFirst(RegExp(r'\.$'), ''),
+      open: (one) => desk.tap(context, one['link'] as String?),
+      grip: grip,
+    );
+
     return BoardParts([
       // Above the list: what is left out of it changes what an empty one means.
       if (couldNotSay.isNotEmpty) NoteBox(tone: Urgency.danger, lines: couldNotSay),
       if (open.isEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
-      if (overdue > 0)
-        NoteBox(tone: Urgency.warning, lines: [words.counted('inbox.overdue', overdue)]),
-      if (open.isNotEmpty)
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [for (final (severity, count) in open) SeverityCount(severity, count)],
-        ),
+      if (named.isEmpty)
+        const LeadShape()
+      else if (open.isNotEmpty)
+        if (first.isEmpty)
+          lead()
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: look)
+        else ...[
+          lead(),
+          look(),
+        ],
       CenterList(
+        key: ValueKey(_gravity),
         title: words('inbox.title'),
         opening: Opening('shown', all: 'all', said: words('inbox.now')),
         ask: (filters, page) async => {
-          ...await naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
+          ...await _kept(
+            'waits ${subject.desk}',
+            filters,
+            page,
+            naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
+          ),
           'is_usual': !filters.containsKey('shown'),
         },
-        start: _start,
+        start: {..._start, 'severity': ?_gravity},
         filters: [
           FormAsk.choice('whose', words('inbox.whose'), [
             for (final one in const ['mine', 'others']) (one, words('inbox.$one'), null),
@@ -177,30 +246,52 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     final putOff = words.day(entry['put_off_until']);
     final seen = words.day(entry['seen_at']);
 
-    return RowTile(
-      title: words.said(entry['title']) ?? kind ?? '',
-      chips: [SeverityChip('${entry['severity']}'), if (kind != null) StatusChip(kind)],
-      onTap: desk.tap(context, entry['link'] as String?),
-      lines: [
-        if (day != null)
-          words(isLate ? 'inbox.wasDue' : 'inbox.due', {'day': day})
-        else if (since != null)
-          words('inbox.since', {'day': since}),
-        if (entry['is_yours'] != true) words('inbox.notYours'),
-        for (final other in rowsOf(entry['also']))
-          if (_also(context, desk, words, other) case (final said, null)) said,
-        if (putOff != null)
-          words('inbox.putOffUntil', {'day': putOff})
-        else if (seen != null)
-          words('inbox.seenOn', {'day': seen}),
-      ],
-      children: [
-        if (entry['note'] case final String note when note.isNotEmpty) QuoteText(note),
-        for (final other in rowsOf(entry['also']))
-          if (_also(context, desk, words, other) case (final said, final open?))
-            LinkLine(said, open),
-        _acts(desk, words, entry),
-      ],
+    final open = desk.tap(context, entry['link'] as String?);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four),
+      child: FoldRow(
+        name: switch (words.said(entry['title'])) {
+          final said? => asSaid(words.strings, said),
+          null => kind ?? '',
+        },
+        about: beside(words.strings, [
+          if (entry['severity'] case final String severity when severity != 'low')
+            gravitySaid(words.strings, severity),
+          kind,
+          if (day != null)
+            words(isLate ? 'inbox.wasDue' : 'inbox.due', {'day': day})
+          else if (since != null)
+            words('inbox.since', {'day': since}),
+        ]),
+        lead: PointLight(hueOfGravity(entry['severity'], context.hues)),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            for (final said in [
+              if (entry['is_yours'] != true) words('inbox.notYours'),
+              for (final other in rowsOf(entry['also']))
+                if (_also(context, desk, words, other) case (final said, null)) said,
+              if (putOff != null)
+                words('inbox.putOffUntil', {'day': putOff})
+              else if (seen != null)
+                words('inbox.seenOn', {'day': seen}),
+            ])
+              ProseText(said, style: context.type.bodySmall),
+            if (entry['note'] case final String note when note.isNotEmpty) QuoteText(note),
+            for (final other in rowsOf(entry['also']))
+              if (_also(context, desk, words, other) case (final said, final open?))
+                WordLink.on(said, onPressed: open),
+            if (open != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(words.strings('kit.open'), kind: ActKind.main, onPressed: open),
+              ),
+            _acts(desk, words, entry),
+          ],
+        ),
+      ),
     );
   }
 
@@ -291,54 +382,90 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     'other',
   ];
 
-  Widget _questions(BuildContext context, BoardDesk desk, BoardWords words) => CenterList(
-    title: words('list.heading'),
-    opening: Opening('state', all: 'all', said: words('list.live')),
-    ask: (filters, page) async => {
-      ...await desk.repository.decisions(filters, page),
-      'is_usual': !filters.containsKey('state'),
-    },
-    start: _start,
-    filters: [
-      FormAsk.choice('state', words('list.state'), [
-        ('all', words('list.everything'), null),
-        for (final one in decisionStates) (one, words('states.$one'), null),
-      ]),
-      FormAsk.choice('kind', words('form.kind'), [
-        for (final one in _kinds) (one, words('kinds.$one'), null),
-      ]),
-      FormAsk.choice('severity', words('list.severity'), _severities(words)),
-      FormAsk.choice('whose', words('list.whose'), [
-        for (final one in const ['mine', 'nobody']) (one, words('list.$one'), null),
-      ]),
-    ],
-    row: (one) => RowTile(
-      title: isolated(words.title(one)),
-      chips: [
-        SeverityChip('${one['severity']}'),
-        stateChip('decision', one['state'], words.named(one['state_name'])),
-      ],
-      onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
-      lines: [
-        words.said(one['kind_name']),
-        '${words('list.holder')}: ${words.person(one['holder']) ?? words('list.nobody')}',
-        switch ((words.day(one['deferred_until']), words.day(one['decide_by']))) {
-          (final until?, _) => words('list.until', {'day': until}),
-          (_, final by?) => '${words('list.by')}: $by',
-          _ => words('list.noDay'),
+  Widget _questions(
+    BuildContext context,
+    BoardDesk desk,
+    BoardWords words,
+    StrategySubject subject,
+  ) {
+    final asked = _whole['decisions ${subject.desk}'];
+    final begin = desk.can(mayPrepare) ? ActBar(first: beginQuestion(desk, words)) : null;
+
+    return BoardParts([
+      if (asked == null)
+        const LeadShape()
+      else if (DaysToSettle.datedOf(asked).isNotEmpty)
+        DaysToSettle(asked, today: DateTime.now(), foot: begin)
+      else
+        ?begin,
+      _asked(context, desk, words, subject),
+    ]);
+  }
+
+  Widget _asked(BuildContext context, BoardDesk desk, BoardWords words, StrategySubject subject) =>
+      CenterList(
+        title: words('list.heading'),
+        opening: Opening('state', all: 'all', said: words('list.live')),
+        ask: (filters, page) async => {
+          ...await _kept(
+            'decisions ${subject.desk}',
+            filters,
+            page,
+            desk.repository.decisions(filters, page),
+          ),
+          'is_usual': !filters.containsKey('state'),
         },
-        if (one['has_to_be_looked_at'] == true) words('list.again'),
-      ],
-    ),
-    none: (_, {required isNarrowed}) =>
-        nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('list.none')),
-    notes: (answer) => [
-      words('list.subtitle'),
-      if (answer['is_usual'] == true) '${words('list.state')}: ${words('list.live')}',
-      if (mapOf(answer['meta'])['some_are_withheld'] == true)
-        words.strings('strategy.parts.region.withheld'),
-    ],
-  );
+        start: _start,
+        filters: [
+          FormAsk.choice('state', words('list.state'), [
+            ('all', words('list.everything'), null),
+            for (final one in decisionStates) (one, words('states.$one'), null),
+          ]),
+          FormAsk.choice('kind', words('form.kind'), [
+            for (final one in _kinds) (one, words('kinds.$one'), null),
+          ]),
+          FormAsk.choice('severity', words('list.severity'), _severities(words)),
+          FormAsk.choice('whose', words('list.whose'), [
+            for (final one in const ['mine', 'nobody']) (one, words('list.$one'), null),
+          ]),
+        ],
+        row: (one) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.four),
+          child: EntryRow(
+            name: isolated(words.title(one)),
+            about: words.line([
+              beside(words.strings, [
+                words.named(one['state_name']),
+                if (one['severity'] case final String severity when severity != 'low')
+                  gravitySaid(words.strings, severity),
+                words.said(one['kind_name']),
+                if (words.day(one['deferred_until']) case final until?)
+                  words('list.until', {'day': until}),
+              ]),
+              beside(words.strings, [
+                '${words('list.holder')}: ${words.person(one['holder']) ?? words('list.nobody')}',
+                if (one['deferred_until'] == null)
+                  switch (words.day(one['decide_by'])) {
+                    final by? => '${words('list.by')}: $by',
+                    null => words('list.noDay'),
+                  },
+              ]),
+              if (one['has_to_be_looked_at'] == true) words('list.again'),
+            ]),
+            lead: PointLight(hueOfStage('${one['state']}', context.hues)),
+            goesOn: true,
+            onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
+          ),
+        ),
+        none: (_, {required isNarrowed}) =>
+            nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('list.none')),
+        notes: (answer) => [
+          words('list.subtitle'),
+          if (answer['is_usual'] == true) '${words('list.state')}: ${words('list.live')}',
+          if (mapOf(answer['meta'])['some_are_withheld'] == true)
+            words.strings('strategy.parts.region.withheld'),
+        ],
+      );
 
   // ─── Requests ───
 
@@ -350,44 +477,66 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   ) {
     final operations = rowsOf(namesOf(subject.desk, 'requests')['operations']);
 
-    return CenterList(
-      title: words('requests.title'),
-      ask: (filters, page) =>
+    final waits = [
+      for (final one in _whole['requests ${subject.desk}'] ?? const <Json>[])
+        if (one['status'] == 'pending' && one['may_answer'] == true && one['withheld'] != true) one,
+    ];
+
+    return BoardParts([
+      if (waits.isNotEmpty)
+        RequestsToAnswer(
+          waits,
+          open: (one) => desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+        ),
+      CenterList(
+        title: words('requests.title'),
+        ask: (filters, page) => _kept(
+          'requests ${subject.desk}',
+          filters,
+          page,
           naming(subject.desk, desk.repository.requests(filters, page), 'requests'),
-      start: _start,
-      filters: [
-        FormAsk.choice('status', words('requests.state'), [
-          for (final one in const ['pending', 'approved', 'rejected', 'withdrawn', 'superseded'])
-            (one, words('requests.states.$one'), null),
-        ]),
-        _named(words, 'operation', words('requests.operation'), [
-          for (final one in operations) ('${one['key']}', words.named(one['name']), null),
-        ]),
-      ],
-      row: (one) => RowTile(
-        title: one['withheld'] == true
-            ? words('requests.withheld')
-            : isolated(
-                words.either(one['title'], one['title_ar']) ?? words.named(one['operation_name']),
-              ),
-        chips: [stateChip('request', one['status'], words('requests.states.${one['status']}'))],
-        onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
-        lines: [
-          words.named(one['operation_name']),
-          words.line([
-            '${words('requests.by')}: '
-                '${words.person(one['requested_by']) ?? words('requests.itself')}',
-            words.day(one['requested_at']),
+        ),
+        start: _start,
+        filters: [
+          FormAsk.choice('status', words('requests.state'), [
+            for (final one in const ['pending', 'approved', 'rejected', 'withdrawn', 'superseded'])
+              (one, words('requests.states.$one'), null),
           ]),
-          if (one['status'] == 'pending')
-            '${words('requests.yours')}: '
-                '${words(one['may_answer'] == true ? 'requests.waitsForYou' : 'requests.waitsForOthers')}',
+          _named(words, 'operation', words('requests.operation'), [
+            for (final one in operations) ('${one['key']}', words.named(one['name']), null),
+          ]),
         ],
+        row: (one) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.four),
+          child: EntryRow(
+            name: one['withheld'] == true
+                ? words('requests.withheld')
+                : isolated(
+                    words.either(one['title'], one['title_ar']) ??
+                        words.named(one['operation_name']),
+                  ),
+            about: words.line([
+              beside(words.strings, [
+                words('requests.states.${one['status']}'),
+                if (one['status'] == 'pending')
+                  words(
+                    one['may_answer'] == true ? 'requests.waitsForYou' : 'requests.waitsForOthers',
+                  ),
+                words.named(one['operation_name']),
+              ]),
+              '${words('requests.by')}: '
+                  '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.day(one['requested_at'])])}',
+            ]),
+            lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
+            goesOn: true,
+            onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+          ),
+        ),
+        none: (_, {required isNarrowed}) =>
+            nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
+        notes: (_) => [words('requests.subtitle')],
       ),
-      none: (_, {required isNarrowed}) =>
-          nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
-      notes: (_) => [words('requests.subtitle')],
-    );
+    ]);
   }
 }
 
@@ -411,27 +560,23 @@ class RequestScreen extends StatelessWidget {
 
       return [
         RecordSection(
+          shape: const LeadShape(),
           load: () => desk.repository.request(id),
-          builder: (context, one) => BoardParts([
-            _head(words, one),
-            if (mapOrNull(one['changed_since']) case final since?) ?_since(words, since),
-            _asked(context, desk, words, one),
-            _answer(desk, words, one),
-            _steps(words, one),
+          builder: (context, one) => Sides([
+            if (one['status'] == 'pending' && Gripping.isFor(context))
+              Gripping(
+                above: (grip) => _asked(context, desk, words, one, grip),
+                below: (grip) => _answer(desk, words, one, grip),
+              )
+            else ...[
+              _asked(context, desk, words, one),
+              _answer(desk, words, one),
+            ],
+            Aside(_steps(words, one)),
           ]),
         ),
       ];
     },
-  );
-
-  Widget _head(BoardWords words, Json one) => SectionCard(
-    title: words.named(one['operation_name']),
-    child: BoardParts([
-      if (words.either(one['title'], one['title_ar']) case final title?) ProseText(isolated(title)),
-      Wrap(
-        children: [stateChip('request', one['status'], words('requests.states.${one['status']}'))],
-      ),
-    ], spacing: 10),
   );
 
   /// What rests under it says the same as when it was asked, or what does not.
@@ -456,19 +601,40 @@ class RequestScreen extends StatelessWidget {
     };
   }
 
-  Widget _asked(BuildContext context, BoardDesk desk, BoardWords words, Json one) => BoardCard(
-    title: words('request.asked'),
-    children: [
-      if (one['withheld'] == true)
-        ProseText(words('request.withheld'))
-      else
-        for (final line in rowsOf(one['asked'])) RequestLine(line, auth: auth, filters: filters),
-      if (desk.tap(context, mapOf(one['record'])['link'] as String?) case final open?)
-        LinkLine(words('request.toDecision'), open),
-    ],
-  );
+  /// What is asked, in full: it is read before anything can be pressed. The lines after the first name what the yes is
+  /// bound to.
+  Widget _asked(BuildContext context, BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
+    final title = words.either(one['title'], one['title_ar']);
+    final open = desk.tap(context, mapOf(one['record'])['link'] as String?);
 
-  Widget _answer(BoardDesk desk, BoardWords words, Json one) {
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: words.named(one['operation_name']),
+      onOpen: open == null ? null : (_) => open(),
+      openSays: words('request.toDecision'),
+      padding: Tile.room.copyWith(bottom: grip == null ? null : 62 + Space.three),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null) LargeSentence(isolated(title), style: context.type.headlineSmall),
+            const SizedBox(height: Space.three),
+            if (one['withheld'] == true)
+              ProseText(words('request.withheld'))
+            else
+              for (final line in rowsOf(one['asked']))
+                // What it is about is the sentence over them.
+                if (words.named(line['text']) != title)
+                  RequestLine(line, auth: auth, filters: filters),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The answer under what it is about: on the signal while it is this reader's, in the hue of what became of it after.
+  Widget _answer(BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
     final isPending = one['status'] == 'pending';
     final mayAnswer = one['may_answer'] == true;
     final since = mapOrNull(one['changed_since']);
@@ -481,41 +647,79 @@ class RequestScreen extends StatelessWidget {
                 final takes => takes,
               };
     String? note(Object? typed) => typed == null || typed == '' ? null : isolated('$typed');
-
-    final acts = [
-      if (mayAnswer) ...[
-        // What has moved since is not approved: the gate would refuse it, and the page says so already.
-        if (since == null || since['is_the_same'] == true) _act(desk, words, one, 'approve'),
-        _act(desk, words, one, 'refuse', isRequired: true, danger: true),
-      ],
-      if (one['may_withdraw'] == true) _act(desk, words, one, 'withdraw'),
+    String who(Object? person, Object? at) =>
+        beside(words.strings, [words.person(person) ?? words('request.itself'), words.moment(at)]);
+    final isSame = since == null || since['is_the_same'] == true;
+    final known = [
+      (words('request.by'), who(one['requested_by'], one['requested_at'])),
+      if (note(one['request_note']) case final said?) (words('request.withNote'), said),
+      if (one['decided_by'] != null || one['decided_at'] != null)
+        (words('request.decidedBy'), who(one['decided_by'], one['decided_at'])),
+      if (note(one['decision_note']) case final said?) (words('request.answer'), said),
+      if (words.moment(one['expires_at']) case final at?) (words('request.expires'), at),
+      if (words.moment(one['consumed_at']) case final at?) (words('request.used'), at),
     ];
 
-    return BoardCard(
-      title: words('request.answers'),
-      note: mayAnswer ? words('request.yours') : null,
-      children: [
-        if (why != null) ProseText(why),
-        BoardFacts([
-          fact(
-            words('request.by'),
-            words.person(one['requested_by']) ?? words('request.itself'),
-            words.moment(one['requested_at']),
-          ),
-          fact(words('request.withNote'), note(one['request_note'])),
-          fact(
-            words('request.decidedBy'),
-            words.person(one['decided_by']),
-            words.moment(one['decided_at']),
-          ),
-          fact(words('request.answer'), note(one['decision_note'])),
-          fact(words('request.expires'), words.moment(one['expires_at'])),
-          fact(words('request.used'), words.moment(one['consumed_at'])),
-        ]),
-        if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1)),
-      ],
+    return Tile(
+      rank: isPending && mayAnswer ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                spacing: Space.two,
+                children: [
+                  if (!isPending) PointLight(hueOfRequest('${one['status']}', context.hues)),
+                  Expanded(
+                    child: Text(
+                      mayAnswer
+                          ? words('request.yours').replaceFirst(RegExp(r'\.$'), '')
+                          : words('requests.states.${one['status']}'),
+                      style: context.type.titleMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (since != null) ?_since(words, since),
+            if (why != null) ProseText(why),
+            if (mayAnswer)
+              Row(
+                spacing: Space.two,
+                children: [
+                  // What has moved since is not approved: the gate would refuse it, and the page says so already.
+                  if (isSame)
+                    Expanded(child: _press(_act(desk, words, one, 'approve'), isMain: true)),
+                  Expanded(
+                    child: _press(
+                      _act(desk, words, one, 'refuse', isRequired: true, danger: true),
+                      isMain: false,
+                    ),
+                  ),
+                ],
+              ),
+            if (one['may_withdraw'] == true)
+              ActBar(firm: false, first: _act(desk, words, one, 'withdraw')),
+            Pairs(known),
+          ],
+        ),
+      ),
     );
   }
+
+  Widget _press(PageAct act, {required bool isMain}) => Builder(
+    builder: (context) => Act(
+      act.label,
+      kind: isMain ? ActKind.main : ActKind.usual,
+      isWide: true,
+      onPressed: () => act.form!(context),
+    ),
+  );
 
   static const _done = {'approve': 'approved', 'refuse': 'refused', 'withdraw': 'withdrawn'};
 

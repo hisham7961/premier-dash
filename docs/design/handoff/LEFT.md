@@ -17,7 +17,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - The one act on a lime block is black (`variant="primary"`, `ApprovalStep` with `leads`). A walk over 269 addresses on 30 December names two that are not: `/admin/files` (what is destroyed) and `/workforce/my-work` (adding evidence, handing on).
 - A share the server sends without its unit is named in `SHARES` (`components/enterprise/asSaid.js`), or it stands there as a bare number. `marks/Hundred` grows with a tall block.
 - A lead beside a long list stands as tall as what it says (`LeadArea`), not as tall as the list. In a hand no more than two rows stand before the first figure.
-- The short and the long name of a company together take most of the bar at 390.
+- What a page is asked for stands in one row at 390: two choices share it, from three on it is moved along and shows where it goes on, and the mark of the kept views stays at its end (`App.vue`, `#row-scope`, `#row-kept`).
 - Exceptions for `late` and for a box in a box in a hand (`div.field` in `section__frame` at 390): one word of the scale's, or one exception, for all.
 - Five short names in `Stations` stand as a tall column at 390. Facts beside each other with nothing but a gap between them go through `inOneLine`.
 - The first day of every page (`set/first-day.sh`, `set/first-day.mjs`; the rule is in `SYSTEM.md`, "All there is on a page"): the shared state and the pages of the workforce are settled (`dp0`). A page that is still one line at the top of an empty window is mended with its centre: `isFirst` of its list leaves out head, count, filters and noughts, the page says in its slot what fills it, with the first act.
@@ -89,6 +89,8 @@ Every section but the first is one piece of the last round; its designer reads t
 ## Register
 
 - Parts that want a judge: `dialog:planning.refuse`, `part:planning/{WaitingRequest,DueRows}`, `part:marks/Dial`, `part:records/{PartsBand,Way,Beads}`, `part:ui/Untold`, `filter:FilePicker`, `part:legal/{FactGrid,OptionalSection}`, `part:PageCertainty`.
+- Drawings judged whose maker has not said why they are as they are: `steps:{Funnel,Waterfall,Stations}` (written with `line.mjs … --same`, so that the judgement stays); and some ninety of the parts the pages share.
+- `charts/HeatGrid` at 375 cuts a long name of a row with three dots: a name goes on in a second line.
 - Shared parts without a word of their builder: SourcesCovered, FoundBlock, PathsBlock, PointsBlock, SharesBlock, StepsBlock, TrustBlock, BigFigure, Posts, WaitedFile, CurrenciesOpening, TurnBands.
 
 ## For the closing
@@ -98,5 +100,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
 - All 71 reports by their address in both releases once more (`node set/reports-like.mjs OUT`).
 - `legal.risks` alone takes 170 minutes of one machine: it has a part of its own.
+- `components/BarList` and `components/Sparkline` stand on no page and only hand on to `charts/Bars` and `charts/Spark`: they go, and what `covers.test.mjs` holds of them moves to those two.
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`, `current/{Laps,Streams}`, `marks/{Capsules,Climb,Ranks}`, `charts/{Radar,Timeline,Treemap,Flow}`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.

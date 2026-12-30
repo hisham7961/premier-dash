@@ -152,7 +152,9 @@ const ends = computed(() => {
     const [top, foot] = [Math.min(...near), Math.max(...near)];
     const isUnder = top < 0.14 && foot < 0.84;
 
-    return { x: (index + 1) / values.length, y: isUnder ? foot : Math.max(top, 0.1), isUnder, text };
+    const y = isUnder ? foot : Math.max(top, 0.1), own = down(values[index], scale.value);
+
+    return { x: (index + 1) / values.length, y, isUnder, text, stem: Math.abs(own - y) * props.height > 24 ? { x: (index + 0.5) / values.length, at: Math.min(own, y), length: Math.abs(own - y) } : null };
 });
 const today = computed(() => { const place = past.value - from.value; return props.ahead.length > 0 && place > 0 && place < drawn.value.length ? place / drawn.value.length : null; });
 
@@ -226,6 +228,7 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
         <i v-for="goal in goals" :key="goal.name" class="course__goal" :style="{ insetBlockStart: percent(down(goal.value, scale)) }"><b>{{ goal.name }}</b></i>
         <i v-for="mark in marks" :key="mark.at" class="course__mark" :style="{ insetInlineStart: percent(middleOf(mark.at - from)) }"><b>{{ mark.number ?? '' }}</b></i>
         <i v-if="ends?.isOnly" class="course__stem" :style="{ insetBlockStart: percent(Math.min(down(lines[0].values[0], scale), down(0, scale) ?? 1)), blockSize: percent(Math.abs(down(lines[0].values[0], scale) - Math.min(1, Math.max(0, down(0, scale))))) }" />
+        <i v-if="ends?.stem && under === null" class="course__tie" :class="{ 'is-under': ends.isUnder }" :style="{ insetInlineStart: percent(ends.stem.x), insetBlockStart: percent(ends.stem.at), blockSize: percent(ends.stem.length) }" />
         <i v-for="dot in dots" :key="dot.key" class="course__dot" :class="[`is-${dot.look}`, { 'is-last': dot.isLast }]" :style="{ insetInlineStart: percent(dot.x), insetBlockStart: percent(dot.y), '--of': dot.colour }" />
         <i v-for="one in flagged" :key="`f${one.place}`" class="course__flag" :style="{ insetInlineStart: percent(middleOf(one.index)), insetBlockStart: percent(one.y) }" />
         <b v-if="ends && under === null" class="course__end" :class="{ 'is-under': ends.isUnder, 'is-only': ends.isOnly, 'is-ahead': ends.isAhead }" :style="{ insetInlineEnd: percent(1 - ends.x), insetBlockStart: percent(ends.y) }">{{ ends.text }}</b>
@@ -273,6 +276,9 @@ watch(shape, () => { become?.(); become = null; }, { flush: 'post' });
 .course__end.is-only { translate: 50% 0; }
 .course__end.is-only:dir(rtl) { translate: -50% 0; }
 .course__stem { position: absolute; inset-inline-start: calc(50% - 22px); inline-size: 44px; border-radius: var(--corner-inner) var(--corner-inner) var(--corner-mark) var(--corner-mark); background: linear-gradient(180deg, color-mix(in srgb, var(--b) 46%, transparent), color-mix(in srgb, var(--b) 8%, transparent)); }
+/* Where the words had to give way to the line, a stem ties them to the figure they speak of. */
+.course__tie { position: absolute; inline-size: 2px; margin-inline-start: -1px; margin-block-start: -13px; border-radius: var(--corner-pill); background: var(--now); }
+.course__tie.is-under { margin-block-start: 15px; }
 .course__end.is-under { transform: translateY(14px); }
 .course__flag { position: absolute; inline-size: 16px; block-size: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--watch); }
 </style>

@@ -66,8 +66,7 @@ const Map<String, String> academyPhoneAr = {
   'workforce.phone.skills.taller': 'كلما طالت زاد من يملكها',
   'workforce.phone.skills.free': 'لا يملكها أحد بعد',
   'workforce.phone.skills.inWay': 'ينقصها شيء',
-  'workforce.phone.skills.usual':
-      'المهارة تقرأ فقط ولا تكلف شيئاً ما لم يُذكر غير ذلك.',
+  'workforce.phone.skills.usual': 'المهارة تقرأ فقط ولا تكلف شيئاً ما لم يُذكر غير ذلك.',
   'workforce.phone.skills.readOf': 'مقروءة من {n}',
   'workforce.phone.skills.others': 'المهارات الأخرى',
   'workforce.phone.academy.allWords': 'اقرأها كاملة',
