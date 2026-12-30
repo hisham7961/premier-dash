@@ -30,7 +30,12 @@
 - It is opened by address only for whoever may write in the version: `/workforce/studio/versions/76?step=who` (ten steps), `77?step=…` (nine). Under load a picture takes half a minute; a tablet is `ar-light-834`, not a word.
 - Not seen: a step with something missing (Hashem and Faisal, "Name the department"), a goal without a measure, results for several, the piece of what somebody else saved (a test holds it), a template's step.
 
-**Not begun:** TemplatesScreen, TemplateScreen, VersionScreen (with `StepsCard`, `RoleStands`, `WhoRow`, `SaysPart`, still the old shapes and without words). For `StepsCard` the pieces of `AnswerDrawn` can be drawn small, and `AskStands` colours the steps.
+**Also stand:** TemplatesScreen (the empty place of an employee, `Mould`, one for each template; the one changed last leads, beginning from it on lime), TemplateScreen (what it brings counted on black, on lime whether all it needs is here), VersionScreen (`WayOfOne`, the five stops of its way; on lime what comes next or what is in the way, each with where it is settled).
+- `StepsCard`: first line and one figure for each step, full dot written, empty as it began; a writer goes into the step, anybody else opens it in place, and for whoever may approve now all steps stand open. `isSaid` names what the page says over them already.
+- `RoleStands` says only what lacks in lines. `reachRows` and `reachedOf` (`studio_drawings.dart`) gather the acts for `ReachField`. `WhoRow` is gone.
+- Meant for their proof: tabs offered and closed are two picks; "1. Made for" has no number; "Version 1" of a template is not said in the list; all lines of a step but the first stand in the step; the usual sentence "As it began" is the dot and its legend; needs that are there share one sentence; the acts stand on the lime piece; the sentences of what it does are folded under the drawing.
+- Not seen: version for approval with its acts (a test holds it), a refused or replaced one, several templates, closed templates, an employee begun from one.
+- Not looked at for what is broken: RoomsScreen, VersionsScreen, MyLookScreen, EmployeeLookScreen (`LookField` in them has a new edge); their lines want words.
 
 **Tests:** `workforce_studio_test.dart` passes whole, the three of the StudioScreen too: a proposal is opened by its `FoldRow` first.
 

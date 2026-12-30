@@ -17,11 +17,13 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../academy/academy_words.dart' show Point, Quiet;
 import '../academy/led_list.dart' show InFoot, LedPair;
+import '../../strategy/parts/words.dart' show countOf;
 import '../parts/foot.dart';
 import '../parts/questions.dart' show AskHead, AskStands;
 import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'step_drawings.dart';
+import 'studio_drawings.dart' show LevelSteps;
 import 'studio_parts.dart';
 
 /// Whatever is written in steps, as it was read last.
@@ -36,54 +38,152 @@ typedef InSteps = ({
 /// All the terms of a record together: a step may ask what another one holds.
 Json termsOf(InSteps record) => {for (final step in record.steps) ...mapOf(step['terms'])};
 
-/// All steps in words, each with what is missing in it. [onOpen] is null where nobody writes here.
+/// All steps, each by what it says first and by the figure that tells most of it. Whoever writes here goes on into the
+/// step; for anybody else it opens under its name with all that is said in it.
 class StepsCard extends StatelessWidget {
-  const StepsCard(this.record, {super.key, this.onOpen});
+  const StepsCard(
+    this.record, {
+    super.key,
+    this.onOpen,
+    this.about,
+    this.isOpen = false,
+    this.isSaid = const {},
+  });
 
   final InSteps record;
+
+  /// Null where nobody writes here.
   final ValueChanged<String>? onOpen;
 
-  @override
-  Widget build(BuildContext context) {
+  /// What holds for all of them.
+  final String? about;
+
+  /// All that is said stands open: whoever approves has to read it first.
+  final bool isOpen;
+
+  /// The codes of what is missing that the page says over the steps already.
+  final Set<String> isSaid;
+
+  static bool _isAsBegan(Json step) =>
+      rowsOf(step['missing']).isEmpty && const {'as_it_began', 'as_usual'}.contains(step['state']);
+
+  /// A template has no beginning to differ from: there a step is empty where nothing is said in it.
+  bool _isEmpty(BuildContext context, Json step) =>
+      _isAsBegan(step) || (step['state'] == null && toldIn(context, step, record.office).isEmpty);
+
+  /// How many there are, or how far they may go.
+  (Widget?, String?) _figure(BuildContext context, Json step) {
+    final terms = mapOf(step['terms']);
+    int many(String key) => listOf(terms[key]).length;
+
+    return switch (step['key']) {
+      'duties' when many('duties') > 0 => (null, countOf(context, many('duties'))),
+      'skills' when many('skills') > 0 => (null, countOf(context, many('skills'))),
+      'results' when many('results') > 0 => (null, countOf(context, many('results'))),
+      'rhythm' when many('schedules') + many('triggers') > 0 => (
+        null,
+        countOf(context, many('schedules') + many('triggers')),
+      ),
+      'level' when terms['level'] is num => (LevelSteps(idOf(terms['level']), high: 26), null),
+      _ => (null, null),
+    };
+  }
+
+  Widget _dot(BuildContext context, Json step) {
     final strings = Strings.of(context);
-    String word(String key) => studioSay(strings, 'build.$key');
-    final theme = Theme.of(context).textTheme;
-    final warning = PremierColors.of(context).warning;
+    final (own, isMissing) = (InHue.of(context), rowsOf(step['missing']).isNotEmpty);
 
-    return RowsCard(
-      title: word('steps'),
-      rows: [
-        for (final (at, step) in record.steps.indexed)
-          () {
-            final told = toldIn(context, step, record.office);
-            final missing = rowsOf(step['missing']);
-
-            return RowTile(
-              title: '${at + 1}. ${ownWords(strings, step) ?? ''}',
-              lines: [
-                if (missing.isEmpty && step['state'] == 'as_it_began') word('asItBegan'),
-                if (missing.isEmpty && step['state'] == 'as_usual') word('asUsual'),
-                // What is told in full stands in the step itself. Here it says enough to know it by.
-                ...onOpen == null ? told : told.take(3),
-                if (told.isEmpty && missing.isEmpty) word('nothingSaid'),
-              ],
-              onTap: onOpen == null ? null : () => onOpen!('${step['key']}'),
-              children: [
-                for (final one in missing)
-                  MarkedLine(
-                    Signs.alert,
-                    saysOf(strings, one) ?? '',
-                    color: warning,
-                    means: strings.plural('workforce.studio.build.missing', 1),
-                  ),
-                for (final one in rowsOf(step['thoughts']))
-                  ProseText(saysOf(strings, one) ?? '', style: theme.bodySmall),
-              ],
-            );
-          }(),
-      ],
+    return Semantics(
+      label: isMissing
+          ? strings.plural('workforce.studio.build.missing', rowsOf(step['missing']).length)
+          : _isAsBegan(step)
+          ? studioSay(strings, 'build.${step['state'] == 'as_usual' ? 'asUsual' : 'asItBegan'}')
+          : null,
+      child: isMissing
+          ? UprightIcon(Signs.alert, size: 18, color: context.hues.amber.ink)
+          : Container(
+              width: 14,
+              height: 14,
+              margin: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _isEmpty(context, step) ? null : own.hue,
+                border: _isEmpty(context, step)
+                    ? Border.all(color: own.hue.withValues(alpha: 0.6), width: 2)
+                    : null,
+              ),
+            ),
     );
   }
+
+  Widget _row(BuildContext context, Json step) {
+    final strings = Strings.of(context);
+    final told = toldIn(context, step, record.office);
+    final (missing, thoughts) = (rowsOf(step['missing']), rowsOf(step['thoughts']));
+    final (figure, figureText) = _figure(context, step);
+    final name = ownWords(strings, step) ?? '';
+    final about =
+        told.firstOrNull ?? (missing.isEmpty ? studioSay(strings, 'build.nothingSaid') : null);
+    final unsaid = [
+      for (final one in missing)
+        if (!isSaid.contains(one['key'])) one,
+    ];
+    final notes = unsaid.isEmpty && thoughts.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final one in unsaid)
+                ProseText(
+                  saysOf(strings, one) ?? '',
+                  style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
+                ),
+              for (final one in thoughts) Quiet(saysOf(strings, one) ?? ''),
+            ],
+          );
+
+    return onOpen != null || told.length < 2
+        ? EntryRow(
+            name: name,
+            about: about,
+            lead: _dot(context, step),
+            figure: figure,
+            figureText: figureText,
+            beneath: notes,
+            goesOn: onOpen != null,
+            onTap: onOpen == null ? null : () => onOpen!('${step['key']}'),
+          )
+        : FoldRow(
+            name: name,
+            about: isOpen ? null : about,
+            lead: _dot(context, step),
+            figure: figure,
+            figureText: figureText,
+            beneath: notes,
+            isOpen: isOpen,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [for (final line in told) ProseText(line)],
+            ),
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) => InHue(
+    (hues) => hues.sky,
+    child: Builder(
+      builder: (context) => RowPanel(
+        title: studioSay(Strings.of(context), 'build.steps'),
+        about:
+            about ??
+            (record.steps.any(_isAsBegan)
+                ? Strings.of(context)('workforce.phone.studio.dots')
+                : null),
+        children: [for (final step in record.steps) _row(context, step)],
+      ),
+    ),
+  );
 }
 
 /// One step after another, each a question with its answer in it. What somebody else saved meanwhile is shown
