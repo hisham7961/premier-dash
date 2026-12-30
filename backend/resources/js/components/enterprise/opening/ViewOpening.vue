@@ -81,7 +81,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 <template>
   <section class="opening" :class="{ 'says-once': areEstimates }" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Gripping :form="form" :wide="7" :rows="isLow ? [172, 196] : opening.drawing || opening.needs ? [216, 196] : [140, 124]" :class="{ 'opening--low': isLow }">
+    <Gripping :form="form" :wide="opening.drawing || !opening.needs ? 7 : 5" :rows="isLow ? [172, 196] : opening.drawing || opening.needs ? [216, 196] : [140, 124]" :class="{ 'opening--low': isLow }">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing }]">
           <div class="opening__whole" :class="{ 'opening__whole--beside': isRound }">
@@ -154,7 +154,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
 .opening__facts .opening__small, .opening__small { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
-.opening__drawing:has(.long) { flex: 1 1 auto; }
+.opening__drawing:has(.long, .drawn__each--tall) { flex: 1 1 auto; }
 .opening__facts :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .opening__out { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .opening__turned { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }

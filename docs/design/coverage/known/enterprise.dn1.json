@@ -613,6 +613,16 @@
       "page": "enterprise.supply",
       "what": "^# طلبات من .+ متأخرة\\.$|^# orders of .+ are late\\.$",
       "why": "The lime names the suppliers that press most, and \"and 5 more\" under them opens the others. Pressed on a telephone on 2026-12-30: seven stood there at rest and twelve after it."
+    },
+    {
+      "page": "^enterprise(\\.treasury)?$",
+      "what": "^(90\\.80?|98\\.81|99\\.96|99\\.99|1\\.23|3\\.14) \"",
+      "why": "A share of a hundred came without its unit and stood as a bare number. It has its sign now, 90.80%, 99.96%, 1.23% and 3.14%, and is drawn as so many dots of a hundred: read on 2026-12-30 in the areas of the tower, the gateways and the fees."
+    },
+    {
+      "page": "^enterprise\\.excellence$",
+      "what": "^(لم يحدث شيء في هذه الأيام|لا جديد منذ أكثر من ثلاثة أيام\\.?|Nothing happened in these days|Nothing new for more than three days\\.?)$",
+      "why": "Where no goal is in force other days would bring none, so the view of the goals says that none is in force and what one would tell. How old the sources are stands in the bar."
     }
   ],
   "faults": [

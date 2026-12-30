@@ -263,7 +263,7 @@ const table = computed(() => {
 
 <style scoped>
 .drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.drawn:has(> .long) { display: flex; flex-direction: column; }
+.drawn:has(> .long, > .drawn__among > .drawn__each--tall) { display: flex; flex-direction: column; }
 .drawn > :deep(.long) { flex: 1 1 auto; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
@@ -290,7 +290,11 @@ const table = computed(() => {
 .drawn__among { display: grid; gap: var(--space-3); }
 /* Few enough to be counted: each is a stave, and those that are meant stand in their colour. */
 .drawn__each { display: flex; gap: var(--space-1); block-size: 132px; }
-@media (min-width: 641px) { .drawn__each--tall:not(.drawn__each--many) { block-size: 220px; } }
+/* Beside a tall block the staves take what height is left to them, up to a measure. */
+@media (min-width: 641px) {
+    .drawn > .drawn__among:has(> .drawn__each--tall:not(.drawn__each--many)) { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: flex-end; }
+    .drawn__each--tall:not(.drawn__each--many) { flex: 1 1 220px; block-size: auto; min-block-size: 220px; max-block-size: 360px; }
+}
 .drawn__each i { flex: 1 1 0; max-inline-size: 34px; border-radius: var(--corner-mark); background: var(--rest); }
 .drawn__each i.is-of { background: var(--hue); }
 .drawn__count { display: grid; gap: var(--space-4); margin: 0; }
