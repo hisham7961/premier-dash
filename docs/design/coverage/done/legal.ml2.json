@@ -16,6 +16,25 @@
       "phonepart:OnlyObserved": "It stands under the readings where the text was only seen and not kept, so nobody takes it for the full text"
     }
   },
+  "phone:DiscoveryScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does the law ask of our companies, and where does nobody know?",
+      "leads": "the number of duties that apply over one band of all answers, and gripping into it on amber what nobody can decide with the companies to ask about",
+      "why": "the four counts became one band; the lists by place, by company and by activity are one panel cut three ways, a band a row; what has not been gone through is one line that opens"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:AnswerBand": {
+        "words": "the answers of the rules as one band, whole, hatched or groove, with its counts in the rows",
+        "looked": "seen on the lead, on places, companies and activities by pressing the three cuts"
+      }
+    }
+  },
   "phone:IndustriesScreen": {
     "rethought": {
       "by": "ml2",
@@ -199,6 +218,25 @@
       "phonepart:RuleSoFar": {
         "words": "the rule as it stands so far, over every step; each part of it leads to the step that asks for it, and what is missing is said in its own place",
         "looked": "ml2 opened it over all six steps on version 132 and over a new rule in pack 64"
+      }
+    }
+  },
+  "phone:legal/PresenceScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Where do we have people or premises abroad, and does that expose us there?",
+      "leads": "the countries for an adviser over a lane for each presence since the day it began, and gripping into it the country with what a rule found and the step that settles it",
+      "why": "the answer of a country and its next step moved up into the first window; what is on record there is a panel of its own; a confirmed record keeps its acts folded; an empty page is one sentence with its act"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:Stays": {
+        "words": "who or what is in another country and since when, hatched until somebody confirms it",
+        "looked": "seen on the lead of company 1, two lanes from February and May"
       }
     }
   },

@@ -20,7 +20,16 @@ import 'paper_pieces.dart';
 /// One question as a row: the answer, how far it is settled, why not where it is not, whose it is
 /// to settle, and folded under it the rules that were asked and what they read.
 class AnswerRow extends StatelessWidget {
-  const AnswerRow({super.key, required this.question, required this.answer, this.below = const []});
+  const AnswerRow({
+    super.key,
+    required this.question,
+    required this.answer,
+    this.below = const [],
+    this.isBare = false,
+  });
+
+  /// It stands on a tile of its own, which has the room around it already.
+  final bool isBare;
 
   final String question;
 
@@ -42,59 +51,63 @@ class AnswerRow extends StatelessWidget {
     final answer = this.answer;
 
     if (answer == null) {
-      return PanelRow(
-        children: [
-          asked,
-          ProseText(
-            strings('legal.crossBorder.answer.notAsked'),
-            style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
-          ),
-          ...below,
-        ],
-      );
+      return _ground([
+        asked,
+        ProseText(
+          strings('legal.crossBorder.answer.notAsked'),
+          style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
+        ),
+        ...below,
+      ]);
     }
 
     final outcome = outcomeText(strings, answer);
     final conclusion = mapOrNull(answer['conclusion']);
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: asked,
-          end: StateChip(
-            strings('legal.crossBorder.answer.status.${answer['status']}'),
-            answerSignal(answer),
-          ),
+    return _ground([
+      FigureRow(
+        start: asked,
+        end: StateChip(
+          strings('legal.crossBorder.answer.status.${answer['status']}'),
+          answerSignal(answer),
         ),
+      ),
+      ProseText(
+        outcome ?? strings('legal.crossBorder.answer.notSettled'),
+        style: (isBare ? theme.textTheme.titleLarge : theme.textTheme.titleMedium)?.copyWith(
+          color: outcome == null ? colors.muted : null,
+        ),
+      ),
+      for (final reason in rowsOf(answer['reasons']))
         ProseText(
-          outcome ?? strings('legal.crossBorder.answer.notSettled'),
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: outcome == null ? colors.muted : null,
-          ),
+          inLanguage(strings, reason['text'], reason['text_ar']) ?? '',
+          style: theme.textTheme.bodyMedium,
         ),
-        for (final reason in rowsOf(answer['reasons']))
-          ProseText(
-            inLanguage(strings, reason['text'], reason['text_ar']) ?? '',
-            style: theme.textTheme.bodyMedium,
-          ),
-        if (conclusion != null) ...[
-          Fact(
-            strings('legal.crossBorder.answer.concluded'),
-            conclusionText(strings, question, conclusion['says']),
-          ),
-          QuoteText('${conclusion['why']}'),
-        ] else if (mapOrNull(answer['reviewer']) case final reviewer?)
-          ProseText(
-            strings('legal.crossBorder.answer.forWhom', {
-              'permission': inLanguage(strings, reviewer['label'], reviewer['label_ar']),
-            }),
-            style: theme.textTheme.bodySmall,
-          ),
-        ...below,
-        _Trace(answer),
-      ],
-    );
+      if (conclusion != null) ...[
+        Fact(
+          strings('legal.crossBorder.answer.concluded'),
+          conclusionText(strings, question, conclusion['says']),
+        ),
+        QuoteText('${conclusion['why']}'),
+      ] else if (mapOrNull(answer['reviewer']) case final reviewer?)
+        ProseText(
+          strings('legal.crossBorder.answer.forWhom', {
+            'permission': inLanguage(strings, reviewer['label'], reviewer['label_ar']),
+          }),
+          style: theme.textTheme.bodySmall,
+        ),
+      ...below,
+      _Trace(answer),
+    ]);
   }
+
+  Widget _ground(List<Widget> children) => isBare
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: children,
+        )
+      : PanelRow(children: children);
 }
 
 /// The rules that were asked and what they read. Folded: most readers want the answer, and the one

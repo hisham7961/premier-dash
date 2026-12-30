@@ -9,14 +9,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -24,6 +23,7 @@ import 'answer_pieces.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
 import 'dated_records.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -77,153 +77,232 @@ class _Abroad extends StatelessWidget {
   final FiltersController filters;
   final int entity;
 
+  /// Somebody has to say whether what the rules found there holds.
+  static bool _isOpen(Json country) => switch (mapOrNull(country['answer'])) {
+    final answer? => answer['conclusion'] == null && answer['status'] == 'review_required',
+    null => false,
+  };
+
+  bool get _mayWrite => auth.may('legal.manage_obligations');
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final acts = _Acts(context, auth, entity);
-    final mayWrite = auth.may('legal.manage_obligations');
     final meta = mapOf(answer['meta']);
     final countries = rowsOf(answer['data']);
     final proposals = rowsOf(meta['proposals']);
-    final unasked = (meta['not_asked'] as num?)?.toInt() ?? 0;
-    String said(String key) => strings('legal.crossBorder.presence.$key');
+    final first = countries.where(_isOpen).firstOrNull;
+    final grips = first != null && Gripping.isFor(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: said('lead'),
-          metric: counted(meta['to_review']),
-          kind: MetricKind.count,
-          answer: [
-            if (mayWrite)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: ActRow([acts.record()], done: (_) => SectionedPage.refresh(context)),
-              ),
-          ],
-          scope: [
-            ProseText(
-              strings.plural(
-                'legal.crossBorder.presence.outOf',
-                (meta['countries'] as num?)?.toInt() ?? 0,
-              ),
-              style: small,
-            ),
-            if (unasked > 0)
-              ProseText(
-                strings.plural('legal.crossBorder.presence.notAsked', unasked),
-                style: small,
-              ),
-            ProseText(inLanguage(strings, meta['note'], meta['note_ar']) ?? '', style: small),
-          ],
-        ),
-        if (countries.isEmpty)
-          Card(child: NothingYet(viewed ? strings('legal.view.nothing') : said('none'))),
-        for (final country in countries)
-          _Country(country, acts: acts, auth: auth, filters: filters, mayWrite: mayWrite),
-        if (proposals.isNotEmpty)
-          Panel(
+    return Sides([
+      if (countries.isEmpty)
+        LeadWords(
+          strings(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none'),
+          name: strings('legal.crossBorder.tabs.presence'),
+          act: _mayWrite ? _record(context, acts) : null,
+        )
+      else if (grips)
+        Gripping(
+          above: (grip) => _lead(context, strings, meta, countries, grip),
+          below: (grip) => _ruled(context, first, acts, grip: grip, isFirst: true),
+        )
+      else ...[
+        _lead(context, strings, meta, countries, null),
+        if (first != null) _ruled(context, first, acts, isFirst: true),
+      ],
+      if (first != null) Aside(_there(context, first, acts)),
+      for (final country in countries)
+        if (country != first) ...[
+          _ruled(context, country, acts),
+          Aside(_there(context, country, acts)),
+        ],
+      if (proposals.isNotEmpty)
+        Aside(
+          RowPanel(
             title: strings('legal.crossBorder.supply.proposals'),
-            note: strings('legal.crossBorder.supply.proposalsNote'),
-            rows: [
+            about: strings('legal.crossBorder.supply.proposalsNote'),
+            children: [
               for (final one in proposals)
                 _Presence(one, [
-                  if (mayWrite) ...[acts.confirm(one, proposed: true), acts.refuse(one)],
+                  if (_mayWrite) ...[acts.confirm(one, proposed: true), acts.refuse(one)],
                 ]),
             ],
           ),
-      ],
+        ),
+      if (countries.isNotEmpty && _mayWrite) _record(context, acts),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+        child: ProseText(
+          inLanguage(strings, meta['note'], meta['note_ar']) ?? '',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    ]);
+  }
+
+  Widget _record(BuildContext context, _Acts acts) =>
+      ActRow([acts.record()], done: (_) => SectionedPage.refresh(context));
+
+  /// How many countries wait for an adviser, over who or what is there and since when.
+  Widget _lead(BuildContext context, Strings strings, Json meta, List<Json> countries, Cuts? grip) {
+    final unasked = (meta['not_asked'] as num?)?.toInt() ?? 0;
+    final formats = formatsOf(context);
+    final stays = <Stay>[
+      for (final country in countries)
+        for (final one in rowsOf(country['presences']))
+          (
+            name: together(strings, [
+              strings('legal.crossBorder.presence.kind.${one['kind']}'),
+              if (countries.length > 1) nameOf(strings, country['jurisdiction']),
+            ]),
+            from: DateTime.tryParse('${one['effective_from']}'),
+            until: DateTime.tryParse('${one['effective_to']}'),
+            isKnown: one['is_confirmed'] == true,
+          ),
+    ];
+    final since = Stays.firstOf(stays);
+
+    return Tile(
+      title: strings('legal.crossBorder.presence.lead'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(counted(meta['to_review']), kind: MetricKind.count, size: FigureSize.lead),
+            if (since != null)
+              InHue(
+                (hues) => hues.sky,
+                child: Stays(
+                  stays,
+                  starts: formats.date(isoDay(since)),
+                  ends: formats.date('${meta['as_of']}'),
+                ),
+              ),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+                child: ProseText(
+                  inTurn([
+                    strings.plural(
+                      'legal.crossBorder.presence.outOf',
+                      (meta['countries'] as num?)?.toInt() ?? 0,
+                    ),
+                    if (unasked > 0) strings.plural('legal.crossBorder.presence.notAsked', unasked),
+                  ]).replaceAll('.. ', '. '),
+                  style: context.type.bodySmall,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
-}
 
-class _Country extends StatelessWidget {
-  const _Country(
-    this.country, {
-    required this.acts,
-    required this.auth,
-    required this.filters,
-    required this.mayWrite,
-  });
-
-  final Json country;
-  final _Acts acts;
-  final AuthController auth;
-  final FiltersController filters;
-  final bool mayWrite;
-
-  @override
-  Widget build(BuildContext context) {
+  /// What the rules made of it, and the step that settles it. On the signal where this reader can take that step.
+  Widget _ruled(
+    BuildContext context,
+    Json country,
+    _Acts acts, {
+    Cuts? grip,
+    bool isFirst = false,
+  }) {
     final strings = Strings.of(context);
     final answer = mapOrNull(country['answer']);
     final place = mapOf(country['jurisdiction']);
-    final onFile = rowsOf(country['premises']);
-    final duties = rowsOf(country['obligations']);
     final approval = mapOrNull(answer?['approval']);
+    final mayApprove = auth.may('legal.approve_actions');
+    final isMine = isFirst && mayApprove && approval?['status'] != 'pending';
 
-    return Panel(
-      title: nameOf(strings, place) ?? '',
-      rows: [
-        AnswerRow(
-          question: 'permanent_establishment',
-          answer: answer,
-          below: [
-            // Nobody concludes from an answer that has since been replaced, or concludes twice.
-            if (answer != null && answer['conclusion'] == null)
-              ApprovalStep(
-                auth: auth,
-                filters: filters,
-                approval: approval,
-                may: auth.may('legal.approve_actions'),
-                ask: acts.askConclusion(answer),
-                carryOut: acts.conclude(answer),
-                done: (_) => SectionedPage.refresh(context),
-              ),
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      block: isFirst && !isMine ? (hues) => hues.amber : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(header: true, child: Headline(nameOf(strings, place) ?? '')),
+            ),
+            AnswerRow(
+              question: 'permanent_establishment',
+              answer: answer,
+              isBare: true,
+              below: [
+                // Nobody concludes from an answer that has since been replaced, or concludes twice.
+                if (answer != null && answer['conclusion'] == null)
+                  ApprovalStep(
+                    auth: auth,
+                    filters: filters,
+                    approval: approval,
+                    may: mayApprove,
+                    ask: isMine ? acts.askConclusion(answer).leading : acts.askConclusion(answer),
+                    carryOut: acts.conclude(answer),
+                    done: (_) => SectionedPage.refresh(context),
+                  ),
+              ],
+            ),
+            if (_mayWrite)
+              ActRow([
+                RecordAct(
+                  strings(
+                    answer == null
+                        ? 'legal.crossBorder.answer.ask'
+                        : 'legal.crossBorder.answer.askAgain',
+                  ),
+                  () async {
+                    await acts.api.askPresence(idOf(place['id']));
+
+                    return true;
+                  },
+                  quiet: answer != null,
+                ),
+              ], done: (_) => SectionedPage.refresh(context)),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Who and what is there, the premises on the company's file, and what the rules brought.
+  Widget _there(BuildContext context, Json country, _Acts acts) {
+    final strings = Strings.of(context);
+    final onFile = rowsOf(country['premises']);
+    final duties = rowsOf(country['obligations']);
+
+    return RowPanel(
+      title: strings('legal.crossBorder.presence.recorded'),
+      children: [
         for (final one in rowsOf(country['presences']))
           _Presence(one, [
-            if (mayWrite) ...[
+            if (_mayWrite) ...[
               if (one['is_confirmed'] != true) acts.confirm(one),
               acts.record(one),
               if (one['effective_to'] == null) acts.end(one),
             ],
           ]),
         if (onFile.isNotEmpty)
-          PanelRow(
-            children: [
-              Fact(
-                strings('legal.crossBorder.presence.premisesOnFile'),
-                together(strings, [for (final one in onFile) isolated('${one['name']}')]),
-              ),
-            ],
+          EntryRow(
+            name: strings('legal.crossBorder.presence.premisesOnFile'),
+            about: together(strings, [for (final one in onFile) isolated('${one['name']}')]),
           ),
         ...dutyRows(context, duties),
       ],
-      foot: mayWrite
-          ? ActRow([
-              RecordAct(
-                strings(
-                  answer == null
-                      ? 'legal.crossBorder.answer.ask'
-                      : 'legal.crossBorder.answer.askAgain',
-                ),
-                () async {
-                  await acts.api.askPresence(idOf(place['id']));
-
-                  return true;
-                },
-              ),
-            ], done: (_) => SectionedPage.refresh(context))
-          : null,
     );
   }
 }
 
-/// What is known of one, in one line. What nobody counted is left out and never read as none.
+/// What is known of one: its name, what a rule reads of it, and since when. What nobody counted is left out and never
+/// read as none. What can be done to it stands open while somebody has to confirm it, and under the row afterwards.
 class _Presence extends StatelessWidget {
   const _Presence(this.presence, this.acts);
 
@@ -233,37 +312,52 @@ class _Presence extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final kind = strings('legal.crossBorder.presence.kind.${presence['kind']}');
+    String said(String key) => strings('legal.crossBorder.presence.$key');
     String? counted(String name, String one) => switch (presence[name]) {
       final num count => strings.plural(one, count.toInt()),
       _ => null,
     };
+    final (:words, :signal) = provenanceOf(strings, presence);
+    final isConfirmed = presence['is_confirmed'] == true;
+    final name = said('kind.${presence['kind']}');
+    final facts = inTurn([
+      together(strings, [
+        counted('personnel_count', 'legal.crossBorder.presence.people'),
+        counted('days_present', 'legal.crossBorder.presence.daysThere'),
+      ]),
+      switch (presence['has_premises']) {
+        true => said('premises'),
+        false => said('noPremises'),
+        _ => null,
+      },
+      switch (presence['agent_concludes_contracts']) {
+        true => said('signs'),
+        false => said('signsNot'),
+        _ => null,
+      },
+      named(presence['source_note']),
+    ]);
+    final about = [
+      if (presence['description'] != null) named(presence['description']),
+      facts,
+      periodOf(context, presence),
+    ].where((line) => line.isNotEmpty).join('\n').ifAny;
+    final state = NewsMark(
+      words,
+      news: signal == Signal.warning ? News.watch : News.calm,
+      isQuiet: isConfirmed,
+    );
+    final row = ActRow(acts, done: (_) => SectionedPage.refresh(context));
 
-    return PanelRow(
+    if (isConfirmed && acts.isNotEmpty) {
+      return FoldRow(name: name, about: about, state: state, within: (_) => row);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DatedRecord(
-          presence,
-          says: presence['description'] == null ? kind : '$kind: ${named(presence['description'])}',
-          note: inTurn([
-            together(strings, [
-              counted('personnel_count', 'legal.crossBorder.presence.people'),
-              counted('days_present', 'legal.crossBorder.presence.daysThere'),
-            ]),
-            switch (presence['has_premises']) {
-              true => strings('legal.crossBorder.presence.premises'),
-              false => strings('legal.crossBorder.presence.noPremises'),
-              _ => null,
-            },
-            switch (presence['agent_concludes_contracts']) {
-              true => strings('legal.crossBorder.presence.signs'),
-              false => strings('legal.crossBorder.presence.signsNot'),
-              _ => null,
-            },
-            named(presence['source_note']),
-          ]),
-          acts: acts,
-          done: (_) => SectionedPage.refresh(context),
-        ),
+        EntryRow(name: name, about: about, state: state),
+        if (acts.isNotEmpty) row,
       ],
     );
   }
