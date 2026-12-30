@@ -70,7 +70,7 @@ test('the list says what waits, what is in force and what is being written, and 
         [`POST ${at}/proposals`]: ({ body }) => { sent.push(body); return { data: proposal() }; }, ...writing(),
     });
     const text = read(page);
-    for (const words of ['Shop of invention, version 2', 'Waiting for approval', 'Shop of invention, version 1', 'In force', 'One proposed line waits for you', 'The shop asks by another word now']) assert.ok(text.includes(words), words);
+    for (const words of ['Shop of invention', 'Version 2', 'Waiting for your approval', 'Version 1', 'In force', 'Orders of a store', 'One proposed line waits for you', 'The shop asks by another word now']) assert.ok(text.includes(words), words);
     await page.click('Write a connector');
     await page.fill('Name in English', 'Second shop');
     await page.fill('Name in Arabic', 'متجر ثان');
@@ -85,7 +85,7 @@ test('whoever may only read is asked for nothing that is refused to them', async
     const page = await open('/enterprise/connectors/written?entity=7', { [`${at}/versions`]: { data: [], meta: { may_write: false, sees_writing: false } } });
     const text = read(page);
     page.close();
-    assert.ok(text.includes('No connector of your own is in force') && !text.includes('Write a connector') && !text.includes('Being written'));
+    assert.ok(text.includes('No connector of your own was written yet') && text.includes('Whoever may write connectors begins one.') && !text.includes('Write a connector') && !text.includes('Being written'));
 });
 
 test('a version shows its server before its fields, and goes back only on a yes', async () => {
@@ -94,6 +94,7 @@ test('a version shows its server before its fields, and goes back only on a yes'
     const text = read(page);
     for (const words of ['api.shop.example', 'GET /orders', 'read:orders', 'Different from version 1', '2 came, 1 fitted, 1 did not.', 'Changed since the try']) assert.ok(text.includes(words), words);
     assert.ok(text.indexOf('Servers New') < text.indexOf('Orders: Amount') || text.indexOf('Orders: Amount') > text.indexOf('Different from version 1'));
+    await page.click('More: Shop of invention, version 2');
     await page.click('Go back one version');
     assert.deepEqual(sent, []);
     assert.ok(read(page).includes('Go back to the version before?'));
@@ -107,9 +108,10 @@ test('proposed lines are taken on by a person, and a step is kept with what has 
         [`PUT ${at}/proposals/5/steps/fields`]: ({ body }) => { sent.push({ ...body, part: JSON.parse(body.part) }); return { data: proposal({ lines: [], lock_version: 6 }) }; },
     }));
     const text = read(page);
-    for (const words of ['Orders: Amount', '["sum","money"]', 'sum: the whole', 'Questions that change something: 3', 'There is nothing at this address.', 'How fast it may be asked is not told.', 'About system']) assert.ok(text.includes(words), words);
+    for (const words of ['Orders: Amount', '["sum","money"]', 'sum: the whole', 'Questions that change something: 3', 'There is nothing at this address.', 'How fast it may be asked is not told.', 'One proposed line waits for you']) assert.ok(text.includes(words), words);
     await page.fill('All of them', true);
     await page.click('Take these on');
+    assert.ok(read(page).includes('About system'), 'with no line left to look at, a step is in hand');
     await page.click('Step fields');
     await page.fill('Place of State', 'status');
     await page.fire(page.all('form')[0], 'submit');
@@ -135,7 +137,8 @@ test('an example shows its first rows and what is refused, and nothing of a pers
 test('in Arabic every page is in Arabic, and no figure drifts', async () => {
     const pages = [
         ['/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: whole2({ may: ['withdraw'] }) } }, ['متجر مخترع، النسخة 2', 'سحب']],
-        ['/enterprise/connectors/writing/5?entity=7', writing(), ['أسطر مقترحة', 'حفظ الخطوة', 'جرّبه', 'تسليم للاعتماد']],
+        ['/enterprise/connectors/writing/5?entity=7', writing(), ['أسطر مقترحة', 'جرّبه', 'تسليم للاعتماد']],
+        ['/enterprise/connectors/writing/5?entity=7', writing({ lines: [], waiting: 0 }), ['حفظ الخطوة', 'لا ينقص شيء', 'جاهز للتسليم']],
     ];
 
     for (const [path, answers, words] of pages) {

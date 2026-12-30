@@ -46,7 +46,7 @@ const names = computed(() => formatList(closed.value.needs.map((one) => asWritte
 .closed__name {
     margin: 0;
     font-size: var(--type-2);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text);
 }
 .closed__why {

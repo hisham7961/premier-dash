@@ -6,6 +6,8 @@
  */
 import { computed } from 'vue';
 import NextSteps from './NextSteps.vue';
+import Story from '../../layout/Story.vue';
+import StoryPart from '../../layout/StoryPart.vue';
 import UiButton from '../../UiButton.vue';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -28,21 +30,16 @@ const parts = computed(() => [
 </script>
 
 <template>
-  <div class="follows">
-    <section v-for="part in parts" :key="part.key">
-      <header class="follows__head">
-        <h3><bdi>{{ part.name }}</bdi></h3>
-        <UiButton v-if="part.writable" size="sm" variant="ghost" :aria-label="t('legal.expansion.next.recordFor', { place: part.name })" @click="emit('record', part.key)">{{ t('legal.expansion.record') }}</UiButton>
-      </header>
+  <Story>
+    <StoryPart v-for="part in parts" :key="part.key" :title="part.name" :hue="part.remarks.length > 0 ? 'sky' : 'teal'" :open="part.remarks.length === 0">
+      <UiButton v-if="part.writable" size="sm" class="record" :aria-label="t('legal.expansion.next.recordFor', { place: part.name })" @click="emit('record', part.key)">{{ t('legal.expansion.record') }}</UiButton>
       <NextSteps v-if="part.remarks.length > 0" :remarks="part.remarks" :company="company" />
-      <p v-else class="follows__none">{{ t('legal.expansion.next.nothing') }}</p>
-    </section>
-  </div>
+      <p v-else class="none">{{ t('legal.expansion.next.nothing') }}</p>
+    </StoryPart>
+  </Story>
 </template>
 
 <style scoped>
-.follows { display: grid; gap: var(--space-4); }
-.follows__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); min-height: 32px; margin-block-end: var(--space-1); }
-.follows h3 { margin: 0; font-size: var(--type-2); font-weight: 500; line-height: var(--leading-body); color: var(--text); }
-.follows__none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+.record { float: inline-end; margin-inline-start: var(--space-4); }
+.none { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 </style>

@@ -1,9 +1,240 @@
 {
+  "dialog:nav.map": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Opened from the rail and from the round button of a phone it is the same map: centers first, then pages, with a word at the foot that more lie below."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "form:FormAndEffect": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What the fields come to stands on black beside them with the act under it; in a hand it is a bar at the foot with its line and the act. Both pieces have the lit edge of every other. It is seen in the gallery alone, for no page builds on it yet."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:FormAndEffect": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The effect keeps in sight while the form is filled, and on a phone its line opens the rest over the fields; looked at in the gallery, wide and narrow."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "panel:Sheet": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A paper with its margin beside it where the lines keep their room, under it where they do not; its foot is parted by the same quiet hairline as its margin."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:ResourceState": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
       "why": "It draws no box of its own, so what stands in place of the answer is measured as the page's only piece and takes the window; a refusal still says which permission is missing"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:SideNav": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Black in both grounds, a round button for each center, the open one lime and a coral bead where something waits; opened it shows the pages of the center on a thread, and its foot opens the map."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:TopBar": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Name, search, whose figures, which days and the state of the data share one row, so the first figure begins under two rows on a desk; in a hand the assistant and the notices go into the menu of the person."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:UiButton": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One button at three heights, a verb on it; the low one is met by a finger at the height of the others without being drawn larger."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:frame/CenterLight": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The two hues and the pattern of the center lie in the foot of the rail and behind the pieces of the map, where nothing is read, and tell one center from the next."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:frame/PageAbout": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What a page is there for is one mark at the end of its row and no longer a sentence over the first figure; whoever hears the page hears it with the mark."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:frame/PageMap": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Every center is a coloured piece in sight before any page, the chosen one lays its pages on black beside them, and the search over records stands in the same place."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:frame/PagesRow": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The page being read is always in sight, as many neighbours as have room stand beside it, and the rest open under one word; a phone keeps two and the word."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/Gripping": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Two pieces share one outline so that what leads and what waits read as one answer; under 1080 they come apart whole, in the order written, and nothing is said twice for it."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/LeadArea": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The figure, the few beside it and its drawing stand on one black piece, and what waits rises into its foot, so the first window answers before anything is scrolled."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/ListAndReading": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The names stay on one side and the chosen one is read in full on the other; in a hand each name is a piece of its own that leads to its page."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/NeedsYou": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The first matter is decided where it stands, the others are one line each with their day at the end, and how many more there are is the way to all of them."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/Piece": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One path draws the outline, so a cut corner or a neighbour let in keeps the light along the whole edge; the hue is the matter and never a border."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/RoundWay": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The way on stands alone in the cut corner, one size on every page, and turns under the pointer instead of a word of its own in each head."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/RowLine": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A row is the name with what tells it apart under it, and the figure at the end; where a list of related papers lights the row, the third ink rises with it, so the day and the fils stay readable."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/SheetPart": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Space and a name part one matter of a paper from the next, no line is ruled; a table in it runs to the edges and keeps the ground of the paper."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/Tile": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Name, period and acts share one line and the figure follows at once; on a phone the acts go under the name instead of narrowing it."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/TileGrid": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Twelve columns on a desk, two between 720 and 1100 where a lone half takes its row, one in a hand: no tile stands beside an empty place."
     },
     "seen": {
       "by": "dp0",
@@ -37,6 +268,28 @@
       "by": "dp0",
       "on": "2026-12-30",
       "why": "An office was a row with a word; as a door that stands open, shut, barred or only planned the offices are told apart before a word is read, and a group by its two leaves"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ui/DropMenu": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "It opens with its first choice in hand, moves itself into the window where the button stands at an edge, and Escape gives the keyboard back; rows are 44 high."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:ui/FigureText": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Whole digits lead, the places and the currency are quiet beside them, and in a column the points stand under each other in both languages; the unknown is a word and never nought."
     },
     "seen": {
       "by": "dp0",

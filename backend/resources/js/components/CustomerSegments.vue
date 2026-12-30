@@ -295,13 +295,13 @@ function bandFor(cuts, score, descending) {
 .segments :deep(.bars__row.is-away .bars__bar) { opacity: 0.5; }
 .segments :deep(.needs__figure) { font-size: var(--figure-great); line-height: var(--leading-tight); }
 .pick { min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; cursor: pointer; }
-.pick[aria-pressed='true'] { font-weight: 500; text-decoration-color: currentColor; }
+.pick[aria-pressed='true'] { font-weight: var(--weight-word); text-decoration-color: currentColor; }
 .pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; border-radius: var(--corner-mark); }
 .pick--none { color: var(--text-3); }
 /* How many, and beside it what they ordered: each read down by itself. */
 .sized { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; column-gap: var(--space-4); }
 .sized__money { justify-content: flex-start; color: var(--text-2); font-weight: 400; }
-.member { font-weight: 500; }
+.member { font-weight: var(--weight-word); }
 .scores { display: inline-flex; gap: var(--space-4); white-space: nowrap; }
 .scores small { font-size: var(--type-0); color: var(--text-3); }
 .how summary { min-block-size: 44px; align-content: center; color: var(--text-2); cursor: pointer; }

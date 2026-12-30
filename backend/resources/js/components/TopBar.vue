@@ -148,7 +148,7 @@ async function signOut() {
 .bar__pages:not(:has(a, button)) { display: none; }
 
 .who { display: grid; padding: var(--space-2) var(--space-3) var(--space-3); }
-.who__name { font-weight: 500; font-size: var(--type-2); overflow-wrap: anywhere; }
+.who__name { font-weight: var(--weight-word); font-size: var(--type-2); overflow-wrap: anywhere; }
 .who__role { font-size: var(--type-0); color: var(--text-3); }
 .who__choice { display: flex; gap: var(--space-1); margin: 0 var(--space-1) var(--space-2); padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); }
 .who__one {

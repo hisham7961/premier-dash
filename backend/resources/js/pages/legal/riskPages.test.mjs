@@ -133,6 +133,10 @@ test('another entity’s critical breach is named, and one press opens it', asyn
         await page.click('Open Second Trading');
         assert.ok(last(page, '/legal/entities/2/risks'), 'the other entity was not opened');
     });
+
+    // An entity in whose register nothing was ever written still says so of the other one.
+    given['/legal/entities/1/risks'] = register([], { always_shown: [], critical_elsewhere: elsewhere });
+    assert.match(await read('/legal/risks', given), /Second Trading has 1 as well\.[^]*Nothing has been recorded for this entity yet/);
 });
 
 test('a cell of the grid opens the risks it counted, and an empty one is not a nought', async () => {
