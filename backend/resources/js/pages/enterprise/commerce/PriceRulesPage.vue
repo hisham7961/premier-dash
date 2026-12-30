@@ -73,9 +73,9 @@ const propose = (kind) => dialog.ask({
     ],
     send: (typed) => api.post('/price-rules', { kind, ...typed }),
 });
-/* Each name is held together, so that a number at its end stays there between words of the other script. */
+/* Each name is held together, so that a number at its end stays there, and the line runs the way of the page whatever script begins it. */
 const end = (one) => dialog.ask({
-    title: word('endTitle'), about: inOneLine([one.article?.name ?? word('everyArticle'), one.store?.name ?? word('everyStore')].map((name) => `\u2068${name}\u2069`), locale.value), note: say(one.kind.title),
+    title: word('endTitle'), about: (locale.value === 'ar' ? '\u200f' : '') + inOneLine([one.article?.name ?? word('everyArticle'), one.store?.name ?? word('everyStore')].map((name) => `\u2068${name}\u2069`), locale.value), note: say(one.kind.title),
     action: word('end'), body: word('endMeans'), said: word('ended'), fields: [], send: () => api.post(`/price-rules/${one.id}/end`, {}),
 });
 </script>
