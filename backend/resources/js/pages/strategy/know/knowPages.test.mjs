@@ -44,13 +44,17 @@ test('a version is made by the seal of what was read, and a seal that is late is
 test('what the profile knows stands with how it is known, and a part with nothing in it says so', async () => {
     const view = await open('/strategy/knowledge?entity=7');
     const text = view.text();
+    const part = (name) => view.all('button').find((one) => 'aria-pressed' in one.props && one.text().includes(name)).text().trim();
 
     assert.match(text, /Version 1, made on/);
-    assert.match(text, /Kuwait/);
+    assert.match(text, /Activities\s*Retail/);
     assert.match(text, /Stated by the company/);
     assert.match(text, /What waits for you/);
-    assert.match(text, /Parts with nothing in them/);
-    assert.match(text, /Nothing is said\. The company may have none\./);
+    await view.click(part('Markets'));
+    assert.match(view.text(), /Kuwait/);
+    // A part is pressed in the drawing and is read under it; one with nothing in it says so there.
+    await view.click(part('Exclusions'));
+    assert.match(view.text(), /Nothing is said\. The company may have none\./);
     view.close();
 });
 

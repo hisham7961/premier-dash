@@ -11,6 +11,7 @@ import NothingHere from '../NothingHere.vue';
 import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
 import TablePager from '../../TablePager.vue';
+import TickShelves from './TickShelves.vue';
 import Tile from '../../layout/Tile.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
@@ -47,15 +48,13 @@ const groups = computed(() => {
 
     return states.map((state) => {
         const rows = list.rows.value.filter((one) => one.state === state);
-        const shelves = [...new Set(rows.map(({ category }) => category || null))].map((category) => ({ key: category ?? '', name: category ?? word('noCategory'), rows: rows.filter((one) => (one.category || null) === category) }));
+        const shelves = [...new Set(rows.map(({ category }) => category || null))].map((category) => ({ key: category ?? '', name: category ?? word('noCategory'), rows: rows.filter((one) => (one.category || null) === category).map((one) => ({ id: one.id, name: inLocale(one, 'name', locale.value), about: about(one), to: opened.at(one.id), isWaiting: one.state === 'proposed' })) }));
 
         return { key: state === 'proposed' ? 'waits' : state, name: know.nameOf('states', state), count: rows.length, shelves: shelves.sort((one, other) => (one.key === '') - (other.key === '') || other.rows.length - one.rows.length) };
     });
 });
 const words = computed(() => ({ t, locale: locale.value, nameOf: know.nameOf }));
 const about = (row) => formatFacts([isSaid(kindOf(row)) ? kindOf(row).state : null, row.brand ? inLocale(row.brand, 'name', locale.value) : null, row.sku, row.gtin ? `${word('gtin')} ${row.gtin}` : null, row.family, row.pack, periodText(row.period, words.value)], locale.value);
-const isWhole = (shelf) => shelf.rows.every(({ id }) => chosen.value.includes(id));
-const tickAll = (shelf, on) => shelf.rows.forEach(({ id }) => { if (chosen.value.includes(id) !== on) tick(id, on); });
 
 defineExpose({ reload: () => list.resource.load() });
 </script>
@@ -72,21 +71,7 @@ defineExpose({ reload: () => list.resource.load() });
         <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
         <Tile v-for="group in groups" :key="group.key" :title="group.name" :wide="12">
           <template v-if="group.key !== 'waits'" #acts><span class="many num">{{ formatNumber(group.count, { locale }) }}</span></template>
-          <div class="shelves">
-            <section v-for="shelf in group.shelves" :key="shelf.key">
-              <h3>
-                <label v-if="group.key === 'waits' && mayDecide"><input type="checkbox" class="tick" :aria-label="`${word('choose')}: ${shelf.name}`" :checked="isWhole(shelf)" @change="tickAll(shelf, $event.target.checked)" /><bdi>{{ shelf.name }}</bdi></label>
-                <bdi v-else>{{ shelf.name }}</bdi>
-                <span class="num">{{ formatNumber(shelf.rows.length, { locale }) }}</span>
-              </h3>
-              <ul>
-                <li v-for="row in shelf.rows" :key="row.id">
-                  <input v-if="group.key === 'waits' && mayDecide" type="checkbox" class="tick" :aria-label="`${word('choose')}: ${inLocale(row, 'name', locale)}`" :checked="chosen.includes(row.id)" @change="tick(row.id, $event.target.checked)" />
-                  <router-link :to="opened.at(row.id)"><b><bdi>{{ inLocale(row, 'name', locale) }}</bdi></b><span v-if="about(row)">{{ isolateFigures(about(row)) }}</span></router-link>
-                </li>
-              </ul>
-            </section>
-          </div>
+          <TickShelves :shelves="group.shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick" />
         </Tile>
         <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
@@ -98,18 +83,4 @@ defineExpose({ reload: () => list.resource.load() });
 <style scoped>
 .list { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .many { font-size: var(--type-4); font-weight: var(--weight-figure); }
-.shelves { display: grid; gap: var(--space-5); min-width: 0; }
-.shelves section { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: var(--space-3) var(--space-5); min-width: 0; }
-.shelves h3 { display: flex; align-items: baseline; justify-content: space-between; align-self: start; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.shelves h3 label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; cursor: pointer; }
-.shelves h3 .num { color: var(--text-3); font-weight: var(--weight-text); }
-.shelves ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.shelves li { display: flex; align-items: start; gap: var(--space-2); min-width: 0; }
-.shelves a { display: grid; gap: var(--space-1); min-width: 0; color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
-.shelves a b { font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
-.shelves a:hover b, .shelves a:focus-visible b { text-decoration: underline; }
-.shelves a span { color: var(--text-3); overflow-wrap: anywhere; }
-.tick { flex: none; inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--bone); }
-@media (max-width: 640px) { .shelves section { grid-template-columns: minmax(0, 1fr); } }
-@media (pointer: coarse) { .tick { inline-size: 24px; block-size: 24px; } .shelves li { min-block-size: 44px; } }
 </style>
