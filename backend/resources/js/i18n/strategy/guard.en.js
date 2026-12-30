@@ -46,6 +46,7 @@ export default {
         from: 'Known from',
         neverRead: 'Never read',
         connected: 'Guardians of what is connected',
+        ownBooks: 'It looks at our own books.',
         connectedNote: 'They look at the sources that were connected. Each is off until somebody turns it on, and what it costs a day stands on its page.',
         begin: 'Where to begin',
         beginNote: 'What may belong together stands together. That things happen in the same days does not say that one follows from the other.',

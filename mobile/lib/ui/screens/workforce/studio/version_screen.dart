@@ -330,7 +330,9 @@ class _VersionState extends State<_Version> {
       children: [
         if (rows.isEmpty)
           Quiet(word('preview.nothing'))
-        else
+        else ...[
+          // A drawing stands clear of the line under the head; a row would bring its own room.
+          const SizedBox(height: Space.three),
           InHue(
             (hues) => hues.sky,
             child: ReachField(
@@ -345,6 +347,7 @@ class _VersionState extends State<_Version> {
               ),
             ),
           ),
+        ],
         FoldRow(
           name: strings('workforce.phone.studio.said'),
           within: (context) => SaysPart(preview['says']),

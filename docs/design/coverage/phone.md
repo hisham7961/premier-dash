@@ -742,15 +742,15 @@ Counts of everything are in `web.md`.
 | | `phonepart:KnownPart`*, `phonepart:KnownRow`*, `phonepart:PreviewPart`* | part | in it | |
 | ····· | `phone:PreferencesScreen` | screen | screens/workforce/memory/preferences_screen.dart | empty |
 | ····· | `phone:PublicKnowledgeScreen` | screen | screens/workforce/memory/public_screen.dart | refused, waiting |
-| r···· | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
-| r···· | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
+| r···j | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
+| r···j | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
 | ····· | `phone:workforce/office/_Sheet` | sheet | screens/workforce/office/office_plan.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:workforce/office/OfficeScreen` | screen | screens/workforce/office/office_screen.dart | empty |
 | | `phonesheet:workforce.parts.stop.stopTitle.work`* | sheet | in it | |
 | | `phonepart:OfficeStage`, `phonepart:FigureCard`*, `phonepart:OfficeList`*, `phonepart:PeopleCard`, `phonepart:MeetingsNow`, `phonepart:RoomCard`*, `phonepart:RoomsHere`, `phonepart:FloorsRow`, `phonepart:HousesCard`*, `phonepart:CountsCard`, `phonepart:OfficePlan`* | part | in it | |
-| r···· | `phone:RoomsScreen` | screen | screens/workforce/office/rooms_screen.dart | empty |
+| r···j | `phone:RoomsScreen` | screen | screens/workforce/office/rooms_screen.dart | empty |
 | | `phonesheet:seats.title` | sheet | in it | |
-| r···· | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
+| r···j | `phone:workforce/office/VersionsScreen` | screen | screens/workforce/office/versions_screen.dart | empty |
 | ····· | `phone:CountScreen` | screen | screens/workforce/ops/count_screen.dart | empty |
 | | `phonepart:CountedRow` | part | in it | |
 | ····· | `phone:DayScreen` | screen | screens/workforce/ops/day_screen.dart | empty |
@@ -796,21 +796,21 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SkillScreen` | screen | screens/workforce/skills/skill_screen.dart | empty |
 | r···j | `phone:SkillsScreen` | screen | screens/workforce/skills/skills_screen.dart | empty, waiting |
 | | `phonesheet:Library.ScopePick` | sheet | in it | |
-| r···· | `phone:workforce/studio/CompareScreen` | screen | screens/workforce/studio/compare_screen.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:workforce/studio/CompareScreen` | screen | screens/workforce/studio/compare_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonesheet:compare.beside`* | sheet | in it | |
 | | `phonepart:VersionsMeet`* | part | in it | |
-| r···· | `phone:NewEmployeeScreen` | screen | screens/workforce/studio/new_employee_screen.dart | empty |
+| r···j | `phone:NewEmployeeScreen` | screen | screens/workforce/studio/new_employee_screen.dart | empty |
 | | `phonesheet:new.whose`, `phonesheet:roles.department` | sheet | in it | |
 | | `phonepart:BeginWith` | part | in it | |
-| r···· | `phone:PreviewScreen` | screen | screens/workforce/studio/preview_screen.dart, not reached: no address and no press led to it | empty, refused |
+| r···j | `phone:PreviewScreen` | screen | screens/workforce/studio/preview_screen.dart, not reached: no address and no press led to it | empty, refused |
 | ····· | `phone:workforce/studio/_Sheet` | sheet | screens/workforce/studio/step_drawings.dart, not reached: its screen was not opened |  |
-| r···· | `phone:StepScreen` | screen | screens/workforce/studio/steps.dart | empty |
+| r···j | `phone:StepScreen` | screen | screens/workforce/studio/steps.dart | empty |
 | | `phonepart:AnswerDrawn`* | part | in it | |
-| r···· | `phone:StudioScreen` | screen | screens/workforce/studio/studio_screen.dart | empty, refused |
+| r···j | `phone:StudioScreen` | screen | screens/workforce/studio/studio_screen.dart | empty, refused |
 | | `phonepart:ProposalsPart`, `phonepart:ApproversPart`, `phonepart:StageRoad`* | part | in it | |
-| r···· | `phone:TemplatesScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
-| r···· | `phone:TemplateScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
-| r···· | `phone:workforce/studio/VersionScreen` | screen | screens/workforce/studio/version_screen.dart | empty, refused |
+| r···j | `phone:TemplatesScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
+| r···j | `phone:TemplateScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
+| r···j | `phone:workforce/studio/VersionScreen` | screen | screens/workforce/studio/version_screen.dart | empty, refused |
 | | `phonepart:WayOfOne`* | part | in it | |
 | ····· | `phone:CallMeetingScreen` | screen | screens/workforce/talk/call_meeting.dart | empty |
 | ····· | `phone:MeetingScreen` | screen | screens/workforce/talk/meeting_screen.dart | empty |

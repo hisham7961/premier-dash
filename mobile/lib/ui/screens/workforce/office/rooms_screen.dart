@@ -255,26 +255,49 @@ class _SeatsState extends State<_Seats> {
               onChanged: (term) => setState(() => _term = term),
             ),
           if (seats.isNotEmpty && shown.isEmpty) ProseText(arrangeSay(strings, 'seats.noneFound')),
-          FewRows([
-            for (final one in shown)
-              Semantics(
-                hint: arrangeSay(strings, 'seats.title', {'name': _who(one)?.name(strings) ?? ''}),
-                child: EntryRow(
-                  name: _who(one)?.name(strings) ?? strings('workforce.parts.nobody'),
-                  about: together(strings, [
-                    where(one),
-                    if (one['by_hand'] == true) arrangeSay(strings, 'seats.byHand'),
-                  ]),
-                  lead: switch (_who(one)) {
-                    final who? => WhoFace(who),
-                    null => null,
-                  },
-                  goesOn: true,
-                  onTap: () => _another(one, desks, taken, names),
-                ),
-              ),
-          ], most: 8),
+          FirstFew(
+            count: shown.length,
+            most: shown.length == 9 ? 9 : 8,
+            builder: (context, count, more) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final one in shown.take(count)) _row(one, where(one), desks, taken, names),
+                ...more,
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// Somebody with what they are here and, on a line of its own, their desk. That it is an AI employee is the shape
+  /// and the mark of the face, and is heard.
+  Widget _row(
+    Json one,
+    String where,
+    Map<String, Desk> desks,
+    Map<String, Json> taken,
+    Map<String, String> names,
+  ) {
+    final strings = Strings.of(context);
+    final who = _who(one);
+
+    return Semantics(
+      label: who?.being(strings),
+      hint: arrangeSay(strings, 'seats.title', {'name': who?.name(strings) ?? ''}),
+      child: EntryRow(
+        name: who?.name(strings) ?? strings('workforce.parts.nobody'),
+        about: [
+          ?who?.title(strings),
+          together(strings, [
+            where,
+            if (one['by_hand'] == true) arrangeSay(strings, 'seats.byHand'),
+          ]),
+        ].join('\n'),
+        lead: who == null ? null : WhoFace(who),
+        goesOn: true,
+        onTap: () => _another(one, desks, taken, names),
       ),
     );
   }

@@ -94,7 +94,7 @@ watch(lines, () => {
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :legend="legend" :notes="notes" :table="table" :height="height" :state="state === 'ready' && items.length === 0 ? 'empty' : state">
     <div ref="host" class="bars" :style="toneOf(hue)">
       <div v-if="strip.length > 1" class="bars__strip" aria-hidden="true">
-        <i v-for="(one, index) in strip" :key="one.item.key" class="mk is-along mk--on" :class="{ 'is-ahead': one.item.isUnsure, 'is-quiet': at !== null && at !== one.item.key, 'is-large': one.share * width > 170 }" :style="{ flexGrow: one.share, '--n': index, ...toneOf(one.colour) }" @pointerenter="at = one.item.key" @pointerleave="at = null"><b v-if="one.share * width > 52">{{ say.share(one.share, one.share * width > 80 ? 1 : 0) }}</b></i>
+        <i v-for="(one, index) in strip" :key="one.item.key" class="mk is-along mk--on" :class="{ 'is-ahead': one.item.isUnsure, 'is-quiet': at !== null && at !== one.item.key, 'is-large': one.share * width > 170 }" :style="{ flexGrow: one.share, '--n': index, ...toneOf(one.colour) }" @pointerenter="at = one.item.key" @pointerleave="at = null"><b v-if="shares && one.share * width > 52">{{ say.share(one.share, one.share * width > 80 ? 1 : 0) }}</b></i>
       </div>
       <ol ref="list" class="bars__list" :class="{ 'is-ranked': ranked, 'is-parts': whole, 'is-plain': plain }">
         <li v-for="one in shown" :key="one.item.key" class="bars__row" :class="{ 'is-at': at === one.item.key, 'is-away': at !== null && at !== one.item.key }" :style="toneOf(one.colour)" @pointerenter="at = one.item.key" @pointerleave="at = null">

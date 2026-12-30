@@ -7,7 +7,7 @@
     },
     {
       "page": "^workforce\\.health$",
-      "what": "^(changed )?0 \"|\"(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|أُعيدت المحاولة|رُفضت|Failed|Tried again|Taken up after a stop|Pages read|Waits for a budget|Events heard of|Events that wait|Refused)\"|^(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|Failed|Waits for a budget)$",
+      "what": "^(changed )?0 \"|\"(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|أُعيدت المحاولة|رُفضت|Failed|Tried again|Taken up after a stop|Pages read|Waits for a budget|Events heard of|Events that wait|Refused)\"|^(فشل|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|أُعيدت المحاولة|Failed|Waits for a budget)$",
       "why": "What there is none of took a row each with a nought. All of it is named in one line under the runs, Nothing under, and has its figure again as soon as there is some: failed at the station of the ended, a budget in the block of the work."
     },
     {
@@ -134,6 +134,11 @@
       "page": "^workforce\\.costs\\.budgets$",
       "what": "^ميزانية جديدة: القسم|^\"أيها \\*\"|^0\\.025 \"",
       "why": "Change stands with the terms of a budget that is opened by its name, and the tour pressed it for another budget than before; the amount of each stands at its bar and once more in its terms when they are open."
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^\"العروض المحفوظة\" \\(button\\)|^\"المكتب\" \\(choice\\)|^(act|field): \"(العروض المحفوظة|المكتب)\"",
+      "why": "The star of the kept views stands at the end of the row of pages, and the office is chosen in the first pill of the bar, on this page as on every page of the center. Both were looked at on 30 December in Arabic, where a walk of the tour had gone on to the page of budgets before it wrote them down."
     }
   ],
   "faults": [
