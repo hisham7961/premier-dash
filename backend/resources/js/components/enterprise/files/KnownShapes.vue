@@ -5,7 +5,7 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../figureText.js';
@@ -22,7 +22,7 @@ const dialog = useDialog(() => shapes.load());
 const n = (value) => formatNumber(value, { locale: locale.value });
 
 const end = (row) => dialog.ask({
-    title: word('endTitle', { name: row.name }), about: inLanguage(locale.value, row.kind.name, row.kind.name_ar), body: word('endBody'), action: word('end'), said: word('ended'), send: () => center.delete(`/files/shapes/${row.id}`),
+    title: word('endTitle', { name: asWritten(row.name) }), about: inLanguage(locale.value, row.kind.name, row.kind.name_ar), body: word('endBody'), action: word('end'), said: word('ended'), send: () => center.delete(`/files/shapes/${row.id}`),
 });
 const by = (row) => word('by', { name: row.confirmed_by ?? '', day: formatDate(row.confirmed_at.slice(0, 10), locale.value) });
 </script>
