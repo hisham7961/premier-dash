@@ -24,19 +24,26 @@ const owners = computed(() => {
     return whole.flatMap((count, n) => Array.from({ length: count }, () => ({ key: props.parts[n].key, open: props.parts[n].open, hue: nameOf(props.parts[n].hue) ?? hueAt(n) })));
 });
 const dots = computed(() => Array.from({ length: 100 }, (_, i) => ({ i, x: Math.floor(i / rows.value) + 0.5, y: rows.value - (i % rows.value) - 0.5, part: owners.value[i] ?? null, on: props.parts ? Boolean(owners.value[i]) : props.value !== null && i < Math.round(Number(props.value)) })));
+/** The dots stand in rows, one column after another. A column comes as one: a hundred movements of their own would be a hundred things to be worked out again with every change of the page. */
+const columns = computed(() => Array.from({ length: Math.ceil(100 / rows.value) }, (_, n) => dots.value.slice(n * rows.value, (n + 1) * rows.value)));
 const looks = (dot) => (!dot.on ? 'off' : (dot.part ? dot.part.open : props.open) ? 'ringed' : 'on');
+/** The ink of the part it belongs to. A dot of a share has that of the whole drawing. */
+const inkOf = ({ part }) => (part ? { [part.open ? 'stroke' : 'fill']: `var(--${part.hue}-hue)` } : null);
 </script>
 
 <template>
   <svg class="hundred" :class="`hue-${hue}`" :viewBox="`0 0 ${across} ${rows}`" role="img" :aria-label="label" @pointerleave="near = null">
-    <circle v-for="dot in dots" :key="dot.i" :cx="dot.x" :cy="dot.y" :r="looks(dot) === 'ringed' ? 0.31 : 0.38" :class="[looks(dot), { quiet: near !== null && dot.part && dot.part.key !== near }]" :style="{ '--i': dot.i, '--hue': dot.part ? `var(--${dot.part.hue}-hue)` : null }" @pointerenter="near = dot.part?.key ?? null" />
+    <g v-for="(column, n) in columns" :key="n" :style="{ '--i': n }">
+      <circle v-for="dot in column" :key="dot.i" :cx="dot.x" :cy="dot.y" :r="looks(dot) === 'ringed' ? 0.31 : 0.38" :class="[looks(dot), { quiet: near !== null && dot.part && dot.part.key !== near }]" :style="inkOf(dot)" @pointerenter="near = dot.part?.key ?? null" />
+    </g>
   </svg>
 </template>
 
 <style scoped>
 .hundred { display: block; inline-size: 100%; }
 [dir='rtl'] .hundred { transform: scaleX(-1); }
-circle { transition: opacity var(--time-quick); animation: come var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 4ms); }
+g { animation: come var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 20ms); }
+circle { transition: opacity var(--time-quick); }
 @keyframes come { from { opacity: 0; } }
 .quiet { opacity: 0.3; }
 .on { fill: var(--hue); }

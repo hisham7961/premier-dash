@@ -38,6 +38,6 @@ const lines = computed(() => props.places.map((place) => ({
 <style scoped>
 .places { display: grid; gap: var(--space-4); margin: 0; }
 .place { display: grid; gap: 0 var(--space-5); font-size: var(--type-2); line-height: var(--leading-read); }
-.place dt { font-weight: 500; color: var(--text); }
-.place dd { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.place dt { font-weight: var(--weight-name); color: var(--text); }
+.place dd { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 </style>

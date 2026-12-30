@@ -7,7 +7,7 @@
  */
 import { computed, ref, useId } from 'vue';
 import ChartFrame from './ChartFrame.vue';
-import { nameOf, toneOf } from './looks.js';
+import { fillOf, nameOf, toneOf } from './looks.js';
 import { bandOutline, flowOf, wayOf } from './flow.js';
 import { isolateFigures } from '../figureText.js';
 import { useOpening } from './pointer.js';
@@ -99,7 +99,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
     <div ref="host" class="flow" :class="{ 'is-chosen': way !== null, 'is-narrow': isNarrow }" :style="{ blockSize: `${height}px`, '--step': `${step}px`, '--room': `${room}px` }">
       <svg :viewBox="`0 0 ${width} ${height}`" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient v-for="band in bands" :id="`${id}-${band.key}`" :key="band.key" x1="0" y1="0" x2="1" y2="0"><stop offset="0" :style="{ stopColor: `var(--${hueOfNode.get(band.from)}-hue)`, stopOpacity: 0.55 }" /><stop offset="0.5" :style="{ stopColor: `color-mix(in oklch, var(--${hueOfNode.get(band.from)}-hue), var(--${runsInto(band)}-hue))`, stopOpacity: 0.66 }" /><stop offset="1" :style="{ stopColor: `var(--${runsInto(band)}-hue)`, stopOpacity: 0.78 }" /></linearGradient></defs>
-        <path v-for="band in bands" :key="band.key" :d="band.d" :fill="band.isUnsure || band.isBack ? `url(#hatch-${hueOfBand(band)})` : `url(#${id}-${band.key})`" :class="[{ 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
+        <path v-for="band in bands" :key="band.key" :d="band.d" :fill="band.isUnsure || band.isBack ? fillOf('hatch', hueOfBand(band)) : `url(#${id}-${band.key})`" :class="[{ 'is-on': way?.bands.has(band.key), 'is-unsure': band.isUnsure || band.isBack }]" @pointerenter="near = band.key" @pointerleave="near = null" @click="choose(band.key)" />
       </svg>
       <button
         v-for="node in flow.nodes" :key="node.key" type="button" class="flow__node" :class="[{ 'is-on': way?.nodes.has(node.key), 'is-first': node.column === 0, 'is-last': node.column === flow.columns - 1 && flow.columns > 1 }]" :style="{ ...toneOf(hueOfNode.get(node.key)), '--column': node.column, insetBlockStart: `${node.y}px`, blockSize: `${Math.max(node.size, 24)}px`, '--size': `${node.size}px`, ...(isNarrow ? places.get(node.key) : {}) }" :aria-pressed="at === node.key"

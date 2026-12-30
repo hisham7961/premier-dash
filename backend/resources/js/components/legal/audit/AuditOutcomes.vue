@@ -159,7 +159,7 @@ const hasMore = computed(() => unread.value.length + partial.value.length + quie
 .settle { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 .more { align-self: start; }
 .quiet { margin-block-start: var(--space-3); }
-.quiet > :deep(* + *) { border-block-start: 0; }
+.quiet > :deep(:not(:first-child)) { border-block-start: 0; }
 .quiet__partial { display: grid; gap: var(--space-3); }
 .quiet__names { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .quiet__names span { margin-inline-start: var(--space-2); color: var(--text-subtle); }

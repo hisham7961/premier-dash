@@ -59,5 +59,5 @@ const away = (one) => (near.value ?? chosen.value) !== null && (near.value ?? ch
 @media (hover: hover) { .shelves__way:hover .shelves__name { color: var(--text); text-decoration: underline; text-underline-offset: 4px; } }
 .shelves__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 @media (max-width: 640px) { .shelves__all { grid-template-columns: minmax(0, 1fr) auto; } .shelves__board { grid-column: 1 / -1; --box: min(calc((100cqi - var(--space-4)) / var(--cols) - var(--space-1)), 28px); } }
-@media (prefers-reduced-motion: no-preference) { .shelves__board { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .shelves__board { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 60ms) backwards; } }
 </style>

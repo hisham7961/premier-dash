@@ -8,6 +8,7 @@ import { useWidth } from '../charts/width.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
+import { fillOf } from '../charts/looks.js';
 
 const props = defineProps({ parts: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 84 } });
 const { locale } = useI18n();
@@ -39,13 +40,13 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
     <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
       <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
-        <path :d="one.d" :fill="one.open ? `url(#hatch-${one.hue})` : `url(#run-${one.hue})`" />
+        <path :d="one.d" :fill="one.open ? fillOf('hatch', one.hue) : fillOf('run', one.hue)" />
         <g v-if="one.fits"><rect class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="height / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
       </g>
     </svg>
     <ul class="split__names">
       <li v-for="one in drawn" :key="one.key" :class="`hue-${one.hue}`" @pointerenter="near = one.key" @pointerleave="near = null">
-        <svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="4.5" :fill="one.open ? `url(#hatch-${one.hue})` : 'var(--hue)'" /></svg>{{ one.name }}<b class="num">{{ short(one.value) }}</b>
+        <svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="4.5" :fill="one.open ? fillOf('hatch', one.hue) : 'var(--hue)'" /></svg>{{ one.name }}<b class="num">{{ short(one.value) }}</b>
       </li>
     </ul>
   </div>
@@ -54,7 +55,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .split { min-width: 0; }
 .split > svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
-.split__part { transition: opacity var(--time-quick); animation: lay var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 70ms); }
+.split__part { transition: opacity var(--time-quick); animation: lay var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
 .split__part.quiet { opacity: 0.4; }
 /* The pieces are laid down, and are never without their colour: a share is written on its piece from the first moment. */
 @keyframes lay { from { transform: translateY(14px); } }

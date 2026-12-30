@@ -52,5 +52,5 @@ i.is-quiet { opacity: 0.45; }
     .band__key li { display: flex; justify-content: space-between; align-items: baseline; }
     .band__key strong { font-size: var(--type-2); }
 }
-@media (prefers-reduced-motion: no-preference) { .band__all i { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) both; } }
+@media (prefers-reduced-motion: no-preference) { .band__all i { animation: mark-appear var(--time-slow) var(--spring) calc(var(--n) * 40ms) backwards; } }
 </style>
