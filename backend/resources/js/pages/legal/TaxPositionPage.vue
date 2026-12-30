@@ -227,7 +227,6 @@ function remarksOn(shape) {
           <StateBlock v-else-if="kinds.length === 0" state="empty" :body="t('legal.tax.noShapes')" :retryable="false" />
           <SalesByKind v-else :kinds="kinds" />
         </SheetPart>
-        <CreditsTaken v-if="saysTax" :held="payload.credits" />
         <SheetPart v-if="!saysTax" :title="t('legal.tax.ratesInForce')" :note="rateChanged || null">
           <StateBlock v-if="rates.length === 0" state="empty" :body="t('legal.tax.noRates')" :retryable="false" />
           <RatesInForce v-else :rates="rates" />
@@ -239,6 +238,7 @@ function remarksOn(shape) {
           <RatesInForce v-else :rates="rates" />
         </template>
       </Sheet>
+      <CreditsTaken v-if="saysTax" :held="payload.credits" />
 
       <div class="abroad">
         <SalesTaxedAbroad v-if="payload.sales_under_another_tax?.rows.length > 0" :rows="payload.sales_under_another_tax.rows" />

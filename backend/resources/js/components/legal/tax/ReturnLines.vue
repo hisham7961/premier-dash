@@ -37,5 +37,5 @@ const unused = computed(() => props.lines.filter(({ taxes }) => taxes.length ===
 .box { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-1); min-block-size: 60px; padding: var(--space-2) var(--space-3); border-radius: var(--corner-inner); font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .box b { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-weight: var(--weight-name); }
 .box--used { border: 0; background: var(--sky-fill); color: var(--sky-on); }
-.box--open { border: 1.5px solid var(--accent, currentcolor); color: var(--text); }
+.box--open { grid-column: 1 / -1; justify-self: start; min-block-size: 0; border: 1.5px solid var(--accent, currentcolor); color: var(--text); }
 </style>
