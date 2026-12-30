@@ -102,7 +102,7 @@ function weight({ metric, tone }) {
     margin: var(--space-1) 0 0;
     font-size: var(--type-4);
     line-height: var(--leading-head);
-    font-weight: 400;
+    font-weight: var(--weight-figure);
     color: var(--text);
 }
 .strip__value--nought { color: var(--text-3); }

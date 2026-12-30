@@ -54,7 +54,7 @@ const others = [{ key: 'person', to: '/workforce/preferences' }, { key: 'public'
 .layer__pick:hover { background: var(--up); }
 .layer__pick:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .layer__name { font-size: var(--type-1); font-weight: 500; }
-.layer__count { grid-column: 1 / -1; font-size: var(--type-4); line-height: var(--leading-head); font-weight: 300; font-variant-numeric: tabular-nums; }
+.layer__count { grid-column: 1 / -1; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
 .layer__waits { grid-column: 1 / -1; font-size: var(--type-1); font-weight: 500; color: var(--watch); }
 .layer__says { grid-column: 1 / -1; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .layer__pick[aria-pressed='true'] { color: var(--on-bone); background: var(--bone); }

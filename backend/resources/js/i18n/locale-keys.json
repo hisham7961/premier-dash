@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36486,
-    "web_count": 33620,
+    "count": 36487,
+    "web_count": 33621,
     "handset_count": 22743,
     "keys": [
         "abc.bandCount",
@@ -30629,6 +30629,7 @@
         "strategy.web.several.chooseTitle",
         "strategy.web.several.least",
         "strategy.web.several.legend",
+        "strategy.web.several.off",
         "strategy.web.several.show",
         "strategy.web.several.title",
         "strategy.web.title",

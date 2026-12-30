@@ -113,11 +113,12 @@ function revealCompanies() {
 const order = computed(() => (props.section === 'companies' ? ['companies', 'range'] : ['range', 'companies']));
 const title = computed(() => t({ jurisdiction: 'legal.view.title', companies: 'filters.companies' }[props.section] ?? 'filters.range'));
 
-/** The days back from today, the weeks and months, and the longer ones: three lines to look in and not one heap. */
-const kindOf = (key) => (/week|month/.test(key) ? 1 : /quarter|year|custom/.test(key) ? 2 : 0);
-const presets = computed(() => [0, 1, 2].map((kind) => [...RANGE_PRESETS, 'custom']
-    .filter((key) => kindOf(key) === kind)
-    .map((key) => ({ value: key, label: t(`range.${key}`) }))));
+/** Two fields to look in and not one heap: how far back from today with days of one's own at its end, and then what the calendar
+ *  names, one line for each measure of it, so that this one, the last and the one so far stand under each other. */
+const NAMED = ['week', 'month', 'quarter', 'year'].flatMap((unit) => [`this_${unit}`, `last_${unit}`, `${unit}_to_date`]);
+const isKnown = (key) => key === 'custom' || RANGE_PRESETS.includes(key);
+const presets = computed(() => [[...RANGE_PRESETS.filter((key) => !NAMED.includes(key)), 'custom'], NAMED]
+    .map((keys) => keys.map((key) => (isKnown(key) ? { value: key, label: t(`range.${key}`) } : null))));
 
 /* Currencies on offer are the ones the companies in scope actually use, plus the user's own
    reporting currency — not a hardcoded list, which would go stale the moment a company is
@@ -246,21 +247,25 @@ function apply() {
             <section v-if="part === 'range'" class="sheet__section">
                 <h3 class="sheet__legend" :class="{ 'sr-only': at === 0 }">{{ t('filters.range') }}</h3>
                 <div class="periods">
-                    <div v-for="(kind, nth) in presets" :key="nth" class="presets">
-                        <button
-                            v-for="preset in kind"
-                            :key="preset.value"
-                            type="button"
-                            class="preset"
-                            :class="{ 'preset--active': preset.value === range }"
-                            :aria-pressed="preset.value === range ? 'true' : 'false'"
-                            @click="range = preset.value"
-                        >
-                            {{ preset.label }}
-                        </button>
+                    <template v-for="(kind, nth) in presets" :key="nth">
+                    <div class="ranges" :class="nth ? 'ranges--named' : 'ranges--back'">
+                        <template v-for="(preset, place) in kind" :key="place">
+                            <button
+                                v-if="preset"
+                                type="button"
+                                class="preset"
+                                :class="{ 'preset--active': preset.value === range }"
+                                :aria-pressed="preset.value === range ? 'true' : 'false'"
+                                @click="range = preset.value"
+                            >
+                                {{ preset.label }}
+                            </button>
+                            <span v-else aria-hidden="true" />
+                        </template>
                     </div>
+                    <DateRange v-if="nth === 0 && range === 'custom'" id="range" v-model:start="start" v-model:end="end" :names="[t('filters.start'), t('filters.end')]" />
+                    </template>
                 </div>
-                <DateRange v-if="range === 'custom'" id="range" v-model:start="start" v-model:end="end" :names="[t('filters.start'), t('filters.end')]" />
             </section>
             <section v-else-if="auth.companies.length > 1" ref="companySection" class="sheet__section">
                 <h3 class="sheet__legend" :class="{ 'sr-only': at === 0 }">{{ t('filters.companies') }}</h3>
@@ -381,7 +386,16 @@ function apply() {
 .sheet__row { display: grid; gap: var(--space-4); }
 @media (min-width: 560px) { .sheet__row { grid-template-columns: 1fr 1fr; } }
 
-.periods { display: grid; gap: var(--space-4); }
+.periods { display: grid; gap: var(--space-5); }
+/* In a hand three beside each other, and the days of one's own take the line under them. */
+.ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.ranges > .preset { justify-content: center; padding-inline: var(--space-1); text-align: center; }
+.ranges--back > :last-child { grid-column: 1 / -1; }
+@media (min-width: 560px) {
+    .ranges--back { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .ranges--back > :last-child { grid-column: auto; }
+    .ranges--named { grid-template-columns: none; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+}
 .presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .preset, .group__all {
     border: 0;
