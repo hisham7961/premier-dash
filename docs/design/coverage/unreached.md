@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-596 surfaces. On 77 pages there was more to press than one visit presses.
+598 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (234)
 
@@ -56,10 +56,10 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal and compliance: `tabs:ConditionEditor.node.op`, `dialog:legal.law.caseOf`, `dialog:legal.law.lookAt`, `form:WriteRulePage`
 - Entrance: `form:ForcePasswordPage`, `form:LoginPage`, `form:LoginPage~2`
 
-## It is called by a name the source does not say (31)
+## It is called by a name the source does not say (33)
 
 - Sales: `dialog:HeatCalendar.told`
-- Enterprise center (V7): `dialog:StorageOfAnAccount.decide`, `dialog:useDoors.move`, `dialog:useExperimentActs.step`, `dialog:useMoneyActs.ask`, `dialog:useMoneyActs.answer@useMoneyActs`, `dialog:useMoneyActs.answer@useMoneyActs~2`, `dialog:useMoneyActs.propose@useMoneyActs`, `dialog:useMoneyActs.propose@useMoneyActs~2`, `dialog:usePlayAgain.play`, `dialog:useThingActs.ask`, `dialog:PriceRulesPage.propose`, `dialog:useBudgetForms.amounts`, `dialog:useBudgetForms.after`, `dialog:CostRulesPage.propose`
+- Enterprise center (V7): `dialog:StorageOfAnAccount.decide`, `dialog:useDoors.move`, `dialog:useExperimentActs.step@useExperimentActs`, `dialog:useExperimentActs.step@useExperimentActs~2`, `dialog:useExperimentActs.change`, `dialog:useMoneyActs.ask`, `dialog:useMoneyActs.answer@useMoneyActs`, `dialog:useMoneyActs.answer@useMoneyActs~2`, `dialog:useMoneyActs.propose@useMoneyActs`, `dialog:useMoneyActs.propose@useMoneyActs~2`, `dialog:usePlayAgain.play`, `dialog:useThingActs.ask`, `dialog:PriceRulesPage.propose`, `dialog:useBudgetForms.amounts`, `dialog:useBudgetForms.after`, `dialog:CostRulesPage.propose`
 - Settings and administration: `dialog:AskOnce`, `dialog:RecoveryPage.agree@RecoveryPage`, `dialog:RecoveryPage.agree@RecoveryPage~2`
 - Legal: audit and closing: `dialog:ClosingAdvice.untie`, `dialog:ClosingStanding.ask`, `dialog:ClosingWork.complete`, `dialog:useClosingActs.sign`, `dialog:useClosingActs.turnDown`
 - Legal and compliance: `dialog:SettledEarlier.versions`, `dialog:useEntryActs.because`, `dialog:useEntryActs.carryOut`, `dialog:DataRoomPage.release`, `dialog:EngagementPage.answer`
