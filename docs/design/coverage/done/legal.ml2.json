@@ -57,7 +57,10 @@
       "on": "2026-12-30"
     },
     "with": {
-      "phonesheet:legal.law.tryIt": "asks only what the rule looks at; the answer comes as the largest word under the cases, with the way it was reached"
+      "phonesheet:legal.law.tryIt": "asks only what the rule looks at; the answer comes as the largest word under the cases, with the way it was reached",
+      "phonepart:Clause": "a ring at whom it falls on and a stem down to a full point at what it lays down, in sky",
+      "phonepart:WayMarks": "a stretch a step along the foot of the clause: whole where done, lime where it stands",
+      "phonepart:StepsTaken": "the whole way under one folded line, each step with who took it and when"
     }
   },
   "phone:RulesScreen": {
