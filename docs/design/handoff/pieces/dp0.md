@@ -3,3 +3,14 @@
 - What is printed: the nine papers and every file the server draws (`backend/resources/views/**`, `docs/design/coverage` names them "paper" and "file"): a report on paper in the Control Room's hand: its figure large, its tables with space and one hairline under the head, page numbers, the company, the days, the currency and when it was made on every page; right in Arabic and in English; readable in black and white.
 - What is sent: the letters and notices by mail (`docs/design/coverage` names them "letter"): one sentence that says what happened and what is asked, one act, nothing that belongs behind the door of the house, whole without pictures.
 What to watch: the pages of every centre stand on these; run the web tests of the whole of `components` and `lib` before each commit, and look at three pages of three centres after every change of a shared part. PHP stays as it is, but for the templates that draw paper and mail; no word of a legal notice, no figure and no address in them changes.
+
+**What those who judged the pages found on many at once** (settle each here, once; the wording is theirs, look before you change):
+- Under the pointer a coloured pill or a dark tile grows brighter and its words fall under 4.5 to 1. One ring, the same for all, instead. In `current/River` the names of the other streams fall to 2.1 to 1 while one is under the pointer.
+- A question that ends, undoes, confirms or takes back names what it acts on. `useDatedRecordActs.confirm(send, name)` takes the name; `useRecordActs` has no place for it yet, and the pages of supplies, presence and industries pass none. The same for a dialog called only "Change".
+- A date says what happened on it (noted, due, filed): the shared row asks for the word with the date.
+- A drawing without its button for the table (`bare`) is the exception and has a reason; `components/abc` hid its running share so.
+- A drawing grows with its piece between a least and a greatest height, or the lead of a page is half empty at 1440.
+- Sizes no token names: the letters of `current/Falls` (24.9 to 35 px), the corner and three gaps of `charts/Waterfall`, the corner of `ui/MoneyInput`, 5 px in `marks/Stations`, the grey #5f626e, the shadow of `ToastHost`, the gradient of `TopBar`, 120 px in `Tile`.
+- `FormFields`: the legend of a ticked list or of repeated rows stands 4 px off the labels of the other fields.
+- A class within `<style scoped>` also dresses the root of a part that stands inside: `whole`, `open`, `row` meet without a word. A test that names such pairs is worth having.
+- Where a lead comes apart under 1080 px, exact figures and the rounded ones of `Falls` say the same in one window. The exact ones stay where they are quoted; one rule for finance and the group.
