@@ -14,11 +14,24 @@ import 'strategy_links.dart';
 import 'strategy_modules.dart';
 
 class StrategyNav extends StatelessWidget {
-  const StrategyNav({super.key, required this.current, required this.auth, required this.filters});
+  const StrategyNav({
+    super.key,
+    required this.current,
+    required this.auth,
+    required this.filters,
+    this.marks = const [],
+    this.isNamedAbove = false,
+  });
 
   final StrategyModule current;
   final AuthController auth;
   final FiltersController filters;
+
+  /// What else is chosen for the page, as signs in this row.
+  final List<Widget> marks;
+
+  /// The head calls the page by its own name, and not by that of a record.
+  final bool isNamedAbove;
 
   @override
   Widget build(BuildContext context) => CenterNav(
@@ -27,6 +40,8 @@ class StrategyNav extends StatelessWidget {
     current: entryOf(current),
     auth: auth,
     filters: filters,
+    marks: marks,
+    isNamedAbove: isNamedAbove && current.isEntry,
     search: (
       label: 'strategy.web.search.label',
       page: () => SearchScreen(auth: auth, filters: filters, within: strategySearch(auth, filters)),

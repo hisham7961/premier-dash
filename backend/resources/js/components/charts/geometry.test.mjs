@@ -5,7 +5,7 @@ import { bandOutline, columnsOf, flowOf, wayOf } from './flow.js';
 import { filled, stepsOf, weeksOf } from './heat.js';
 import { areaPath, linePath, runsOf } from './lines.js';
 import { REST, dashOf, hueOf, markOf } from './looks.js';
-import { down, known, reach, slotAt, stretch, thinned, ticksOf } from './scale.js';
+import { asStep, down, known, reach, slotAt, stretch, thinned, ticksOf } from './scale.js';
 import { squaresOf } from './squares.js';
 import { partsOf } from './steps.js';
 import { walk } from '../../lib/waterfall.js';
@@ -107,4 +107,8 @@ test('eight series are told apart by hue, dash and mark, all of them names of th
     assert.equal(hueOf(8), hueOf(0));
     assert.equal(dashOf(0), 'none');
     assert.equal(new Set(eight.map((at) => `${dashOf(at)} ${markOf(at)}`)).size, 8, 'a printed page is still readable');
+});
+
+test('a step of an axis is written round: what is after the point stays only where it tells one step from the next', () => {
+    assert.deepEqual(['100.0K', '2.5M', '-50.0K', '3,0M', '0', '40', '10.0'].map(asStep), ['100K', '2.5M', '-50K', '3M', '0', '40', '10.0']);
 });

@@ -28,6 +28,8 @@ const { t } = useI18n();
     @done="done"
   />
   <UiModal :open="Boolean(spec?.tells)" :title="spec?.title ?? ''" @close="close">
+    <!-- What it is told of, by name, as a window that asks says it (`ActDialog`). -->
+    <p v-if="spec?.about" class="about"><bdi>{{ [spec.about].flat().filter(Boolean).join(' ') }}</bdi></p>
     <p v-for="line in spec?.tells" :key="line" class="told">{{ line }}</p>
     <template #footer>
       <UiButton variant="primary" @click="close">{{ t('app.close') }}</UiButton>
@@ -37,5 +39,6 @@ const { t } = useI18n();
 
 <style scoped>
 .told { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
+.about { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .told + .told { margin-block-start: var(--space-2); }
 </style>

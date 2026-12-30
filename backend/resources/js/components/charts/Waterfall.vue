@@ -86,7 +86,7 @@ watch(() => placed.value.map(({ steps }) => steps.map(({ key, mark }) => ({ key,
     }));
 });
 /** For the narrow shape: the same marks lying down, counted from where reading begins. */
-const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(step.from, step.to), scale) - step.span / scale.span), inlineSize: `max(3px, ${percent(step.span / scale.span)})` });
+const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(step.from, step.to), scale) - Math.abs(step.span) / scale.span), inlineSize: step.span ? `max(3px, ${percent(Math.abs(step.span) / scale.span)})` : 0 });
 </script>
 
 <template>
@@ -119,7 +119,7 @@ const across = (step, scale) => ({ insetInlineStart: percent(1 - down(Math.max(s
           <li v-for="step in part === 1 ? run.steps.slice(1) : run.steps" :key="step.key" :style="toneOf(step.colour)" :class="[`is-${step.tone}`, { 'is-at': step.key === chosen }]">
             <component :is="opens(step.link) ? 'router-link' : 'div'" :to="opens(step.link) ?? undefined">
               <span class="fall__name">{{ isolateFigures(step.name) }}</span><span class="fall__amount">{{ full(step) }}</span>
-              <span class="fall__rail" aria-hidden="true"><i v-if="step.mark" class="fall__bar mk is-along mk--on" :style="across(step, run.scale)" /><i v-else class="fall__none mk is-none" /></span>
+              <span class="fall__rail" aria-hidden="true"><i v-if="run.scale.low < 0" class="fall__zero" :style="{ insetInlineStart: percent(1 - run.scale.high / run.scale.span) }" /><i v-if="step.mark" class="fall__bar mk is-along mk--on" :style="across(step, run.scale)" /><i v-else class="fall__none mk is-none" /></span>
             </component>
           </li>
         </template>
@@ -168,6 +168,7 @@ a > .fall__name { text-decoration: underline; text-underline-offset: 4px; }
 .fall__amount { font-weight: var(--weight-name); white-space: nowrap; }
 .fall__rail { position: relative; grid-column: 1 / -1; block-size: 18px; }
 .fall__rail .fall__bar { inset-block: 0; border-radius: var(--corner-mark); }
+.fall__zero { position: absolute; inset-block: -6px; inline-size: 1.5px; background: var(--rest-lit); }
 .fall__rail .fall__none { inset-inline: 0; border-radius: var(--corner-mark); }
 .fall__ladder .is-at :is(.fall__name, .fall__amount) { color: var(--text); font-weight: var(--weight-name); }
 .fall__lens { display: flex; align-items: center; gap: var(--space-3); padding-block: 6px; color: var(--text-3); font-size: var(--type-0); }

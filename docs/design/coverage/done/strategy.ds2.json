@@ -142,6 +142,17 @@
       "on": "2026-12-30"
     }
   },
+  "filter:AheadFilters": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Which figure is carried on and how far stand with the title of what they narrow, and under it in a hand."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "filter:ChanceFilters": {
     "rethought": {
       "by": "ds2",
@@ -149,6 +160,17 @@
       "why": "It left the inside of the panel and shares one row with the three views, so the first figure stands higher",
       "question": "Which opportunities do I want to see: by a word, a kind, or whose they are?",
       "leads": "The words, then kind and hands; stage and order only over a list"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ComparePage@ComparePage": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The days and the way a company earns stand in the row of the sister pages, since they narrow what leads."
     },
     "seen": {
       "by": "ds2",
@@ -272,6 +294,358 @@
       "by": "ds2",
       "on": "2026-12-30",
       "why": "Draws the stages that hold something as stations on one thread and names the empty ones once under it; on a phone the way runs down"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/AheadBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The likely figure of the last month stands over its chart, company beside company, and how it is reckoned is said once for all."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/AskedFor": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One length for one use, hatched since it is a plan, with an open tail to what it takes if it goes worse; a draft is grey."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CashCourse": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The months of a plan summed: coral while the money is out, teal once it is back, so the turn is seen at a glance."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CollaborationRecord": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What for as one large sentence, then the two sides facing each other; what could go wrong has its own coral ground."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CommonGround": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Where companies share a country, a brand or a source is told by what is shared, with the act to plan it together beside it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The matters of each company in one grid by what they are about, so a line is read across and a company down."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesCounted": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Something counted in several companies, each with its own number, on the ground of what is at risk."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesEarn": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The profit is the part of the revenue that was left, so one bar says both; a loss turns coral and books are told apart."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesHealth": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Two companies are two dials; more than two, or a hand, are bars of a hundred that stand under one another."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesHold": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What is in hand and owed to it over what it owes, two bands from one edge: which is the longer is the answer."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/CompaniesWait": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The company with the most open decisions stands first and largest, and the way leads to it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/ComparisonRecord": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The proposal as it was made leads with what is no longer so since on amber, and the order of today stands under it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/FactCell": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One fact of one company with its day and its way on, or why it is not known, in the same shape on every line."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/FigureThen": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A figure, how it moved and what it was, always in this order, so a column of them is read without its headings."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/GroupHead": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The sister pages and what the page is narrowed by share one row, so what leads begins high on the page."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/GroupNotes": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Who is left out and why, and that nothing is added over companies, stands once under what leads and not over it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/LaidOptions": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The order, how uses belong together, where the money goes and why each stands where it does, in the order they are asked."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/LaidOrder": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Each use begins where the one before it ended and what does not fit crosses the line where the sum ends."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/LinesBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One grid for lines over companies; beyond three columns and in a hand it stacks instead of scrolling sideways."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/OptionRows": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Options for capital in a table on the page of one company, where they are looked up and not weighed against others."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/OptionTies": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A guess of the center asks for a yes on amber; what a person wrote stands under it with the reason and can be removed."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/RecordStanding": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The state is the largest word, then who and when; the acts stand at its foot, on a phone only the one that leads on."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/RecordVersions": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "What the record was before stands last and quiet: it is looked up and seldom read."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/RegionsBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A line for each country and a column for each book, so a country two companies sell in is seen at once."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/ReportTotals": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The figures of a report on one scale; what was taken out between the companies is said only where something was."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/ReportsOfTheGroup": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The newest finished report is read on the page; older ones are a line each that opens in its place."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/ScenarioRecord": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The cash of a company over what everything chosen takes at its deepest: the longer of the two answers the question."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/SelectionRecord": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A choice of companies is its names, so they stand large and each leads to what is known of it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/WeighedBy": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The five weights as five lengths beside the order they made, with the act to weigh differently right under them."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/WhoTheyAre": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Companies are tied by a thread to the countries they are in, and what a profile lacks is said with the way to add it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/WriteDown": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Each of the four begins with the question it answers, and its act says what will be written."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/WrittenRows": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Kind, name and state of a record on one line, the name largest, since it is what somebody looks for."
     },
     "seen": {
       "by": "ds2",
@@ -509,6 +883,32 @@
       "on": "2026-12-30"
     }
   },
+  "web:strategy.capitalOption": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What does it take, what comes back, and what do I decide?",
+      "leads": "The sum it takes over the course of its cash, or between its least and its most where only a sum was said; its state, its reason and the one step on lime beside it",
+      "why": "The state, the acts and the reason were three rows apart and stand on one piece now; the plan is drawn month by month before its table; what is known besides is one low piece, and a use without evidence says so there instead of in an empty part of its own."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:strategy.capitalOptions": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What would this company put money into, and which of it wants my answer?",
+      "leads": "What each use takes, on one scale per currency, and on lime the one that waits for a decision with what its plan would leave",
+      "why": "The table of six columns became the drawing the sister page for several companies uses; the state it is narrowed to is a pill of the bar; the use that is asked for stands on lime with its way to the decision, and in a hand it comes before the list."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "web:strategy.entry": {
     "rethought": {
       "by": "ds2",
@@ -536,6 +936,19 @@
       "on": "2026-12-30"
     },
     "with": {}
+  },
+  "web:strategy.forecasts": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What is expected next, and how far can I trust it?",
+      "leads": "One figure expected next with its reach, over what was said for the months before and what came in; beside it how often each figure held",
+      "why": "Three tables one under another became a drawing of said against came in and a choice of figures by how good their forecasts were; the full lists share one table, the months ahead first and those that are over at a press."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
   },
   "web:strategy.market": {
     "rethought": {
@@ -615,6 +1028,80 @@
       "question": "Who could supply, make, distribute or sell with us, in which country, and where is nobody?",
       "leads": "A thread for each country from who makes a thing to who sells it, with a bead for every business at the place it could take and an open ring where nobody is",
       "why": "The table of five columns had the same 30% and the same places in nearly every row. The places and roles became the drawing, the first suggestion waits on lime with why and its decision, fit is a bar of its three parts, and those left out are folded"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:strategy.portfolio": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "How does each of my companies stand, and what waits for me in them?",
+      "leads": "The strategic health of each company, on black, with the open decisions and the capital asked for on lime beside it",
+      "why": "An owner of several companies asks first which of them is not well, and next what he himself has to decide; the matters side by side and where the companies meet come after it."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:strategy.group.portfolio.fileTitle": {
+        "words": "Two boxes and one act: what the file holds is said before it is made.",
+        "looked": "the owner, by the act for the file over the page"
+      }
+    }
+  },
+  "web:strategy.portfolioCapital": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Where should the next sum go?",
+      "leads": "Every use of capital as long as what it takes, a scale for each currency; once laid, the order running through the sum somebody named",
+      "why": "The owner weighs wishes against each other and against what there is: each use begins where the one before it ended, so the place where the money runs out is seen and not worked out."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:strategy.portfolioCompare": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which company earns its money, and which eats it?",
+      "leads": "The profit of each company large, over a bar of its revenue in which the profit is the part that was left",
+      "why": "Two currencies are never added or laid on one scale, but how much of every hundred was left can be read across them; what each holds over what it owes stands beside it on its own scale."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ComparePage@ComparePage": "The days and the way a company earns stand in the row of the sister pages, since they narrow what leads."
+    }
+  },
+  "web:strategy.portfolioRecord": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What does this say, and how far did it come?",
+      "leads": "The matter of its kind: the companies chosen, the order as proposed, cash over what is needed, or what each gives and gets",
+      "why": "Four kinds of record answer four questions, so each leads with its own picture; how far it came stands beside it, lit only where one step leads on from here."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:strategy.portfolioRecords": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What did we write down about these companies, and what can be written next?",
+      "leads": "What changed last, with how each stands, and beside it on lime the four things one can write by the question each answers",
+      "why": "Records are few and are opened by name; whom all of them are about is said once, and somebody new to it chooses by the question and not by the name of a form."
     },
     "seen": {
       "by": "ds2",

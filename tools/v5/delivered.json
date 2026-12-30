@@ -3584,7 +3584,7 @@
  },
  "S22.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/Performance.php, app/Domain/Strategy/Group/Portfolio.php, app/Domain/Strategy/Group/WhereItStands.php, resources/js/pages/strategy/group/ComparePage.vue, resources/js/components/strategy/group/PerformanceBeside.vue, resources/js/components/strategy/group/AheadBeside.vue, resources/js/components/strategy/group/RegionsBeside.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
+  "evidence": "app/Domain/Strategy/Group/Performance.php, app/Domain/Strategy/Group/Portfolio.php, app/Domain/Strategy/Group/WhereItStands.php, resources/js/pages/strategy/group/ComparePage.vue, resources/js/components/strategy/group/CompaniesEarn.vue, resources/js/components/strategy/group/CompaniesHold.vue, resources/js/components/strategy/group/AheadBeside.vue, resources/js/components/strategy/group/RegionsBeside.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
   "tests": [
    "each_company_stands_by_itself_and_two_accounts_are_not_added",
    "months_to_come_are_carried_on_for_each_by_itself",
@@ -3620,7 +3620,7 @@
  },
  "S22.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/Scenario.php, app/Domain/Strategy/Group/GroupDesk.php, app/Domain/Strategy/Group/BetweenThem.php, resources/js/components/strategy/group/ScenarioRecord.vue, resources/js/components/strategy/group/CollaborationRecord.vue, resources/js/components/strategy/group/WhatPlanningLacks.vue, resources/js/pages/strategy/group/OptionPage.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php, mobile/lib/ui/screens/strategy/group/records_screens.dart, mobile/lib/ui/screens/strategy/group/group_forms.dart",
+  "evidence": "app/Domain/Strategy/Group/Scenario.php, app/Domain/Strategy/Group/GroupDesk.php, app/Domain/Strategy/Group/BetweenThem.php, resources/js/components/strategy/group/ScenarioRecord.vue, resources/js/components/strategy/group/CollaborationRecord.vue, resources/js/components/strategy/group/WhoTheyAre.vue, resources/js/pages/strategy/group/OptionPage.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php, mobile/lib/ui/screens/strategy/group/records_screens.dart, mobile/lib/ui/screens/strategy/group/group_forms.dart",
   "tests": [
    "a_scenario_shows_each_company_by_itself_and_what_is_not_in_it",
    "a_proposal_is_kept_as_it_was_and_says_what_changed_since",
@@ -3636,7 +3636,7 @@
  },
  "S22.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, app/Domain/Strategy/Group/Performance.php, app/Domain/Intelligence/Proportion.php, resources/js/components/strategy/group/PerformanceBeside.vue, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
+  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, app/Domain/Strategy/Group/Performance.php, app/Domain/Intelligence/Proportion.php, resources/js/components/strategy/group/CompaniesEarn.vue, resources/js/components/strategy/group/CompaniesHold.vue, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/pages/strategy/group/groupPages.test.mjs, app/Domain/Strategy/Group/TiesOfOptions.php, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
   "tests": [
    "each_company_stands_by_itself_and_two_accounts_are_not_added",
    "a_finished_report_adds_and_says_what_kind_it_is_and_which_companies_are_in_it",
@@ -3650,7 +3650,7 @@
  },
  "S22.6": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/components/strategy/group/GroupHead.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
+  "evidence": "app/Domain/Strategy/Group/ReportsOfTheGroup.php, resources/js/components/strategy/group/ReportsOfTheGroup.vue, resources/js/components/strategy/group/GroupNotes.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/compare_screen.dart",
   "tests": [
    "a_finished_report_adds_and_says_what_kind_it_is_and_which_companies_are_in_it",
    "a group report that somebody may not see is told as that, and none at all as none",
@@ -3672,7 +3672,7 @@
  },
  "S22.8": {
   "state": "tested",
-  "evidence": "app/Http/Resources/Strategy/GroupAnswer.php, app/Domain/Strategy/Group/CommonGround.php, resources/js/components/strategy/group/GroupHead.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/group_frame.dart",
+  "evidence": "app/Http/Resources/Strategy/GroupAnswer.php, app/Domain/Strategy/Group/CommonGround.php, resources/js/components/strategy/group/GroupNotes.vue, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/group_frame.dart",
   "tests": [
    "a_reader_of_one_company_learns_nothing_of_another",
    "where_companies_meet_is_told_out_of_what_each_reader_may_see_of_both",
@@ -4383,7 +4383,7 @@
  },
  "S28.5": {
   "state": "tested",
-  "evidence": "routes/strategy/group.php, app/Http/Middleware/EnterStrategyGroup.php, resources/js/components/strategy/group/GroupHead.vue, resources/js/lib/strategy/pages/group.js, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/group_frame.dart, mobile/lib/data/strategy/strategy_desk.dart",
+  "evidence": "routes/strategy/group.php, app/Http/Middleware/EnterStrategyGroup.php, resources/js/components/strategy/group/GroupNotes.vue, resources/js/lib/strategy/pages/group.js, resources/js/pages/strategy/group/groupPages.test.mjs, mobile/lib/ui/screens/strategy/group/group_frame.dart, mobile/lib/data/strategy/strategy_desk.dart",
   "tests": [
    "without_the_right_to_combine_or_to_figures_the_door_stays_shut",
    "a company alone in its view is told how to choose several, and nobody without the right gets there",

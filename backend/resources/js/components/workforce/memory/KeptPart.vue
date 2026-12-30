@@ -15,6 +15,8 @@ import WorkforceRegion from '../WorkforceRegion.vue';
 import { KINDS, STANDS } from '../../../lib/workforce/memory.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
+import StateBlock from '../../StateBlock.vue';
+import { useComing } from '../../../composables/useComing.js';
 
 const props = defineProps({
     /** What `useWorkforceList` gave for `/knowledge`, with the filters `stand, layer, kind, department_id, deployment_id, q`. */
@@ -23,6 +25,7 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 const { resource, meta, rows, filters, set } = props.list;
+const isComing = useComing(resource);
 const word = (key) => t(`workforce.memory.list.${key}`);
 
 const stands = computed(() => STANDS.map((value) => ({ value, label: word(`stands.${value}`) })));
@@ -39,6 +42,7 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
 <template>
   <div class="part">
     <LayerStrip v-if="meta && !isBare" :counts="meta.counts" :model-value="filters.layer" @update:model-value="set({ layer: $event })" />
+    <StateBlock v-else-if="isComing" state="loading" :rows="4" />
     <div class="stands"><SegmentedTabs :options="stands" :model-value="stand" :aria-label="word('stand')" @update:model-value="set({ stand: $event === 'holds' ? null : $event })" /></div>
     <FilterBar v-if="!isBare" :hidden="['department_id', 'deployment_id'].filter((name) => filters[name] !== '').length">
       <SearchField id="memory-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />

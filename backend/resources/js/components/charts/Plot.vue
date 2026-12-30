@@ -85,7 +85,9 @@ const rise = computed(() => {
     return Math.min(...Array.from({ length: last - first + 1 }, (_, index) => props.top(first + index)));
 });
 /** Where a neighbour lifts it off its own mark a stem leads down to that one. */
-const isApart = computed(() => Boolean(props.top) && reading.value !== null && props.head > 0 && (props.top(shown.value) - rise.value) * (props.height - over.value - 28) > 8);
+/** Where all of it is nought there is one line to be read and no height to compare: the field is no taller than that wants. */
+const tall = computed(() => (props.scale.ticks?.length === 1 && props.scale.ticks[0] === 0 ? Math.min(props.height, 132) : props.height));
+const isApart = computed(() => Boolean(props.top) && reading.value !== null && props.head > 0 && (props.top(shown.value) - rise.value) * (tall.value - over.value - 28) > 8);
 const middle = (index) => (index + 0.5) / Math.max(1, props.count);
 const each = computed(() => width.value / Math.max(1, props.count));
 /** A few names may take two lines in the width of their mark; many are thinned out. */
@@ -101,7 +103,7 @@ defineExpose({ found, width });
 </script>
 
 <template>
-  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${over}px`, '--spare': tick ? '40px' : '0px', '--way': way, blockSize: `${height}px` }">
+  <div class="plot" :class="{ 'plot--roomy': isRoomy }" :dir="isTime ? 'ltr' : undefined" :style="{ '--count': count, '--head': `${over}px`, '--spare': tick ? '40px' : '0px', '--way': way, blockSize: `${tall}px` }">
     <div v-if="tick" class="plot__axis" aria-hidden="true">
       <span v-for="value in scale.ticks" :key="value"><b :style="{ insetBlockStart: percent((scale.high - value) / scale.span) }">{{ tick(value) }}</b><i>{{ tick(value) }}</i></span>
     </div>

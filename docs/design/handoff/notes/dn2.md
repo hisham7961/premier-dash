@@ -31,3 +31,24 @@ Stands (part 4): `connectors` (each connector in force as a plug with a thread t
 - What is missing in a step is said at its box, and only what has no box stands over them. Lines that wait take the place of the step in hand.
 - The words of `enterprise.builder` are read by the phone too (`writing.problems`, `version.asksTitle`, `list.noneWritten`): a word the web no longer says stays there.
 - In `pd_dn2` stand two papers of company 1 to look at: 7 (nothing written yet) and 8 (from a description: 34 lines, 19 things missing); 6 of company 5 is ready to be handed in. States: `bmany`, `bnone`, `bpaper`, `bver`, `bw2` to `bw4` beside `look.mjs`; `lk.mjs` types an example and compares.
+- RUN 52749571010: connectors, connector.version, connector.writing. None of the runs is read yet: 52735696909, 52736773040, 52741375631, 52745754067, 52749571010. What a reader of the last one will find moved on purpose: "Nobody is writing one" is gone where nobody writes, handing in shows only once nothing is missing, reading the pages and giving up are behind More, stop and go back too, the kinds of data stand as ends of a drawing, and the word "New" is said once in the heading of a first version.
+
+Stands (part 5): `events` (every event as a dot on the lane of its source and its day; a cell, a lane or a day narrows the rows), `event` (what it is about and its way in three stations, whoever heard beside it), with `usePlayAgain`.
+
+- `hub/DayField` takes `items` of `{ id, at, lane, hue, weight, isOpen }`: the messages of providers can stand on the same field. While the list is narrowed the drawing stays whole and what the list no longer holds steps back; a page that wants that holds the rows of before, as `EventsPage` does (`before`, `drawn`).
+- `hub/HubHealth` is one block for `events` alone: lime only where this reader may play again (`may` holds `again`), otherwise the hue of its matter. `dayIn(moment)` of `lib/format.js` is the calendar day by the clock in view.
+- A window that only tells names what it tells of (`about` in `LegalDialog`), as one that asks does.
+- States: `ev.mjs` (set aside), `ev2` (behind), `ev3` (nothing at all), `ev4` (turned away), `ev5` (an event by a message, set aside, played again), `ev6` (withheld, nobody hears) beside `look.mjs`.
+- To begin with for the next: `messages` has no source that can tell by itself and no message in the invented world, so it is looked at with answers (`hub.test.mjs` has a door and a message to copy); on its first day it says twice that there is nothing. `follows` is 20 kinds against three acts and a severity: a matrix, with what this company changed first. `files` and `file` stand at `/enterprise/integrations/files`; one file of company 1 (6) waits for a decision, one was taken back (5).
+- RUN 52752801233: events, event. Not read yet, nor the five runs before it (52749571010, 52745754067, 52741375631, 52735696909, 52736773040). Moved on purpose in it: "What follows" is the round button of "Who heard", the state of every company is "The same in all companies" where it agrees, an event's facts stand under its name and what has words of its own has lost its label ("Kind", "Reason") there, "Done" is a tick, "Learned of at" is the time under "Told as an event".
+
+Stands (part 6): `messages` (each source that can tell is a lane, its address before the name, its messages as dots; what is in the way first stands beside), with `useDoors`, `DoorList` over `DayField` (`lanes`, `:by-day="false"`, slots `mark` `act` `under`) and `NextAtDoors`.
+
+- States: `ms.mjs` (four doors, everything), `ms2` (one that could tell, nothing came), `ms3` (all in order), `ms4` (a reader without a right), beside `look.mjs`. The invented world has no source that can tell, so the page alone stands on its first day there.
+- The list asks for `source` too, which the server knew and the page did not offer.
+
+Stands (part 7): `follows` (`marks/Abacus` over the three things an event can set off, whose choice beside it, ticks in the rows, what was changed here first).
+
+- State: `fo.mjs` beside `look.mjs` (two kinds changed here). The token of `viewer` in `tokens.json` is signed out on this server: other readers want a new one.
+- Moved on purpose in both: "Whose choice" is no column but the piece beside the lead; "As usual" is said there once; what an event sets off is a tick under its name; an address's acts are behind its round button; the "Kind" of a message stands under its name.
+- Not thought anew yet: files, file. To begin with: `files` holds files, what they belong to, known tables and empty tables one under the other, and wrote its counts as JSON in the release before; `file` 6 waits for a decision, 5 was taken back. Thought: the file that waits leads on lime, each source is a line complete up to a day with its files on it, known tables fold.
