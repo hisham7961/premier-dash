@@ -137,10 +137,31 @@ class Strings {
         key;
     if (args != null) {
       args.forEach((name, replacement) {
-        value = value.replaceAll('{$name}', '$replacement');
+        final said = '$replacement';
+        if (_closesItself(said)) {
+          value = value.replaceAll(
+            RegExp('\\{$name\\}\\.(?![.\\p{L}\\p{N}])', unicode: true),
+            said,
+          );
+        }
+        value = value.replaceAll('{$name}', said);
       });
     }
     return value;
+  }
+
+  static final _edges = RegExp('[\u2066-\u2069\u200e\u200f]+');
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+  static final _arabicLetter = RegExp(r'\p{Script=Arabic}', unicode: true);
+
+  /// Whether these words end in a stop of their own ("W.L.L.") that stands where the stop of the sentence would, which is
+  /// then said once. A name in the other script ends at the other side, and the sentence round it keeps its own.
+  bool _closesItself(String said) {
+    final read = said.replaceAll(_edges, '');
+    if (!read.endsWith('.')) return false;
+    final letters = _letter.allMatches(read);
+
+    return letters.isEmpty || _arabicLetter.hasMatch(letters.last[0]!) == isArabic;
   }
 }
 
@@ -3410,6 +3431,8 @@ const Map<String, String> _en = {
   'legal.guardrail.noPolicy': 'No policy',
   'legal.guardrail.lately': 'In the last 30 days: {counts}',
   'legal.guardrail.policies': 'Policies',
+  'legal.guardrail.nobodyWaits': 'Nothing is waiting for a person here.',
+  'legal.guardrail.whyHeld': 'Why it waits',
   'legal.guardrail.noPolicies':
       'No policy has been written, so the platform only advises and never stops anything.',
   'legal.guardrail.does': 'What it does',
@@ -18756,6 +18779,8 @@ const Map<String, String> _ar = {
   'legal.guardrail.noPolicy': 'لا سياسة',
   'legal.guardrail.lately': 'في آخر 30 يوماً: {counts}',
   'legal.guardrail.policies': 'السياسات',
+  'legal.guardrail.nobodyWaits': 'لا عملية تنتظر موافقة شخص هنا.',
+  'legal.guardrail.whyHeld': 'لماذا تنتظر؟',
   'legal.guardrail.noPolicies': 'لم تُكتب أي سياسة، فتكتفي المنصة بالتنبيه ولا توقف شيئاً.',
   'legal.guardrail.does': 'ما تفعله',
   'legal.guardrail.state': 'الحالة',

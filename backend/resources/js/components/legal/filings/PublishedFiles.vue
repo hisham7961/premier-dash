@@ -78,8 +78,8 @@ const drop = (row) => props.dialog.ask({
       <UiButton v-if="mayChange" size="sm" @click="begin">{{ t('legal.filing.published.addFiles') }}</UiButton>
     </NothingYet>
 
-    <ActDialog :open="adding" :title="t('legal.filing.published.addFiles')" :action="t('legal.filing.published.addFiles')" :disabled="files.length === 0" :busy="busy" :refusals="refusals" @close="adding = false" @done="send">
-      <FileChoice :files="files" accept=".xsd,.xml" :hint="t(`legal.filing.${kind}.addFilesHint`)" @update:files="choose" />
+    <ActDialog :open="adding" :title="t('legal.filing.published.addFiles')" :action="t('legal.filing.published.addFiles')" :missing="files.length === 0" :busy="busy" :refusals="refusals" @close="adding = false" @done="send">
+      <FileChoice :files="files" required accept=".xsd,.xml" :hint="t(`legal.filing.${kind}.addFilesHint`)" @update:files="choose" />
       <UiField v-if="files.length === 1" :label="t('legal.filing.published.path')" :hint="t('legal.filing.published.pathHint')" for-id="published-path">
         <UiInput id="published-path" v-model="path" dir="ltr" />
       </UiField>

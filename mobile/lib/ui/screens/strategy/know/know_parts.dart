@@ -342,11 +342,20 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
 
 /// One press for "it is so" and one for "it is not", under a thing that was found.
 class IsItSo extends StatelessWidget {
-  const IsItSo({super.key, required this.desk, required this.register, required this.id});
+  const IsItSo({
+    super.key,
+    required this.desk,
+    required this.register,
+    required this.id,
+    this.isEven = false,
+  });
 
   final KnowDesk desk;
   final String register;
   final int id;
+
+  /// It is what the page asks, and both answers are as large as each other.
+  final bool isEven;
 
   PageAct _act(String key, {required bool isSo}) =>
       PageAct(desk.strings('strategy.know.decide.$key'), (_) async {
@@ -359,8 +368,12 @@ class IsItSo extends StatelessWidget {
       });
 
   @override
-  Widget build(BuildContext context) =>
-      ActBar(firm: false, first: _act('isSo', isSo: true), others: [_act('isNotSo', isSo: false)]);
+  Widget build(BuildContext context) => ActBar(
+    firm: false,
+    isEven: isEven,
+    first: _act('isSo', isSo: true),
+    others: [_act('isNotSo', isSo: false)],
+  );
 }
 
 /// The rows of a list that are ticked, and what is said of all of them in one press. The rows of a list tell

@@ -1,9 +1,10 @@
 <script setup>
-/* What the reviews of some days said: one band, a piece for each verdict that was given, and under it each with the way to its reviews. */
+/* What the reviews of some days said: one band, a piece for each verdict that was given, and under it each with the way to its reviews, and how many of them people gave. */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -18,11 +19,13 @@ const parts = computed(() => VERDICTS.filter(([key]) => props.given[key] > 0).ma
 </script>
 
 <template>
-  <div class="verdicts">
+  <p v-if="given.all === 0" class="verdicts__by">{{ t('workforce.quality.overview.noneGiven') }}</p>
+  <div v-else class="verdicts">
     <div class="verdicts__band" aria-hidden="true"><Stretch v-for="one in parts" :key="one.key" :hue="one.hue" :look="one.look" :style="{ flexGrow: one.n }" /></div>
     <ul>
       <li v-for="one in parts" :key="one.key" :class="`hue-${one.hue}`"><OpenableName class="verdicts__one" :to="one.to"><span>{{ one.name }}</span> <b>{{ count(one.n) }}</b></OpenableName></li>
     </ul>
+    <p class="verdicts__by">{{ isolateFigures(t('workforce.quality.overview.byWhom', { people: count(given.by_people), ai: count(given.by_ai) })) }}</p>
   </div>
 </template>
 
@@ -35,4 +38,5 @@ const parts = computed(() => VERDICTS.filter(([key]) => props.given[key] > 0).ma
 .verdicts li, .verdicts li span { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .verdicts__one { display: grid; min-block-size: 44px; }
 .verdicts b { font-size: var(--type-4); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
+.verdicts__by { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

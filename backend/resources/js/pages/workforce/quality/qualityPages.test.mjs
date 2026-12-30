@@ -24,21 +24,28 @@ const submit = (page) => page.fire(page.all('form').at(-1), 'submit');
 const all = (page, ...said) => said.forEach((one) => assert.match(read(page), one));
 
 test('quality says what waits, whose it is and since when, how results were judged, and which checks fail', async () => {
-    const page = await open('/workforce/quality', { [`${HERE}/quality`]: quality() });
-    all(page, /Results that wait for a review ?12.*since Dec 18, 2026/, /Waiting for you ?3/, /Accepted.*33.*Sent back.*6/, /By people: 28.*By AI: 13/, /Right company.*4/, /Wrong figure ?5/, /9 more wait/, /They do not promise that every result is right/);
+    const queue = quality().data.needs_a_look;
+    const page = await open('/workforce/quality', { [`${HERE}/quality`]: quality(), [`${HERE}/quality/reviews`]: reviews(queue, 12) });
+    assert.deepEqual(askedOf(page, '/quality/reviews').map(({ state, per_page: size }) => [state, size]), [['waiting', '50']]);
+    all(page, /Results that wait for a review ?12.*since Dec 18, 2026/, /3 ?Waiting for you/, /Accepted.*33.*Sent back.*6/, /By people: 28.*By AI: 13/, /Right company.*4/, /5 ?Wrong figure/, /9 more wait/, /They do not promise that every result is right/);
     assert.equal(leads(page, '/workforce/quality/reviews/41?office=21'), true);
     page.close();
 
-    const none = await open('/workforce/quality', { [`${HERE}/quality`]: noQuality() });
+    const none = await open('/workforce/quality', { [`${HERE}/quality`]: noQuality(), [`${HERE}/quality/reviews`]: reviews([]) });
     all(none, /Nothing waits/, /No result was reviewed in these days/, /No result was checked in these days/);
     none.close();
+
+    // Where the list of those that wait cannot be had, the first of them stand on their desks all the same.
+    const alone = await open('/workforce/quality', { [`${HERE}/quality`]: quality(), [`${HERE}/quality/reviews`]: refused(500) });
+    all(alone, /Results that wait for a review ?12/, /Hessa/, /9 more wait/);
+    alone.close();
 });
 
 test('the list narrows by what is chosen, keeps it in its address, and tells a list without reviews from one that nothing fits', async () => {
     const page = await open('/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews() });
     all(page, /هامش الربح لشهر نوفمبر/, /مخزون الفروع.*Accepted/, /Sent back/);
-    await page.fill('State', 'waiting');
-    assert.equal(askedOf(page, '/quality/reviews').at(-1).state, 'waiting');
+    await page.click('Waiting');
+    assert.equal(page.asked.some(({ path, query }) => path === `${HERE}/quality/reviews` && query.get('state') === 'waiting' && !query.get('reviewer')), true);
     page.close();
 
     const none = await open('/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews([]) });
@@ -125,10 +132,10 @@ test('a review of another office, one that failed and one that is refused each s
     const none = await open('/workforce/quality/reviews/77', { [`${HERE}/quality/reviews/77`]: refused(404) });
     all(none, /There is no such review/);
     none.close();
-    const failed = await open('/workforce/quality', { [`${HERE}/quality`]: refused(500) });
+    const failed = await open('/workforce/quality', { [`${HERE}/quality`]: refused(500), [`${HERE}/quality/reviews`]: refused(500) });
     assert.ok(told(failed).includes('Try again'));
     failed.close();
-    const kept = await open('/workforce/quality', { [`${HERE}/quality`]: refused(403) });
+    const kept = await open('/workforce/quality', { [`${HERE}/quality`]: refused(403), [`${HERE}/quality/reviews`]: refused(403) });
     assert.doesNotMatch(read(kept), /Results that wait for a review/);
     assert.equal(told(kept).includes('Try again'), false);
     kept.close();
@@ -254,7 +261,7 @@ test('a piece of work shows its whole way: sent back with the reason, corrected 
 
 test('every page speaks Arabic', async () => {
     const pages = [
-        ['/workforce/quality', { [`${HERE}/quality`]: quality() }], ['/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews() }], ['/workforce/quality/reviews/42', { [`${HERE}/quality/reviews/42`]: contradiction() }],
+        ['/workforce/quality', { [`${HERE}/quality`]: quality(), [`${HERE}/quality/reviews`]: reviews() }], ['/workforce/quality/reviews', { [`${HERE}/quality/reviews`]: reviews() }], ['/workforce/quality/reviews/42', { [`${HERE}/quality/reviews/42`]: contradiction() }],
         ['/workforce/quality/reviews/40', { [`${HERE}/quality/reviews/40`]: review({ may: [], before: [sentBack(39)] }, byAnAi(40)) }], ['/workforce/quality/rules', { [`${HERE}/quality/rules`]: rules() }], ['/workforce/performance', { [`${HERE}/performance`]: performance() }],
         ['/workforce/performance/12?with=d13', { [`${HERE}/performance/12`]: oneOf({ beside: beside() }) }], ['/workforce/performance/advice', { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: carriedOut(), '/workforce/center/advice/sharing': sharing() }], ['/workforce/models', { [`${HERE}/quality/models`]: models() }],
     ];

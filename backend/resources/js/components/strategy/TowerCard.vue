@@ -70,6 +70,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 .tower > :deep(.said-lines) { font-size: var(--type-0); line-height: var(--leading-body); }
 /* All of it is the way in, and its name is what a keyboard and a screen reader find. Under the hand it stands on a ground. */
 .tower--opens { isolation: isolate; }
+.tower h3 a { position: static; }
 .tower h3 a::after { content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: var(--corner-inner); }
 .tower h3 a:focus-visible { outline: none; }
 .tower h3 a:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: -2px; }

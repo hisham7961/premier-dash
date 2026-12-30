@@ -1054,7 +1054,7 @@
    "page": "^frame$",
    "what": "^(word: )?الجمارك والتجارة في الكويت \\(مثال\\)$",
    "after": "ابحث في المركز",
-   "why": "It is the name of a pack of rules among what the search of the centre finds; it is found there as before once its first letters are typed, and stands on the page of the pack."
+   "why": "It is the name of a pack of rules among what the search of the centre finds; it is found there by its own name, lies behind the line that counts the others where only its first word is typed, and stands on the page of the pack."
   }
  ],
  "faults": [

@@ -299,6 +299,7 @@ class ActSheet extends StatelessWidget {
     required this.onDone,
     required this.busy,
     required this.refusals,
+    this.about,
     this.body,
     this.children = const [],
     this.danger = false,
@@ -307,6 +308,9 @@ class ActSheet extends StatelessWidget {
   });
 
   final String title;
+
+  /// What it is done to, by name: the row it was opened from lies under the sheet.
+  final String? about;
   final String? body;
   final String action;
 
@@ -346,6 +350,11 @@ class ActSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(title, style: theme.textTheme.titleLarge),
+                    if (about case final what?)
+                      ProseText(
+                        what,
+                        style: theme.textTheme.titleSmall?.copyWith(color: context.shades.text2),
+                      ),
                     if (body case final words?) ...[
                       const SizedBox(height: Space.one),
                       ProseText(words, style: theme.textTheme.bodyMedium),
@@ -1009,6 +1018,7 @@ class FormSheet extends StatefulWidget {
     required this.action,
     required this.send,
     this.asks = _nothing,
+    this.about,
     this.body,
     this.held = const {},
     this.head = const [],
@@ -1024,6 +1034,9 @@ class FormSheet extends StatefulWidget {
   static List<FormAsk> _nothing(Json answers) => const [];
 
   final String title;
+
+  /// What it is done to, by name.
+  final String? about;
   final String? body;
   final String action;
 
@@ -1159,6 +1172,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
       changed: _changed && !busy,
       child: ActSheet(
         title: widget.title,
+        about: widget.about,
         body: widget.body,
         action: widget.action,
         danger: widget.danger,

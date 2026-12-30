@@ -39,6 +39,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - What the text begins at: a `bdi` that fills a line of its own takes the side of its own script. `text-align: match-parent` (with `-webkit-match-parent`) belongs into the shared rules of a table and of a field; `<q>` inside a `bdi` and not round it (`SaidRecord`, `LessonRows`, `SaidOnPage`, `BrandLands`, `HeldOut`, `FindPage`, `ResearchPage`, `ReputationPage`, `RoomsPage`; `match-parent` alone in `LifeSpan`).
 - A folded part whose heading draws an icon of its own stands with two: `summary` in `app.css` brings the chevron.
 - On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
+- An empty register keeps the act that fills it, and what the page offers besides (`set/empty.mjs` names what is missing). Mended by it: the first experiment, the empty tables to fill in, the first official source, what each category of accounts means.
 - A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
 
 ## Home, finance, trade and settings (`rh0`)
@@ -55,7 +56,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - Half empty: `/finance/consolidation` with one group (`fills` of `Gripping`), "Where" on `/admin/errors`, "Last read" on `/admin/companies`. The long notes of the server stand unfolded under the lead at a desk and folded in a hand (`what-if` of the books, `budgets`, `outlook`): two lines and `more` on both.
 - A place that waits (`ResourceState`) shows pale bars where a black piece will lead: `form="lead"`, or the shape of what comes (seen on `what-if`).
 - Shared drawings without a word of their builder: AnalysisChart, Columns, HeatScale, SmallMultiples, Spark, Stacks and its windows, DocumentChoice, BookDays, ProofFields, FinishWork, marks/Legend, marks/Ring, RowNotes, audit/RecordLink, `dialog:legal.closing.people.takeBack`.
-- `file:Reconciliation.export`: the mark for its letters stands at the head of the CSV, as in every other CSV of the house (allowed: only that mark; its figures, columns and address stay).
 
 ## The law (`rl0`)
 
@@ -63,12 +63,11 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl1`: the dialogs of published forms and taxonomies (`addFiles`, `another`, `ask`, `change`, `discard`, `removeFile`, `withdraw`), `presence.conclude` and `pricing.draft` keep the first judge's words: opened once more. First figure of the filing pages up to 940 px down in a hand. Of its last proofs (30 December, 241 of 270 openings whole) some twenty lines want a look at the page and a reason or the thing itself: on `legal.otherTaxes` the withheld amounts and the sentence why a figure is not known (in one corner each), on `legal.taxReconciliation` the two sentences why a figure is not known, the note under what suppliers charged and `0 "By the approved rules"`, links that are called "Go to the page" where they had the name of the page (`legal.taxPosition`, `legal.taxReconciliation`), a figure of nought on `legal.supply-kinds`; and three contrasts in `legal/tax/MatterStates.vue` (#64666c on #23252a).
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay. `legal.workspace` goes back: the question, what was asked before and nothing else, on white, is the page of before in its own width. What wants a lead there is what the reader would ask about (what stands open for this company, as a black opening with the ready questions in it), and what is switched off is one line of it.
 - `dl2`: `part:legal/compliance/ReadInItsPaper` and `part:legal/LeftOut` were judged by nobody, for no invented record shows them. The window behind what it costs of `legal.change`, the dialogs of `legal.rule.write` and `legal.guardrail-policy` and the search of `legal.sources` were not held against the release before. `legal.scenario` breaks its currency at 390 and answers 404 to the number of an old working. Coral and amber stand taller than their lines on `legal.controls` and `legal.privacy`, the lime of `controls.requirement` is roomy; ways on stand in three rows (`presence`, `by-country`); way back and subtitle take two lines (`controls.record`, `technology.record`); the heading of `RegimePanel` is a question. Eight reasons of `known/legal.dl2.json` say `"what": "."`.
-- `dl4` (at work): `expansionStudy` some 14,500 px long at 390, its twelve fields in one run; `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once.
+- `dl4`: every line has its words, its look and its judge, and wants the last proof. `expansionStudy` some 14,500 px long at 390, its twelve fields in one run; `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` was not seen on a record of the strategy or of the companies' centre.
 - `legal.risks`: its act ("register a risk") is reached late; its proof is the longest of all (`coverage/minutes.json`).
 - A record whose address carries no `?entity` can stand under the name of the entity in view: a duty says whose it is, others with `:whose="true"` are looked at. The dialogs and answers of the full assistant, a data room, an agreement, letters and documents once more since `LifeSpan`, `Register` and `AskingTalk` changed.
 - Heads that give the band (`RegisterNarrow`) still to take: `legal/ApprovalsPage`, `EverybodysWorkPage`, `InboxPage`. Space of 120 px inside a tile on the pages of `legal.audit` and the closing. Boxes in a box on `legal.officer`.
 - `/legal/entities` at 390: a search box and an act stand before the first figure. `PaperSheets` with `fills` beside a tall neighbour is more than half empty (the papers of `/legal/portal`).
-- `file:FilingDocument.download`: the PHP that lays out the paper may be changed for it, so that its parts stand under their names and its sums are grouped; the csv, the xlsx, every figure, every address and every JSON answer stay as they are, and the tests near it as strict (`FilingRegisterTest`, `ClosingPackageTest`, one at a time).
 
 ## The strategy (`rs0`)
 
@@ -78,7 +77,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
 - `ds2` (at work): not begun or not looked at again are `analyses` (what leads it is thought out in `notes/ds2.md`), the lead of `analysis` beside five suggestions and its empty places, `remedies` (no lime for the approval that waits longest; a due day that has passed is told apart), `opportunities` (`ChanceList` repeats the known share in nearly every row), `forecasts`, `portfolioCompare` and `capitalOption` (figures their proofs call gone), `portfolioCapital` (a tie, a kept comparison, its dialogs), and the lines without a reason of `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `opportunity`. Of `incident`, `guard`, `guardian` and `site` the failing, coming and first-day states, a late, done or measured way, a page that is paused or left out, and 1920 were not seen; the piece of what an incident led to is large where there is nothing yet.
 - `/strategy/expansion` at 390 has a row of acts and a row with the button of the filter before its first figure.
-- `file:Portfolio.export`: the PHP that lays out the paper may be changed for it: one row a figure and one column a company, each in its own currency; the csv, the xlsx, every figure, every address and every JSON answer stay as they are, and the tests near it as strict.
 
 ## The workforce (`rw0`)
 
@@ -93,7 +91,9 @@ Every section but the first is one piece of the last round; its designer reads t
 ## The connected companies (`rn0`)
 
 - `dn1`: two reasons with `^.+$` after "a row" and the one for `GET '/enterprise/views'` in `known/enterprise.dn1.json` name nothing: out, then `still.mjs enterprise PAGE` one page at a time. `excellence.value`: what is left after the cost leads, drawn from the amount and its cost, the range and its note once. `excellence.beside` and `tower.companies`: whoever may compare finds the act on the piece that says two are to be chosen. `commerce.leaks` with nothing found: one sentence with the kinds that were looked at. `technology.work`, `technology.projects`: the dots or the band grow with their piece. `marketing.campaigns` at 390: a number at each dot, its name under the sheet. `part:WaitedFile` wants pictures of a file that waits, is written, is ready and has stopped.
-- `dn2`, `dn3` (at work): the values of a map stand as raw JSON; `RefusedList` is an old table; shared lines without words (EnterprisePage, StoppedWork, EvidenceLines, CaseTable, RequestCard, SideLine, TieList, the windows of `useMoneyActs`, `usePlayAgain`, `useThingActs`).
+- `dn2`: every line has its words, its look and its judge, and wants the last proof; run 52847391896 and the second half of 52830375261 (`conflict`, `money`) are not read. What a version of a connector says of itself, and the name of a bank movement read from a file, are words of the server.
+- `connector.version` (`/enterprise/connectors/written/5?entity=1`): a value that is a map stands as raw JSON with both languages in one line (`written` in `builder/{VersionPage,LineRead,ProposedLines}`): each of its keys on a line of its own, the reader's language first.
+- `dn3` (at work): shared lines without words are in `node set/mine.mjs dn3`.
 - Heads that could take the band (`RegisterNarrow`): `commerce/PriceRulesPage`, `marketing/{Experiments,Themes}Page`, `supply/SupplyRulesPage`.
 - `enterprise/blocks/TableBlock.vue` with codes of the sources; half the window of `enterprise/excellence` on the first day.
 - The black leads of `/enterprise/technology` and `/enterprise/treasury` are more than half empty at 1440.
@@ -124,8 +124,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
+- `look/rights` over the last head; `set/empty.mjs` over all addresses with a house where little is written (the web), and the same with the app over `pd_second`; both dictionaries once more (`set/unsaid.mjs`, `set/unsaid-phone.py`: on 30 December every word that no code names any more is said in others).
 - All 71 reports by their address in both releases once more (`node set/reports-like.mjs OUT`).
 - `legal.risks` alone takes 170 minutes of one machine: it has a part of its own.
-- `components/BarList` and `components/Sparkline` stand on no page and only hand on to `charts/Bars` and `charts/Spark`: they go, and what `covers.test.mjs` holds of them moves to those two.
 - The parts no page uses (`FormAndEffect`, `FormSteps`, `RangeInput`, `current/{Laps,Streams}`, `marks/{Capsules,Climb,Ranks}`, `charts/{Radar,Timeline,Treemap,Flow}`): a page that wants them takes them, or they go with their pictures in the gallery.
 - Words no page says any more (`who`, `engagedFor`, `untilDay`, `howItEnded` of the advisers, and what else `unused` names) leave the dictionaries.

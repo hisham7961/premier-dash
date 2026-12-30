@@ -1,0 +1,15 @@
+{
+  "reasons": [
+    {
+      "page": "^statistics$",
+      "what": "\"(افتحه في المستكشف|Open in the Explorer)\" is \"",
+      "why": "The way to the explorer stands in the row of the panel's own acts, and says by the mark of a way out and its place that it opens this very panel there."
+    },
+    {
+      "page": "^statistics$",
+      "what": "had 30 rows and has 20|\"(الإيراد \\(حسب أوامر البيع\\)|عدد الطلبات)|\"20 ديسمبر 2026\"|^3 \"محسوب على",
+      "after": "^(جدول|Table)$",
+      "why": "At a desk the walk presses the areas of the page first and does not come to the table of the days; opened there by hand it holds all thirty days with the total of the whole time in its foot, and in a hand the walk reads it so by itself."
+    }
+  ]
+}

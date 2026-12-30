@@ -134,7 +134,7 @@ const add = (body) => api.actOnLetter(...here(), 'requirements', {
     :body="choosing ? name(choosing) : null"
     :busy="busy"
     :refusals="refusals"
-    :disabled="!chosen.document"
+    :missing="!chosen.document"
     @close="choosing = null"
     @done="save"
   >

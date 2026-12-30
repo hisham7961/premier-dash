@@ -41,11 +41,13 @@
 - Meant for their proof: "Another desk" is what a row does, said once over the rows and heard in each; "Find somebody or a room" stood twice; "All versions" is "Earlier versions" with the one in force over it; "Compare with now" stands in the opened version; "made by the office itself" is said once over the list; "Compare two versions" is a fold at the foot; the lists "Clothes" and "Shirt or scarf" are swatches, each heard by its name; "Figure and colours" is heard over the figure on a phone and written on a tablet.
 - `PlanPainter`, `HouseMark`, `PersonTile`, `ChosenCard` and the sheet `CountsCard.SignMark` are of the page of the office and want their words from whoever has it.
 
+**Proof not worked through:** 52836423858 (RoomsScreen, VersionsScreen, MyLookScreen, EmployeeLookScreen). Not seen in these: the sheet "Another desk for …" (a test presses it), the open fold "Compare two versions", an office without rooms, the seats in English, a tablet of the rooms and the versions. A `TAP` on the page of the rooms comes before its answer, and the word "الغرف" opens the pill of the pages.
+
 **Tests:** `workforce_studio_test.dart` passes whole, the three of the StudioScreen too: a proposal is opened by its `FoldRow` first.
 
 **The studio as it is looked at:** versions 76 (ready to be tested), 77 (second version, has something to compare), 66 (approved); `/workforce/studio/versions/66/preview`, `/77/compare`, `/77?step=duties`. A refused reader has no page at all in the app.
 
-**Left:** the two forms opened from ExercisesScreen (`ExerciseForm`, `CurriculumForm`) have the new head and their old questions. Seen as `AS=workforce_colleague` too: the same pages without lime. Not seen: a test under way, the first day of an office (`pd_first`, `pd_second`).
+**Left:** seen as `AS=workforce_colleague` too: the same pages without lime. Not seen: a test under way, the first day of an office (`pd_first`, `pd_second`).
 
 Look at it: `phone.sh mw1 8542`; employees 5 (all shown), 7 (never tested), 1 (draft), 57 (in part); wait until `tmp/phone/mw1/pid` is there. Office 4 has the academy on and nothing in it (`?office=4`). Under load a TAP comes before the page: put a harmless word between two of them (`Cedarline`).
 
@@ -54,6 +56,7 @@ Look at it: `phone.sh mw1 8542`; employees 5 (all shown), 7 (never tested), 1 (d
 Not seen in these six: a test under way, one that ran out, a paper that is ended, waits for a second person or gives orders, a skill whose check failed, `AS=workforce_colleague`, `pd_first`. `left_test.dart` counts one weight in `legal/rules_screen.dart:465`, which is of the law's piece.
 52798870451: StudioScreen. Meant there: the four tabs are the stops of the road; "AI employee" and the department are not said in a row (all on the road are AI employees, the department stands on the page of the version); a proposal and a field open under their names, with their acts in it; "calculated on" is said once over the rows where it is the same day; the skills of a proposal for somebody who is here stand under the name.
 
-**No reasons are written yet for any page of this piece** (`docs/design/coverage/known/workforce.mw1.json` does not exist): begin with `left.py phone-workforce-9f5bcf4f` (197 lines on three pages; one act of an exercise, "The right answer", and what is in use of papers, exercises and lessons want a look before a reason), then `phone-workforce-631b9dcc`, `phone-workforce-601b3c9e`.
+**Judged:** the thirteen pages of the academy and the skills with their drawings (30 December), each of them held against 52766058805, 52778991868, 52789226596, whose words all have their reasons in `known/workforce.mw1.json`. Mended by the judge: a skill has its book in its row too, with how many have it at the end of the name; `LedList` answers carry `today` for the approval of a paper; a sheet that ends or approves an exercise, or answers a remark, names it; `ExerciseForm` and `CurriculumForm` have what grows on them (`_Set`, `_Known`). Not judged: the studio, the rooms and the looks.
+A `TAP` begins with the name of the page (`TAP='Papers|Approve'`); "Cedarline" opens the choice of the office.
 
 **Proof not worked through:** 52806644066 (NewEmployeeScreen, PreviewScreen, CompareScreen). Meant there: ways and departments are no tabs or box any more; the sentences, needs and later things are folded; two acts moved from the refused to those after an approval; "from" and "to" are heard and drawn as strips.

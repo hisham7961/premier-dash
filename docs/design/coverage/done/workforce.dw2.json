@@ -127,7 +127,7 @@
     "rethought": {
       "by": "dw2",
       "on": "2026-12-30",
-      "why": "A line of the day with a face at each hour; the marks say missed, paused, stopped and proposed by shape and colour, and the hour now is lime where it falls on the line"
+      "why": "What comes by itself in a day stands on the hour it comes at, a face for each; the present hour is a line of lime with its word beside it, which turns to the other side late in the day so that it never leaves the block."
     },
     "seen": {
       "by": "dw2",
@@ -244,6 +244,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/quality/QualityTabs": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Kept as one short row of the pages of quality or of performance, because three words that are read every day want no menu; what a list is narrowed by stands in its own head."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/ReviewDays": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Made for the head of the reviews: a dot for each on its day, filled in the hue of the verdict, a ring while it waits. Over more than thirty-five days only those with a review stand beside each other."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "tabs:ComingPart.days": {
     "rethought": {
       "by": "dw2",
@@ -304,6 +326,22 @@
         "words": "This office or the whole installation, for whoever may see both; the same way is drawn for each",
         "looked": "the owner, by The whole installation"
       }
+    }
+  },
+  "web:workforce.quality.reviews": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What did the reviews of this office say, day by day, and which of them still wait?",
+      "leads": "Every review as a dot on its day in the hue of its verdict, rings for those that wait, and on lime the reader's own",
+      "why": "Four fields stood over twenty-five rows that each said the same kind, reason and state. The state became four presses, the other three stand in one bar, the rows stand in two columns under Waiting and Reviewed, and what most agree on is said once under them. A day that is pressed is told in words and its rows light up."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:ReviewsPage": "Kind, verdict and reviewer in one line beside the four states; the reviewer a link brought is called by name"
     }
   },
   "web:workforce.schedules": {

@@ -56,6 +56,7 @@ const rows = computed(() => props.analyses.map((one) => ({
 .holds li:hover { background: var(--control); }
 .holds__is { min-width: 0; }
 .holds__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.holds__name { position: static; }
 .holds__name::after { content: ''; position: absolute; inset: 0; }
 .holds__dots { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .holds__dots i { inline-size: 12px; block-size: 12px; border: 2px solid var(--violet-lit); border-radius: var(--corner-pill); }
