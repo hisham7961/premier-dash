@@ -1,0 +1,30 @@
+{
+  "web:strategy.expansion": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Where should we open next, what do we know of it and what is still missing?",
+      "leads": "The markets woven with the parts that count, how much each comes to at the end of its row",
+      "why": "The ranking table and the panel far beneath it became one pair: a pressed row is read beside it on lime; parts and markets nothing is known of left the grid and are named once; numbers stand only for the markets that have them; cash of the papers is drawn on one scale"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "web:strategy.markets": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which markets do we follow, what do we know of each, and is a new one worth a look?",
+      "leads": "The followed markets as lanes on the black piece, a dot for each thing known and a ring for each gap",
+      "why": "The table by region became lanes grouped by how the company stands to a market; the first suggestion stands on lime with why and its two answers, the other suggestions under it, set aside ones folded"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  }
+}
