@@ -73,13 +73,6 @@ const filters = useFilterStore();
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
 
-/*
- * What this business calls the party that owes it money — V3 §15. The same word the invoices
- * list is headed with: these are the people on those invoices, so the two must agree.
- */
-const terminology = useTerminologyStore();
-terminology.load();
-
 // A figure told elsewhere leads here with its books and its days. Before the first question is asked.
 const follow = ({ query }) => filters.follow(query, auth.companies, auth.mayCombine);
 follow(useRoute());
@@ -88,6 +81,13 @@ onBeforeRouteUpdate(follow);
 const filterOpen = ref(false);
 // The first question of the page: what leads it waits for nothing that is asked for the pieces beside it.
 const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal), { immediate: true });
+
+/*
+ * What this business calls the party that owes it money — V3 §15. The same word the invoices
+ * list is headed with: these are the people on those invoices, so the two must agree.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const payload = computed(() => data.value?.data ?? null);
 const meta = computed(() => payload.value?.meta ?? null);

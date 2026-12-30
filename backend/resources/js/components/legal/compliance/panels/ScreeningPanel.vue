@@ -100,6 +100,7 @@ const lastTime = ({ before }) => (before ? [
 ] : []);
 const decide = (match) => props.actions.ask({
     title: t('legal.compliance.screening.decideTitle'),
+    about: [match.compared, match.name_on_list],
     fields: matchFields(t, meta.value.words, { opensRisk: auth.can('legal.manage_obligations') && !match.open_risk_id }),
     note: [
         t('legal.compliance.screening.decideNote', { name: quoted(match.compared), listed: quoted(match.name_on_list) }),

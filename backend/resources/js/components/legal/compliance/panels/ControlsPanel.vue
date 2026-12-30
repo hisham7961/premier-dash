@@ -93,19 +93,20 @@ const revise = (control) => props.actions.ask({
 });
 const test = (control) => props.actions.ask({
     title: t('legal.compliance.control.recordTest'),
-    note: said(control, locale.value, 'title'),
+    about: said(control, locale.value, 'title'),
     fields: controlTestFields(t, meta.value.words),
     save: (values) => api.recordTest(props.entity, control.id, values),
 });
 const plan = (fault) => props.actions.ask({
     title: t('legal.compliance.control.planRemedy'),
-    note: said(fault, locale.value, 'description'),
+    about: said(fault, locale.value, 'description'),
     fields: remedyFields(t),
     held: remedyHeld(fault),
     save: (values) => api.planRemedy(props.entity, fault.id, values),
 });
 const close = (fault) => props.actions.ask({
     title: t('legal.compliance.control.closeFault'),
+    about: said(fault, locale.value, 'description'),
     note: t('legal.compliance.control.closeNote'),
     fields: closureFields(t),
     save: (values) => api.closeException(props.entity, fault.id, values),
