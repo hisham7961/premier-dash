@@ -14,3 +14,4 @@ Stands (part 2 of 6): `hosts` (a way through a second person for each server, th
 - In a row of many, a button is called by its word and the name of its row (`Let it go on: Dalil Ads example`).
 - The invented accounts of company 1 all say "not being read" (their connector is not in the catalogue here); company 5 shows them read: `?entity=5`. In `pd_dn2` stand two stops and two past ones of company 1, and three lengths of company 5, written in by hand to look at.
 - Acts of a reading (read now, days, compare, missing days, rows not taken in) were looked at on `source` with answers changed on their way to the browser, for no invented source offers them.
+- RUN 52741375631: source, holders, hosts, keeping, stops. Not read yet, nor are 52735696909 (catalogue, provider, connect, consent) and 52736773040 (accounts).
