@@ -5,12 +5,14 @@
  * outline, what was taken back is broken. The source that is furthest behind stands first, one nothing came for last.
  */
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
 import UiIcon from '../../UiIcon.vue';
 import { dayIn, formatDate, formatDateRange } from '../../../lib/format.js';
 import { LOOKS, byReach } from '../../../lib/enterprise/files.js';
 import { calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../figureText.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -24,6 +26,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['bring', 'choose']);
 const { t, locale } = useI18n();
+const opens = useOpenable();
 const word = (key, more) => t(`enterprise.files.${key}`, more);
 const named = (one) => (one ? inLanguage(locale.value, one.name, one.name_ar) : null);
 
@@ -35,7 +38,7 @@ const axis = computed(() => ({ first: spans.value.map(({ from }) => from).sort()
 const place = (from, to) => {
     const [begin, whole] = [dayOf(axis.value.first), dayOf(axis.value.last) - dayOf(axis.value.first) + 1];
 
-    return { left: `${((dayOf(from) - begin) / whole) * 100}%`, width: `${((dayOf(to) - dayOf(from) + 1) / whole) * 100}%` };
+    return { insetInlineStart: `${((dayOf(from) - begin) / whole) * 100}%`, inlineSize: `${((dayOf(to) - dayOf(from) + 1) / whole) * 100}%` };
 };
 const lanes = computed(() => byReach(props.sources, props.files).map((source) => ({
     source, files: spans.value.filter(({ one }) => one.source.id === source.id).reverse().map(({ one, from, to }) => ({
@@ -55,7 +58,7 @@ const lanes = computed(() => byReach(props.sources, props.files).map((source) =>
         <span class="lane__kind">{{ inOneLine([named(source.kind), source.currency], locale) }}</span>
       </div>
       <div class="lane__days" :class="{ 'lane__days--none': brought.length === 0 }">
-        <router-link v-for="{ one, look, isStroke, style, title } in brought" :key="one.id" class="file" :class="[`file--${look}`, { 'file--stroke': isStroke, 'is-near': near === one.id }]" :style="style" :to="at(one.id)" :title="title" :aria-label="title"><i aria-hidden="true" /></router-link>
+        <component :is="opens(at(one.id)) ? RouterLink : 'span'" v-for="{ one, look, isStroke, style, title } in brought" :key="one.id" class="file" :class="[`file--${look}`, { 'file--stroke': isStroke, 'is-near': near === one.id }]" :style="style" :to="opens(at(one.id)) ?? undefined" :role="opens(at(one.id)) ? undefined : 'img'" :title="title" :aria-label="title"><i aria-hidden="true" /></component>
       </div>
       <p class="lane__says">{{ says === null ? '' : isolateFigures(says) }}</p>
       <button type="button" class="lane__act" :aria-label="calledBy(word('bring.title'), source.name)" :title="word('bring.title')" @click="emit('bring', String(source.id))"><UiIcon name="plus" :size="18" /></button>
