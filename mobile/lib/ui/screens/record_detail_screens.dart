@@ -745,14 +745,17 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           if (state.isNotEmpty)
             NewsMark(strings.or('payments.states.$state', state), news: paymentNews(state)),
         ],
-        figure: Figure(
-          _Totals._of(
-            data['amount'],
-            currency: data['currency'] as String?,
-            decimals: moneyDecimals([data['currency_decimals']]),
+        // The colour is asked of the black piece it stands on, and not of the page behind it.
+        figure: Builder(
+          builder: (context) => Figure(
+            _Totals._of(
+              data['amount'],
+              currency: data['currency'] as String?,
+              decimals: moneyDecimals([data['currency_decimals']]),
+            ),
+            size: FigureSize.lead,
+            tone: inbound ? context.shades.inflow : context.shades.outflow,
           ),
-          size: FigureSize.lead,
-          tone: inbound ? context.shades.inflow : context.shades.outflow,
         ),
       ),
       Tile(
