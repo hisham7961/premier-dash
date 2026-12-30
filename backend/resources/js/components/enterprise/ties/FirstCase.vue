@@ -12,6 +12,7 @@ import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     /** `{ expected, seen }`, or null where no amount stands on both sides. */
@@ -26,6 +27,8 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.ties.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const one = computed(() => props.pair?.expected ?? props.first);
+const opens = useOpenable();
+const way = computed(() => opens(props.to(one.value)));
 const sides = computed(() => (props.pair ? [{ key: 'expected', of: props.pair.expected }, { key: 'observed', of: props.pair.seen }] : [{ key: null, of: props.first }]).map((side) => ({ ...side,
     under: inOneLine([say(side.of.about.kind?.title), asWritten(side.of.about.place), side.of.about.key && side.of.about.day && formatDate(side.of.about.day, locale.value)], locale.value) })));
 /** One case with both sides says what each of them holds. */
@@ -33,14 +36,14 @@ const both = computed(() => (props.pair || !one.value.expected || !one.value.obs
 </script>
 
 <template>
-  <Tile v-bind="onSignal(mayDecide)" class="first" :title="word('lookFirst')" :wide="12" :grips="grips">
+  <Tile v-bind="onSignal(mayDecide && way !== null)" class="first" :title="word('lookFirst')" :wide="12" :grips="grips">
     <p class="first__sum"><ViewFigure :metric="one.difference" :signed="!pair" /></p>
     <p class="first__says">{{ pair ? word('bothSides') : say(one.reason.title) }}</p>
     <ul>
       <li v-for="[side, amount] in both" :key="side"><span class="first__side">{{ word(side) }}</span><strong><ViewFigure :metric="amount" /></strong></li>
       <li v-for="side in sides" :key="side.key ?? 'one'"><span v-if="side.key" class="first__side">{{ word(side.key) }}</span><strong><bdi>{{ nameOf(side.of) }}</bdi></strong><span>{{ side.under }}</span></li>
     </ul>
-    <div class="first__acts"><UiButton :variant="mayDecide ? 'primary' : 'secondary'" :to="to(one)">{{ word('openCase') }}</UiButton></div>
+    <div v-if="way" class="first__acts"><UiButton :variant="mayDecide ? 'primary' : 'secondary'" :to="way">{{ word('openCase') }}</UiButton></div>
     <p class="first__more">{{ tn('enterprise.ties.openSince', one.days) }}</p>
   </Tile>
 </template>

@@ -16,6 +16,7 @@ import Reflection from '../../../components/marks/Reflection.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StateBlock from '../../../components/StateBlock.vue';
+import Stretch from '../../../components/marks/Stretch.vue';
 import TablePager from '../../../components/TablePager.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -95,7 +96,7 @@ async function look() {
                   <dt>{{ isolateFigures(tn('enterprise.ties.openCases', one.count)) }}</dt>
                   <dd><ViewFigure :metric="one.amount" /></dd>
                 </div>
-                <div v-if="meta.explained > 0"><dt><i class="sums__waits" aria-hidden="true" />{{ word('onItsWay') }}</dt><dd>{{ formatNumber(meta.explained, { locale }) }}</dd></div>
+                <div v-if="meta.explained > 0"><dt><Stretch class="sums__waits" look="open" hue="aqua" :round="5" />{{ word('onItsWay') }}</dt><dd>{{ formatNumber(meta.explained, { locale }) }}</dd></div>
               </dl>
               <ul class="key"><li v-for="one in key" :key="one.hue"><i :class="`hue-${one.hue}`" aria-hidden="true" />{{ word(one.word) }}</li></ul>
               <Reflection v-model:near="near" :items="drawn" :days="(n) => tn('enterprise.ties.days', n)" :now="word('today')" @choose="(id) => router.push(to({ id }))" />
@@ -133,7 +134,7 @@ async function look() {
 .sums dt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .sums dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .sums .is-first dd { font-size: var(--type-6); }
-.sums__waits { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: repeating-linear-gradient(45deg, var(--aqua-hue) 0 2px, transparent 2px 4px); }
+.sums__waits { inline-size: 10px; block-size: 10px; }
 .key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-5) 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
 .key li { display: flex; align-items: center; gap: var(--space-2); }
 .key i { inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--hue); }

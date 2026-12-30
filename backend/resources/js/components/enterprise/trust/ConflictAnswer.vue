@@ -74,7 +74,7 @@ function done() {
 .answer__ways { display: grid; gap: var(--space-4); min-inline-size: 0; margin: var(--space-3) 0 0; padding: 0; border: 0; }
 .answer__group label { display: flex; align-items: center; gap: var(--space-3); min-block-size: 40px; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); cursor: pointer; }
 .answer__group input { flex: none; inline-size: 20px; block-size: 20px; margin: 0; accent-color: var(--on); }
-.answer__group p { margin: var(--space-1) 0 0; padding-inline-start: calc(20px + var(--space-3)); font-size: var(--type-1); line-height: var(--leading-body); }
+.answer__group p { margin: var(--space-1) 0 0; padding-inline-start: var(--space-6); font-size: var(--type-1); line-height: var(--leading-body); }
 .answer__why { margin-block-start: var(--space-4); }
 .answer__quiet { margin: var(--space-5) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .answer__means { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }

@@ -19,13 +19,16 @@ const MOST = 4;
 const all = ref(false);
 const SIDES = ['expected', 'seen'];
 const under = (one) => inOneLine([asWritten(one.about.place), tn('enterprise.ties.days', one.days)], locale.value);
+const leave = () => { near.value = []; };
+/** Both stand out in the drawing above while one of the two is looked at. */
+const pointedAt = ({ expected, seen }) => { const point = () => { near.value = [expected.id, seen.id]; }; return { pointerenter: point, focusin: point, pointerleave: leave, focusout: leave }; };
 </script>
 
 <template>
   <section class="facings" :aria-label="word('bothSides')">
     <header><h3>{{ word('bothSides') }}</h3><p>{{ word('notClaimed') }}</p></header>
     <ul>
-      <li v-for="pair in all ? pairs : pairs.slice(0, MOST)" :key="pair.expected.id" @pointerenter="near = [pair.expected.id, pair.seen.id]" @pointerleave="near = []" @focusin="near = [pair.expected.id, pair.seen.id]" @focusout="near = []">
+      <li v-for="pair in all ? pairs : pairs.slice(0, MOST)" :key="pair.expected.id" v-on="pointedAt(pair)">
         <div v-for="side in SIDES" :key="side" :class="`is-${side}`">
           <span class="sr-only">{{ word(side === 'seen' ? 'observed' : 'expected') }}</span>
           <OpenableLink :to="to(pair[side])"><bdi>{{ nameOf(pair[side]) }}</bdi></OpenableLink>

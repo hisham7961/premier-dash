@@ -40,6 +40,8 @@ const figure = computed(() => (props.order === 'age' ? 'days' : 'difference'));
 const near = defineModel('near', { type: Array, default: () => [] });
 /** The row that is pointed at stands out in the drawing over it. */
 const point = ({ target }) => { const row = target.closest?.('tbody tr'); if (row) near.value = [props.cases[[...row.parentElement.children].indexOf(row)]?.id].filter(Boolean); };
+const leave = () => { near.value = []; };
+const pointedAt = { pointerover: point, focusin: point, pointerleave: leave, focusout: leave };
 const { t, tn, locale } = useI18n();
 const route = useRoute();
 const word = (key, values) => t(`enterprise.ties.${key}`, values);
@@ -65,8 +67,8 @@ const saysNone = computed(() => props.cases.some(({ expected, observed }) => !ex
 </script>
 
 <template>
-  <div class="cases">
-    <DataTable :columns="columns()" :rows="cases" :sort="figure" framed @pointerover="point" @pointerleave="near = []" @focusin="point">
+  <div class="cases" v-on="pointedAt">
+    <DataTable :columns="columns()" :rows="cases" :sort="figure" framed>
       <template #cell-about="{ row }">
         <span class="about">
           <OpenableLink :to="{ path: `/enterprise/cases/${row.id}`, query: entityOf(route) }"><bdi>{{ nameOf(row) }}</bdi></OpenableLink>
