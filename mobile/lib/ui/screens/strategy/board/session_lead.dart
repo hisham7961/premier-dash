@@ -170,8 +170,6 @@ class OptionsOnScale extends StatelessWidget {
     final options = rowsOf(result['options']);
     final hues = huesOfOptions(options, context.hues);
     String word(String key, [Json? args]) => words('matrix.$key', args);
-    String of(String name, String value) =>
-        strings('strategy.parts.says', {'name': name, 'value': value});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -198,35 +196,8 @@ class OptionsOnScale extends StatelessWidget {
               ].join(' '),
               beneath: one['lowest'] == null && one['score'] == null
                   ? null
-                  : _Scale(one, hue: hues['$key']),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [
-                  if (blockers.isNotEmpty) SaidLines(blockers, isInTheWay: true),
-                  Pairs([
-                    if (shareText(one['coverage']) case final share?) (word('known'), share),
-                    if (one['lowest'] != null)
-                      (
-                        word('span'),
-                        one['lowest'] == one['highest']
-                            ? word('fixed')
-                            : word('between', {
-                                'low': pointsSaid(strings, one['lowest']) ?? words.notKnown,
-                                'high': pointsSaid(strings, one['highest']) ?? words.notKnown,
-                              }),
-                      ),
-                  ]),
-                  ProseText(
-                    [
-                      of(word('score'), word('scoreNote')),
-                      if (one['lowest'] != null && one['lowest'] != one['highest'])
-                        of(word('span'), word('spanNote')),
-                    ].join('. '),
-                    style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                  ),
-                ],
-              ),
+                  : OptionScale(one, hue: hues['$key']),
+              within: (_) => KnownOfOption(one),
             );
           }(),
       ],
@@ -234,8 +205,55 @@ class OptionsOnScale extends StatelessWidget {
   }
 }
 
-class _Scale extends StatelessWidget {
-  const _Scale(this.option, {required this.hue});
+/// What stands in the way of an option, how much of it is known, and what it could come to.
+class KnownOfOption extends StatelessWidget {
+  const KnownOfOption(this.one, {super.key});
+
+  final Json one;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = BoardWords(context);
+    final strings = words.strings;
+    final blockers = listOf(one['blockers']);
+    String word(String key, [Json? args]) => words('matrix.$key', args);
+    String of(String name, String value) =>
+        strings('strategy.parts.says', {'name': name, 'value': value});
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (blockers.isNotEmpty) SaidLines(blockers, isInTheWay: true),
+        Pairs([
+          if (shareText(one['coverage']) case final share?) (word('known'), share),
+          if (one['lowest'] != null)
+            (
+              word('span'),
+              one['lowest'] == one['highest']
+                  ? word('fixed')
+                  : word('between', {
+                      'low': pointsSaid(strings, one['lowest']) ?? words.notKnown,
+                      'high': pointsSaid(strings, one['highest']) ?? words.notKnown,
+                    }),
+            ),
+        ]),
+        ProseText(
+          [
+            of(word('score'), word('scoreNote')),
+            if (one['lowest'] != null && one['lowest'] != one['highest'])
+              of(word('span'), word('spanNote')),
+          ].join('. '),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+        ),
+      ],
+    );
+  }
+}
+
+/// Where one option stands between nought and a hundred, and between what it could come to.
+class OptionScale extends StatelessWidget {
+  const OptionScale(this.option, {super.key, required this.hue});
 
   final Json option;
   final HueStep? hue;

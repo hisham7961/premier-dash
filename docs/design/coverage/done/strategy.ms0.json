@@ -1,4 +1,20 @@
 {
+  "phone:AccountabilityScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Did what we decided come as we said it would?",
+      "leads": "The latest outcome as a large figure over the lane between where it was expected and where it came",
+      "why": "Seven panels of names and counts became a drawing: the outcome lies on its lane, whether decisions were carried out is one teal block of balls, forecasts and marks are lights in the hue of how they did, and a lesson or a kind of advice that waits for a word is answered on lime"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:Asks.answer": "All that waits for a word of this reader in one sheet, each lesson with its two answers"
+    }
+  },
   "phone:BriefScreen": {
     "rethought": {
       "by": "ms0",
@@ -92,6 +108,41 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-30"
+    }
+  },
+  "phone:strategy/board/DecisionScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "What was chosen and why, and what is left to do about it?",
+      "leads": "The name of the chosen option in large letters with the reason under it and the seven steps of its way, or what there is to choose from",
+      "why": "Eleven rows of labels and five tabs became one pair: the choice on black, the day and the next step on lime or what came of it; the word of the board stands on sky, the options are one panel that carries the scale of the last meeting, and work, way and holder are folded under it. A link to a tab opens its fold"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:VersionDifferences": {
+        "words": "What was and what is now stand under each other for every field that differs, the two versions picked beside each other",
+        "looked": "ms0, /strategy/decisions/2 with tab=versions"
+      },
+      "phonepart:DecisionLead": {
+        "words": "Choice, reason, way: three things in the order they are asked",
+        "looked": "ms0, /strategy/decisions/5, 2 and 8"
+      },
+      "phonepart:DecisionNext": {
+        "words": "The day it is due by is the largest word on lime, with what still lacks and the one act over the button",
+        "looked": "ms0, /strategy/decisions/5 and 8"
+      },
+      "phonepart:DecisionOutcome": {
+        "words": "Once it was measured the outcome takes the place of the next step",
+        "looked": "ms0, /strategy/decisions/2"
+      },
+      "phonepart:BoardSays": {
+        "words": "What was a tab of its own is a block of sky with the way to the whole meeting at its corner",
+        "looked": "ms0, /strategy/decisions/5"
+      }
     }
   },
   "phone:strategy/board/DecisionsScreen": {
@@ -258,6 +309,28 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:BoardNote": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "One quiet line that says once what nobody wrote down or where it is written, in place of a row for each"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:BoardParts": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "It only sets the parts of a record under each other, now as far apart as every piece of the app"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:BriefActs": {
     "rethought": {
       "by": "ms0",
@@ -335,6 +408,28 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:DaysToSettle": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The five nearest questions lie on one scale of days from today, where a list of dates stood"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:DecisionContent": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Five panels became three: the options, by what the choice is judged, and what stands behind it; what is missing no longer takes a row"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:Foremost": {
     "rethought": {
       "by": "ms0",
@@ -368,11 +463,55 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:GivenWork": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Work that was given out is a row with a light: amber while it runs, teal once it is done"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:InWords": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The wording of a model stays behind its fold on the page of a meeting: it is asked for by a person and says which model wrote it"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:JudgedBy": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
       "why": "Seven criteria in three cards had to be compared from memory; each is one line now with the options as dots, the heaviest first, and opens on the reasons."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:KnownOfOption": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "How much of an option is known and what stands in its way, the same words in a meeting and in a question"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LessonRows": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "A lesson is the name of its row in the words it was written in; who wrote it and what may be done with it open under it"
     },
     "seen": {
       "by": "ms0",
@@ -390,11 +529,33 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:LookFirst": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "What is past its day, or the gravest of the reader's own, is one matter on lime with the way to its page"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:MoneyOfEach": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
       "why": "The likely case stands beside each option, the bad and the good one and the lowest cash under it once opened, and the whole calculation after that."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:MoneyOfOption": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Bad, likely and good case of one option stand under its own row and not in a second set of cards"
     },
     "seen": {
       "by": "ms0",
@@ -423,11 +584,66 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:OptionScale": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Points of an option between nought and a hundred with the span of what is unknown, taken over from the page of the meeting"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:OptionsOnScale": {
     "rethought": {
       "by": "ms0",
       "on": "2026-12-30",
       "why": "Points, span and what is known were three rows of a card for each option; they are a dot on its band, with the figures in words once it is opened."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OptionsPanel": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Cards to be swiped with twelve lines each became one row an option: light, name, points and where it lies on the scale; what was written of it opens under its row, and what nobody said is one line"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OutcomeDrawn": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "The figure it came to is large over its lane; expected and difference stand under it and no longer in six rows"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OutcomeFacts": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Who told it, what stood there before and that it proves nothing remain as sentences under the drawing"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:OutcomeLane": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "New: a ring where it was expected, a ball where it came and the way between them, for one outcome or many under each other"
     },
     "seen": {
       "by": "ms0",
@@ -472,6 +688,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "The points of a part as a row of small lights, the gravest first, so that a part that presses is seen before it is opened."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:RequestsToAnswer": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Requests that wait for a yes come one at a time and lead to the page where all of it is read first"
     },
     "seen": {
       "by": "ms0",
@@ -538,6 +765,28 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "The words of a model and the three kinds of file are wanted seldom: they lie behind one round button beside following up, each with its sign."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:LookFirst.due": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "All that is past its day as rows with the light of how grave each is, opened from the deck"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonesheet:requests.title": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Every request that waits for this reader as a row with who asked and when"
     },
     "seen": {
       "by": "ms0",
