@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import { alongTheWay, rolesOf } from '../../../lib/strategy/partners.js';
 import { formatList } from '../../../lib/format.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { labelOf } from '../../../lib/strategy/markets.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -50,7 +50,7 @@ const has = (test) => props.rows.some(test);
         <div v-for="station in thread.stations" :key="station.value" class="station" :class="{ 'station--open': station.beads.length === 0 }">
           <span class="station__beads" aria-hidden="true"><i v-for="bead in station.beads" :key="bead.id" :class="{ 'is-suggested': !bead.isConfirmed, 'is-rival': bead.rival }" /><i v-if="station.beads.length === 0" class="is-open" /></span>
           <p class="station__role" :class="{ 'sr-only': station.beads.length === 0 }">{{ station.name }}<span v-if="station.beads.length === 0" class="sr-only">: {{ word('nobody') }}</span></p>
-          <p v-for="bead in station.beads" :key="bead.id" class="station__name" :class="{ 'is-suggested': !bead.isConfirmed, 'is-rival': bead.rival }"><OpenableName :to="bead.to"><bdi>{{ bead.name }}</bdi></OpenableName><span class="sr-only"> {{ bead.state }}<template v-if="bead.rival">, {{ word('competitorToo') }}</template></span></p>
+          <p v-for="bead in station.beads" :key="bead.id" class="station__name" :class="{ 'is-suggested': !bead.isConfirmed, 'is-rival': bead.rival }"><OpenableName :to="bead.to"><bdi>{{ bead.name }}</bdi></OpenableName>{{ ' ' }}<span class="sr-only">{{ inOneLine([bead.state, bead.rival && word('competitorToo')], locale) }}</span></p>
         </div>
       </li>
     </ul>
@@ -99,8 +99,8 @@ const has = (test) => props.rows.some(test);
   .station::before { inset-block: 0; inset-inline: calc(var(--bead) / 2 - 1px) auto; inline-size: 2px; block-size: auto; background: var(--teal-deep); }
   .station:last-child::before { inline-size: 2px; }
   .station__role { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-  .station__name { position: relative; font-size: var(--type-3); line-height: 1.75; }
-  .station__name::before { content: ''; position: absolute; inset-block-start: 0.25em; inset-inline-start: calc(-1 * var(--space-6)); box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); background: linear-gradient(var(--teal-lit), var(--teal-hue)); }
+  .station__name { position: relative; min-block-size: var(--space-6); font-size: var(--type-3); line-height: var(--leading-body); }
+  .station__name::before { content: ''; position: absolute; inset-block-start: var(--space-1); inset-inline-start: calc(-1 * var(--space-6)); box-sizing: border-box; inline-size: var(--bead); block-size: var(--bead); border-radius: var(--corner-pill); background: linear-gradient(var(--teal-lit), var(--teal-hue)); }
   .station__name.is-rival::before { background: linear-gradient(var(--amber-lit), var(--amber-hue)); }
   .station__name.is-suggested::before { border: 4px solid var(--teal-hue); background: var(--tile); }
   .station__name.is-suggested.is-rival::before { border-color: var(--amber-hue); }
