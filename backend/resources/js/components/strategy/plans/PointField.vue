@@ -67,7 +67,7 @@ const isWeighed = computed(() => new Set(props.analysis.items.map(({ weight }) =
 .place li[data-weight='high'] { --branch: 8px; font-size: var(--type-4); }
 .place li[data-weight='medium'] { --branch: 5px; font-size: var(--type-3); }
 /* Its branch, from the stem to its first line. */
-.place li::before { content: ''; position: absolute; inset-block-start: calc(20px - var(--branch) / 2); inset-inline-start: calc(-1 * var(--space-6)); inline-size: calc(var(--space-6) - var(--space-2)); block-size: var(--branch); border-start-end-radius: var(--corner-round); border-end-end-radius: var(--corner-round); background: var(--hue); }
+.place li::before { content: ''; position: absolute; inset-block-start: calc(20px - var(--branch) / 2); inset-inline-start: calc(-1 * var(--space-6)); inline-size: calc(var(--space-6) - var(--space-2)); block-size: var(--branch); border-start-end-radius: var(--corner-small); border-end-end-radius: var(--corner-small); background: var(--hue); }
 .place li > button { display: block; min-block-size: 40px; padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: var(--weight-name); line-height: var(--leading-head); text-align: start; color: var(--text); overflow-wrap: anywhere; cursor: pointer; }
 .place li > button:hover bdi, .place li.is-chosen > button bdi { text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
 .place__read { padding-block: var(--space-2) var(--space-4); }
@@ -81,7 +81,7 @@ const isWeighed = computed(() => new Set(props.analysis.items.map(({ weight }) =
     .place--near header { flex-direction: row-reverse; }
     .place--near > p { margin-inline-start: auto; }
     .place--near li > button { margin-inline-start: auto; text-align: end; }
-    .place--near li::before { inset-inline: auto calc(-1 * var(--space-6)); border-radius: 0; border-start-start-radius: var(--corner-round); border-end-start-radius: var(--corner-round); }
+    .place--near li::before { inset-inline: auto calc(-1 * var(--space-6)); border-radius: 0; border-start-start-radius: var(--corner-small); border-end-start-radius: var(--corner-small); }
     .place--crown { grid-column: 1 / -1; padding-inline: 0; text-align: center; }
     .place--crown::before { inset-block-start: auto; inset-inline: 0; margin-inline: auto; inline-size: 50%; block-size: var(--stem); }
     .place--crown header { justify-content: center; }

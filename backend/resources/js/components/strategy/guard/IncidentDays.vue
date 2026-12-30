@@ -54,8 +54,8 @@ const place = (from, to) => ({ insetInlineStart: `${from}%`, inlineSize: `max(6p
 .lane { display: grid; grid-template-columns: var(--names) minmax(0, 1fr); align-items: center; gap: var(--space-4); padding-block: var(--space-2); border-block-start: 1px solid var(--line); }
 .lane__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: var(--type-2); line-height: var(--leading-head); }
 .lane__name b { font-size: var(--type-4); font-weight: var(--weight-figure); }
-.lane__strands { display: grid; gap: 3px; min-height: 28px; align-content: center; border-inline-end: 2px solid var(--text); }
-.strand { position: relative; display: block; block-size: 6px; transition: opacity var(--time-touch); }
+.lane__strands { display: grid; gap: var(--space-1); min-height: 28px; align-content: center; border-inline-end: 2px solid var(--text); }
+.strand { position: relative; display: block; block-size: 6px; transition: opacity var(--time-quick); }
 .strand i, .days__key i { background: var(--hue); border-radius: var(--corner-pill); }
 .strand i { position: absolute; inset-block: 1px; }
 .strand .strand__on { inset-block: 2px auto; inset-inline-end: 0; border-block-start: 2px dotted var(--hue); border-radius: 0; background: none; }
