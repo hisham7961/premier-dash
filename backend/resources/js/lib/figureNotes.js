@@ -113,3 +113,21 @@ export function rowNotes(figures, rows, { t, locale, nameOf, missing = false }) 
 export function figureColumns(count) {
     return count <= 5 ? Math.max(count, 1) : Math.ceil(count / Math.ceil(count / 5));
 }
+
+/**
+ * Whom a reason is about, in as few names as say it: those it holds for, the first of them with the rest counted, or, where it holds for
+ * nearly all, the few it does not hold for.
+ *
+ * @param {string[]} labels those it holds for
+ * @param {string[]} all every label of the group
+ * @param {number} most how many are named
+ * @returns {{ but: boolean, names: string[], rest: number }}
+ */
+export function aboutWhom(labels, all, most = 3) {
+    const names = [...new Set(labels)];
+    const others = [...new Set(all)].filter((label) => !names.includes(label));
+
+    if (names.length > most && others.length > 0 && others.length < most) return { but: true, names: others, rest: 0 };
+
+    return { but: false, names: names.slice(0, most), rest: Math.max(0, names.length - most) };
+}
