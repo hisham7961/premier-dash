@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1374 | 850 | 1545 | 0 |
+| Parts | 1374 | 850 | 1545 | 1 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3139 | 1623 | 3328 | 3 |
+| All | 3139 | 1623 | 3328 | 4 |
 
 15 that the release before had and this one has not.
 
@@ -33,7 +33,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 162 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 55 | 21 | 51 | 78 |
-| Treasury (`treasury`) | 10 | 2 | 13 | 6 |
+| Treasury (`treasury`) | 10 | 2 | 13 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
@@ -186,10 +186,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:consolidation` | T3 Register | `/finance/consolidation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | | `part:consolidation/GroupResult` | part | in it | |
-| r·wk· | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:finance` | T2 Analysis | `/finance` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:charts/Statement`, `part:marks/Ages`, `part:marks/Course` | part | in it | |
-| r···· | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage`* | filter | in it | |
 | ·sw·j | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
 | ·sw·j | `dialog:consolidation.chart.removeTitle` | question | components/consolidation/ChartPaper.vue, on 7 pages |  |
@@ -216,12 +216,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | r·wk· | `web:payment` | T5 Record | `/payments/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:cash-flow` | T2 Analysis | `/cash-flow` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:cash-flow` | T2 Analysis | `/cash-flow` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:CashFlowPage.horizon`, `tabs:CashFlowPage.basis`, `tabs:CashFlowPage.scenario`, `tabs:CashFlowPage.every` | tabs | in it | |
 | | `dialog:cashFlow.planned.takeOut`* | question | in it | |
 | | `dialog:cashFlow.planned.add` | dialog | in it | |
 | | `part:charts/Balance`, `part:legal/LegalPayments`, `part:legal/scenario/ScenarioPayments`*, `part:legal/tax/TaxPayments`, `part:planning/DueRows`, `part:planning/PlannedCash` | part | in it | |
-| r·wk· | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:payments` | T3 Register | `/payments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:PaymentsPage` | filter | in it | |
 | | `part:records/Counted` | part | in it | |
 
@@ -1046,7 +1046,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wk· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
 | ····· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
@@ -1070,7 +1070,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:AgreementPage.askTitle`*, `dialog:AgreementPage.dropTitle`*, `dialog:AgreementPage.takeUp`*, `dialog:AgreementPage.takeBackTitle`* | question | in it | |
 | | `dialog:AgreementPage.endTitle`*, `dialog:AgreementPage.creditTitle@AgreementPage`*, `dialog:AgreementPage.creditTitle@AgreementPage~2`* | dialog | in it | |
 | | `part:enterprise/terms/OnePeriod`*, `part:enterprise/terms/ThePassage`*, `part:enterprise/terms/WhatItSaysInNumbers`* | part | in it | |
-| r···· | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·· | `web:enterprise.integrations` | T2 Analysis | `/enterprise/integrations` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···· | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
@@ -1102,7 +1102,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.trust.changeTitle`, `dialog:enterprise.trust.askTitle`, `dialog:enterprise.trust.expect` | dialog | in it | |
 | | `part:enterprise/trust/BeforeAfter`* | part | in it | |
 | r···· | `web:enterprise` | T1 Command view | `/enterprise` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| ····· | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
+| ··w·· | `dialog:reports.scheduleTitle@PlanAView` | dialog | components/enterprise/PlanAView.vue, on 9 pages |  |
 | ····· | `dialog:enterprise.center.refused.play` | question | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.refused.leaveTitle` | dialog | components/enterprise/connect/RefusedList.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:enterprise.center.runs.stopTitle` | question | components/enterprise/connect/RunList.vue, on 2 pages, not reached: no press led to it |  |
@@ -1134,8 +1134,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | ····· | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
-| ····· | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
-| ····· | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
+| ··w·· | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
+| ··w·· | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | ····· | `steps:StepsOf@StepsOf` | steps | components/enterprise/keep/StepsOf.vue, on 2 pages, not reached: its page was not opened |  |
 | ····· | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |
 | ····· | `file:File.template` | file | `/api/v1/enterprise/companies/{entity}/files/kinds/{kind}/template` |  |
@@ -1552,16 +1552,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `form:AskingTalk` | form | components/AskingTalk.vue, on 7 pages |  |
 | ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
-| ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
+| ··w·· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
 | ····· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 144 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
 | ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
-| ··wk· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages, not reached: no press led to it |  |
-| ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
+| ··w·· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
+| ··w·· | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
+| ··w·· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 251 pages |  |

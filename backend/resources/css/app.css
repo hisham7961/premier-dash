@@ -475,6 +475,8 @@ html[dir='rtl'] .mirror {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+    /* A drawing takes its width in the same breath as the names over it, and not a frame after them. */
+    svg { transition-property: none; }
 }
 
 /*

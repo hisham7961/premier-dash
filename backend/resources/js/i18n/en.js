@@ -14189,6 +14189,8 @@ export default {
         scenarioLabel: 'Scenario',
         days: '{n} days',
         minimumLabel: 'Lowest cash balance in the horizon',
+        minimumAndClosing: 'Lowest cash balance, also the closing one',
+        minimumAndClosingPlanned: 'Lowest and closing with assumptions',
         minimumOn: 'Reached on {date}.',
         minimumInWeek: 'Reached in the week from {date}.',
         minimumInMonth: 'Reached in {date}.',
