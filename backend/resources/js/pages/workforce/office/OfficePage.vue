@@ -29,7 +29,7 @@ import SinceWhen from '../../../components/workforce/shared/SinceWhen.vue';
 import { STANDINGS, among, needsSomebody, pickedIn } from '../../../lib/workforce/office.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { motionAllowed } from '../../../lib/motion.js';
+import { glide } from '../../../lib/motion.js';
 import { pieceOf } from '../../../lib/pieces.js';
 import { useHouses } from '../../../composables/useHouses.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -127,7 +127,7 @@ function choose(id) {
     pick(picked.value === id && id !== null ? null : id);
     if (id !== null) stage.value?.goTo(id);
     // Under the roll call the card of whoever was pressed may lie below the window.
-    if (id !== null && !isDrawn.value) nextTick(() => side.value?.querySelector?.('.hq__panel')?.scrollIntoView?.({ block: 'nearest', behavior: motionAllowed() ? 'smooth' : 'auto' }));
+    if (id !== null && !isDrawn.value) nextTick(() => side.value?.querySelector?.('.hq__panel')?.scrollIntoView?.({ block: 'nearest', behavior: glide() }));
 }
 function close() {
     pick(null);
@@ -143,7 +143,7 @@ async function showNeeds() {
     close();
     await nextTick();
     const list_ = side.value?.querySelector?.('.hq__needs');
-    list_?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
+    list_?.scrollIntoView?.({ block: 'start', behavior: glide() });
     list_?.querySelector?.('h2')?.focus({ preventScroll: true });
 }
 watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], () => { follow(); measure(); }, { flush: 'post' });

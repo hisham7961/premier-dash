@@ -60,6 +60,7 @@ import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 import { asWritten } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
+import { glide } from '../../lib/motion.js';
 import { linesOf } from '../../lib/refusals.js';
 
 const auth = useAuthStore();
@@ -114,7 +115,7 @@ async function show(which, person = null) {
     words.value = null;
     if (person) open.value = person.id;
     await nextTick();
-    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    list.value?.$el?.scrollIntoView?.({ block: 'start', behavior: glide() });
 }
 
 const roleOf = (one) => (locale.value === 'ar' ? one.role?.name_ar : one.role?.name) ?? null;

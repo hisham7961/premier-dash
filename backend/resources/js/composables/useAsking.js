@@ -10,6 +10,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { conversations as api } from '../api/endpoints.js';
 import { capabilities, loadCapabilities } from '../lib/aiCapabilities.js';
 import { askContext, intentLabel, intentsFor } from '../lib/askAbout.js';
+import { glide } from '../lib/motion.js';
 import { begunAnother, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
@@ -93,7 +94,7 @@ export function useAsking(subject, { answered = () => {} } = {}) {
 
     async function toTheEnd() {
         await nextTick();
-        thread.value?.lastElementChild?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+        thread.value?.lastElementChild?.scrollIntoView?.({ behavior: glide(), block: 'end' });
     }
 
     /** Put the written question, or one of the questions this subject offers. */

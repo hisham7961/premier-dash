@@ -38,7 +38,7 @@ import UiIcon from '../components/UiIcon.vue';
 import WhoWorksOn from '../components/workforce/shared/WhoWorksOn.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { saveResponse } from '../lib/download.js';
-import { motionAllowed } from '../lib/motion.js';
+import { glide } from '../lib/motion.js';
 import { begunAnother, goesOnWaiting, leftAt, noLongerWaits, placeOf, put, seen } from '../lib/openQuestions.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
@@ -521,7 +521,7 @@ const remove = (id) => dialog.ask({
 async function scroll() {
     await nextTick();
     const asked = [...thread.value?.querySelectorAll?.('.turn--user') ?? []];
-    if (asked.length > 1) asked.at(-1).scrollIntoView?.({ behavior: motionAllowed() ? 'smooth' : 'auto', block: 'start' });
+    if (asked.length > 1) asked.at(-1).scrollIntoView?.({ behavior: glide(), block: 'start' });
 }
 
 /** What each of the four examples is about, as a matter: what was sold, the goods, what is owed, what runs. */

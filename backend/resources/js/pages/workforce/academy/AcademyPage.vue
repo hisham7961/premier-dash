@@ -19,6 +19,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { isolateFigures } from '../../../components/figureText.js';
+import { glide } from '../../../lib/motion.js';
 import { standsBy } from '../../../lib/workforce/academy.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWhileUnderWay } from '../../../composables/useWhileUnderWay.js';
@@ -46,7 +47,7 @@ const waits = computed(() => (counts.value ? WAITS.filter(([, key]) => counts.va
 const others = computed(() => waits.value.slice(1, 3));
 const rest = computed(() => waits.value.slice(3));
 const inUse = ({ materials: papers, exercises, lessons }) => isolateFigures(word('inUse', { papers, exercises, lessons }));
-const goTo = (id) => document.getElementById(id.slice(1))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+const goTo = (id) => document.getElementById(id.slice(1))?.scrollIntoView({ block: 'start', behavior: glide() });
 </script>
 
 <template>
