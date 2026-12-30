@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 186 | 773 | 293 |
-| A flow in bands (`flow`) | 39 | 361 | 121 |
+| Ruled paper (`paper`) | 186 | 776 | 294 |
+| A flow in bands (`flow`) | 39 | 364 | 122 |
 | A heading that states the finding (`finding`) | 60 | 115 | 65 |
-| Any of the three | 285 | 967 of 3419 | 390 |
+| Any of the three | 285 | 970 of 3421 | 391 |
 
 ## Where mending reaches furthest
 
@@ -16,14 +16,14 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
-- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
+- paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (166 lines)
 - paper, `components/layout/LeadArea.vue:143`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (103 lines)
 - paper, `components/layout/NeedsYou.vue:105`: .needs__others li + li has a line of its own (95 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
+- flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
-- flow, `lib/pieces.js:92`: a shape with edges that curve (39 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
@@ -108,7 +108,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/river.dart:509`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:510`: a shape with edges that curve (1 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
-- flow, `lib/pieces.js:92`: a shape with edges that curve (39 lines)
+- flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
@@ -469,7 +469,7 @@ Built of the new parts, and not finished:
 
 And 126 that wait for their redesign.
 
-## AI workforce and virtual office (82 of 250 lines)
+## AI workforce and virtual office (83 of 250 lines)
 
 Built of the new parts, and not finished:
 
@@ -491,7 +491,7 @@ Built of the new parts, and not finished:
 - `web:workforce.lessons`: paper ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.approvals`: paper ×1; first components/layout/NeedsYou.vue:105
 
-And 65 that wait for their redesign.
+And 66 that wait for their redesign.
 
 ## Enterprise center (V7) (53 of 230 lines)
 
@@ -537,7 +537,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (240 of 1340 lines)
+## Between the centers (242 of 1342 lines)
 
 Built of the new parts, and not finished:
 
@@ -638,6 +638,7 @@ Built of the new parts, and not finished:
 - `part:workforce/studio/StepsBoard`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/talk/PointList`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/talk/RecordPart`: paper ×1; first components/layout/StoryPart.vue:35
+- `part:workforce/work/ResultLead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `part:workforce/work/ResultNow`: finding ×1; first components/workforce/work/ResultNow.vue:32
 - `part:workforce/work/StandsNow`: finding ×1; first components/workforce/work/ResultNow.vue:32
 - `phonesheet:ranking.exportAll`: flow ×2; first kit/draw/drawing.dart:519
@@ -655,4 +656,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 127 that wait for their redesign.
+And 128 that wait for their redesign.
