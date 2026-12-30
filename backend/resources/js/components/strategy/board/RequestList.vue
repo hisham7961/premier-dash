@@ -34,7 +34,7 @@ const grid = useTellApart(columns, rows, { keep: ['what'] });
 </script>
 
 <template>
-  <CenterRegister :label="word('title')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.status || 'all'" @lens="set({ status: $event === 'all' ? '' : $event })">
+  <CenterRegister opening="band" :label="word('title')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.status || 'all'" @lens="set({ status: $event === 'all' ? '' : $event })">
     <template #bar>
       <FilterBar>
         <UiField :label="word('operation')" for-id="requests-operation"><UiSelect id="requests-operation" :options="operations" :model-value="filters.operation" @update:model-value="set({ operation: $event })" /></UiField>

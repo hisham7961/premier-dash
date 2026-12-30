@@ -59,12 +59,12 @@
     {
       "page": "legal.inbox",
       "what": "^# متأخرة$|^# موعدها خلال|^اثنان موعدهما|^لا شيء ينتظرك|^\\\"?الموعد\\\"? \\(choice\\)",
-      "why": "The counts are the lenses of the page now, each with its number and each a way to those rows, in place of a sentence and a box among the filters."
+      "why": "What is late and what falls due this week are counted in the head, each a way to those rows; the other times keep their number on the lens, in place of a sentence and a box among the filters."
     },
     {
       "page": "legal.inbox.everybody",
       "what": "^# (متأخراً|متوقفة|موعدها|ليست لدى)|^\\d+ \\\"(متأخراً|متوقفة|موعدها)",
-      "why": "The counts are the lenses of the page now, each with its number and each a way to those rows."
+      "why": "The times stand as shelves in the head, with what is stopped beside them and what nobody has on the signal; a press on any of them brings those rows, as the lenses do."
     },
     {
       "page": "legal.cases",

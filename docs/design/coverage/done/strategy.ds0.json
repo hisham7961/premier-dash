@@ -168,18 +168,29 @@
   "web:strategy.onboarding": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What is still to be said about this company?",
-      "leads": "one question, large, with what was found for it",
-      "why": "A form of everything at once became one question at a time; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
+      "leads": "one question, large on the black piece, with what the records say and the one press that settles it",
+      "why": "A form of everything at once became one question at a time. The answer found in the records waits for a yes on the piece itself; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "panel:QuestionPanel": "The question at the size of a head, what was found for it as lines to press, then the field.",
       "filter:OnboardingPage": "What the answers are needed for is one choice, beside how far one is, since it changes what is still asked."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a question in words, and how many are settled follows it on a phone."
+      }
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The question reads across the room, what the register of the company says lies under it, and one bright press settles it. With several countries found each has its own yes and no; for a reader who may not write the page says from whom answers come."
     }
   },
   "web:strategy.plan": {
@@ -218,27 +229,43 @@
   "web:strategy.request": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "May this be done?",
-      "leads": "what is asked, in full",
-      "why": "Who asks, until when and the answer stand beside what is asked, so that nothing is scrolled for between reading and answering."
+      "leads": "what the yes is about, by its name on the black piece, and the answer that waits on lime beside it",
+      "why": "The name of what is asked stood under the title and again as the first of six lines. It stands once, large, over the lines that were signed. The answer, that nothing moved since, and the three acts are one piece beside it, and what happened to the request lies under the answer. The fingerprint is folded into the piece it belongs to."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seen on a decision, a plan and a refused mandate, as owner and as onlooker: the name of what is asked leads on black, the three answers stand on the only lime with the sentence that nothing has moved, and at 390 the answer follows what was read. Whoever may not see what it rests on is told so, without an empty black field."
     }
   },
   "web:strategy.settings": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Is the centre on, and what may I do in it?",
-      "leads": "whether it is on, and for whom",
-      "why": "A list of rights with a mark on each said nothing about which matter. Those that can do harm have a heading of their own, and the other settings are a row of ways."
+      "on": "2026-12-30",
+      "question": "Is the centre on, and for whom?",
+      "leads": "the word that says whether it is on, with the companies it works for beside it",
+      "why": "Whether it is on is a word on the black piece, and the companies are counted as circles that grip into it. The fourteen rights are looked up when a role is made, so they are folded under one line, those that can do harm under a heading of their own; the other settings are a row of ways."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a word, whether the centre is on, and the count of the companies follows it on a phone."
+      }
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "On, in one word, and two of eight as circles gripped into it, in both languages and on both grounds. The table says the usual state once, the wall of fourteen rights is one line that opens, and stopping the centre asks for a reason beside what will close."
     }
   },
   "web:strategy.tower": {

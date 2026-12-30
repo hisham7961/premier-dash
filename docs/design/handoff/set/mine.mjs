@@ -55,6 +55,7 @@ export const whose = (one) => {
     return phone ? 'mb0' : some.length === 0 && one.center !== 'shared' ? REST[`${one.center} web`] ?? 'dp0' : 'dp0';
 };
 const wants = (one, what) => one.open.some((said) => said.startsWith(what));
+if (key === '--map') { console.log(JSON.stringify(Object.fromEntries(lines.map((one) => [one.id, whose(one)])))); process.exit(0); } // for other tools
 if (!key) {
     const rows = new Map();
     for (const one of lines) {

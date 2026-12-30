@@ -34,15 +34,15 @@ const tall = (days) => `${Math.round(LEAST + ((MOST - LEAST) * days) / longest.v
 .shelf { flex: 1 1 8.5rem; min-width: 0; }
 .shelf:has(li:nth-child(6)) { flex: 1 1 100%; }
 /* The board they stand on. */
-.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) 6px; padding: 0 var(--space-2); border-block-end: 8px solid var(--rest-lit); border-radius: 0 0 4px 4px; }
+.shelf ul { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); padding: 0 var(--space-2); border-block-end: 8px solid var(--rest-lit); border-radius: 0 0 var(--corner-mark) var(--corner-mark); }
 .shelf p { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .shelf b { font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
-.shelf a { display: block; inline-size: clamp(20px, 2.6vw, 34px); border-radius: 7px 7px 0 0; }
+.shelf a { display: block; inline-size: clamp(20px, 2.6vw, 34px); border-radius: var(--corner-mark) var(--corner-mark) 0 0; }
 .shelf a:hover { box-shadow: inset 0 0 0 2px currentColor; transform: translateY(-3px); }
 .shelves .is-waits { box-shadow: inset 0 0 0 3px var(--sky-hue); background: color-mix(in srgb, var(--sky-hue) 12%, transparent); }
 .shelves .is-yes { background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .shelves .is-no { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 6px); }
 .shelves figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .shelves figcaption span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.shelves figcaption i { inline-size: 14px; block-size: 16px; border-radius: 4px 4px 0 0; }
+.shelves figcaption i { inline-size: 14px; block-size: 16px; border-radius: var(--corner-mark) var(--corner-mark) 0 0; }
 </style>

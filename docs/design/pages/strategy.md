@@ -101,12 +101,12 @@ Nearly everything here is an estimate or was read somewhere, and a mark on every
 | `strategy.boardSession` | What do the voices say, and where do they part? | What the hearing came to | The options beside each other, their cases on one scale, the recommended one on its own ground; the voices stand under the option they speak for; a fact names its kind once |
 | `strategy.decisions` | What waits for a yes, and what was decided? | What waits, past its day first | A matter is read beside its list and answered there; the state is a row of presses |
 | `strategy.decision` | What was chosen, and on what? | The chosen option, or why it is asked | The options come first, then what it reaches, what it takes for granted, and the weights beside each other |
-| `strategy.request` | May this be done? | What is asked, in full | Who asks, until when, and the answer stand beside it; what changed since is over both |
+| `strategy.request` | May this be done? | What the yes is about, by name on the black piece, the answer on the signal beside it | That nothing moved since stands beside the acts; what happened to it lies under the answer, the fingerprint is folded |
 | `strategy.plans` | Which plans are off their way? | How many, and those that are late | A row carries a bar of its key results; the kind is a row of presses |
 | `strategy.plan` | Does it get there? | What it is for, with days, owner and money beside it | Each key result shows its way from the start to the target; a piece of work says who has it and what holds it up, with what it serves and costs beside its steps |
 | `strategy.objectives` | Where do the goals stand? | How each key result stands now | The same line as in a plan |
 | `strategy.health` | How healthy is the company, and which way does it go? | The score, with its course beside it | How it is reckoned stands beneath both |
-| `strategy.settings` | Is the centre on, and what may I do in it? | Whether it is on, for whom | The rights that can do harm have a heading of their own instead of a mark each; the other settings are a row of ways |
+| `strategy.settings` | Is the centre on, and for whom? | The word that says whether it is on, the companies counted beside it | The rights are folded under one line, those that can do harm under a heading of their own; the other settings are a row of ways |
 | `strategy.onboarding` | What is still to be said about this company? | One question, large, with what was found for it | How far one is, what it is needed for, and the questions to come stand beside it; what is settled is folded |
 
 ### Brands, rivals, presence and what we know

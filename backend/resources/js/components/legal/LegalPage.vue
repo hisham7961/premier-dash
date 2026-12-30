@@ -64,7 +64,7 @@ const props = defineProps({
     told: { type: Array, default: () => [] },
     /** The colour of the corner that says where a record stands: `signal` where somebody has to act on it. */
     standsIn: { type: String, default: null },
-    /** How tall that corner is on a wide page. */
+    /** How tall that corner is on a wide page at the least. */
     stands: { type: Number, default: 134 },
 });
 

@@ -47,8 +47,8 @@ const by = computed(() => [
 
 <template>
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="t('workforce.academy.papers.subtitle')">
-    <AcademyTabs />
-    <NarrowBy :by="by" :list="list"><template v-if="list.meta.value?.may?.teach" #default><UiButton variant="primary" :loading="dialog.opening.value === 'add'" @click="add()">{{ t('workforce.academy.papers.add') }}</UiButton></template></NarrowBy>
+    <template v-if="list.meta.value?.may?.teach" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'add'" @click="add()">{{ t('workforce.academy.papers.add') }}</UiButton></template>
+    <AcademyTabs><NarrowBy :by="by" :list="list" /></AcademyTabs>
     <WorkforceRegion :title="t('workforce.academy.pages.materials')" plain quiet :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.academy.nothingFits') : t('workforce.academy.papers.none')">
       <template v-if="list.isNarrowed.value" #empty><UiButton size="sm" @click="list.clear()">{{ t('workforce.academy.clear') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="list.rows.value" :label="t('workforce.academy.pages.materials')" :name-of="(one) => one.title" @reading="(id) => { shown = id; }">

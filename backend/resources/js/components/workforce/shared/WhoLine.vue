@@ -25,7 +25,7 @@ const about = computed(() => [own('title'), own('department')].filter(Boolean));
 </script>
 
 <template>
-  <span v-if="who" class="who">
+  <span v-if="who" class="who-line">
     <WhoFace :who="who" :size="size" />
     <span class="who__words">
       <span class="who__name"><router-link v-if="to" :to="to"><bdi>{{ own('name') }}</bdi></router-link><bdi v-else>{{ own('name') }}</bdi></span>
@@ -36,7 +36,7 @@ const about = computed(() => [own('title'), own('department')].filter(Boolean));
 </template>
 
 <style scoped>
-.who { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; text-align: start; }
+.who-line { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; text-align: start; }
 .who__words { display: grid; gap: 0; min-width: 0; }
 .who__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .who__name a { color: inherit; text-decoration: none; }

@@ -7,6 +7,8 @@
  */
 import { computed } from 'vue';
 import DueGroups from '../../components/legal/work/DueGroups.vue';
+import HeadFigure from '../../components/records/HeadFigure.vue';
+import Shelves from '../../components/records/Shelves.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Register from '../../components/layout/Register.vue';
@@ -21,13 +23,13 @@ import { legalWork as api } from '../../api/endpoints.js';
 import { calledApart } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { said } from '../../lib/legalDuty.js';
-import { byDue, NOBODY, whoseWork } from '../../lib/legalWork.js';
+import { byDue, DUE_STATES, NOBODY, whoseWork } from '../../lib/legalWork.js';
 import { useAcrossEntities } from '../../composables/useAcrossEntities.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const selection = useFilterStore();
 
@@ -48,10 +50,15 @@ const unassigned = computed(() => ({ key: 'nobody', lens: 'nobody', label: t('le
 const lenses = computed(() => [
     { key: 'all', label: t('legal.everybody.stillToDo'), shows: {} },
     { key: 'nobody', label: t('legal.everybody.nobody'), shows: { person: NOBODY }, when: counts.value.unassigned },
-    ...['overdue', 'next_7_days'].map((due) => ({ key: due, label: named(meta.value?.due_states, due), shows: { due }, when: counts.value[due], held: counts.value[due] })),
-    { key: 'blocked', label: named(meta.value?.states, 'blocked'), shows: { state: 'blocked' }, when: counts.value.blocked, held: counts.value.blocked },
+    ...['overdue', 'next_7_days'].map((due) => ({ key: due, label: named(meta.value?.due_states, due), shows: { due }, when: counts.value[due], held: isDrawn.value ? undefined : counts.value[due] })),
+    { key: 'blocked', label: named(meta.value?.states, 'blocked'), shows: { state: 'blocked' }, when: counts.value.blocked, held: isDrawn.value ? undefined : counts.value.blocked },
 ].filter(({ when = 1, shows }) => when > 0 || isOn(shows)));
 const named = (rows, code) => said(rows?.find((row) => row.code === code) ?? { en: code, ar: code }, locale.value);
+/** When it falls due, a board for each time with a box for each piece: what is late, what comes, and what nobody gave a day. */
+const falls = computed(() => DUE_STATES.filter((code) => counts.value[code] !== undefined).map((code) => ({ key: code, name: named(meta.value?.due_states, code), held: counts.value[code] })));
+/** One time alone needs no drawing, and then the lenses say how many. */
+const isDrawn = computed(() => falls.value.filter(({ held }) => held > 0).length > 1);
+const due = computed({ get: () => filters.value.due || null, set: (code) => ask({ due: code ?? '' }) });
 const isOn = (shows) => ['person', 'due', 'state'].every((name) => (filters.value[name] || '') === (shows[name] ?? ''));
 const look = (key) => ask({ person: '', due: '', state: '', ...lenses.value.find((lens) => lens.key === key)?.shows });
 
@@ -94,6 +101,10 @@ const cut = computed(() => (meta.value?.is_cut
       :on="lenses.find(({ shows }) => isOn(shows))?.key ?? null"
       @lens="look"
     >
+      <template v-if="isDrawn" #drawing>
+        <Shelves v-model="due" :label="t('legal.inbox.due')" :places="falls" :each="(n) => tn('legal.everybody.eachBox', n)" hue="sky" />
+      </template>
+      <template v-if="isDrawn && counts.blocked !== undefined" #second><HeadFigure :label="named(meta.states, 'blocked')" :metric="{ state: 'ok', value: counts.blocked }" kind="count" /></template>
       <template #bar>
         <FilterBar :clear="narrowed > 0 ? () => list.clear() : null" :hidden="tuckedAway">
           <UiField v-if="list.entities.value.length > 0" :label="t('legal.frame.entity')" for-id="everybody-entity">
