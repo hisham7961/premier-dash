@@ -13,3 +13,4 @@ What to watch:
 - Two things that may be one lie beside each other with only what differs, and what speaks for and against it; yes, no and "not yet" are the acts of the page.
 - The way of money is a waterfall from what was sold to what reached the bank, each step opening its entries, and what is missing at its end on the signal.
 - No rule of who may connect, of what leaves the house, of a second person or of a limit changes.
+- What was found already: the question over the two sides of `MatchRow` is a name laid on their box (`.match__sides`) where its words belong inside; under "They hold every right." of `settings/holders` stands an empty gap; keys such as `paid_search` and `last_click` stand where a name is wanted in the tables of a connector.

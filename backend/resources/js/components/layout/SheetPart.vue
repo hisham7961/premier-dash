@@ -1,6 +1,6 @@
 <script setup>
 /*
- * A part of a sheet, under a hairline: its name and a word about it, and what it holds.
+ * A part of a sheet: its name and a word about it, and what it holds. Space and the name tell one part from the next, and no line is ruled between them.
  *
  * `beside` puts the name into a column of its own, for a form or a record whose parts are few lines each. `flush` lets a
  * table or a list run to the edges; its text keeps the line of the heading by itself.
@@ -36,7 +36,7 @@ const stands = computed(() => (step?.value ? Math.min(props.level, step.value) :
 
 <style scoped>
 .part { min-width: 0; padding: var(--space-4) var(--table-inset) var(--space-5); }
-.part + .part { border-block-start: 1px solid var(--line); }
+.part + .part { padding-block-start: var(--space-6); }
 .part__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-3); }
 .part__names { flex: 1 1 12rem; min-width: 0; }
 .part__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
