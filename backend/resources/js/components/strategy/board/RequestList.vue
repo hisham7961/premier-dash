@@ -1,16 +1,20 @@
 <script setup>
-/* The requests of the center for a yes, those that wait first. One the reader may not read is named and not opened up. */
+/* The requests of the center for a yes: those that wait along their days, the first the reader can answer beside them, then all of them. One the reader may not read is named and not opened up. */
 import { computed } from 'vue';
+import AlongDays from './AlongDays.vue';
 import CenterRegister from '../CenterRegister.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
+import FirstToAnswer from './FirstToAnswer.vue';
+import Gripping from '../../layout/Gripping.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import StatusChip from '../../StatusChip.vue';
+import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { requestAt, REQUEST_STATES, REQUEST_TONES } from '../../../lib/strategy/board.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,11 +34,20 @@ const rows = computed(() => found.value.map((one) => ({
     id: one.id, one, what: one.withheld ? word('withheld') : asWritten(inLocale(one, 'title', locale.value)), operation: saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
     on: formatDate(one.requested_at, locale.value), yours: one.status !== 'pending' ? '' : word(one.may_answer ? 'waitsForYou' : 'waitsForOthers'),
 })));
+const pending = computed(() => rows.value.filter(({ one }) => one.status === 'pending' && !one.withheld));
+/** Those that wait, the longest first, each to the day it runs out where one was set. */
+const waiting = computed(() => [...pending.value].sort((a, b) => a.one.requested_at.localeCompare(b.one.requested_at)).slice(0, 5).map(({ id, one, what, by, on }) => ({ key: id, name: what, to: requestAt(id), from: one.requested_at, by: one.expires_at ?? null, says: formatFacts([on, by], locale.value) })));
+const first = computed(() => { const known = waiting.value.map(({ key }) => pending.value.find(({ id }) => id === key)); return pending.value.length > 0 ? known.find(({ one }) => one.may_answer) ?? known[0] : null; });
 const grid = useTellApart(columns, rows, { keep: ['what'] });
 </script>
 
 <template>
-  <CenterRegister opening="band" :label="word('title')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.status || 'all'" @lens="set({ status: $event === 'all' ? '' : $event })">
+  <div class="requests">
+  <Gripping v-if="waiting.length > 0" form="step" :rows="[250]" beside-first>
+    <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="grips"><AlongDays :items="waiting" /></Tile></template>
+    <template #beside="{ grips }"><FirstToAnswer :title="first.one.may_answer ? word('yoursFirst') : word('othersFirst')" :name="first.what" :says="formatFacts([first.operation, first.on], locale)" :to="requestAt(first.id)" :way="word('openIt')" :is-yours="first.one.may_answer" :grips="grips" /></template>
+  </Gripping>
+  <CenterRegister opening="line" :label="word('title')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.status || 'all'" @lens="set({ status: $event === 'all' ? '' : $event })">
     <template #bar>
       <FilterBar>
         <UiField :label="word('operation')" for-id="requests-operation"><UiSelect id="requests-operation" :options="operations" :model-value="filters.operation" @update:model-value="set({ operation: $event })" /></UiField>
@@ -50,9 +63,11 @@ const grid = useTellApart(columns, rows, { keep: ['what'] });
       <template #cell-yours="{ row }"><span :class="{ 'sr-only': grid.isQuiet(row, 'yours') }">{{ row.yours }}</span></template>
     </DataTable>
   </CenterRegister>
+  </div>
 </template>
 
 <style scoped>
+.requests { display: grid; gap: var(--space-2); min-width: 0; }
 .what { display: flex; flex-direction: column; gap: var(--space-1); }
 .what strong { font-weight: 500; }
 .what span { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

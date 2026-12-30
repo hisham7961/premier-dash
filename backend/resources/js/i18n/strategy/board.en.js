@@ -23,6 +23,7 @@ export default {
     steps: { low: 'low', medium: 'moderate', high: 'high' },
     center: { subtitle: 'What waits for an answer, and every question of the company with what became of it.', view: 'What is shown', waits: 'What waits', decisions: 'Questions', requests: 'Requests for approval' },
     inbox: {
+        gravest: 'The gravest', byGravity: 'By how grave they are',
         late: 'Past their day', openIt: 'Open it',
         title: 'What waits', subtitle: 'Everything in the center that needs somebody, each once, the gravest first.',
         whose: 'For whom', whoseAll: 'Everything open to me', mine: 'Mine', others: 'Open to whoever takes it',
@@ -39,10 +40,12 @@ export default {
         acts: { take: 'Take it', start: 'Begin' },
     },
     list: {
+        along: 'Not settled yet, by their day', openIt: 'Open the question',
         heading: 'Questions', subtitle: 'The gravest and the soonest first.', title: 'Question', severity: 'How grave', state: 'State', holder: 'Who has it', by: 'To be decided by', whose: 'Whose',
         live: 'Not over yet', everything: 'All, with those that are over', mine: 'Mine', nobody: 'Nobody', noDay: 'No day', until: 'Put off until {day}', again: 'What it rests on has changed', none: 'No question is open.',
     },
     requests: {
+        along: 'How long each has waited', yoursFirst: 'Waits for your answer', othersFirst: 'Waits for somebody else', openIt: 'Open the request',
         title: 'Requests for approval', subtitle: 'Budgets, plans, guardians, remedies and decisions of the center that need a yes.', state: 'State', operation: 'For what', what: 'What', by: 'Asked by', on: 'Asked on', yours: 'Whose turn',
         states: { pending: 'Waits', approved: 'Approved', rejected: 'Refused', withdrawn: 'Taken back', superseded: 'No longer holds' },
         withheld: 'Not open to you', itself: 'The center', waitsForYou: 'Yours', waitsForOthers: 'Somebody else', none: 'No request is on record.',
@@ -98,7 +101,11 @@ export default {
         title: 'What is not known', subtitle: 'Each can be given to somebody to find out, or looked into in public sources.', research: 'Begin research', none: 'Nothing of the options is unknown.', ofOption: 'About: {name}', give: 'Give it to somebody', giveOf: 'Give it to somebody: {what}',
         checks: 'What internal audit found', checksNote: 'Whether there is evidence and whether it still holds. Not whether it is right.', work: 'Work to find out', noWork: 'Nobody was asked to find out yet.',
     },
+    drawn: {
+        cost: 'What it costs', in: 'Comes in', out: 'Goes out', aMonth: '{amount} a month', axes: 'What can go wrong: the further along, the likelier; the higher, the graver.', noMoney: 'Its money was not written.',
+    },
     decision: {
+        who: 'Who and by when', came: { expected: 'Expected', after: 'Measured' },
         missing: 'This question is not here', missingBody: 'It belongs to another company, or the address is wrong.', view: 'What of the question is shown', standing: 'Where it stands', tabs: { question: 'Options and choice', board: 'Board', work: 'Work and outcome', versions: 'Versions', history: 'History' },
         why: 'Why it matters', holder: 'Who has it', nobody: 'Nobody', cameOut: 'What came of it', decideBy: 'To be decided by', deferredUntil: 'Put off until', beganOn: 'Begun on', closedOn: 'Closed on', askedBy: 'Asked by', byTheCenter: 'The center', change: 'Change who has it and by when', toConversation: 'Open the conversation it was offered in', conversationGone: 'The conversation it was offered in is gone since {day}.', toOrigin: 'Open what it came from',
         lookAgain: 'What it rests on has changed', lookAgainWithheld: 'Something it rests on has changed that you may not see.', lacks: 'Before it can be sent for approval', writeFirst: 'Write the options first. Then the board can be called.', sits: 'The board is hearing this question. Until it is over nothing is written on it.',
@@ -111,6 +118,7 @@ export default {
         defer: 'Put off', deferNote: 'It comes back by itself on that day.', until: 'Until', deferred: 'It is put off.', reopen: 'Open it again', reopenNote: 'What was decided stays as it was. What is written now becomes another version.', reopened: 'It is open again.',
     },
     version: {
+        open: 'Not written yet',
         question: 'Question', scope: 'How far it reaches', baseline: 'Where things stand', reach: 'What is asked', change: 'Change', write: 'Write them down', choose: 'Choose', evidence: 'What it rests on',
         noScope: 'How far it reaches is not written down.', noBaseline: 'Where things stand today is not written down.', noReach: 'Neither how far it reaches nor where things stand today is written down.',
         options: 'The options', optionsNote: 'Leaving things as they are is always one of them.', nothingWritten: 'No options are written yet.', hidden: 'The options hold money you may not see, so you cannot write over them.',

@@ -1,6 +1,6 @@
 <script setup>
 /*
- * How many points a brief holds of each gravity: a row for each, a dot for each point. A row is pressed and the list below holds that
+ * How many points a brief holds of each gravity, or how many matters wait: a row for each, a dot for each point. A row is pressed and the list below holds that
  * gravity alone; pressed once more it holds all of them again.
  */
 import { computed } from 'vue';
@@ -10,10 +10,14 @@ import { formatNumber } from '../../../lib/format.js';
 import { GRAVITIES, GRAVITY_HUES, gravityOf } from '../../../lib/strategy/office.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ facts: { type: Array, required: true } });
+const props = defineProps({
+    facts: { type: Array, default: () => [] },
+    /** Where the server counted them, `{ critical: 3, … }`. */
+    counts: { type: Object, default: null },
+});
 const chosen = defineModel({ type: String, default: null });
 const { t, locale } = useI18n();
-const rows = computed(() => GRAVITIES.map((key) => ({ key, count: props.facts.filter((fact) => gravityOf(fact) === key).length })).filter(({ count }) => count > 0));
+const rows = computed(() => GRAVITIES.map((key) => ({ key, count: props.counts ? props.counts[key] ?? 0 : props.facts.filter((fact) => gravityOf(fact) === key).length })).filter(({ count }) => count > 0));
 </script>
 
 <template>
