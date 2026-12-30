@@ -1,4 +1,81 @@
 {
+  "dialog:strategy.markets.expansion.choose": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Opened from the numbers by hand: every market as a tick in two columns, the limit of twelve said beside the button"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.market.setAsideTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Opened from the suggestion on the signal: the market is named in the title and only the reason is asked"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketEntryList": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The cash of each paper is drawn from nought to its lowest with a mark at what is left, a scale for each currency"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketLanes": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the followed markets as lanes on one scale of marks, in place of a table for each region"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketRanking": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The table and the panel beneath it became a pair that grips, the law of the chosen market under both"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/MarketWeave": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: markets by the parts that count, a pressed row is read beside it, what nobody knows is named once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/markets/RawBeside": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A line for each measure with only the markets that have it; the hollow cells became one sentence"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "web:strategy.expansion": {
     "rethought": {
       "by": "ds2",
