@@ -10,12 +10,12 @@ import {
     ArchiveX, ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowUp, ArrowUpRight, BadgeCheck, BadgePercent, Ban, Banknote, Bell,
     BookOpen, Bookmark, BookmarkCheck, Boxes, Building, BuildingComplex, Calculator, CalendarDays, ChartColumn,
     ChartColumnDecreasing, ChartLine, Check, ChevronDown, ChevronRight, ChevronUp, Circle, CircleArrowDown, CircleDashed,
-    CircleMinus, CirclePause, CirclePlay, CircleCheck, CircleQuestionMark, CircleUserRound, ClipboardCheck, Compass, Copy, Cpu, Download,
+    CircleMinus, CirclePause, CirclePlay, CircleCheck, CircleQuestionMark, CircleUserRound, ClipboardCheck, Columns2, Compass, Copy, Cpu, Download,
     Ellipsis, Eye, EyeOff, FileMinus, FileSpreadsheet, FileText, Flag, FolderTree, Gauge, HandCoins, Hourglass, IdCard, Inbox, Info, KeyRound,
     Landmark, Languages, Layers, LayoutDashboard, LayoutGrid, Link, Lock, LogOut, Magnet, Maximize, Medal, Menu,
     MessageCircleMore, Mic, Minimize, Minus, Monitor, Moon, MoveUpRight, OctagonExclamationPoint, Package, PackageCheck, PackagePlus, PanelsTopLeft, Paperclip, Percent,
     Plus, Power, Receipt, ReceiptText, Redo2, RefreshCw, Repeat, RotateCw, Route, Scale, Search, ShieldCheck, ShoppingBag,
-    ShoppingCart, Sigma, SlidersHorizontal, Split, Square, Sun, SunMoon, Tag, Target, Telescope, Trash, TrendingUp,
+    ShoppingCart, Sigma, SlidersHorizontal, Split, Square, Star, Sun, SunMoon, Tag, Target, Telescope, Trash, TrendingUp,
     TriangleExclamationPoint, Truck, Undo2, User, UserRound, UserRoundCog, Users, Volume2, Wallet, WifiOff, X,
 } from '@lucide/vue';
 
@@ -71,6 +71,8 @@ export const ICONS = {
     display: Monitor,
     map: LayoutGrid,
     calendar: CalendarDays,
+    kept: Star,
+    beside: Columns2,
 
     // Figures
     percent: Percent,

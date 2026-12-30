@@ -165,7 +165,7 @@ export function carriedByClass(source, from = 1) {
 /** The headings of a class that say a figure or a sentence: `title:` of a panel. */
 function headingsOfClass(source, from, english) {
     const found = [];
-    for (const { index } of source.matchAll(/\b(?:LeadTile|Tile|RowSheet|Panel|StatementSheet|RegisterSheet|TileHead)\(/g)) {
+    for (const { index } of source.matchAll(/\b(?:LeadTile|Tile|RowPanel|Panel|StatementSheet|RegisterSheet|TileHead)\(/g)) {
         const call = source.slice(index, closes(source, source.indexOf('(', index)) + 1);
         const title = /[(,]\s*(?:title|label):\s*([\s\S]{0,160}?)(?:,\s*\w+:|\)$)/.exec(call)?.[1];
         for (const [, key] of title?.matchAll(/'((?:[a-z]\w*\.)+\w+)'/gi) ?? []) {

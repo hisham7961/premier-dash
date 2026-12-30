@@ -89,8 +89,9 @@ const places = computed(() => {
 
     return [...listedHere.values()].sort((a, b) => b.requirements.length - a.requirements.length);
 });
-/** Of twelve: two beside each other, and an odd last one, or a lone one, has its row. */
-const wideOf = (at) => (at === places.value.length - 1 && at % 2 === 0 ? 12 : 6);
+/** Of twelve: two beside each other, and an odd last one, or a lone one, has its row. One that asks nothing is one low row. */
+const asking = computed(() => places.value.filter(({ requirements }) => requirements.length > 0).length);
+const wideOf = (at) => (at >= asking.value || (at === asking.value - 1 && at % 2 === 0) ? 12 : 6);
 
 /** The countries nobody holds anything for come first: no page lists them. */
 const markets = computed(() => scope.value.markets.toSorted((a, b) => (a.jurisdiction_id !== null) - (b.jurisdiction_id !== null)).map((fact) => ({

@@ -59,6 +59,10 @@ const isAsked = computed(() => asked.value.work.some(isOpenReview));
 
 const applies = computed(() => asked.value.applicability === 'applies');
 /** How it stands, in the word the server has for it. */
+/** Somebody may look at it, and a look is wanted: not where it is met and the next look is still ahead. */
+const mayLook = computed(() => mayWrite.value && standing.value && applies.value);
+const atRest = computed(() => asked.value.status === 'met' && !(asked.value.next_review_on && daysUntil(asked.value.next_review_on) < 0));
+const wantsLook = computed(() => mayLook.value && !atRest.value);
 const stands = computed(() => (!standing.value ? t('legal.compliance.requirement.noLongerAsked') : said(asked.value, locale.value, applies.value ? 'status_label' : 'applicability_label')));
 const reasons = computed(() => [
     !standing.value && said(asked.value, locale.value, 'retired_because'),
@@ -136,15 +140,16 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
     :within="{ label: asked ? said(asked, locale, 'module_label') : t(`legal.modules.${workspace}`) }"
   >
     <RecordState :resource="answer" :title="t('legal.compliance.requirement.notHere')" :body="t('legal.compliance.notHereBody')">
-      <Gripping form="step" :wide="(mayWrite && standing) || due !== null ? 8 : 12" :rows="[150, 120]">
+      <Gripping form="step" :wide="wantsLook || due !== null ? 8 : 12" :rows="[150, 120]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('legal.compliance.report.status')" :wide="12" :grips="grips">
             <p class="standing">{{ stands }}</p>
             <p v-for="why in reasons" :key="why" class="why">{{ why }}</p>
             <p class="quiet">{{ t('legal.compliance.ownedBy', { name: quoted(asked.owner?.name) || t('legal.compliance.nobody') }) }}</p>
-            <p v-if="asked.assessments.length === 0" class="quiet">{{ t('legal.compliance.requirement.notAssessed') }}</p>
+            <p v-if="asked.assessments.length === 0 && !wantsLook" class="quiet">{{ t('legal.compliance.requirement.notAssessed') }}</p>
             <Stations v-if="way.length > 1" class="way" :items="way" :label="t('legal.compliance.requirement.assessments')" />
             <p v-if="mayWrite && standing" class="do do--foot">
+              <UiButton v-if="mayLook && !wantsLook" size="sm" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton>
               <UiButton size="sm" @click="revise">{{ t('legal.compliance.revise') }}</UiButton>
               <UiButton v-if="!isAsked" size="sm" @click="askReview">{{ t('legal.compliance.review.ask') }}</UiButton>
               <UiButton size="sm" @click="begin">{{ t('legal.compliance.workflow.begin') }}</UiButton>
@@ -155,8 +160,9 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
             </p>
           </Tile>
         </template>
-        <template v-if="(mayWrite && standing && applies) || due !== null" #beside="{ grips }">
-          <Tile v-if="mayWrite && standing && applies" rank="signal" :title="t('legal.compliance.requirement.assess')" :grips="grips">
+        <template v-if="wantsLook || due !== null" #beside="{ grips }">
+          <Tile v-if="wantsLook" rank="signal" :title="t('legal.compliance.requirement.assessments')" :grips="grips">
+            <p v-if="asked.assessments.length === 0" class="note note--first">{{ t('legal.compliance.requirement.notAssessed') }}</p>
             <p class="note">{{ t('legal.compliance.requirement.assessNote') }}</p>
             <p class="do"><UiButton size="sm" variant="primary" @click="assess">{{ t('legal.compliance.requirement.assess') }}</UiButton></p>
           </Tile>
@@ -164,7 +170,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
             <p class="far">{{ isolateFigures(far(due)) }}</p><p class="note">{{ formatDate(asked.due_on, locale) }}</p><p v-if="asked.due_is_set_by_law" class="note">{{ t('legal.compliance.due.setByLaw') }}</p>
           </Tile>
         </template>
-        <template v-if="mayWrite && standing && applies && due !== null" #default>
+        <template v-if="wantsLook && due !== null" #default>
           <Tile :hue="due < 0 ? 'coral' : 'amber'" :title="t('legal.compliance.requirement.dueOn')">
             <p class="far">{{ isolateFigures(far(due)) }}</p><p class="note">{{ formatDate(asked.due_on, locale) }}</p><p v-if="asked.due_is_set_by_law" class="note">{{ t('legal.compliance.due.setByLaw') }}</p>
           </Tile>
@@ -230,6 +236,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 .do--foot { margin-block-start: auto; padding-block-start: var(--space-5); }
 .way + .do--foot { margin-block-start: 0; }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
+.note--first { margin-block-end: var(--space-2); }
 .far { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
 .detail { margin: 0; max-inline-size: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }

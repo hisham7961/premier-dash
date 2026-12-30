@@ -38,4 +38,4 @@ if (!tests.length) process.exit(0);
 const run = spawnSync(process.execPath, ['--test', '--test-concurrency=2', '--test-reporter=tap', '--import', `${S}/tools/near-read.mjs`, ...tests.map((one) => `${root}/${one}`)], { cwd: `${root}/backend`, encoding: 'utf8', maxBuffer: 1 << 28, timeout: 540_000 });
 const lines = run.stdout.split('\n'); let on = 0;
 for (const line of lines) { if (/^\s*not ok/.test(line)) on = 34; if (/^\s*(ok \d|# Subtest)/.test(line)) on = 0; if (on > 0 && !/^\s*(---|type:|failureType|code:|name:|duration_ms|stack:|\.\.\.$|at |async )|node:internal/.test(line)) { console.log(line.slice(0, 200)); on -= 1; } }
-console.log(lines.filter((line) => /^# (pass|fail)/.test(line)).join('  ') || run.stderr.slice(-600)); process.exit(run.status ?? 1);
+console.log(lines.filter((line) => /^# (pass|fail|cancelled [1-9])/.test(line)).join('  ') || run.stderr.slice(-600)); if (run.status) console.log('Not all of it passed. A test that was cancelled never ran to its end: its file waits for something that does not come.'); process.exit(run.status ?? 1);

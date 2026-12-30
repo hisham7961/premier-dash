@@ -563,7 +563,7 @@ class CustomerDetailScreen extends StatelessWidget {
                     ),
                 ]),
                 const SizedBox(height: Space.two),
-                RowSheet(
+                RowPanel(
                   children: [
                     EntryRow(
                       name: strings('customers.periodInvoiced'),
