@@ -18,6 +18,8 @@ import '../parts/asking.dart' show saidIn;
 import '../parts/said.dart';
 import '../parts/told.dart';
 import '../parts/words.dart' show PartsBelow;
+import '../../../kit/kit.dart';
+import 'officer_day.dart' show OfficerDays;
 import 'officer_words.dart';
 
 /// A mandate line by line, as it was written.
@@ -132,25 +134,84 @@ class MandateFacts extends StatelessWidget {
 /// A mandate that waits: what would hold, word for word, and who asks for it. It is answered by the fingerprint
 /// of what stands here, so that nobody approves something else than what they read.
 class MandateWaiting extends StatelessWidget {
-  const MandateWaiting(this.mandate, {super.key, required this.desk});
+  const MandateWaiting(
+    this.mandate, {
+    super.key,
+    required this.desk,
+    this.officer,
+    this.isFirst = false,
+    this.grip,
+  });
 
   final Json mandate;
   final OfficerDesk desk;
+
+  /// The adviser it is asked for: where a mandate holds already, only what would change against it stands open.
+  final Json? officer;
+
+  /// It is what waits on the page.
+  final bool isFirst;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final acts = _acts(context);
 
-    return SectionCard(
-      title: told(context, 'mandate.proposed'),
-      subtitle: told(context, 'mandate.proposedBody'),
-      child: PartsBelow(spacing: 10, [
-        Dotted(wordsOfMandate(context, mandate)),
-        MandateFacts(mapOf(mandate['terms']), mandate: mandate, withLimits: false),
-        if (mapOf(mandate['approval'])['may_answer'] != true)
-          ProseText(told(context, 'mandate.notYou'), style: Theme.of(context).textTheme.bodySmall),
-        if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1)),
-      ]),
+    final all = wordsOfMandate(context, mandate);
+    final now = switch (mapOrNull(officer?['mandate'])) {
+      final held? when officer?['is_usual'] != true => wordsOfMandate(context, held).toSet(),
+      _ => const <String>{},
+    };
+    final changes = all.where((line) => !now.contains(line)).toList();
+    final isShort = now.isNotEmpty && changes.isNotEmpty && changes.length < all.length;
+    // A line of the mandate names every piece of work of its kind: which of them would change is told by itself.
+    final (was, would) = (
+      mapOf(mapOf(mapOf(officer?['mandate'])['terms'])['duties']),
+      mapOf(mapOf(mandate['terms'])['duties']),
+    );
+    final other = [
+      for (final duty in rowsOf(mapOf(officer?['choices'])['duties']))
+        if (was[duty['key']] != would[duty['key']]) ?sentence(context, duty['name']),
+    ];
+    final whole = PartsBelow(spacing: 10, [
+      if (isShort) Dotted(all),
+      MandateFacts(mapOf(mandate['terms']), mandate: mandate, withLimits: false),
+    ]);
+
+    return Tile(
+      rank: isFirst ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: 10, [
+          BesideGrip(
+            grip,
+            child: Text(told(context, 'mandate.proposed'), style: context.type.titleMedium),
+          ),
+          ProseText(told(context, 'mandate.proposedBody'), style: context.type.bodySmall),
+          if (isShort) ...[
+            Text(
+              Strings.of(context)('strategy.phone.officer.changes'),
+              style: context.type.labelLarge,
+            ),
+            if (other.isNotEmpty)
+              ProseText(
+                other.join(Strings.of(context).isArabic ? '، ' : ', '),
+                style: context.type.titleLarge,
+              ),
+            Dotted(changes),
+            if (mandate['because'] case final String why when why.isNotEmpty)
+              ProseText(isolated(why), style: context.type.bodySmall),
+            Folded(title: told(context, 'mandate.inWords'), bare: true, children: [whole]),
+          ] else ...[
+            Dotted(all),
+            whole,
+          ],
+          if (mapOf(mandate['approval'])['may_answer'] != true)
+            ProseText(told(context, 'mandate.notYou'), style: context.type.bodySmall),
+          if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1)),
+        ]),
+      ),
     );
   }
 
@@ -190,10 +251,13 @@ class MandateWaiting extends StatelessWidget {
 
 /// The mandate that holds with its limits, and those of before. A new one is written on the web.
 class OfficerMandate extends StatelessWidget {
-  const OfficerMandate(this.officer, {super.key, required this.desk});
+  const OfficerMandate(this.officer, {super.key, required this.desk, required this.hasDays});
 
   final Json officer;
   final OfficerDesk desk;
+
+  /// It has worked, so there are days to look back on.
+  final bool hasDays;
 
   @override
   Widget build(BuildContext context) {
@@ -205,37 +269,44 @@ class OfficerMandate extends StatelessWidget {
     final hasNone = isUsual && state == 'stopped';
     String t(String key) => told(context, 'mandate.$key');
 
+    final isNews =
+        mandate != null &&
+        (mandate['day_passed'] == true ||
+            state == 'mandate_ended' ||
+            mapOf(mandate['responsible'])['may_answer_for_it'] == false);
+
     return PartsBelow([
-      SectionCard(
-        title: t('title'),
-        child: PartsBelow(spacing: 8, [
-          if (mandate == null)
-            ProseText(t(hasNone ? 'none' : 'usual'))
-          else
-            Wrap(
-              spacing: 10,
-              runSpacing: 5,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                ProseText(
-                  versionOf(context, mandate),
-                  style: Theme.of(context).textTheme.titleSmall,
+      RowPanel(
+        children: [
+          FoldRow(
+            name: t('title'),
+            about: mandate == null ? t(hasNone ? 'none' : 'usual') : versionOf(context, mandate),
+            isOpen: hasNone || isNews,
+            within: (context) => PartsBelow(spacing: 8, [
+              if (mandate != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: mandateChip(context, mandate, standing: state),
                 ),
-                mandateChip(context, mandate, standing: state),
-              ],
+              if (!hasNone) MandateFacts(mapOf(officer['terms']), mandate: mandate),
+              if (mandate != null)
+                Folded(
+                  title: t('inWords'),
+                  bare: true,
+                  children: [Dotted(wordsOfMandate(context, mandate))],
+                ),
+              if (!mayPropose)
+                ProseText(t('onlyAdministrators'), style: small)
+              else if (officer['proposed'] == null)
+                ProseText(Strings.of(context)('strategy.cso.phone.mandateOnTheWeb'), style: small),
+            ]),
+          ),
+          if (hasDays)
+            FoldRow(
+              name: told(context, 'days.title'),
+              within: (context) => OfficerDays(desk: desk),
             ),
-          if (!hasNone) MandateFacts(mapOf(officer['terms']), mandate: mandate),
-          if (mandate != null)
-            Folded(
-              title: t('inWords'),
-              bare: true,
-              children: [Dotted(wordsOfMandate(context, mandate))],
-            ),
-          if (!mayPropose)
-            ProseText(t('onlyAdministrators'), style: small)
-          else if (officer['proposed'] == null)
-            ProseText(Strings.of(context)('strategy.cso.phone.mandateOnTheWeb'), style: small),
-        ]),
+        ],
       ),
       AsyncSection<List<Json>>(
         load: desk.repository.mandates,
