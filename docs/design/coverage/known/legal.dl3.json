@@ -549,6 +549,21 @@
       "page": "legal.document",
       "what": "^(دون تاريخ انتهاء|No end date)$",
       "why": "A paper of a kind that ends and has no day on record says so once and whole, large in the head of its page: no end date is recorded for this document. The short words said the same beside it."
+    },
+    {
+      "page": "legal.data-rooms",
+      "what": "^the column \"(اسم الغرفة|Name of the room)\" of the table|^the table \"(غرف البيانات|Data rooms)\" had 1 rows and has 0$",
+      "why": "The rooms stand on one drawing of their days: each is a line with its name, whom it is for, its state, its last day, its papers and its links that work. There is no table to put a heading over."
+    },
+    {
+      "page": "legal.document",
+      "what": "^POST /legal/entities/\\d+/documents/\\d+/values/\\d+/confirmation\\?.*\"corrected\"|^PATCH /legal/entities/\\d+/documents/\\d+\\?",
+      "why": "The tour fills in four forms on a page, and here others came first. Correcting a value and confirming it, and saving other particulars, were done by hand in both releases: each sends the same request with the same body."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^GET /legal/governance-act-kinds\\?companies\\[\\]=1&companies\\[\\]=2",
+      "why": "The same press asks for the kinds of decisions now, for the companies that are in view. The walk before had brought two more into view with an earlier press."
     }
   ]
 }
