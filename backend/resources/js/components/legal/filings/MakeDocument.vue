@@ -70,7 +70,7 @@ async function make() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="t('legal.filing.documents.make')" :about="filingName(one, locale)" :action="t('legal.filing.documents.make')" :body="t(inLayout ? 'legal.filing.documents.inLayoutBody' : 'legal.filing.documents.makeBody')" :disabled="(inTaxonomy && !taxonomy) || (inLayout && !layout)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="make">
+  <ActDialog :open="open" :title="t('legal.filing.documents.make')" :about="filingName(one, locale)" :action="t('legal.filing.documents.make')" :body="t(inLayout ? 'legal.filing.documents.inLayoutBody' : 'legal.filing.documents.makeBody')" :missing="(inTaxonomy && !taxonomy) || (inLayout && !layout)" :disabled="inTaxonomy && versions.length === 0" :busy="busy" :refusals="refusals" @close="emit('close')" @done="make">
     <UiField :label="t('legal.filing.documents.format')" for-id="filing-format"><UiSelect id="filing-format" v-model="format" :options="formats" /></UiField>
     <template v-if="inTaxonomy && known !== null">
       <UiField v-if="versions.length > 0" :label="t('legal.filing.documents.taxonomy')" for-id="filing-taxonomy" required>

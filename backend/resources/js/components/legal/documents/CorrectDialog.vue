@@ -50,7 +50,7 @@ function done() {
     size="sm"
     :busy="busy"
     :refusals="refusals"
-    :disabled="!ready"
+    :missing="!ready"
     @close="emit('close')"
     @done="done"
   >
@@ -60,7 +60,7 @@ function done() {
         <bdi>{{ readAs }}</bdi>
       </p>
       <template v-if="part === 'days'">
-        <UiField :label="t('legal.document.values.days')" for-id="correct-days">
+        <UiField :label="t('legal.document.values.days')" for-id="correct-days" required>
           <UiInput id="correct-days" v-model="typed.days" inputmode="numeric" numeric />
         </UiField>
         <UiField :label="t('legal.document.values.dayType')" for-id="correct-type">
@@ -70,13 +70,13 @@ function done() {
           <UiSelect id="correct-from" v-model="typed.runs_from" :options="listed(STARTS, 'runsFrom')" />
         </UiField>
       </template>
-      <UiField v-else-if="part === 'amount'" :label="t('legal.document.values.shouldBe')" for-id="correct-amount">
+      <UiField v-else-if="part === 'amount'" :label="t('legal.document.values.shouldBe')" for-id="correct-amount" required>
         <div class="money">
           <UiInput id="correct-amount" v-model="typed.amount" inputmode="decimal" numeric />
           <UiInput v-model="typed.currency" dir="ltr" maxlength="3" :aria-label="t('legal.frame.currency')" />
         </div>
       </UiField>
-      <UiField v-else :label="t('legal.document.values.shouldBe')" for-id="correct-value">
+      <UiField v-else :label="t('legal.document.values.shouldBe')" for-id="correct-value" required>
         <UiInput id="correct-value" v-model="typed[part]" :type="part === 'date' ? 'date' : 'text'" dir="auto" />
       </UiField>
     </template>

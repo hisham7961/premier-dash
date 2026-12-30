@@ -98,7 +98,7 @@ function back() {
 </script>
 
 <template>
-  <ActDialog open size="lg" :holds="isBegun" :title="title" :action="word(step === 'what' ? 'next' : values.when === 'later' ? 'invite' : 'begin')" :busy="busy" :refusals="refusals" :disabled="state !== 'ready' || (step === 'who' && who.length === 0)" @close="$emit('close')" @done="onwards">
+  <ActDialog open size="lg" :holds="isBegun" :title="title" :action="word(step === 'what' ? 'next' : values.when === 'later' ? 'invite' : 'begin')" :busy="busy" :refusals="refusals" :missing="step === 'who' && who.length === 0" :disabled="state !== 'ready'" @close="$emit('close')" @done="onwards">
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <template v-else-if="step === 'what'">
       <p v-if="about?.name" class="call__about">{{ word('isAbout', { name: asWritten(inLocale(about, 'name', locale)) }) }}</p>

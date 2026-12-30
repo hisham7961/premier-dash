@@ -58,7 +58,7 @@ const more = computed(() => (found.data.value?.meta?.last_page ?? 1) > 1);
 <template>
   <div class="choice">
     <SearchField :id="`${id}-q`" :label="t('legal.document.search')" :placeholder="t('legal.document.searchHint')" :model-value="q" @update:model-value="look" />
-    <UiField :label="t('legal.document.choice.label')" :for-id="`${id}-one`" :hint="more ? t('legal.document.choice.more') : null">
+    <UiField :label="t('legal.document.choice.label')" :for-id="`${id}-one`" required :hint="more ? t('legal.document.choice.more') : null">
       <UiSelect
         :id="`${id}-one`"
         :model-value="modelValue"
