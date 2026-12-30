@@ -35,9 +35,16 @@ export function useDialog(after = () => {}) {
 
     /** @param {string[]} lines sentences, each on a line of its own */
     async function tell(title, lines) {
-        // The form this comes of closes first.
+        // The form this comes of closes first, however long it takes to: what is told follows it.
+        told = { title, tells: lines };
+        if (spec.value === null || spec.value.tells) await showTold();
+    }
+
+    let told = null;
+    async function showTold() {
         await nextTick();
-        spec.value = { title, tells: lines };
+        if (told !== null) spec.value = told;
+        told = null;
     }
 
     /** What was typed into a verdict that was not taken, by its name. */
@@ -69,7 +76,10 @@ export function useDialog(after = () => {}) {
         };
     }
 
-    const close = () => { spec.value = null; };
+    const close = () => {
+        spec.value = null;
+        if (told !== null) showTold();
+    };
     const done = (answer) => (spec.value?.after ?? after)(answer);
 
     return { spec, opening, ask, tell, verdict, close, done };

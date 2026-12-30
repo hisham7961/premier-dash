@@ -26,6 +26,12 @@ const SEVERITY_TONES = { serious: 'warning', life_threatening: 'danger', fatal: 
 const REPORT_TONES = { recorded: 'warning', under_assessment: 'info' };
 const RECALL_TONES = { open: 'danger', investigating: 'warning', acting: 'warning' };
 
+/** The way of a case from its opening to its end. One that was not needed leaves it. */
+export const RECALL_WAY = ['open', 'investigating', 'acting', 'closed'];
+/** How bad a harm was, the worst first. What nobody has said yet stands after what was told, and never among the mild. */
+export const HARMS = ['fatal', 'life_threatening', 'serious', 'not_serious', 'not_known'];
+export const SERIOUS = HARMS.slice(0, 3);
+
 const toneFrom = (tones) => (code) => tones[code] ?? 'neutral';
 
 export const stateTone = toneFrom(STATE_TONES);

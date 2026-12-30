@@ -208,6 +208,10 @@ test('how good the work was is told against its goal where a share is known, as 
     assert.match(few, /2[\s\S]*3/);
     assert.doesNotMatch(few, /%/);
     assert.doesNotMatch(await told('HowGood', { measures: [{ ...measure, numerator: null, denominator: 0, share: null }] }), /Accepted/);
+    // In a row, more than there is room for as dots are a line, and none of it stands for ten.
+    const many = await told('HowGood', { measures: [{ ...measure, numerator: 22, denominator: 25, share: null }], short: true });
+    assert.match(many, /22[\s\S]*25/);
+    assert.doesNotMatch(many, /stands for/);
 });
 
 test('an act that is a way to another page is a link, and is not offered to whoever cannot open it', async () => {

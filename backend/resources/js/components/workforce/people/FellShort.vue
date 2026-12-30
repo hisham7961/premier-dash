@@ -1,7 +1,7 @@
 <script setup>
 /* Whose work did not hold in everything that was measured of it, so many of so many, on the hue of what is to be watched. Said to be none where all of it held. */
 import { computed } from 'vue';
-import Dots from '../../charts/Dots.vue';
+import HowGood from '../shared/HowGood.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import WhoFace from '../shared/WhoFace.vue';
@@ -15,16 +15,16 @@ const props = defineProps({
     grips: { type: Object, default: () => ({}) },
 });
 const { t, locale } = useI18n();
-const short = computed(() => props.staff.map(({ who, measures }) => ({ who, one: theMeasure(measures) })).filter(({ one }) => one.numerator < one.denominator));
+const short = computed(() => props.staff.map(({ who, measures }) => ({ who, measures, one: theMeasure(measures) })).filter(({ one }) => one.numerator < one.denominator));
 </script>
 
 <template>
   <Tile class="fell" :title="t('workforce.people.employees.fellShort')" :hue="short.length > 0 ? 'amber' : 'teal'" :grips="grips">
     <ul v-if="short.length > 0" class="short">
-      <li v-for="{ who, one } in short" :key="who.id">
+      <li v-for="{ who, one, measures } in short" :key="who.id">
         <WhoFace :who="who" :size="60" />
         <div><h3><OpenableName :to="who.to"><bdi>{{ inLocale(who, 'name', locale) }}</bdi></OpenableName></h3><p>{{ inLocale(one, 'name', locale) }}</p></div>
-        <Dots bare :label="inLocale(one, 'name', locale)" :done="one.numerator" :all="one.denominator" :most="8" />
+        <HowGood :measures="measures" short :most="8" />
       </li>
     </ul>
     <p v-else class="held">{{ t('workforce.people.employees.allHeld') }}</p>

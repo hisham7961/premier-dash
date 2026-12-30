@@ -70,6 +70,18 @@ export function journeyOf(one, stages, locale) {
     return { steps, at: left, stopped: ENDED.includes(at) };
 }
 
+/** Which one is worth an hour now, and why: `{ one, as }`. What waits for an answer, else what is under way with the next step due first, else the first in the order of what was found. */
+export function firstOf(stages) {
+    const at = (stage) => stages.find((one) => one.stage.value === stage)?.rows ?? [];
+    const [asked] = at('awaiting_approval');
+    if (asked) return { one: asked, as: 'asked' };
+    const [due] = JOURNEY.slice(1, -1).flatMap(at).filter(({ next_step_on: on }) => on).sort((one, other) => one.next_step_on.localeCompare(other.next_step_on));
+    if (due) return { one: due, as: 'dueFirst' };
+    const [found] = at('discover');
+
+    return found ? { one: found, as: 'firstFound' } : null;
+}
+
 const IN_MONEY = ['npv', 'lowest_cash', 'net_cash', 'profit'];
 
 /** A figure a condition is about, in its own measure: money, a share of what was put in, or months. */

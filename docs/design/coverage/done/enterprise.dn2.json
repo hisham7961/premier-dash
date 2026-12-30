@@ -1,4 +1,253 @@
 {
+  "dialog:enterprise.center.reading.againTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which kept rows are taken in once more?",
+      "leads": "The two days, which may stay empty",
+      "why": "Says that nothing is asked of the provider for it: what is kept is taken in once more."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "opened from the folded acts at the end of a line where rows are kept"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.chooseTitle@StreamList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Is it read, and how often?",
+      "leads": "Yes or no, before anything else",
+      "why": "Whether it is read decides first; how often and from which day appear only for yes."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "Change was pressed at the end of the orders of a store"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.chooseTitle@StreamList~2": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Shall it be turned off for good?",
+      "leads": "The kind of data its connector no longer tells",
+      "why": "For a kind its connector no longer tells there is only turning it off, and that nothing read is lost."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "read in the test that turns one off; on the invented shop the act stands at the end of each line"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.compareTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which days are held against the provider?",
+      "leads": "The two days, which may stay empty",
+      "why": "The days may be left empty, and whether what is missing there is taken as gone is asked last, with what comparing does beside the button."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "opened from the folded acts at the end of a line, in the tests as well"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.daysTitle@StreamList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which days shall be read?",
+      "leads": "The two days",
+      "why": "Two days and nothing else, with the kind in the title."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "opened from the folded acts at the end of a line"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.daysTitle@StreamList~2": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which days are missing?",
+      "leads": "The first gap, filled in",
+      "why": "The gap that is missing is filled in already, so one press reads it."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "Read what is missing was pressed, dark, 1440"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.reading.now": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is read when I press?",
+      "leads": "The kind of data and its source",
+      "why": "The kind of data and its source stand under the title; nothing is asked."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "Read now was pressed on the account of the tests, light"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.refused.leaveTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which row stays out for good, and why?",
+      "leads": "The number of the row and why it was refused",
+      "why": "The number of the row in the title, its reason under it, and one field for why it stays out."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "Leave out was pressed at 390, dark"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.refused.play": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which rows are asked for again?",
+      "leads": "The numbers of the rows",
+      "why": "Says which rows are asked for again, and why a single one was refused."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "Try again was pressed on the part of rows that were not taken in"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.runs.goOn": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What goes on?",
+      "leads": "The kind of data whose reading was halted",
+      "why": "A question without a field that names the kind of data that goes on."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "seen on a halted reading added to the answers of the tests"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.runs.stopTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What ends if I stop this reading?",
+      "leads": "The kind of data that is being read",
+      "why": "Names the kind of data whose reading ends, and that what came of it stays."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "seen on a reading under way added to the answers of the tests"
+    },
+    "with": {}
+  },
+  "dialog:enterprise.center.steps.takeBackTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Names the source in the title and the company that loses it under it; what was read stays, and that is said beside the button.",
+      "question": "What happens when it is taken back?",
+      "leads": "The company that loses it"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:enterprise.center.steps.whoseTitle": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Whose is this source?",
+      "leads": "The company it is given to",
+      "why": "Company, clock and currency as the provider told them; the question whether it is the same as one before comes only when the server found one alike."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "words": "opened from the head of a source on its account, light, 1440"
+    },
+    "with": {}
+  },
+  "part:enterprise/connect/DaysLine": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "One line of days for each kind on an axis they share, teal where it came through and a dashed frame where days are missing, from left to right in both languages."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/connect/RefusedList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Rows that wait for the same reason stand under it once, for one correction at the provider mends all of them; it was a table that repeated the reason in every row."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/connect/RunList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Each reading is a bar of what it brought against the largest of them, new, changed and already there; who asked is said once where it was one person for all."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/connect/SourcesFound": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Only what is not read yet is listed here now; a source that was given stands with its days and has its acts there. For files the names lead to their pages."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
+  "part:enterprise/connect/StreamList": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The kinds of a source stand on the same days, so one that is behind is seen at once; rhythm, reach and reason are said over them where all agree, and the rarer acts are folded at the end of a line."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
   "steps:WhatItAsks": {
     "rethought": {
       "by": "dn2",
@@ -10,6 +259,97 @@
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.account": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Does this account answer, what passes through it, and what is mine to do now?",
+      "leads": "Its state in one large word over a thread for each kind of data, from the provider through the account to the company; beside it the one next step on lime.",
+      "why": "The chips, the sentence and the list of facts became one drawing of threads that shows what runs through, what is late and where it stops; one that is being connected shows its eight steps there. The next step has its button on it, whose right it is and when it ends stands under it, each source carries its days and the saying of whose it is in one place where it was told twice, and a healthy account gives the day it was last read whole the block of colour."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:AccountPage.part": "The five parts stayed, on the sheet they open; what was not taken in carries its number, and the next step opens the part it is done in.",
+      "dialog:StorageOfAnAccount.decide": {
+        "words": "The whole name of the storage stands under the question, for it is the name that is agreed to.",
+        "looked": "Confirm this name was pressed on the answers of the tests, in both sizes of the page"
+      },
+      "dialog:enterprise.center.words.meansTitle": {
+        "words": "The word stands in the title, the likely meaning is chosen already with the request to look.",
+        "looked": "opened at 390 on the answers of the tests with one unknown word"
+      },
+      "dialog:enterprise.center.right.*Title": {
+        "words": "Renewing and changing a right are one form: the key first, its last day after it, and that it is never shown again beside the button.",
+        "looked": "Renew the right was pressed on the part of rights, light, 1440"
+      },
+      "dialog:enterprise.center.account.changeTitle": {
+        "words": "The name first and then what the connector asks, as they were given.",
+        "looked": "opened by its button in the bar, in Arabic, on the answers of the tests"
+      },
+      "dialog:enterprise.center.account.pauseTitle": "Names the account in its title and says beside the button that nothing read is lost; the reason is the one field.",
+      "dialog:enterprise.center.account.resumeTitle": {
+        "words": "A question with no field: the account is in the title and the act is the lime step of a paused account.",
+        "looked": "seen on the paused account of the answers of the tests"
+      },
+      "dialog:enterprise.center.account.leaveTitle": {
+        "words": "What happens here stands beside the button, what is left to be ended at the provider under the name of the provider; both were one long paragraph.",
+        "looked": "Disconnect was chosen in the menu of the bar, light, 1440"
+      },
+      "dialog:enterprise.center.account.retireTitle": "The account in the title, the one that goes on after it as the only choice.",
+      "dialog:enterprise.center.right.takeBackTitle": {
+        "words": "Names the account and every key that is destroyed, which it did not before.",
+        "looked": "Take the right back was pressed on the part of rights, dark"
+      },
+      "dialog:enterprise.center.right.allowTitle": {
+        "words": "The rights stand one under the other as what is allowed; they were a run of codes beside the button.",
+        "looked": "Allow these rights was pressed on the amber block of the part of rights"
+      },
+      "dialog:enterprise.center.right.budgetTitle": {
+        "words": "The amount with its currency, then the reason; it says that somebody else approves it once it is sent.",
+        "looked": "Set what it may cost was pressed under the limits"
+      },
+      "dialog:enterprise.center.right.moveTitle": {
+        "words": "What the new version reads differently is said before the button, and one that cannot be taken yet has no button.",
+        "looked": "read as it is described and in the acts of the page, for no invented connector has a newer version to compare"
+      },
+      "dialog:enterprise.center.right.backTitle": {
+        "words": "Says which version it goes back to, under the name of the account.",
+        "looked": "Go back to the version before was pressed on the part of rights, dark"
+      },
+      "dialog:enterprise.center.account.act.find_sources": {
+        "words": "Names the account that is asked; nothing is typed.",
+        "looked": "chosen from the menu of the bar on the answers of the tests"
+      },
+      "dialog:enterprise.center.steps.on": {
+        "words": "Names the account and says beside the button what is read from then on; while it is being connected the step of connecting offers it, and this page leads there.",
+        "looked": "read as it is described, for this page offers it to no account of the answers of the tests"
+      },
+      "dialog:enterprise.center.steps.tryIt": {
+        "words": "The source is asked for only where there are several, the first kind is chosen already.",
+        "looked": "Read one page was pressed in the bar at 390"
+      },
+      "dialog:enterprise.center.stops.stopTitle@useConnectedAccountActs": "The account and its provider stand under the title; what stopping does to readings under way stands beside the red button.",
+      "part:enterprise/connect/RightAndLimits": "Each key is a bar of the days it holds with who gave it at one end and its last day at the other; one without an end runs on in dots. Limits and the connector stand beside each other, with what was used drawn against what may be.",
+      "part:enterprise/connect/StorageOfAnAccount": {
+        "words": "The one a reading waits for is the lime piece of the page and is decided there; the others stand in a list under it.",
+        "looked": "shown with a storage added to the answers of the tests, dark and light"
+      },
+      "part:enterprise/connect/WordsNobodyKnows": {
+        "words": "The word itself is large on one amber block, what is known of it beside it and the act at its end.",
+        "looked": "shown with one word added to the answers of the tests"
+      },
+      "steps:StepsDone": {
+        "words": "The eight steps of connecting as marks on a way, solid as far as it was gone, so that the page of an account says how far it is without a second list.",
+        "looked": "account 30 of the invented world at 1440 and 390, in Arabic"
+      },
+      "part:enterprise/connect/ChangesOfAnAccount": "What was done stands under its day on a thread with the hour, and the one person who did all of it is named once.",
+      "part:enterprise/connect/KeyOfAnAccount": "The right that ends first leads with its last day; it turns coral in its last week and carries the act that renews it.",
+      "part:enterprise/connect/WhatPasses": "A thread for each kind of data from the provider through the ring of the account to the company: whole, late, with gaps, broken, stopped or never come."
     }
   },
   "web:enterprise.accounts": {

@@ -55,6 +55,16 @@ test('an office held in part, paused or stopped is not turned from here', async 
     page.close();
 });
 
+test('until the first office is opened every company stands on the corridor itself, and none under it', async () => {
+    const page = await open();
+    assert.match(page.text(), /No office yet/, 'a company without one stands under those that were opened');
+    page.close();
+    const first = await open({}, { '/workforce/center/offices': { data: { on: true, may: ['turn'], offices: [{ id: null, kind: 'company', name: 'Dune Studio', name_ar: 'استوديو الكثيب', companies: [{ id: 9, name: 'Dune Studio', name_ar: 'استوديو الكثيب' }], state: 'none', why: null, may: ['open'] }] } } });
+    assert.doesNotMatch(first.text(), /No office yet/);
+    assert.ok(first.all('button').some((piece) => piece.text() === 'Open an office'));
+    first.close();
+});
+
 test('whoever may not administer the center reads how it stands and turns nothing', async () => {
     const page = await open({ administers: false }, {}, { permissions: ['workforce.view'] });
     assert.match(page.text(), /Rosalie Trading/);

@@ -5,6 +5,7 @@
  */
 const SHAPES = [
     ['rooms', /^\/workforce(\/(office|rooms.*|day|tower))?$/],
+    ['reading', /skills\/review$/],
     ['days', /calendar|\/events$|deadlines|closing|monitoring|incidents|meetings|schedules|changes|\/history|\/log$|\/trail|audit|thresholds|watchlists|cases$|recalls/],
     ['columns', /budget|costs|money|forecast|treasury|load$|performance|quality$|health|brand-score|what-if|tax-ledger|other-taxes|reputation|capital|results$|targets|account-kinds/],
     ['matrix', /authority|tolerances|weights|comparisons|compare|coverage|rules|status|by-country|settings|presence|controls|guardrails|industries|accountability|skills|transfer-pricing/],
