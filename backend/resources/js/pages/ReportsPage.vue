@@ -74,6 +74,7 @@ import { isOfAView, planFrom, planned } from '../lib/reportSchedule.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateRange, formatFacts } from '../lib/format.js';
 import { isLack, LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf } from '../lib/reportShape.js';
+import { groupsOf } from '../lib/reportShelf.js';
 import { agesOf } from '../lib/owedByAge.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
 import UiIcon from '../components/UiIcon.vue';
@@ -179,8 +180,10 @@ function documentOf({ source }) {
  * A record table's columns, adapted for DataTable. The money and status cells are rendered by
  * slots below; everything else is the text the server sent.
  */
+/** What a row is called by: the column the server names, or what was found, which stands first in its row and never as a remark under it. */
+const names = (column) => Boolean(column.leads) || column.id === 'title';
 const tableColumns = computed(() =>
-    columns.value.map((column) => ({
+    [...columns.value].sort((a, b) => Number(b.id === 'title') - Number(a.id === 'title')).map((column) => ({
         key: column.id,
         label: inLocale(column, 'label'),
         sortable: Boolean(column.sort),
@@ -194,8 +197,10 @@ const tableColumns = computed(() =>
         nowrap: column.type === 'date' || column.type === 'status',
         // A sentence this platform wrote — a quality finding, a remediation — needs a reading
         // measure, not an equal share of a nine-column table.
-        prose: (Boolean(column.localised) || isTold(column)) && !column.leads,
-        primary: Boolean(column.leads),
+        prose: (Boolean(column.localised) || isTold(column)) && !names(column),
+        primary: names(column),
+        // A remark of several lines stands under its row: beside the figures it would take their width, and the last of them would begin out of sight.
+        under: isTold(column) && !names(column),
         mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
     })),
 );
@@ -809,8 +814,10 @@ watch(() => filters.analyticsQuery, () => {
                 <section v-for="category in categories" :key="category.id" class="rail__group">
                     <h2 class="t-overline rail__heading">{{ inLocale(category, 'label') }}</h2>
                     <p v-if="inLocale(category, 'note')" class="rail__note">{{ inLocale(category, 'note') }}</p>
-                    <ul v-if="category.reports.length" class="rail__list">
-                        <li v-for="entry in category.reports" :key="entry.id">
+                    <template v-for="group in groupsOf(category)" :key="group.key">
+                    <p v-if="group.isNone" :id="`rail-none-${category.id}`" class="rail__apart">{{ t('reports.unavailable') }}</p>
+                    <ul class="rail__list" :aria-labelledby="group.isNone ? `rail-none-${category.id}` : null">
+                        <li v-for="entry in group.rows" :key="entry.id">
                             <button
                                 type="button"
                                 class="rail__item"
@@ -819,10 +826,10 @@ watch(() => filters.analyticsQuery, () => {
                                 @click="open(entry)"
                             >
                                 <span class="rail__name">{{ label(entry) }}</span>
-                                <span v-if="!entry.available" class="rail__flag">{{ t('reports.unavailable') }}</span>
                             </button>
                         </li>
                     </ul>
+                    </template>
                     <!-- Those that need another permission stand on the shelf they belong to, with what opens them said once. -->
                     <dl v-for="group in category.closed ?? []" :key="group.needs.en" class="rail__closed">
                         <dt v-for="entry in group.reports" :key="entry.id">
@@ -1011,6 +1018,7 @@ watch(() => filters.analyticsQuery, () => {
                             :loading="answer.isLoading.value"
                             :state="answer.state.value"
                             :conditions="false"
+                            :under="label(report)"
                             @sort="onSort"
                             @retry="run"
                         />
@@ -1141,6 +1149,7 @@ watch(() => filters.analyticsQuery, () => {
     margin: 0;
 }
 .rail__note { margin: 0; padding: 0 var(--space-3) var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
+.rail__apart { margin: 0; padding: var(--space-2) var(--space-3) 0; font-size: var(--type-0); color: var(--text-muted); }
 .rail__list { list-style: none; margin: 0; padding: 0; }
 .rail__item {
     display: flex;
@@ -1170,8 +1179,6 @@ watch(() => filters.analyticsQuery, () => {
     color: var(--text-muted);
     white-space: nowrap;
 }
-/* On the ground of the chosen one the quieter ink is too faint. */
-.rail__item--on .rail__flag { color: inherit; }
 
 .main { display: grid; gap: var(--frame-gap); min-width: 0; }
 /* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */

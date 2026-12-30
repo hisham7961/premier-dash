@@ -2676,7 +2676,7 @@ export default {
                 approve: 'Approves',
                 nobody: 'Nobody',
                 noCompany: 'You are not looking at any company.',
-                how: { owner: 'owner', role: 'by role', delegated: 'given for this company' },
+                how: { owner: 'Owner', role: 'By role', delegated: 'Given for this company' },
                 tooFew: { one: 'Only 1 person can approve here, and a year takes two.', other: '{n} people can approve here, and a year takes two.' },
                 none: 'Nobody can approve here.',
                 byCompany: 'By company',
@@ -12183,6 +12183,7 @@ export default {
         },
     },
     reports: {
+        noteUnder: 'Note {n} under the statement',
         title: 'Reports Centre',
         subtitle: 'Pick a report; it is answered by the same engine as the dashboard.',
         catalogue: 'Reports',

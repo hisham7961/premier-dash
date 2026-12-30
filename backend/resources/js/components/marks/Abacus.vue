@@ -23,7 +23,7 @@ const isRtl = computed(() => locale.value === 'ar');
 const slim = computed(() => width.value < 620);
 const start = computed(() => (slim.value ? 0 : Math.min(210, width.value * 0.2)));
 const end = 44;
-const pitch = computed(() => Math.min(46, (width.value - start.value - end) / Math.max(1, props.things.length)));
+const pitch = computed(() => Math.min(46, Math.max(4, width.value - start.value - end) / Math.max(1, props.things.length)));
 const size = computed(() => Math.min(props.row * 0.36, pitch.value * 0.4));
 const tall = computed(() => (slim.value ? props.row + 12 : props.row));
 const yOf = (n) => n * tall.value + (slim.value ? tall.value - 13 : tall.value / 2);
@@ -47,7 +47,7 @@ const thread = (one) => { const at = props.rows.map(({ key }, n) => (one.on.has(
           <rect :x="thing.x - pitch / 2" y="0" :width="pitch" :height="height" fill="transparent" />
           <line v-if="!slim && thread(thing)" class="abacus__thread" :x1="thing.x" :x2="thing.x" v-bind="thread(thing)" />
           <template v-for="(one, n) in rows" :key="one.key">
-            <circle v-if="thing.on.has(one.key)" :cx="thing.x" :cy="yOf(n)" :r="one.isUnsure ? size - 1.5 : size" class="abacus__bead" :class="[`hue-${one.hue}`, { 'is-unsure': one.isUnsure, 'is-small': size < 7 }]" />
+            <circle v-if="thing.on.has(one.key)" :cx="thing.x" :cy="yOf(n)" :r="one.isUnsure ? Math.max(0, size - 1.5) : size" class="abacus__bead" :class="[`hue-${one.hue}`, { 'is-unsure': one.isUnsure, 'is-small': size < 7 }]" />
             <circle v-else :cx="thing.x" :cy="yOf(n)" r="1.8" class="abacus__rest" />
           </template>
         </g>
