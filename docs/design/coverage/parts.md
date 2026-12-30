@@ -8,13 +8,13 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ·s··· | `part:frame/EntranceFrame` | part | components/frame/EntranceFrame.vue, on 3 pages, not reached: its page was not opened |  |
-| ·s··· | `part:frame/HouseMark` | part | components/frame/HouseMark.vue, on 3 pages |  |
-| ····· | `part:frame/TheCurrent` | part | components/frame/TheCurrent.vue, on 3 pages, not reached: its page was not opened |  |
-| ·s··· | `part:ui/SecretInput` | part | components/ui/SecretInput.vue, on 2 pages, not reached: its page was not opened |  |
-| ·swk· | `part:outside/NewPassword` | part | outside/NewPassword.vue, not reached: it is no part of a page |  |
-| ·swk· | `part:outside/OutsideFrame` | part | outside/OutsideFrame.vue, not reached: it is no part of a page |  |
-| ·swk· | `part:outside/SignsInAs` | part | outside/SignsInAs.vue, not reached: it is no part of a page |  |
+| rs··j | `part:frame/EntranceFrame` | part | components/frame/EntranceFrame.vue, on 3 pages, not reached: its page was not opened |  |
+| rs··j | `part:frame/HouseMark` | part | components/frame/HouseMark.vue, on 3 pages |  |
+| rs··j | `part:frame/TheCurrent` | part | components/frame/TheCurrent.vue, on 3 pages, not reached: its page was not opened |  |
+| rs··j | `part:ui/SecretInput` | part | components/ui/SecretInput.vue, on 2 pages, not reached: its page was not opened |  |
+| rswkj | `part:outside/NewPassword` | part | outside/NewPassword.vue, not reached: it is no part of a page |  |
+| rswkj | `part:outside/OutsideFrame` | part | outside/OutsideFrame.vue, not reached: it is no part of a page |  |
+| rswkj | `part:outside/SignsInAs` | part | outside/SignsInAs.vue, not reached: it is no part of a page |  |
 | ····· | `phonepart:LostBoth` | part | screens/way_back_screens.dart, on 2 pages |  |
 | ····· | `phonepart:InRecovery` | part | screens/way_back_screens.dart, on 2 pages, not reached: no press led to it |  |
 
