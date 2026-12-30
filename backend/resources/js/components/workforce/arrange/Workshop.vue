@@ -135,7 +135,7 @@ function keepAsSet() {
         send: async (body) => { const { data } = await office.post('/room-sets', { room: id, ...body }); ownSets.value = [...ownSets.value, data]; },
     });
 }
-const drop = () => dialog.ask({ title: word('dropTitle'), body: word('dropBody'), action: word('drop'), danger: true, said: word('dropped'), send: () => kept.drop(), after: () => router.push('/workforce/rooms') });
+const drop = () => dialog.ask({ title: word('dropTitle'), about: asWritten(inLocale(inView.value, 'name', locale.value)), body: word('dropBody'), action: word('drop'), danger: true, said: word('dropped'), send: () => kept.drop(), after: () => router.push('/workforce/rooms') });
 
 /* ── Publishing ───────────────────────────────────────────────────────────────────────── */
 

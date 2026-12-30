@@ -1,0 +1,10 @@
+**What is left of a centre.** Its pieces are built, judged and closed. What they left stands in `docs/design/handoff/LEFT.md`: the section of your key, and "Of every page" as far as it touches your pages. That list is the piece; no page that stands is begun again.
+
+In this order, each to its end:
+1. **A page that went back** is thought anew like any other (BRIEF.md, all of it). What its judge asked for stands in the list.
+2. **What a reader may have lost.** The proofs named in the list: `bash /tmp/premier-v4/tools/told.sh RUN…`, then `left.py`. Most of it is still said, behind a press or under another name; some of it is not. Open the page as it is now beside the release before (8400), press what has to be pressed, and only then: back on the page, or one narrow reason (`reason.mjs`; a reason names the thing, never everything of a page). A page that was changed since the run is asked for again rather than explained from old words.
+3. **What the eye finds**: pieces that stand half empty (`node /tmp/premier-v4/tools/rooms.mjs`), a first figure that begins too low, what moves while the page opens (`set/shift.mjs`), a window that ends something and does not name it, lime for somebody who may do nothing.
+4. **The register.** `node /tmp/premier-v4/tools/mine.mjs KEY` names every line of the closed pieces of your centre that wants words, a look or a judge; `mine.mjs KEY --words` is the sheet for the words (`line.mjs CENTER KEY < WORDS.json` puts them where the line stands already; `--same` where the thing is as it was judged). A line without a builder's word gets it from you once you have looked at it: what it is asked for, why it is drawn so. The judge after you signs.
+5. Whoever does a thing takes it out of `LEFT.md` in the same commit. What cannot be done from here (a word of the server, a record the invented world does not have) stays there with the reason in half a line.
+
+A look costs one sheet, not one picture a page: `snap.mjs --sheet` with all pages of a part in `ar-dark-1440,en-light-390`.

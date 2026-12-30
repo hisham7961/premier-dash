@@ -3377,7 +3377,7 @@
  },
  "S21.2": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PointField.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
   "tests": [
    "an_empty_place_says_what_is_missing_and_a_point_of_a_person_carries_their_name_and_day",
    "the_books_suggest_a_weakness_with_the_figures_behind_it_and_a_person_keeps_it_or_not",
@@ -3388,7 +3388,7 @@
  },
  "S21.3": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisDrawn.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PointField.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
   "tests": [
    "law_and_tax_are_read_from_the_compliance_center_and_kept_nowhere_here",
    "a_point_is_replaced_and_never_changed_and_what_was_left_out_keeps_its_reason",
@@ -3398,7 +3398,7 @@
  },
  "S21.4": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PlacedPoints.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Planning/AnalysisDesk.php, app/Domain/Strategy/Planning/AnalysisLook.php, resources/js/pages/strategy/plans/AnalysisPage.vue, resources/js/components/strategy/plans/PointField.vue, resources/js/pages/strategy/plans/plansPages.test.mjs",
   "tests": [
    "rivals_somebody_confirmed_are_what_is_known_of_rivalry",
    "suggestions stand apart until somebody keeps one, and a point left out takes a reason"

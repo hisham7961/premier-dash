@@ -7146,6 +7146,13 @@ export default {
             house: { title: 'You advise' },
             wants: { title: 'Wanted from you first', act: 'Answer now', sign: 'Read and sign', then: 'Then' },
             open: { handed: 'Papers handed to you', record: 'Records to read', whole: 'Pages about the whole entity' },
+            notes: { latest: 'Written last', next: 'A new note', before: 'Written before' },
+            logged: {
+                title: 'What was recorded, day by day',
+                lines: { one: '1 line', other: '{n} lines' },
+                times: { one: 'once', other: '{n} times' },
+                dot: { one: 'Each dot is a line', other: 'Each dot is up to {n} lines' },
+            },
             scopeCount: '{open} open, {closed} closed',
             sides: { mine: 'From you', theirs: 'From the business', noneMine: 'You have not added a document yet.', noneTheirs: 'The business has not given you a document yet.' },
             cannotSign: 'Your signature cannot be taken yet',

@@ -39,7 +39,15 @@ async function holding(host) {
 test('it and the parts of the columns it stands in are found, from the nearest up to the page', () => {
     const line = lineOf('main', '.body', 'the register', '.reg', 'its rows', 'the state');
     assert.deepEqual(partsHolding(line.at(-1)).map(({ name }) => name), ['the state', 'its rows', 'the register']);
+    assert.deepEqual(partsHolding(lineOf('main', '.body', '.gripping:not(.is-gripping)', 'its lead', 'the state').at(-1)).map(({ name }) => name), ['the state', 'its lead', '.gripping:not(.is-gripping)'], 'a pair in one column is a column');
     assert.deepEqual(partsHolding(lineOf('main', '.body', 'grid', 'piece', 'the state').at(-1)).map(({ name }) => name), ['the state', 'grid'], 'the pieces beside its own in a grid are held back by nothing');
+});
+
+test('in a hand everything stands under each other, so every part of the page it stands in is one', () => {
+    globalThis.matchMedia = () => ({ matches: true });
+    try {
+        assert.deepEqual(partsHolding(lineOf('main', '.body', 'grid', 'piece', 'the state').at(-1)).map(({ name }) => name), ['the state', 'piece', 'grid', '.body']);
+    } finally { delete globalThis.matchMedia; }
 });
 
 test('what opens over the page holds nothing of it back, and neither does what stands in no page', () => {
@@ -63,6 +71,21 @@ test('it is held while the answer is on its way and let go with it, once for eac
     await itStands();
     assert.deepEqual(marked(line), [], 'and then the rest is seen');
     apps[0].unmount();
+});
+
+test('what has been seen stays when something over it is asked anew', async () => {
+    const line = lineOf('main', '.body', 'the part', 'the state');
+    [line[2].nextElementSibling] = lineOf('what stands under it');
+    const host = ref(null);
+    const app = await holding(host);
+    host.value = line.at(-1); await nextTick();
+    assert.deepEqual(marked(line), ['the part', 'the state'], 'while the page opens it waits');
+    host.value = null; await nextTick(); await itStands();
+    host.value = line.at(-1); await nextTick();
+    assert.deepEqual(marked(line), ['the state'], 'and once it stood it is not taken away');
+    [line[2].nextElementSibling] = lineOf('another part that is new');
+    host.value = null; await nextTick(); await itStands();
+    app.unmount();
 });
 
 test('after a while the rest is seen without it', async () => {

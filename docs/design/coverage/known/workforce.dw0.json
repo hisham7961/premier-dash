@@ -510,6 +510,17 @@
             "page": "^workforce\\.(work)$",
             "what": "^2 \"(من خطوات|التالي)\"$",
             "why": "How many steps of a piece of work are done and what comes next stand in its row of the list and on its own page"
+        },
+        {
+            "page": "^workforce\\.employee$",
+            "what": "^(لا عمل بين يديه\\.|Nothing is in its hands\\.|العمل الذي بين يديه|Work in hand|لا نتائج بعد\\.|No results yet\\.)$",
+            "why": "An employee with neither work nor a result has the one line No work and no result yet, and open work 0 on the piece that leads; the two empty lists with their headings are gone"
+        },
+        {
+            "page": "^workforce\\.employee$",
+            "what": "(\"(المصاريف التي ارتفعت|Which expenses grew)\" to /workforce/work/|^the link to /workforce/results/\\d+\\?office=1 was called)",
+            "after": "محادثة",
+            "why": "Beside the talk a result opens from its own title, which was a line of its own before, and the work it came from is named on that result"
         }
     ],
     "faults": [
