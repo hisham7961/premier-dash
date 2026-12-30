@@ -36,7 +36,7 @@ class WordsNobodyKnows extends StatelessWidget {
       load: () => of.words(id),
       builder: (context, words) => words.isEmpty
           ? const SizedBox.shrink()
-          : RowSheet(
+          : RowPanel(
               title: t('title'),
               about: t(account['origin'] == 'written' ? 'subtitle' : 'shipped'),
               children: [

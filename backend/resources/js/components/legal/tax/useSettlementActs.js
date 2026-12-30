@@ -59,7 +59,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         addProof: (payment) => dialog.ask({
             title: t('legal.taxLedger.pay.addProof'),
             action: t('app.save'),
-            fields: [{ ...paper(), required: true }],
+            fields: [{ ...paper(), hint: t('legal.shared.proof.search'), required: true }],
             said: t('legal.taxLedger.pay.proofAdded'),
             send: ({ document_id: document }) => api.addPaper(payment.id, document),
         }),
@@ -148,7 +148,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         proveEntry: (row) => dialog.ask({
             title: t('legal.taxLedger.entry.addPaper'),
             action: t('app.save'),
-            fields: [{ ...paper(), required: true }],
+            fields: [{ ...paper(), hint: t('legal.shared.proof.search'), required: true }],
             said: t('legal.taxLedger.entry.paperAdded'),
             send: ({ document_id: document }) => api.proveEntry(row.in_books.id, document),
         }),

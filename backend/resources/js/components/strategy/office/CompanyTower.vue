@@ -203,13 +203,14 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .rosy small { font-size: var(--type-0); color: var(--text-3); }
 .rosy__parts, .aims, .steps, .decide { flex: 1 1 150px; display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.rosy__parts li { display: flex; align-items: center; gap: var(--space-2); transition: opacity var(--time-base); }
+.rosy__parts li { display: flex; align-items: center; gap: var(--space-2); }
 .rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
 .rosy__parts span { min-width: 0; line-height: var(--leading-head); }
 .rosy__parts small { display: block; color: var(--text-3); }
 .rosy__parts b { flex: none; margin-inline-start: auto; color: var(--text); font-size: var(--type-1); }
-.is-quiet { opacity: 0.35; }
+.is-quiet i { opacity: 0.35; }
+.is-quiet, .is-quiet b { color: var(--text-3); }
 .say { margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
 .say strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .pile { display: flex; flex-wrap: wrap; gap: var(--space-1); }

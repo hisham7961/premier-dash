@@ -25,7 +25,7 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
     <div class="known__head"><h3 dir="auto">{{ one.title[locale] }}</h3><StateMark :told="markOf('state', one.state)" /></div>
     <ul v-if="one.knows.length > 0" class="known__points"><li v-for="(point, at) in one.knows" :key="at" dir="auto">{{ isolateFigures(point[locale] || point.en || point.ar) }}</li></ul>
     <p v-if="one.materials.length > 0" class="known__line"><span>{{ word('papers') }}</span><OpenableLink v-for="paper in one.materials" :key="paper.id" :to="`/workforce/academy/materials/${paper.id}`"><bdi>{{ paper.title }}</bdi></OpenableLink></p>
-    <p v-if="one.exercises.length > 0" class="known__line"><span>{{ word('itsExercises') }}</span><bdi v-for="its in one.exercises" :key="its.id">{{ its.title }}</bdi></p>
+    <p v-if="one.exercises.length > 0" class="known__line"><span>{{ word('itsExercises') }}</span><span v-for="its in one.exercises" :key="its.id" class="known__one"><bdi>{{ its.title }}</bdi></span></p>
     <p v-if="one.comes_first.length > 0" class="known__line"><span>{{ word('first') }}</span>{{ formatList(one.comes_first.map(({ title }) => title[locale]), locale) }}</p>
     <ForWhom :one="one" :says="says" />
     <div v-if="acts.length > 0" class="known__acts"><UiButton v-for="act in acts" :key="act" size="sm" :variant="act === 'approve' ? 'primary' : act === 'end' ? 'danger-quiet' : 'secondary'" @click="$emit('act', act)">{{ word(`act.${act}`) }}</UiButton></div>
@@ -42,5 +42,7 @@ const says = computed(() => [['holds', props.one.holds_days], ['papersClosed', p
 .known__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; min-height: 28px; font-size: var(--type-1); line-height: var(--leading-body); }
 .known__line span { color: var(--text-3); }
 .known__line a { display: inline-flex; align-items: center; min-height: 40px; font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
+.known__one:not(:last-child)::after { content: ','; }
+.known__one:lang(ar):not(:last-child)::after { content: '،'; }
 .known__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 </style>

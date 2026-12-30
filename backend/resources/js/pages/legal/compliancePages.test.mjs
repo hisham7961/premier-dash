@@ -77,7 +77,7 @@ test('an area nobody has looked into is not known, and its reason is said once f
         assert.doesNotMatch(text, /Nothing waits in/, 'nobody knowing whether an area applies is not nothing waiting in it');
         assert.equal(times(text, 'Nothing on record decides this yet.'), 1);
         assert.match(text, /That is not the same as owing nothing\./);
-        assert.match(text, /Dates\nNothing falls due\.\nDates already passed\n0/);
+        assert.match(text, /Dates\nNothing falls due\.\nDates already passed: 0\n/);
     });
 });
 
@@ -146,6 +146,8 @@ test('a form says what is needed before it asks the server, and puts the server\
 
         await page.click('Add');
         assert.match(page.text(), /It can be saved now, and is called incomplete until these are filled in: Permit number, Expires on\./);
+        assert.match(page.text(), /Can be added: [^\n]*Valid from/, 'what may wait is named in one line');
+        assert.doesNotMatch(page.text(), /Can be added: [^\n]*(Name in|Type|Permit number|Expires on)/, 'and nothing the entry needs is among it');
         await page.click('Save');
         assert.equal(times(page.text(), 'This is needed.'), 2, 'its name and its type');
         assert.equal(writes().length, 0);

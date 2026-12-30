@@ -5,6 +5,7 @@
  */
 import { computed, ref, useId, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import KeptMark from '../frame/KeptMark.vue';
 import RefusalNote from '../legal/RefusalNote.vue';
 import ResourceState from '../ResourceState.vue';
 import UiButton from '../UiButton.vue';
@@ -77,8 +78,8 @@ function go(view) {
 </script>
 
 <template>
-  <div v-if="company !== null">
-    <UiButton aria-haspopup="dialog" @click="open = true">{{ t('strategy.web.saved.title') }}</UiButton>
+  <template v-if="company !== null">
+    <KeptMark :says="t('strategy.web.saved.title')" @open="open = true" />
     <UiModal :open="open" :title="t('strategy.web.saved.title')" @close="open = false">
       <ResourceState :resource="views" :rows="2">
         <p v-if="rows.length === 0" class="saved__note">{{ t('strategy.web.saved.none') }}</p>
@@ -99,7 +100,7 @@ function go(view) {
       <RefusalNote :reasons="refusals" />
       <p class="saved__note">{{ t(several ? 'strategy.web.saved.notHere' : 'strategy.web.saved.note') }}</p>
     </UiModal>
-  </div>
+  </template>
 </template>
 
 <style scoped>

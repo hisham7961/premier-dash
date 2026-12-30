@@ -253,6 +253,7 @@ What is asked of both releases besides what they say. Each of them takes a serve
 | `film.mjs` | a film of the scenes in `looks/desk.json` and `looks/hand.json`, made picture by picture, and with `--beside` two films next to each other |
 | `mobile/test/film.dart` | the same of the app, with the scenes of `looks/app.json`; both releases are filmed by the one file |
 | `guide.mjs` | the pictures of the user guide, taken anew (`guide.json` says of what) |
+| `room.mjs` | how far down each page begins, and which of its pieces stand more than half empty: the greatest empty rectangle of each, as a share of the piece |
 | `device/` | the app as it is built, on Android's emulator and Apple's simulator: installed, signed in to a server on the same machine and walked through |
 
 - **Speed is only told by a machine that has nothing else to do.** The two releases are measured one after the other on the same

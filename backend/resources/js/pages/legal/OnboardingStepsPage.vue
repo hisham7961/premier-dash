@@ -136,7 +136,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
           </Tile>
 
           <CompanyHere :rows="4"><ResourceState :resource="held" :rows="4">
-            <ParticularsSection v-if="step.key === 'identity'" />
+            <ParticularsSection v-if="step.key === 'identity'" :rank="null" />
             <CompaniesSection v-if="step.key === 'identity' && company.company_links.length > 0" />
             <PlaceSection v-if="step.key === 'presence'" />
             <RegistrationSection v-if="step.key === 'registrations'" />
@@ -163,7 +163,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 <style scoped>
 .entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .entering__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); min-width: 0; }
-.entering__part > :deep(*) { grid-column: 1; }
+.entering__part > :deep(*), .entering__part :deep(.tile) { grid-column: 1; }
 .entering__title { margin: 0; font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .gone { display: flex; gap: var(--space-1); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .gone li { flex: 1; block-size: 14px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1.5px var(--rest-lit); }

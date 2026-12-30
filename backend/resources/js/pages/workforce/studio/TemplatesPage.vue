@@ -67,8 +67,10 @@ const make = () => dialog.ask(async () => {
 
 <template>
   <WorkforcePage :title="t('workforce.studio.pages.templates')" :subtitle="word('subtitle')">
-    <template v-if="may" #actions><UiButton variant="primary" :loading="dialog.opening.value === 'make'" @click="make">{{ word('make') }}</UiButton></template>
-    <SegmentedTabs v-model="which" :options="tabs" :aria-label="t('workforce.studio.pages.templates')" />
+    <div class="which">
+      <SegmentedTabs v-model="which" :options="tabs" :aria-label="t('workforce.studio.pages.templates')" />
+      <UiButton v-if="may" variant="primary" :loading="dialog.opening.value === 'make'" @click="make">{{ word('make') }}</UiButton>
+    </div>
     <WorkforceRegion quiet plain :title="word(which)" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word(which === 'open' ? 'none' : 'noneClosed')">
       <template #empty><UiButton v-if="may && which === 'open'" @click="make">{{ word('make') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="resource.data.value.data" :label="t('workforce.studio.pages.templates')" :name-of="(one) => own(one, 'title')" @reading="(id) => { shown = id; }">
@@ -79,3 +81,8 @@ const make = () => dialog.ask(async () => {
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
+
+<style scoped>
+/* Which ones are read and what makes a new one stand on one line. */
+.which { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+</style>

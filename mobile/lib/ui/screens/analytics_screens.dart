@@ -204,7 +204,7 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
             ),
           if (written.isNotEmpty)
             Aside(
-              RowSheet(
+              RowPanel(
                 foot: Basis([
                   for (final (key, metric, _) in written) (strings('kpi.$key'), metric),
                 ]),
@@ -446,7 +446,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
             ),
           if (rest.isNotEmpty)
             Aside(
-              RowSheet(
+              RowPanel(
                 foot: Basis([for (final (key, metric) in rest) (strings('kpi.$key'), metric)]),
                 children: [
                   for (final (key, metric) in rest)

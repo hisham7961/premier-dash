@@ -20,6 +20,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
 import SheetPart from '../../components/layout/SheetPart.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
+import Untold from '../../components/ui/Untold.vue';
 import Waterfall from '../../components/charts/Waterfall.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { taxFigures as api } from '../../api/endpoints.js';
@@ -30,7 +31,8 @@ import { formatDateTime } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { bookKey } from '../../lib/legalEntities.js';
-import { isAvailable } from '../../lib/metric.js';
+import { isAvailable, unavailableText } from '../../lib/metric.js';
+import { untoldOf } from '../../lib/untold.js';
 import { decimalSign } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -78,11 +80,14 @@ function wayBetween(book, measure) {
 
 /** A measure as it is written: its name, what it counts, and why a side of it is missing. */
 const written = (row) => ({ ...row, name: named(row), about: inLocale(row, 'note', locale.value), reasons: reasons(row) });
-/** The difference leads. Where one side is missing there is none, so what the books hold does, with the reason. */
-const leadOf = (net) => (isAvailable(net.difference)
-    ? { label: word('lead'), metric: net.difference, why: null }
-    : { label: net.name, metric: net.restated ?? net.recorded, why: figureNotes([{ label: '', metric: net.difference }], { t, locale: locale.value })[0]?.text ?? null });
-/** These stand in the first window, and the others side by side under it. */
+/** The parts of the tax on purchases. Those without a figure are named together with the reason, or its word where the lead gives the reason already. */
+function purchasesOf(book) {
+    const { told, untold } = untoldOf(book.on_purchases.map((part) => ({ id: part.key, name: named(part), metric: part.amount })), { t, locale: locale.value });
+    const led = unavailableText(book.measures[0].recorded, t, locale.value);
+
+    return { told, untold: untold.map((one) => (one.why === led ? { ...one, why: t('metric.unavailable') } : one)) };
+}
+/** The difference leads, or its word where one side is missing. These stand in the first window beside it, and the others side by side under it. */
 const FIRST = ['net', 'paid', 'outstanding'];
 
 const books = computed(() => found.value.books.map((book) => {
@@ -95,12 +100,16 @@ const books = computed(() => found.value.books.map((book) => {
         id: bookKey(book.company.id),
         // An entry of a company's own books says nothing of tax: one reason, and no table that repeats it.
         says: book.company.id !== null,
-        leads: leadOf(net),
         isOwed: [owed?.modelled, owed?.recorded].filter(isAvailable).slice(0, 1).some(({ value }) => decimalSign(value) > 0),
         way: wayBetween(book, measure),
         restatedIn: isRestated(book) ? book.tax.currency : null,
         // What the measure that leads counts is said under the page where it has no piece of its own.
         about: isAvailable(net.difference) ? null : `${net.name}: ${net.about}`,
+        sides: [
+            { key: 'books', name: word('recorded'), metric: net.restated ?? net.recorded },
+            { key: 'rules', name: word('modelled'), metric: net.modelled, open: true },
+        ],
+        ...purchasesOf(book),
         rest: rows.filter(({ key }) => !FIRST.includes(key)),
         facts: [
             { key: 'tax', label: t('legal.taxLedger.balances.tax'), text: named(book.tax), isWord: true },
@@ -111,7 +120,7 @@ const books = computed(() => found.value.books.map((book) => {
 
 const partColumns = computed(() => [
     { key: 'name', label: word('part'), primary: true, prose: true },
-    { key: 'amount', label: word('amount'), numeric: true },
+    { key: 'metric', label: word('amount'), numeric: true },
 ]);
 const accountColumns = computed(() => [
     { key: 'name', label: word('account'), primary: true, prose: true },
@@ -126,9 +135,12 @@ const accountColumns = computed(() => [
     <ResourceState :resource="compared" :rows="6">
       <NothingYet v-if="books.length === 0" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-for="book in books" :key="book.id">
-        <LeadArea v-if="book.says" :form="book.owed ? 'bay' : null" :rows="[380, 200]" :label="book.leads.label" :period="filingPeriodLabel(period, t)" :metric="book.leads.metric" :finding="book.leads.why" :facts="book.facts">
+        <LeadArea v-if="book.says" :form="book.owed ? 'bay' : null" :rows="[380, 200]" :label="word('lead')" :period="filingPeriodLabel(period, t)" :metric="book.net.difference" :facts="book.facts">
           <Waterfall v-if="book.way.length > 0" :steps="book.way" :label="word('lead')" :currency="book.net.modelled.currency" :decimals="book.net.modelled.decimals" :height="230" />
-          <BooksAndRules v-else :rows="[{ key: 'books', name: word('recorded'), metric: book.net.restated ?? book.net.recorded }, { key: 'rules', name: word('modelled'), metric: book.net.modelled, open: true }]" />
+          <template v-else>
+            <h3 class="of">{{ book.net.name }}</h3>
+            <BooksAndRules :rows="book.sides" />
+          </template>
           <template v-if="book.owed" #beside="{ grips }"><MeasureTile :row="book.owed" full :hue="book.isOwed ? 'coral' : 'sky'" :grips="grips" /></template>
           <template #others>
             <!-- Where there is no difference the lead says this measure itself, with both its sides. -->
@@ -143,14 +155,15 @@ const accountColumns = computed(() => [
             <MeasuresBeside :rows="book.rest" :restated-in="book.restatedIn" />
           </SheetPart>
           <SheetPart v-if="book.on_purchases.length > 0" :title="word('purchases')" flush>
-            <DataTable :columns="partColumns" :rows="book.on_purchases.map((part) => ({ id: part.key, name: named(part), amount: part.amount }))">
-              <template #cell-amount="{ value }"><FigureValue :metric="value" /></template>
+            <DataTable v-if="book.told.length > 0" :columns="partColumns" :rows="book.told">
+              <template #cell-metric="{ value }"><FigureValue :metric="value" /></template>
             </DataTable>
+            <Untold class="untold" :groups="book.untold" />
           </SheetPart>
           <SheetPart v-if="book.accounts.length > 0" :title="word('accounts')" :note="word('accountsNote')" flush>
             <DataTable :columns="accountColumns" :rows="book.accounts.map((row) => ({ ...row, id: row.account }))">
               <template #cell-name="{ row }"><bdi class="num">{{ row.code }}</bdi> <bdi>{{ row.name }}</bdi></template>
-              <template #cell-balance="{ value }"><MoneyText :value="value" :currency="book.currency" /></template>
+              <template #cell-balance="{ value }"><MoneyText :value="value" :currency="book.currency" :decimals="book.net?.recorded?.decimals ?? null" /></template>
             </DataTable>
           </SheetPart>
         </Sheet>
@@ -162,5 +175,7 @@ const accountColumns = computed(() => [
 </template>
 
 <style scoped>
+.of { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.untold { padding: var(--space-3) var(--space-5) var(--space-5); }
 .go { margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; }
 </style>

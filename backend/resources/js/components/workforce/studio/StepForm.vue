@@ -86,7 +86,6 @@ defineExpose({ isChanged });
       <li v-for="one in step.missing" :key="one.key">{{ inLocale(one, 'said', locale) }}</li>
     </ul>
 
-    <LookChoice v-if="step.key === 'who'" v-model="values.look" :legend="word('fields.look')" />
     <template v-if="step.key === 'duties'">
       <LinesEditor v-model="values.duties" :legend="word('fields.duties')" :one="word('fields.duty')" :add="word('fields.addDuty')" />
       <LinesEditor v-model="values.goals" :legend="word('fields.goals')" :hint="word('fields.goalsHint')" :one="word('fields.goal')" :add="word('fields.addGoal')" :measures="measures" />
@@ -94,6 +93,7 @@ defineExpose({ isChanged });
     <LevelChoice v-if="step.key === 'level'" v-model="values.level" v-model:may-begin="values.may_begin" :legend="word('asks.level.ask')" :choices="choices" :has-schedule="(terms.schedules ?? []).length > 0" />
     <SkillsEditor v-if="step.key === 'skills'" v-model="values.skills" v-model:permissions="values.permissions" :library="office.skills" :choices="choices" />
     <FormFields v-if="fields.length > 0" v-model="values" :fields="fields" />
+    <LookChoice v-if="step.key === 'who'" v-model="values.look" :legend="word('fields.look')" />
     <OpenDepartment v-if="step.key === 'where'" :departments="choices.departments" @opened="(id) => { values.department_id = String(id); emit('opened'); }" />
 
     <ul v-if="step.thoughts?.length > 0" class="step__thoughts">

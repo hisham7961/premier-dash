@@ -5,7 +5,7 @@
  */
 import OpenableLink from '../../legal/OpenableLink.vue';
 import WhoFace from '../shared/WhoFace.vue';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
 
@@ -20,7 +20,7 @@ const MOST = 12;
       <WhoFace :who="whoOf(row.employee)" :size="40" />
       <span class="never__is">
         <OpenableLink class="never__name" :to="`/workforce/academy/employees/${row.employee.id}`"><bdi>{{ inLocale(row.employee, 'name', locale) }}</bdi></OpenableLink>
-        <span class="never__role"><bdi>{{ row.role?.name[locale] ?? inLocale(row.employee, 'title', locale) }}</bdi></span>
+        <span class="never__role"><bdi>{{ inOneLine([inLocale(row.employee, 'title', locale) ?? row.role?.name[locale], inLocale(row.department, 'name', locale)], locale) }}</bdi></span>
         <span class="never__skills" role="img" :aria-label="tn('workforce.academy.overview.towerSays', row.skills, { shown: 0 })"><i v-for="n in Math.min(row.skills, MOST)" :key="n" /></span>
       </span>
     </li>

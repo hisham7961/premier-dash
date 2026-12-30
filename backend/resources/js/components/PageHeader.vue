@@ -1,7 +1,8 @@
 <script setup>
 /*
  * The head of a page: its name, whose figures and which days in the command bar, and what the page is for behind a mark at the end of the
- * row of its pages. Under the bar stands one line at most, what is told of a record and what can be done here.
+ * row of its pages. Under the bar stands one line at most, what is told of a record with what can be done on it. A page that tells
+ * nothing there has what can be done at the end of the row of its pages, in the same place on every page and in reach all the way down.
  */
 import NoteLine from './ui/NoteLine.vue';
 import { computed } from 'vue';
@@ -32,6 +33,7 @@ const route = useRoute();
 const stays = computed(() => props.subtitleStays || Boolean(props.purpose) || Object.keys(route?.params ?? {}).length > 0);
 
 const about = computed(() => props.purpose ?? (stays.value ? null : props.subtitle));
+const isUntold = computed(() => !(props.subtitle && stays.value));
 
 /* A record's own name says little among open windows, so what it is follows it. */
 useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.keys(route.params).length > 0 ? t(route.meta.label) : null]);
@@ -48,7 +50,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
         -->
         <InBar place="name"><h1 class="t-h1 head__title" :title="title"><bdi>{{ title }}</bdi></h1></InBar>
         <PageAbout v-if="about" :says="about" />
-        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><bdi>{{ [subtitle].flat().join(' ') }}</bdi></NoteLine>
+        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><template #default="{ note }"><bdi>{{ note }}</bdi></template></NoteLine>
         <div class="head__side">
             <!--
                 The scope is not behind `showRange`: a record list has no period to filter, and its rows
@@ -59,7 +61,8 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
                 <ScopePill v-if="showScope" />
                 <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
             </InBar>
-            <slot name="actions" />
+            <InBar v-if="isUntold" place="acts"><slot name="actions" /></InBar>
+            <slot v-else name="actions" />
         </div>
     </header>
 </template>

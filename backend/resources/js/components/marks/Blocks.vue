@@ -56,8 +56,9 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
 <style scoped>
 .blocks { min-width: 0; }
 svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); font-variant-numeric: tabular-nums; }
-.blocks g { transition: opacity var(--time-quick); }
-.is-quiet { opacity: 0.45; }
+.blocks g :not(text) { transition: opacity var(--time-quick); }
+/* The block steps back, its figure and its name stay to be read. */
+.is-quiet :not(text) { opacity: 0.45; }
 .blocks__line { stroke: var(--rest-lit); }
 .block-body { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 60ms); }
 .block-body--down { transform-origin: 50% 0; }

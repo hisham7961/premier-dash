@@ -48,7 +48,7 @@ The owner settled the direction again on 28 December: the Control Room alone. A 
 statement and a legal paper are a **panel** — rows held apart by the room they stand in and
 by the column their figures' points share, one hairline under the head, the naming column
 keeping the start of the line, no box inside a box. The rule drawn between every pair of
-rows is gone from `RowSheet` and from the registers of these centres.
+rows is gone from `RowPanel` and from the registers of these centres.
 
 What is not shown stands clear of the last row by the room of a row, and not behind a rule.
 

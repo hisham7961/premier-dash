@@ -131,12 +131,12 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave ul { margin: 0; padding: 0; list-style: none; }
 .weave__ask { position: absolute; inset-inline-start: 0; margin: 0; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .weave--slim .weave__gate b { font-size: var(--type-4); }
-.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); transition: opacity var(--time-base); }
+.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); }
 .weave__name > :first-child { padding-block: 2px; color: inherit; text-decoration: none; }
 .weave__name:is(:hover, .is-lit) { color: var(--text); }
 .weave__name.is-lit a { text-decoration: underline; text-underline-offset: 3px; }
 .weave__name b { font-size: var(--type-1); color: var(--text); }
-.weave__name.is-quiet { opacity: 0.4; }
+.weave__name.is-quiet, .weave__name.is-quiet b { color: var(--text-3); }
 .weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-tight); color: var(--text-2); cursor: default; }
 .weave__gate b { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--of); text-align: start; justify-self: start; }
 .weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; translate: 0 -50%; }
