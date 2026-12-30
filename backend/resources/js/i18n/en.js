@@ -13806,6 +13806,7 @@ export default {
     notifications: {
         limits: 'Limits',
         someOf: '{n} of {total}',
+        comesHere: 'Every notification for you arrives here.',
         latestOf: 'the latest {n} of {total}',
         gravest: 'The gravest unread',
         toNotices: 'To the notifications',
@@ -14829,7 +14830,6 @@ export default {
     },
     assistant: {
         beforeActing: 'Before you act on an answer',
-        shut: 'Not switched on yet',
         askOn: 'Ask on…',
         conversations: 'Earlier',
         // Said while an answer is being assembled, beside the indeterminate sweep.

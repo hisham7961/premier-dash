@@ -4,6 +4,11 @@
             "before": "Tick the ones this question is about — up to {n}.",
             "after": "The question is about those that are ticked, up to {n}.",
             "why": "It says what holds, and is read before anything is ticked as well."
+        },
+        {
+            "before": "Nothing to report.",
+            "after": "Every notification for you arrives here.",
+            "why": "With no notice at all the page says what will fill it; that nothing is new is said where only the unread are asked for."
         }
     ],
     "reasons": [
