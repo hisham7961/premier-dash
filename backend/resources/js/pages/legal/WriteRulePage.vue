@@ -34,6 +34,7 @@ import { conditionOf, heldInWords, inputFields, inputHeld, inputOf, inputsIn, le
 import { useAct } from '../../composables/useAct.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNeeded } from '../../composables/useNeeded.js';
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -150,6 +151,9 @@ const soFar = computed(() => ({
 
 const { busy, refusals, run } = useAct();
 const errors = ref([]);
+const { errors: ofAbout, ask: askAbout } = useNeeded(() => aboutFields.value, about);
+const { errors: ofOutcome, ask: askOutcome } = useNeeded(() => givesFields.value, outcome);
+const { errors: ofDays, ask: askDays } = useNeeded(() => dayFields.value, days);
 
 const lacking = () => {
     const leaves = (node) => (node.leaf ? [node] : node.parts.flatMap(leaves));
@@ -163,6 +167,7 @@ const lacking = () => {
 
 async function save() {
     errors.value = lacking();
+    [askAbout, askOutcome, askDays].forEach((ask) => ask());
     if (errors.value.length > 0) return;
 
     const described = sendable(aboutFields.value, about.value, sheet.value?.rule ?? {});
@@ -203,7 +208,7 @@ const title = computed(() => (sheet.value
       <form v-if="root" class="writing" @submit.prevent="save">
         <Sheet>
           <SheetPart :title="t('legal.law.whatDecides')">
-            <FormFields v-model="about" :fields="aboutFields" />
+            <FormFields v-model="about" :fields="aboutFields" :errors="ofAbout" />
           </SheetPart>
 
           <SheetPart :title="t('legal.law.reads')" :note="t('legal.law.readsNote')">
@@ -222,12 +227,12 @@ const title = computed(() => (sheet.value
           </SheetPart>
 
           <SheetPart :title="t('legal.law.gives')">
-            <FormFields v-if="givesFields.length > 0" v-model="outcome" :fields="givesFields" />
+            <FormFields v-if="givesFields.length > 0" v-model="outcome" :fields="givesFields" :errors="ofOutcome" />
             <NothingYet v-else :text="t(kind ? 'legal.law.givesOnly' : 'legal.law.chooseKind')" />
           </SheetPart>
 
           <SheetPart :title="t('legal.law.whichDays')">
-            <FormFields v-model="days" :fields="dayFields" />
+            <FormFields v-model="days" :fields="dayFields" :errors="ofDays" />
           </SheetPart>
 
           <SheetPart v-if="kind" :title="t('legal.law.itsCases')" :note="t('legal.law.itsCasesNote')">

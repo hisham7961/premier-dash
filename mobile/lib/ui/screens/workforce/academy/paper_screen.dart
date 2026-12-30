@@ -1,5 +1,5 @@
-/// One paper: the words employees are told of it, for whom it is, and what has to happen before it is used. Its
-/// words are read as text and can never act as an instruction.
+/// One paper as the sheet it is: the words employees are told of it, what has to happen before it is used, and the way it
+/// went so far with who took each step. Its words are read as text and can never act as an instruction.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -9,20 +9,17 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk, NoteBox;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/record.dart';
-import '../parts/asking.dart';
-import '../parts/foot.dart';
 import '../parts/moments.dart';
-import '../parts/questions.dart' show askInSteps;
-import '../studio/studio_parts.dart' show factOr, linesCard;
 import '../workforce_page.dart';
+import 'academy_drawings.dart';
 import 'academy_words.dart';
-import 'add_paper.dart';
+import 'led_list.dart' show InFoot, LedPair;
+import 'paper_acts.dart';
 
 class PaperScreen extends StatefulWidget {
   const PaperScreen(this.id, {super.key, required this.auth, required this.filters});
@@ -36,14 +33,7 @@ class PaperScreen extends StatefulWidget {
 }
 
 class _PaperScreenState extends State<PaperScreen> {
-  final _foot = FootActs();
   String? _name;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   VoidCallback? _tap(String? link) =>
       anywhere(context, link, auth: widget.auth, filters: widget.filters);
@@ -54,7 +44,6 @@ class _PaperScreenState extends State<PaperScreen> {
     auth: widget.auth,
     filters: widget.filters,
     title: _name,
-    foot: FootBar(_foot),
     regions: (context, office) {
       final academy = AcademyRepository(office.desk);
 
@@ -67,182 +56,270 @@ class _PaperScreenState extends State<PaperScreen> {
 
             return one;
           },
-          builder: (context, one) => SaysItsActs(
-            _foot,
-            acts: _acts(Strings.of(context), academy, one),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: _parts(context, one),
-            ),
-          ),
+          builder: (context, one) => _parts(context, academy, one),
         ),
       ];
     },
   );
 
-  List<Widget> _parts(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    String word(String key, [Map<String, Object?>? args]) =>
-        academySay(strings, 'papers.$key', args);
-    final state = mapOf(one['state'])['key'];
-    final proposed = mapOrNull(one['proposed']);
-    final reading = mapOf(proposed?['state']);
-    final words = '${one['text'] ?? proposed?['text'] ?? ''}'.trim();
-    final orders = countIn(
-      (one['text'] == null ? mapOf(proposed)['attempts_to_give_orders'] : null) ??
-          one['attempts_to_give_orders'],
+  Widget _parts(BuildContext context, AcademyRepository academy, Json one) {
+    final acts = paperActs(
+      Strings.of(context),
+      academy,
+      one,
+      auth: widget.auth,
+      filters: widget.filters,
+      onAdded: (id) => _tap('/workforce/academy/materials/$id')?.call(),
     );
-    String? by(String who, String at) => one[who] == null
-        ? null
-        : together(strings, [
-            isolated(ownWords(strings, mapOf(one[who])) ?? ''),
-            if (one[at] != null) momentOf(context, one[at]),
-          ]);
-    final ways = [
-      if (one['knowledge_id'] case final Object id)
-        if (_tap('/workforce/memory/$id') case final open?) (word('memory'), open),
-      if (one['replaces_id'] case final Object id)
-        if (_tap('/workforce/academy/materials/$id') case final open?) (word('before'), open),
-    ];
+    final reading = mapOf(mapOf(one['proposed'])['state'])['key'];
 
-    return [
-      // It is read on the server while nobody looks.
-      WhileUnderWay(isOn: const {'being_read', 'awaits_a_scan'}.contains(reading['key'])),
-      SectionCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: markFor(strings, 'state', one['standing']),
-            ),
-            if (state == 'draft' || state == 'read') ProseText(word('way.$state')),
-            if (one['waits_for_another'] == true) ProseText(academySay(strings, 'anotherApproves')),
-            if (one['by_one_person'] == true) QuietLine(academySay(strings, 'onePerson')),
-            if (one['ended_why'] case final String why)
-              QuietLine(
-                why == 'replaced'
-                    ? academySay(strings, 'replaced')
-                    : '${word('why')}: ${written(why)}',
-              ),
-          ],
-        ),
+    return Sides([
+      LedPair(
+        above: (grip) => _Words(one, grip: grip),
+        below: (grip) => _Step(one, grip: grip, acts: acts),
       ),
-      if (orders > 0)
-        NoteBox(tone: Urgency.warning, lines: [academyMany(strings, 'papers.orders', orders)]),
-      linesCard(word('words'), subtitle: word(one['text'] == null ? 'wordsNote' : 'wordsKept'), [
-        if (words.isEmpty)
-          QuietLine(wordOf(strings, reading) ?? word('emptyWords'))
-        else
-          SelectionArea(
-            child: Directionality(
-              textDirection: one['language'] == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-              child: ProseText(words),
-            ),
-          ),
-        if (proposed?['cut_off'] == true && one['text'] == null) WarnLine(word('cut')),
-        QuietLine(word('gave')),
-      ]),
-      linesCard(word('about'), [
-        ?factOr(word('act.kind'), wordOf(strings, one['kind'])),
-        ?factOr(word('for'), forWhom(strings, one)),
-        ?factOr(word('language'), word('languages.${one['language']}')),
-        if (one['effective_from'] case final Object day) ?factOr(word('from'), dayOf(context, day)),
-        if (one['effective_from'] != null)
-          ?factOr(
-            word('until'),
-            one['until'] == null ? word('noEnd') : dayOf(context, one['until']),
-          ),
-        ?factOr(
-          word('needs'),
-          [for (final right in rowsOf(one['needs_said'])) namedWord(strings, right)]
-              .join(strings.isArabic ? '، ' : ', '),
-        ),
-        ?factOr(academySay(strings, 'employee.version'), '${one['version']}'),
-        ?factOr(word('addedBy'), by('made_by', 'created_at')),
-        ?factOr(word('readBy'), by('read_by', 'read_at')),
-        ?factOr(word('approvedBy'), by('approved_by', 'approved_at')),
-        for (final (label, open) in ways) LinkLine(label, open),
-      ]),
-    ];
+      // It is read on the server while nobody looks.
+      if (const {'being_read', 'awaits_a_scan'}.contains(reading)) const WhileUnderWay(isOn: true),
+      Aside(_Way(one)),
+      Aside(_about(context, one)),
+    ]);
   }
 
-  /// What waits for this reader comes first: approving once the words are confirmed, and reading them before.
-  List<PageAct> _acts(Strings strings, AcademyRepository academy, Json one) {
-    final may = mapOf(one['may']);
-    String word(String key, [Map<String, Object?>? args]) =>
-        academySay(strings, 'papers.act.$key', args);
-    final title = isolated('${one['title']}');
-    Future<void> send(String act, Json said) =>
-        academy.onPaper(widget.id, act, one['lock_version'], said);
-    final read = askAct(
-      word('read'),
-      title: word('readTitle'),
-      body: word('readBody'),
-      held: {'text': one['text'] ?? mapOf(one['proposed'])['text']},
-      boxes: const {'nothing_to_read': 'text', 'too_long': 'text', 'holds_a_secret': 'text'},
-      asks: () async =>
-          (_) => [FormAsk.words('text', word('words'), required: true, lines: 12)],
-      send: (answers) => send('read', {'text': answers['text']}),
-      done: word('readDone'),
+  Widget _about(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    String word(String key) => academySay(strings, 'papers.$key');
+    final needs = [for (final right in rowsOf(one['needs_said'])) namedWord(strings, right)];
+
+    return Tile(
+      title: word('about'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Pairs([
+            (word('for'), forWhom(strings, one)),
+            if (wordOf(strings, one['kind']) case final kind?) (word('act.kind'), kind),
+            if (one['effective_from'] case final Object day) (word('from'), dayOf(context, day)),
+            if (one['effective_from'] != null)
+              (word('until'), one['until'] == null ? word('noEnd') : dayOf(context, one['until'])),
+            (word('language'), word('languages.${one['language']}')),
+            (academySay(strings, 'employee.version'), '${one['version']}'),
+            if (needs.isNotEmpty) (word('needs'), needs.join(strings.isArabic ? '، ' : ', ')),
+          ]),
+          if (one['knowledge_id'] case final Object id)
+            if (_tap('/workforce/memory/$id') case final open?) WayOn(word('memory'), open),
+          if (one['replaces_id'] case final Object id)
+            if (_tap('/workforce/academy/materials/$id') case final open?)
+              WayOn(word('before'), open),
+          Quiet(word('gave')),
+        ],
+      ),
     );
-    final approve = askAct(
-      word('approve'),
-      title: word('approveTitle', {'title': title}),
-      body: word('approveBody'),
-      held: {'from': one['today']},
-      boxes: const {
-        'reads_like_an_order': 'in_short',
-        'a_figure_is_read': 'in_short',
-        'holds_a_secret': 'in_short',
-        'too_long': 'in_short',
-        'ends_before_it_begins': 'until',
-      },
-      asks: () async =>
-          (_) => [
-            FormAsk.day('from', word('from'), required: true),
-            FormAsk.day('until', word('until'), hint: word('untilHint')),
-            FormAsk.words('in_short', word('inShort'), hint: word('inShortHint'), lines: 3),
-          ],
-      send: (answers) => send('approve', {
-        'from': answers['from'],
-        'until': ?answers['until'],
-        'in_short': ?answers['in_short'],
-        'confirm': true,
-      }),
-      done: word('approved'),
+  }
+}
+
+/// The paper itself: a sheet as wide as the page with its words on it, the first of them in sight and the rest one press
+/// further.
+class _Words extends StatefulWidget {
+  const _Words(this.one, {this.grip});
+
+  final Json one;
+  final Cuts? grip;
+
+  @override
+  State<_Words> createState() => _WordsState();
+}
+
+class _WordsState extends State<_Words> {
+  static const _lines = 9;
+  bool _isWhole = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final one = widget.one;
+    String word(String key) => academySay(strings, 'papers.$key');
+    final proposed = mapOrNull(one['proposed']);
+    final words = '${one['text'] ?? proposed?['text'] ?? ''}'.trim();
+    final orders = countIn(
+      (one['text'] == null ? proposed : null)?['attempts_to_give_orders'] ??
+          one['attempts_to_give_orders'],
     );
 
-    return [
-      if (may['approve'] == true) approve,
-      if (may['read'] == true) read,
-      if (may['replace'] == true)
-        PageAct.asking(
-          word('replace'),
-          (page) => askInSteps(
-            page,
-            AddPaperScreen(
-              auth: widget.auth,
-              filters: widget.filters,
-              replaces: one,
-              onAdded: (id) => _tap('/workforce/academy/materials/$id')?.call(),
-            ),
+    return Tile(
+      title: word('words'),
+      beside: Builder(builder: (context) => newsMark(strings, 'state', one['standing'])),
+      rank: Rank.lead,
+      grip: widget.grip,
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.sky,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              PaperSheet(
+                stands: words.isEmpty ? PaperStands.empty : PaperStands.added,
+                hasLines: false,
+                fold: 34,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.five, 44, Space.five, Space.five),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 96),
+                    child: words.isEmpty
+                        ? Quiet(wordOf(strings, mapOf(proposed?['state'])) ?? word('emptyWords'))
+                        : _written(context, words),
+                  ),
+                ),
+              ),
+              ?ordersLine(strings, orders),
+              if (proposed?['cut_off'] == true && one['text'] == null) WarnLine(word('cut')),
+              InFoot(
+                widget.grip,
+                child: Quiet(word(one['text'] == null ? 'wordsNote' : 'wordsKept')),
+              ),
+            ],
           ),
         ),
-      if (may['end'] == true)
-        askAct(
-          word('end'),
-          title: word('endTitle', {'title': title}),
-          body: word('endBody'),
-          danger: true,
-          boxes: const {'say_why': 'why'},
-          asks: () async =>
-              (_) => [noteAsk('why', word('endWhy'))],
-          send: (answers) => send('end', {'why': answers['why'], 'confirm': true}),
-          done: word('ended'),
-        ),
+      ),
+    );
+  }
+
+  Widget _written(BuildContext context, String words) {
+    final strings = Strings.of(context);
+    final way = widget.one['language'] == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+    final style = context.type.titleMedium?.copyWith(height: 1.7, fontWeight: FontWeight.w400);
+
+    return LayoutBuilder(
+      builder: (context, room) {
+        final laid = TextPainter(
+          text: TextSpan(text: words, style: DefaultTextStyle.of(context).style.merge(style)),
+          textDirection: way,
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: _lines,
+        )..layout(maxWidth: room.maxWidth);
+        final isLong = laid.didExceedMaxLines;
+        laid.dispose();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            SelectionArea(
+              child: Text(
+                words,
+                textDirection: way,
+                textAlign: TextAlign.start,
+                maxLines: isLong && !_isWhole ? _lines : null,
+                overflow: isLong && !_isWhole ? TextOverflow.fade : null,
+                style: style,
+              ),
+            ),
+            if (isLong)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink(
+                  strings('workforce.phone.academy.${_isWhole ? 'lessWords' : 'allWords'}'),
+                  onPressed: () => setState(() => _isWhole = !_isWhole),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// What has to be done to it next with its button: on the signal where this reader can do it. Of one that is in use or
+/// over it says that, with what may still be done.
+class _Step extends StatelessWidget {
+  const _Step(this.one, {required this.acts, this.grip});
+
+  final Json one;
+  final List<PageAct> acts;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String word(String key) => academySay(strings, 'papers.$key');
+    final state = mapOf(one['state'])['key'];
+    final moves = paperMovesOn(one);
+    final waits = const {'draft', 'read'}.contains(state);
+    final says = [
+      if (waits) word('way.$state'),
+      if (one['waits_for_another'] == true) academySay(strings, 'anotherApproves'),
+      if (!waits && one['ended_why'] == null && one['effective_from'] != null)
+        together(strings, [
+          dayLine(context, 'from', one['effective_from']),
+          if (one['until'] != null) dayLine(context, 'until', one['until']),
+        ]),
+      if (one['ended_why'] case final String why)
+        why == 'replaced' ? academySay(strings, 'replaced') : '${word('why')}: ${written(why)}',
     ];
+
+    return Tile(
+      rank: moves ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final name = Headline(
+            state == 'draft'
+                ? word('step.read')
+                : state == 'read'
+                ? word('step.used')
+                : wordOf(strings, one['standing']) ?? '',
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              if (grip == null) name else BesideGrip(grip, child: name),
+              for (final line in says) ProseText(line, style: context.type.titleMedium),
+              if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: moves),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Its way from added to in use, who took each step and when, broken from the step on that nobody took yet.
+class _Way extends StatelessWidget {
+  const _Way(this.one);
+
+  final Json one;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    Happening step(String key, String who, String at) => Happening(
+      one[at] == null ? '' : momentOf(context, one[at]),
+      academySay(strings, 'papers.step.$key'),
+      about: one[who] == null ? null : isolated(ownWords(strings, mapOf(one[who])) ?? ''),
+      isNotYet: one[at] == null,
+      saysSo: true,
+    );
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          TimeLine([
+            step('added', 'made_by', 'created_at'),
+            // One that was ended before a step was taken never comes to it.
+            if (one['ended_at'] == null || one['read_at'] != null)
+              step('read', 'read_by', 'read_at'),
+            if (one['ended_at'] == null || one['approved_at'] != null)
+              step('used', 'approved_by', 'approved_at'),
+            if (one['ended_at'] != null) step('ended', 'ended_by', 'ended_at'),
+          ]),
+          if (one['by_one_person'] == true) Quiet(academySay(strings, 'onePerson')),
+        ],
+      ),
+    );
   }
 }

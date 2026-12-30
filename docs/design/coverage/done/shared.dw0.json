@@ -111,12 +111,15 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "What was expected stands under the name of the project before the question whether it came true, for the answer is held against it; it had stood at the foot of the window without a word of what it is"
+      "why": "What was expected stands under the name of the project before the question whether it came true, for the answer is held against it; it had stood at the foot of the window without a word of what it is",
+      "question": "Did what we expected of this project come true?",
+      "leads": "The name of the project and what was expected of it, then the one choice"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:workforce.chief.acts.refuse": {
     "rethought": {

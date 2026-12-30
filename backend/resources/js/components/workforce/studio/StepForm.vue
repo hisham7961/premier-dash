@@ -20,6 +20,7 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { stillNeeded } from '../../../lib/formFields.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNeeded } from '../../../composables/useNeeded.js';
 
 const props = defineProps({
     /** `{ key, terms, began_with, words, missing, thoughts }` as the server tells a step. */
@@ -54,6 +55,7 @@ const values = ref(begun.values);
 let opened = JSON.stringify(begun.values);
 
 const fields = computed(() => fieldsOf(props.step.key, { word, locale: locale.value, choices: props.choices, office: props.office, held: { ...props.terms, ...props.step.terms } }));
+const { errors, ask } = useNeeded(() => fields.value, values);
 const measures = computed(() => props.choices.measures.map((one) => ({ value: one.key, label: inLocale(one, 'name', locale.value) })));
 const isChanged = () => JSON.stringify(values.value) !== opened;
 const canReset = computed(() => props.mayReset && Object.keys(props.step.began_with ?? {}).length > 0 && !['as_it_began', 'as_usual'].includes(props.step.state));
@@ -63,6 +65,7 @@ const reset = () => { values.value = boxes({ ...props.step, terms: props.step.be
 
 async function save() {
     const lacks = stillNeeded(fields.value, values.value, t('legal.frame.inEnglish'));
+    ask();
     if (lacks.length > 0) {
         refusals.value = [t('legal.form.needed', { fields: formatList(lacks, locale.value) })];
 
@@ -92,7 +95,7 @@ defineExpose({ isChanged });
     </template>
     <LevelChoice v-if="step.key === 'level'" v-model="values.level" v-model:may-begin="values.may_begin" :legend="word('asks.level.ask')" :choices="choices" :has-schedule="(terms.schedules ?? []).length > 0" />
     <SkillsEditor v-if="step.key === 'skills'" v-model="values.skills" v-model:permissions="values.permissions" :library="office.skills" :choices="choices" />
-    <FormFields v-if="fields.length > 0" v-model="values" :fields="fields" />
+    <FormFields v-if="fields.length > 0" v-model="values" :fields="fields" :errors="errors" />
     <LookChoice v-if="step.key === 'who'" v-model="values.look" :legend="word('fields.look')" />
     <OpenDepartment v-if="step.key === 'where'" :departments="choices.departments" @opened="(id) => { values.department_id = String(id); emit('opened'); }" />
 

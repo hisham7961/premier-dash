@@ -16,6 +16,7 @@ import { workforce as api } from '../../api/workforce.js';
 import { asWritten, comma, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { VIEWS, leavingAnOffice } from '../../lib/workforce/filters.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
@@ -25,9 +26,12 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     /** The page being read, as its piece lists it. */
     page: { type: Object, required: true },
+    /** Which offices there are is still on its way: each choice has its place, as wide as the names of the reader's companies ask. */
+    coming: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const filters = useFilterStore();
 const store = useWorkforceStore();
 const route = useRoute();
@@ -49,7 +53,7 @@ function told(one) {
 
     return state === 'on' ? name : word(`states.${state}`, { name });
 }
-const options = computed(() => store.offices.map((one) => ({ value: keyOf(one), label: told(one) })));
+const options = computed(() => (props.coming ? auth.companies.map((one) => ({ value: one.id, label: nameOf(one) })) : store.offices.map((one) => ({ value: keyOf(one), label: told(one) }))));
 
 /** A record belongs to one office. In another one its list is opened, and not a record of the same number. */
 async function choose(key) {
@@ -104,18 +108,18 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 
 <template>
   <section class="office" :aria-label="word('label')">
-    <BarField v-if="isAboutAnOffice" :label="word('office')" :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null" :for-id="officeId">
-      <UiSelect :id="officeId" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
+    <BarField v-if="isAboutAnOffice" :label="word('office')" :hint="isGroup ? word('groupOf', { companies: formatList(store.office.companies.map((one) => asWritten(nameOf(one))), locale) }) : null" :for-id="officeId" :coming="coming">
+      <UiSelect :id="officeId" :disabled="coming" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
     </BarField>
-    <BarField v-if="takes.length > 0" :label="word('shownFor')" :for-id="shownId">
+    <BarField v-if="takes.length > 0" :label="word('shownFor')" :for-id="shownId" :coming="coming">
       <button :id="shownId" type="button" class="office__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
         <span class="office__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? comma(locale) : '' }}<bdi>{{ one }}</bdi></template></span>
         <UiIcon class="office__caret" name="down" :size="14" />
       </button>
     </BarField>
-    <template v-if="isAboutAnOffice && store.openId !== null">
-      <InBar v-if="page.drawn" place="acts"><SegmentedTabs :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" /></InBar>
-      <KeptViews :page="page" />
+    <template v-if="isAboutAnOffice && (coming || store.openId !== null)">
+      <InBar v-if="page.drawn" place="acts" :coming="coming"><SegmentedTabs :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" /></InBar>
+      <InBar v-if="coming" place="kept" coming /><KeptViews v-else :page="page" />
     </template>
 
     <OfficeSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />

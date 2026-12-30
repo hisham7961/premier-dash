@@ -51,17 +51,16 @@ class _Piece extends StatelessWidget {
     return Container(
       height: high,
       width: wide,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Corner.tile),
-        gradient: isKnown
-            ? LinearGradient(
+      decoration: isKnown
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(Corner.tile),
+              gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [hue.from, hue.to],
-              )
-            : null,
-        border: isKnown ? null : Border.all(color: hue.hue, width: 1.5),
-      ),
+              ),
+            )
+          : bead(context, null, corner: Corner.tile, edge: hue.hue, width: 1.5),
     );
   }
 }
