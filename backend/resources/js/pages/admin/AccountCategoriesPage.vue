@@ -30,6 +30,8 @@ import PageBody from '../../components/PageBody.vue';
 import PageComing from '../../components/layout/PageComing.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AskOnce from '../../components/legal/AskOnce.vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedPart from '../../components/legal/FoldedPart.vue';
 import MeaningDrawers from '../../components/access/MeaningDrawers.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -138,7 +140,7 @@ const mayPut = computed(() => target.value !== null && target.value !== inHand.v
 watch(side, () => { hand.value = 0; target.value = null; });
 watch(() => inHand.value?.account_id, () => { target.value = null; });
 
-const purpose = computed(() => [(locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? t('accounts.subtitle')]);
+const purpose = computed(() => [t('accounts.subtitle'), locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note].filter(Boolean));
 
 async function classify(account, category) {
     if (category === account.category) return;
@@ -238,7 +240,11 @@ async function discover() {
                 </template>
             </Gripping>
 
-            <StateBlock v-if="!accounts.length" state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
+            <!-- Before anything was copied the categories have no drawers to stand in, and what each means is said all the same. -->
+            <template v-if="!accounts.length">
+                <StateBlock state="empty" :title="t(`accounts.empty.${side}`)" :body="t('accounts.emptyBody')" />
+                <FoldedPart :label="t('accounts.catalogue')"><FactList :facts="options.map(({ value, label }) => ({ key: value, label, value: meaningOf(value), sentence: true }))" /></FoldedPart>
+            </template>
 
             <Sheet v-else :title="t(`accounts.side.${side}`)">
                 <template v-if="canManage" #acts><UiButton :loading="discovering" @click="discover">{{ t('accounts.discover') }}</UiButton></template>

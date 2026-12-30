@@ -12,7 +12,14 @@ import { useI18n } from '../../i18n/index.js';
 
 /** A sentence, or several that each stand for themselves. */
 const props = defineProps({ says: { type: [String, Array], required: true } });
-const said = computed(() => [props.says].flat());
+
+/* The server's own note often opens with what the page has said already: what one sentence has said, a later one does not say again. */
+const bare = (one) => one.replace(/^و(?=ال)/, '').replace(/[.؟?!]+$/, '');
+const said = computed(() => {
+    const heard = new Set();
+    const isNew = (one) => one.split(' ').length < 4 || (!heard.has(bare(one)) && heard.add(bare(one)));
+    return [props.says].flat().filter(Boolean).map((one) => one.split(/(?<=[.؟?!])\s+/).filter(isNew).join(' ')).filter(Boolean);
+});
 
 const { t } = useI18n();
 const id = useId();

@@ -759,7 +759,14 @@ void main() {
       for (final said in ['Majed', 'Layla', 'Omar Saleh', 'No desk', 'Chosen by hand']) {
         expect(screen.says(said), isTrue, reason: said);
       }
-      expect(screen.times('Another desk'), greaterThanOrEqualTo(3));
+      // What a press does is said once over the rows, and to whoever hears them in each.
+      expect(screen.times('Press somebody to give them another desk.'), 1);
+      expect(
+        find.byWidgetPredicate(
+          (one) => one is Semantics && '${one.properties.hint}'.startsWith('Another desk for '),
+        ),
+        findsAtLeastNWidgets(3),
+      );
       expect(screen.says('on the web'), isTrue);
     });
 
@@ -775,7 +782,7 @@ void main() {
         ),
       );
       // The first of them: Majed, who has a desk already.
-      await tester.tap(find.text('Another desk').first);
+      await tester.tap(find.text('Majed').first);
       await screen.settle();
       await screen.tap('Desk');
       await screen.tap('Whichever the office chooses');
@@ -802,13 +809,18 @@ void main() {
         ),
       );
       expect(screen.says('You cannot arrange this office'), isTrue);
-      expect(find.text('Another desk'), findsNothing);
+      expect(find.textContaining('another desk'), findsNothing);
+      expect(find.text('Majed'), findsNothing);
     });
   });
 
   testWidgets('two versions are compared, and going back is left to the web', (tester) async {
     final screen = await _open(tester, _versions);
-    await screen.tap('Compare with now');
+    // An earlier one opens where it stands, on what changed from it to now.
+    expect(screen.says('Compare with now'), isFalse);
+    await tester.tap(find.text('1'));
+    await screen.settle();
+    expect(screen.says('Compare with now'), isTrue);
     expect(screen.asked.lastWhere((one) => one.path == '$office/layout/compare').query, {
       'from': '1',
       'to': '3',

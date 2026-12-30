@@ -11,6 +11,7 @@ export 'drawing.dart';
 export 'falls.dart';
 export 'fields.dart';
 export 'flow.dart';
+export 'gate.dart';
 export 'gauge.dart';
 export 'law.dart';
 export 'matter.dart';
