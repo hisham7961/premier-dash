@@ -1013,6 +1013,22 @@
    "page": "^legal\\.advisor$",
    "what": "^\"تكليف مستشار\" to /legal/advisors/engagements\\?adviser=2[01]$",
    "why": "The way to a new engagement for this very adviser stands at the end of the row of the pages, which belongs to the frame; seen there by hand on adviser 21."
+  },
+  {
+   "page": "^legal\\.engagement$",
+   "what": "^(act: )?\"الشركات المعروضة: كل الشركات\" is \"كل الشركات\" now",
+   "why": "The capsule of the bar still says for the ear that these are the companies shown, read by hand on engagement 27; the list it opens is called by what is chosen in it."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^(field: )?\"المنتج المعني \\*\" \\(search\\)",
+   "under": "فتح حالة استرداد",
+   "why": "The window of a recall begins with the product of the report filled in; its search stands there once Change is pressed, done by hand on report 1, where it has the same name."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^(word: )?(Product|المنتج)$",
+   "why": "The name of the product stands right under how bad the harm was, at the head of the page, and is known for a product without the word before it."
   }
  ],
  "faults": [

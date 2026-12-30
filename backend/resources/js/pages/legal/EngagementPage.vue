@@ -207,7 +207,7 @@ const looking = ref(false);
 <template>
   <LegalPage
     :title="held?.adviser.name ?? t('legal.adviser.engagement')"
-    :subtitle="held ? t('legal.adviser.engagedAs', { field: name(held.discipline_label), entity: asWritten(name(held.entity)) }) : null"
+    :whose="held ? t('legal.adviser.engagedAs', { field: name(held.discipline_label), entity: asWritten(name(held.entity)) }) : false"
     :within="{ query: { entity } }"
   >
     <template v-if="held" #actions>
