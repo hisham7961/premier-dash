@@ -1,4 +1,18 @@
 {
+  "phonepart:AnswerBand": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Applies, not known and exempt in one band whose length is the number of duties, hatched where nobody can say; in the rows the figures stand inside it."
+    }
+  },
+  "phonepart:ChangeInFull": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "What changed, for whom, with whom and by when in four lines on lime with one press, the same on the list of sources and on the source itself."
+    }
+  },
   "phonepart:DueDays": {
     "rethought": {
       "by": "ml2",
@@ -8,6 +22,13 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:HeldFields": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Fourteen places in a fixed order, so the same subject stands under itself in every country and a gap can be followed down the sheet; in Arabic the order begins at the right."
     }
   }
 }
