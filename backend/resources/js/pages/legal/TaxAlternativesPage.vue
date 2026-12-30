@@ -96,7 +96,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
     <ResourceState :resource="offered" :rows="6">
       <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
-        <LeadArea :rows="[150, 120]" :form="lacking.length > 0 && notes.length > 0 ? 'step' : null" :label="word('lead')" :period="filingPeriodLabel(period, t)" :statement="standing" :finding="why">
+        <LeadArea :rows="[150, 120]" :form="lacking.length > 0 && notes.length > 0 ? 'step' : null" :label="word('lead')" :period="filingPeriodLabel(period, t)" :statement="standing" :nothing="rows.length === 0 && lacking.length === 0" :finding="rows.length === 0 && lacking.length === 0 ? `${why ?? ''} ${isolateFigures(t('legal.taxWork.fromBooks', { name: asWritten(book.name) }))}` : why">
           <ul v-if="rows.some(({ conditions }) => conditions.length > 0)" class="reads" aria-hidden="true">
             <li v-for="row in rows" :key="row.key"><span>{{ isolateFigures(row.title) }}</span><div><Stretch v-for="one in row.conditions" :key="one.key" :look="one.isMet ? 'full' : 'empty'" /></div></li>
           </ul>

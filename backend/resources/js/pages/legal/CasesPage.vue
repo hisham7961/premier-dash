@@ -94,6 +94,9 @@ const lenses = computed(() => [
 const narrowed = computed(() => list.narrowed(['show', 'type', 'stage', 'posture', 'forum', 'passed']) > 0);
 const nothing = computed(() => t(narrowed.value || viewed.value ? 'legal.case.noneMatch' : auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.case.noneRecorded'));
 
+/** What it rests on is told where nothing else is: a notice nobody entered is not here. */
+const none = computed(() => (list.isFirst.value ? `${nothing.value} ${t('legal.case.nothingOpenNote')}` : nothing.value));
+
 const BEHIND = ['posture', 'forum'];
 const menus = computed(() => [
     { key: 'type', label: t('legal.case.kind'), options: [{ value: '', label: t('legal.case.anyKind') }, ...choices(CASE_TYPES, t, 'legal.risk.caseType')] },
@@ -131,6 +134,7 @@ const askAgain = () => { waiting.load(); list.resource.load(); };
     <ResourceState :resource="waiting">
       <template #coming="{ state, closed }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
       <DayLead
+        v-if="!list.isFirst.value"
         :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')"
         :on="first?.action_deadline ?? null"
         :statement="t(nothingOpen ? 'legal.case.nothingOpen' : 'legal.case.noDeadlines')"
@@ -151,7 +155,7 @@ const askAgain = () => { waiting.load(); list.resource.load(); };
       :notes="[meta?.may_read_parties === false && t('legal.risk.partiesWithheld')]"
       :exception="late"
       :lenses="lenses"
-      :nothing="nothing"
+      :nothing="none"
       :opens-with="t('legal.risk.show.open')"
       opening="line"
       report="legal_cases"

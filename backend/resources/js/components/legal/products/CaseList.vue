@@ -60,7 +60,7 @@ const shown = computed(() => [{ value: 'open', label: t('legal.products.onlyOpen
 
 <style scoped>
 .cases { display: grid; gap: var(--space-3); justify-items: start; }
-.cases > :not(:first-child) { width: 100%; }
+.cases > :not(:first-child), .cases :deep(.stateblock) { inline-size: 100%; }
 @media (min-width: 641px) {
     .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }

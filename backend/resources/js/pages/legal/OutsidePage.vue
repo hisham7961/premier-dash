@@ -98,6 +98,8 @@ const canBeDoneHere = (row) => row.isUsable && meta.value.may_try && meta.value.
 const outcome = useNamedRow('outcome', () => lists.value.done.map(({ id }) => `outcome:${id}`));
 const attempt = useNamedRow('attempt', () => lists.value.tried.map(({ id }) => `attempt:${id}`));
 
+/** Nothing was ever asked for: no nought is counted, and the page begins with the first request. */
+const isNothing = computed(() => ['allowed', 'done', 'tried'].every((one) => (lists.value[one] ?? []).length === 0) && [lead.value, ...facts.value.map(({ metric }) => metric)].every((metric) => Number(metric?.value ?? 0) === 0));
 const done = computed(() => lists.value.done.map((row) => ({
     key: row.id,
     id: `outcome:${row.id}`,
@@ -171,13 +173,16 @@ async function carryOut() {
     <ApprovalTabs />
     <ResourceState :resource="outside">
       <template #coming="{ state, closed, again }"><PageComing style="--coming-lead: 230px" :state="state" :told="closed" form="plain" :rows="[200, 236]" @retry="again" /></template>
-      <LeadArea :label="words('lead')" :metric="lead" kind="count" :facts="facts">
+      <StateBlock v-if="isNothing" state="empty" leads :title="words('openNone')" :body="words('openNoneBody')" :retryable="false">
+        <UiButton v-if="meta.may_ask" variant="primary" @click="asking = true">{{ words('ask') }}</UiButton>
+      </StateBlock>
+      <LeadArea v-else :label="words('lead')" :metric="lead" kind="count" :facts="facts">
         <template v-if="meta.may_ask" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
         <template v-if="leadNotes.length > 0" #change><ul class="leaves"><li v-for="note in leadNotes" :key="note">{{ isolateFigures(note) }}</li></ul></template>
       </LeadArea>
 
       <Sheet>
-        <SheetPart :title="words('open')" :level="2">
+        <SheetPart v-if="!isNothing" :title="words('open')" :level="2">
           <StateBlock v-if="allowed.length === 0" state="empty" :title="words('openNone')" :body="words('openNoneBody')" :retryable="false" />
           <RowList v-else :rows="allowed" bare>
             <template #acts="{ row }">
@@ -209,7 +214,7 @@ async function carryOut() {
           <ListNotes :notes="notesOf('tried')" />
         </SheetPart>
 
-        <SheetPart :title="words('acts')" :note="isConnected ? null : words('notConnected')" :level="2" beside><RowList :rows="acts" bare /></SheetPart>
+        <SheetPart :title="words('acts')" :note="isConnected ? null : words('notConnected')" :level="2" :beside="!isNothing"><RowList :rows="acts" bare /></SheetPart>
       </Sheet>
     </ResourceState>
 

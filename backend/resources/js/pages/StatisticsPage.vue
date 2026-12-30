@@ -13,7 +13,7 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import AskButton from '../components/AskButton.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
-import FilterBar from '../components/legal/FilterBar.vue';
+import BarField from '../components/frame/BarField.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import StateBlock from '../components/StateBlock.vue';
@@ -118,15 +118,15 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
         />
 
         <template v-else>
-            <!-- Which matter is asked about, how far back the answers reach, and with or without tax: said once, over all of them. -->
+            <!-- With or without tax is a choice of the whole page and stands in the bar; the way into the Explorer is its page beside this one and the corner of every answer. -->
+            <BarField v-if="!narrow" :label="t('explorer.tax')"><UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" /></BarField>
+            <!-- Which matter is asked about and how far back the answers reach: one row over all of them. -->
             <div class="bar">
                 <SegmentedTabs v-if="tabs.length > 1" v-model="section" :options="tabs" :aria-label="t('statistics.sections')" />
                 <button v-if="narrow" type="button" class="bar__more" :aria-label="t('records.filters')" aria-haspopup="dialog" @click="isChoosing = true"><UiIcon name="sliders" :size="18" /></button>
                 <div v-else class="bar__controls">
                     <button v-if="coverage?.full_range?.start" type="button" class="bar__all" :class="{ 'bar__all--on': isAllHistory }" :aria-pressed="isAllHistory ? 'true' : 'false'" @click="showAllHistory">{{ t('range.all_time') }}</button>
-                    <FilterBar><UiField :label="t('explorer.tax')"><UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" /></UiField></FilterBar>
                     <AskButton kind="dashboard" :label="t('statistics.title')" />
-                    <RouterLink class="explorer-link" :to="{ name: 'explorer' }">{{ t('statistics.explorer') }}</RouterLink>
                 </div>
             </div>
 
