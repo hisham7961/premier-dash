@@ -57,7 +57,7 @@ export function useWorkActs(after) {
             title: word('finishTitle', titled(order)), body: word('finishBody'), action: word('finish'), said: word('finished'),
             fields: [{ key: 'done', type: 'long', label: word('note'), required: true }], send: sends(order, '/finish'),
         }),
-        close: (order) => ({ title: word('closeTitle', titled(order)), action: word('close'), said: word('closed'), fields: [], send: sends(order, '/close') }),
+        close: (order) => ({ title: word('closeTitle', titled(order)), body: t('workforce.work.acts.closeBody'), action: word('close'), said: word('closed'), fields: [], send: sends(order, '/close') }),
         reassign: (order) => async () => {
             const { data } = await api.get(officeOf(order, '/whom'));
 

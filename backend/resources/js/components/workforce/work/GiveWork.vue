@@ -97,7 +97,7 @@ const values = ref(reactive({ method: '', ...props.held }));
 /** Boxes that come with another choice are empty, and what was typed in the others stays. */
 watch(fields, (all) => { values.value = { ...openWith(all, props.held), ...values.value }; }, { immediate: true });
 
-const title = computed(() => (props.task ? word('titleTask') : chosen.value && step.value === 'what' ? word('titleTo', { name: asWritten(named(chosen.value)) }) : props.partOf ? t('workforce.work.acts.add_part') : word('title')));
+const title = computed(() => (props.task ? word('titleTask') : props.partOf ? t('workforce.work.acts.add_part') : chosen.value && step.value === 'what' ? word('titleTo', { name: asWritten(named(chosen.value)) }) : word('title')));
 
 async function readMethods() {
     methods.value = [];
