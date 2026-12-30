@@ -84,6 +84,7 @@ provide('enterprise.view', props.view);
 /** The orders this view can be put in, as the server lists them: a column is offered as an order only where it is one of them. */
 provide('enterprise.sorts', computed(() => known.value?.view?.sorts?.map(({ key }) => key) ?? null));
 provide('enterprise.tight', isTight);
+provide('enterprise.isOfDays', computed(() => told.value?.view?.is_of_days ?? true));
 const SPLIT = 'tower.today';
 const split = computed(() => {
     const part = (key, kind) => blocks.value.find((block) => block.key === key && block.kind === kind && (block.rows ?? block.sentences).length > 0) ?? null;

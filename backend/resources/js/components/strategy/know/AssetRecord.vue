@@ -76,7 +76,7 @@ const lookNow = computed(() => (['read', 'unchanged'].includes(one.value.look_st
           <template v-if="!isWord" #draw><p class="says">{{ word(one.role === 'reseller' ? 'whoseReseller' : one.is_supported ? 'whoseSupported' : 'whoseWord') }}</p><SaidLines :said="shownBy" /></template>
           <div class="acts">
             <UiButton v-if="know.may.value.assets" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.changeAsset(one))">{{ t('strategy.know.record.change') }}</UiButton>
-            <DecisionBar :acts="acts" :act="act" @done="asset.load()" />
+            <DecisionBar :acts="acts" :act="act" :about="one.address ? shortAddress(one.address) : inLocale(one, 'name', locale)" @done="asset.load()" />
           </div>
         </RecordHead>
         <PageSection :title="word('belongs')"><FactList :facts="belongs" /></PageSection>

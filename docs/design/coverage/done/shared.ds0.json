@@ -1,4 +1,22 @@
 {
+  "dialog:CenterSwitch": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The title names what is turned and for which company, one field asks why, and what stops or opens is said beside the press.",
+      "question": "Do I really turn this on or off, and why?",
+      "leads": "the title, which asks about the centre or the company by its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Opened for the whole centre and for the holding company: the title asks by name, the red press is there only for stopping, and the consequence stands at its side."
+    }
+  },
   "dialog:strategy.board.form.begin": {
     "rethought": {
       "by": "ds0",
@@ -53,6 +71,40 @@
       "words": "All or not taken on in the bar; the days from and to float under it at 1440 and stand in the page at 390, and Escape closes them."
     }
   },
+  "panel:QuestionPanel": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One question about the company on the black piece: its words lead, then why it is asked, then what is confirmed and what was found, and only what nobody has said is a field.",
+      "question": "Is what was found about the company true?",
+      "leads": "the question itself, in the largest words of the page"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seen with one finding, with four findings and three fields under them, with five confirmed brands, and read only: on black in both themes the order holds and the fields keep their edge."
+    }
+  },
+  "part:center/CenterSwitch": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Whether a centre is on leads as a word with its press, the companies it works for grip into it as named and counted circles, and the state most rows share is said once over the table."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The word fills the black piece at both widths, circles and names agree with the rows below, and on a phone each company is one line that opens on its act."
+    }
+  },
   "part:strategy/TowerCard": {
     "rethought": {
       "by": "ds0",
@@ -67,6 +119,38 @@
       "by": "judge-ds0",
       "on": "2026-12-30",
       "words": "111, 8, 1 and 66 lead their names on coral grounds; the adviser without a count keeps a dot. The state is still said to whoever listens and is not printed five times."
+    }
+  },
+  "part:strategy/know/AskTheBooks": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One sentence says what is read from the records, with the press that reads them, and what came of it is told in the same place."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "A sentence and its press in a low piece under the question; it neither competes with it nor leaves a hole on a phone."
+    }
+  },
+  "part:strategy/know/ProposalList": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What the records say is a line with its source under it and the two answers beside it; where a single one waits, its yes is the press of the piece."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The yes is bright only where one finding waits; with four in a row none shouts over the others, and each says where it was read and on which day."
     }
   },
   "part:strategy/office/CompanyTower": {
@@ -131,6 +215,24 @@
       "by": "judge-ds0",
       "on": "2026-12-30",
       "words": "A grey press beside the pages at 1440 and above the count at 390, shown only to whoever may prepare briefs: the onlooker has none."
+    }
+  },
+  "steps:QuestionList": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The questions still to come are one list of names; the open one lies on a mark, and only a question for which something was found says so at its end.",
+      "question": "Which question comes next?",
+      "leads": "the names of the open questions, in the order in which they are needed"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Eleven questions in one quiet column, the open one marked; two lines of a long question stay clear of the count at its end at 390."
     }
   },
   "tabs:TowerPage.days@TowerPage": {

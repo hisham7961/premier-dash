@@ -37,7 +37,7 @@ const ball = computed(() => { const most = Math.max(1, ...props.columns.map(({ c
 .columns b { margin-block-start: var(--space-3); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 /* Two lines each, so that all stand on one ground. */
 .columns__name { min-block-size: 2lh; color: var(--text-2); }
-.columns__balls { display: flex; flex-wrap: wrap-reverse; gap: 5px; align-content: flex-start; --ball: 30px; }
+.columns__balls { display: flex; flex-wrap: wrap-reverse; gap: var(--space-1); align-content: flex-start; --ball: 30px; }
 .columns i { display: block; inline-size: var(--ball); block-size: var(--ball); border-radius: var(--corner-pill); background: radial-gradient(circle at 35% 30%, var(--hue-lit), var(--hue-deep)); }
 .columns .is-late i { background: linear-gradient(90deg, var(--hue) 50%, transparent 50%); box-shadow: inset 0 0 0 3px var(--hue); }
 .columns .is-out i { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 3px var(--hue); }

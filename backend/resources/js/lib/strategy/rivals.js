@@ -34,10 +34,10 @@ export const moneyOf = (money, locale) => (money ? figure(formatDecimal(money.am
 export const labelOf = (coded, locale) => sentenceOf(coded?.label, locale);
 
 /** The size of a distance, without its sign: which way it goes is said in words. */
+/** A distance has one place after the point, and none where it is whole. */
+const placesOf = (percent) => (/\.0*$/.test(String(percent)) || !String(percent).includes('.') ? 0 : 1);
 export const distanceOf = (percent, locale) => {
-    const plain = String(percent).replace('-', '');
-
-    return formatPercent(plain, { locale, decimals: /\.0*$/.test(plain) || !plain.includes('.') ? 0 : 1 });
+    return formatPercent(String(percent).replace('-', ''), { locale, decimals: placesOf(percent) });
 };
 export const wayOf = (percent) => (Number(percent) === 0 ? 'same' : Number(percent) < 0 ? 'below' : 'above');
 
@@ -92,5 +92,5 @@ export const inTheWayOfThePage = (sentence, locale) => (sentence ? `${locale ===
 /** A change at one of them as a matter of `NeedsYou`: a price is named by how far it moved, whatever else changed by its sentence. */
 export const changeAsMatter = (one, locale, kind) => ({
     key: one.id, one, kind, when: formatDate(one.seen_on, locale), title: sentenceIn(sentenceOf(one.said, locale), locale), to: `/strategy/changes?change=${one.id}`,
-    figure: one.percent === null || one.percent === undefined ? null : { metric: { state: 'ok', value: one.percent }, kind: 'percent' },
+    figure: one.percent === null || one.percent === undefined ? null : { metric: { state: 'ok', value: one.percent }, kind: 'percent', decimals: placesOf(one.percent) },
 });

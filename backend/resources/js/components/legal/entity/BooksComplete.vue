@@ -30,10 +30,12 @@ const meta = computed(() => months.data.value?.meta ?? null);
 const opened = reactive(new Set());
 const named = (one) => [one.name, one.code].filter(Boolean).join(' ');
 
+/** What falls short is full, what nobody checked is hatched, and what is not there is an open edge. */
+const MARKS = { partial: { look: 'full', hue: 'amber' }, unverified: { look: 'open', hue: 'amber' } };
 const rows = computed(() => (months.data.value?.data ?? []).map((one) => ({
     key: one.month, month: one, name: monthName(one.month, locale.value),
     about: one.state === 'no_data' ? null : one.reasons.length > 0 && !one.approved_by ? nameOf(one.reasons[0], locale.value) : one.approved_by ? t('legal.books.hand.approvedBy', { who: nameIn(one.approved_by), on: formatDate(one.approved_at, locale.value) }) : null,
-    state: nameOf(one.state_name, locale.value), tone: TONES[one.state],
+    state: nameOf(one.state_name, locale.value), tone: TONES[one.state], mark: MARKS[one.state],
 })));
 
 const often = (n) => (n === 1 ? t('legal.books.complete.everyMonth') : tn('legal.books.complete.every', n, { n: formatNumber(n, { locale: locale.value }) }));
@@ -104,7 +106,7 @@ const noLonger = (one) => dialog.ask({
 </template>
 
 <style scoped>
-.complete__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
+.complete__year { display: grid; grid-template-columns: auto minmax(0, 9rem); align-items: center; gap: var(--space-2); margin-block-end: var(--space-3); font-size: var(--type-1); color: var(--text-muted); justify-content: start; }
 .complete__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .complete__expected { margin-block-start: var(--space-4); }
 .complete__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block-end: var(--space-2); }

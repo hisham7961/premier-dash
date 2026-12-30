@@ -64,26 +64,29 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 - Handed over in runs 52668555947 and 52668692324, the same pages in both; the later one is to be read.
 - Run 52659579689 (guardrails, simulator, jurisdiction) is worked through: reasons in `known/legal.dl2.json`, nothing was lost. Eleven lines of its `frame` are the search of the frame.
 
-## Left
-- `legal.presence`: the dialog that concludes was seen in the test alone; `legal.rule.write` was never saved by hand.
-- `legal.scenario`: the two windows of run 52652143387 named above.
-
 ## Judged (eleven pages of the law, its sources, changes, looks and duties)
 - Mended: one sheet for who writes the law of a place, usual values said once (`theUsual`, `legal.frame.sameForMost`), companies and places nothing is known of by name on `legal.discovery`, lanes that fold by the room of their piece, the button that corrects a source shows that it loads.
 - Shared: `layout/Gripping`, `layout/SheetPart` (beside), `marks/Stations`, `legal/ViewPicker` (its whole words in a hint).
 - Runs 52668692324 and 52670938446 are worked through for these pages; reasons are in `known/legal.dl2.json`.
-- Seen and left: every line of a first look ends with "all new" on `legal.monitoring`; `legal.pack` still wears its old order.
+- `legal.pack` still wears its old order; it is another piece's.
 
 ## Judged (eleven pages: the registers and technology with their areas, entries and requirements, governance, activities and their rules by country)
 - Mended on the pages: one low line where a company has no dates, one piece that leads over every company, a state most rows share said once, no empty piece on an area, the look on lime only where it is wanted, a low row for a country that asks nothing.
 - Mended in shared parts: `PageHeader` writes each note once; a filter bar on a `layout/Sheet` opens over its edge (`FilterBar`); `DeclaredForm` keeps what decides in sight and folds the rest; `products/SeeToFirst` was built anew and wants a judge of its own, `legal.products` shows it as well.
 - Run 52668692324 is worked through for `legal.industries`, `legal.industry-coverage`, `legal.by-country`, `legal.by-country-records`.
 - A reason is matched without the kind before it and without `, under "…"` after it: `^(word)$` for a word, `^the column …` for a table. The ones on these eleven pages are written so; seven on other pages (jurisdiction, rules, change, scenario, guardrail-decision) still carry `word: ` and match nothing by that half.
-- Not judged because not seen in use: `ListedMark`, `ReadInItsPaper`, `ReadList`, `Paper`, `MethodsTried`, `LeftOut`, the dialog that refuses, and the dialogs of `legal.decision`.
+- The dialogs of `legal.decision` and `products/SeeToFirst` want a judge of their own.
 - `legal.industry-coverage` and `legal.industries` have headings of a sentence where nothing is recorded; the tour marks one as a heading that states the finding.
 
 ## Judged (ten pages: simulator, scenario, comparison, guardrails with policy, decision and writing one, by country and its records, presence)
 - Mended: operations that end alike under one policy stand together with one answer (`guardrails/GateLanes`), the threads of the simulator hang on a phone (`ScenarioRoads`), counts of the comparison as beads, a decision with what was tried and what came of it over each other, reasons and usual values of dealings said once, one piece where nothing is on record abroad.
 - Shared: `marks/GateLine`, whose big post keeps clear of the words above it.
-- Not judged: `crossBorder/DutyList` (no line of its own yet, no demo data shows it), `crossBorder/AnswerBlock` (seen on `legal.presence` alone). The dialog that records a conclusion on a presence was not opened: it wants the password again.
-- Seen and left: on `legal.scenario` at 390 the currency of a changed figure goes under its amount.
+- Not judged: `crossBorder/AnswerBlock`, seen on `legal.presence` alone.
+
+## Finished
+- `legal.controls.module` leads its controls with how many failed of those tested; the lanes fill the piece. A report calls each line by what it asks (`compliance/ReportTable`).
+- `legal.presence`: what is owed in a country is `crossBorder/DutyList`, by its day. `legal.rule.write` fills a wide sheet and was saved by hand; a working of `legal.scenario` that is gone says so.
+- Shared: `layout/Gripping` takes `stacked`; `TwoLanguages` are two boxes a line at most, however wide; `text-align: match-parent` works in the browser only with `-webkit-` before it, so both are written.
+- What no invented record shows (a listed name, what was read in a paper, methods tried, duties abroad, an approved conclusion) was looked at with answers written into the browser by hand.
+- In a reason `after` names the press a dialog came by; how often a thing was seen is no part of `what`.
+- An address of `legal.scenario` with `?run=` belongs to the world it was pressed in: a tour of another day gets a 404 for it.

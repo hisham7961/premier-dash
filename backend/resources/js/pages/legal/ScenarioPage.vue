@@ -24,6 +24,7 @@ import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ReliefsAndFindings from '../../components/legal/scenario/ReliefsAndFindings.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import StateBlock from '../../components/StateBlock.vue';
 import ScenarioAnswer from '../../components/legal/scenario/ScenarioAnswer.vue';
 import ScenarioForm from '../../components/legal/scenario/ScenarioForm.vue';
 import ScenarioPieces from '../../components/legal/scenario/ScenarioPieces.vue';
@@ -244,7 +245,10 @@ function written(saved) {
       >
         <router-link :to="{ query: {} }" class="link">{{ t('legal.scenario.runs.now') }}</router-link>
       </AlertBanner>
-      <ResourceState v-if="runId && !past.isReady.value" :resource="past" :rows="6" />
+      <StateBlock v-if="runId && past.error.value?.status === 404" state="empty" :title="t('legal.scenario.runs.notHere')" :body="t('legal.place.notHereBody')" :retryable="false">
+        <router-link :to="{ query: {} }" class="link">{{ t('legal.scenario.runs.now') }}</router-link>
+      </StateBlock>
+      <ResourceState v-else-if="runId && !past.isReady.value" :resource="past" :rows="6" />
 
       <ResourceState v-if="answer" :resource="kinds" :rows="6">
         <template #coming="{ state, closed, again: retry }"><PageComing :state="state" :told="closed" form="step" @retry="retry" /></template>

@@ -72,7 +72,7 @@ const act = (key, { reason, ...body }) => center.post(`/finds/${id.value}/${key}
 
 /** It is one of these: the row was read already, so only the reason is asked for. */
 const joins = (other) => dialog.ask({
-    title: word('sameTitle', { name: name.value }), body: word('sameWith', { name: other.name }), action: word('join'), said: word('isSame'),
+    title: word('sameTitle', { name: name.value }), about: other.name, body: word('sameWith', { name: other.name }), action: word('join'), said: word('isSame'),
     fields: [{ key: 'because', type: 'long', label: t('strategy.parts.decision.reason'), required: true }],
     send: (body) => center.post(`/finds/${id.value}/same-as`, { ...body, party_id: other.party_id }),
 });

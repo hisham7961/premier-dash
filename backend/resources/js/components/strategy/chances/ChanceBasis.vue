@@ -42,5 +42,5 @@ const signs = computed(() => props.one.signs.map((sign) => ({
 
 <style scoped>
 .inside { padding: var(--space-4) var(--space-5); }
-@media (max-width: 640px) { .inside { padding: 0; } }
+@media (max-width: 640px) { .inside { padding: var(--space-1) var(--space-4) var(--space-2); } }
 </style>
