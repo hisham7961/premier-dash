@@ -129,7 +129,7 @@ const notesOf = (row) => [
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile hue="teal" :title="word('accountsFact')" to="/enterprise/integrations" :wide="12" :grips="grips"><p class="own"><BigFigure class="big" :metric="counted(live.length)" kind="count" /></p></Tile>
+          <Tile hue="teal" :title="word('accountsFact')" to="/enterprise/integrations" :wide="12" :grips="grips"><p class="here"><BigFigure class="big" :metric="counted(live.length)" kind="count" /></p></Tile>
         </template>
         <Tile :title="word('elsewhere')" :wide="12">
           <div class="else">
@@ -170,8 +170,8 @@ const notesOf = (row) => [
 </template>
 
 <style scoped>
-.count, .own { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
-.count :deep(.big), .own :deep(.big) { font-size: var(--type-7); }
+.count, .here { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; }
+.count :deep(.big), .here :deep(.big) { font-size: var(--type-7); }
 .count__of { font-size: var(--type-2); color: var(--text-muted); }
 /* A socket: filled is read here, open is ready, broken is not to be had yet. */
 .socket { display: inline-block; flex: none; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); }
