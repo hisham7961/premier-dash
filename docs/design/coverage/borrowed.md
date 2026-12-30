@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 191 | 823 | 356 |
 | A flow in bands (`flow`) | 43 | 1339 | 643 |
 | A heading that states the finding (`finding`) | 68 | 121 | 75 |
-| Any of the three | 302 | 1605 of 3505 | 700 |
+| Any of the three | 302 | 1605 of 3508 | 700 |
 
 ## Where mending reaches furthest
 
@@ -168,7 +168,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 
-## Entrance (5 of 53 lines)
+## Entrance (5 of 56 lines)
 
 Built of the new parts, and not finished:
 
