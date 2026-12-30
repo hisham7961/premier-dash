@@ -38,7 +38,7 @@ const MARKS = {
     GateLine: { effect: 'held', solid: false, big: true },
     Passing: { kinds: [['in', 'teal', 3, 'whole'], ['late', 'amber', 40, 'late'], ['cut', 'coral', 0, 'cut']].map(([key, hue, count, look]) => ({ key, hue, count, look })) },
     Fan: { ends: [{ key: 'orders', name: LONG }, { key: 'lots', name: 'stock.lots', isCode: true }], hue: 'teal', look: 'waits' },
-    DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
+    HeldMark: { look: 'ahead' }, DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };
 /** The fills, which are no drawing. */
 const HELPERS = ['Stretch', 'Textures'];
