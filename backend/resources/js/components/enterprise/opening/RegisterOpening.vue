@@ -14,6 +14,7 @@ import OpeningNeeds from './OpeningNeeds.vue';
 import Split from '../../marks/Split.vue';
 import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
+import { runs } from '../../../lib/bilingual.js';
 import { allOf } from '../../../lib/enterprise/blocks.js';
 import { daysBetween, howFar } from '../../../lib/legalDuty.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -64,7 +65,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
       <Tile rank="lead" :title="words(block.title)" :wide="12" :grips="grips">
         <p v-if="all !== null" class="register__all big">{{ count(all) }}</p>
         <template v-if="opening.first">
-          <p class="register__soon register__soon--long"><OpenableName :to="opening.first.link"><bdi>{{ isolateFigures(words(opening.first.cells[name])) }}</bdi></OpenableName></p>
+          <p class="register__soon register__soon--long"><OpenableName :to="opening.first.link"><bdi :dir="runs(words(opening.first.cells[name]), locale)">{{ isolateFigures(words(opening.first.cells[name])) }}</bdi></OpenableName></p>
           <p v-if="opening.days && underFirst" class="register__under">{{ isolateFigures(underFirst) }}</p>
           <DayLine v-if="opening.days" class="register__days register__drawing" :items="ahead" :label="words(block.title)" :today="t('legal.when.today')" :write="far" :height="220" />
           <OpeningDrawing v-else class="register__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" />
@@ -84,7 +85,7 @@ const hue = computed(() => (props.opening.drawing?.block?.columns ? hueOfFigure(
       <Tile v-else :title="grave.name" rank="signal" :wide="12" :to="grave.rows[0].link" :grips="grips">
         <!-- How many they are stands in the band of the lead. -->
         <p v-if="grave.by && grave.all !== all" class="register__grave big">{{ count(grave.all) }}</p>
-        <ul class="register__first"><li v-for="row in grave.rows.slice(0, LIST)" :key="row.key" dir="auto"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName><small v-if="grave.columns?.length">{{ isolateFigures(underOf(row)) }}</small></li></ul>
+        <ul class="register__first"><li v-for="row in grave.rows.slice(0, LIST)" :key="row.key" :dir="runs(words(row.cells[grave.by ?? name]), locale)"><OpenableName :to="row.link">{{ isolateFigures(words(row.cells[grave.by ?? name])) }}</OpenableName><small v-if="grave.columns?.length">{{ isolateFigures(underOf(row)) }}</small></li></ul>
       </Tile>
     </template>
   </Gripping>

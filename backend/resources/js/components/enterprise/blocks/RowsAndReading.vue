@@ -13,6 +13,7 @@ import ToneMark from '../ToneMark.vue';
 import UiSelect from '../../UiSelect.vue';
 import ViewFigure from '../ViewFigure.vue';
 import { isolateFigures } from '../../figureText.js';
+import { runs } from '../../../lib/bilingual.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -63,7 +64,7 @@ function apartOf(row) {
     <template v-if="orders.length > 1" #bar><UiSelect :model-value="sorted" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="emit('order', $event)" /></template>
     <template #item="{ item }">
       <span class="worked__row">
-        <span class="worked__name" dir="auto"><ToneMark v-if="toneOf(item)" :tone="toneOf(item)" class="worked__tone" />{{ nameOf(item) }}</span>
+        <span class="worked__name" :dir="runs(nameOf(item), locale)"><ToneMark v-if="toneOf(item)" :tone="toneOf(item)" class="worked__tone" />{{ nameOf(item) }}</span>
         <StatusChip v-if="state && item.cells[state.key]" class="worked__state" :tone="chipOf(item.cells[state.key].tone)" :label="sentenceOf(item.cells[state.key].said, locale)" />
         <span v-if="day && item.cells[day.key]" class="worked__day figures">{{ textOf(day, item.cells[day.key]) }}</span>
         <span v-else-if="apartOf(item)" class="worked__day"><bdi>{{ apartOf(item) }}</bdi></span>
@@ -72,7 +73,7 @@ function apartOf(row) {
     <template #reading="{ item }">
       <div class="worked__one ink">
         <p class="worked__kind"><StatusChip v-if="state && item.cells[state.key]" :tone="chipOf(item.cells[state.key].tone)" :label="sentenceOf(item.cells[state.key].said, locale)" /><ToneMark v-if="toneOf(item)" :tone="toneOf(item)" /></p>
-        <h3 class="worked__title" dir="auto"><OpenableName :to="item.link">{{ nameOf(item) }}</OpenableName></h3>
+        <h3 class="worked__title" :dir="runs(nameOf(item), locale)"><OpenableName :to="item.link">{{ nameOf(item) }}</OpenableName></h3>
         <div v-for="column in readings(item)" :key="column.key" class="worked__reading"><h4>{{ sentenceOf(column.title, locale) }}</h4><p>{{ isolateFigures(written(item, column)) }}</p></div>
         <dl class="worked__facts">
           <div v-for="column in facts(item)" :key="column.key"><dt>{{ sentenceOf(column.title, locale) }}</dt><dd :class="{ 'worked__figure big': column.type === 'figure' }"><ViewFigure v-if="column.type === 'figure'" :metric="item.cells[column.key]" /><template v-else>{{ isolateFigures(written(item, column)) }}</template></dd></div>

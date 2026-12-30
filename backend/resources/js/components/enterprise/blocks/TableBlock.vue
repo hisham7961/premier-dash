@@ -21,6 +21,7 @@ import UiSelect from '../../UiSelect.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
+import { runs } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
@@ -244,7 +245,7 @@ const nameOf = (cells) => {
         <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
         <span v-if="columns[1]" :aria-hidden="besideNames.size === 1 ? null : 'true'">{{ besideNames.size === 1 ? isolateFigures(t('enterprise.ground.everyRow', { label: columns[1].label, value: [...besideNames][0] })) : columns[1].label }}</span>
       </div>
-      <ul class="rows__names" :class="{ 'rows__names--short': areShort }"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
+      <ul class="rows__names" :class="{ 'rows__names--short': areShort }"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi :dir="runs(textOf(columns[0], row[columns[0].key]), locale)">{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
     </template>
     <template v-else>
       <!-- On a phone a row is its name and one figure, and the heads of the other columns are not there to press: the order is chosen over the rows. -->
@@ -264,7 +265,7 @@ const nameOf = (cells) => {
         <StatusChip v-else-if="column.type === 'state' && value" :tone="chipOf(value.tone)" :label="sentenceOf(value.said, locale)" />
         <span v-else-if="column.type === 'day' && value" class="figures">{{ formatDate(value, locale) }}</span>
         <span v-else-if="column.type === 'moment' && value" class="figures">{{ formatDateTime(value, locale) }}</span>
-        <bdi v-else-if="value !== null && value !== undefined">{{ isolateFigures(textOf(column, value) ?? String(value)) }}</bdi>
+        <bdi v-else-if="value !== null && value !== undefined" :dir="runs(textOf(column, value), locale)">{{ isolateFigures(textOf(column, value) ?? String(value)) }}</bdi>
         <span v-else-if="!isTotal" class="rows__none"><span aria-hidden="true">–</span><span class="sr-only">{{ t('enterprise.ground.notKnown') }}</span></span>
         <NoteLine v-if="at === 0 && !isTotal && notesOf(row).length > 0" class="rows__notes" :notes="notesOf(row)" />
       </template>
