@@ -209,6 +209,22 @@ test('a share nobody published is drawn as standing in for one, and without any 
     assert.ok(!text.includes('Published share\n'));
 });
 
+test('without any share our own sales tell their growth and their part, and what a product takes stands once, beside the act', async () => {
+    const none = structuredClone(fixture('analyses-4'));
+    const said = (text) => ({ key: 'x', text, text_ar: text });
+    Object.assign(none.data, { items: [], suggestions: [] });
+    Object.assign(none.data.drawn, { drawn: [], refusal: said('The picture is not drawn.'), missing: [said('The growth of the market.')] });
+    const sold = (category, value, growth, share) => ({ labels: { category }, sales: { state: 'ok', value, currency: 'KWD', decimals: 3 }, margin: { state: 'unavailable', value: null }, growth, share_of_our_sales: share });
+    Object.assign(none.data.drawn.instead, { why_none: null, rows: [sold('Care', '300.000', '-25.0', '75.0'), sold('Soap', '100.000', null, '25.0')] });
+    const page = await open('analyses/4', { answers: { '/analyses/4': none } });
+    const text = page.text();
+    assert.match(text, /25\.0+%/);
+    assert.match(text, /75\.0+%/);
+    // What has no growth and no margin says so, and nothing else does.
+    assert.equal(text.match(/Not available/g).length, 3);
+    assert.equal(text.match(/The growth of the market\./g).length, 1);
+});
+
 test('suggestions stand apart until somebody keeps one, and a point left out takes a reason', async () => {
     const page = await open('analyses/1', { answers: { 'POST /analyses/1/items/3/decision': { data: {} }, 'POST /analyses/1/look': fixture('analyses-one-look') } });
     const { suggestions } = fixture('analyses-1').data;

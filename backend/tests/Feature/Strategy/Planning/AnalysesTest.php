@@ -17,6 +17,7 @@ use App\Domain\Strategy\Standing;
 use App\Models\StrategyParty;
 use App\Models\StrategyPartyRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PlansWorld;
@@ -114,6 +115,26 @@ final class AnalysesTest extends TestCase
             ->assertJsonPath('data.drawn.drawn.0.field.value', 'question_mark')->assertJsonPath('data.drawn.drawn.0.relative_share', '0.50')->assertJsonPath('data.drawn.drawn.0.is_a_proxy', false)->assertJsonPath('data.drawn.refusal', null);
         $this->point($id, ['place' => 'offer', 'text' => 'Soap', 'says' => [...$numbers, 'basis' => 'proxy', 'stands_for' => 'Reviews counted in shops', 'growth' => '3', 'our_share' => '30', 'year' => 2024]])->assertCreated()
             ->assertJsonPath('data.drawn.drawn.1.field.value', 'cash_cow')->assertJsonCount(3, 'data.drawn.notes');
+    }
+
+    #[Test]
+    public function without_a_share_our_own_sales_are_told_by_category_with_their_growth(): void
+    {
+        $books = $this->mirror('ours');
+        [$care, $soap] = [$books->product('Rose cream'), $books->product('Olive soap')];
+        foreach ([$care => [71, 'Care'], $soap => [72, 'Soap']] as $product => [$category, $name]) {
+            DB::table('product_categories')->insert(['odoo_connection_id' => $books->company->odoo_connection_id, 'odoo_id' => $category, 'name' => $name, 'complete_name' => $name, 'synced_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('products')->where('odoo_id', $product)->update(['category_odoo_id' => $category]);
+        }
+        $books->order('SO/1', '2025-02-10', [['product' => $care, 'subtotal' => '400.000']]);
+        $books->order('SO/2', '2026-02-10', [['product' => $care, 'subtotal' => '300.000'], ['product' => $soap, 'subtotal' => '100.000']]);
+        DB::statement('update sales_order_items set product_id = products.id from products where products.odoo_id = sales_order_items.product_odoo_id');
+
+        $id = $this->analysis('bcg');
+        $seller = $this->userWith([P::STRATEGY_VIEW, P::SALES_VIEW, P::FINANCE_VIEW_PROFIT, ...self::SEES], [$this->books['ours']->id]);
+        $rows = $this->say('GET', "analyses/{$id}", by: $seller)->assertOk()->assertJsonPath('data.drawn.instead.why_none', null)->json('data.drawn.instead.rows');
+        // 300 after 400 is a quarter less and three quarters of 400. What was not sold the year before has no growth, and that is not nought.
+        $this->assertSame([[['category' => 'Care'], '300.000', '-25.0', '75.0'], [['category' => 'Soap'], '100.000', null, '25.0']], array_map(static fn (array $one): array => [$one['labels'], $one['sales']['value'], $one['growth'], $one['share_of_our_sales']], $rows));
     }
 
     #[Test]
