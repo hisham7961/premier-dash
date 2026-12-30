@@ -7,7 +7,11 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ plan: { type: Object, required: true } });
+const props = defineProps({
+    plan: { type: Object, required: true },
+    /** The cost is said somewhere else in the same window. */
+    rest: { type: Boolean, default: false },
+});
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.chief.terms.${key}`, values);
@@ -22,8 +26,8 @@ const bounds = computed(() => {
 
 <template>
   <div class="terms">
-    <p><strong>{{ word('cost') }}</strong> {{ isolateFigures(inLocale(plan.cost, 'text', locale)) }}</p>
-    <p v-if="bounds"><strong>{{ word('limits') }}</strong> {{ isolateFigures(bounds) }}</p>
+    <p v-if="!rest"><strong>{{ word('cost') }}</strong> {{ isolateFigures(inLocale(plan.cost, 'text', locale)) }}</p>
+    <p v-if="bounds"><strong v-if="!rest">{{ word('limits') }}</strong> {{ isolateFigures(bounds) }}</p>
     <SaidLines :title="word('willNot')" :said="plan.will_not" />
   </div>
 </template>
