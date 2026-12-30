@@ -7,7 +7,6 @@
  * nothing here is ever proposed from a name.
  */
 import { computed } from 'vue';
-import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DataTable from '../../components/DataTable.vue';
 import DatedRecords from '../../components/legal/DatedRecords.vue';
@@ -135,7 +134,7 @@ const notes = computed(() => [
       </NothingYet>
 
       <Paper v-if="meta.proposals.length > 0" :title="t('legal.crossBorder.supply.proposals')" :subtitle="t('legal.crossBorder.supply.proposalsNote')">
-        <BoxedRegion><DatedRecords :records="meta.proposals.map(proposal)" :may-write="mayWrite" proposed @confirm="acts.confirm" @end="acts.refuse" /></BoxedRegion>
+        <DatedRecords :records="meta.proposals.map(proposal)" :may-write="mayWrite" proposed @confirm="acts.confirm" @end="acts.refuse" />
       </Paper>
     </ResourceState>
 

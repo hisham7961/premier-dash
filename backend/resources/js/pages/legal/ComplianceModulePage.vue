@@ -155,7 +155,13 @@ const panels = computed(() => module.value.panels.filter((name) => name in PANEL
 
 const opening = computed(() => panels.value.find(({ name }) => OPENS.has(name)) ?? (tool.value ? panels.value.find(({ name }) => name === 'changes') : null) ?? null);
 const regime = computed(() => panels.value.find(({ name }) => name === 'regime') ?? null);
-const showing = computed(() => SHOWN.map((name) => panels.value.find((one) => one.name === name && one !== opening.value)).filter(Boolean));
+/** A company with no registration of this kind is told so in one line under the answer, and not in a piece of its own. */
+const nothingOnFile = computed(() => module.value.panels.includes('registrations') && module.value.on_file.registrations.length === 0);
+const alsoSaid = computed(() => [
+    viewed.value && t('legal.compliance.wholeCompany'),
+    nothingOnFile.value && t('legal.compliance.registration.none'),
+].filter(Boolean));
+const showing = computed(() => SHOWN.map((name) => panels.value.find((one) => one.name === name && one !== opening.value)).filter((one) => one && !(one.name === 'registrations' && nothingOnFile.value)));
 /** Where the days fill one block only, what the duty is shown by stands under it. */
 const under = computed(() => (opening.value || dates.value.length === 0 || (late.value.length > 0 && ahead.value.length > 0) ? null : showing.value.find(({ name }) => ['required_and_held', 'registrations'].includes(name)) ?? null));
 const shown = computed(() => showing.value.filter((one) => one !== under.value));
@@ -183,7 +189,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
 <template>
   <LegalPage
     :title="module ? said(module, locale) : t(`legal.modules.${workspace}`)"
-    :subtitle="module ? said(module, locale, 'about') : null"
+    :purpose="module ? said(module, locale, 'about') : null"
     entity
     several
     :follows="['place', 'activity', 'form']"
@@ -195,15 +201,15 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
     <RecordState v-else :resource="answer" :title="t('legal.compliance.noArea')" :body="t('legal.compliance.noAreaBody')">
       <component :is="opening.panel" v-if="opening" v-bind="opening.given">
         <ModuleApplies v-if="!tool" beside :module="module" :planned="planned" />
-        <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
+        <ListNotes :notes="alsoSaid" />
       </component>
       <Gripping v-else-if="!tool" form="step" :wide="7" :rows="rowsOf">
         <template #lead="{ grips }">
           <Tile rank="lead" class="first" :title="t('legal.compliance.appliesHere')" :wide="12" :grips="grips">
             <ModuleApplies :module="module" :planned="planned" />
             <component :is="regime.panel" v-if="regime" v-bind="regime.given" />
-            <DayLine v-if="beads.length > 1" class="first__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="220" @choose="openDue" />
-            <ListNotes :notes="viewed ? [t('legal.compliance.wholeCompany')] : []" />
+            <DayLine v-if="beads.length > 1 || (under && beads.length > 0)" class="first__line" :items="beads" :label="t('legal.compliance.due.title')" :today="t('legal.compliance.due.today')" :write="far" :height="220" @choose="openDue" />
+            <ListNotes :notes="alsoSaid" />
           </Tile>
         </template>
         <template v-if="dates.length > 0" #beside="{ grips }">

@@ -71,6 +71,8 @@ provide('sheet.step', computed(() => (props.title ? null : props.level)));
     box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade);
     color: var(--text);
 }
+/* What a filter bar opens reaches over the edge of its sheet and over the one that follows. */
+.sheet:has(.filters__more[open]) { position: relative; z-index: 2; overflow: visible; }
 .sheet__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset) var(--space-3); }
 .sheet__names { flex: 1 1 14rem; min-width: 0; }
 .sheet__title { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }

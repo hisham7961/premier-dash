@@ -174,13 +174,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
             children: [lead(), why()],
           ),
         if (work case final open?)
-          RowSheet(
+          RowPanel(
             children: [
               EntryRow(name: strings('strategy.cso.fromAssistant'), goesOn: true, onTap: open),
             ],
           ),
         if (opening.conversations.isNotEmpty)
-          RowSheet(
+          RowPanel(
             children: [
               for (final conversation in opening.conversations)
                 EntryRow(

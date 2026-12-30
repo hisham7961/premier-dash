@@ -10,6 +10,7 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import UiSelect from '../../UiSelect.vue';
+import UiTextArea from '../../UiTextArea.vue';
 import { useI18n } from '../../../i18n/index.js';
 import UiIcon from '../../UiIcon.vue';
 
@@ -39,6 +40,9 @@ const isBehind = (line) => Boolean(line[other]) && begun.some((before) => before
 const opens = (line) => word(isBehind(line) ? 'behindOpen' : line[other] ? `open_${other}` : `add_${other}`);
 const change = (at, said) => { lines.value = lines.value.map((line, n) => (n === at ? { ...line, ...said } : line)); };
 const orNone = (said) => (said === '' ? null : said);
+/** A duty is one line, whatever was pasted, and Enter sends the form as it does from any field. */
+const asLine = (said) => said.replace(/\s*\n\s*/g, ' ');
+const sendOn = (event) => { if (!event.isComposing) { event.preventDefault(); event.target.form?.requestSubmit(); } };
 
 function drop(at) {
     lines.value = lines.value.filter((_, n) => n !== at);
@@ -54,7 +58,7 @@ const addOne = () => { lines.value = [...lines.value, { en: null, ar: null, ...(
     <ol>
       <li v-for="(line, at) in lines" :key="at" class="lines__one">
         <div class="lines__row">
-          <UiInput :id="`${id}-${at}`" :model-value="line[own] ?? ''" dir="auto" :aria-label="`${one} ${at + 1}`" @update:model-value="(said) => change(at, { [own]: orNone(said) })" />
+          <UiTextArea :id="`${id}-${at}`" class="lines__said" :rows="1" :model-value="line[own] ?? ''" :aria-label="`${one} ${at + 1}`" @keydown.enter="sendOn" @update:model-value="(said) => change(at, { [own]: orNone(asLine(said)) })" />
           <button type="button" class="lines__drop" :aria-label="t('legal.form.remove', { name: `${one} ${at + 1}` })" @click="drop(at)"><UiIcon name="close" :size="14" /></button>
         </div>
         <div v-if="measures" class="lines__measure">
@@ -62,7 +66,7 @@ const addOne = () => { lines.value = [...lines.value, { en: null, ar: null, ...(
           <UiField v-if="line.measure" :label="word('target')" :for-id="`${id}-${at}-t`"><UiInput :id="`${id}-${at}-t`" :model-value="line.target ?? ''" inputmode="decimal" numeric @update:model-value="(said) => change(at, { target: orNone(said) })" /></UiField>
         </div>
         <UiField v-if="shows(line, at)" :label="word(`in_${other}`)" :for-id="`${id}-${at}-o`" :hint="isBehind(line) ? word('behind') : null">
-          <UiInput :id="`${id}-${at}-o`" :model-value="line[other] ?? ''" :dir="other === 'ar' ? 'rtl' : 'ltr'" @update:model-value="(said) => change(at, { [other]: orNone(said) })" />
+          <UiTextArea :id="`${id}-${at}-o`" class="lines__said" :rows="1" :model-value="line[other] ?? ''" :dir="other === 'ar' ? 'rtl' : 'ltr'" @keydown.enter="sendOn" @update:model-value="(said) => change(at, { [other]: orNone(asLine(said)) })" />
         </UiField>
         <button v-else type="button" class="lines__other" :aria-label="`${opens(line)}: ${one} ${at + 1}`" @click="open = [...open, at]">{{ opens(line) }}</button>
       </li>
@@ -79,6 +83,8 @@ legend { padding: 0; font-weight: var(--weight-name); }
 ol { list-style: none; margin: var(--space-2) 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); }
 .lines__one { display: grid; gap: var(--space-2); min-width: 0; }
 .lines__row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-2); align-items: center; }
+/* One line of the paper, as high as its words want: what is written is read whole. */
+.lines__said { min-height: 46px; field-sizing: content; resize: none; }
 .lines__drop { width: 40px; height: 40px; border: 0; border-radius: var(--corner-inner); background: none; color: var(--text-2); font-size: var(--type-4); line-height: var(--leading-tight); cursor: pointer; }
 .lines__drop:hover { background: var(--up); color: var(--text); }
 .lines__measure { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-2); }

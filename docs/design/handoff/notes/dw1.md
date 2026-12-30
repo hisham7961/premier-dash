@@ -87,3 +87,16 @@ In the workshop of the office: publish and drop. Not pictured there: take a piec
 
 - `yes_no` is a select in every centre; as `cards` it reads better. It belongs to `legal/FormFields` and to the lead.
 - The empty choice in the department of a move is answered by the server with a refusal, as before.
+
+## 30 December, the judge
+
+What holds now, and binds whoever goes on:
+
+- Taking somebody in: name, title and purpose come before the face (`studio/StepForm`). A duty or a goal is a line that grows with its words (`studio/LinesEditor`); Enter sends the form, a pasted break becomes a space. A usual name that is gone is said while the box is still empty (`studio.new.usualTaken`).
+- A template: the black piece begins level with the paper, and at 1100 and below it stands before it.
+- Title and department are joined by the comma of the language in the shared `workforce/shared/WhoLine`; the facts under an exercise or a curriculum are one sentence (`academy/ForWhom`).
+- `academy/NarrowBy` takes the one act of its list in its slot, at the end of the line of choices.
+- `academy/WhatCame`: all bars of one lesson stand on one scale and one edge.
+- Two reasons in `known/workforce.dw1.json` that covered everything after a heading name now what they are for. The assistant's dialog and a chosen room were opened by hand on the built page.
+
+Left as it is, for a shared part: the acts of a page without a sentence under its title take a row of their own.

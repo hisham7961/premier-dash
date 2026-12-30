@@ -5,7 +5,7 @@
  * Another legal person's record is not found, and saying "error" would send the reader to report a
  * fault. One whose company they have since lost is refused in the server's own words.
  */
-import { computed } from 'vue';
+import { computed, inject, onScopeDispose, watch } from 'vue';
 import ResourceState from '../ResourceState.vue';
 import StateBlock from '../StateBlock.vue';
 import { inLanguage } from '../../lib/legalWords.js';
@@ -31,11 +31,22 @@ const withheld = computed(() => {
 
     return said?.withheld ? inLanguage(locale.value, said.reason, said.reason_ar) : null;
 });
+
+/* A page of one record that has none has no name to head it with either: what is wrong is all it says, and stands as its title. */
+const head = inject('record.head', null);
+const alone = computed(() => Boolean(head?.kind && (missing.value || withheld.value)));
+let give = null;
+watch(alone, (is) => {
+    give?.();
+    give = is ? head.take() : null;
+    head?.none?.(is);
+}, { immediate: true });
+onScopeDispose(() => give?.());
 </script>
 
 <template>
-  <StateBlock v-if="missing" :page="page" state="empty" :title="title" :body="body" :retryable="false" />
-  <StateBlock v-else-if="withheld" :page="page" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
+  <StateBlock v-if="missing" :page="page || alone" state="empty" :title="title" :body="body" :retryable="false" />
+  <StateBlock v-else-if="withheld" :page="page || alone" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
   <ResourceState v-else :page="page" :resource="resource" :rows="6">
     <template v-if="$slots.coming" #coming="it"><slot name="coming" v-bind="it" /></template>
     <slot />

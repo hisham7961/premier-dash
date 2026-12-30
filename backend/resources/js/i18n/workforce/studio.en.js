@@ -40,6 +40,7 @@ export default {
         whose: 'Whose assistant?', whoseBody: 'An assistant works for one person and sees no more than they do.', whom: 'Person',
         goOn: 'Go on', make: 'Make the draft', back: 'Back', preview: 'What this employee will be', noName: 'No name yet', noTitle: 'No title yet', from: '{what}: {name}',
         does: 'What it will do, see and cost', needs: 'What it needs here', later: 'Asked for in the draft',
+        usualTaken: 'The name that usually comes with it is taken in this office. Give another one.',
         approvedBy: 'A role of this field ({field}) is approved by {who}.', approvedByGoverning: 'A role of this field ({field}) is approved by whoever governs the office.', notYet: 'It does not work before it was tested and approved.',
     },
     roles: {

@@ -34,6 +34,8 @@ const props = defineProps({
     standingTitle: { type: String, default: null },
     /** The colour of the corner: `lime` where somebody has to act. */
     standsIn: { type: String, default: null },
+    /** The corner stands beside the name, because what lies under them is as wide as the page. */
+    standsHigh: { type: Boolean, default: false },
 });
 
 const head = inject('record.head');
@@ -56,7 +58,7 @@ const isWords = computed(() => props.statement !== null && !props.large);
 </script>
 
 <template>
-  <RecordHead class="reclead" :kind="head.kind" :name="head.name" :under="head.under" :figure-label="label" :stands="stands" :stands-in="standsIn">
+  <RecordHead class="reclead" :kind="head.kind" :name="head.name" :under="head.under" :figure-label="label" :stands="stands" :stands-in="standsIn" :stands-high="standsHigh">
     <template v-if="head.acts" #acts><component :is="head.acts" /></template>
     <template v-if="statement !== null || metric" #figure>
       <bdi v-if="statement !== null" :class="{ words: isWords }">{{ statement }}</bdi>

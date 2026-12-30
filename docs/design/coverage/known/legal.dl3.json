@@ -38,8 +38,13 @@
     },
     {
       "page": "legal.entity",
-      "what": "^(لا يكتمل هذا دون (مصدره|مستنده)|هذه متابعة للطلب|ما طلبه البنك$|سطر لكل مستند|اكتب ما يقوله الكشف|المال في البنك مدين|ما زال مطلوباً: |لا يكتمل الشهر حتى|تقديم الشهر للاعتماد$|تُقرّ بأن|لا يكتمل بعدها شهر|تُحسب الأشهر التالية|يبقى ما ذُكر|اتركه فارغاً|يحتاج الملف إلى|ملف CSV|تُستخدم حين|تتوقف قيوده|ما تملكه أنت هنا|لا تُعرض قيوده)|^[12] \"حذف السطر\"|^\"[^\"]+\" \\((text|long text|date|choice)\\)$|^\"(المستند|المصدر|السبب \\*|سارٍ منذ \\*|الدولة \\*|الأساس|ملاحظة)\", \\d+ times before|^\"الدولة \\*\" does not offer",
+      "what": "^(لا يكتمل هذا دون (مصدره|مستنده)|هذه متابعة للطلب|ما طلبه البنك$|سطر لكل مستند|اكتب ما يقوله الكشف|المال في البنك مدين|ما زال مطلوباً: |لا يكتمل الشهر حتى|تقديم الشهر للاعتماد$|تُقرّ بأن|لا يكتمل بعدها شهر|تُحسب الأشهر التالية|يبقى ما ذُكر|اتركه فارغاً|يحتاج الملف إلى|ملف CSV|تُستخدم حين|تتوقف قيوده|ما تملكه أنت هنا|لا تُعرض قيوده)|^[12] \"حذف السطر\"|^\"(المستند|المصدر|السبب \\*|سارٍ منذ \\*|الدولة \\*|الأساس|ملاحظة)\", \\d+ times before|^\"الدولة \\*\" does not offer",
       "why": "It stands in a form that opens from the same act, with the same boxes and the same words. The first record of a page is another one now, and what a form can take besides the needed is behind one line that names all of it; the tour opened each form at the first record it met."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"(الرصيد في نهاية [^\"]*|(آخر أربع خانات من الآيبان|اسم الحساب|الأداة القانونية|الأساس|البنك|التصنيف|الجانب|الحالة|الحد الأعلى|الحساب|الدولة|العملة|الغرض|الغرض من الحساب|القرار الذي يستند إليه|المطلوب|بداية الفترة الأولى|تاريخ التسليم|تاريخ الطلب|حتى|رقم الحساب|رقم الحساب إن وُجد|طول فترة التقرير|عملة الحد الأعلى|في نهاية يوم|كم مرة|لمن|ما الناقص|ما يتعلق به|ما يستطيع فعله|ما يُتوقع|ماذا حدث|من يتلقى الصلاحية|من يمنح الصلاحية|نهاية الفترة الأولى|يوم بداية السنة)( \\*)?)\" \\((text|long text|date|choice)\\)$",
+      "why": "These boxes belong to the forms of the year, the accounts, the bank requests, the authorities and the steps of a company, which open from the same acts and take their boxes from the same list of the server. The tour opened each form at the first record it met, and that is another one now."
     },
     {
       "page": "legal.entity",
@@ -539,6 +544,11 @@
       "page": "legal.entity",
       "what": "^\"(إغلاق|Close)\"$|^\"(المكان|Place)\"$",
       "why": "A form is closed and a place is chosen in the same way in each of them; the tour opened some forms once where it had opened them several times."
+    },
+    {
+      "page": "legal.document",
+      "what": "^(دون تاريخ انتهاء|No end date)$",
+      "why": "A paper of a kind that ends and has no day on record says so once and whole, large in the head of its page: no end date is recorded for this document. The short words said the same beside it."
     }
   ]
 }

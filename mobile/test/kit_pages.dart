@@ -104,7 +104,7 @@ Widget home(bool ar) => PageFrame(
       ),
       Span(
         Wide.half,
-        child: RowSheet(
+        child: RowPanel(
           title: ar ? 'أعلى العملاء' : 'Largest customers',
           children: [
             for (final (name, amount) in const [
@@ -255,7 +255,7 @@ Widget record(bool ar) => PageFrame(
     Section(
       ar ? 'الأوراق' : 'Papers',
       isNamed: false,
-      RowSheet(
+      RowPanel(
         title: ar ? 'الأوراق' : 'Papers',
         about: '9',
         children: [
@@ -351,7 +351,7 @@ Widget register(bool ar) => PageFrame(
   ]),
   pieces: [
     FindField(says: ar ? 'ابحث برقم أو اسم' : 'Find by number or name', onChanged: (_) {}),
-    RowSheet(
+    RowPanel(
       title: ar ? '214 فاتورة' : '214 invoices',
       children: [
         for (var at = 0; at < 24; at++)

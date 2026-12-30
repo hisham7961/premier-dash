@@ -110,8 +110,9 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls:has(> .falls__list)::before { content: ''; display: block; block-size: var(--high); }
 .falls em { font-size: var(--type-0); font-style: normal; }
 .falls > svg { position: absolute; inset-block-start: 0; inset-inline: 0; display: block; overflow: visible; }
-.falls__lane, .falls__body, .falls span { transition: opacity var(--time-base) var(--spring); }
-.is-quiet { opacity: 0.24; }
+.falls__lane, .falls__body { transition: opacity var(--time-base) var(--spring); }
+/* The water steps back, the words stay: they are the way to the others. */
+:is(.falls__lane, .falls__body).is-quiet, .falls__list .is-quiet svg { opacity: 0.24; }
 .falls__well-ground { fill: var(--rest); }
 .falls__streams, .falls__run { pointer-events: none; }
 .falls__streams path { fill: none; stroke: white; stroke-opacity: 0.3; stroke-width: 1.4; }
@@ -146,6 +147,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .falls__well { justify-items: center; translate: -50% 0; font-size: var(--type-0); color: var(--text-2); text-align: center; }
 .falls__well:dir(rtl) { translate: 50% 0; }
 .falls__well .num { font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--text); }
+:is(.falls__well, .falls__mark, .falls__list li).is-quiet, :is(.falls__well, .falls__list li).is-quiet :is(b, .num) { color: var(--text-3); }
 /* In a block of colour the water is the ink of the block, and what leaves it is the same ink, further off. What is left stays lime. */
 .block .falls { --trunk: color-mix(in oklab, var(--on) 88%, var(--off)); --goal: var(--lime-hue); --violet-hue: color-mix(in oklab, var(--on) 88%, var(--off)); --violet-lit: var(--on); --violet-on: var(--off); --amber-hue: color-mix(in oklab, var(--on) 62%, var(--off)); --amber-lit: color-mix(in oklab, var(--on) 74%, var(--off)); --coral-hue: color-mix(in oklab, var(--on) 42%, var(--off)); --coral-lit: color-mix(in oklab, var(--on) 54%, var(--off)); --orchid-hue: color-mix(in oklab, var(--on) 70%, var(--off)); --orchid-lit: color-mix(in oklab, var(--on) 82%, var(--off)); --azure-hue: color-mix(in oklab, var(--on) 54%, var(--off)); --azure-lit: color-mix(in oklab, var(--on) 66%, var(--off)); --rest: color-mix(in oklab, var(--on) 18%, transparent); }
 .block .falls__streams path { stroke: var(--off); }

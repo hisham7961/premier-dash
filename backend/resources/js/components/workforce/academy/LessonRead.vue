@@ -74,7 +74,7 @@ const ways = computed(() => [['work', 'order_id', '/workforce/work'], ['result',
 /* Words in the other language keep their own direction and stand where the reading begins, not across the panel from their name. */
 .lesson h2[dir='auto'] { inline-size: fit-content; max-inline-size: 100%; }
 .lesson__head { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-5); }
-.lesson__head h2 { padding-inline-end: var(--space-7); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.lesson .lesson__head h2 { max-inline-size: calc(100% - var(--space-7)); font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .lesson__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--type-2); }
 .lesson__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .lesson__about { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); }
@@ -83,5 +83,5 @@ const ways = computed(() => [['work', 'order_id', '/workforce/work'], ['result',
 .lesson__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .lesson__ways a, .lesson__head > a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); text-decoration-line: underline; }
 /* On a page of its own what is known of it stands beside its thread. */
-@container (min-width: 60rem) { .lesson__in { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto 1fr; } .lesson__about { grid-column: 2; grid-row: 1 / 3; } }
+@container (min-width: 60rem) { .lesson__in { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto 1fr; } .lesson__about { grid-column: 2; grid-row: 1 / 3; align-self: start; } }
 </style>

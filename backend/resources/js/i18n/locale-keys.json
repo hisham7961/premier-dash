@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35525,
-    "web_count": 32723,
+    "count": 35526,
+    "web_count": 32724,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -34553,6 +34553,7 @@
         "workforce.studio.new.of",
         "workforce.studio.new.preview",
         "workforce.studio.new.subtitle",
+        "workforce.studio.new.usualTaken",
         "workforce.studio.new.ways.copy",
         "workforce.studio.new.ways.own",
         "workforce.studio.new.ways.role",
