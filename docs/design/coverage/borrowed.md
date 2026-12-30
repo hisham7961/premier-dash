@@ -19,7 +19,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/charts/ChartFrame.vue:131`: .drawn__table :is(th, td) has a line of its own (163 lines)
 - paper, `components/layout/SheetPart.vue:39`: .part + .part has a line of its own (155 lines)
 - paper, `components/layout/NeedsYou.vue:103`: .needs__others li + li has a line of its own (99 lines)
-- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (91 lines)
+- paper, `components/layout/LeadArea.vue:132`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (92 lines)
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (61 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (46 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
@@ -249,7 +249,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.group`: paper ×3; first components/layout/LeadArea.vue:132
 - `web:account-kinds`: finding ×1; first pages/AccountKindsPage.vue:184
 - `web:invoice`: paper ×2; first components/records/Sums.vue:56
-- `web:finance`: paper ×3, flow ×2; first components/layout/SheetPart.vue:39
+- `web:finance`: paper ×4, flow ×2; first components/layout/LeadArea.vue:132
 - `web:invoices`: paper ×2; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: paper ×1; first components/layout/SheetPart.vue:39
 - `dialog:consolidation.chart.removeTitle`: paper ×1; first components/layout/SheetPart.vue:39
