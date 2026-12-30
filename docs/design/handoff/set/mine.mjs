@@ -3,8 +3,9 @@
 //   node mine.mjs                 one row for each piece: its lines, and how many of them still want words, a look, a judge
 //   node mine.mjs KEY             the lines of KEY that still want something, by file; * where no press of the tour reached it
 //   node mine.mjs KEY --words     the same as a sheet to be filled in: JSON for `line.mjs CENTER KEY` (one block a centre)
-// A page belongs to the piece that wrote its line, else to the one whose sheet in handoff/pieces names it. What stands on pages of
-// several pieces belongs to the one that has most of them; what stands on pages of four pieces or more belongs to dp0.
+// A page belongs to the piece that wrote its line, else to the one whose sheet in handoff/pieces names it. What stands on pages of up to
+// three pieces belongs to the one that has most of them; what a whole centre shares belongs to one piece of it; what the house shares, to
+// dp0 on the web and to mb0 in the app.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,15 +36,23 @@ for (const one of lines.filter(isPage)) {
     if (!wrote.has(one.id) && !named.has(one.id) && !named.has(`phone:${last}`)) without.push(`${one.id} → ${whose}`);
     pages.set(one.id, whose ?? '?');
 }
+// What no page is known for belongs to the piece that has a page in the same file; what a whole centre shares, to one piece of that centre.
+const byFile = new Map();
+for (const one of lines.filter(isPage)) if (one.file && !byFile.has(one.file)) byFile.set(one.file, pages.get(one.id));
+const HOUSE = { legal: ['dl4', 'ml0'], strategy: ['ds2', 'ms0'], workforce: ['dw2', 'mw0'], enterprise: ['dn3', 'mn0'] };
 export const whose = (one) => {
     if (isPage(one)) return pages.get(one.id);
     if (wrote.has(one.id)) return wrote.get(one.id);
-    const phone = one.id.startsWith('phone') || /^mobile\//.test(one.file ?? '') || one.on?.some((page) => pages.has(`phone:${plain(page)}`) && !pages.has(`web:${plain(page)}`));
+    const file = one.file ?? '', phone = one.id.startsWith('phone') || /\.dart$/.test(file);
     const on = (one.on ?? []).filter((page) => page !== 'not-found' || one.on.length === 1).map((page) => pages.get(page) ?? pages.get(`${phone ? 'phone' : 'web'}:${plain(page)}`)).filter(Boolean);
     const count = {}; for (const piece of on) count[piece] = (count[piece] ?? 0) + 1;
     const some = Object.entries(count).sort((a, b) => b[1] - a[1] || ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
-    if (some.length >= 4 || some.length === 0) return ['paper', 'letter', 'file'].includes(one.kind) || some.length >= 4 || one.center === 'shared' ? 'dp0' : REST[`${one.center} ${phone ? 'phone' : 'web'}`] ?? 'dp0';
-    return some[0][0];
+    if (some.length > 0 && some.length < 4) return some[0][0];
+    if (['paper', 'letter', 'file'].includes(one.kind)) return 'dp0';
+    if (some.length === 0 && byFile.has(file)) return byFile.get(file);
+    const house = Object.keys(HOUSE).find((name) => new RegExp(`/${name}/`).test(file));
+    if (house && (some.length === 0 || some.every(([piece]) => CENTRES[piece[1]] === house || phone))) return HOUSE[house][phone ? 1 : 0];
+    return phone ? 'mb0' : some.length === 0 && one.center !== 'shared' ? REST[`${one.center} web`] ?? 'dp0' : 'dp0';
 };
 const wants = (one, what) => one.open.some((said) => said.startsWith(what));
 if (!key) {
