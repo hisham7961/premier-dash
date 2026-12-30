@@ -20,3 +20,13 @@ First part of two: `workforce`, `office`, `tower`, `tower.count`, `day`, `organi
 - "توقع الطلب" on English pages is the title the server gives; it stays the server's word and has no reason yet.
 - `employees`: the tile of those who fell short is as high as the team beside it and holds two or three rows; it has more room than it says.
 - The front page `/workforce` leads on to the first page of the reader. Only its refusal is a sight of its own, and it is the shared one.
+
+## Second part
+
+Stand: `work`, `work.item`, `results`. Not touched yet, only in the clothes of the foundation: `results.item`, `meetings`, `meetings.one`, `messages`, `messages.one`, `ask`, `approvals`, `approvals.one`.
+
+**What moved, for the comparison of the proof.** Work: the counts of the four parts stand on the lanes and no longer at the heads of the columns, "All n" is at the foot of a column, what asks something of the reader is told once on lime (before: once in a band and again in folded boxes), "Given to you" shows three and leads to all; a part that holds nothing says so on its lane and has no column. The switch of board and list is in the row of the pages. One piece of work: purpose and what is expected stand with the newest result, the other terms under "How it was given"; the way to the review stands with the result. Results: the full date of a row is its day at the side and its hour in the row.
+
+**How to look.** `/workforce/work/74` (in review), `/43` (waits for other work), `/54` (completed), `/workforce/results/51`, `/workforce/meetings/5` (on now) and `/1` (ended), `/workforce/approvals/401`, all with `?office=1`; the owner has no messages, `--as=workforce_chief` has. An answer that is wanted (the lime beside the state of a piece of work) was seen only by the tests.
+
+**Drafts for the pages that are left.** Meetings: the one that is on, with a seat a person, on ink, and the coming ones along their days on sky. One meeting: a table with whoever came sitting round it, whole for who joined, a ring for who did not; what came of it grips in; then the minutes as a `Story`. Result: its first line and figure lead, draft or final and the review on lime. Approvals: the first on lime with its act, the others by the centre they come from. One approval: what exactly and its limits beside the two acts.

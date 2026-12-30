@@ -1,13 +1,16 @@
 <script setup>
 /*
- * The work of an office by how it stands: what goes on now, what is held up and why, what comes next, what was
- * done. The server counts and says where each stands; nothing is dragged, for work moves only by what happens.
+ * The first of each part of the work of an office: what is held up and why, what goes on now, what comes next, what was done. How many
+ * there are stands over them (`WorkLanes`). The server counts and says where each stands; nothing is dragged, for work moves only by what happens.
  */
 import { computed } from 'vue';
 import LineRows from '../shared/LineRows.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import StateMark from '../shared/StateMark.vue';
 import WorkRow from './WorkRow.vue';
-import { PARTS } from '../../../lib/workforce/work.js';
+import { PARTS, rowOf } from '../../../lib/workforce/work.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -17,35 +20,37 @@ const props = defineProps({
     toList: { type: Function, required: true },
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.board.${key}`, values);
-const columns = computed(() => PARTS.map((key) => props.parts.find(({ part }) => part === key)).filter(Boolean));
+const standing = (row) => { const { of = 'order', stage, why } = rowOf(row, (key) => t(`workforce.work.${key}`)); return JSON.stringify({ of, stage, why: (typeof why === 'object' ? inLocale(why, 'text', locale.value) : why) ?? null }); };
+/** What is held up is read first, for somebody has to do something about it. How most of a part stand is said once under it. */
+const columns = computed(() => ['held_up', ...PARTS.filter((part) => part !== 'held_up')].map((key) => props.parts.find(({ part }) => part === key)).filter((one) => one?.total > 0).map((one) => {
+    const said = theUsual(one.rows.map(standing));
+
+    return { ...one, said: said && JSON.parse(said), isAll: one.rows.every((row) => standing(row) === said), rows: one.rows.map((row) => ({ row, usual: said !== null && standing(row) === said ? JSON.parse(said) : null })) };
+}));
 </script>
 
 <template>
   <div class="board">
-    <section v-for="column in columns" :key="column.part" class="column" :class="`column--${column.part}`" :aria-label="word(column.part)">
-      <header class="column__head">
-        <h3>{{ word(column.part) }}</h3>
-        <strong class="num column__many">{{ column.total }}</strong>
-        <OpenableLink v-if="column.total > column.rows.length" :to="toList(column.part)">{{ word('all', { n: column.total }) }}</OpenableLink>
-      </header>
-      <p v-if="column.total === 0" class="column__none">{{ word(`none.${column.part}`) }}</p>
-      <LineRows v-else :label="word(column.part)"><WorkRow v-for="row in column.rows" :key="row.id" :row="row" /></LineRows>
+    <!-- What the reader has in hand themselves. -->
+    <slot />
+    <section v-for="column in columns" :key="column.part" class="column" :aria-label="word(column.part)">
+      <h2>{{ word(column.part) }}</h2>
+      <LineRows :label="word(column.part)"><WorkRow v-for="{ row, usual } in column.rows" :key="row.id" :row="row" :usual="usual" /></LineRows>
+      <p v-if="column.said" class="column__usual">{{ t(`workforce.ops.list.${column.isAll ? 'eachIs' : 'mostAre'}`) }} <StateMark :of="column.said.of" :state="column.said.stage" :why="column.said.why" /></p>
+      <OpenableLink v-if="column.total > column.rows.length" class="column__all" :to="toList(column.part)">{{ word('all', { n: column.total }) }}</OpenableLink>
     </section>
   </div>
 </template>
 
 <style scoped>
-.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap, var(--space-4)); align-items: start; }
-.column { min-width: 0; padding: var(--space-5) var(--space-5) var(--space-3); background: var(--tile); border-radius: var(--corner-tile); }
-.column__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--space-3); margin-block-end: var(--space-2); }
-.column__head h3 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.column__head a { grid-column: 1; display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); color: var(--text-2); text-decoration-line: underline; }
-.column__many { grid-column: 2; grid-row: 1 / span 2; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); }
-.column--held_up .column__many { color: var(--watch); }
-.column__none { margin: 0; padding-block: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.board { columns: 1; column-gap: var(--gap, var(--space-4)); }
+.board > * { break-inside: avoid; min-width: 0; margin-block-end: var(--gap, var(--space-4)); }
+.column { padding: var(--space-5) var(--space-5) var(--space-4); background: var(--tile); border-radius: var(--corner-tile); }
+.column h2 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
+.column__usual { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.column__all { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); color: var(--text-2); text-decoration-line: underline; }
 @media (max-width: 640px) { .column { padding-inline: var(--space-4); } }
-@media (min-width: 760px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1320px) { .board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .board { columns: 2; } }
 </style>

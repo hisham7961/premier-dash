@@ -61,14 +61,14 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
 <template>
   <WorkforcePage :title="title">
     <RecordState :resource="record" :title="word('notThere')" :body="word('notThereBody')">
+      <StandsNow :order="order" :run="run" :result="now.results[0] ?? null" :asks="now.asks" :acts="acts" @part="isGiving = true" @answered="record.load()" />
       <div class="work">
         <div class="work__main">
           <p v-if="order.is_closed_to_you" class="work__note">{{ word('closed') }}</p>
-          <StandsNow :order="order" :run="run" :asks="now.asks" :acts="acts" @part="isGiving = true" @answered="record.load()" />
           <p v-if="order.links.length > 0" class="work__note"><OpenableLink v-for="link in order.links.filter(({ to }) => to)" :key="link.to" :to="link.to">{{ word('elsewhere') }}</OpenableLink></p>
 
-          <WorkforceRegion v-if="now.results.length > 0 || order.who?.being === 'ai'" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
-            <LineRows><ResultRow v-for="one in now.results" :key="one.id" :result="one" own /></LineRows>
+          <WorkforceRegion v-if="now.results.length > 1 || now.withheld > 0" :title="word('results')" :is-empty="() => now.results.length === 0" :empty="word('noResults')" :withheld="now.withheld > 0">
+            <LineRows><ResultRow v-for="one in now.results.slice(1)" :key="one.id" :result="one" own /></LineRows>
           </WorkforceRegion>
           <WorkQuality v-if="now.results.length > 0 && !order.is_closed_to_you" :order="order.id" @changed="record.load()" />
           <WorkforceRegion v-if="run || !byHand" :title="word('steps')" :is-empty="() => (run?.steps.length ?? 0) === 0" :empty="word('stepsNone')"><RunSteps :steps="run.steps" /></WorkforceRegion>
@@ -78,7 +78,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
           <MessagesAbout v-if="!order.is_closed_to_you" :about="{ kind: 'order', id: order.id, name: title }" />
         </div>
         <div class="work__side">
-          <WorkforceRegion v-if="!order.is_closed_to_you" :title="word('aim')"><AimPart :order="order" /></WorkforceRegion>
+          <WorkforceRegion v-if="!order.is_closed_to_you" :title="word('stated')"><AimPart :order="order" /></WorkforceRegion>
           <CostOf what="order" :id="order.id" />
           <WorkforceRegion :title="word('trail')" :is-empty="() => order.trail.length === 0"><EventLine :events="order.trail" :most="6" /></WorkforceRegion>
         </div>
@@ -92,7 +92,7 @@ useWhileUnderWay(() => isMoving(order.value), () => record.again());
 
 <style scoped>
 .work, .work__main, .work__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
-.work__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); text-decoration-line: underline; font-weight: 500; }
-@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-4); } }
+.work__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.work__note a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text); text-decoration-line: underline; font-weight: var(--weight-name); }
+@media (min-width: 1100px) { .work { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4); } }
 </style>
