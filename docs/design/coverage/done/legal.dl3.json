@@ -751,6 +751,19 @@
       "on": "2026-12-30"
     }
   },
+  "filter:StepsInput": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "Who carries out this step of the way?",
+      "leads": "The person who has the workflow, chosen to begin with",
+      "why": "Whoever has the workflow has every step until somebody else is named, so most steps need no choice. Opened by hand on the workflow of the quarter end, where three steps stand under each other."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
   "part:legal/AnswerLead": {
     "rethought": {
       "by": "dl3",
@@ -1209,6 +1222,19 @@
       "by": "dl3",
       "on": "2026-12-30",
       "why": "That the legal officer made a record is said on it, with when and in which run, and how it stood when it was left, since what it makes is a draft and no decision."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "steps:StepsInput": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "What has to be done, in which order, and by whom?",
+      "leads": "The number of the step before its name in both languages",
+      "why": "Each step is numbered and keeps its name, its person, the proof it leaves and its days together, so that the order is read down one edge. Opened by hand on the workflow of the quarter end."
     },
     "seen": {
       "by": "dl3",
