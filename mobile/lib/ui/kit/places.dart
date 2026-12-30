@@ -22,12 +22,15 @@ typedef Way = ({
 });
 
 class WaysList extends StatefulWidget {
-  const WaysList(this.groups, {super.key, this.isFound = true});
+  const WaysList(this.groups, {super.key, this.isFound = true, this.about});
 
   final List<(String, List<Way>)> groups;
 
   /// Whether there are enough of them to be looked for by name.
   final bool isFound;
+
+  /// What the place is for where somebody is now, under its name.
+  final String? about;
 
   @override
   State<WaysList> createState() => _WaysListState();
@@ -109,6 +112,12 @@ class _WaysListState extends State<WaysList> {
               contentPadding: const EdgeInsets.symmetric(horizontal: Space.three),
               leading: way.sign == null ? null : SignMark(way.sign!),
               title: Text(way.name),
+              subtitle: way.isHere && widget.about != null
+                  ? Text(
+                      widget.about!,
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    )
+                  : null,
               trailing: way.end,
               selected: way.isHere,
               onTap: way.onTap,
@@ -221,6 +230,7 @@ class AreaSwitch extends StatelessWidget {
     required this.group,
     required this.page,
     required this.onTap,
+    this.about,
     this.beside,
     this.scope,
     this.isNamedAbove = false,
@@ -229,6 +239,9 @@ class AreaSwitch extends StatelessWidget {
   final String group;
   final String page;
   final VoidCallback onTap;
+
+  /// What the page is for, said to whoever hears this button and written in the sheet it opens.
+  final String? about;
   final Widget? beside;
 
   /// Whom or what the page is shown for, where that is one short choice. It takes the place of the name of the page, which
@@ -250,7 +263,7 @@ class AreaSwitch extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.two,
         children: [
-          AreaSwitch(group: group, page: page, onTap: onTap, beside: beside),
+          AreaSwitch(group: group, page: page, onTap: onTap, about: about, beside: beside),
           held,
         ],
       );
@@ -266,6 +279,7 @@ class AreaSwitch extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Semantics(
               button: true,
+              hint: about,
               child: InkWell(
                 onTap: onTap,
                 child: ConstrainedBox(
@@ -274,8 +288,11 @@ class AreaSwitch extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Row(
                       children: [
-                        Icon(Signs.layers, size: 18, color: shades.text2),
-                        const SizedBox(width: 10),
+                        // Beside a choice of the page a small window has no room for the sign: the words come first.
+                        if (held == null || MediaQuery.sizeOf(context).width >= 380) ...[
+                          Icon(Signs.layers, size: 18, color: shades.text2),
+                          const SizedBox(width: 10),
+                        ],
                         Expanded(
                           child: Wrap(
                             spacing: Space.two,
@@ -307,7 +324,7 @@ class AreaSwitch extends StatelessWidget {
         ),
         if (held != null)
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
             child: held,
           ),
         ?beside,

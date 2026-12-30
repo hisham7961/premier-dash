@@ -27,6 +27,7 @@ const theirs = (answer, options, look, more = {}) => read('/legal/correspondence
 const ours = (answer, options, look, more = {}) => read('/legal/correspondence/2?entity=1', { [OURS]: answer, ...more }, options, look);
 const last = (page, path, method = 'POST') => page.asked.filter((request) => request.path === path && request.method === method).at(-1);
 const sent = (page) => page.asked.filter((request) => request.method !== 'GET');
+const NEEDED = 'This is needed.';
 const refuse = (status, body) => () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const dialog = (page) => page.all('div').find((piece) => piece.props.role === 'dialog');
 /** The last button of this name: a dialog's own, where the page beneath has the same one. */
@@ -114,7 +115,8 @@ test('an item is found only with a document, and a list with nothing on it claim
     await theirs(listed, {}, async (page) => {
         assert.match(page.text(), /0 of 1 required items found/);
         await page.click('Choose its document');
-        assert.equal(dialog(page).all('button').find((button) => button.text() === 'Save').props.disabled, true, 'nothing is chosen yet');
+        await press(page, 'Save');
+        assert.ok(dialog(page).text().includes(NEEDED) && sent(page).length === 0, 'nothing is chosen yet, and the box says so');
 
         await answer(page, 'Document', '4');
         await press(page, 'Save');
@@ -422,14 +424,14 @@ test('sending is recorded against the approval, and only with what shows it', as
     await ours(approved, {}, async (page) => {
         await page.click('Record that it was sent');
         assert.match(dialog(page).text(), /This platform does not send letters\. Send it yourself/);
-        const record = () => dialog(page).all('button').find((button) => button.text() === 'Record').props.disabled;
-        assert.equal(record(), true, 'nothing shows it yet');
+        await press(page, 'Record');
+        assert.ok(dialog(page).text().includes('Choose a file first.') && sent(page).length === 0, 'nothing shows it yet');
 
         await page.click('A receipt number');
         await answer(page, 'A receipt or tracking number', 'EX-5512');
         await answer(page, 'Who issued it', 'Example Post');
         await answer(page, 'Dated', '2026-12-22');
-        assert.ok(!record());
+        assert.ok(!dialog(page).text().includes(NEEDED));
         await press(page, 'Record');
         assert.deepEqual(last(page, `${OURS}/state`).body, { to: 'sent', approval_id: 19, proof_reference: 'EX-5512', proof_party: 'Example Post', proof_received_on: '2026-12-22' });
     }, { [`POST ${OURS}/state`]: ourLetter({ state: 'sent', available_transitions: ['received', 'closed'] }) });

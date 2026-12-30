@@ -24,13 +24,16 @@ const putOffOf = (some) => tn('strategy.guard.guardians.putOff', totalOf(some), 
 
 const late = computed(() => props.guard.guardians.filter((one) => one.is_late).length);
 const lanes = computed(() => watchesOf(props.guard.guardians, new Date().toISOString()));
+/** What makes a guardian look before its day is a sentence of its own. */
+const soonOf = (one) => (one.is_waiting_to_look ? word('waiting') : one.heard_since ? word('heard') : null);
 const rows = computed(() => lanes.value.rows.map(({ one, last, next }) => ({
     one, last, next, key: one.key, name: said(one.name), objective: said(one.objective), count: totalOf(one.open),
     told: inOneLine([
         one.looked_at ? word('looked', { at: at(one.looked_at) }) : word('never'),
         one.last_run && one.last_run.state !== 'done' ? said(one.last_run.state_said) : null,
-        one.is_waiting_to_look ? word('waiting') : one.heard_since ? word('heard') : one.next_look_at ? word('looksAgain', { at: at(one.next_look_at) }) : null,
+        !soonOf(one) && one.next_look_at ? word('looksAgain', { at: at(one.next_look_at) }) : null,
     ].filter(Boolean), locale.value),
+    soon: soonOf(one),
     putOff: totalOf(one.put_off) > 0 ? putOffOf(one.put_off) : null,
 })));
 const about = computed(() => [
@@ -64,9 +67,9 @@ const about = computed(() => [
           </span>
           <span class="lane__found">
             <OpenCounts v-if="row.count > 0" :open="row.one.open" :guardian="row.key" dots />
-            <small v-else>{{ word(row.one.looked_at ? 'nothing' : 'notKnown') }}</small>
+            <small v-else>{{ word(!row.one.looked_at ? 'notKnown' : guard.withheld > 0 ? 'nothingShown' : 'nothing') }}</small>
           </span>
-          <small class="lane__told"><span v-if="row.one.is_late" class="sr-only">{{ word('lateOne') }}</span>{{ isolateFigures(row.told) }}<span v-if="row.putOff" class="lane__off">{{ isolateFigures(row.putOff) }}</span></small>
+          <small class="lane__told"><span v-if="row.one.is_late" class="sr-only">{{ word('lateOne') }}</span>{{ isolateFigures(row.told) }}<span v-if="row.soon" class="lane__off">{{ row.soon }}</span><span v-if="row.putOff" class="lane__off">{{ isolateFigures(row.putOff) }}</span></small>
         </li>
       </ul>
     </div>

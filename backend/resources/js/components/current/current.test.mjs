@@ -18,7 +18,7 @@ const months = ['January', 'فبراير', 'March', 'April'].map((name, key) => 
 const layers = [{ key: 'rest', name: 'Others', isRest: true, values: ['900', '900', '900', '900'] }, { key: 'small', name: 'Tests', values: ['10', '20', null, '5'] }, { key: 'large', name: 'العناية', values: ['60', '50', '40', '0'] }];
 
 test('every drawing of the current is there', () => {
-    assert.deepEqual(readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.vue')).sort(), ['Falls.vue', 'Laps.vue', 'River.vue', 'Rose.vue', 'Shoal.vue', 'Streams.vue', 'Weave.vue']);
+    assert.deepEqual(readdirSync(new URL('.', import.meta.url)).filter((name) => name.endsWith('.vue')).sort(), ['Falls.vue', 'River.vue', 'Rose.vue', 'Shoal.vue', 'Streams.vue', 'Weave.vue']);
 });
 
 test('the parts of a drawing are one stop, read by the arrows in the direction of the page', () => {

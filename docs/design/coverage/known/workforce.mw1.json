@@ -349,6 +349,202 @@
       "page": "^SkillScreen$",
       "what": "^(Sales, expenses, profit and cash|Net invoiced sales|Period, One company|Automatic checks|View finance|Has to be there|Books of the company|Finance and Strategy|An employee who has it uses it|Used # times)",
       "why": "The tour opens the first skill of the library, which was financial analysis and is now the first that waits for a review. The page of financial analysis shows the same: what it is for, the threads of what it takes and gives, its terms, and how often it was used."
+    },
+    {
+      "page": "^(StudioScreen|NewEmployeeScreen|TemplatesScreen|TemplateScreen|workforce/studio/VersionScreen|EmployeeLookScreen|MyLookScreen)$",
+      "what": "^\"(إدارة القوى العاملة|مركز العمليات|Workforce Management|Operations Center)\" is \"",
+      "why": "The button over the page names the open page of the centre behind the centre itself; it opens the same sheet of pages."
+    },
+    {
+      "page": "^(NewEmployeeScreen|TemplatesScreen|TemplateScreen|workforce/studio/VersionScreen|workforce/office/VersionsScreen|MyLookScreen)$",
+      "what": "^\"(موظفو الذكاء الاصطناعي|القوالب|الاستوديو|الهيكل التنظيمي|النتائج|الرسائل)\" to /",
+      "why": "The tabs of the centre became one button over the page; every page of the centre stands in the sheet it opens, this one among them."
+    },
+    {
+      "page": "^(NewEmployeeScreen|TemplatesScreen|TemplateScreen|workforce/office/VersionsScreen|MyLookScreen|RoomsScreen)$",
+      "what": "^GET /workforce/offices/1/(employees\\?companies\\[\\]=1&page=1|studio/proposals\\?companies\\[\\]=1|studio/approvers\\?companies\\[\\]=1|studio\\?companies\\[\\]=1|departments\\?companies\\[\\]=1|messages\\?box=inbox&companies\\[\\]=1), by a press$",
+      "why": "The tour went on to a neighbouring page by its tab in the first release. That page is reached from the sheet of the pages now and asks the same there."
+    },
+    {
+      "page": "^EmployeeLookScreen$",
+      "what": "^\"(الملابس (فحمي|كحلي)|القميص أو الوشاح أبيض|Clothes Charcoal|Shirt or scarf White)\"",
+      "why": "The two lists of colours became swatches beside the figure: each is pressed by itself and heard by the name of its colour, and the chosen one is written over them."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^\"(دور جاهز|A role)\" is \"",
+      "why": "The five ways stand under each other on the black piece, and the chosen one says under its name what comes with it."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^كيف سيكون هذا الموظف$",
+      "why": "The heading of a card that is gone: who the employee will be is drawn on the black piece over the question, with the face, the name and the books of its skills."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^(اختيار التاريخ|\"(الإلغاء|حسنًا)\" \\(button\\))$",
+      "after": "محاسب التقارير",
+      "why": "The two days of the third question open the wheel of days of the app instead of the calendar of the system: its buttons are called Choose this day and Cancel, and it is named by its field."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^(3 \"السؤال من\"|\"القسم\"|\"مسح\")",
+      "why": "How many questions there are is said once over the question. The department is one pick under the search that is let go at itself, so there is no second box and no button that empties it."
+    },
+    {
+      "page": "^NewEmployeeScreen$",
+      "what": "^POST /workforce/offices/1/employees\\?companies\\[\\]=1 sends ",
+      "why": "The same fields go to the same address. The tour chose a department in the third question this time and had left it empty before; nothing is filled in by the page itself."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "^(زميل|زميلة|موظف ذكاء اصطناعي|Colleague|AI employee)[،,] ",
+      "why": "What somebody is here stands under the name on a line of its own. That it is an AI employee is the shape and the mark of the face, and is heard with the row."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "^\"(مقعد آخر|Another desk)[^\"]*\"",
+      "why": "The whole row opens the choice of a desk; that it does is said once over the rows and heard in each."
+    },
+    {
+      "page": "^RoomsScreen$",
+      "what": "ابحث عن شخص أو غرفة|Find somebody or a room",
+      "why": "The search has the same name and stands in the same place; its field no longer takes the heading of the list into what is heard."
+    },
+    {
+      "page": "^workforce/office/VersionsScreen$",
+      "what": "^(كل النسخ|All versions)$",
+      "why": "The one in force leads on a piece of its own, and the list under it is called Earlier versions."
+    },
+    {
+      "page": "^workforce/office/VersionsScreen$",
+      "what": "^(النسخة #|Version #)|^(2026-12-27|09:00|20|19) \"النسخة",
+      "why": "The sentence became the number, what was done, who did it and when, each in its place, the version in force on the sky blue piece and every other in its row."
+    },
+    {
+      "page": "^workforce/office/VersionsScreen$",
+      "what": "^\"(قارن بالحالية|Compare with now)\" \\(button\\)$",
+      "why": "A press on an earlier version opens what changed since under it; the sentence over the list says so once."
+    },
+    {
+      "page": "^workforce/office/VersionsScreen$",
+      "what": "^\"(النسخة الأقدم|النسخة الأحدث) النسخة|^\"(مسح|رجوع)\"",
+      "why": "A press on a version opens the difference in its own row and no longer fills the two fields; these stand in the fold at the foot for two other versions, and are empty until somebody chooses."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^\"(جود|رنا|هاشم|فيصل|Joud|Rana|Hashem|Faisal) (موظف ذكاء اصطناعي|AI employee)",
+      "why": "All on the road are AI employees, so it is not said in a row; the department stands on the page of the version. Whoever this reader can move on now leads on the signal with the act itself, and is not repeated as a row."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^\"(إجراءات|Actions)\" \\(button\\)$",
+      "why": "What can be done with a proposal stands as buttons in the proposal once it is opened, and no longer behind a second press."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "\"(مهارات أُضيفت إلى دوره هنا|Skills that came to its role here)|^(Skills that came to its role here|مهارات أُضيفت إلى دوره هنا)",
+      "why": "The names of the skills stand under the name of the employee instead of their count, and the day all proposals were counted on is said once over them."
+    },
+    {
+      "page": "^StudioScreen$",
+      "what": "^\"(في الطريق إلى العمل|On the way) .*\" is \"",
+      "why": "The road has the heading and the sentence on the black piece; the way to the templates is a button of its own at the foot."
+    },
+    {
+      "page": "^TemplateScreen$",
+      "what": "^\\d+ \"(الميزانية والنموذج|المواعيد والمحفزات|اللغة والتعليمات|التدريب والمراجعة|النتائج ومستلموها|Budget and model|Schedule and triggers|Language and instructions|Training and review|Results and who gets them)\"",
+      "why": "It was the place of the step in the list. The steps stand in the same order without a number, and the figure in a row counts what the step holds."
+    },
+    {
+      "page": "^TemplateScreen$",
+      "what": "^\"\\d+\\. .*\" is \"",
+      "why": "A step says its first line and its one figure in the row; its other lines stand in the step itself, one press away."
+    },
+    {
+      "page": "^TemplateScreen$",
+      "what": "^(ما يحتاج إليه هنا|دفاتر الشركة: متوفر|What it needs here|The books of the company: there)$",
+      "why": "What a template needs leads on the signal: that all of it is here, or what is not; the needs that are there share one sentence under it."
+    },
+    {
+      "page": "^TemplatesScreen$",
+      "what": "(المالية الإصدار تغيّر في|Finance Version changed)\"",
+      "why": "A template counts its changes on its own page; in the list the department and the day of the last change are enough."
+    },
+    {
+      "page": "^TemplatesScreen$",
+      "what": "^\"(متاحة محلل ذمم|Offered Receivables)",
+      "why": "The template that was changed last leads with its name, its sentence and the way to what is in it; offered and closed are two picks over it."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^\\d+ \"(الموقع والمسؤولون|المهارات والمصادر|المستوى والحدود|الميزانية والنموذج|المواعيد والمحفزات|اللغة والتعليمات|التدريب والمراجعة)\"",
+      "why": "It was the place of the step in the list. The steps stand in the same order without a number, and the figure in a row counts what the step holds."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^\"\\d+\\. (الاسم والمظهر|الموقع والمسؤولون|المهام والأهداف|المهارات والمصادر|المستوى والحدود|الميزانية والنموذج|اللغة والتعليمات|التدريب والمراجعة) |/StepScreen was called ",
+      "why": "A step says its first line and its one figure in the row, an empty dot is as it began, and its other lines stand in the step, one press away."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^\"ما سيفعله ويراه ويكلّفه .*\\(link\\)$",
+      "why": "The panel shows how far its acts reach as a drawing, the sentences are folded under it, and its head opens the same page of what it may do."
+    },
+    {
+      "page": "^workforce/studio/VersionScreen$",
+      "what": "^\"دور من الدليل: محلل العلامة افتح الموظف\" is ",
+      "why": "Out of which role it was made is said at the foot of the black piece, and the way to the employee is a button of its own."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^[0-9][0-9-]* \"(ما يجب أن يُعرف|What has to be known)\"",
+      "after": "folded",
+      "why": "A day or an amount of the invented company was read under the name of the whole list. In its opened books each stands on a line of its own now and is called by what was bought, sold or paid with it."
+    },
+    {
+      "page": "^ExercisesScreen$",
+      "what": "^Sold at # , Costs #$",
+      "after": "folded",
+      "why": "The books of the invented company say the price at the end of the line of each product, over the words it sells for, and what it costs under its name."
+    },
+    {
+      "page": "^FeedbackScreen$",
+      "what": "^\"(الرد عليها|Answer it)\"",
+      "why": "The remark that waits longest leads the page and is answered there with yes or no under the question whether it is right; every other keeps the button in its row, so it is met once less."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^(آخر استخدام|Last used|إيقاف التحليل المالي؟|Stop Financial analysis\\?)$|\"فُحصت في تقرأ فقط",
+      "why": "The tour opened Financial analysis, the first of the library then, and opens the first that waits for a review now. A skill that is in use still has its last uses and is still stopped on its own page, after the reason was asked."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "POST /workforce/center/skills/financial_analysis/off",
+      "why": "The tour stands on another skill, one that waits for its review and so has nothing to be stopped. Whoever stops one that is in use asks the server the same with the same reason."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"(القسم )?(الشؤون القانونية والامتثال|العمليات|التسويق|المنتجات والمشتريات|البيانات والذكاء الاصطناعي|التدقيق|الاستراتيجية|المالية|التجارة)\"",
+      "after": "(عوامل التصفية|Filters)",
+      "why": "The sheet of the departments opens from its own pick over the list. Every department stands in it with how many skills it has behind its name, and the pick says the one that was chosen."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"رفض\" \\(button\\)$|^مربع حوار$",
+      "after": "عوامل التصفية",
+      "why": "There is no sheet of filters any more that would have to be put away: each question is a pick over the list and closes with the choice."
+    },
+    {
+      "page": "^SkillsScreen$",
+      "what": "^\"Subscriptions Recurring revenue",
+      "why": "A row of a skill reads its name, what it does and how many have it; that it only reads is said once over the list for all of them."
+    },
+    {
+      "page": "^SkillScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\" \\(button\\)$",
+      "after": "folded",
+      "why": "The first skill of the library has five uses or fewer, so its list has no end to fold back; a skill with more of them keeps the button under its last row."
     }
   ]
 }

@@ -1,0 +1,228 @@
+{
+  "dialog:enterprise.marketing.change.title": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "Asks in the same order as writing one, so that a missing first day or a missing word on who is left out is found in sight.",
+      "question": "What has to change in the plan before it can begin?",
+      "leads": "The name of the experiment and its question as it was written"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:enterprise.marketing.write.title": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "why": "The fields stand in the order of thinking: what to know, what is changed, what would show it, who is left out and how, then the days; only the place waits folded.",
+      "question": "What do I want to know, and what would show it?",
+      "leads": "The question, before the name"
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.change": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Which experiment's plan is this, and what is still open in it?",
+      "leads": "The name under the title, then the plan as it stands",
+      "why": "The window that changes a plan names whose it is, because it is opened from the lime piece as well as from the plan itself."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.step@useExperimentActs": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What happens when I mark it as begun, as over, or bring it before the board?",
+      "leads": "The name of the experiment, and for its end the one day that is asked",
+      "why": "The three short steps name their experiment under the title, ask at most one thing, and say what they do beside the button."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useExperimentActs.step@useExperimentActs~2": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What was counted of each group, and what does it not show?",
+      "leads": "The groups, each with its people and how many of them did it",
+      "why": "What it does not show is asked right after the counts because it has to be written; the conclusion follows it and stays in sight."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    }
+  },
+  "web:enterprise.experiment": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "Did it work, how far may that be believed, and what is to be done now?",
+      "leads": "The question it was begun with, and under it the verdict, the difference and its span on both sides of nought; before it is read, its days",
+      "why": "The table of groups became two bars on one scale, and a list of nine facts was split: the answer and its span lead, what limits the trust in it stands in one piece with what it does not show, and the plan is last with the act that changes it. The next step moved from the head to lime with what is missing for it in words."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Before it is read the page is led by the question in words and the drawing of its days, for there is no figure yet."
+      }
+    ],
+    "with": {
+      "part:enterprise/marketing/GroupsOfTrial": {
+        "words": "The two groups as bars on one scale with the people they were counted of, in place of a table of four columns",
+        "looked": "dn3 opened an experiment that was read, by a changed answer"
+      }
+    }
+  },
+  "web:enterprise.experiments": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What did our tries in advertising show, and which of them wants me now?",
+      "leads": "The experiments that were read, each as the span its difference lies in, on one scale around nought",
+      "why": "A list of titles with the verdict in a grey line became a drawing: more in teal, less in coral, hatched where chance did not decide. The one that is over and unread stands beside it on lime and is entered from here; the one that runs is drawn along its days. The register under both joins days, way of comparing and verdict in one line."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of spans and not by one figure; before the first is read by a question along its days."
+      }
+    ]
+  },
+  "web:enterprise.improvement": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What is it worth to mend this, how far did it come, and what does it wait for now?",
+      "leads": "The last word said of its worth in the largest figure, over every word so far on one scale from nought: said ones hatched, the measured teal, the verified solid, a loss the other way",
+      "why": "Thirteen facts and a table of five rows with empty ones led. The five words are lanes of one drawing, the stage is a road with days and names, the one act stands with its reason on lime, options stand beside what was found, and joining, handing over and dropping wait behind More."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.assure.acts.*": {
+        "words": "Every act names the improvement under its title, keeps two boxes to a row so that an option and its meaning stand together, and says what it does beside the button",
+        "looked": "dn3 opened Drop it from More in English dark and It was carried out at 390"
+      },
+      "dialog:useImprovementActs.form": {
+        "words": "The one form all sixteen acts are made of: the improvement by name first, the amount from least to most, the currency behind a line that says it",
+        "looked": "dn3 opened Recommend in Arabic light with three options in it"
+      },
+      "part:enterprise/assure/FoundOut": {
+        "words": "What was found and what was done of it on one side, the options on the other with the recommended one first and ticked",
+        "looked": "dn3 looked at it with three options and with none"
+      },
+      "part:enterprise/assure/NextStep": {
+        "words": "The step that brings it on with what is missing in words; graphite where somebody else has it, violet, coral or graphite once it is over",
+        "looked": "dn3 saw it seen, asked, approved, verified, lost, learned and dropped"
+      },
+      "part:enterprise/assure/WorthTable": {
+        "words": "Only a word that was said has a row, with who said it under it; the days they share are said once in the heading and the amounts are left to the drawing",
+        "looked": "dn3 read it with one, two and five words and with what was said before"
+      }
+    }
+  },
+  "web:enterprise.improvement.new": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What did I see that could be better, and what will stand in the ledger once I send it?",
+      "leads": "The boxes in the order of thinking, and beside them on black the line as it will stand in the ledger, its worth drawn as an estimate",
+      "why": "One run of nine boxes became four parts: what was seen, what is behind it, its days, its worth. The question whether it can be estimated is two cards, the currency waits behind its name, and what happens on sending moved from the top to the button."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/assure/BeginForm": {
+        "words": "The form and its effect in one: name, cause, days and the least and most typed so far stand on the black piece while they are written",
+        "looked": "dn3 typed 400 and 900 in English dark at 1440, and sent it empty in Arabic at 390"
+      }
+    }
+  },
+  "web:enterprise.leak": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "How much seems to be missing, is it really missing, and who sees to it?",
+      "leads": "The difference in the largest figure over one band of what was expected: what is there is solid azure and the gap is hatched coral until somebody explains it",
+      "why": "Five amounts of one weight and a chip became one band with its two ends, and what came back of the most suspected a thin one under it. Who follows it, or that nobody does, stands beside with the two answers; where it was seen and what it rests on follow."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.assure.followDo@LeakPage": "Asks nothing: names the money, says that one improvement follows it until it is back, and leads there",
+      "dialog:enterprise.assure.acceptDo": {
+        "words": "Names what is let go, asks why, and says beside the button that a second person has to agree",
+        "looked": "dn3 opened Let it go in English light at 1440"
+      },
+      "part:enterprise/assure/LeakAnswer": {
+        "words": "Nobody follows it on lime, followed in teal with the way to it, waiting on graphite, explained in aqua with the day before which nothing is late",
+        "looked": "dn3 saw it open, followed, explained, settled and as a reader without acts"
+      },
+      "part:enterprise/assure/WhatIsMissing": {
+        "words": "One band says expected, there and missing at once; where too much was taken the hatched end is what is over",
+        "looked": "dn3 saw it missing, partly back, over, settled and not known"
+      }
+    }
+  },
+  "web:enterprise.price_rules": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-30",
+      "question": "What did we say about our prices, where does it hold, and does one of it wait for somebody?",
+      "leads": "How many rules are in force, drawn store by store: a dot for each least price and along one line how far a price may differ there",
+      "why": "A band with a count over nine tall rows said nothing of where a rule holds. The stores are lanes that narrow the list, the rule that waits is a sentence on lime with the way to its answer, the one that ends next stands under it, and each row begins with its number."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:PriceRulesPage.propose": {
+        "words": "Least price and another price on purpose are one form: article and store, then the number, the reason, until when and why",
+        "looked": "dn3 opened Least price in English light at 1440"
+      },
+      "dialog:enterprise.commerce.endTitle": {
+        "words": "Names the article and the store the rule is about, with its kind under it, before it is ended",
+        "looked": "dn3 opened End it at 390 in English and at 1440 in Arabic"
+      },
+      "part:enterprise/commerce/RuleList": {
+        "words": "Number, article and place, reason and people, act: four columns at a desk, one under the other in a hand; a rule in force carries no word",
+        "looked": "dn3 read nine, four and three rules"
+      },
+      "part:enterprise/commerce/RuleWaits": {
+        "words": "The oldest that waits with its number and the way to the approvals, or the next day a rule ends",
+        "looked": "dn3 saw both beside each other and the ending one alone"
+      },
+      "part:enterprise/commerce/StoresOfRules": {
+        "words": "Lanes of stores with dots and shares on one scale; what is only asked for is a ring at the end of a broken line, and a press narrows the list",
+        "looked": "dn3 looked at three stores in both languages at 1440 and 390"
+      }
+    }
+  }
+}

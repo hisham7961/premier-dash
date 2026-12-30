@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 import UiIcon from '../../UiIcon.vue';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
 import { weekdayName, weeksOf } from '../../../lib/legalCalendar.js';
+import { glide } from '../../../lib/motion.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -28,7 +29,7 @@ const months = computed(() => [...new Set(props.entries.map(({ on }) => on.slice
 const row = ref(null);
 const at = ref(0);
 const isMoving = () => { const wide = row.value?.clientWidth ?? 0; if (wide > 0) at.value = Math.min(months.value.length - 1, Math.round(Math.abs(row.value.scrollLeft) / wide)); };
-const go = (n) => row.value?.children[n]?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
+const go = (n) => row.value?.children[n]?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: glide() });
 /** Three strengths, by how much falls on the day. */
 const heat = (on) => `held--${held.value[on] >= 4 ? 3 : held.value[on] >= 2 ? 2 : 1}`;
 const number = (on) => formatNumber(Number(on.slice(8)), { locale: locale.value });

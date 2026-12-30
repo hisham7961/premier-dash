@@ -60,6 +60,7 @@ const about = computed(() => [usual.value ? word('usualHolder', { said: usual.va
 .rows li { position: relative; display: grid; gap: var(--space-1) var(--space-6); padding-block: var(--space-3); border-block-start: 1px solid var(--line); }
 .row__what { min-width: 0; }
 .row__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.row__name { position: static; }
 .row__name::after { content: ''; position: absolute; inset: 0; }
 .rows li:hover { background: var(--control); }
 .row__what p { margin-block-start: var(--space-1); max-inline-size: 90ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

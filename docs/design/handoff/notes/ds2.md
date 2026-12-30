@@ -163,3 +163,24 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `useForm` tells two things apart: `changed` (any difference, for a page) and `wrote` (something filled in that would be lost, for a window). A window no longer asks whether to leave where only something was taken out or a row stands empty; the tour called that "does not close by Escape" on `analysis`.
 - A stage that is the usual one takes no line in the folded row of `ChanceList`; `remedies` is headed "On their way" with the count beside it; the lines between the rows of `WatchLanes`, `IncidentBeside` and the parts of `PaperWriting` went.
 - **Next, small:** `ProjectFigures` writes "estimate" at every one of its 24 figures though its heading says it; `ScenarioCases` shows how a column says it once.
+- RUN 52836765860 holds `opportunities`, `remedies`, `guard`, `incident`, `analysis`, `paper` as they stand now; its words are still to be read.
+
+## Judged (31 December)
+
+- Mended by the judge: a waiting opportunity lost its next step, day, owner and review day (`ChanceNext follows` in `ChanceWaits`, held by a page test); a day gone by is a line of its own on `incident`; "estimate" is said once under `ProjectFigures`; the name of the upright line in `Points` breaks inside a narrow field; `LaidOptions` shows where the money would go only where something fits the order.
+- Proof 52836765860 is read; its reasons are in `known/strategy.ds2.json`. All 69 lines of the piece are judged. `RemedyResult`, `IncidentParts` and the growth-share picture were read with an answer laid into the page, for the invented world holds none.
+- `pd_ds2` now holds a tie between two uses of capital and a kept order (`/strategy/portfolio/records/4`).
+
+## Mended after the judge (31 December): analysis, guard
+
+- `/strategy/analyses/4` answers: `AnalysisDrawn` read the rows of the engine as arrays, and they are `ResultRow`. The one change to PHP in this piece; held by `AnalysesTest::without_a_share_our_own_sales_are_told_by_category_with_their_growth`.
+- With the real answer the page wrote "Not available" for every growth and every part of our sales, for the server tells both as bare numbers: `MarketFields` takes them as figures, growth with its sign and direction, the part with its bar. In a hand the row leads with growth.
+- What a product takes stands on the lime beside the act that adds one (`needs` of `PointsWait`), no longer in the lead; without the lime it stays in the lead.
+- `guard`: those that are off are one list, three beside each other at most; the one that looks at our own books says so.
+- **Open, in PHP:** `AnalysisLook.php:138` has the same fault (`static fn (array $row)`, given a `ResultRow`): looking at the figures of a forces analysis answers 500 as soon as buyers or suppliers have rows and the reader may see them. `$row->metrics[$metric]` with the type `ResultRow` mends it.
+
+## Judged last (30 December, late): analysis, guard
+
+- Both pass. Mended on the way: a guardian that is off keeps its last look and what it found in its row; a lane of a reader from whom incidents are held back says `nothingShown`, not `nothing`; every incident on the lime says how grave it is; `DotCount` on the remedies; the refusal of a matrix is one step smaller in a hand; laws a reader may not see are one line (`closedLaws`).
+- `AnalysisDrawn.php` was mended in PHP by the maker (e16bec1e9) with a test of its own; `AnalysisLook.php:138` is still open and waits for the lead's word.
+- RUN 52854356274 is fetched and read for `guard` and `analysis` alone. `still.mjs strategy '^strategy\.(entry|expansion|incident|opportunity|paper|portfolioCapital|site)$'` names what still wants a reason or a look: begin with `entry` (its three requests are sent with other contents) and the fold "other options" of `expansion` in a hand.

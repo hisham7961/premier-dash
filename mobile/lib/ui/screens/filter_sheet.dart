@@ -13,6 +13,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/bar.dart' show HeadOfPlaces;
 import '../kit/head.dart' show BesideInHead;
+import '../kit/glide.dart';
 import '../kit/act.dart';
 import '../kit/signs.dart';
 import '../widgets/company_chip.dart';
@@ -391,8 +392,8 @@ class _FilterSheetState extends State<_FilterSheet> {
         Scrollable.ensureVisible(
           section,
           alignment: 0.06,
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
+          duration: glide(context, Time.base),
+          curve: spring,
         );
       });
     }

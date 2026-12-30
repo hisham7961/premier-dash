@@ -2,7 +2,6 @@
 /* Looking something up over everything open to the reader: the records first, then what was reviewed, and what contradicts one another side by side. */
 import { computed } from 'vue';
 import KnownRow from './KnownRow.vue';
-import NothingYet from '../../legal/NothingYet.vue';
 import QuestionForm from './QuestionForm.vue';
 import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
@@ -12,6 +11,11 @@ import { besideWhatDisagrees } from '../../../lib/workforce/memory.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { useI18n } from '../../../i18n/index.js';
+
+defineProps({
+    /** What is remembered, by name: something to ask about for a reader who has no question yet. */
+    subjects: { type: Array, default: () => [] },
+});
 
 const { t } = useI18n();
 const word = (key) => t(`workforce.memory.known.${key}`);
@@ -27,13 +31,11 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
 
 <template>
   <div class="part">
-    <p class="lead">{{ word('subtitle') }}</p>
-    <QuestionForm id="known-about" :about="filters.about" :label="word('about')" :example="word('aboutHint')" :action="word('look')" :busy="isAsked && found.state.value === 'loading'" @ask="set({ about: $event })">
+    <QuestionForm id="known-about" :title="t('workforce.memory.parts.known')" :says="word('subtitle')" :begin="isAsked ? null : word('begin')" :subjects="subjects" :about="filters.about" :label="word('about')" :example="word('aboutHint')" :action="word('look')" :busy="isAsked && found.state.value === 'loading'" @ask="set({ about: $event })">
       <UiField :label="word('layer')" for-id="known-layer"><UiSelect id="known-layer" :model-value="filters.among" :options="layers" @update:model-value="set({ among: $event })" /></UiField>
       <UiField :label="word('since')" for-id="known-since"><UiInput id="known-since" type="date" :model-value="filters.since" @update:model-value="set({ since: $event })" /></UiField>
     </QuestionForm>
-    <NothingYet v-if="!isAsked" :text="word('begin')" />
-    <WorkforceRegion v-else :title="word('results')" :resource="found" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+    <WorkforceRegion v-if="isAsked" :title="word('results')" :resource="found" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
       <template v-for="group in groups" :key="group.key">
         <section v-if="group.items.length > 1" class="apart" :aria-label="word('disagree')">
           <p class="apart__title">{{ word('disagree') }}</p>
@@ -48,8 +50,8 @@ const groups = computed(() => besideWhatDisagrees(found.data.value?.data ?? []))
 
 <style scoped>
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 ul { list-style: none; margin: 0; padding: 0; }
+.apart ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 var(--space-6); }
 .apart { padding: var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
 .apart__title { margin: 0;  font-size: var(--type-1); font-weight: 500; color: var(--warning-text); }
 .apart__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

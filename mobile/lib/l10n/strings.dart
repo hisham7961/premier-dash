@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/formats.dart';
 import 'enterprise/words.dart';
+import 'purposes.dart';
 import 'strategy/words.dart';
 import 'workforce/words.dart';
 
@@ -137,10 +138,31 @@ class Strings {
         key;
     if (args != null) {
       args.forEach((name, replacement) {
-        value = value.replaceAll('{$name}', '$replacement');
+        final said = '$replacement';
+        if (_closesItself(said)) {
+          value = value.replaceAll(
+            RegExp('\\{$name\\}\\.(?![.\\p{L}\\p{N}])', unicode: true),
+            said,
+          );
+        }
+        value = value.replaceAll('{$name}', said);
       });
     }
     return value;
+  }
+
+  static final _edges = RegExp('[\u2066-\u2069\u200e\u200f]+');
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+  static final _arabicLetter = RegExp(r'\p{Script=Arabic}', unicode: true);
+
+  /// Whether these words end in a stop of their own ("W.L.L.") that stands where the stop of the sentence would, which is
+  /// then said once. A name in the other script ends at the other side, and the sentence round it keeps its own.
+  bool _closesItself(String said) {
+    final read = said.replaceAll(_edges, '');
+    if (!read.endsWith('.')) return false;
+    final letters = _letter.allMatches(read);
+
+    return letters.isEmpty || _arabicLetter.hasMatch(letters.last[0]!) == isArabic;
   }
 }
 
@@ -219,6 +241,7 @@ const Map<String, String> _en = {
   ...strategyEn,
   ...workforceEn,
   ...enterpriseEn,
+  ...purposesEn,
   'notifications.severity.danger': 'Critical',
   'notifications.severity.warning': 'Warning',
   'notifications.severity.info': 'For information',
@@ -15274,6 +15297,7 @@ const Map<String, String> _ar = {
   ...strategyAr,
   ...workforceAr,
   ...enterpriseAr,
+  ...purposesAr,
   'notifications.severity.danger': 'حرج',
   'notifications.severity.warning': 'تحذير',
   'notifications.severity.info': 'للعلم',

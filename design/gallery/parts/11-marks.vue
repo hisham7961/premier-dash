@@ -4,8 +4,6 @@ import { computed, ref } from 'vue';
 import Ages from '../../../backend/resources/js/components/marks/Ages.vue';
 import Blocks from '../../../backend/resources/js/components/marks/Blocks.vue';
 import Bubbles from '../../../backend/resources/js/components/marks/Bubbles.vue';
-import Capsules from '../../../backend/resources/js/components/marks/Capsules.vue';
-import Climb from '../../../backend/resources/js/components/marks/Climb.vue';
 import Course from '../../../backend/resources/js/components/marks/Course.vue';
 import Dial from '../../../backend/resources/js/components/marks/Dial.vue';
 import DotField from '../../../backend/resources/js/components/marks/DotField.vue';
@@ -15,7 +13,6 @@ import Legend from '../../../backend/resources/js/components/marks/Legend.vue';
 import Orbit from '../../../backend/resources/js/components/marks/Orbit.vue';
 import Pair from '../../../backend/resources/js/components/marks/Pair.vue';
 import Posts from '../../../backend/resources/js/components/marks/Posts.vue';
-import Ranks from '../../../backend/resources/js/components/marks/Ranks.vue';
 import Reaches from '../../../backend/resources/js/components/marks/Reaches.vue';
 import Ring from '../../../backend/resources/js/components/marks/Ring.vue';
 import Split from '../../../backend/resources/js/components/marks/Split.vue';
@@ -59,19 +56,15 @@ const climbs = net.map((one, n) => ({ ...one, isOpen: n === 11, before: undefine
   <div class="g__tiles">
     <div class="g__tile" data-wide="8"><h3>{{ L('ما طُلب كل شهر، وما حُصّل خطًا فوقه', 'Asked for each month, collected as a line over it') }}</h3><Posts :items="netOf" :line="{ name: 'x', values: net.map(({ before }) => before) }" :label="L('الطلبات', 'Orders')" v-bind="KD" :height="250" /></div>
     <div class="g__tile block block--violet" data-wide="4"><h3>{{ L('في مربع من لون', 'In a block of colour') }}</h3><p class="k__big">12.2<small>M KWD</small></p><Posts :items="net.slice(5)" :axis="false" hue="violet" :label="L('الطلبات', 'Orders')" v-bind="KD" :height="190" /></div>
-    <div class="g__tile" data-wide="7"><h3>{{ L('كيف اجتمع إيراد السنة', 'How the revenue of the year came together') }}</h3><Climb :items="climbs" :before="sums" total="2451032.750" :label="L('الإيراد', 'Revenue')" v-bind="KD" :height="280" /></div>
-    <div class="g__tile" data-wide="5"><h3>{{ L('صعود فيه خسارة وشهران بلا رقم', 'A climb with losses and two months unknown') }}</h3><Climb :items="signed.map((one, n) => (n === 3 || n === 6 ? { ...one, value: null } : one))" total="223700" hue="teal" :label="L('الربح', 'Profit')" v-bind="KD" :height="280" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('ما لنا وما علينا', 'What is ours and what is owed') }}</h3><Blocks :items="positionOf" :label="L('المركز', 'Position')" v-bind="KD" :height="300" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('من اشترى، عميل لكل نقطة', 'Who bought, a dot for each') }}</h3><DotField :items="buyers" :label="L('العملاء', 'Customers')" :height="300" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('المبيعات وما بقي منها', 'Sold and what was left of it') }}</h3><Twin :items="sellers" :names="[L('المبيعات', 'Sold'), L('الربح', 'Profit')]" :label="L('المندوبون', 'Sales people')" v-bind="KD" :height="170" /></div>
     <div class="g__tile" data-wide="5"><h3>{{ L('من أين جاء', 'Where it came from') }}</h3><div class="k__row"><Ring v-model:near="near" :parts="partsNow" :label="L('القنوات', 'Channels')" :size="220"><b>5</b><span>{{ L('قنوات', 'channels') }}</span></Ring><Legend v-model:near="near" class="k__grow" :items="parts" /></div></div>
     <div class="g__tile" data-wide="7"><h3>{{ L('كل مئة دينار', 'Every hundred dinars') }}</h3><Split v-model:near="near" :parts="partsNow" :label="L('القنوات', 'Channels')" :height="92" /><div class="k__gap"><Hundred v-model:near="near" :parts="parts" :across="25" :label="L('القنوات من مئة', 'Channels of a hundred')" /></div></div>
-    <div class="g__tile" data-wide="8"><h3>{{ L('من صعد ومن هبط', 'Who went up and who fell') }}</h3><Ranks :items="placesOf" :periods="quarters" :label="L('الترتيب', 'The ranking')" :row="46" :end="230" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('مساحة كل بلد', 'Each country by its area') }}</h3><Hills :items="parts.slice(0, 4)" :label="L('البلاد', 'Countries')" :height="190" v-bind="KD" /><Legend :items="parts.slice(0, 4)" /></div>
     <div class="g__tile" data-wide="12"><h3>{{ L('أين يقف نقل المستودع', 'Where the move of the warehouse stands') }}</h3><Stations :items="way" :label="L('المحطات', 'The stations')" /></div>
     <div class="g__tile" data-wide="8"><h3>{{ L('ما يضغط في المركز', 'What presses in the center') }}</h3><Orbit :groups="quartersOf" :states="states" :label="L('الأمور', 'The matters')" :height="430"><Dial :value="72" :goal="80" hue="teal" :size="128" :thick="18" :label="L('الالتزام 72 من مئة', 'Kept: 72 of a hundred')"><b class="k__mid">72%</b></Dial></Orbit></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('المحطات في مكان ضيق', 'The stations in a narrow place') }}</h3><Stations :items="way" :label="L('المحطات', 'The stations')" /></div>
-    <div class="g__tile" data-wide="8"><h3>{{ L('كم بلغت كل شركة من هدفها', 'How far each company is on its goals') }}</h3><Capsules :rows="shops" :columns="goals" :cells="cells" :label="L('الأهداف', 'The goals')" /></div>
     <div class="g__tile block block--azure" data-wide="4"><h3>{{ L('النقد في 30 يومًا', 'Cash in 30 days') }}</h3><Course :points="wayAhead" :label="L('النقد', 'Cash')" v-bind="KD" :height="240" /></div>
     <div class="g__tile block block--coral" data-wide="4"><h3>{{ L('المستحق بعمره', 'Owed by its age') }}</h3><Ages :items="agesOf" :label="L('الأعمار', 'Ages')" :height="230" /></div>
     <div class="g__tile" data-wide="4"><h3>{{ L('وفيه رصيد لهم', 'With one in credit') }}</h3><Ages :items="agesBack" :label="L('الأعمار', 'Ages')" :height="230" /></div>

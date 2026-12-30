@@ -255,9 +255,26 @@ class _Registry extends StatelessWidget {
                 style: context.type.headlineSmall,
               )
             else
-              Text(
-                formatsOf(context).count(count('current')),
-                style: FigureSize.lead.style(context),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Text(
+                    formatsOf(context).count(count('current')),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: ProseText(
+                        strings('legal.monitoring.ofAll', {
+                          'n': formatsOf(context).count(watched.length),
+                        }),
+                        style: context.type.bodySmall,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             for (final row in watched.take(_lanes)) _lane(context, strings, row),
             FractionallySizedBox(

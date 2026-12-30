@@ -18,13 +18,13 @@ const refusal = (status, body) => () => new Response(JSON.stringify(body), { sta
 test('the list says of each item whose it is, what it rests on and that it is out of date', async () => {
     const page = await open('/workforce/memory');
     const said = page.text();
-    for (const line of [/12 in use/, /1 waits for approval/, /Department Purchasing/, /Summer buying plan/, /Its source says something else now/, /Under legal hold/, /The text rests on a record that is gone or not open to you/, /Text not open to you/]) assert.match(said, line);
+    for (const line of [/12\s*Company/, /1 waits for approval/, /Department Purchasing/, /Summer buying plan/, /Its source says something else now/, /Under legal hold/, /The text rests on a record that is gone or not open to you/, /Text not open to you/]) assert.match(said, line);
     page.close();
 });
 
 test('choosing a layer and which of them are shown asks the server for these alone', async () => {
     const page = await open('/workforce/memory');
-    await page.fire(page.all('button').find((piece) => /^Employees/.test(piece.text())), 'click');
+    await page.fire(page.all('button').find((piece) => /^\d+\s*Employees/.test(piece.text())), 'click');
     await page.click('Waiting');
     assert.deepEqual(asked(page, K).at(-1), { layer: 'employee', view: 'waiting' });
     page.close();

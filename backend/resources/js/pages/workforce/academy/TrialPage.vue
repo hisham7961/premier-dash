@@ -20,6 +20,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { glide } from '../../../lib/motion.js';
 import { isUnderWay } from '../../../lib/workforce/academy.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -56,7 +57,7 @@ const isShort = computed(() => trial.value.is_whole && trial.value.skills_not_co
 const open = (key) => {
     const answer = document.getElementById(`an-${key}`);
     if (answer?.tagName === 'DETAILS') answer.setAttribute('open', '');
-    answer?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    answer?.scrollIntoView({ block: 'center', behavior: glide() });
     answer?.focus({ preventScroll: true });
 };
 </script>

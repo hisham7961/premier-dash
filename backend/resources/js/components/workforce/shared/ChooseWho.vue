@@ -13,6 +13,7 @@ import { saidIn } from '../../../lib/bilingual.js';
 import { foundBy } from '../../../lib/workforce/people.js';
 import { STATES } from '../../../lib/workforce/states.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useAskedFor } from '../../../composables/useAskedFor.js';
 
 const props = defineProps({
     /** What is being chosen, read aloud with every name: "Who does it". */
@@ -30,6 +31,11 @@ const id = useId();
 const words = ref('');
 const being = ref('all');
 
+const isNobody = computed(() => (props.several ? (props.modelValue ?? []).length === 0 : (props.modelValue ?? null) === null));
+const box = ref(null);
+/** The dialog around it cannot go on without somebody (`ActDialog missing`). */
+const { isAsked } = useAskedFor(box, () => true, () => isNobody.value);
+
 const isChosen = (who) => (props.several ? props.modelValue ?? [] : [props.modelValue]).includes(who.id);
 function choose(who, on) {
     emit('update:modelValue', !props.several ? who.id : on ? [...(props.modelValue ?? []), who.id] : (props.modelValue ?? []).filter((one) => one !== who.id));
@@ -44,8 +50,9 @@ const found = computed(() => {
 </script>
 
 <template>
-  <fieldset class="choose">
+  <fieldset ref="box" class="choose">
     <legend>{{ legend }}</legend>
+    <p v-if="isAsked && isNobody" class="choose__asked" role="alert">{{ t('workforce.parts.choose.needed') }}</p>
     <div class="choose__by">
       <SearchField :id="`${id}-find`" v-model="words" :label="t('workforce.parts.choose.find')" placeholder="" />
       <SegmentedTabs v-if="hasBoth" v-model="being" :options="kinds" :aria-label="t('workforce.parts.choose.kind')" />
@@ -65,6 +72,7 @@ const found = computed(() => {
 <style scoped>
 .choose { min-width: 0; margin: 0; padding: 0; border: 0; }
 .choose legend { padding: 0; margin-block-end: var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.choose__asked { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--danger-text); }
 .choose__by { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
 .choose__by > :first-child { flex: 1 1 200px; }
 .choose__list { max-height: 320px; overflow-y: auto; }

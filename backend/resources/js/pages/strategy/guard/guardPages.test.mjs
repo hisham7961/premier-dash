@@ -41,6 +41,32 @@ test('a late guardian, one that is off, late data and what is withheld are each 
     view.close();
 });
 
+test('those that are off are one list, and one of our own books says so only among those of connected sources', async () => {
+    const { data } = fixture('guard');
+    assert.doesNotMatch((await open('/strategy/guardians?entity=7')).text(), /It looks at our own books/);
+    const treasury = { ...data.guardians.find((one) => !one.is_on), key: 'treasury', is_connected: true, name: { key: 'x', text: 'Treasury guardian', text_ar: 'x' } };
+    const text = (await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, guardians: [...data.guardians, treasury] } } })).text();
+    assert.match(text, /They look at the sources that were connected[\s\S]*Treasury guardian[\s\S]*Supplier guardian[\s\S]*It looks at our own books/);
+    assert.equal(text.match(/It looks at our own books/g).length, 1);
+});
+
+test('what a guardian found before it was turned off stays open beside its name, with the day it last looked', async () => {
+    const { data } = fixture('guard');
+    const guardians = data.guardians.map((one) => (one.is_on ? one : { ...one, looked_at: '2026-10-18T15:00:00Z', open: { high: 1, medium: 3 }, put_off: { high: 1 } }));
+    const view = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, guardians } } });
+    assert.match(view.text(), /Supplier guardian[\s\S]*Last looked Oct 18, 2026[\s\S]*High 1[\s\S]*Medium 3[\s\S]*One is put off or muted/);
+    view.close();
+});
+
+test('while incidents are held back from a reader, no guardian is said to have found nothing', async () => {
+    const { data } = fixture('guard');
+    const none = data.guardians.map((one) => ({ ...one, is_on: true, looked_at: '2026-12-01T06:00:00Z', open: {} }));
+    const told = async (withheld) => (await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, withheld, guardians: none } } })).text();
+    assert.doesNotMatch(await told(2), /Nothing open/);
+    assert.match(await told(2), /Nothing that you may see/);
+    assert.match(await told(0), /Nothing open/);
+});
+
 test('what was put off is said beside nothing open, and an answer a reader may not see says so', async () => {
     const { data } = fixture('guard');
     const calm = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, open: {}, put_off: { critical: 1 }, withheld: 0, guardians: data.guardians.map((one) => ({ ...one, open: {}, put_off: {} })) } } });

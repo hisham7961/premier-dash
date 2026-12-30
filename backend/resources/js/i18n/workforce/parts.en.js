@@ -120,7 +120,7 @@ export default {
             from_on: 'From', until_on: 'Until', leads: 'Leads', manages: 'Manages', reviews: 'Reviews', desk: 'Desk',
         },
     },
-    choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.' },
+    choose: { find: 'Name, title or department', kind: 'Who is shown', all: 'All', ai: 'AI employees', human: 'Colleagues', nobody: 'Nobody works in this office yet.', noneFound: 'Nobody fits these words.', needed: 'Choose somebody first.' },
     rest: {
         choose: 'What is put to rest', chooseFirst: 'Choose it first.', reading: 'Working out what would stand still',
         would: 'What would stand still', goesOn: 'What goes on', cannot: 'What cannot be called back', warnings: 'Read before you go on', nothing: 'Nothing is under way in it now.',

@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../kit/kit.dart';
+
 import '../../../../core/money.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
@@ -48,4 +50,15 @@ String amountIn(BuildContext context, Object? unit, Object? taken) {
 
   // Cut and not rounded, as everywhere: what was read is never told as more than it was.
   return amount(context, cutTo(size, size == size.roundToDouble() ? 0 : 1), name);
+}
+
+/// A figure with words between its digits, as "51 of 6,000": it reads the way of the language, where digits alone run from
+/// left to right.
+class SaidFigure extends StatelessWidget {
+  const SaidFigure(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Text(words, style: FigureSize.row.style(context));
 }

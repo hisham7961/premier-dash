@@ -380,6 +380,8 @@ test('an employee is dressed with the state it was read in, and a person dresses
     const one = { id: 13, kind: 'standard', name: 'Majed', name_ar: 'ماجد', title: 'Accountant', title_ar: 'محاسب', look: { cast: 'w03', cloth: 'navy', accent: 'white' }, lock_version: 6 };
     const page = await open('/workforce/employees/13/look', { [`${O}/deployments/13`]: { data: one }, [`PUT ${O}/deployments/13/look`]: ({ body }) => ({ data: { ...one, look: body?.look ?? one.look, lock_version: 7 } }) });
     assert.match(page.text(), /Appearance of Majed/);
+    // The title says whose look it is, and the line with the way back does not say it again.
+    assert.equal(page.text().split('Majed').length - 1, 1);
     await wearBurgundy(page);
     await page.fire(page.all('form').at(-1), 'submit');
     assert.deepEqual(sent(page).at(-1), ['PUT', `${O}/deployments/13/look`, { lock_version: 6, look: { cast: 'w03', cloth: 'burgundy', accent: 'white' } }]);

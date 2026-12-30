@@ -247,6 +247,7 @@ function editModel(model) {
 }
 
 function editProfile(profile) {
+    isReordered.value = false;
     editing.value = { kind: 'profile', id: profile?.id ?? null };
     draftErrors.value = {};
     draft.value = profile
@@ -277,12 +278,17 @@ const addable = computed(() => modelOptions.value.filter(({ value }) => !(draft.
 function askAlso(id) {
     if (id) draft.value.models = [...draft.value.models, id];
 }
+/** The dialog sees what is typed and chosen; the order is pressed, and it is told of that here. */
+const isReordered = ref(false);
+
 function askEarlier(at) {
+    isReordered.value = true;
     const order = [...draft.value.models];
     [order[at - 1], order[at]] = [order[at], order[at - 1]];
     draft.value.models = order;
 }
 function askNoMore(at) {
+    isReordered.value = true;
     draft.value.models = draft.value.models.filter((id, index) => index !== at);
 }
 
@@ -600,7 +606,7 @@ onMounted(async () => {
         -->
         <ActDialog
             :open="editing !== null"
-            holds
+            :holds="editing?.kind === 'profile' && isReordered"
             :title="editorTitle"
             :body="editorSays"
             :action="t('app.save')"
@@ -704,7 +710,7 @@ onMounted(async () => {
             :body="verifying?.mock ? t('ai.models.verifyMock') : t('ai.models.verifyBody', { provider: verifying?.provider ?? '' })"
             :action="t('ai.models.verify')"
             :busy="verifyBusy"
-            :disabled="verifying !== null && !verifying.mock && confirmName !== verifying.gateway_name"
+            :missing="verifying !== null && !verifying.mock && confirmName !== verifying.gateway_name"
             @close="verifying = null"
             @done="verify"
         >
@@ -738,6 +744,7 @@ onMounted(async () => {
 .node button :deep(svg) { flex: none; color: var(--text-3); }
 html[dir='rtl'] .node button :deep(svg) { transform: scaleX(-1); }
 /* The whole of a node is the press. */
+.node button { position: static; }
 .node button::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
 .node button:hover::after { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .node button:focus-visible { outline: none; }
