@@ -18,7 +18,7 @@ const props = defineProps({
     /** What is told of a record under its name: its kind, its days, whose it is. It is read every time and stays in sight. */
     subtitle: { type: [String, Array], default: null },
     /** What a page is there for, the same on every visit: behind the mark. A `subtitle` alone on a page of no record is taken for it. */
-    purpose: { type: String, default: null },
+    purpose: { type: [String, Array], default: null },
     /** The subtitle is about what is on the page now and not about the page: it stays in sight. Of a record it always does. */
     subtitleStays: { type: Boolean, default: false },
     showRange: { type: Boolean, default: false },
