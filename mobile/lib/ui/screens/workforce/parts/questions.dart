@@ -259,30 +259,34 @@ class _InStepsState extends State<_InSteps> {
           children: [
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
-            AskHead(
-              step.title,
-              at: _at,
-              of: steps.length,
-              note: widget.note,
-              made: widget.grows?.call(context, _answers),
-            ),
-            Tile(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [
-                  if (step.note case final words?) ProseText(words),
-                  StepFields(
-                    key: ValueKey(_at),
-                    asks: step.asks,
-                    answers: _answers,
-                    errors: _errors,
-                    onChanged: (name, answer) => _say(step, name, answer),
-                  ),
-                ],
+            Sides([
+              AskHead(
+                step.title,
+                at: _at,
+                of: steps.length,
+                note: widget.note,
+                made: widget.grows?.call(context, _answers),
               ),
-            ),
-            ...step.beneath,
+              Aside(
+                Tile(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: [
+                      if (step.note case final words?) ProseText(words),
+                      StepFields(
+                        key: ValueKey(_at),
+                        asks: step.asks,
+                        answers: _answers,
+                        errors: _errors,
+                        onChanged: (name, answer) => _say(step, name, answer),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              ...step.beneath,
+            ]),
           ],
         ),
       ),

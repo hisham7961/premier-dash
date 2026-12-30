@@ -4,6 +4,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A study of a night cream, 115 lines: about it, summary, outcome, ways, amounts, what they rest on, each under its own black head, where the word of the part stood bold before every line."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What came of this study?",
+      "leads": "the outcome, under what it is about",
+      "why": "Ways, amounts and what they rest on follow as parts, each with its name, as on the page of the study"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:Portfolio.export": {

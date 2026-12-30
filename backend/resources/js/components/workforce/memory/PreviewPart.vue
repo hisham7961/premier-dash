@@ -4,7 +4,6 @@ import { computed, ref } from 'vue';
 import FactList from '../../legal/FactList.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import KnownRow from './KnownRow.vue';
-import NothingYet from '../../legal/NothingYet.vue';
 import QuestionForm from './QuestionForm.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
@@ -18,6 +17,8 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** `meta` of the list: the employees one may choose. */
     meta: { type: Object, default: null },
+    /** What is remembered, by name: something to ask about for a reader who has no question yet. */
+    subjects: { type: Array, default: () => [] },
 });
 
 const { t, tn, locale } = useI18n();
@@ -45,13 +46,11 @@ const facts = computed(() => [
 
 <template>
   <div class="part">
-    <p class="lead">{{ word('subtitle') }}</p>
-    <QuestionForm id="preview-about" :about="filters.about" :label="word('about')" :action="word('show')" :busy="isAsked && shown.state.value === 'loading'" @ask="set({ about: $event, who, tongue })">
+    <QuestionForm id="preview-about" :title="t('workforce.memory.parts.preview')" :says="word('subtitle')" :begin="isAsked ? null : word('begin')" :subjects="subjects" :about="filters.about" :label="word('about')" :action="word('show')" :busy="isAsked && shown.state.value === 'loading'" @ask="set({ about: $event, who, tongue })">
       <UiField :label="word('who')" for-id="preview-who"><UiSelect id="preview-who" v-model="who" :options="askers" /></UiField>
       <UiField :label="word('language')" for-id="preview-tongue"><UiSelect id="preview-tongue" v-model="tongue" :options="tongues" /></UiField>
     </QuestionForm>
-    <NothingYet v-if="!isAsked" :text="word('begin')" />
-    <WorkforceRegion v-else :title="word('results')" :resource="shown" :is-empty="() => told.items.length === 0" :empty="told?.why_nothing ? word(`why.${told.why_nothing}`) : word('nothing')">
+    <WorkforceRegion v-if="isAsked" :title="word('results')" :resource="shown" :is-empty="() => told.items.length === 0" :empty="told?.why_nothing ? word(`why.${told.why_nothing}`) : word('nothing')">
       <p class="unsent" role="status">{{ word('notSent') }}</p>
       <FactList class="facts" :facts="facts" />
       <ul class="items">
@@ -67,7 +66,6 @@ const facts = computed(() => [
 
 <style scoped>
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .unsent { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); font-weight: 500; color: var(--info-text); background: var(--info-tint); border-radius: var(--radius-sm); }
 .facts { max-width: 46rem; margin-block-end: var(--space-4); }
 .items { list-style: none; margin: 0 0 var(--space-4); padding: 0; }

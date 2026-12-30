@@ -36,7 +36,7 @@ const others = computed(() => props.beginWith.slice(1));
       <p>{{ word('thenBegin') }}</p>
       <ul>
         <li v-for="one in others" :key="one.id">
-          <span><OpenableName :to="incidentAt(one.id)">{{ isolateFigures(said(one.title)) }}</OpenableName><small>{{ said(one.because_said) }}</small></span>
+          <span><OpenableName :to="incidentAt(one.id)">{{ isolateFigures(said(one.title)) }}</OpenableName><small><strong>{{ t(`strategy.parts.severity.${one.severity}`) }}</strong> {{ said(one.because_said) }}</small></span>
           <details v-if="one.with.length > 0"><summary>{{ tn('strategy.guard.guardians.withIt', one.with.length) }}</summary><ul><li v-for="other in one.with" :key="other.id"><OpenableName :to="incidentAt(other.id)">{{ isolateFigures(said(other.title)) }}</OpenableName></li></ul></details>
         </li>
       </ul>
@@ -55,5 +55,6 @@ const others = computed(() => props.beginWith.slice(1));
 .begin .begin__then p { margin-block-end: var(--space-1); font-size: var(--type-1); }
 .begin__then > ul > li { padding-block: var(--space-2); border-block-start: 1px solid color-mix(in srgb, currentcolor 28%, transparent); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .begin small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); }
+.begin small strong { margin-inline-end: var(--space-1); font-weight: var(--weight-lead); }
 .begin .begin__note { margin: auto 0 0; padding-block-start: var(--space-4); font-size: var(--type-1); }
 </style>

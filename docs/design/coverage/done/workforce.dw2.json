@@ -64,6 +64,50 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:workforce.memory.act.addTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The one act at the end of the row of pages: what it is and its words come first, whose it is next, the days last"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.memory.act.approveTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Opens from the lime piece where the whole words stand, and from each row that waits, so that nobody opens a page to approve"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.memory.act.refuseTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Stands quietly beside Approve on the lime piece and names what is refused in its title, with room for a note"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.memory.terms.title": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Opened from the kind itself under the way it shares with others; three fields, and what a change does is said beside the button"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "filter:HeardPart": {
     "rethought": {
       "by": "dw2",
@@ -81,7 +125,9 @@
     "rethought": {
       "by": "dw2",
       "on": "2026-12-30",
-      "why": "Its first field, the state, became the four presses over the days, so that the rest of the fields narrow what the drawing shows and not whether it waits."
+      "why": "Its first field, the state, became the four presses over the days, so that the rest of the fields narrow what the drawing shows and not whether it waits. Opened by the owner.",
+      "question": "Whose reviews, of which kind and with which verdict?",
+      "leads": "The first field that narrows the dots and the rows together, beside the one press that lets go of all."
     },
     "seen": {
       "by": "dw2",
@@ -95,6 +141,61 @@
       "question": "Which of them, by their state?",
       "leads": "The state chosen now",
       "why": "One choice, the state; at a desk beside the tabs, in a hand under the hours until the list is narrowed. Opened by the owner, choosing On"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Arches": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Things whose reach is nested, a bead for each at its day along its arch, so that near and far, old and new are seen at once"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/KnowledgeRow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The words are read at the size of text under their name; whose they are moved to the heading, the rest is one line with commas"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/KnownRow": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The answer is larger than its name, its source and day are one line, and two that contradict stand side by side"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/TermsPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "A table of the same words in seven rows became one way drawn for all kinds that share it, the kinds under it by name"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/memory/WhoHolds": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "Reach is nested, so it is drawn as arches one within the other, with time from left to right along each of them"
     },
     "seen": {
       "by": "dw2",
@@ -347,6 +448,17 @@
       "on": "2026-12-30"
     }
   },
+  "tabs:MemoryPage.part": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "why": "The five parts stay in one row over the lead, and each opens with a piece of its own: arches, question, log by days, terms as a way"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    }
+  },
   "tabs:SchedulesPage.tab": {
     "rethought": {
       "by": "dw2",
@@ -382,6 +494,20 @@
         "looked": "the owner, by The whole installation"
       }
     }
+  },
+  "web:workforce.memory": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-30",
+      "question": "What do my employees remember, who is told of it, and what waits for my word?",
+      "leads": "Three arches round the number in use: company, departments, employees, a bead for each thing on the day it was seen",
+      "why": "The five cards of layers became one drawing with its three presses; what waits came out of a tab onto lime with its words and Approve; the rows stand under whose they are"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-30"
+    },
+    "with": {}
   },
   "web:workforce.models": {
     "rethought": {

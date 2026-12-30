@@ -5,9 +5,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/strategy/strategy_desk.dart';
+import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../center/center_nav.dart';
+import '../center/purposes.dart';
 import '../named_pages.dart';
 import '../search_screen.dart';
 import 'strategy_links.dart';
@@ -40,6 +42,7 @@ class StrategyNav extends StatelessWidget {
     current: entryOf(current),
     auth: auth,
     filters: filters,
+    purpose: purposeOf(Strings.of(context), current, under: entryOf(current)),
     marks: marks,
     isNamedAbove: isNamedAbove && current.isEntry,
     search: (
