@@ -65,7 +65,9 @@
 - `CenterSwitch` is shared with the settings of the connected companies: the word On or Off leads, `Switch.adaptive` in each row asks first and stands where it stood until the answer is there.
 - A question of the onboarding is found by `_idOf`, never by `indexOf`: `rowsOf` makes new maps each time.
 
-**Proofs nobody has read yet:** 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+
+**Not looked at in a picture yet:** StrategySettingsScreen at 360 with large text and on a tablet; the sheets of turning, of the purpose and of an answer; HealthScreen withheld or without a score; InitiativesScreen narrowed, or with no plan; all four for a reader who may do nothing.
 
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 
