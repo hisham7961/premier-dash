@@ -17,6 +17,13 @@
       "words": "The question with the request under it, a note that may stay empty, and that a changed step asks again; opened on 401 in the dark."
     }
   },
+  "dialog:BudgetsPage.act": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Approve, turn down and end show the budget whole over their question, so that the yes is given to what was read; approving says nothing is approved if it was changed since."
+    }
+  },
   "dialog:StopDialog": {
     "rethought": {
       "by": "dw0",
@@ -33,6 +40,13 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Pause and stop differ in title, sentence and what is said at the red act: one goes on later, the other never by itself."
+    }
+  },
+  "dialog:file.title": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One choice, the format, and beside the press which month and which split goes into the file and that rights are asked again; seen on a desk and as a sheet at 390."
     }
   },
   "dialog:useMeetingActs.asks": {
@@ -151,6 +165,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 pressed Do not accept it on project 3, in Arabic light at 1440 and English dark at 390, and closed it without sending"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What is wrong with the result is asked for, and before the red press it says that the project ends and that a change of the plan has it done again."
     }
   },
   "dialog:workforce.chief.acts.decide_yes": {
@@ -169,6 +188,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 pressed Accept the result on project 3, added a step, in Arabic light at 1440 and English dark at 390, and closed it without sending"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Accept the result names the project under its title, offers steps to add and says beside the press that the project is finished with it and that steps become work."
     }
   },
   "dialog:workforce.chief.acts.outcome": {
@@ -183,7 +207,12 @@
       "by": "dw0",
       "on": "2026-12-30"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was expected of the project is read under its name before Did it come true is answered; the answer given earlier stands in its boxes."
+    }
   },
   "dialog:workforce.chief.acts.refuse": {
     "rethought": {
@@ -201,6 +230,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 pressed Refuse the plan on project 5, in English dark at 1440 and Arabic light at 390, and closed it without sending"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Refuse the plan names Saudi Arabia, yes or no, asks why and says that the project ends and nothing of it begins."
     }
   },
   "dialog:workforce.chief.acts.without": {
@@ -260,6 +294,27 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "The five things it took from the request stand filled in, kind first, and what is put right makes the plan again; the button says so."
+    }
+  },
+  "dialog:workforce.cost.budgets.changeTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "For what, how much, whom it pays and why are in sight and filled from the budget in force; six more wait behind a line that names them; the foot says it takes the place of the old one and what was spent stays counted."
+    }
+  },
+  "dialog:workforce.cost.lines.billTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The call is named under the title, the estimate stands at the box of the amount it replaces, and the receipt is asked for beside it."
+    }
+  },
+  "dialog:workforce.gov.emergency.liftTitle": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Whom it lets go on is in the title, the reason is asked for once, and the foot says that nothing begins by this alone and every right and budget is asked again."
     }
   },
   "dialog:workforce.office.legend.title": {
@@ -928,6 +983,13 @@
       "words": "A wide search by name or title and one choice of standing, between the count of 28 and its rows."
     }
   },
+  "filter:MonthPicker": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "December 2026 is a pill of the bar beside the office on the month and on the calls, and leaves the first row to the figure."
+    }
+  },
   "filter:MonthsPart": {
     "rethought": {
       "by": "dw0",
@@ -962,6 +1024,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 opened it at 390 in Arabic dark and English light and at 1440 in Arabic light: the list opens under its pill and hides neither the names nor the first figures"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The last 30 days is the third pill of the bar on a desk, and the table of what was counted follows it without a row of its own."
     }
   },
   "filter:ProjectsPage": {
@@ -1293,6 +1360,41 @@
       "words": "Clock, double ring, pause bars and broken ring stay apart at 16 px on glass, on lime and over a portrait"
     }
   },
+  "part:workforce/cost/BudgetCard": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "In the lime piece the amount is the largest word with its share of the office drawn under it; in a window it stands plain, without acts; in an opened row without its name, which is over it already."
+    }
+  },
+  "part:workforce/cost/CostLine": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One call read on one line: the face of the employee, what for, a bar and the amount; one chevron opens who was paid and the receipt."
+    }
+  },
+  "part:workforce/cost/CostTabs": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The month, budgets, what was paid for, workload: four words under the bar on every page of the costs, the open one underlined, all in sight at 390."
+    }
+  },
+  "part:workforce/cost/RoomOfEach": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Twenty employees in three columns with a ring for a free place and an amber disc for what waits; the key at the foot names the marks, the skills open by name."
+    }
+  },
+  "part:workforce/cost/StagesDrawn": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Stages stand in the order work goes through them, open rings for what has not begun and filled ones after; at 390 they turn into rows and keep their words whole."
+    }
+  },
   "part:workforce/gov/DecidesPart": {
     "judged": {
       "by": "judge-dw0",
@@ -1323,6 +1425,27 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    }
+  },
+  "part:workforce/gov/HoldRow": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What rests, why in the words of whoever stopped it, and the press that lets it go on in the same row; who asked and when opens under one chevron."
+    }
+  },
+  "part:workforce/gov/PutToRest": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Each step says what stands still and what goes on before its press; what costs money stands apart in a dashed frame, for it is a stop of another kind."
+    }
+  },
+  "part:workforce/gov/SwitchList": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Research, provider and model in two columns, each with its one switch; that all of them run is one line under them and no four green words."
     }
   },
   "part:workforce/gov/WaitingByCenter": {
@@ -2528,6 +2651,13 @@
       "words": "Reviews 46 and 20, Arabic and English, dark and light, 1440 and 390"
     }
   },
+  "part:workforce/quality/GiveReview": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The verdict, a note that its maker will read and the one black press, on lime beside the result it is about; the sentence over it asks to read first."
+    }
+  },
   "part:workforce/quality/MeasureTable": {
     "rethought": {
       "by": "dw0",
@@ -2544,6 +2674,11 @@
       "by": "dw0",
       "on": "2026-12-30",
       "words": "dw0 opened How each is counted on the performance of Khalid, in Arabic and English, light and dark, 1440 and 390"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Opened under How each is counted: ten measures, each with the sentence of its way of counting, the result as counts and a word only where it was not verified; Verified is said once at the foot."
     }
   },
   "part:workforce/quality/MeasuresDrawn": {

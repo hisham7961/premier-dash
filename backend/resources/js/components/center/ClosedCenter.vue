@@ -4,7 +4,6 @@
  * some of its books, no company is theirs, or a page of several companies waits for somebody to name them.
  */
 import { computed, ref } from 'vue';
-import OpenableLink from '../legal/OpenableLink.vue';
 import SeveralCompanies from './SeveralCompanies.vue';
 import StateBlock from '../StateBlock.vue';
 import UiButton from '../UiButton.vue';
@@ -46,12 +45,8 @@ const said = computed(() => ({
 
 <template>
   <StateBlock :state="said[0]" page :title="say(said[1])" :body="say(said[2])">
-    <OpenableLink v-if="['off', 'offForOne'].includes(why) && mayTurn" class="closed__way" :to="settings">{{ t('strategy.web.closed.toSettings') }}</OpenableLink>
-    <UiButton v-if="why === 'choose'" size="sm" variant="primary" @click="choosing = true">{{ t('strategy.web.several.choose') }}</UiButton>
+    <UiButton v-if="['off', 'offForOne'].includes(why) && mayTurn" variant="primary" :to="opens(settings)">{{ t('strategy.web.closed.toSettings') }}</UiButton>
+    <UiButton v-if="why === 'choose'" variant="primary" @click="choosing = true">{{ t('strategy.web.several.choose') }}</UiButton>
     <SeveralCompanies v-if="choosing" :store="store" @close="choosing = false" />
   </StateBlock>
 </template>
-
-<style scoped>
-.closed__way { display: inline-flex; align-items: center; min-height: 40px; color: var(--brand-ink); font-weight: 500; }
-</style>

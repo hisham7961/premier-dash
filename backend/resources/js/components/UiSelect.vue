@@ -77,6 +77,8 @@ useNarrowingControl({ el: box, label: () => box.value?.labels?.[0]?.textContent?
     text-overflow: ellipsis;
     cursor: pointer;
 }
+/* As large as what is typed beside it, and no browser of a phone draws the page nearer to read it. */
+@media (pointer: coarse) { .select { font-size: var(--type-3); } }
 .select:hover:not(:disabled) { background-color: var(--well-lit); }
 .select:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); border-radius: var(--corner-inner); box-shadow: var(--halo); }
 .select--wrong { border-color: var(--critical); background-color: color-mix(in srgb, var(--critical) 7%, transparent); }

@@ -50,8 +50,9 @@ const parts = computed(() => props.block.parts.map((part, at) => ({
 
 <style scoped>
 .shares { container-type: inline-size; display: grid; gap: var(--space-3); }
-.shares__whole { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.shares__whole strong { font-weight: var(--weight-name); color: var(--text); }
+/* What the parts add up to is what the block is about: its figure leads, and the bar divides it. */
+.shares__whole { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.shares__whole strong { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-figure); color: var(--text); }
 .shares__bar { display: flex; gap: var(--space-1); height: 18px; overflow: hidden; border-radius: var(--corner-mark); }
 .shares__part { flex: 0 1 0; min-width: 3px; background: var(--colour); }
 .shares__part--none { background: repeating-linear-gradient(135deg, var(--colour) 0 3px, transparent 3px 6px); }

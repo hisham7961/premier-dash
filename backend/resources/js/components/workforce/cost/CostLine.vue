@@ -6,7 +6,6 @@ import OneLine from '../shared/OneLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
 import UiButton from '../../UiButton.vue';
-import UiIcon from '../../UiIcon.vue';
 import { calledIn, pageOfEmployee, pageOfOrder, written } from '../../../lib/workforce/cost.js';
 import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
@@ -48,13 +47,13 @@ const facts = computed(() => [
     </template>
     <template #end>
       <span class="amount">
-        <span class="amount__bar" aria-hidden="true"><Stretch v-if="share > 0" :look="row.state === 'charged' ? 'full' : 'open'" :hue="row.state === 'charged' ? 'azure' : 'amber'" :round="5" :style="{ inlineSize: `max(4px, ${share}%)` }" /></span>
+        <span class="amount__bar" aria-hidden="true"><Stretch v-if="share > 0" :look="row.state === 'charged' ? 'full' : 'open'" hue="coral" :round="5" :style="{ inlineSize: `max(4px, ${share}%)` }" /></span>
         <b><MoneyText :value="row.amount" currency="USD" :decimals="digits" /></b>
         <small v-if="row.state !== 'charged'">{{ say(`states.${row.state}`) }}</small>
       </span>
     </template>
     <div class="more">
-      <details><summary>{{ say('details') }}<UiIcon name="down" :size="14" /></summary><dl><div v-for="[name, value] in facts" :key="name"><dt>{{ name }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl></details>
+      <details><summary>{{ say('details') }}</summary><dl><div v-for="[name, value] in facts" :key="name"><dt>{{ name }}</dt><dd>{{ isolateFigures(value) }}</dd></div></dl></details>
       <UiButton v-if="mayBill && row.takes_a_bill" size="sm" @click="emit('bill')">{{ say(row.billed_at ? 'mend' : 'bill') }}</UiButton>
     </div>
   </OneLine>
@@ -65,11 +64,10 @@ const facts = computed(() => [
 .amount__bar { display: block; block-size: 14px; }
 .amount__bar > * { block-size: 100%; }
 .amount b { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
-.amount small { grid-column: 2; font-size: var(--type-1); color: var(--amber-ink); }
+.amount small { grid-column: 2; font-size: var(--type-1); color: var(--text-2); }
 .more { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .more details { flex: 1 1 auto; }
-.more summary { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 32px; font-size: var(--type-1); color: var(--text-2); cursor: pointer; list-style: none; }
-.more summary::-webkit-details-marker { display: none; }
+.more summary { display: inline-flex; align-items: center; min-block-size: 32px; font-size: var(--type-1); color: var(--text-2); }
 .more dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding-block: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .more dt { color: var(--text-3); }
 .more dd { margin: 0; overflow-wrap: anywhere; }
