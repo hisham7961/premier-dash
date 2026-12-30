@@ -12783,6 +12783,7 @@ const Map<String, String> _en = {
   'legal.industries.coverage.title': 'What has been researched',
   'legal.industries.coverage.note': 'A country or an activity with no rules has not been researched. It does not mean that nothing applies.',
   'legal.industries.coverage.none': 'No country is on record yet.',
+  'legal.industries.coverage.nowhere': 'Not researched in any country',
   'legal.industries.coverage.approvedFor': 'Approved rules about {n} activities',
   'legal.industries.coverage.approvedForOne': 'Approved rules about {n} activity',
   'legal.industries.coverage.noneApproved': 'No activity researched',
@@ -28631,6 +28632,7 @@ const Map<String, String> _ar = {
   'legal.industries.coverage.note':
       'الدولة أو النشاط الذي لا قواعد له لم يُبحث بعد، ولا يعني ذلك أنه لا شيء يسري.',
   'legal.industries.coverage.none': 'لا توجد دول مسجَّلة بعد.',
+  'legal.industries.coverage.nowhere': 'لم تُبحث في أي دولة',
   'legal.industries.coverage.approvedFor': 'قواعد معتمدة عن {n} نشاط',
   'legal.industries.coverage.approvedForMany': 'قواعد معتمدة عن {n} نشاطاً',
   'legal.industries.coverage.approvedForOne': 'قواعد معتمدة عن نشاط واحد',

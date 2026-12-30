@@ -93,12 +93,12 @@ const cost = computed(() => {
 const looks = computed(() => (mayPrepare.value && one.value.is_on && !one.value.is_waiting_to_look ? [{ key: 'look', label: word('look'), said: word('looks') }] : []));
 function setHow() {
     const { settings } = one.value;
-    dialog.ask({ title: word('settings'), body: [word('settingsBody'), cost.value].filter(Boolean).join(' '), held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
+    dialog.ask({ title: word('settings'), about: said(one.value.name), body: [word('settingsBody'), cost.value].filter(Boolean).join(' '), held: settings, said: word('saved'), fields: watchingFields({ word, t, people: people.value, settings }), send: (body) => center.put(path.value, watchingBody(body, settings)) }, 'how');
 }
 function askWhat() {
     const { settings } = one.value;
     dialog.ask({
-        title: word('limits'), body: word('approvalBody'), size: 'lg', held: lookingHeld(settings), action: word('adopt'), said: word('requested'),
+        title: word('limits'), about: said(one.value.name), body: [word('approvalBody'), word('limitsWithin')].join(' '), size: 'lg', held: lookingHeld(settings), action: word('adopt'), said: word('requested'),
         fields: lookingFields({ word, t, settings, locale: locale.value }), send: (body) => center.post(`${path.value}/proposals`, lookingBody(body, settings)),
     }, 'what');
 }

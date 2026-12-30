@@ -164,7 +164,6 @@ class MoneyOfEach extends StatelessWidget {
           () {
             String? amount(String line) =>
                 amountSaid(strings, one.more?[line], one.more?['currency']);
-            final figures = mapOrNull(one.more?['figures']);
 
             return FoldRow(
               name: isolated('${one.option['name']}'),
@@ -172,38 +171,56 @@ class MoneyOfEach extends StatelessWidget {
               about: one.more == null
                   ? word('nobody')
                   : '${word('base')}: ${amount('base') ?? word('nobody')}',
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.three,
-                children: [
-                  if (one.more != null)
-                    Pairs([
-                      for (final line in const ['worst', 'best', 'lowest_cash'])
-                        (
-                          word(line),
-                          amount(line) ?? word(line == 'lowest_cash' ? 'nobody' : 'noCase'),
-                        ),
-                    ]),
-                  if (one.change case final change?) ...[
-                    ProseText(
-                      '${word('change')}. ${word('changeNote')}',
-                      style: context.type.bodySmall,
-                    ),
-                    FactValue({
-                      'figure': {'metric': change['then'], 'kind': 'money'},
-                      if (change['waits'] case final waits? when waits != false)
-                        'why_none': {'text': word('waits')},
-                    }),
-                  ],
-                  if (figures?['cases'] != null)
-                    FoldRow(
-                      name: word('work', {'what': isolated('${one.option['name']}')}),
-                      within: (_) => ProjectFigures(figures!),
-                    ),
-                ],
-              ),
+              within: (_) => MoneyOfOption(one),
             );
           }(),
+      ],
+    );
+  }
+}
+
+/// The money of one option: what it comes to in a bad and a good case, what its levers would do, and the whole calculation.
+class MoneyOfOption extends StatelessWidget {
+  const MoneyOfOption(this.one, {super.key, this.isWhole = false});
+
+  final ({Json option, Json? more, Json? change}) one;
+
+  /// With the likely case, where no line over it says it.
+  final bool isWhole;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = BoardWords(context);
+    final strings = words.strings;
+    String word(String key, [Json? args]) => words('money.$key', args);
+    String? amount(String line) => amountSaid(strings, one.more?[line], one.more?['currency']);
+    final figures = mapOrNull(one.more?['figures']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        if (one.more != null)
+          Pairs([
+            for (final line in [if (isWhole) 'base', 'worst', 'best', 'lowest_cash'])
+              (
+                word(line),
+                amount(line) ?? word(const {'worst', 'best'}.contains(line) ? 'noCase' : 'nobody'),
+              ),
+          ]),
+        if (one.change case final change?) ...[
+          ProseText('${word('change')}. ${word('changeNote')}', style: context.type.bodySmall),
+          FactValue({
+            'figure': {'metric': change['then'], 'kind': 'money'},
+            if (change['waits'] case final waits? when waits != false)
+              'why_none': {'text': word('waits')},
+          }),
+        ],
+        if (figures?['cases'] != null)
+          FoldRow(
+            name: word('work', {'what': isolated('${one.option['name']}')}),
+            within: (_) => ProjectFigures(figures!),
+          ),
       ],
     );
   }
@@ -370,7 +387,7 @@ class OpenPoints extends StatelessWidget {
             within: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final task in work) _Task(task, words: words),
+                for (final task in work) GivenWork(task, words: words),
                 if (gives)
                   WordLink.on(
                     words('form.task'),
@@ -446,8 +463,8 @@ class OpenPoints extends StatelessWidget {
 }
 
 /// Work that was given out: for whom and until when, with a teal light once it is done.
-class _Task extends StatelessWidget {
-  const _Task(this.one, {required this.words});
+class GivenWork extends StatelessWidget {
+  const GivenWork(this.one, {super.key, required this.words});
 
   final Json one;
   final BoardWords words;
