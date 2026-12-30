@@ -363,6 +363,18 @@ test('a language the application does not have is not applied', async () => {
     assert.equal(globalThis.localStorage.getItem('premier.locale'), null);
 });
 
+test('a name that ends in a stop closes the sentence it stands at the end of, where both are read one way', async () => {
+    const i18n = await tab(null, 'en'), company = '\u2068Cedarline Trading Company W.L.L.\u2069';
+    assert.equal(i18n.t('legal.outside.recordedBy', { name: company }), `Recorded by ${company}`);
+    assert.equal(i18n.t('legal.outside.recordedBy', { name: 'Cedarline Trading' }), 'Recorded by Cedarline Trading.');
+    // In the middle of a sentence nothing changes, and a name in the other script leaves the sentence its own stop.
+    assert.equal(i18n.t('legal.frame.everyCompanyNotYours', { company: 'خط الأرز ش.م.ك.م.' }), 'Reading several companies at once takes a permission you do not have. This shows خط الأرز ش.م.ك.م..');
+
+    i18n.useI18n().setLocale('ar');
+    assert.equal(i18n.t('legal.outside.recordedBy', { name: company }), `سجّله ${company}.`);
+    assert.equal(i18n.t('legal.outside.recordedBy', { name: 'خط الأرز ش.م.ك.م.' }), 'سجّله خط الأرز ش.م.ك.م.');
+});
+
 test('a stored value that is not a language is ignored', async () => {
     const i18n = await tab('klingon', 'en');
     assert.equal(i18n.locale.value, 'en');
