@@ -121,6 +121,19 @@
     },
     "with": {}
   },
+  "filter:InitiativesPage": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Do I want all the work, or only what is late, held up or not finished?",
+      "leads": "What is chosen, as one more pill beside the company in the bar",
+      "why": "Four tabs on a row of their own became a pill of the bar, so that the months begin right under the frame; where nothing is like that the page leads back to all"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/chances/ChanceBasis": {
     "rethought": {
       "by": "ds2",
@@ -242,6 +255,72 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/group/OptionStanding": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "State, reason and the decision stood in three places of the record of a use of capital; they are one piece beside its cash, and it takes the colour of its end once it is settled"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/group/OptionWaits": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The table never said which use of capital comes first; now the one asked for that begins first stands on lime with what its plan would leave, and the others that wait by name and sum"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/ForecastLead": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The rows of the table of forecasts became reaches on one scale, with the next one in large over them and a full dot where a period came in"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/ForecastTrust": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The table of how good the forecasts were became a dot for each that is over, and pressing a figure there brings it into the lead"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/WorkInFull": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One piece of work by its state: day and person in large, its milestones, what it waits for and what waits for it, then the rest as facts; lit only where this reader may note how far it is"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/WorkMonths": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The months of the plans in force, a row each to press: whole up to today, hatched ahead, dotted where a day has passed, threads to what waits, and in a hand the whole width under each name"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "steps:ChanceHistory": {
     "rethought": {
       "by": "ds2",
@@ -255,6 +334,19 @@
       "on": "2026-12-30"
     },
     "with": {}
+  },
+  "tabs:LaidOptions.by": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "By what do I want the sum spread: company, country or kind of work?",
+      "leads": "The company, which is what the order is about",
+      "why": "The three ways of spreading the proposal stand over the one bar they change and not as three tables under one another"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
   },
   "tabs:PipelinePage.view": {
     "rethought": {

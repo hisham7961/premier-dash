@@ -17,6 +17,8 @@ const props = defineProps({
     among: { type: Array, default: null },
     /** On the adviser's own pages, where who gave it and why it is there says enough. */
     own: { type: Boolean, default: false },
+    /** Where several of these lists stand beside each other, one says what is usual and the others do not. */
+    saysUsual: { type: Boolean, default: true },
 });
 
 const { t, locale } = useI18n();
@@ -65,7 +67,7 @@ const rows = computed(() => props.given.map((one) => {
 
 <template>
   <div class="given">
-    <ul>
+    <ul v-if="rows.length > 0">
       <li v-for="row in rows" :key="row.key">
         <div class="given__what">
           <p class="given__name"><OpenableName :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName><span v-if="row.state" class="given__state">{{ row.state }}</span></p>
@@ -78,12 +80,13 @@ const rows = computed(() => props.given.map((one) => {
         <div v-if="$slots.acts" class="given__acts"><slot name="acts" :given="row.of" /></div>
       </li>
     </ul>
-    <p v-if="unless" class="given__unless">{{ unless }}</p>
+    <p v-if="unless && saysUsual" class="given__unless">{{ unless }}</p>
   </div>
 </template>
 
 <style scoped>
 .given { container-type: inline-size; }
+.given ul + .given__unless { margin-block-start: var(--space-5); }
 .given ul { display: grid; gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .given li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: start; }
 .given p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
@@ -94,7 +97,6 @@ const rows = computed(() => props.given.map((one) => {
 .given .given__for { color: var(--text); }
 .given .given__by { font-size: var(--type-0); }
 .given__acts { margin-block-start: calc(var(--space-1) * -1); }
-.given .given__unless { margin-block-start: var(--space-5); }
 @container (min-width: 640px) { .given ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1080px) { .given ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

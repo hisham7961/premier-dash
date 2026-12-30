@@ -20,10 +20,10 @@ export const raising = ({ t, locale, entity, about = null }) => async () => {
         action: t('legal.portal.ask.act'),
         said: t('legal.portal.ask.said'),
         fields: [
-            { key: 'kind', type: 'choice', label: t('legal.portal.ask.kind'), options: meta.request_kinds.map((one) => ({ value: one.key, label: inLocale(one, 'name', locale) })), start: 'missing_data', required: true },
-            { key: 'needed_on', type: 'date', label: t('legal.portal.ask.neededOn') },
             { key: 'title', type: 'text', label: t('legal.portal.ask.what'), hint: t('legal.portal.ask.whatHint'), required: true, wide: true },
             { key: 'detail', type: 'long', label: t('legal.portal.ask.detail') },
+            { key: 'kind', type: 'choice', label: t('legal.portal.ask.kind'), options: meta.request_kinds.map((one) => ({ value: one.key, label: inLocale(one, 'name', locale) })), start: 'missing_data', required: true },
+            { key: 'needed_on', type: 'date', label: t('legal.portal.ask.neededOn') },
             ...(contacts.length > 0 ? [{ key: 'asked_of', type: 'choice', label: t('legal.portal.ask.of'), hint: t('legal.portal.ask.ofHint'), options: contacts.map(({ id, name }) => ({ value: id, label: name })) }] : []),
             ...(closings.length > 0 ? [{ key: 'closing_period_id', type: 'choice', label: t('legal.portal.ask.closing'), hint: t('legal.portal.ask.closingHint'), options: closings.map(({ id, name, books }) => ({ value: id, label: inOneLine([saidIn(name, locale), saidIn(books, locale)], locale) })) }] : []),
         ],
