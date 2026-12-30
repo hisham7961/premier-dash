@@ -286,7 +286,7 @@ export function composed(given, view) {
             const block = full.find(({ key }) => key === hint.bands.of);
             const isAll = saysNoMore(block, [block.columns[0].key, ...hint.bands.parts, ...(hint.bands.also ?? []), hint.bands.whole, hint.bands.share, hint.bands.note]);
 
-            return { opening: { register: block, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, says: hint.says ?? [], stands: null, isCounted: false, drawing: { kind: 'bands', block, ...bands } }, rest: blocks.filter((one) => !isTold(one) && !(isAll && one === block)) };
+            return { opening: { register: block, needs, asks: full.find(({ key }) => key === hint.asks) ?? null, says: hint.says ?? [], stands: null, isCounted: false, drawing: { kind: 'bands', block, ...bands, isWhole: isAll } }, rest: blocks.filter((one) => !isTold(one) && !(isAll && one === block)) };
         }
         // Rows that are held against what they allow, or laid along their days, open the page as that picture.
         const picture = register.kind === 'table' && hint.drawn?.kind ? NAMED[hint.drawn.kind](hint.drawn, { lead: null, tiles: [], blocks: full }) : null;
