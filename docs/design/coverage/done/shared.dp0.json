@@ -4,6 +4,56 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "All pages of the legal center in three columns on a desk with nearly no scrolling, groups kept whole, the page one stands on filled. On a phone two columns. Before, it was one long list to be scrolled through."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Where in this center is the page I need?",
+      "leads": "the search, with the keyboard in it already",
+      "why": "All pages of the center stand in whole groups on one sheet, so the row in the bar holds only the nearest"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:SettingsPage.turn": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What stops when this office goes off?",
+      "leads": "the office by its name, in the question itself",
+      "why": "It is asked under the door of the office, and that its pages close while every record stays is said beside the button"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:SettingsPage.turnCenter": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What stops when the whole center goes off?",
+      "leads": "what stops, before the reason is asked for",
+      "why": "The switch moved onto the piece that says whether the center works, and its question tells what closes and what is kept"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:app.leaving.title": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What do I lose if I go now?",
+      "leads": "what is left behind, by its name",
+      "why": "A sheet of ours stands where the browser asked: it names the page or dialog, and going on writing is its main way"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.handOver.title": {
@@ -11,6 +61,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A small sheet that asks one thing: who does this work. The work itself is named over the field, and the foot says where it will be found afterwards. When the people cannot be read it says that and lets one try again."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Who does this now?",
+      "leads": "the work by its name, then the one list of people",
+      "why": "One question on a small sheet; pressed without a person it says so at the list and does not turn grey"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.letter.approval.title": {
@@ -18,13 +79,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The letter and what will be sent stand before the question who agrees. On a phone what stood there before takes the whole width. One main button and one way back."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Shall this letter go out as it stands?",
+      "leads": "the letter itself, in its own words",
+      "why": "What will be sent stands before the question, and the way to say no is as near as the way to say yes"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "dialog:nav.map": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Opened from the rail and from the round button of a phone it is the same map: centers first, then pages, with a word at the foot that more lie below."
+      "why": "Opened from the rail and from the round button of a phone it is the same map: centers first, then pages, with a word at the foot that more lie below.",
+      "question": "Where in the house do I want to go?",
+      "leads": "the search over a coloured door for each center"
     },
     "seen": {
       "by": "dp0",
@@ -41,6 +115,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "It says why one is asked again before it asks. Pressed while empty, it names the box that is missing and puts the hand into it, where it had been a grey button without a reason."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Why am I asked for my password again?",
+      "leads": "the reason, over the one field",
+      "why": "Its button is never grey: pressed while the box is empty it marks the box and leads the keyboard into it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.web.several.title": {
@@ -48,6 +133,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Two that can be compared are ticked, the six the center is off for are said once under them; pressed with none it says to choose two."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which companies do I want beside each other?",
+      "leads": "those that can be compared, to be ticked",
+      "why": "Companies whose center is off share one sentence under the choice, and what the comparison can add up is said before it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.web.view.shownFor": {
@@ -55,6 +151,69 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "From the foot of a phone, over a darkened register: one field for each thing that can be narrowed, clearing beside showing. What is chosen is said on the page once it is closed."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What is this register narrowed by?",
+      "leads": "the field most used, then the rest",
+      "why": "On a phone every choice of the register opens on one sheet from the foot, and clearing them is one press there"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.quality.rules.changeTitle": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Who must look at what from now on?",
+      "leads": "who looks at routine work",
+      "why": "Who looks comes before how much is drawn, each share says its least under the box, and that old reviews stay is said beside the button"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.shell.settings.openFor": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What begins if this company gets an office?",
+      "leads": "the company by its name",
+      "why": "One press beside the company and one sentence: the office begins turned off and keeps its records to itself"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:workforce.shell.settings.openGroup": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which companies share one office?",
+      "leads": "the two names of the group",
+      "why": "Companies are ticked by whole lines, and that the choice can never be changed is said beside the button and not after it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "file:Reconciliation.export": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Where do the books and our copy differ?",
+      "leads": "the checks, a row each",
+      "why": "It begins with the mark of its letters, so the names of companies open as Arabic in a workbook"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:EntityPicker": {
@@ -62,6 +221,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Which legal company is read is one pill of the bar, with its full Arabic name and form; it opens the list of the companies."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "About which legal company do I read?",
+      "leads": "its full name and form, in the bar",
+      "why": "It is a pill of the bar on every page of the law, so the company is known before the first figure"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:MoneyInput": {
@@ -69,6 +239,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The amount leads in strong figures and the currency is a small field inside the same rim, so they are one thing. Where only one currency is possible it is a word without an arrow. The currency is as large as the amount on a phone."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How much, and in which currency?",
+      "leads": "the amount, in strong figures",
+      "why": "Amount and currency share one rim, because the one says nothing without the other"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:PeriodPicker": {
@@ -76,6 +257,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The quarter of the transfer prices is one more pill beside the company, and nothing of it is left on the page."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "For which quarter or year does this hold?",
+      "leads": "the period, beside the company",
+      "why": "It went from the page into the bar, since all of the page changes with it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:PickField": {
@@ -83,6 +275,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Type, and what is found lies directly under the field with its number at the far edge; a long company name takes a second line. What is picked fills the field, with 'change' at its end. The ring shows where one is."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which one of many do I mean?",
+      "leads": "what is written, and under it what was found",
+      "why": "One writes and picks from what lies under the field, with its number at the edge to tell two alike apart"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:PickSeveral": {
@@ -90,6 +293,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What is chosen stands over the field as pieces that can be taken away, each with room for a finger. Free words are typed into a box as large as the list beside it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which of them shall belong to it?",
+      "leads": "those chosen already, over the field",
+      "why": "What is chosen are pieces one can take away again, so nobody counts ticks in a long list"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:SearchBox": {
@@ -97,6 +311,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The field of the map, ringed in lime as it opens: page or record, typed at once without a press."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which page or record do I mean?",
+      "leads": "the field, ready to be written in",
+      "why": "The search and the map became one place, so what is found takes the room of the doors while one writes"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:SearchField": {
@@ -104,6 +329,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "On permissions and on makers: a sign and a word that says what is searched, as wide as the row leaves it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Where in this list is it?",
+      "leads": "the word that says what is searched",
+      "why": "A sign, a word and a field as wide as the row allows, the same over each list of the law"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:TableBlock": {
@@ -111,6 +347,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The measures of the house in one list that is ordered by one choice, with the chosen one told in full beside it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "By which measure shall these rows stand?",
+      "leads": "the order that holds now",
+      "why": "One choice orders the table, in the place of a head of many columns that a phone has no room for"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:TablePager": {
@@ -118,6 +365,30 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "How many to a page in a capsule of its own beside the steps, and the total at the other end of the line."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How many rows do I want at once?",
+      "leads": "the number that holds now",
+      "why": "The size of a page stands apart from the steps, since it is chosen once and the steps are pressed often"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:TrailPage": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What was done here, by whom?",
+      "leads": "what was done and by whom, both open",
+      "why": "Two choices stand open over the days, office and dates are folded behind one button, and in a hand all are behind one sign"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:ViewBar": {
@@ -125,6 +396,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The company of the center and the comparison beside it in one capsule of the bar; on a phone the company takes the line it needs."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "For which company, and beside which days?",
+      "leads": "the company of the center",
+      "why": "Company and comparison share one capsule of the bar and leave the row over the lead to the page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:ViewChoices": {
@@ -132,6 +414,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Country, activity, legal form and day, with one sentence that says the choice stays from page to page and opens nothing that is closed. The day that is left empty is explained under its field."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which countries, activities and forms do I look at?",
+      "leads": "the choices that hold now",
+      "why": "They stay from page to page and say so in one sentence, so nobody wonders later why rows are missing"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "filter:ViewPicker": {
@@ -139,6 +432,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "As it stands today, or on another day, is a pill of the bar on the tax ledger, and says so in words."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "As it stands today, or on another day?",
+      "leads": "today, in words",
+      "why": "The day of the records is a pill of the bar and speaks in words, so a look at the past is never taken for now"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "form:AskPanel": {
@@ -146,6 +450,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Four questions about this page are one press each, one's own is written at the foot, and the way to the full talk closes it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What can I ask about what I see?",
+      "leads": "the questions that fit this page",
+      "why": "A press on a question asks it at once, and writing one's own stands under them for whoever wants something else"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "form:AskingTalk": {
@@ -153,13 +468,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The empty talk begins with what can be asked, as three or four questions to press, and the box and its button stay at the foot. A talk that is gone says so in its place and still takes a new question. Judged on a desk in Arabic at night and on a phone in English by day."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What do I ask first?",
+      "leads": "a few questions to begin with",
+      "why": "The empty talk is a beginning and no blank page, and the box with its one button stays at its foot"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "form:FormAndEffect": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "What the fields come to stands on black beside them with the act under it; in a hand it is a bar at the foot with its line and the act. Both pieces have the lit edge of every other. It is seen in the gallery alone, for no page builds on it yet."
+      "why": "What the fields come to stands on black beside them with the act under it; in a hand it is a bar at the foot with its line and the act. Both pieces have the lit edge of every other. It is seen in the gallery alone, for no page builds on it yet.",
+      "question": "What will it do if I write this?",
+      "leads": "the fields, with the effect beside them"
     },
     "seen": {
       "by": "dp0",
@@ -171,6 +499,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Beginning with a company asks for name, name in Arabic and country and has one white button; its boxes are as wide as what is written into them."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What is needed to begin?",
+      "leads": "the few fields that are needed",
+      "why": "A first record asks for what it cannot do without and has one button; the rest is filled in on its own page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "form:ReauthDialog": {
@@ -178,6 +517,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "One field, its reason over it and under it how long one will not be asked again. A mistake is told at the box itself and goes when one types. Seen in Arabic at night and on an English phone by day."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Is it still me?",
+      "leads": "one field for the password",
+      "why": "How long one is left in peace after it stands under the field, and a mistake is told there and nowhere else"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "form:ViewSheet": {
@@ -185,13 +535,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The fields carry their names over them and are as large as those of any form on a phone. 'Clear all' is dimmed while there is nothing to clear, and 'Show' is the only filled button."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What shall this view show?",
+      "leads": "the first thing it can be narrowed by",
+      "why": "Every choice of the view is a field with its name over it on one sheet, and one press clears all of them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "letter:email": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "The bare line of text became a laid out letter with one act to the door of the house, and keeps the same sentence as plain text; looked at with the longest and the shortest notice."
+      "why": "The bare line of text became a laid out letter with one act to the door of the house, and keeps the same sentence as plain text; looked at with the longest and the shortest notice.",
+      "question": "What happened, and what is asked of me?",
+      "leads": "the sentence that says it"
     },
     "seen": {
       "by": "dp0",
@@ -208,6 +571,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Carries no words of its own: it hands the row to the list of notices, which draws it, and answers accepted with the number of that row."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What is new for me in the house?",
+      "leads": "the headline of the notice",
+      "why": "It has no look of its own: the list of notices draws it as a row and leads to where it is settled"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "letter:push": {
@@ -215,6 +589,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Read the headline and the sentence of all its kinds in Arabic and English: each names the kind of thing and never a figure, a customer or a product, and an unknown kind says only that there is something new."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What happened, on a locked screen?",
+      "leads": "the kind of thing, and one sentence",
+      "why": "A headline and a sentence, each naming the kind of thing that wants a look, and the rest is read in the house"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "letter:whatsapp": {
@@ -222,6 +607,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "No message leaves by this way in this house: it answers that no service is connected and is counted as not sent, so nobody is told of one that never came."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Did anything leave by this way?",
+      "leads": "that no service is connected",
+      "why": "It answers that it is not set up and is counted as not sent, and nobody is told that a message went"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "panel:AskPanel": {
@@ -229,13 +625,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Opened from the home page: it stands at the far edge and leaves the figures in sight, and on a phone rises over the lower half with the figure still above it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How do I ask without leaving the figures?",
+      "leads": "the talk beside the page",
+      "why": "It stands at the far edge with the page in sight, rises from the foot on a phone, and leads on to the whole talk"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "panel:FormAndEffect": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "The effect keeps in sight while the form is filled, and on a phone its line opens the rest over the fields; looked at in the gallery, wide and narrow."
+      "why": "The effect keeps in sight while the form is filled, and on a phone its line opens the rest over the fields; looked at in the gallery, wide and narrow.",
+      "question": "What changes with what I have written?",
+      "leads": "what will happen, kept in sight while one writes"
     },
     "seen": {
       "by": "dp0",
@@ -246,7 +655,9 @@
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "A paper with its margin beside it where the lines keep their room, under it where they do not; its foot is parted by the same quiet hairline as its margin."
+      "why": "A paper with its margin beside it where the lines keep their room, under it where they do not; its foot is parted by the same quiet hairline as its margin.",
+      "question": "What does this paper say, and what belongs to it?",
+      "leads": "the lines of the paper"
     },
     "seen": {
       "by": "dp0",
@@ -262,7 +673,9 @@
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Days, companies, currency and when it was made stand in one line under the title and again in the margins of every later sheet, where before only the kind of paper and the page number were."
+      "why": "Days, companies, currency and when it was made stand in one line under the title and again in the margins of every later sheet, where before only the kind of paper and the page number were.",
+      "question": "Of whom, when and in what currency is this?",
+      "leads": "days, companies and currency under the title"
     },
     "seen": {
       "by": "dp0",
@@ -279,6 +692,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Opens with the mark for its letters and with the days, companies, currency and hour as remarks, then the headings and plain digits; nought columns lost against the paper of the same trial balance."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What can another program read of this list?",
+      "leads": "the rows, under what holds for the file",
+      "why": "Its remarks at the head say days, companies, currency and hour, and the mark of its letters lets a workbook open Arabic as Arabic"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:ixbrl": {
@@ -286,6 +710,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The return as a page that a person can read and a program as well: large name, hairline under the head, points under each other, at 390 without running over. The days of its Arabic lines run the right way now."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Can one page serve a person and a program?",
+      "leads": "the name of the return and its lines",
+      "why": "It is laid out like our papers with figures of one width, and its table moves by itself on a phone"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:json": {
@@ -293,13 +728,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "One row to a line, amounts as text with every digit, an empty note as null, and what holds for the file in a list of its own before the rows."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does a program of ours read here?",
+      "leads": "what holds for the file, then a row to a line",
+      "why": "Amounts are text with every digit and an empty value is null, so nothing is rounded or guessed on the way"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:pdf": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Its first sheet leads with the figure the report comes down to, drawn from its own rows; companies stand over their rows on every sheet, totals have the one line, sentences moved under their row, and a table that fits stands upright."
+      "why": "Its first sheet leads with the figure the report comes down to, drawn from its own rows; companies stand over their rows on every sheet, totals have the one line, sentences moved under their row, and a table that fits stands upright.",
+      "question": "What does this report come down to?",
+      "leads": "one large figure out of its own rows"
     },
     "seen": {
       "by": "dp0",
@@ -316,6 +764,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "An instance of two invented lines: contexts, unit and the sign stand once and in order, with what the draft is as a remark that no hyphen can end. For a program, and it has no look."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does the authority's program read?",
+      "leads": "the contexts, once and in order",
+      "why": "What is still a draft says so in a remark at its head, with the days written as days"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:xlsx": {
@@ -323,6 +782,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Opened as sheets and printed: title at 18 pt, what holds for all of it, headings on two lines with a filter, names of both languages from one edge, figures at the other, Arabic from the right, and a line that says when there are no rows."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Where can I go on reckoning with these figures?",
+      "leads": "the title and the headings, which stay while one scrolls",
+      "why": "Figures are figures with all their places, what holds for all is said over them, and it prints as it is seen"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:xml": {
@@ -330,6 +800,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The trial balance as elements in the declared shape, checked against it on writing, with class and language on the root and an empty note said to be empty."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does a ledger program take from this?",
+      "leads": "the statement in its declared shape",
+      "why": "It keeps the shape the receiving program asks for, is checked against it on writing, and carries no look of its own"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "paper:zip": {
@@ -337,6 +818,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The working of a tax return: four tables as files, a list with the print of each, and a reading copy of three sheets whose long name no longer breaks a day in two and stands lower than its figures."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What stands behind this return?",
+      "leads": "the list of what lies in it, with the print of each",
+      "why": "Tables as files for a program and one reading copy for a person lie together, each named and in order"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:AlertBanner": {
@@ -344,6 +836,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "On the assistant: sign, what is wrong and its reason on one inner ground, the way to mend it at the far end, and under the words on a phone."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What is wrong, its reason and the way to mend it are one row on one ground, so the act stands beside the words it answers"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:AnswerOffer": {
@@ -351,6 +852,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Seen for a file, a piece of work, one that may not be asked for and one already made, in Arabic dark and light and in English. What is offered is its name in every one of them, over what it covers, and the act stands alone at the foot. Where it may not be asked for, a sentence stands in the place of the act."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What can still be made of an answer is offered under it in one place, and one that is made already leads to it instead of asking again"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:App": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The program is one frame with one place each for messages, the question before leaving and the page, which keeps still while the next comes"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:AskButton": {
@@ -358,6 +879,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Beside the change on the home page and in the head of an invoice: one low capsule that takes the ink of the block it stands on."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The way to the assistant takes the ink of the piece it stands in, so a question never competes with the figure it is about"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ChangeBadge": {
@@ -365,6 +895,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Beside net profit and in finance: triangle, sign and percentage, green on charcoal, white on violet, and the comparison said in words after it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Triangle, sign and percentage in one mark beside the figure, because a colour alone says neither better nor by how much"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ClosedPart": {
@@ -372,6 +911,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A section that is closed to its reader keeps its name and its place, as an outline without a ground, and says which permissions it needs and whom to ask. It is plainly not an empty figure, and it is as quiet as it should be on a page that is otherwise open."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A part one may not read keeps its name and place as an outline, so nobody takes its absence for a nought"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:CompanyChip": {
@@ -379,6 +927,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In the bar of transfer pricing and of cash flow: the name in the hue of the company with its dot, never the hue alone."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The company is a name with its dot in the bar and no field of its own over the first figure"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:CompanyMark": {
@@ -386,6 +943,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In the chips of the companies: a dot before each name that keeps to be seen on white, black and charcoal, chosen or not."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One dot in the hue of the company, the same on every ground, so a row tells whose it is before it is read"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:CopyButton": {
@@ -393,6 +959,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A plain button with the words of what it copies. Seen in Arabic at night. It is as wide as its words and does not change its size."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "It says by name what it copies and is not there where the browser has no clipboard, so no press does nothing"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:DataTable": {
@@ -400,6 +975,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Cases at 1440 and customers at 390: hairline under the head alone, points under each other, and in a hand name, figure and bar with the rest behind the arrow of the row."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One hairline under the head, figures under each other, and in a hand each row becomes a card led by its name"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:DateFilterSheet": {
@@ -407,6 +991,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Two fields instead of three heaps: ten ways back from today, then week, month, quarter and year with this, last and so far under each other; own days open right under their button. Seen in both languages and at 390."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Three heaps of days became two fields, back from today and whole periods, with one's own days right under their button"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:DateRangePill": {
@@ -414,6 +1007,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The days in the bar with a calendar before them, on a phone the days alone; it opens the same sheet as the companies, named for the days."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The days stand in the bar beside the company, since both hold for every figure of the page and are chosen on one sheet"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:DictationNote": {
@@ -421,6 +1023,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "While it listens there is a red point, the time and a level that moves, and stopping is the one filled button. Heard in the other language it says so in amber before the text is used. Three states, none of which moves the box under it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "While it listens the point, the time and the level stand together and stopping is the one filled button"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:EstimateMark": {
@@ -428,6 +1039,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A quiet word with dots under it after the figure in finance and after a percentage in what hangs on what; it never takes the place of the figure."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "An estimate says so in one quiet word right behind its figure, so nobody has to look for a note under the table"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ExplainNotes": {
@@ -435,6 +1055,26 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "How the figures are worked out is one quiet line at the foot of discovery and opens there; the page stays free of it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How the figures came about is folded into one line at the foot, for it is asked for once and not on every visit"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:FigureStrip": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Three to six figures of one record share a strip in the size they deserve, instead of as many equal cells"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:FigureValue": {
@@ -442,6 +1082,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "From 14 million at the size of a lead on the bank accounts to 0.11 in a row of supply: places and currency quiet, the same hand at every size."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One part writes every figure: digits of one width, the currency and the places quiet, the unknown as a word"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:FileNeeds": {
@@ -449,6 +1098,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "One line where the button of the file would be: that it cannot be taken as a file and which permission is needed. No dead button, no warning colour for something that is not a fault."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Where the button of a file would be stands which permission is missing, so no press ends in a refusal"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:FirstFew": {
@@ -456,6 +1114,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The checks of the law in their settings stop after eight rows and say how many there are in all; a short list shows no word of it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A long list shows its first rows and says how many there are, and what is short stays whole without a button"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ForecastChart": {
@@ -474,11 +1141,31 @@
       "words": "The history breaks where April has no figure, a ring marks the odd month, and four capsules grow with the doubt behind the line of today; the tag in outline says 226.0K is only expected."
     }
   },
+  "part:LeaveSheet": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The question of the browser became a sheet of ours that names what would be lost and makes going on writing the main way"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:MoneyText": {
     "judged": {
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A gap of the budget with its plus in green and a budget of another connection in dollars: currency and places step back."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Amount, sign and currency keep their order within an Arabic sentence, and another currency is never left unsaid"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:MoreRows": {
@@ -486,6 +1173,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Show all, with how many there are, at the foot of the calendar and of the accounts in finance; it opens the rest in its place."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The rest of the rows is one press at the foot with how many there are in all, so a short view is never taken for the whole"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:OpenableName": {
@@ -493,6 +1189,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Even a matter of three lines on lime in marketing opens as a whole, and a name in the settings is just its name."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The name itself opens the record over the whole of its row, so no column of buttons repeats 'open' down the page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:PageBody": {
@@ -500,6 +1205,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Between the bar and the first piece lies one step of space on every page looked at, and the page ends with one as well."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One step of room between the bar and the first piece on every page, so that the answer begins at the same height"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:PageHeader": {
@@ -507,6 +1221,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Name, search, company, days and person share one row; at 390 the name may take two lines and the round buttons stay beside it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Name, whose figures, which days and what can be done went into the bar, and the first row of the page belongs to the answer"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:PageSection": {
@@ -514,6 +1237,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What these movements were, on the bank accounts: a name with a line under it, its two choices, then the rows; nothing boxed twice."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A part of a page has its name, one line of telling and its own choices together over what they narrow"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ProgressBar": {
@@ -553,6 +1285,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The company in the bar on every page of figures; pressed, the sheet opens on the companies first and carries their name."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Which companies are read is chosen in the bar on every page of figures and is seen before any of them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:SegmentedTabs": {
@@ -560,6 +1301,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Users by whether they ever signed in with the count in each, and only days with movement on the cash plan: one capsule, the chosen one lit."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Two to six ways to look at the same rows in one capsule with their counts, and the chosen one is filled"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:SideNav": {
@@ -594,6 +1344,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "An address confirmed but not allowed to be called: amber words with a sign on their own ground, while the usual state has neither."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A state is a sign and a word on a quiet ground; the usual one is left out by the page that shows it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:StepGraph": {
@@ -612,6 +1371,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Page 1 of 9 between two round buttons, the one that can be pressed lit; at 390 it stands under the choice of how many."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Where one is and the two steps stand together at the end of the rows, and a step that leads nowhere is quiet"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ToastHost": {
@@ -619,6 +1387,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Done, taken away with 'undo', and failed: three slips over the foot, each with its sign and its way to close. A long one takes two or three lines on a phone and the button stays beside it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What was done is said at the foot with its way back, and stands clear of the foot of an open dialog"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:TopBar": {
@@ -674,6 +1451,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Name over the box, what helps under it, and in its place what is wrong with a sign; the name brightens while one writes."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The name over the box, its help under it, and what is wrong takes the place of the help, right where it is mended"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiIcon": {
@@ -681,6 +1467,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "One line weight at 15 to 20 in rail, bar, fields and rows; arrows turn with the reading and clocks do not."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One weight of line for all signs; what points in a direction turns with the reading and what is a thing does not"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiInput": {
@@ -688,6 +1483,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Capsule with a fine edge, 46 high, its day with a calendar; ringed while written in, and tinted coral when refused."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Capsule of 46 with one ring for the keyboard and one hue for what is refused, the same in every form"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiModal": {
@@ -695,6 +1499,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In the middle on a desk, from the foot with a grip on a phone; name and ways out stay while the rest runs between them."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One window for all dialogs: in the middle on a desk, from the foot of a phone, its ways out always in sight and what was typed kept safe"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiSelect": {
@@ -702,6 +1515,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Its list opens in the ground of the window with rows of 40 and the chosen one lit; refused, it is marked as every other box is."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The list of the browser is kept for its keys and its wheel on a phone, and wears the ground and the corner of the other fields"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiSwitch": {
@@ -709,6 +1531,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "On is a light track with a lime point, off is an outline, and held is on but dimmed: three states one can tell without colour. The words stand beside it and take two lines when they must."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "On, off and held are three shapes and not only three colours, with the name of what is switched beside it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:UiTextArea": {
@@ -716,6 +1547,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What is wrong with a contract in two boxes of four lines, pulled larger by the corner, the same edge as a single line."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A long text has the same edge and ring as a line and can be drawn larger by whoever writes more"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:WaterfallChart": {
@@ -739,6 +1579,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "An answer shows the records it read as outlined ways that can be pressed; a record that was taken away or is closed keeps its place without the rim, so nobody presses it in vain. A long English name in an Arabic answer keeps its order."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The records an answer rests on stand under it and open, and one that is gone or withheld says so by name"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:center/CenterFrame": {
@@ -746,6 +1595,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Law, strategy, connected companies and offices stand in one frame, each with its own light and its choices in the bar."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The four centers share one frame: their light, their choice of company and their reasons for being closed are settled once"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:center/CenterNav": {
@@ -753,6 +1611,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The part of the center first, then its pages, and a search of the center alone at the end; at 390 two choosers and the search."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The part of the center first and its pages after it in one row of the bar, so no names of pages stand over the first figure"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:center/CenterNavSheet": {
@@ -760,6 +1627,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The search stands first and already has the hand in it; below it the names of the groups are quiet and the pages are strong. The rows are close under a mouse and as high as a finger on a phone."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Every page of the center in whole groups with the search in hand, so the row in the bar need not hold them all"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:center/ClosedCenter": {
@@ -767,6 +1643,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "All five reasons seen: off, off for this company, open in part, no company, none chosen. Each has its own drawing and names the company it means. The way out is now a filled button of its own under the words, on a phone as well, where it had stood beside them and squeezed them to one word a line."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Off, off for this company, half open, no company and none chosen are told apart, each with the step that opens it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:center/SeveralCompanies": {
@@ -774,6 +1659,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Opened from the control tower at both widths: that totals come only from an approved report is said before anything is ticked."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Companies whose center is off are named once under the choice instead of a grey box each with the same words"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:charts/Bars": {
@@ -838,22 +1732,6 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The last figure hangs on the end of the line, below it where the head has no room; pushed far off by two hundred days it is now tied by a stem. A gap stays open and a single month stands on nought."
-    }
-  },
-  "part:charts/Flow": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Shows into what an amount divides; bands keep one scale from left to right, and pointing at one lets the bands of the others fade while their names stay legible."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Three doors into revenue and four ways out, thickness on one scale, net profit the only lime. On white and black every plate is read; a link without a figure is hatched and the note now calls it so."
     }
   },
   "part:charts/FrameActs": {
@@ -936,22 +1814,6 @@
       "words": "Goal and middle part the field; circle, square and diamond tell the groups without a hue. A name of sixty letters is left to the pointer and the table rather than laid over its neighbour."
     }
   },
-  "part:charts/Radar": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Seven qualities of one thing against last time. Names of the sides stand outside the web with the score under them, and with fewer than three axes it turns into bars."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Two teams over six measures, one solid and one dashed, both scores written at each corner so no length has to be guessed; the missing score breaks the web, two measures become plain bars."
-    }
-  },
   "part:charts/RangeStrip": {
     "rethought": {
       "by": "dp0",
@@ -1016,22 +1878,6 @@
       "words": "Eight parts in twelve piles keep their order and hue, the month that still runs is hatched through; margins stand beside each other, and in a hand turn into strokes at their height."
     }
   },
-  "part:charts/Timeline": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Undertakings as bars from start to finish with today as a line through all of them; what is done is solid, the remainder hatched, the undated listed below."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Today cuts through all five undertakings; what is done is solid even where it ran ahead of the day, what is agreed is hatched, a signature is a dot and the one without a date is named beneath."
-    }
-  },
   "part:charts/Treemap": {
     "rethought": {
       "by": "dp0",
@@ -1048,20 +1894,15 @@
       "words": "The first customer is a third of the field and looks it. Names on the paler tiles were white at 2.8 to 1 on chalk and are black now at 4.5 and more; the smallest speak when pointed at."
     }
   },
-  "part:current/Laps": {
+  "part:consolidation/GroupCenter": {
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "More than a hundred per cent goes round again on an inner lap, so 423% is visibly four times round and not just a full circle; an unknown one is a dashed ring."
+      "why": "Every page about one group opens in it once the group is there, and one that the reader holds nothing of answers as if it did not exist"
     },
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "64 stops short, 100 closes in teal, 423 lies as four rings with a black end on the fifth, nought is an empty groove and the unknown a ring of strokes: five states nobody mixes up."
     }
   },
   "part:current/Streams": {
@@ -1085,6 +1926,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What needs a hand comes first and what is well comes last. A source with many lines takes the width and one with two stands beside another, so there is no hole in the middle of the page."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Sources that want a hand come first and those that are well last, so the list is read only as far as it matters"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/ViewBlock": {
@@ -1092,6 +1942,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Late orders with their days as coral bars, and what is unexplained by its age: a name, what it counts, then the rows."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What a block counts, which days it means and what it leaves out stand by its name, and its rows carry their bars"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/CourseBlock": {
@@ -1099,6 +1958,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Advertising and orders of the shops over thirty days with three numbered days on it that are told under the drawing."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Days on which something happened are numbered on the course and told under it, so cause and curve are read together"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/FoundBlock": {
@@ -1106,6 +1974,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What was found stands in rows that begin where the title begins, with the figure at the far edge, and the grey foot is gone. On a phone the rows keep that order and nothing is cut."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What was found begins where the title begins and its amount stands at the far edge, one finding to a row that opens"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/PathsBlock": {
@@ -1113,6 +1990,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The way of an order as four steps with their numbers and the time each takes, and what branched off under it. The boxes have a ground and no outline, so the arrows are the only lines. Ways that were not planned are the only ones in amber in the table."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The ways nobody planned come first with the word beside their name; that the rest went as planned is said once"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/PointsBlock": {
@@ -1120,6 +2006,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Two measures against one another, each axis with its name and unit, and every point carries the number of its row in the table under it. What has no second value is said to be missing from the picture. An Arabic name in the English table now stands at the edge of its column."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Each axis says its measure and its unit, and the points carry the numbers of the rows they are listed in"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/SharesBlock": {
@@ -1127,6 +2022,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The whole leads in the large size and its parts follow in one bar and in rows, in the same colours and the same order. One sees the largest share before one reads a figure."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The whole leads and its parts follow in one bar and in rows of the same hues, in the place of a ring without figures"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/StepsBlock": {
@@ -1134,6 +2038,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "From sales to what is left as a stair, the exact amounts and their share under it. On a phone the bars lie down and carry name, share and exact amount themselves, so nothing is said twice there."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What is taken from the sale at each step is a stair, and its exact amounts with their share stand once under it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/blocks/TrustBlock": {
@@ -1141,6 +2054,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "How far the figures can be relied upon, said beside what weakens it. The state has a sign and words as well as a colour, and what is not known is not drawn as nought."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How far the figures carry is said beside what weakens them, in words and with a sign, before anybody builds on them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/BigFigure": {
@@ -1148,6 +2070,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "84,744 dinars lead marketing and 2 stands on a sky block of supply: the same figure at the size its piece allows."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The first figure of a page grows with its piece, so a long amount and a single digit both fill what they lead"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:frame/BarField": {
@@ -1155,6 +2086,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Which books, which measure or which connection stands in the bar as one more pill, seen on the ABC and on connecting; long Arabic names keep their arrow."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A choice that holds for the whole page is one more pill of the bar and no longer a row over its lead"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:frame/CenterLight": {
@@ -1178,6 +2118,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The act of the page stands at the end of the row of its pages on users and on costs, so the first figure begins under two rows."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Acts, kept views and scope of a page go to their places in the bar from wherever the page writes them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:frame/KeptMark": {
@@ -1185,6 +2134,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A star at the end of the row in the strategy; its window says what a view keeps, that only you see it, and how one is named."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The kept views became one mark at the end of the row of pages, filled where the page stands as one of them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:frame/PageAbout": {
@@ -1320,6 +2278,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "In the head of an invoice and of a delivery: before, after, where one is among the 25, and the question; they take the ink of the block."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What can be done with a record stands beside what is told of it with the step to the one before and after"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:layout/Register": {
@@ -1327,6 +2294,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The work of everybody in the law: the counts by day as dots over the same rows, what nobody has on lime beside them, and filters between the two."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A drawing over a register is made of its own rows and the row under the pointer lights in it; without one its head is a low band"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:layout/RegisterNarrow": {
@@ -1334,6 +2310,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The usual cuts of a register in one bar with how many are in each; the chosen one is filled. In Arabic it begins at the right. On a phone it runs sideways and fades at the edge, so one sees that there is more."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The usual cuts of a register are one bar with their counts, and what is asked for less often is folded beside it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:layout/RoundWay": {
@@ -1421,6 +2406,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What is asked, how much, since when and by whom is read from top to bottom in one column, and what changes stands beside what was. Seen on a real request with a table of lines and on a letter."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What will be sent is read in full before the question who agrees, and its fingerprint and history lie folded beneath"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/DaysAway": {
@@ -1428,6 +2422,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Twelve days ago in coral, tomorrow in amber, in 31 days quiet: the day itself stands over it and the colour is only for what presses."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How far away a day is stands in words under the day, coloured only where it is late or near"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/FactList": {
@@ -1435,6 +2438,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What is known of an account on users and of a connection: names in the third ink, values beside them, a sentence under the value it explains."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One line for each thing that is known, its name in the third ink and the value beside it, so the values are read down the column"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/FileField": {
@@ -1442,6 +2454,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The field of the legal forms is the same place for a file as everywhere else, with its name over it and what is allowed under it. A wrong file is told at the field."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A form of the law takes a file on the same ground as every other page, with what may be given said before it is refused"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/FilterBar": {
@@ -1449,6 +2470,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Kind, state, currency and order of the cases say name and choice in one capsule each; at 390 the search has the line and the rest one button."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Each choice says its name and what is chosen in one capsule, and in a hand all of them open at one press"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/FoldedPart": {
@@ -1456,6 +2486,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Products without a limit under the stock and how this was decided under the matters: one line with its arrow that says what lies in it."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What is needed once a year is one line that says what lies in it, and the page is shorter by as much"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/FormFields": {
@@ -1463,6 +2502,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Recording a risk: words first, then how grave and how likely, the rest folded by name; what is needed is now said at each box and the hand is led to the first."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The fields that decide stand first and in the order of thinking, the rest is folded with its usual value said"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/HiddenByOpening": {
@@ -1470,6 +2518,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A register that opens on the open ones and has none says so and says how many are hidden, with one button that shows them. Nobody takes it for an empty register."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A register that opens on the open ones and has none says how many it hides, with the button that shows them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/LegalBasis": {
@@ -1477,6 +2534,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Closed, it is one line: how sure, who wrote it, for which company. Open, the law, what was assumed and what is missing each stand at one edge beside their names, and 'nothing' is said where nothing is missing. It reads as a proof and not as a second answer."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How sure an answer is and who wrote it is one line, and the law behind it opens under it where it is doubted"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/LegalDialog": {
@@ -1484,6 +2550,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Its name, the fields and what will happen beside the two ways out; at 390 the fields no longer run into that sentence."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A form over the page says at its foot what will happen, right beside the button that makes it so"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/LegalPage": {
@@ -1524,6 +2599,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "That there is no total of these unless it is said stands once under the list of the law and of tax, small and with its sign."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What holds for all rows of a list is said once under it and no longer in each of them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/ModuleTabs": {
@@ -1531,6 +2615,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Markets, recalls, reports and makers with a line under the open one, and the filter or the search of the list in the same row."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The parts of a page and what narrows its list share one row, so at most one row stands before the first figure"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/NothingYet": {
@@ -1554,6 +2647,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The number of a case and the name a shop gave to an article: it is the name itself that opens, under a fine line."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The number or the name of a record is its own way in, whole to the pointer and under a finger alike"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/OpeningRows": {
@@ -1561,6 +2663,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Checks of the books: the one with remarks is open and shows its entries, the four without are one line; a treaty opens in its place."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The rows with something to say stand open and those without are one line, and each opens by its whole width"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RecordState": {
@@ -1568,6 +2679,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A record that is not there and one that is withheld have different drawings and different words: an empty ring against a lock. Both stand in the place of the record."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Not there and not for you are different answers with a different drawing and a different next step"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RefusalNote": {
@@ -1575,6 +2695,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Over the ways out of a form and under the choice of companies: why it was not done, on one tinted ground with its sign."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Why something was not done is read where it was tried, just over the button that tries again"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RequestSummary": {
@@ -1582,6 +2711,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What it is about is now the largest of the rows, then the amount, the time and the papers. The names are quiet at one edge and the values strong at the other, on a phone too."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What is asked for leads its summary, then the amount, the time and the papers, as somebody who decides reads them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RowList": {
@@ -1589,6 +2727,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What each kind of setting is for in three columns, and what changed at a source in full rows with its state at the end."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A row is a name, what differs and one act; its sentence stands under the name and its state in line with the act"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RowsField": {
@@ -1596,6 +2743,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The steps of a procedure: one line on when to use them, one button to begin, and as many rows as somebody adds."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Several rows of a form are written one under the other and begun with one button, with no empty table waiting"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/TickList": {
@@ -1603,6 +2759,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Which companies stand side by side: two boxes with whole names, each a line of 44, and no box one could not tick."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The whole line with its name is pressed and not the small box, and the names are read to their end"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/TwoLanguages": {
@@ -1610,6 +2775,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Two boxes beside each other, the language one reads in first; the one that is empty and needed is marked by itself."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Both languages of one text stand side by side with the reader's own first, and only the one that is needed is marked"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/WhatItNeeds": {
@@ -1617,6 +2791,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What discovery needs from outside is one closed line at its very foot, beside how the figures are worked out."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What a page would need from outside is one closed line at its foot, for it is no step the reader can take"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/letters/LetterRequest": {
@@ -1624,6 +2807,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The sender, the authority and the day in two columns, then one subject with both languages under it instead of two rows that say the same name. The letter itself follows on its paper."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The subject is asked for once with both languages under it, and sender, authority and day stand before it in two columns"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/work/HandOn": {
@@ -1631,6 +2823,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "To give it to a person where nobody has it, to somebody else where one has: a quiet word at each row of the work."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Giving a piece of work on is a quiet word in its row, so that nobody opens the record only for that"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/work/HandOver": {
@@ -1638,6 +2839,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The person is chosen from those who may take it, in one list. On a phone it rises from the foot with cancelling and giving under the thumb. The act stays dim until somebody is chosen; the one field over it leaves no doubt why."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One question on a small sheet: who does it now; the work is named above and only those who may take it are listed"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/work/WorkOn": {
@@ -1645,38 +2855,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Who, in which state, what and by when: the name leads, the task is under it and the words of the request are quieter. An English name inside an Arabic line keeps its place."
-    }
-  },
-  "part:marks/Capsules": {
+    },
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Companies down, goals across, and how full each capsule is. The percentage sits on the fill or next to it by room, an overshoot earns a second outline."
+      "why": "Who was asked about this record and by when is said on it, and whoever runs the work gives it on from there"
     },
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Five companies against four goals in one look: 7% is a sliver with its figure outside, 118% wears a second rim in lime or black, and the unmeasured one is hatched with its word on a plate."
-    }
-  },
-  "part:marks/Climb": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "How a year adds up month on month: every step starts at the height of the one before, coral steps lead down, last year runs behind as a dashed stair."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "A year comes together from the corner up and leaves the dashed stair of last year behind from June on; with losses it steps down in coral, and a month without a figure floats hatched at its place."
     }
   },
   "part:marks/DoorMark": {
@@ -1711,22 +2898,6 @@
       "words": "In a violet block the month now is white, on black it is lime with waves, and the line of what was collected runs over the posts; a loss hangs under nought with a stem from its figure."
     }
   },
-  "part:marks/Ranks": {
-    "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "why": "Places over four quarters as ways that cross. The final place is a numbered disc beside the name with its rise or fall; whoever vanished is named at the foot."
-    },
-    "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Four quarters read from left to right with the names at the end where the race ended; every crossing is followed without a finger, a shop that dropped out in the last quarter is named at the foot."
-    }
-  },
   "part:marks/Stretch": {
     "rethought": {
       "by": "dp0",
@@ -1748,6 +2919,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Measured frame by frame: rows that change their place glide from the old to the new one while the others stand still, and with motion turned off they stand in the new order at once."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Rows that change their order glide to their new place, so the eye keeps the one it was reading"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:motion/SlidingMark": {
@@ -1755,6 +2935,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Measured frame by frame in Arabic: the mark glides to the left and right with the choice and does not jump. With motion turned off it is simply under the chosen one."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The mark of what is chosen slides from the old choice to the new and stands still where movement is unwanted"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:records/Share": {
@@ -1762,6 +2951,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Under an amount in the accounts and on the cash plan, hatched where it is an estimate, against the largest of its column."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A thin bar under an amount measures it against the largest of its column, and is hatched where it is estimated"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/ChartFigure": {
@@ -1785,6 +2983,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The chosen place is a column with a ground and the word 'chosen', so one compares against it. What is the same for all is taken out of the table and said once under it. Not studied yet is said, not left blank."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What tells the options apart is the grid; a line on which all say the same leaves it and is said once beneath"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/ConfidenceNote": {
@@ -1792,6 +2999,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "One quiet line with a sign: how sure it is. It is text beside a figure and never a badge that shouts louder than the figure."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "How sure a statement is stands as one quiet line at its foot and takes no badge beside the name"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/FactValue": {
@@ -1799,6 +3015,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The counts of what calls for action on the tower: a figure on its tinted round, and a dot where something runs and nothing is counted."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One part writes a figure, a count, a score or a sentence of the strategy, and says why there is none where there is none"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/FreshNote": {
@@ -1806,6 +3031,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Until which day a finding of the tower holds is one quiet line under its name."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "From when a statement is stands in one quiet line, and that it no longer holds is said there and not over the page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/SaidLines": {
@@ -1813,6 +3047,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What the costs of the offices contain and leave out: short sentences under each other, without points and without boxes."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What a sum holds and leaves out are short sentences under each other, one thought to a line"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/ScatterPlot": {
@@ -1836,6 +3079,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Verified, stated, estimated, in conflict and unknown differ by sign and word and only the conflict has a colour, so a page full of them stays calm."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Five ways a statement can stand differ by sign and word, and only a conflict takes a colour that calls"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:strategy/UsualLine": {
@@ -1843,6 +3095,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What holds for every figure of the page is said once in one sentence, and the figures only say where they differ. The sentence now runs on in small letters after its first fact."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What nearly every value of a table agrees on is one sentence over it, and the cells name only the exceptions"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/ChoiceCards": {
@@ -1850,6 +3111,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Each answer is a card with its sentence, and the whole card is pressed. The chosen one has a strong rim and a filled ring, and one that may not be chosen is dim but can be read."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Where the choice needs a sentence to be understood each answer is a card, pressed anywhere, with its sentence in it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/CodeInput": {
@@ -1857,6 +3127,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Six boxes, one figure in each and large, so what was typed can be read back against the telephone; what is still missing is an empty box. A wrong code turns the rim of all of them red with the reason under them."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Large boxes for the digits over one single field, so the code offered by the phone or the clipboard fills them at once"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/DateRange": {
@@ -1864,6 +3143,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "From and to with the way between them; on a phone the way now runs from box to box at the end where no label stands."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Two days are one field with the way between them, and where the last lies before the first the way is drawn torn"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/DirectionMark": {
@@ -1871,6 +3159,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A small triangle up or down before the percentage, never without its sign, in the ink of the block it is on."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Up and down are drawn as a small triangle in the ink of their ground, and the word for it is read aloud"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/DropMenu": {
@@ -1910,6 +3207,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A dashed ground while it is empty, a sheet with the kind of the file once it is chosen, and a bar with the per cent while it goes. An Arabic name of a file in an English form begins at the same edge as its size."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Empty it says what may be dropped, full it shows the kind, name and size of the file with the way to take it back"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/FirstShape": {
@@ -1933,6 +3239,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What an anomaly of the advertising means, cut after two lines with a word for the rest, under the drawing it belongs to."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A long explanation is cut after two lines and opens in place, so it no longer pushes the drawing down"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/NoteMark": {
@@ -1940,6 +3255,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What each class of the ABC means and which figures were used, each a sign and a few words that open."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What a word of the page means hangs on a small sign beside that word and opens there under pointer and key"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/Progression": {
@@ -1963,6 +3287,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The figure with its unit stands over the handle and both ends of the track say what they are, so one need not count. The part behind the handle is filled."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "The value stands over the handle and the ends are named, so one can choose without trying; it waits for a page that asks for a range"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:ui/StateScene": {
@@ -1986,6 +3319,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The frame of the center: its name, the group one is in and its pages in one row, the act of the page at the far end. The page begins directly under it, and all of it goes the other way in Arabic."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Group and pages of the center stand in one row with the act of the page at its end, over nothing else"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/WorkforceRegion": {
@@ -1993,6 +3335,92 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "What waits on lime, where the work stands as four rows of dots beside it, and what is on you in orchid below."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Each region answers by itself, so one that fails says so in its own place while the others can be read"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/gov/OfficeDoors": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Every office is a door, open where it works and shut where it is off, so the settings show the house instead of a table of switches"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/gov/TrailDays": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A day is a large number at the side, and whoever did several things in a row is named once, as is the minute"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/gov/TrailScore": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Who did something and when is a row of dots for each person, so a busy night is seen before a line is read"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/ChecksByWeight": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Checks stand in columns by what a failure weighs, so the gravest are read first and the minor ones in passing"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/DesksWaiting": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Results wait as the faces of those who did them on the desk of whoever must look, the reader's own desk first with the ring of now"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/Verdicts": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "What the reviews said is one band parted by share with its counts under it, so it is read as one whole"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/WhoLooks": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Who must look is drawn as steps of one stair from the checks alone to a qualified person, by risk and by field of work"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/StateMark": {
@@ -2000,6 +3428,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Something is missing in amber with its sign on the skills, done in plain words on the work: a colour only where one is asked."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A state of the work is a sign with a word, and what goes its usual way has no colour"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/WhoFace": {
@@ -2007,6 +3444,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A face with its small sign of what it does in the building, letters in a ring for a person, from 24 to 90."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "One face for each employee on every page and letters in a ring for a person, so the two are never mistaken"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/WhoLine": {
@@ -2014,6 +3460,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Face, name and duty in one line, black on lime where the chief of finance hands it over, quiet beside a skill."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "Face, name and duty in one line that opens the person, wherever somebody of the office is named"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "part:workforce/shared/WorkBehind": {
@@ -2021,6 +3476,15 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Who of the workforce has it in hand: a round mark with the letters, the name, and the piece of work as a way to it. The result is its own way once there is one. Seen with two, in both languages."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "A record of another center shows who of the workforce has it in hand and leads to that piece of work"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "steps:FormSteps": {
@@ -2028,18 +3492,13 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A tick for what is whole, a white mark with its number for where one is, and under it how much is missing. A row on a desk, a column on a phone."
-    }
-  },
-  "steps:Funnel": {
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "41,200 visits narrow to 6,180 through a wedge that says 15 per cent of the step before; the step nobody counted is a hatched bar, and the one after it claims no share. Stands in both grounds."
     },
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "Between two steps stands what stayed behind and what part went on, so the largest loss is seen without counting; every step keeps its own count and its share of the first."
+      "question": "Where am I in this form, and what is missing?",
+      "leads": "the step one is at",
+      "why": "What is whole has its tick and what is missing its number under the name; it waits for a form long enough to need it"
     },
     "seen": {
       "by": "dp0",
@@ -2055,7 +3514,9 @@
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "A way is drawn as its stations: what is behind is solid, where it stands now carries the wave, what is ahead is hatched because it did not happen; each says its state in a word too, and in a narrow place the way runs down the page."
+      "why": "A way is drawn as its stations: what is behind is solid, where it stands now carries the wave, what is ahead is hatched because it did not happen; each says its state in a word too, and in a narrow place the way runs down the page.",
+      "question": "How far along its way is it?",
+      "leads": "the station where it stands now"
     },
     "seen": {
       "by": "dp0",
@@ -2071,7 +3532,9 @@
     "rethought": {
       "by": "dp0",
       "on": "2026-12-30",
-      "why": "The steps of a sum stand each where the one before it ended, so what was added and what was taken is read by height; a step down is coral, one without a figure is hatched, and on a phone they stand under each other with their names whole."
+      "why": "The steps of a sum stand each where the one before it ended, so what was added and what was taken is read by height; a step down is coral, one without a figure is hatched, and on a phone they stand under each other with their names whole.",
+      "question": "How did this sum come together?",
+      "leads": "the value it ends with"
     },
     "seen": {
       "by": "dp0",
@@ -2083,6 +3546,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "With or without tax stands beside the currency at the foot of the sheet, two words in one capsule, the chosen one lit; nothing moves before it is applied."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Are these figures with tax or without?",
+      "leads": "the two words, with the one that holds filled",
+      "why": "It moved to the foot of the sheet beside the currency, for both hold for every figure and are changed seldom"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   }
 }

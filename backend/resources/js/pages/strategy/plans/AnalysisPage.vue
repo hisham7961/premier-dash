@@ -26,7 +26,7 @@ import SaidLines from '../../../components/strategy/SaidLines.vue';
 import ScenarioCases from '../../../components/strategy/plans/ScenarioCases.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDateTime, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { countryName } from '../../../lib/countries.js';
@@ -83,6 +83,8 @@ const lacks = computed(() => {
 });
 const byPlace = computed(() => (isPlaced.value && one.value.items.length === 0 ? one.value.drawn.places.map((place) => ({ key: place.key, name: sentenceOf(place.name, locale.value), says: sentenceOf(place.missing, locale.value) })).filter(({ says }) => says) : []));
 const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
+/** What a product takes before it can be drawn stands beside the act that adds one. */
+const needs = computed(() => (kind.value === 'bcg' && wants.value && one.value.suggestions.length === 0 ? one.value.drawn?.missing ?? [] : []));
 const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
 /** The sums of the drawing open where they are drawn. What has no sum in it, and what is drawn as a place, is a row beneath. */
 const laid = computed(() => (isPlaced.value ? [] : { scenarios: one.value.drawn?.cases, capital: one.value.drawn?.options }[kind.value] ?? []).map(({ item_id: its }) => its));
@@ -92,7 +94,10 @@ const changes = computed(() => Object.fromEntries(laid.value.filter(pointOf).map
 /** What stands under the drawing of its own figures, where there is something to lay out. */
 const hasRest = computed(() => ({ bcg: () => Boolean(one.value.drawn?.instead), scenarios: () => one.value.drawn?.cases.length > 0, capital: () => one.value.drawn?.options.some(({ figures }) => figures) })[kind.value]?.() ?? false);
 /** The law of each place, what somebody looked into first. */
-const laws = computed(() => [...(one.value.drawn?.law ?? [])].sort((a, b) => (a.standing.state === 'not_researched') - (b.standing.state === 'not_researched')));
+const laws = computed(() => [...(one.value.drawn?.law ?? [])].filter(({ standing }) => standing.state !== 'not_permitted').sort((a, b) => (a.standing.state === 'not_researched') - (b.standing.state === 'not_researched')));
+/** The places whose law this reader may not see stand together, for the same sentence holds of each. */
+const closedLaws = computed(() => (one.value.drawn?.law ?? []).filter(({ standing }) => standing.state === 'not_permitted'));
+const closedPlaces = computed(() => inOneLine(closedLaws.value.map(({ country }) => countryName(country, locale.value)), locale.value));
 
 /** Asked for once somebody opens it. */
 const opened = ref(false);
@@ -117,13 +122,13 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
             <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ t(`strategy.plans.kinds.${kind}.for`) }}</span></p>
-            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : {}">
+            <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : kind === 'bcg' ? { isToldBeside: needs.length > 0 } : {}">
               <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
             </component>
           </Tile>
         </template>
         <template v-if="wants || isPlaced" #beside="{ grips }">
-          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
+          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :needs="needs" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
@@ -134,7 +139,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
       </Gripping>
       <SaidLines v-if="notKnown.length > 0" :said="notKnown" :title="word('notKnown')" />
       <component :is="DRAWN[kind]" v-if="hasRest" :drawn="one.drawn" part="rest" />
-      <Tile v-if="laws.length > 0" :title="word('law')" :wide="12"><div class="laws"><LawCard v-for="law in laws" :key="law.country" :standing="law.standing" :title="countryName(law.country, locale)" brief /></div></Tile>
+      <Tile v-if="laws.length + closedLaws.length > 0" :title="word('law')" :wide="12"><p v-if="closedLaws.length > 0" class="closed"><strong>{{ closedPlaces }}</strong> {{ sentenceOf(closedLaws[0].standing.said, locale) }}</p><div v-if="laws.length > 0" class="laws"><LawCard v-for="law in laws" :key="law.country" :standing="law.standing" :title="countryName(law.country, locale)" brief /></div></Tile>
 
       <FoldedPart :label="word('history')" @toggle="opened = true">
         <CenterRegion :title="word('historyTitle')" :resource="history" :is-empty="(answer) => answer.data.length === 0" :empty="word('noHistory')"><PointRows :analysis="one" :points="history.data.value.data" past /></CenterRegion>
@@ -150,5 +155,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .empty { --shape: clamp(160px, 20vw, 280px); --mark: var(--violet-lit); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); block-size: 100%; margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .empty span { flex: 1 1 16rem; max-width: 24ch; }
+.closed { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-3); }
+.closed strong { margin-inline-end: var(--space-2); font-weight: var(--weight-name); color: var(--text); }
 .laws { --box-inset: 0; --box-ground: transparent; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-6); }
 </style>

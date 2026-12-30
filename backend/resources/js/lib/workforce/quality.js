@@ -32,6 +32,9 @@ export function markOf(of, word) {
 /** `90.0` as `90%`, and `92.5` as `92.5%`. */
 export const shareText = (share, locale) => (share === null || share === undefined ? null : formatPercent(String(share), { locale, decimals: Number(share) % 1 === 0 ? 0 : 1 }));
 
+/** The models of one kind of work with the most right answers first, and at the end those that were never asked. */
+export const bestFirst = (models) => [...models].sort((one, other) => Number(other.share ?? -1) - Number(one.share ?? -1));
+
 /** Whether something was counted that is good when it is much: the lead of an employee draws these, and no part under it says them again. */
 export const isDrawn = (one) => Boolean(one.more_is_better) && one.denominator > 0 && one.numerator !== null;
 

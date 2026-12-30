@@ -4,6 +4,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Taken as the outside tax adviser who was given a copy of it: the workbook came whole; the paper of a company that is not theirs answers that it does not exist."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Is this the report I was given?",
+      "leads": "the report, as it was made",
+      "why": "A kept file is given out as it lies and not drawn again, so what an adviser holds is what was approved"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:AdviserAssigned.take": {
@@ -29,6 +40,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Taken as the adviser it was given to: the one paper of eleven comes as it lies in the house, and one that nobody gave them is said not to exist."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Where is the paper I was given to read?",
+      "leads": "the paper itself",
+      "why": "It comes unchanged and under its own name, for a word of ours in it would make it another paper"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:AdviserPortal.reviewFile": {
@@ -54,6 +76,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "977 findings on 105 sheets. Two sheets of method stood before the first finding; now the first three findings are on the first sheet, and the method follows the last."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which entries want a look?",
+      "leads": "the first findings, on the first sheet",
+      "why": "How it was looked for went behind the last row, so a finding stands on the sheet one opens"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:ComplianceReport.export": {
@@ -61,6 +94,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Requirements of one company on two wide sheets in both languages, the state and the day beside each other, 24 lines counted large; also as a workbook of its dates."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What must this company do, and by when?",
+      "leads": "the requirement in both languages",
+      "why": "State and day stand beside each other, and what a column holds in no row is named once beneath"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:ComplianceReport.exportAcross": {
@@ -68,6 +112,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The registers of three companies, 44 entries: each company stands in white on black over its own entries and again on the next sheet."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which of our companies has what to do?",
+      "leads": "each company over its own entries",
+      "why": "The name of the company stands over its rows on every sheet and takes no column of them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:CustomReport.export": {
@@ -75,6 +130,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "A saved report of tax by company with no row in its days: the workbook keeps its name, days and headings and says under them that there is none."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does the report I built say these days?",
+      "leads": "its name, its days and its headings",
+      "why": "Without a row in these days it keeps its headings and says so, and is never an empty sheet"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:EntityStatements.export": {
@@ -82,6 +148,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Trial balance and balance sheet of a company that keeps its own books: 12,500.000 KWD leads both, and the remark since which day anything was entered stands under the total."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does this company own and owe?",
+      "leads": "what the statement ends with",
+      "why": "Each statement is a part with its name, and the total has the one line of its table"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:FilingDocument.download": {
@@ -102,6 +179,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Fetched by its address from a letter of the first company: the two sheets that were handed in come back as they were, with nothing put round them."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What proves that this letter went out?",
+      "leads": "the sheets that were handed in",
+      "why": "They come back as they were kept, for a proof that was drawn anew is none"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:LegalDocument.download": {
@@ -109,6 +197,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The text of the office that refused a return came back word for word under its own type; there is nothing here for a hand to draw."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What does the document say itself?",
+      "leads": "the document, untouched",
+      "why": "Its own type and name are kept, and whether one may take it is decided before and said on the page"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:LegalTaxWorking.workpaper": {
@@ -116,6 +215,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "200 lines of a VAT return in one package, each step with where it came from; its reading copy keeps rule and rate beside the amount."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How did this return come to its amounts?",
+      "leads": "the reading copy with its steps",
+      "why": "Each step names where it came from, and the tables lie beside it for whoever checks them"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:LegalTransferPricing.export": {
@@ -123,6 +233,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The argument for a price on one upright sheet: ten lines why, five of what was sold, each part under its name. The large 15 that counted lines of an argument is gone."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Why is this price between our companies fair?",
+      "leads": "the reasons, before what was sold",
+      "why": "Reasons and sales are two parts under their names on one upright sheet"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:PackVersion.file": {
@@ -130,6 +251,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The rules of one country as text for a program, with its place, its version and its own print before the content."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "Which rules hold in this country, for a program?",
+      "leads": "place, version and print of the rules",
+      "why": "It stays text for a program, with the print that tells whether somebody changed it"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   }
 }

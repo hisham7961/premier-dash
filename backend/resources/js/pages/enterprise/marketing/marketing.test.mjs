@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { enterpriseCenter } from '../../../testing/enterprise.mjs';
 import { plain } from '../../../testing/enterpriseViews.mjs';
-import { stepsOf } from '../../../lib/enterprise/experiments.js';
+import { awaitsOf, stepsOf } from '../../../lib/enterprise/experiments.js';
 
 const at = '/enterprise/companies/7';
 const one = (over = {}) => ({
@@ -22,6 +22,15 @@ const page1 = { current_page: 1, last_page: 1, per_page: 25, total: 1 };
 
 test('the next step of an experiment follows from where it stands', () => {
     assert.deepEqual([stepsOf(one()), stepsOf(one({ state: 'running' })), stepsOf(one({ state: 'ended' })), stepsOf(was), stepsOf({ ...was, decision: { id: 1 } })], [['begin', 'change'], ['end'], ['read', 'board'], ['board'], []]);
+});
+
+test('what stands in the way of beginning is named before the step that the server would refuse', () => {
+    const at = (over) => awaitsOf(one(over), '2026-05-10');
+    assert.deepEqual(at({ starts_on: null }), { key: 'firstDay', act: 'change' });
+    assert.deepEqual(at({ control_how: null }), { key: 'how', act: 'change' });
+    assert.deepEqual(at({ starts_on: '2026-05-11' }), { key: 'waitsForDay', act: null });
+    assert.deepEqual(at({}), { key: 'begin', act: 'begin' });
+    assert.deepEqual([at({ state: 'running' }).act, at({ state: 'ended' }).act, awaitsOf(was, '2026-05-30').act, awaitsOf({ ...was, decision: { id: 1 } }, '2026-05-30')], ['end', 'read', 'board', null]);
 });
 
 test('what was tried stands with how it was compared, and nothing yet says what to do', async () => {

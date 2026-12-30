@@ -476,7 +476,7 @@
     {
       "page": "strategy\\.guard$",
       "what": "column \"(المفتوح|Open)\" of the table",
-      "why": "What is open is drawn at each guardian's lane, a dot for each find with the count and the gravity in words beside it."
+      "why": "What is open is drawn at each guardian's lane, a dot for each find with the count and the gravity in words beside it, and in the row of one that was turned off."
     },
     {
       "page": "strategy\\.guard$",
@@ -613,7 +613,7 @@
     {
       "page": "strategy\\.(guard)$",
       "what": "^(متوقف|غير معروف بعد|ليس بعد|Not known yet|Not yet)$",
-      "why": "The connected guardians that are off stand together under 'off and not watching' with one sentence for all; a last look, a next look and a state they do not have are not said of each."
+      "why": "The connected guardians that are off stand together under 'off and not watching' with one sentence for all; a last look, a next look and a state they do not have are not said of each, and one that did look before it was turned off keeps the day and what it found in its row."
     },
     {
       "page": "strategy\\.(guard)$",
@@ -623,7 +623,7 @@
     {
       "page": "strategy\\.(guard)$",
       "what": "\"(آخر نظرة|Last look)\"|/strategy/incidents/39 was called",
-      "why": "The last look and the next one are the two ends of the lane of a guardian, and are written in words under it; the incident to begin with is named in large, and its act 'open this incident' is the way."
+      "why": "The last look and the next one are the two ends of the lane of a guardian, and are written in words under it; of one that was turned off the last look stands in its row under 'off and not watching'; the incident to begin with is named in large, and its act 'open this incident' is the way."
     },
     {
       "page": "strategy\\.(guardian)$",
@@ -934,6 +934,42 @@
       "page": "strategy\\.analysis$",
       "what": "^2026-12-08 \"اعتمدها Owner\"$|^\"(استبعاد|عرض أقل)\"$",
       "why": "One point is read in full at a time, so who kept it and the act that leaves it out stand once, for the point that was pressed."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "^(المشتريات|الفواتير|التسليمات)$|the column \"State\" of the table \"The data they looked at\"",
+      "why": "Purchases, invoices and deliveries are named in the one sentence of the data that are up to date, with the day they were read; that sentence says the state a column repeated in eight rows."
+    },
+    {
+      "page": "strategy\\.guard$",
+      "what": "^\"a row\" to /strategy/guardians/cash\\?|^GET /strategy/companies/\\d+/guard/guardians/cash(/people)?\\?.*by a press$",
+      "why": "A guardian is a lane and no row of a table: its name is the link to its page, and the tour of the list presses no row; the page of the guardian is opened and compared by itself."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^POST /strategy/companies/\\d+/analyses/\\d+/items\\?.*\"Written by the tour to be compared\"",
+      "why": "The plus at a place opens the window for a new point before the act that changes one is reached, so the tour sent a new point with words, weight and day. Changing the chosen point still sends what it replaces and its evidence, and where it is from waits in the fold of the window."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^POST /strategy/companies/\\d+/analyses/\\d+/items/\\d+/decision\\?.*\"leave_out\"",
+      "why": "Leaving a point out stands at the one point that is read beside the stem, and takes its reason in a window as before; a judge pressed it and the same words were sent."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^PATCH /strategy/companies/\\d+/analyses/\\d+\\?.*\"state\":\"ended\"",
+      "why": "Ending an analysis stands at the end of the row of the way back, behind a window that names the analysis; a judge pressed it on a phone and the same state was sent."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "\\(مثال\\)|مثال (KWD|Example)|مثال\"",
+      "after": "عرض الكل \\(42\\)",
+      "why": "The forty-two duties of a country still open with 'show all (42)' under its first three; a judge pressed it and found the rules, rates and returns there. The tour spent its presses on the stem before it came to that button."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^2026-08-30 \".*بحسب ما قُرئ في\" stands under another name",
+      "why": "The day the law of a country was read stands in each of its duties; the first three are open and the others open at a press on their count, so the tour met that day first under the cost of founding."
     }
   ]
 }

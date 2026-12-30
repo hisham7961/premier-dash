@@ -16,6 +16,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
     required this.current,
     required this.auth,
     required this.filters,
+    this.purpose,
     this.search,
     this.scope,
     this.marks = const [],
@@ -27,6 +28,9 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
   final P current;
   final AuthController auth;
   final FiltersController filters;
+
+  /// What the page is for, in a sentence.
+  final String? purpose;
 
   /// The way into the search of the center, with what the button says. Null where there is none.
   final ({String label, Widget Function() page})? search;
@@ -68,23 +72,27 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
       context,
       title: strings(center.title),
       half: 0.75,
-      builder: (sheet) => WaysList([
-        for (final MapEntry(key: group, value: pages) in groups.entries)
-          (
-            strings(center.labelOf(group)),
-            [
-              for (final page in pages)
-                (
-                  name: strings(page.label),
-                  sign: null,
-                  end: resting.contains(page.page) ? Text(strings('legal.atRest.off')) : null,
-                  hue: null,
-                  isHere: page == current,
-                  onTap: () => Navigator.of(sheet).pop(page),
-                ),
-            ],
-          ),
-      ], isFound: groups.values.fold(0, (n, pages) => n + pages.length) > 10),
+      builder: (sheet) => WaysList(
+        [
+          for (final MapEntry(key: group, value: pages) in groups.entries)
+            (
+              strings(center.labelOf(group)),
+              [
+                for (final page in pages)
+                  (
+                    name: strings(page.label),
+                    sign: null,
+                    end: resting.contains(page.page) ? Text(strings('legal.atRest.off')) : null,
+                    hue: null,
+                    isHere: page == current,
+                    onTap: () => Navigator.of(sheet).pop(page),
+                  ),
+              ],
+            ),
+        ],
+        isFound: groups.values.fold(0, (n, pages) => n + pages.length) > 10,
+        about: purpose,
+      ),
     );
 
     if (chosen != null && context.mounted) _open(context, chosen);
@@ -95,17 +103,26 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
     final strings = Strings.of(context);
     final groups = center.navigation(auth.user);
 
-    // One page is nothing to choose between.
+    // One page is nothing to choose between. What it is for is written out then, for want of a list that says it.
     if (groups.values.fold(0, (n, pages) => n + pages.length) < 2) {
-      if (scope == null && marks.isEmpty) return const SizedBox.shrink();
+      if (scope == null && marks.isEmpty && purpose == null) return const SizedBox.shrink();
 
       return Padding(
         padding: const EdgeInsets.only(bottom: Space.two),
-        child: Row(
-          spacing: 6,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.two,
           children: [
-            if (scope case final held?) Flexible(child: held),
-            ...marks,
+            if (scope != null || marks.isNotEmpty)
+              Row(
+                spacing: 6,
+                children: [
+                  if (scope case final held?) Flexible(child: held),
+                  ...marks,
+                ],
+              ),
+            if (purpose case final said?)
+              Text(said, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
           ],
         ),
       );
@@ -116,6 +133,7 @@ class CenterNav<G extends Enum, P extends CenterPage<G>> extends StatelessWidget
       child: AreaSwitch(
         group: strings(center.labelOf(current.group)),
         page: strings(current.label),
+        about: purpose,
         onTap: () => _choose(context, groups),
         scope: scope,
         isNamedAbove: isNamedAbove && marks.isNotEmpty,

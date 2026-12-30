@@ -123,7 +123,7 @@ Added for the law and compliance centre, in `components/legal/` and `composables
 | layout/RowLine | `words` where the end of the row is words and no figure: they may take a second line, and on a phone they stand under the name |
 | DataTable | a column with `figure: true` stands beside the name on a phone |
 | DataTable | a column with `under: true` holds remarks: each stands on a row of its own under its row, over the whole width, and on a phone as a line of it |
-| PageHeader | `subtitle` stands behind one mark in the row of the pages (`frame/PageAbout`); a page of one record keeps it as a line, and `subtitle-stays` keeps it elsewhere |
+| PageHeader | `subtitle` stands behind one mark in the row of the pages (`frame/PageAbout`); a page of one record keeps it as a line, and `subtitle-stays` keeps it elsewhere. What a page of a centre says there under a key of the dictionary, the app says under the same key: a page that takes a sentence, or another one, gets it in `mobile/lib/ui/screens/center/purposes.dart` as well (`mobile/test/purposes_test.dart` holds the two together) |
 | FadedEnds | `along` fades the ends of a row that runs sideways |
 | AnalysisView | `under` is the title over it; what the title names is not named again |
 | legal/FilterBar | `clear` lets go of everything the bar is narrowed to |

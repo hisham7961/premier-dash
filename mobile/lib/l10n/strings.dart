@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/formats.dart';
 import 'enterprise/words.dart';
+import 'purposes.dart';
 import 'strategy/words.dart';
 import 'workforce/words.dart';
 
@@ -240,6 +241,7 @@ const Map<String, String> _en = {
   ...strategyEn,
   ...workforceEn,
   ...enterpriseEn,
+  ...purposesEn,
   'notifications.severity.danger': 'Critical',
   'notifications.severity.warning': 'Warning',
   'notifications.severity.info': 'For information',
@@ -15282,6 +15284,7 @@ const Map<String, String> _ar = {
   ...strategyAr,
   ...workforceAr,
   ...enterpriseAr,
+  ...purposesAr,
   'notifications.severity.danger': 'حرج',
   'notifications.severity.warning': 'تحذير',
   'notifications.severity.info': 'للعلم',

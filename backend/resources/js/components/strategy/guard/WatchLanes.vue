@@ -67,7 +67,7 @@ const about = computed(() => [
           </span>
           <span class="lane__found">
             <OpenCounts v-if="row.count > 0" :open="row.one.open" :guardian="row.key" dots />
-            <small v-else>{{ word(row.one.looked_at ? 'nothing' : 'notKnown') }}</small>
+            <small v-else>{{ word(!row.one.looked_at ? 'notKnown' : guard.withheld > 0 ? 'nothingShown' : 'nothing') }}</small>
           </span>
           <small class="lane__told"><span v-if="row.one.is_late" class="sr-only">{{ word('lateOne') }}</span>{{ isolateFigures(row.told) }}<span v-if="row.soon" class="lane__off">{{ row.soon }}</span><span v-if="row.putOff" class="lane__off">{{ isolateFigures(row.putOff) }}</span></small>
         </li>
