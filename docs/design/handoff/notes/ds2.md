@@ -16,3 +16,6 @@
 
 ## Look
 `dev.sh ds2 8517`; `/strategy/markets/3` is Oman (most is known), `/strategy/expansion/1` the paper. `/strategy/markets/1` has one number, `/5` is only suggested, `/22` was set aside; `/strategy/expansion/2` has eleven things in its way.
+
+## Proofs
+RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
