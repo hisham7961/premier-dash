@@ -14367,6 +14367,7 @@ export default {
     notifications: {
         limits: 'الحدود',
         someOf: '{n} من {total}',
+        comesHere: 'يصل إلى هنا كل تنبيه يخصّك.',
         latestOf: 'أحدث {n} من {total}',
         gravest: 'الأشد بين غير المقروء',
         toNotices: 'إلى التنبيهات',
@@ -15464,7 +15465,6 @@ export default {
     },
     assistant: {
         beforeActing: 'قبل أن تتصرف بناءً على إجابة',
-        shut: 'لم يُشغَّل بعد',
         askOn: 'اسأل المزيد…',
         conversations: 'السابقة',
         thinking: 'نقرأ الأرقام…',

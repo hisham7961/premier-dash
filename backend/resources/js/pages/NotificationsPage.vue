@@ -122,7 +122,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
     <ResourceState v-if="tab === 'inbox'" :resource="feed" :rows="6">
       <Gripping v-if="days.length > 0" form="step" :wide="8" beside-first>
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="t('notifications.cameWhen')" :period="drawnSays" :wide="12" :grips="grips"><DaysAndHours :days="drawnDays" /></Tile>
+          <Tile rank="lead" :title="t('notifications.cameWhen')" :wide="12" :grips="grips"><DaysAndHours :days="drawnDays" :says="drawnSays" /></Tile>
         </template>
         <template #beside="{ grips }">
           <Tile :hue="unread > 0 ? 'lime' : 'teal'" :title="t('notifications.isUnread')" :wide="12" :grips="grips">
@@ -146,7 +146,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
       <Sheet :title="t('notifications.title')">
         <template #acts><SegmentedTabs :model-value="only" :options="lenses" :aria-label="t('notifications.title')" @update:model-value="narrow" /></template>
         <WaitingAlerts v-if="waiting.length > 0" :waiting="waiting" />
-        <StateBlock v-if="items.length === 0" state="empty" :body="t('notifications.empty')" />
+        <StateBlock v-if="items.length === 0" state="empty" :title="only === 'unread' ? t('notifications.empty') : null" :body="only === 'unread' ? '' : t('notifications.comesHere')" />
         <section v-for="day in days" :key="day.key" class="day" :aria-label="day.name">
           <h3 class="day__name"><bdi>{{ day.name }}</bdi></h3>
           <ul class="day__rows">

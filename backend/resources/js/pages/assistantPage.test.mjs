@@ -110,3 +110,12 @@ test('one that is gone says so, and the page is Arabic in Arabic', async () => {
         assert.deepEqual(page.driftingFigures(), []);
     }, {}, { locale: 'ar' });
 });
+
+test('what was asked is answered before the report it can be opened from', async () => {
+    const report = { type: 'report', key: 'sales_by_customer', label: 'Sales by customer', label_ar: 'المبيعات حسب العميل', methodology: 'By the paying customer.', methodology_ar: 'حسب العميل الدافع.', href: '/reports?report=sales_by_customer', formats: [], can_export: false, parameters: {} };
+    const answers = { '/ai/conversations/4': { data: { ...talk(), messages: [asked, answer({ blocks: [report, { type: 'paragraph', text: 'Five customers led.' }] })], attachments: [] }, meta: { withheld: 0 } } };
+    await at('/assistant?conversation=4', (page) => {
+        assert.match(page.text(), /Sales by customer/);
+        assert.ok(page.text().indexOf('Five customers led.') < page.text().indexOf('Sales by customer'));
+    }, answers);
+});
