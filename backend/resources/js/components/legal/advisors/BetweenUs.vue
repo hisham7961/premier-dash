@@ -18,6 +18,8 @@ const props = defineProps({
     /** `from`, `until`, `state`, `requests` and `reviews` of an engagement. */
     engagement: { type: Object, required: true },
     today: { type: String, required: true },
+    /** Read by the adviser: both sides are named from where they stand. */
+    own: { type: Boolean, default: false },
 });
 const { t, locale } = useI18n();
 const near = ref(null);
@@ -48,8 +50,8 @@ const told = (one, kind) => {
     };
 };
 const sides = computed(() => [
-    { key: 'request', hue: 'amber', name: t('legal.adviser.requests'), all: props.engagement.requests },
-    { key: 'review', hue: 'sky', name: t('legal.adviser.reviews'), all: props.engagement.reviews },
+    { key: 'request', hue: 'amber', name: t(props.own ? 'legal.portal.requests.title' : 'legal.adviser.requests'), all: props.engagement.requests },
+    { key: 'review', hue: 'sky', name: t(props.own ? 'legal.portal.tabs.reviews' : 'legal.adviser.reviews'), all: props.engagement.reviews },
 ].map((side) => ({ ...side, items: side.all.filter(({ state }) => ['open', 'answered', 'closed'].includes(state)).map((one) => told(one, side.key)).sort((a, b) => a.from - b.from) })).filter(({ items }) => items.length > 0));
 
 const all = computed(() => sides.value.flatMap(({ items }) => items));

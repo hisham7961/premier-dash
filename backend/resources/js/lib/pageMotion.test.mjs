@@ -14,6 +14,7 @@ function standing({ isCalm = false, can = true } = {}) {
     const names = () => ({ page: page.style.viewTransitionName, next: next.style.viewTransitionName, tile: tile.style.viewTransitionName });
     globalThis.window = globalThis;
     globalThis.matchMedia = (query) => ({ matches: /reduce/.test(query) && isCalm });
+    globalThis.requestAnimationFrame = (then) => { setTimeout(then, 0); };
     globalThis.document = {
         addEventListener: (name, act) => { seen.press = act; },
         querySelector: () => shown,
@@ -24,13 +25,14 @@ function standing({ isCalm = false, can = true } = {}) {
         } } : {}),
     };
     const steps = {};
-    movePages({ beforeResolve: (act) => { steps.before = act; }, afterEach: (act) => { steps.after = act; } });
+    movePages({ beforeEach: (act) => { steps.begins = act; }, beforeResolve: (act) => { steps.before = act; }, afterEach: (act) => { steps.after = act; } });
     const link = { closest: (what) => (what === '[data-grows]' ? tile : what === 'a, button' ? link : null) };
 
     return {
         seen, names, steps,
         press: () => seen.press({ target: link }),
         async go(to = '/cash', from = '/') {
+            steps.begins();
             await steps.before({ path: to }, { path: from, matched: from ? [{}] : [] });
             shown = next;
             steps.after();
@@ -60,6 +62,19 @@ test('another filter of the same page, and the first page of all, do not move', 
     await at.go('/cash', '/cash');
     await at.go('/cash', null);
     assert.equal(at.seen.times, 0);
+});
+
+test('an address that leads on before anybody has seen it is no page to move from', async () => {
+    const at = standing();
+    await at.go('/workforce', null);
+    at.steps.after();
+    at.steps.begins();
+    await at.steps.before({ path: '/workforce/office' }, { path: '/workforce', matched: [{}] });
+    at.steps.after();
+    assert.equal(at.seen.times, 0, 'the first page stands at once');
+    await wait(5);
+    await at.go('/workforce/people', '/workforce/office');
+    assert.equal(at.seen.times, 1, 'and what one goes to from there moves');
 });
 
 test('whoever asked for less movement, or has a browser that cannot, has the next page at once', async () => {

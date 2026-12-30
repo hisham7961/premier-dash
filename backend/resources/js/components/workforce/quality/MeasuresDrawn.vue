@@ -71,5 +71,5 @@ const all = computed(() => [...(first.value ? [{ ...first.value, isFirst: true }
 .is-first .drawn__said { grid-column: 1 / -1; }
 .is-first .drawn__said strong { font-size: var(--type-6); font-weight: var(--weight-lead); }
 .is-first :is(.drawn__dots, .drawn__bar) { block-size: 28px; }
-@media (max-width: 640px) { .is-first .drawn__said strong { font-size: var(--type-5); } }
+@media (max-width: 640px) { .is-first .drawn__said strong { font-size: var(--type-5); } .is-first .drawn__said { order: -1; } }
 </style>

@@ -39,6 +39,14 @@ test('the list says what came, what it is about and up to when, and nothing is a
     page.close();
 });
 
+test('a source narrows the list where it stands on the days, and the file that waits leads to what it holds', async () => {
+    const page = await open(`${at}?entity=7`);
+    assert.ok(page.all('a').some((one) => one.props['aria-label'] === 'See what it holds: march.csv'));
+    await page.click('Invented bank');
+    assert.equal(page.asked.filter(({ path }) => path === '/enterprise/companies/7/files').at(-1).query.get('source'), '5');
+    page.close();
+});
+
 test('without anything files are about, the first step is to add one', async () => {
     const page = await open(`${at}?entity=7`, { '/enterprise/companies/7/files': list({ files: [], sources: [] }), 'POST /enterprise/companies/7/files/sources': { data: source } });
     assert.match(page.text(), /No file has been brought for this company yet/);

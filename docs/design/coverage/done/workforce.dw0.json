@@ -300,6 +300,25 @@
       "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
     }
   },
+  "web:workforce.performance.item": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "How good is the work of this employee, and on how many results does that rest?",
+      "leads": "the measure that speaks for the employee, large, as so many of so many",
+      "why": "Seven tiles and three empty panels became one drawing of the measures on ink with the work and its cost beside it; days, version and beside are pills on the line of the way back, and how each is counted is folded"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
+      }
+    ]
+  },
   "web:workforce.person": {
     "rethought": {
       "by": "dw0",
@@ -323,6 +342,25 @@
       "on": "2026-12-30",
       "words": "What goes through his hands leads: 1 to do, 4 to review, 21 to answer for as discs. The forty he works with have a wide piece of their own by what binds them, so the first window is closed and nothing stands hollow."
     }
+  },
+  "web:workforce.projects.item": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "What has this project come to, and is a word of mine needed for it to go on?",
+      "leads": "the joined result with its first figure, else the plan drawn whole, else what was asked",
+      "why": "The page was a list of boxes with the plan as a table. What it has come to is one drawing on ink, the state with its cost and acts grips into it, what is missing is said once under it, and versions, terms and messages follow"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A project without a result is led by its plan, a drawing of faces and lines, and its first figure is the cost beside the state"
+      }
+    ]
   },
   "web:workforce.results": {
     "rethought": {
