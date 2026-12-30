@@ -5376,6 +5376,7 @@ export default {
                     on_record: 'مسجَّلة',
                     nothing_recorded: 'لا شيء مسجَّلاً',
                 },
+                missing: 'السجلات الناقصة',
                 rules: { one: 'قاعدة معتمدة واحدة', two: 'قاعدتان معتمدتان', few: '{n} قواعد معتمدة', many: '{n} قاعدة معتمدة', other: '{n} قاعدة معتمدة' },
                 rule: '{title}، {place}',
                 contested: 'نسختان ساريتان',

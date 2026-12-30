@@ -4,6 +4,8 @@
  */
 import { taxLedger as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatDateRange } from '../../../lib/format.js';
 import { choices as listed } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -16,11 +18,16 @@ export const REGISTERS = { credits: 'credits', provisions: 'provisions', results
  *   have been taxed there and the taxes such a credit can come off
  */
 export function useEntryActs(dialog, { entity, entityId, register, taxTypes, abroad }) {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const choices = useChoices();
     const at = () => REGISTERS[register.value];
     const step = (row, name, body) => api.step(at(), row.id, name, body);
     const word = (key) => t(`legal.taxEntry.${register.value}.${key}`);
+    /** Which entry it is: its tax and where, over its days. */
+    const about = (row) => ({
+        about: [t(`legal.otherTax.tax.${row.tax_type}`), inLocale(row.jurisdiction, 'name', locale.value)].join(locale.value === 'ar' ? '، ' : ', '),
+        note: formatDateRange(row.period.from, row.period.to, locale.value),
+    });
 
     const income = (more) => ({ key: 'income_amount', type: 'number', label: word('incomeOf'), hint: word('incomeHint'), ...more });
     /** The figure and what it rests on, which a revision states anew. */
@@ -53,12 +60,12 @@ export function useEntryActs(dialog, { entity, entityId, register, taxTypes, abr
 
     /** An act that has to be explained: `key` is what the server calls the reason. */
     const because = (row, name, { title, action, said, body = null, key = 'note', danger = true }) => dialog.ask({
-        title: t(title), action: t(action), body: body && t(body), danger, said: t(said),
+        ...about(row), title: t(title), action: t(action), body: body && t(body), danger, said: t(said),
         fields: [{ key, type: 'long', label: t('legal.taxEntry.why'), hint: t('legal.taxEntry.whyHint'), required: true }],
         send: (reason) => step(row, name, reason),
     });
     const carryOut = (row, name, { action, body, said, danger = false }) => dialog.ask({
-        title: t(action), action: t(action), body: t(body), danger, said: t(said),
+        ...about(row), title: t(action), action: t(action), body: t(body), danger, said: t(said),
         send: () => step(row, name, { approval_id: row.approval.id }),
     });
 
@@ -85,6 +92,7 @@ export function useEntryActs(dialog, { entity, entityId, register, taxTypes, abr
         }, 'propose'),
 
         revise: (row) => dialog.ask({
+            ...about(row),
             title: t('legal.taxEntry.reviseTitle'),
             action: t('legal.shared.record'),
             body: t('legal.taxEntry.reviseBody'),
@@ -96,6 +104,7 @@ export function useEntryActs(dialog, { entity, entityId, register, taxTypes, abr
         }),
 
         askApproval: (row) => dialog.ask({
+            ...about(row),
             title: t('legal.shared.askApproval'),
             action: t('legal.shared.ask'),
             body: t('legal.shared.askIntro'),
