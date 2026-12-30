@@ -183,3 +183,4 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 
 - Both pass. Mended on the way: a guardian that is off keeps its last look and what it found in its row; a lane of a reader from whom incidents are held back says `nothingShown`, not `nothing`; every incident on the lime says how grave it is; `DotCount` on the remedies; the refusal of a matrix is one step smaller in a hand; laws a reader may not see are one line (`closedLaws`).
 - `AnalysisDrawn.php` was mended in PHP by the maker (e16bec1e9) with a test of its own; `AnalysisLook.php:138` is still open and waits for the lead's word.
+- RUN 52854356274 is fetched and read for `guard` and `analysis` alone. `still.mjs strategy '^strategy\.(entry|expansion|incident|opportunity|paper|portfolioCapital|site)$'` names what still wants a reason or a look: begin with `entry` (its three requests are sent with other contents) and the fold "other options" of `expansion` in a hand.
