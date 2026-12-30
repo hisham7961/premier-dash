@@ -547,7 +547,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (113 lines, 46 surfaces within them)
+## Strategy (114 lines, 48 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -563,8 +563,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:strategy/chances/PaperScreen` | screen | screens/strategy/chances/papers_screens.dart | empty |
 | ····· | `phone:PipelineScreen` | screen | screens/strategy/chances/pipeline_screen.dart | empty |
 | | `phonepart:ChanceRow` | part | in it | |
-| ····· | `phone:strategy/cso/OfficerScreen` | screen | screens/strategy/cso/officer_screen.dart | empty, waiting |
-| | `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
+| r···· | `phone:strategy/cso/OfficerScreen` | screen | screens/strategy/cso/officer_screen.dart | empty, waiting |
+| | `phonepart:AsksForAYes`*, `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:DaysOfWork`*, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
 | ····· | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
 | ····· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | ····· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
@@ -660,7 +660,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:strategy/spend/BudgetScreen` | screen | screens/strategy/spend/budget_screen.dart | empty, waiting |
 | | `phonesheet:advice.acceptTitle`, `phonesheet:Title`, `phonesheet:still.pauseBody` | sheet | in it | |
 | | `phonepart:BudgetsPart`, `phonepart:PausesPart` | part | in it | |
-| ····· | `phone:StrategyPage` | screen | screens/strategy/strategy_page.dart | empty, refused |
+| r···· | `phone:StrategyPage` | screen | screens/strategy/strategy_page.dart | empty, refused |
 | | `phonepart:SavedViews`*, `phonepart:StrategyNav` | part | in it | |
 | ····· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:sources_screens._ask` | sheet | screens/strategy/fetch/sources_screens.dart, on 3 pages |  |
@@ -683,7 +683,8 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:ViewBar.setState` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
-| ····· | `phonesheet:ViewBar.ChoiceCell` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
+| ····· | `phonesheet:ViewBar.build` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
+| ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
 ## AI workforce and virtual office (89 lines, 79 surfaces within them)
 

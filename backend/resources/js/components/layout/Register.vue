@@ -68,6 +68,8 @@ const props = defineProps({
     secondHue: { type: String, default: 'azure' },
     /** Whether the figures of the head are still on their way: their places are kept until they come. */
     coming: { type: Boolean, default: false },
+    /** How high the head stands at a desk once all of it is there: so high is its place while it is coming. */
+    stands: { type: Number, default: null },
     /** What the drawing in the head is of: one line above it. */
     drawn: { type: String, default: null },
     /** The narrowings worth a press: `[{ key, label, held }]`. The first is the whole register. */
@@ -102,7 +104,7 @@ const isTall = () => !isNone.value && !isBlocks.value && !isBand.value && Boolea
 const isCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
 /** The place of the exception, kept while its count is on its way. */
 const isAwaited = computed(() => props.exception !== null && !isCounted.value && props.coming);
-const hasSecond = () => !isNone.value && Boolean(slots.second || props.coming);
+const hasSecond = () => !isNone.value && Boolean(slots.second || (props.coming && !isBand.value));
 /** The exception stands in the corner of the head, and is a press where it narrows the list. */
 const grips = () => isTall() && (isCounted.value || isAwaited.value) && (props.opening === 'across' || hasSecond());
 /** Its corner is taken out for the round button where it is tall enough to have one. */
@@ -126,7 +128,7 @@ const BUTTON = [64, 64];
       <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
       <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
-    <header v-else v-show="!isBare() || (isBand && narrows()) || $slots.acts" ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
+    <header v-else v-show="!isBare() || (isBand && narrows()) || $slots.acts" ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited, 'reg__head--kept': coming && stands }]" :style="coming && stands ? { '--stands': `${stands}px` } : null">
       <Piece v-if="isBlocks && hasSecond()" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
       <Piece :hue="hue" class="reg__lead" :grips="grips() ? { [opening === 'across' ? 'te' : 'be']: CORNER } : {}">
         <div v-show="!isBare()" class="reg__held">
@@ -281,6 +283,9 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__head--blocks:not(.is-wide) .reg__held { display: block; }
 .reg__head--blocks:not(.is-wide) .reg__notes { margin-block: var(--space-2) var(--space-3); }
 .reg__head--blocks:not(.is-wide) .reg__wait { flex: 1 1 100%; }
+
+/* While it is coming, the head has the height it will have. */
+.is-wide.reg__head--kept :is(.reg__lead, .reg__matter) { min-block-size: var(--stands); }
 
 /* What narrows the list stands on the head itself, over the list it opens its fields upon. */
 .reg__head--band { z-index: 2; }

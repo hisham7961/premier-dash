@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36239,
+    "count": 36240,
     "web_count": 33407,
-    "handset_count": 22709,
+    "handset_count": 22710,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -28130,6 +28130,7 @@
         "strategy.parts.ways.more",
         "strategy.parts.ways.none",
         "strategy.parts.ways.some",
+        "strategy.phone.officer.changes",
         "strategy.phone.oneCompanySearched",
         "strategy.phone.refusedBody",
         "strategy.phone.refusedTitle",
