@@ -9,7 +9,7 @@
  *
  * Nothing here works a figure out. Every amount, word and reason is the server's own.
  */
-import { computed, onMounted, watch, ref } from 'vue';
+import { computed, watch, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import PageBody from '../components/PageBody.vue';
@@ -18,6 +18,7 @@ import FreshnessLine from '../components/FreshnessLine.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import PageComing from '../components/layout/PageComing.vue';
 import Gripping from '../components/layout/Gripping.vue';
+import Later from '../components/layout/Later.vue';
 import Piece from '../components/layout/Piece.vue';
 import Tile from '../components/layout/Tile.vue';
 import TileGrid from '../components/layout/TileGrid.vue';
@@ -70,7 +71,8 @@ const opens = useOpenable();
 const { t, tn, locale } = useI18n();
 
 const filterOpen = ref(false);
-const { data, state, load, blocked } = useResource((signal) => analytics.dashboard(filters.query, signal));
+// The figure that leads is the first question of the page: nothing it waits for is asked before it.
+const { data, state, load, blocked } = useResource((signal) => analytics.dashboard(filters.query, signal), { immediate: true });
 
 const payload = computed(() => data.value?.data ?? null);
 const headline = computed(() => payload.value?.headline ?? {});
@@ -122,7 +124,7 @@ const companyLabel = computed(() => {
  * way to the records: this page shows the first few and leads to the rest.
  */
 const seesInsights = computed(() => auth.pageOf('insights') !== null);
-const found = useResource((signal) => insightsApi.list(filters.query, signal));
+const found = useResource((signal) => insightsApi.list(filters.query, signal), { immediate: seesInsights.value });
 const foundRows = computed(() => found.data.value?.data ?? []);
 
 /** Two figures the engine set against each other, where it did: what was and what is, what was spent and what was planned. */
@@ -293,14 +295,9 @@ const standsAs = computed(() => [
 ].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })).filter(({ value }) => value !== null));
 const FIGURE_HUES = { order_count: 'violet', average_order_value: 'violet', net_invoiced_sales: 'violet', gross_profit: 'violet', net_profit: 'violet', collections: 'azure', active_customers: 'orchid', gross_margin_percent: 'violet' };
 /* The current of the money, from the countries it was invoiced in to what is left. */
-const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }));
+const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }), { after });
 const nearFlow = ref(null);
 const margin = computed(() => payload.value?.margin?.gross_margin_percent ?? null);
-
-onMounted(() => {
-    load();
-    if (seesInsights.value) found.load();
-});
 
 watch(() => filters.query, () => {
     load();
@@ -406,6 +403,7 @@ watch(() => filters.query, () => {
 
             </Gripping>
 
+            <Later>
             <TileGrid>
               <!-- The current of the money: in by country, out by cost, and what arrives. -->
               <Tile v-if="flow" rank="lead" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')" to="/finance">
@@ -508,6 +506,7 @@ watch(() => filters.query, () => {
                 />
                 <router-link to="/definitions" class="page__link">{{ t('metric.howCalculated') }}</router-link>
             </p>
+            </Later>
         </template>
 
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />

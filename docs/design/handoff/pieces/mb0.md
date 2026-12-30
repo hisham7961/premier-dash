@@ -23,3 +23,5 @@ What to watch:
 - A date of this year stands without its year in the quiet line of a row: with it the line breaks at 390.
 
 On the pages of the way in (`login_screen`, `way_back_screens`) the names of the fields stand inside the boxes and go away once something is written: `NamedField` keeps them over the box, as on the pages of one's own access. The parts of an account (`AccountHealthChip`, `CarryOver`, the key of an authenticator) wear the new clothes already, and the pages of synchronising, of comparing and of the accounts stand on old cards around them.
+
+What was seen since (30 December): in an answer of the assistant the blocks that are whole reports come after all others (`assistant_screen.dart`, where the blocks of an answer are laid out, and `ConversationScreen`), as on the web: the sentence that answers is not read under a page of figures.
