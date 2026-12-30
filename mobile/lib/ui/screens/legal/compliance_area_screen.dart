@@ -17,15 +17,17 @@ import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'compliance_dates.dart';
 import 'compliance_lists.dart';
 import 'compliance_panels.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
 import 'each_company.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 
@@ -166,47 +168,22 @@ class _Area extends StatelessWidget {
           kind,
     ];
 
-    const apart = EdgeInsets.only(top: 14);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: ProseText(
-                said(strings, area, 'about'),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-            if (!tool) Padding(padding: apart, child: _AppliesHere(desk, area)),
-            if (!tool && view.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-                child: ProseText(
-                  strings('legal.compliance.wholeCompany'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            // An area without dates leaves no gap where they would have been.
-            AsyncSection<Json>(
-              load: () => desk.repository.due(area: key, view: view),
-              rows: 1,
-              builder: (context, due) => switch (rowsOf(due['data'])) {
-                [] => LeftOut(mapOf(due['meta']), above: 10),
-                final items => Padding(
-                  padding: apart,
-                  child: DueCard(desk, items, named: false, meta: mapOf(due['meta'])),
-                ),
-              },
-            ),
-            // Nor does one whose law reads as it did.
-            if (!tool && hasPanel(area, 'changes')) LawChanged(desk, area),
-          ],
-        ),
+        if (tool)
+          ProseText(said(strings, area, 'about'), style: context.type.bodyMedium)
+        else
+          // Its dates are drawn in the piece that says whether it applies, so both come together.
+          AsyncSection<Json>(
+            load: () => desk.repository.due(area: key, view: view),
+            rows: 6,
+            panel: true,
+            builder: (context, due) => _lead(context, area, due),
+          ),
+        // An area whose law reads as it did says nothing of it.
+        if (!tool && hasPanel(area, 'changes')) LawChanged(desk, area),
         for (final panel in listOf(area['panels']))
           if (tool || panel != 'changes')
             ?compliancePanel(
@@ -257,90 +234,118 @@ class _Area extends StatelessWidget {
       ],
     );
   }
+
+  /// Whether it applies and why, over everything that has a day in it; what has passed or comes next grips into it.
+  Widget _lead(BuildContext context, Json area, Json answer) {
+    final strings = Strings.of(context);
+    final state = applicabilityOf(area);
+    final items = rowsOf(answer['data']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        ...duesUnder(
+          context,
+          desk,
+          items,
+          named: false,
+          notes: leftOutOfDues(context, mapOf(answer['meta'])),
+          lead: (grip) => Tile(
+            title: strings('legal.compliance.appliesHere'),
+            about: said(strings, area, 'about').ifAny,
+            rank: Rank.lead,
+            grip: grip,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  Text(
+                    strings(appliesKey(state, planned: desk.planned)),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  ProseText(
+                    said(strings, area['applicability'], 'basis'),
+                    style: context.type.bodySmall,
+                  ),
+                  if (items.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.three),
+                      child: DuesDrawn(items, grip: grip, leads: false),
+                    )
+                  else
+                    for (final note in leftOutOfDues(context, mapOf(answer['meta'])))
+                      ProseText(note, style: context.type.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (area['external_source_state'] case final Map<dynamic, dynamic> source)
+          StateLine([Caution(title: said(strings, source, 'detail'))]),
+        if (_ByCountry.any(area)) _ByCountry(desk, area),
+        if (view.isNotEmpty)
+          ProseText(strings('legal.compliance.wholeCompany'), style: context.type.bodySmall),
+      ],
+    );
+  }
 }
 
-/// Whether one duty reaches this entity, in the sentence that decided it.
-///
-/// Country by country and activity by activity is folded away: a reader wants the answer first, and
-/// whoever doubts it wants every line.
-class _AppliesHere extends StatelessWidget {
-  const _AppliesHere(this.desk, this.area);
+/// Whether the duty reaches a place or an activity, line by line, for whoever doubts the answer over it.
+class _ByCountry extends StatelessWidget {
+  const _ByCountry(this.desk, this.area);
 
   final ComplianceDesk desk;
   final Json area;
 
+  static bool any(Json area) =>
+      rowsOf(area['applicability_lines']).isNotEmpty || _uncovered(area).isNotEmpty;
+
+  /// Where each market has a line of its own on the page, what is not covered is said there.
+  static List<Json> _uncovered(Json area) => [
+    if (area['follows_the_market'] != true)
+      for (final one in rowsOf(area['coverage']))
+        if (one['state'] != 'covered') one,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
-    final state = applicabilityOf(area);
     String why(Json line) => said(strings, line, 'basis');
-
     final lines = rowsOf(area['applicability_lines']);
     final shared = sharedReasons(lines, why);
-    // Where each market has a line of its own on the page, what is not covered is said there.
-    final uncovered = [
-      if (area['follows_the_market'] != true)
-        for (final one in rowsOf(area['coverage']))
-          if (one['state'] != 'covered') one,
-    ];
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                StateChip(
-                  strings(appliesKey(state, planned: desk.planned)),
-                  signalOf(state == 'unknown' ? 'undecided' : state),
-                ),
-                ProseText(said(strings, area['applicability'], 'basis'), style: text.bodyMedium),
-                if (area['external_source_state'] case final Map<dynamic, dynamic> source)
-                  ProseText(said(strings, source, 'detail'), style: text.bodySmall),
-              ],
-            ),
-          ),
-          if (lines.isNotEmpty || uncovered.isNotEmpty) ...[
-            const Divider(),
-            Folded(
-              title: strings('legal.compliance.byCountry'),
-              children: [
-                for (final line in lines)
-                  FactRow(
-                    together(strings, [
-                      said(strings, line, 'jurisdiction'),
-                      said(strings, line, 'activity'),
-                    ]),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          strings(appliesKey('${line['state']}', planned: desk.planned)),
-                          style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-                        ),
-                        if (!shared.contains(why(line)))
-                          ProseText(why(line), style: text.bodySmall),
-                      ],
-                    ),
-                  ),
-                for (final reason in [
-                  ...shared,
-                  for (final one in uncovered)
-                    strings('legal.compliance.coverage.${one['state']}', {
-                      'place': said(strings, one['jurisdiction'], 'name'),
-                      'drafts': '${one['drafts']}',
-                    }),
-                ]) ...[const SizedBox(height: 6), ProseText(reason, style: text.bodySmall)],
-              ],
-            ),
+    return Tile(
+      padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+      child: FoldRow(
+        name: strings('legal.compliance.byCountry'),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final reason in [
+              ...shared,
+              for (final one in _uncovered(area))
+                strings('legal.compliance.coverage.${one['state']}', {
+                  'place': said(strings, one['jurisdiction'], 'name'),
+                  'drafts': '${one['drafts']}',
+                }),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.two),
+                child: ProseText(reason, style: context.type.bodySmall),
+              ),
+            for (final line in lines)
+              EntryRow(
+                name: together(strings, [
+                  said(strings, line, 'jurisdiction'),
+                  said(strings, line, 'activity'),
+                ]),
+                about: shared.contains(why(line)) ? null : why(line).ifAny,
+                figureText: strings(appliesKey('${line['state']}', planned: desk.planned)),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }

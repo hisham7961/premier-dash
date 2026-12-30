@@ -65,6 +65,7 @@ final readonly class RoomStamp
             section{width:{$side}pt;height:{$side}pt;position:relative;overflow:hidden;break-after:page}
             section:last-child{break-after:auto}
             .foot{position:absolute;left:0;right:0;bottom:0;padding:5pt 18pt;font-size:10pt;line-height:1.4;color:#333;background:rgba(255,255,255,.75)}
+            .time{white-space:nowrap}
             .across{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-32deg);font-size:{$across}pt;color:rgba(60,60,60,.13);font-weight:600;text-align:center}
             </style></head><body>
             <section><div class="foot"><div dir="rtl">{$arabic}</div><div dir="ltr">{$english}</div></div></section>
@@ -82,7 +83,8 @@ final readonly class RoomStamp
             ':holder' => $typed($this->holder),
             ':recipient' => $typed($this->recipient),
             ':purpose' => $typed($this->purpose),
-            ':time' => $typed($this->time),
+            // A moment stands on one line: its clock alone in the next says nothing.
+            ':time' => '<bdi class="time">'.e($this->time).'</bdi>',
         ]);
     }
 }

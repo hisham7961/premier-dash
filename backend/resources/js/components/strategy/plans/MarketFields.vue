@@ -9,6 +9,7 @@ import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import FigureValue from '../../FigureValue.vue';
 import Tile from '../../layout/Tile.vue';
+import KindShape from '../../marks/KindShape.vue';
 import SaidLines from '../SaidLines.vue';
 import ScatterPlot from '../ScatterPlot.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
@@ -60,8 +61,7 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
       <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[...sentencesOf(drawn.notes, locale), drawn.lines_are_usual ? word('usualLines') : null].filter(Boolean)" />
     </template>
     <template v-if="drawn.refusal">
-      <p class="fields__first">{{ sentenceOf(drawn.refusal, locale) }}</p>
-      <SaidLines v-if="drawn.missing.length > 0" :said="drawn.missing" />
+      <div class="fields__empty"><KindShape kind="bcg" is-open /><div><p class="fields__first">{{ sentenceOf(drawn.refusal, locale) }}</p><SaidLines v-if="drawn.missing.length > 0" :said="drawn.missing" /></div></div>
     </template>
     <SaidLines v-else-if="drawn.missing.length > 0" :said="drawn.missing" :title="word('missing')" />
   </div>
@@ -69,6 +69,9 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
 
 <style scoped>
 .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+/* The field with nothing on it yet, and beside it what would fill it. */
+.fields__empty { --shape: clamp(160px, 20vw, 280px); --mark: var(--violet-lit); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.fields__empty > div { flex: 1 1 16rem; min-width: 0; }
 .fields__first { margin: 0; max-width: 24ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .fields__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

@@ -49,10 +49,17 @@
 - A key result is `GoalRow`: `wayOfGoal` for its bar and the mark of today, `hueOfGoal` for its state, `goalsInOrder` for what is late first. Without a figure its bar is set in by hand, because the row gives it the whole width.
 - Plans lie on one time by `PlanSpan`, left to right in both languages; `hueOfPlan` for their states, `ResultsRun` for the key results as one bar.
 
-**Next, not begun:** PlanScreen. It still has its tabs and the old panels (`plan_frame.dart`, `plan_beside.dart`, `plan_versions.dart`, `work_part.dart`); its tab of goals alone is new through `GoalCards`. Thought of already: lead with what it is for over `ResultsRun`, the version that waits on lime with what it does to the targets, goals open, the other parts folded with `?tab=` and `?version=` kept.
+**Stands as well:** PlanScreen (`plans/plan_screen.dart`, `plan_lead.dart`, `plan_acts.dart`, `plan_frame.dart`, `plan_beside.dart`, `plan_versions.dart`, `work_part.dart`).
+
+- All key results stand as columns (`ResultsStanding`), the one farthest behind read under them; `KeyOfWay(isAcross: true)` names their mark.
+- `?tab=` brings its part up directly under the lead, open; without it the parts keep their order. `ShownPlan` holds a plan with the version that is shown: its acts, what a yes changes, the other versions.
+- A piece of work is a `FoldRow` with `WorkSpan`: whole up to today, hatched beyond it and where it never began, its milestones as beads. `hueOfWork(one, hues)` of `work_part.dart` is for work of a plan (done teal, under way sky, held up amber, late coral); the one of `officer_lead.dart` is for the adviser's.
+- A yes and a no are `ActBar(isEven: true)`: a refusal of the server stands under them. A bare `act.form!(context)` loses it.
+- `StepMatrix(row:)` lists each entry as its page says it; the risks are not said a second time.
+- InitiativesScreen shares `WorkRows` and has its rows already, but it still opens on a sentence, tabs and a `PlanHead` for each plan: it is not thought anew.
 
 **Slow machine:** where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 
 **Still as before:** The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
 
-**To look at it:** `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.
+**To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.
