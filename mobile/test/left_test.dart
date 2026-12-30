@@ -26,6 +26,19 @@ const _most = {
 };
 
 void main() {
+  test('a page that goes to a place in itself asks whether motion is wanted', () {
+    // The framework takes the time out of what it moves by itself, not out of a scroll that is told how long to take.
+    final told = RegExp(r'\.animateTo\(|ensureVisible\([^;]*?duration:', dotAll: true);
+    final asks = RegExp(r'disableAnimationsOf|glide\(');
+    final files = Directory('lib').listSync(recursive: true).whereType<File>();
+    expect(files.where((one) => one.path.endsWith('.dart')).length, greaterThan(500));
+    expect([
+      for (final one in files.where((one) => one.path.endsWith('.dart')))
+        if (one.readAsStringSync() case final said when told.hasMatch(said) && !asks.hasMatch(said))
+          one.path,
+    ], isEmpty);
+  });
+
   test(
     'a page takes its sizes, weights and corners from the steps, and its parts from the kit',
     () {

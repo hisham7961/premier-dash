@@ -43,6 +43,8 @@ const labelId = sayFieldLabel(props.forId !== null);
     text-overflow: ellipsis;
     box-shadow: inset 0 0 0 1px var(--rim-b), inset 0 1px 0 var(--rim-a);
 }
+/* Where two are short of room a long name goes on in the next line, and no word is broken in the middle. */
+.choice:has(> select), .choice :slotted(select) { min-width: min-content; overflow-wrap: break-word; }
 @media (min-width: 1240px) { .choice :slotted(:is(select, button)) { max-width: 330px; min-height: 44px; } }
 .choice :slotted(:is(select, button):hover) { background-color: var(--up); }
 /* A company is called by its registered name, and most of those are this long. */

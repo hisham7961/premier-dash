@@ -33,6 +33,7 @@ import { legalSources as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalDuty.js';
 import { sourceBody, sourceFields } from '../../lib/legalSources.js';
+import { glide } from '../../lib/motion.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
@@ -73,7 +74,7 @@ const onList = ref(null);
 /** The list under them, narrowed to those a line speaks of. */
 async function see(state) {
     await set({ state: filters.value.state === state ? '' : state });
-    onList.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    onList.value?.scrollIntoView?.({ behavior: glide(), block: 'start' });
 }
 
 /** What a person entered, what was found without anybody, and where that is looked for. One asks nothing for another. */

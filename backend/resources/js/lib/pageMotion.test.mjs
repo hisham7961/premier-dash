@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canMovePages, movePages } from './pageMotion.js';
 
-const wait = (time = 0) => new Promise((then) => { setTimeout(then, time); });
+/** Until the frames asked for have come, however busy the machine is: one turn of the clock after the other, not a while of it. */
+const rests = async () => { for (let turn = 0; turn < 6; turn += 1) await new Promise((then) => { setTimeout(then, 0); }); };
 const piece = (more = {}) => ({ style: { viewTransitionName: '' }, isConnected: true, ...more });
 
 /** A window with one page in it. `log` holds which piece had the name when the old and the new page were taken. */
@@ -36,7 +37,7 @@ function standing({ isCalm = false, can = true } = {}) {
             await steps.before({ path: to }, { path: from, matched: from ? [{}] : [] });
             shown = next;
             steps.after();
-            await wait(5);
+            await rests();
         },
     };
 }
@@ -72,7 +73,7 @@ test('an address that leads on before anybody has seen it is no page to move fro
     await at.steps.before({ path: '/workforce/office' }, { path: '/workforce', matched: [{}] });
     at.steps.after();
     assert.equal(at.seen.times, 0, 'the first page stands at once');
-    await wait(5);
+    await rests();
     await at.go('/workforce/people', '/workforce/office');
     assert.equal(at.seen.times, 1, 'and what one goes to from there moves');
 });

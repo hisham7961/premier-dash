@@ -26,6 +26,7 @@ import '../../models/assistant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../kit/act.dart' show RoundAct;
+import '../kit/glide.dart';
 import '../kit/passage.dart';
 import '../kit/signs.dart';
 import '../widgets/primitives.dart';
@@ -327,12 +328,8 @@ class _AskSheetState extends State<_AskSheet> {
 
   void _toEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.animateTo(
-          _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
-        );
+      if (mounted && _scroll.hasClients) {
+        _scroll.glideTo(context, _scroll.position.maxScrollExtent, within: Time.base);
       }
     });
   }

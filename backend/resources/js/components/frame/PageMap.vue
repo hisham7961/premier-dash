@@ -13,6 +13,7 @@ import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
 import UiModal from '../UiModal.vue';
 import { centerOfMenu, hueOnTheMap } from '../../lib/centerOf.js';
+import { glide } from '../../lib/motion.js';
 import { useNamedPages } from '../../composables/useNamedPages.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -60,7 +61,7 @@ watch(chosen, () => { if (pagesBox.value) pagesBox.value.scrollTop = 0; });
 onBeforeUnmount(() => seen?.disconnect());
 function goOn() {
     const own = pagesBox.value, box = own.scrollHeight > own.clientHeight + 1 ? own : own.closest('.panel');
-    box?.scrollBy({ top: box.clientHeight * 0.7, behavior: 'smooth' });
+    box?.scrollBy({ top: box.clientHeight * 0.7, behavior: glide() });
 }
 watch(() => route.path, () => { if (props.open) emit('close'); });
 </script>
