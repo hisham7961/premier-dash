@@ -52,6 +52,10 @@ const inStrip = computed(() => (strip.value.length < 3 ? [] : strip.value));
 const asks = computed(() => props.opening.needs !== null || signal.value !== null);
 const first = computed(() => (asks.value || lone.value || turn.value ? null : beside.value[0] ?? null));
 const others = computed(() => (lone.value ? [] : asks.value || turn.value ? beside.value : beside.value.slice(1)));
+/** What lies within the figure of a block. */
+const partOf = ({ key }) => { const part = props.opening.beside.find((one) => one.key === key)?.part; return part ? { tile: read(part.tile), share: part.share } : null; };
+/** One figure with nothing drawn needs no half of the height: the others under it take what is free. */
+const isLow = computed(() => fills.value && first.value !== null && !isDrawn(first.value) && partOf(first.value) === null && inStrip.value.filter(({ value }) => placeOf(value) !== null).length > 2);
 const all = computed(() => [lead.value, ...props.opening.figures.tiles.filter(({ key }) => key !== lead.value.key).map(read)]);
 /** Where every figure is an estimate the word stands once. */
 const areEstimates = computed(() => areAllEstimates(all.value.map(({ value }) => value)));
@@ -75,7 +79,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 <template>
   <section class="opening" :class="{ 'says-once': areEstimates }" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
-    <Gripping :form="form" :wide="7" :rows="opening.drawing || opening.needs ? [216, 196] : [140, 124]">
+    <Gripping :form="form" :wide="7" :rows="isLow ? [172, 196] : opening.drawing || opening.needs ? [216, 196] : [140, 124]" :class="{ 'opening--low': isLow }">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing }]">
           <div class="opening__top">
@@ -99,10 +103,10 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
           <p v-if="turn.to.note" class="opening__turned">{{ isolateFigures(turn.to.note) }}</p>
           <TurnBands :turn="turn" />
         </Tile>
-        <FigureTile v-else :tile="first" :grips="grips" />
+        <FigureTile v-else :tile="first" :part="partOf(first)" :grips="grips" />
       </template>
       <template v-if="others.length > 0 || fills" #default>
-        <FigureTile v-for="one in others" :key="one.key" :tile="one" />
+        <FigureTile v-for="one in others" :key="one.key" :tile="one" :part="partOf(one)" />
         <FactStrip v-if="fills" :facts="inStrip" narrow />
       </template>
     </Gripping>
@@ -115,6 +119,9 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 
 <style scoped>
 .opening { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+/* What is free goes to the figures under a block that has nothing to draw. */
+.opening > .opening--low.is-gripping { grid-template-rows: auto minmax(var(--row-2), 1fr); }
+.opening > .opening--low.is-gripping > :deep(.gripping__beside) { min-block-size: var(--row-1); }
 /* How wide a piece asks to be is for a grid of twelve. */
 .opening > .opening__band { grid-column: auto; }
 .opening__lead { container-type: inline-size; }

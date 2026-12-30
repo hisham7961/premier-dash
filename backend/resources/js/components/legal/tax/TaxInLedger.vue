@@ -38,8 +38,10 @@ const word = (key) => t(`legal.taxLedger.balances.${key}`);
 const paid = computed(() => (props.row.paid.reason === 'nobody_recorded_it'
     ? { key: 'paid', label: word('paid'), value: word(props.row.said_paid ? 'noneShown' : 'nonePaid') }
     : { key: 'paid', label: word('paid'), metric: props.row.paid }));
+/** With nothing paid, what is due is what is left, and that is the figure of the head. */
+const isAllLeft = computed(() => !isAvailable(props.row.paid) && props.row.due.value === props.row.outstanding.value);
 const told = computed(() => [
-    isAvailable(props.row.due) && { key: 'due', label: word('due'), metric: props.row.due },
+    isAvailable(props.row.due) && !isAllLeft.value && { key: 'due', label: word('due'), metric: props.row.due },
     paid.value,
     { key: 'on', label: word('dueOn'), value: props.row.due_on ? formatDate(props.row.due_on, locale.value) : word('noDay') },
 ]);

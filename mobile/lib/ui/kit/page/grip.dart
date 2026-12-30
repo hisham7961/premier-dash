@@ -80,8 +80,8 @@ class _RenderGripping extends RenderSliverSingleBoxAdapter {
 
 /// The sheet of a register: [head] first, then the rows, on one ground. With [grip] its first corner is taken out for
 /// the foot of the lead.
-class RowsSheet extends StatelessWidget {
-  const RowsSheet({super.key, this.grip, this.head, required this.rows});
+class RowsGround extends StatelessWidget {
+  const RowsGround({super.key, this.grip, this.head, required this.rows});
 
   final Cuts? grip;
   final Widget? head;

@@ -696,9 +696,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Seen for a party, a product and a presence: always the record first, then a single box for what it was held against, then why that matters."
+      "words": "One box and one sentence: what the entry was checked against, and that only confirmed entries are used in an answer. Opened from the lime piece on black in Arabic; the button carries the verb."
     }
   },
   "dialog:legal.shared.endTitle": {
@@ -714,9 +714,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "One date with today in it, under the team in Dubai whose record ends; no reason is asked that nobody would read later."
+      "words": "Names the entry it ends, Germany, begins with today as the last day and says that the entry stays for the time it was true. No red, because nothing is lost."
     }
   },
   "dialog:legal.shared.refuseTitle": {
@@ -840,9 +840,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "It sits in the head of the register it narrows and is gone where all decisions are of one kind, so no filter offers a single choice."
+      "words": "Kind and state as two quiet menus over the list of decisions; they are not drawn for a company that has none."
     }
   },
   "filter:DeclaredField": {
@@ -858,9 +858,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "In the form of an insurance policy it looks like the choices beside it, and the first word says when nothing is recorded instead of standing blank."
+      "words": "Every kind of box the server declares has the same height, corner and label above it, in two columns at 1440 and one on a phone, in both languages. A choice that may stay open reads not recorded and not an empty box."
     }
   },
   "filter:DocumentFields": {
@@ -894,9 +894,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Three steps, three times the same quiet answer that whoever has the workflow does it; one reads past it until a step needs its own person."
+      "words": "Who does a step is one menu that begins with whoever answers for the workflow, so most steps need no choice at all."
     }
   },
   "part:legal/AnswerLead": {
@@ -990,9 +990,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Since when, by whom and whether confirmed fit into one line of the presence abroad, and Confirm, Correct and End stay with their own record."
+      "words": "Countries recorded, one line each with since when; confirmed is a quiet word, only the unconfirmed carry a mark and the button to confirm."
     }
   },
   "part:legal/DayLead": {
@@ -1086,9 +1086,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Seven companies without a room take two quiet lines in place of seven rows of noughts, and each name still opens its own empty list."
+      "words": "Six companies with nothing are one line of names under the table in place of six rows of noughts."
     }
   },
   "part:legal/Paper": {
@@ -1214,9 +1214,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "A long insurance policy stands two boxes to a row with the few it cannot do without marked, though every box comes from the server."
+      "words": "What has to be filled stands in sight and the rest is named in one line that opens it; an entry that holds more opens unfolded. A licence is six boxes at first sight and no longer eleven, and the form says what it is incomplete without."
     }
   },
   "part:legal/compliance/FoldedRow": {
@@ -1230,9 +1230,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "A control shows its name and that it did not work before it is opened, and what is opened stays between its neighbours."
+      "words": "A workflow or a control is a line that opens under its own name; closed it still says how many run or how the last test went."
     }
   },
   "part:legal/compliance/ListedMark": {
@@ -1536,9 +1536,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl3",
+      "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Numbers run down one edge with name, person, proof and days indented to them, and Remove stands at the end of the step it takes away."
+      "words": "A step is a numbered block: its name in two languages, who does it, what proves it, days after the start and whether it wants approval. Remove stands at the far end of its row, away from add."
     }
   },
   "web:legal.agreement": {

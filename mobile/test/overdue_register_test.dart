@@ -54,6 +54,10 @@ class _FakeStore extends SecureStore {
 /// both with a positive `amount_outstanding` and a positive `days_overdue`, and only one of
 /// them a debt.
 class _Register extends http.BaseClient {
+  _Register({this.refusesInvoices = false});
+
+  final bool refusesInvoices;
+
   static const _rows = [
     {
       'id': 1,
@@ -113,7 +117,7 @@ class _Register extends http.BaseClient {
 
     return http.StreamedResponse(
       Stream.value(utf8.encode(jsonEncode(body))),
-      200,
+      refusesInvoices && request.url.path.endsWith('/invoices') ? 500 : 200,
       headers: {
         'content-type': 'application/json',
         contractHeader.toLowerCase(): '${Env.contract}',
@@ -138,6 +142,45 @@ void main() {
     // Absent means invoice: a payload with no such key predates the field and is a register
     // of invoices.
     expect(InvoiceRow.from(const {'id': 1, 'number': 'INV-1'}).isCreditNote, isFalse);
+  });
+
+  testWidgets('a register that could not be read does not say that there is nothing in it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'premier.server_base': 'https://fixtures.test/api/v1',
+      'premier.locale': 'ar',
+    });
+
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final auth = AuthController(store: _FakeStore(), httpClient: _Register(refusesInvoices: true));
+    final filters = FiltersController();
+    await auth.bootstrap(biometricRequired: false);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: withTestFont(AppTheme.light()),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: InvoicesScreen(auth: auth, filters: filters),
+      ),
+    );
+
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    const strings = Strings(Locale('ar'));
+    expect(find.text(strings('state.error')), findsOneWidget);
+    expect(find.textContaining(strings('invoices.countedZero')), findsNothing);
   });
 
   testWidgets('a credit note is named, and is never drawn as overdue', (tester) async {

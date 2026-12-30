@@ -176,6 +176,7 @@ const nothing = computed(() => t(narrowed.value ? 'legal.compliance.noMatch' : v
 .register__says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .register__stands { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .register__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-1); }
+@media (max-width: 640px) { .register__acts > :deep(.filters:has(.filters__more[open])) { flex-basis: 100%; } }
 .register__main { display: grid; align-content: start; gap: var(--space-3); min-inline-size: 0; --table-inset: 0px; }
 .register__ended { justify-self: start; }
 @container (min-width: 60rem) { .register { grid-template-columns: minmax(12rem, 1fr) minmax(0, 3.6fr); } }
