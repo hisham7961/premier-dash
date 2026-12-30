@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 204 | 909 | 478 |
-| A flow in bands (`flow`) | 44 | 1384 | 794 |
+| A flow in bands (`flow`) | 44 | 1384 | 795 |
 | A heading that states the finding (`finding`) | 74 | 131 | 86 |
-| Any of the three | 322 | 1673 of 3619 | 890 |
+| Any of the three | 322 | 1673 of 3620 | 891 |
 
 ## Where mending reaches furthest
 
@@ -823,7 +823,7 @@ Built of the new parts, and not finished:
 
 And 63 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 246 lines)
+## Enterprise center (V7) (107 of 247 lines)
 
 Built of the new parts, and not finished:
 
@@ -851,6 +851,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.creative_themes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.supply_rules`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.cost_rules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.tolerances`: paper ×2, flow ×1; first components/marks/Gates.vue:30
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
@@ -877,7 +878,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 58 that wait for their redesign.
+And 57 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 
