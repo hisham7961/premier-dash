@@ -129,6 +129,41 @@
       }
     }
   },
+  "web:admin.odoo": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which Odoo accounts answer, what has to be done next, and what is read from each?",
+      "leads": "How many accounts answer, over one stream to each of them, with the next step of the chosen one on lime beside it",
+      "why": "The petrol piece that only explained reading became what is read: thirty of thirty-six tables as dots with the test and the switch; the explanation went behind the mark in the head; the eleven grey boxes became lines with their value beside the name, said once each"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:admin.odoo.addAccount": "Name, address and database, with what follows said beside the button",
+      "dialog:admin.odoo.keyEndTitle": "Only the end of a key that is installed, without the key itself",
+      "dialog:admin.odoo.removeAccount": "What is lost with the account in three counts, and the word that it cannot be removed while rows remain",
+      "dialog:admin.odoo.clearKey": "The account by name in its title and the password that confirms it",
+      "dialog:admin.odoo.setup.act.goLive": {
+        "words": "Two switches to be meant before the live server is asked",
+        "looked": "dt0: read in the code; the button waits for a key that the invented account does not have"
+      },
+      "form:AuthorizedHosts": "Host, port and note, folded while the server already names a host",
+      "form:KeyDialog": "Key, its end, whose it is and the password, in the order Odoo gives them",
+      "form:PrivateDestination": "One address inside the own network, or the two settings that would allow it",
+      "steps:PrivateDestination": "What has to be true before a private address is opened",
+      "form:ProtocolCard": "What the account speaks now stands over the four choices that change it",
+      "steps:SetupGuide": "Eleven beads on lime, and the same steps by name behind one line",
+      "form:OdooPage": "Address, database, waiting time and page size behind the line that names the address",
+      "form:OdooPage~2": "The name of the account, and under it the way to end it",
+      "part:odoo/AddConnectionDialog": "Three fields and what the page will tell next",
+      "part:odoo/ConnectionCompanies": "The companies of this database under the line that counts them",
+      "part:odoo/ReleaseDifferences": "What this release of Odoo does otherwise, or that nobody knows it yet",
+      "part:odoo/RemoveConnectionDialog": "Asks the server what hangs on the account before it offers anything"
+    }
+  },
   "web:admin.permissions": {
     "rethought": {
       "by": "dt0",

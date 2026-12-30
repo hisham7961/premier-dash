@@ -61,6 +61,7 @@ import PrivateDestination from '../../components/odoo/PrivateDestination.vue';
 import ReleaseDifferences from '../../components/odoo/ReleaseDifferences.vue';
 import Gripping from '../../components/layout/Gripping.vue';
 import Outlets from '../../components/access/Outlets.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import Tile from '../../components/layout/Tile.vue';
 import { HEALTH_TONES, hostWithPort, keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
 import { admin } from '../../api/endpoints.js';
@@ -207,10 +208,10 @@ async function choose(id) {
 }
 
 const models = computed(() => capabilities.data.value?.data ?? []);
-const modelsSay = computed(() => (capabilities.data.value === null ? '' : t('admin.odoo.modelsReadable', {
-    n: formatNumber(models.value.filter((one) => one.readable).length, { locale: locale.value }),
-    total: formatNumber(models.value.length, { locale: locale.value }),
-})));
+const readable = computed(() => models.value.filter((one) => one.readable).length);
+/** How many can be read stands large over the page; the line of the tables says how many of them are closed to this user. */
+const closed = computed(() => models.value.filter((one) => !one.readable && one.available && one.needed !== false).length);
+const modelsSay = computed(() => (closed.value > 0 ? tn('admin.odoo.modelsClosed', closed.value) : ''));
 /** The models by how each stands: read today, closed to this user, not there or not needed. */
 const modelGroups = computed(() => [
     { key: 'readable', models: models.value.filter((one) => one.readable) },
@@ -725,7 +726,7 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.odoo.title')" />
+        <PageHeader :title="t('admin.odoo.title')" :purpose="[t('admin.odoo.readOnlyNote'), t('admin.odoo.accountsHint')]" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
@@ -759,35 +760,32 @@ onMounted(async () => {
                             <AccountHealth :health="health" />
                         </Tile>
                     </template>
-                    <Tile hue="petrol" :title="t('admin.odoo.readsOnly')" :wide="12">
-                        <p class="reads">{{ t('admin.odoo.readOnlyNote') }}</p>
-                        <p class="reads">{{ t('admin.odoo.accountsHint') }}</p>
+                    <Tile v-if="connection" hue="petrol" :title="t('admin.odoo.whatIsRead')" :period="connection.name" :wide="12">
+                        <div class="read">
+                            <div v-if="models.length" class="read__models">
+                                <p class="read__many"><bdi>{{ formatNumber(readable, { locale }) }}</bdi><span>{{ t('admin.odoo.modelsOf', { total: formatNumber(models.length, { locale }) }) }}</span></p>
+                                <DotCount class="read__dots" :count="readable" :of="models.length" :lines="3" />
+                            </div>
+                            <div class="acts">
+                                <UiButton :loading="busy" @click="testConnection">{{ t('admin.odoo.testConnection') }}</UiButton>
+                                <UiButton
+                                    :disabled="busy || (!key?.installed && connection.provider === 'mock')"
+                                    @click="connection.provider === 'mock' ? (providerOpen = true) : goBack()"
+                                >{{ connection.provider === 'mock' ? t('admin.odoo.setup.act.goLive') : t('admin.odoo.setup.act.goBack') }}</UiButton>
+                                <UiSwitch :model-value="connection.is_active" :label="t('admin.odoo.accountActive')" :disabled="busy" @update:model-value="setActive" />
+                            </div>
+                            <p class="read__says">{{ !key?.installed && connection.provider === 'mock' ? t('admin.odoo.goLiveNeedsKey') : t('admin.odoo.accountActiveHint') }}</p>
+                        </div>
                     </Tile>
                 </Gripping>
 
                 <Tile v-if="connection" ref="record" :title="connection.name" :period="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" :wide="12">
                     <template #acts><StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="t(`admin.odoo.health.${health?.state ?? 'unknown'}`, {}, health?.state ?? '')" /></template>
                     <div class="account">
-                            <div class="account__top">
-                                <div class="account__says">
-                                    <p class="account__address" dir="ltr"><bdi>{{ connection.base_url }}</bdi></p>
-                                    <p v-if="connection.is_demo" class="quiet">{{ t('freshness.demo') }}. {{ t('admin.odoo.notAuthorised') }}</p>
-                                    <AccountHealth :health="health" evidence />
-                                    <SetupGuide v-if="setupIsOpen" part="rest" :guide="shownGuide" :account="connection" />
-                                </div>
-                                <div class="account__does">
-                                    <div class="acts">
-                                        <UiButton :loading="busy" @click="testConnection">{{ t('admin.odoo.testConnection') }}</UiButton>
-                                        <UiButton
-                                            variant="ghost"
-                                            :disabled="busy || (!key?.installed && connection.provider === 'mock')"
-                                            @click="connection.provider === 'mock' ? (providerOpen = true) : goBack()"
-                                        >{{ connection.provider === 'mock' ? t('admin.odoo.setup.act.goLive') : t('admin.odoo.setup.act.goBack') }}</UiButton>
-                                    </div>
-                                    <p v-if="!key?.installed && connection.provider === 'mock'" class="quiet">{{ t('admin.odoo.goLiveNeedsKey') }}</p>
-                                    <UiSwitch :model-value="connection.is_active" :label="t('admin.odoo.accountActive')" :disabled="busy" @update:model-value="setActive" />
-                                    <p class="quiet">{{ t('admin.odoo.accountActiveHint') }}</p>
-                                </div>
+                            <div v-if="connection.is_demo || health?.last_error || setupIsOpen" class="account__says">
+                                <p v-if="connection.is_demo" class="quiet">{{ t('freshness.demo') }}. {{ t('admin.odoo.notAuthorised') }}</p>
+                                <AccountHealth v-if="setupIsOpen || health?.last_error" :health="health" evidence />
+                                <SetupGuide v-if="setupIsOpen" part="rest" :guide="shownGuide" :account="connection" />
                             </div>
 
                             <!-- What is settled once: each part says what it stands at, and opens by itself where it needs somebody. -->
@@ -852,7 +850,7 @@ onMounted(async () => {
                                 </div>
                             </section>
                             <section class="matter">
-                                <h3 class="matter__name"><UiIcon name="sync" :size="18" />{{ t('admin.odoo.whatIsRead') }}</h3>
+                                <h3 class="matter__name"><UiIcon name="sync" :size="18" />{{ t('admin.odoo.companiesAndTables') }}</h3>
                                 <div class="parts">
                                 <!-- The account's companies, under the account: two databases can hold companies with the same name and number. -->
                                 <FoldedPart :label="t('admin.odoo.companies')" :says="tn('admin.odoo.companyCount', companies.length)">
@@ -970,19 +968,30 @@ onMounted(async () => {
 .quiet { font-size: var(--type-1); color: var(--text-3); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .parts .acts { margin-block-start: var(--space-3); }
-.parts { display: grid; gap: var(--space-1); --tile: var(--up); --table-inset: var(--space-4); }
-.account__top { display: grid; gap: var(--space-5); align-items: start; }
-.account__says, .account__does { display: grid; gap: var(--space-3); min-width: 0; }
-.account__address { color: var(--text-2); overflow-wrap: anywhere; text-align: start; }
-html[dir='rtl'] .account__address { text-align: end; }
+/* Each matter is a line: its name, what it stands at, and it opens. No box to a line. */
+.parts { container-type: inline-size; --table-ground: transparent; --table-inset: 0px; }
+.parts :deep(.fold--part) { border-radius: 0; border-block-start: 1px solid var(--line); }
+.parts :deep(.fold--part summary) { min-height: 52px; padding-block: var(--space-2); }
+.parts :deep(.fold--part[open] .fold__within) { padding-inline-start: var(--space-5); }
+@container (min-width: 480px) {
+    .parts :deep(.fold--part summary) { grid-template-columns: auto minmax(0, 5fr) minmax(0, 6fr); gap: 0 var(--space-3); }
+    .parts :deep(.fold--part summary::before) { grid-row: 1; }
+    .parts :deep(.fold--part .fold__says) { grid-column: 3; color: var(--text-2); }
+}
+.account__says { display: grid; gap: var(--space-3); min-width: 0; }
 .account p + p { margin-block-start: 0; }
 .matters { display: grid; gap: var(--space-5); align-items: start; }
 .matter { display: grid; gap: var(--space-2); min-width: 0; }
 .account .matter__name { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .matter .parts + .matter__name { margin-block-start: var(--space-4); }
-@media (min-width: 1080px) { .account__top, .matters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.reads { margin: 0; line-height: var(--leading-body); }
-.reads + .reads { margin-block-start: var(--space-2); }
+@media (min-width: 1080px) { .matters { gap: var(--space-7); grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.read { display: grid; flex: 1; gap: var(--space-3); align-content: space-between; }
+.read p { margin: 0; }
+.read .acts { align-items: center; gap: var(--space-2) var(--space-3); }
+.read__models { display: grid; gap: var(--space-2); }
+.read__many { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.read__many span { font-size: var(--type-2); font-weight: var(--weight-text); color: var(--text-2); }
+.read .read__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .comes__add { justify-self: start; }
 .stands { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .form { display: grid; gap: var(--space-4); align-items: start; max-width: 40rem; }

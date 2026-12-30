@@ -15245,7 +15245,7 @@ export default {
             },
         },
         odoo: {
-            readsOnly: 'Reading only',
+            modelsOf: 'of {total} tables can be read',
             goLiveNeedsKey: 'The live connection waits for the key of this account.',
             theAccount: 'The account itself',
             whatIsRead: 'What is read',
@@ -15398,7 +15398,11 @@ export default {
             removeBody: 'The account {name}, its key and its settings are deleted from here for good. Nothing changes in Odoo.',
             keyKept: 'The key is kept encrypted, and only its last four characters are shown from now on.',
             keyReplaces: 'It takes the place of the key installed now. It is kept encrypted, and only its last four characters are shown from now on.',
-            modelsReadable: '{n} of {total} can be read',
+            companiesAndTables: 'Companies and tables',
+            modelsClosed: {
+                one: '{n} is closed to this user',
+                other: '{n} are closed to this user',
+            },
             models: {
                 readable: 'Read today',
                 closed: 'In your Odoo, but the integration user cannot read them',
@@ -15495,6 +15499,7 @@ export default {
             testPassed: 'The account answered and may be read.',
             setup: {
                 title: 'What is left to do for {name}',
+                everyStep: 'Every step of the setup',
                 progress: '{done} of {total} steps are done.',
                 nextStep: 'What to do next',
                 goBackBody: '{name} is no longer read from its Odoo, and everybody who sees it is shown demo figures, marked as demo, until you go live again. Everything is then read from the beginning.',
