@@ -282,7 +282,7 @@ const table = computed(() => {
 .drawn__way h3 { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); }
 @media (max-width: 760px) { .drawn__way section + section { padding: var(--space-5) 0 0; border-inline-start: 0; border-block-start: 1px dashed var(--edge); } }
 .drawn__rose { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-8); }
-.drawn__rose ul { display: grid; flex: 0 1 420px; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
+.drawn__rose ul { display: grid; flex: 1 1 320px; max-inline-size: 520px; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .drawn__rose li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-3); }
 .drawn__rose i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--hue); }
 .drawn__rose i.is-none { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 4.5px); }

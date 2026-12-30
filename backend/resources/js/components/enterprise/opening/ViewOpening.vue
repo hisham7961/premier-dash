@@ -38,11 +38,11 @@ const signal = computed(() => (props.opening.signal ? read(props.opening.signal)
 const turn = computed(() => { const { turn: own } = props.opening; return own ? { to: read(own.to), plus: own.plus.map(read), less: own.less.map(read) } : null; });
 const figure = computed(() => (props.opening.figure ? read(props.opening.figure) : null));
 const strip = computed(() => props.opening.strip.map(read));
-/** One figure alone with nothing to be drawn would be a third of the page in one colour: beside a drawing it is told on the piece that leads. */
+/** One figure alone with nothing to be drawn would be a third of the page in one colour: beside a drawing it is told on the piece that leads, and so is a share beside the steps of a sum, which want the width. */
 const lone = computed(() => {
     const [one] = beside.value;
 
-    return props.opening.drawing && beside.value.length === 1 && !asks.value && turn.value === null && strip.value.length < 3 && !one.hasCourse && !['count', 'percent'].includes(unitOf(one.value)) ? one : null;
+    return props.opening.drawing && beside.value.length === 1 && !asks.value && turn.value === null && strip.value.length < 3 && !one.hasCourse && (props.opening.drawing.kind === 'steps' || !['count', 'percent'].includes(unitOf(one.value))) ? one : null;
 });
 /** Beside a tall picture more of what waits is named at once. */
 const most = computed(() => (props.opening.drawing?.kind !== 'cut' && Math.max(props.opening.drawing?.tiles?.length ?? 0, props.opening.drawing?.block?.bars?.length ?? 0, props.opening.drawing?.most ?? 0) > 4 ? 6 : 3));
@@ -73,6 +73,8 @@ const isBand = computed(() => {
     return needs !== null && figure.value === null && (needs.sentences ?? needs.rows ?? needs.leads).length === 1 && needs.kind !== 'rows' && others.value.length === 0 && !fills.value;
 });
 const stands = computed(() => !isAlone.value && !isBand.value);
+/** A round drawing on a piece as wide as the page stands beside its figure: under it, half of the piece would be bare. */
+const isRound = computed(() => !stands.value && props.opening.drawing?.kind === 'rose');
 const form = computed(() => (stands.value ? 'step' : 'plain'));
 </script>
 
@@ -82,6 +84,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
     <Gripping :form="form" :wide="7" :rows="isLow ? [172, 196] : opening.drawing || opening.needs ? [216, 196] : [140, 124]" :class="{ 'opening--low': isLow }">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing }]">
+          <div class="opening__whole" :class="{ 'opening__whole--beside': isRound }">
           <div class="opening__top">
             <div class="opening__answer">
               <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11, 'opening__figure--between': lead.value?.state === 'range' }"><BigFigure :metric="lead.value" /></p>
@@ -93,6 +96,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
             </dl>
           </div>
           <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" :is-tall="(opening.needs?.sentences ?? opening.needs?.rows ?? []).length > 3" />
+          </div>
         </Tile>
       </template>
       <template v-if="stands" #beside="{ grips }">
@@ -127,6 +131,11 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__lead { container-type: inline-size; }
 /* Nothing is drawn for this reader or these days: the figure stands at the foot of a lower piece. */
 .opening__lead--bare .opening__top { margin-block-start: auto; }
+.opening__whole { display: contents; }
+@container (min-width: 900px) {
+    .opening__whole--beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: center; gap: var(--space-8); }
+    .opening__whole--beside .opening__drawing { margin: 0; padding: 0; }
+}
 .opening__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
 .opening__answer { flex: 1 0 auto; max-inline-size: 100%; }
 .opening__figure { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
