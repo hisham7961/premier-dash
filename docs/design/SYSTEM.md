@@ -163,7 +163,7 @@ Waiting (in the shape of what comes), nothing (what would fill it, and the next 
 
 ## Both directions, both themes, every width
 
-Everything is written with start and end, never with left and right. Time runs with the reading; digits never turn. A page is looked at in Arabic and English, dark and light, at 1440, 1180, 834 and 390. Text 4.5 to 1, marks 3 to 1. Everything a pointer can do a key can.
+Everything is written with start and end, never with left and right. Time runs from left to right in both languages, everything else with the reading; digits never turn. A page is looked at in Arabic and English, dark and light, at 1440, 1180, 834 and 390. Text 4.5 to 1, marks 3 to 1. Everything a pointer can do a key can.
 
 ## What goes wrong most often
 
