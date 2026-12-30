@@ -82,6 +82,8 @@ const longest = computed(() => { const row = waiting.data.value?.data?.[0]; retu
 const CAME = [['full', 'teal', 'done'], ['partial', 'amber', 'part'], ['pending', 'amber', 'none']];
 const came = useCounts(records.purchaseOrders, { ...Object.fromEntries(CAME.map(([key]) => [key, { receipt_status: key }])), ...Object.fromEntries(CAME.map(([key]) => [`${key}ToBill`, { receipt_status: key, invoice_status: 'to invoice' }])), toBill: { invoice_status: 'to invoice' } });
 const parts = computed(() => CAME.map(([key, hue, at]) => ({ key, hue, at, name: t(`purchases.receiptStates.${key}`), held: came.counts.value[key], part: { held: came.counts.value[`${key}ToBill`], name: t('purchases.lenses.toBill'), hue: 'coral' } })).filter(({ held }) => held !== null));
+/** What is still to bill, of the slab that is pressed or of all of them. */
+const toBill = computed(() => came.counts.value[receipt.value ? `${receipt.value}ToBill` : 'toBill'] ?? null);
 const receipt = computed({ get: () => query.receipt_status ?? null, set: (key) => setFilter('receipt_status', key) });
 
 /*
@@ -193,7 +195,7 @@ onMounted(() => {
             @lens="choose"
         >
             <template v-if="parts.length" #drawing><Slabs v-model="receipt" :label="t('records.howFarCame')" :parts="parts" picks /></template>
-            <template v-if="parts.length && came.counts.value.toBill !== null" #second><HeadFigure :label="t('purchases.lenses.toBill')" :metric="{ state: 'ok', value: came.counts.value.toBill }" kind="count" /></template>
+            <template v-if="parts.length && toBill !== null" #second><HeadFigure :label="t('purchases.lenses.toBill')" :metric="{ state: 'ok', value: toBill }" kind="count" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
