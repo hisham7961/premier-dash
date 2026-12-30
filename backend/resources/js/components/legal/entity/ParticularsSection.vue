@@ -12,7 +12,11 @@ import { useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useRecordActs } from '../../../composables/useRecordActs.js';
 
-defineProps({ grips: { type: Object, default: undefined } });
+defineProps({
+    grips: { type: Object, default: undefined },
+    /** It leads the record of a company. Where a page is led by something else it is a piece among others. */
+    rank: { type: String, default: 'lead' },
+});
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
@@ -28,7 +32,7 @@ const number = computed(() => facts.value.find(({ key, value }) => key === 'regi
 </script>
 
 <template>
-  <Tile :title="t('legal.record.particulars.title')" rank="lead" :wide="12" :grips="grips">
+  <Tile :title="t('legal.record.particulars.title')" :rank="rank" :wide="12" :grips="grips">
     <template v-if="may.write" #acts>
       <UiButton v-if="blanks.length > 0" size="sm" :loading="dialog.opening.value === 'fill-in'" @click="fillIn(company)">{{ t('legal.record.particulars.fillIn') }}</UiButton>
       <UiButton size="sm" :loading="dialog.opening.value === 'particulars'" @click="changeParticulars(company)">{{ t('legal.record.change') }}</UiButton>
