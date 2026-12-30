@@ -59,7 +59,7 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
 
 <template>
   <div class="grid">
-    <table class="grid__table">
+    <table class="grid__table hue-sky">
       <caption class="sr-only">{{ t('legal.risk.heat') }}</caption>
       <thead>
         <tr>
@@ -71,7 +71,7 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
         <tr v-for="row in rows" :key="row.severity">
           <th scope="row">{{ row.label }}</th>
           <td v-for="{ key, label, cell } in row.cells" :key="key">
-            <button v-if="cell" type="button" class="cell" :class="`cell--${shade(cell)}`" :aria-label="said(row, label, cell)" @click="$emit('open', cell.filter)">
+            <button v-if="cell" type="button" class="cell" :class="[`cell--${shade(cell)}`, { 'cell--late': cell.overdue > 0 }]" :aria-label="said(row, label, cell)" @click="$emit('open', cell.filter)">
               <span v-if="cell.count > 0" class="cell__count num">{{ count(cell.count) }}</span>
               <span v-else-if="cell.proposed > 0" class="cell__count cell__count--proposed num">{{ count(cell.proposed) }}</span>
               <span v-for="remark in remarks(cell)" :key="remark" class="cell__remark figures">{{ remark }}</span>
@@ -117,15 +117,15 @@ const list = computed(() => rows.value.flatMap((row) => row.cells.filter(({ cell
     cursor: pointer;
 }
 .cell--0 { border: 1px dashed var(--control); }
-.cell--1 { background: var(--heat-1); }
-.cell--2 { background: var(--heat-2); }
-/* The tile's own ground as the ink: white on the deep step by day, and dark on the pale one by night. */
-.cell--3 { color: var(--tile); background: var(--heat-4); }
+.cell--1 { background: color-mix(in srgb, var(--hue) 20%, var(--tile)); }
+.cell--2 { background: color-mix(in srgb, var(--hue) 42%, var(--tile)); }
+.cell--3 { color: var(--sky-on); background: var(--hue); }
 .cell:hover { border-color: var(--text-3); }
 .cell:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .cell__count { font-size: var(--type-4); font-weight: 400; }
 .cell__count--proposed { display: none; color: var(--text-3); }
 .cell__remark { font-size: var(--type-0); text-align: center; }
+.cell--late { box-shadow: inset 0 0 0 2px var(--critical); }
 
 /* Where a cell is no wider than a word its number stands alone; the table under it says the rest. */
 @container (max-width: 400px) {

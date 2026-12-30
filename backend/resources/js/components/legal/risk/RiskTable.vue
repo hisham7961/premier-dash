@@ -3,12 +3,14 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import DueDay from '../DueDay.vue';
+import ListNotes from '../ListNotes.vue';
 import NameCell from '../NameCell.vue';
 import PenaltyAmount from './PenaltyAmount.vue';
 import RiskMarks from './RiskMarks.vue';
 import { companyOf, underItsCompany, withCompany } from '../../../lib/everyCompany.js';
 import { formatDate } from '../../../lib/format.js';
 import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -27,6 +29,12 @@ const columns = computed(() => withCompany([
     { key: 'penalty', label: t('legal.risk.penalty'), align: 'end' },
 ], props.every, t('legal.frame.company')));
 
+const handled = (row) => t(`legal.risk.remediation.${row.remediation_state}`);
+const holder = (row) => row.responsible ?? t('legal.risk.unassigned');
+/** How most of them are handled, and by whom, is said once under them. */
+const usual = computed(() => (props.rows.length < 4 ? [] : [theUsual(props.rows.map(handled)), theUsual(props.rows.map(holder))]));
+const notes = computed(() => usual.value.filter(Boolean).map((state) => t('legal.frame.mostRows', { state })));
+
 const page = (row) => ({ name: 'legal.risk', params: { risk: row.id }, query: underItsCompany(row, props.every) });
 
 function placeAndDay(risk) {
@@ -43,14 +51,17 @@ function placeAndDay(risk) {
     <template #cell-title="{ row }"><NameCell :to="page(row)" :name="nameIn(titleOf(row, locale) ?? t('legal.risk.titleWithheld'))" :under="[placeAndDay(row)]" /></template>
     <template #cell-marks="{ row }"><RiskMarks :risk="row" /></template>
     <template #cell-handling="{ row }">
-      <span class="cell">{{ t(`legal.risk.remediation.${row.remediation_state}`) }}<bdi class="under">{{ row.responsible ?? t('legal.risk.unassigned') }}</bdi></span>
+      <span class="cell"><span :class="{ 'sr-only': handled(row) === usual[0] }">{{ handled(row) }}</span><bdi class="under" :class="{ 'sr-only': holder(row) === usual[1] }">{{ holder(row) }}</bdi></span>
     </template>
     <template #cell-penalty="{ row }"><PenaltyAmount :risk="row" /></template>
     <template #cell-deadline="{ row }"><DueDay :on="row.statutory_deadline" :over="row.is_closed === true">{{ t('legal.risk.noDeadline') }}</DueDay></template>
   </DataTable>
+  <ListNotes v-if="notes.length > 0" :notes="notes" class="usual" />
 </template>
 
 <style scoped>
+/* Under the rows, on the line of their names. */
+.usual { padding: var(--space-3) var(--table-inset) var(--space-4); }
 .cell { display: inline-grid; }
 .under { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

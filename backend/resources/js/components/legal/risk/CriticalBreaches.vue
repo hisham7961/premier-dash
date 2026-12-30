@@ -51,7 +51,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
 .breaches { flex: 1 1 auto; padding: var(--space-5); border-radius: var(--corner-tile); }
 .breaches > div { display: flex; flex-direction: column; gap: var(--space-4); block-size: 100%; }
 .breaches__title { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
-.breaches__list { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.breaches__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .breaches__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .breach { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
 .breach:first-child .breach__amount { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
