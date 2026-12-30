@@ -45,7 +45,7 @@ const leave = computed(() => [{ key: 'leave', label: word('leave'), title: word(
     <template v-if="mayManage" #actions><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
     <FirstFew v-if="rows.length > 0" v-slot="{ rows: some }" :rows="rows" :most="8">
       <RowList :rows="some">
-        <template v-if="mayManage" #acts="{ row }"><DecisionBar :acts="leave" :act="() => center.delete(`/rivals/${rival.id}/pages/${row.page.id}`)" @done="emit('changed')" /></template>
+        <template v-if="mayManage" #acts="{ row }"><DecisionBar :acts="leave" :act="() => center.delete(`/rivals/${rival.id}/pages/${row.page.id}`)" :about="row.name" @done="emit('changed')" /></template>
       </RowList>
     </FirstFew>
     <NothingYet v-else :text="word('none')"><UiButton v-if="mayManage" size="sm" @click="add">{{ word('add') }}</UiButton></NothingYet>
