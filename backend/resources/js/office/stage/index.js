@@ -8,7 +8,7 @@ import { createLight } from './light.js';
 import { COLOURS, createMarks } from './marks.js';
 import { createMirror } from './mirror.js';
 import { createRig, LENS, overWalls, ROOM, towards } from './camera.js';
-import { createWatch, drawsByItself, firstStep, lastWish, STEPS } from './quality.js';
+import { createWatch, drawsByItself, firstStep, lastWish, restAfter, STEPS } from './quality.js';
 import { createGround, createRooms } from './rooms.js';
 import { createSurfaces } from './surfaces.js';
 import { SHELF } from './walls.js';
@@ -77,6 +77,7 @@ export function createStage(canvas, options = {}) {
     let ringsStale = true;
     let pictured = !options.first;
     options.first?.then(() => { pictured = true; if (!closed) nearer(); });
+    let [rest, chained, needed] = [0, false, 0]; // the rest between two pictures, whether this one followed the last at once, and how long it needed then
     let whole = false; // nothing is drawn before everything of the first picture is there: half a picture costs its programs twice
     let looked = { far: 0, x: 0, z: 0 };
     let rims = { top: 0, right: 0, bottom: 0, left: 0, ...options.rims }; // so much of the picture lies under the panels of the page: the house stands in what is left, sky and ground go on beneath them
@@ -160,7 +161,8 @@ export function createStage(canvas, options = {}) {
 
     const watch = createWatch(step, (lower) => { step = lower; fitQuality(); });
 
-    const invalidate = () => { wanted = true; if (!frame && !asleep && !lost && !closed && !document.hidden) frame = requestAnimationFrame(draw); };
+    const goOn = () => { if (!frame && !asleep && !lost && !closed && !document.hidden) frame = requestAnimationFrame(draw); };
+    const invalidate = () => { wanted = true; goOn(); };
     const recast = () => { stale = true; invalidate(); };
 
     function fitQuality() {
@@ -232,10 +234,12 @@ export function createStage(canvas, options = {}) {
 
     function draw(time) {
         frame = 0;
+        clearTimeout(rest);
         if (asleep || lost || closed) return;
         const flowing = last > 0;
         const dt = Math.min(0.1, flowing ? (time - last) / 1000 : 0.016);
-        if (flowing && asked === 'auto') watch.saw(time - last);
+        if (flowing && chained) needed = time - last;
+        if (flowing && chained && asked === 'auto') watch.saw(time - last);
         const began = performance.now();
         for (const fn of before) fn(dt);
         if (followed) {
@@ -276,7 +280,10 @@ export function createStage(canvas, options = {}) {
         took = took ? took * 0.9 + (performance.now() - began) * 0.1 : performance.now() - began;
         const goesOn = busy.size || moving || veiled || opening || sinks || wanted;
         last = goesOn ? time : 0;
-        if (goesOn && !frame && !document.hidden) frame = requestAnimationFrame(draw);
+        // Every second picture follows at once, so that a machine that has caught up is seen to have done so.
+        const pause = chained && busy.size === 1 && busy.has('motion') && !moving && !veiled && !opening && !sinks && !wanted ? restAfter(step, needed) : 0;
+        chained = pause === 0 && Boolean(goesOn);
+        if (pause) { cancelAnimationFrame(frame); frame = 0; rest = setTimeout(goOn, pause); } else if (goesOn && !frame && !document.hidden) frame = requestAnimationFrame(draw);
     }
 
     /** The walls on their way down, or up again. */
@@ -589,6 +596,7 @@ export function createStage(canvas, options = {}) {
             if (closed) return;
             closed = true;
             cancelAnimationFrame(frame);
+            clearTimeout(rest);
             hush();
             watchSize.disconnect();
             canvas.removeEventListener('webglcontextlost', onLost);

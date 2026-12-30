@@ -25,7 +25,7 @@ export default {
         outlook_states: { current: 'Stands now', replaced: 'Replaced by a later one', settled: 'Its days have come' },
     },
     directory: {
-        near: 'How near to us', us: 'Us', nearNote: 'Nearer means more in common: offers, markets and what is said of both. It says nothing of who is better.', notNear: 'Not worked out: {n}', newest: 'And before that', allChanges: 'All changes at them',
+        near: 'How near to us', us: 'Us', nearNote: 'Points out of 100. Nearer means more in common: offers, markets and what is said of both. It says nothing of who is better.', notNear: 'Not worked out: {n}', newest: 'And before that', allChanges: 'All changes at them',
         namedOnly: { title: 'Named, and nothing seen of them yet', note: 'None of what they offer was seen, no page of theirs is followed, and how near they are is not worked out.' }, seenOf: 'What was seen', itemsSeen: 'Items seen: {n}', moved: 'Weighty changes in 30 days: {n}',
         subtitle: 'Who competes with the company, and what changed at them lately.',
         title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.',

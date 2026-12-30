@@ -5,10 +5,10 @@ import OpenableName from '../OpenableName.vue';
 
 defineProps({
     /**
-     * `{ key, label, value, to?, note?, sentence?, mono? }`. A value keeps its own direction, unless it
+     * `{ key, label, value, to?, note?, sentence?, mono?, lang? }`. A value keeps its own direction, unless it
      * is a `sentence` of this page: one that begins with a name in the other alphabet would be
      * turned round by it. `to` is the page of what the value names, where this reader can open it
-     * (`useOpenable`). A fact with no value is not drawn.
+     * (`useOpenable`), and `lang` its language where that is not the page's. A fact with no value is not drawn.
      */
     facts: { type: Array, required: true },
 });
@@ -25,8 +25,8 @@ const parts = (fact) => written(fact).split(/(?<=\S@)(?=\S)/);
         <dt>{{ fact.label }}</dt>
         <dd>
           <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
-          <OpenableName v-else-if="fact.to" :to="fact.to"><bdi>{{ written(fact) }}</bdi></OpenableName>
-          <bdi v-else :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
+          <OpenableName v-else-if="fact.to" :to="fact.to"><bdi :lang="fact.lang">{{ written(fact) }}</bdi></OpenableName>
+          <bdi v-else :lang="fact.lang" :class="{ mono: fact.mono }"><template v-for="(part, index) in parts(fact)" :key="index"><wbr v-if="index > 0" />{{ part }}</template></bdi>
           <div v-if="fact.note" class="facts__note">{{ isolateFigures(String(fact.note)) }}</div>
         </dd>
       </div>

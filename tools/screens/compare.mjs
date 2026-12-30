@@ -26,10 +26,21 @@ const KNOWN = fileURLToPath(new URL('../../docs/design/coverage/known', import.m
 export function knownIn(folder = KNOWN) {
     const files = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.json')) : [];
     const all = files.map((name) => ({ name, ...JSON.parse(readFileSync(join(folder, name), 'utf8')) }));
-    for (const { name, renamed = [], reasons = [] } of all) for (const one of [...renamed, ...reasons]) if (!one.why || one.why.length < 12) throw new Error(`${name}: every name and every reason says why: ${JSON.stringify(one)}`);
+    for (const { name, renamed = [], reasons = [], faults = [] } of all) for (const one of [...renamed, ...reasons, ...faults]) if (!one.why || one.why.length < 12) throw new Error(`${name}: every name and every reason says why: ${JSON.stringify(one)}`);
+    for (const { name, faults = [] } of all) for (const one of faults) if (!OF_WORDS.includes(one.kind) || !one.page || !one.what) throw new Error(`${name}: a reason for a fault names its page, its words and one of the kinds ${OF_WORDS.join(', ')}: ${JSON.stringify(one)}`);
 
-    return { renamed: all.flatMap(({ renamed = [] }) => renamed), reasons: all.flatMap(({ reasons = [] }) => reasons) };
+    return { renamed: all.flatMap(({ renamed = [] }) => renamed), reasons: all.flatMap(({ reasons = [] }) => reasons), faults: all.flatMap(({ faults = [] }) => faults) };
 }
+
+/**
+ * The kinds of faults that are about words alone. What the server wrote or somebody typed can stand in the other
+ * language or look like a code, and no page may change it: `"faults": [{ "page", "kind", "what", "why" }]` says so.
+ * What cannot be read, pressed, reached or opened is mended, and has no reason.
+ */
+const OF_WORDS = ['language', 'code', 'plural', 'blank', 'time', 'style', 'state'];
+
+/** The reason a fault of a page has, or null. */
+export const reasonFor = (page, { kind, what }, faults) => faults.find((one) => one.kind === kind && new RegExp(one.page).test(page) && new RegExp(one.what).test(what)) ?? null;
 
 const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
 

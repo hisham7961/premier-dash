@@ -121,7 +121,7 @@ test('a new mandate opens on what holds now and names every duty and every limit
 
 test('a piece of work that asks first is answered with yes or no, by whoever may', async () => {
     const view = await open(OFFICER, { [`POST ${AT}/steps/18/answer`]: { data: {} } });
-    await view.click('Leave it out');
+    await view.click('Leave it out: Looking for companies and brands');
     assert.deepEqual(sent(view, '/steps/18/answer'), [{ yes: false }]);
     view.close();
 

@@ -53,7 +53,7 @@ A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets
 
 - `index.html` and the sheets, before beside after, for the eye; `00-all` shows the whole center at once;
 - `whole.md`: what is gone, changed, stands there less often or is asked of the server in another way;
-- `faults.md`: what does not work and did before; `clothes.md`: what is not of the design system, and first what is of another direction.
+- `faults.md`: what does not work and did before, and under it what a reason was given for: only words that the server wrote or somebody typed can have one (`"faults"` in `known/`); `clothes.md`: what is not of the design system, and first what is of another direction.
 
 and into the repository `coverage/proven/<center>.json` and `coverage/found/<center>.json`, which nobody edits by hand.
 
@@ -72,6 +72,8 @@ It makes the invented world from nothing (`tools/screens/proof/world.sh`, a quar
 ```bash
 PROOF_HOME=/that/folder node tools/screens/prove.mjs sales --compare
 ```
+
+A page may keep its browser busy without an end, or take the memory of the machine. `tools/screens/standstill.mjs` looks after the tour from outside: after ten minutes without a word the process of that page is ended and the page is opened again, and a page that no browser lives through three times stands in `faults.md`.
 
 The app itself is gone through on two telephones as well, Android's emulator and Apple's simulator: built for them, signed in by typing, with larger letters, on white, away and back, and while no answer comes. The hand is `mobile/test/device.dart`, the walk `tools/screens/device/walk.mjs`; the pictures lie with the run for five days.
 

@@ -1,5 +1,5 @@
 <script setup>
-/* What was asked: the aim as it stands now, who asked and who answers for it, and the aims it had before. */
+/* What was asked: the aim as it stands now, who asked and who answers for it, and the aims it had before. The purpose and what is expected stand with what came of it (`ResultNow`). */
 import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
@@ -30,8 +30,8 @@ const facts = computed(() => {
     const it = props.order;
 
     return [
-        { key: 'purpose', label: word('purpose'), value: it.purpose }, { key: 'question', label: word('question'), value: it.input?.question }, { key: 'instructions', label: word('instructions'), value: it.input?.instructions },
-        { key: 'detail', label: word('detail'), value: it.detail }, { key: 'result', label: word('result'), value: it.expects?.result }, { key: 'period', label: word('period'), value: spanOf(it.input?.period), sentence: true },
+        { key: 'question', label: word('question'), value: it.input?.question }, { key: 'instructions', label: word('instructions'), value: it.input?.instructions },
+        { key: 'detail', label: word('detail'), value: it.detail }, { key: 'period', label: word('period'), value: spanOf(it.input?.period), sentence: true },
         { key: 'due', label: word('due'), value: it.due ? word('dueZone', { day: day(it.due), clock: clockOf(it.due_zone, locale.value) }) : null, sentence: true },
         person('asked_by'), ...(it.on_behalf_of?.id !== it.asked_by?.id ? [person('on_behalf_of')] : []), person('responsible'), person('reviewer'),
         { key: 'department', label: word('department'), value: inLocale(it.department, 'name', locale.value) },

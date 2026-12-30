@@ -117,7 +117,7 @@ const chooseSpan = (span) => list.set(span === OWN
       <template v-if="meta.counts.missed > 0" #beside="{ grips }">
         <Tile class="missed" :title="t('legal.calendar.missed')" rank="signal" :wide="12" :grips="grips" :to="{ query: $route.query, hash: '#passed' }">
           <p class="missed__figure big"><FigureText :value="meta.counts.missed" kind="count" /></p>
-          <DotCount :count="meta.counts.missed" />
+          <DotCount :count="meta.counts.missed" large />
         </Tile>
       </template>
       <Tile v-if="meta.counts.undated > 0" class="undatedBlock" :title="t('legal.calendar.noDate')" hue="sky" :wide="12">

@@ -20,6 +20,8 @@
  * is given the way to its neighbours (`useTurns`), and the page of a record the order of the list it was opened from.
  */
 import { computed, nextTick, ref, watch } from 'vue';
+import MoreRows from '../MoreRows.vue';
+import { useFirstFew } from '../../composables/useFirstFew.js';
 import { offerTurns, rememberList } from '../../composables/useTurns.js';
 import UiIcon from '../UiIcon.vue';
 import { useNarrow } from '../../composables/useNarrow.js';
@@ -34,6 +36,8 @@ const props = defineProps({
     nameOf: { type: Function, required: true },
     /** The rows a lead or a signal over the list has already told: the list opens on the first of the others. */
     told: { type: Array, default: () => [] },
+    /** How many rows are in view until the others are asked for: for a list that comes whole and is searched by name. The neighbours of a record go through all of them. */
+    most: { type: Number, default: null },
 });
 const emit = defineEmits(['update:chosen', 'reading']);
 
@@ -72,6 +76,7 @@ async function back() {
 
 /* The record's neighbours in the list, for the head of the record: the row beside the one that is read is one press away. */
 const at = computed(() => props.items.indexOf(shown.value));
+const { shown: inView, isLong, all, toggle } = useFirstFew(() => props.items, () => props.most, at);
 const step = (by) => { const to = props.items[at.value + by]; return to ? () => emit('update:chosen', props.keyOf(to)) : null; };
 offerTurns(computed(() => (shown.value === null || props.items.length < 2 ? null : { at: at.value + 1, of: props.items.length, before: step(-1), after: step(1) })));
 watch(() => props.items, (items) => rememberList(items.map((item) => props.keyOf(item))), { immediate: true });
@@ -94,11 +99,11 @@ function onKeydown(event) {
       <div v-if="$slots.bar" class="both__bar"><slot name="bar" /></div>
       <slot v-if="items.length === 0" name="nothing" />
       <ul v-else ref="list" class="both__rows" :aria-label="label" @keydown="onKeydown">
-        <li v-for="item in items" :key="keyOf(item)">
+        <li v-for="item in inView" :key="keyOf(item)">
           <button type="button" data-row class="both__row" :class="{ ink: item === shown && !narrow }" :aria-current="item === shown ? 'true' : null" @click="choose(item, { into: item === shown })"><slot name="item" :item="item" :is-chosen="item === shown" /></button>
         </li>
       </ul>
-      <div v-if="$slots.foot" class="both__foot"><slot name="foot" /></div>
+      <div v-if="$slots.foot || isLong" class="both__foot"><slot name="foot" /><MoreRows v-if="isLong" :all="all" :count="items.length" @toggle="toggle" /></div>
       </div>
       <slot name="under" />
     </div>

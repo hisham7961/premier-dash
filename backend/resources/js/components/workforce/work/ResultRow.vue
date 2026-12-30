@@ -7,6 +7,7 @@ import SinceWhen from '../shared/SinceWhen.vue';
 import StateMark from '../shared/StateMark.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { clockInView } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -14,11 +15,17 @@ const props = defineProps({
     result: { type: Object, required: true },
     /** On the page of its work, where the title and who made it stand already. */
     own: { type: Boolean, default: false },
+    /** Under the name of its day: only the hour is told. */
+    ofDay: { type: Boolean, default: false },
+    /** The state its list says once of nearly all of them. */
+    usual: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.results.${key}`, values);
 const title = computed(() => (props.result.is_closed_to_you ? word('closed') : props.own ? word('number', { n: props.result.number }) : props.result.title ?? word('number', { n: props.result.number })));
+/** By the clock of the office, as the day it stands under. */
+const hour = (at) => new Intl.DateTimeFormat('en-GB', { timeZone: clockInView(), hour: '2-digit', minute: '2-digit' }).format(new Date(at));
 </script>
 
 <template>
@@ -30,9 +37,9 @@ const title = computed(() => (props.result.is_closed_to_you ? word('closed') : p
       <bdi v-if="!own && result.who && inLocale(result.who, 'title', locale)">{{ inLocale(result.who, 'title', locale) }}</bdi>
       <span>{{ t(`workforce.work.form.${result.form}`, {}, '') }}</span>
       <span v-if="result.is_of_a_former_aim">{{ word('former') }}</span>
-      <SinceWhen :on="result.at" />
+      <span v-if="ofDay" class="num">{{ hour(result.at) }}</span><SinceWhen v-else :on="result.at" />
     </template>
-    <template #end><StateMark of="result" :state="result.state" :why="result.why" /></template>
+    <template #end><StateMark of="result" :state="result.state" :why="result.why" :class="{ 'sr-only': usual === result.state && !result.why }" /></template>
   </OneLine>
 </template>
 

@@ -1108,6 +1108,79 @@
       "page": "strategy\\.knowledge$",
       "what": "^\\d+ \"statements\"$",
       "why": "How many statements a part holds stands once, in the block of that part; the same number was written over the list and again in it."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^\"(العلامة|العائلة|الفئة|رمز الصنف|الباركود|الوحدة|العبوة|ملاحظة|Brand|Family|Category|Item code|Barcode|Unit|Pack|Note)\" \\(|^(الأرقام المكتوبة تحت الخطوط\\.|The digits under the bars\\.)$",
+      "after": "^(إضافة منتج أو خدمة|Add a product or service)$",
+      "why": "What may be left empty in the form of a new product stands folded under one line that names every one of those fields; one press opens them all, with the same names, hints and answers."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^\"(حفظ|Save)\" \\(button\\)$",
+      "after": "^(تعديل|Edit)$",
+      "why": "An address opens as a record, and its window of changes has the same fields and the same act. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^\"(إضافة عنوان أو اسم|Add an address or a name)\"$",
+      "why": "The act stands once, at the end of the row of the pages."
+    },
+    {
+      "page": "strategy\\.finds$",
+      "what": "^\"(خيارات أخرى|More filters)\" \\(button\\)$|^\"(قرارك|Your decision)\" \\(choice\\)$",
+      "why": "In a hand the choices of the list open behind one mark beside the search, and the decision is among them. It was opened by hand and seen."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"Add\" is \"Add to: .+\" now$",
+      "why": "The act says which part it adds to."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^\\S+ \"(آخر قراءة|Last read)\"$",
+      "why": "Every row still says when its pages were last read. The same day also stood beside a change under the word Seen, and stands in the lead now, where the change itself is its name."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^100 \"(من والمعروف|of known)\"$",
+      "why": "That the points are out of a hundred is said once, under the drawing of who is nearest; every row said it again beside its own."
+    },
+    {
+      "page": "strategy\\.(brands|assets)$",
+      "what": "^\"(مسح الكل|Clear all)\" cannot be pressed now$",
+      "why": "Nothing is chosen where the window opens, so there is nothing to clear; it can be pressed as soon as one is."
+    },
+    {
+      "page": "strategy\\.research",
+      "what": "^\\S+ \"(عدد النتائج|الوقت|Results|Number of results|When)\"$",
+      "why": "The words that were sent stand under the search they belong to: how many finds and which day are said once for the search, and no more beside each of its words."
+    }
+  ],
+  "faults": [
+    {
+      "page": "strategy\\.rivalsChanges$",
+      "kind": "language",
+      "what": "\"راقب عن قرب\"",
+      "why": "The answer to a change was written down in Arabic by whoever proposed it, and is shown as it was written."
+    },
+    {
+      "page": "strategy\\.presence",
+      "kind": "language",
+      "what": "\"cedarline\\.example/[^\" ]+\"",
+      "why": "It is the address of a page, which is in no language."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "blank",
+      "what": "\\{words\\}",
+      "why": "The hint names the sign that is typed into an address where the words of a search belong, as the release before did."
+    },
+    {
+      "page": "strategy\\.sources$",
+      "kind": "code",
+      "what": "\"gov\\.uk\"",
+      "why": "It is the name of a site that is read."
     }
   ]
 }

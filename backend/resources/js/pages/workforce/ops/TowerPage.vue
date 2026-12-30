@@ -21,7 +21,7 @@ const show = (value) => router.replace({ query: { ...route.query, view: value ==
 
 <template>
   <WorkforcePage :title="t('workforce.ops.pages.tower')" :subtitle="t(view === 'all' ? 'workforce.ops.beside.subtitle' : 'workforce.ops.tower.subtitle')">
-    <SegmentedTabs v-if="hasSeveral" :model-value="view" :options="views" :aria-label="t('workforce.ops.beside.which')" @update:model-value="show" />
+    <template v-if="hasSeveral" #actions><SegmentedTabs :model-value="view" :options="views" :aria-label="t('workforce.ops.beside.which')" @update:model-value="show" /></template>
     <TowersBeside v-if="view === 'all'" />
     <ThisTower v-else />
   </WorkforcePage>
