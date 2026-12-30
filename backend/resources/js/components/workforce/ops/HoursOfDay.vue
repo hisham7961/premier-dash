@@ -123,7 +123,7 @@ const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, lo
 .is-proposed > .hours__mark { background: var(--sky-hue); color: var(--sky-on); }
 .hours__face > .hours__mark { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; }
 .hours__more { display: grid; place-items: center; block-size: 56px; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text-2); }
-.hours__now { position: absolute; inset-block: 0 34px; inline-size: 2px; margin-inline-start: -1px; background: var(--lime-hue); }
+.hours__now { position: absolute; inset-block: 0 34px; inline-size: 2px; transform: translateX(-50%); background: var(--lime-hue); }
 .hours__now b { position: absolute; inset-block-start: 0; inset-inline-start: var(--space-2); display: flex; gap: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--lime-ink); white-space: nowrap; }
 .hours__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .hours__key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
