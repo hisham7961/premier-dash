@@ -123,10 +123,10 @@ async function signOut() {
 /* A cluster is one capsule, and what is in it is chosen in it. */
 .bar__scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
 .bar__scope, .bar__own { --one: calc(var(--frame-round) - 6px); }
-.bar__scope:not(:has(> :nth-child(3))) { flex-wrap: nowrap; gap: 0; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
-.bar__scope:not(:has(> :nth-child(3))) :deep(:is(.pill, .btn, .choice > select, .choice > button)) { min-height: var(--one); background-color: transparent; box-shadow: none; white-space: nowrap; }
+.bar__scope:not(:has(> :nth-child(4))) { flex-wrap: nowrap; gap: 0; padding: var(--space-1); border-radius: var(--corner-pill); background: var(--tile); box-shadow: inset 0 1px 0 var(--lit-a), inset 0 0 0 1px var(--lit-b); }
+.bar__scope:not(:has(> :nth-child(4))) :deep(:is(.pill, .btn, .choice > select, .choice > button)) { min-height: var(--one); background-color: transparent; box-shadow: none; white-space: nowrap; }
 /* A long name of a company goes on in a second line, and the mark of the list keeps its place beside it. */
-.bar__scope:not(:has(> :nth-child(3))) :deep(.choice > select) { padding-block: 0; line-height: var(--leading-head); white-space: normal; }
+.bar__scope:not(:has(> :nth-child(4))) :deep(.choice > select) { padding-block: 0; line-height: var(--leading-head); white-space: normal; }
 .bar__scope :deep(:is(.pill, .btn, .choice > select, .choice > button):hover) { background-color: var(--up); }
 .bar__scope:empty, .bar__state:empty { display: none; }
 .bar__scope:not(:has(> *)) { display: none; }
@@ -164,20 +164,22 @@ async function signOut() {
 .who__one:hover { color: var(--text); }
 .who__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 
-/* Many choices of a page take a line of their own. Two stand in the first row, and long names give way there before anything leaves it. */
-.bar:has(.bar__scope > :nth-child(3)) .bar__scope { order: 1; flex: 1 1 100%; justify-content: flex-start; }
+/* Two choices of a page stand in the first row, on a desk three, and long names give way there before anything leaves it. More take a line of their own. */
+.bar:has(.bar__scope > :nth-child(4)) .bar__scope { order: 1; flex: 1 1 100%; justify-content: flex-start; }
+@media (max-width: 1239px) { .bar:has(.bar__scope > :nth-child(3)) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
 @media (min-width: 900px) {
     .bar { --others: 450px; }
     .bar:has(.bar__state > *) { --others: 510px; }
     .bar:has(.bar__state .rests) { --others: 610px; }
-    .bar__scope:not(:has(> :nth-child(3))) { max-inline-size: calc(100% - var(--others)); }
-    .bar__scope:not(:has(> :nth-child(3))) :deep(.pill) { min-inline-size: 0; }
+    .bar__scope:not(:has(> :nth-child(4))) { max-inline-size: calc(100% - var(--others)); }
+    .bar__scope:not(:has(> :nth-child(4))) :deep(.pill) { min-inline-size: 0; }
 }
 @media (min-width: 1240px) {
     .bar { --others: 570px; }
     .bar:has(.bar__state > *) { --others: 770px; }
     .bar:has(.bar__state .rests) { --others: 610px; }
 }
+@media (min-width: 1240px) and (max-width: 1359px) { .bar:has(.bar__scope > :nth-child(3)) { --others: 450px; } }
 @media (min-width: 1360px) { .bar:has(.bar__state .rests) { --others: 740px; } }
 /* Where there is no room for a name in two lines beside what the answer rests on, the companies take a line of their own. */
 @media (min-width: 900px) and (max-width: 1023px) { .bar:has(.bar__state .rests) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
@@ -188,11 +190,11 @@ async function signOut() {
     .bar__name :deep(h1), .bar__called { font-size: var(--figure-middle); }
     .bar__page--under { min-block-size: calc((var(--figure-middle) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
 }
-/* Where the companies and what is to be known of the answer both stand in the bar, the search is its mark, and the bar stays one row. */
+/* Where the companies stand in the bar with what is to be known of the answer, or with two choices more, the search is its mark, and the bar stays one row. */
 @media (min-width: 1240px) and (max-width: 1359px) {
-    .bar:has(.bar__state .rests) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .bar:has(.bar__state .rests) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .bar:has(.bar__state .rests) .bar__find > kbd { display: none; }
+    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar:has(.bar__state .rests, .bar__scope > :nth-child(3)) .bar__find > kbd { display: none; }
 }
 @media (max-width: 899px) {
     .bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
