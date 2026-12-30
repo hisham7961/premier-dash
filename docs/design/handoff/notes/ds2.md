@@ -41,3 +41,12 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - `lib/strategy/performance.js` tells the books of a company apart; no length holds two currencies.
 - The proof 52752750979 holds the five; its words, and those of 52747068502, 52743012526 and 52737530329, are still to be worked through. Meant to be gone: the line "الشركات المعروضة" (they are named in what leads), the folded list of companies by country and work (`WhoTheyAre` draws it), the way back "عدة شركات" on the sister pages (`is-part`), the count of options asked for on the overview (its sums stand there).
 - Not looked at yet: the dialogs for an order, a tie and its removal; the pages while they load or fail; five companies in the grid after it moved into `CompareTable`.
+
+## Uses of capital of one company, and forecasts
+
+- `capitalOptions`: `AskedFor` without companies on black; `OptionWaits` on lime chooses the one asked for that begins first, else the nearest draft, and stands first in a hand. The state is a pill of the bar (`BarField`).
+- `capitalOption` (`/1` has a plan and is asked for, `/3` a stated sum with its least and most, `/2` a sum alone): `EntryCash` takes the sum as `takes` and draws the plan; `OptionStanding` holds state, reason and acts. The form folds country, kind of work and evidence.
+- `forecasts` (`/strategy/forecasts`): `ForecastLead` draws periods of one length only, as `Range` with what came in; `ForecastTrust` chooses the figure. No scale holds two lengths.
+- Not looked at: an option that went ahead or was turned down (the invented world has none), these pages while they fail.
+- **Next: `initiatives`**, not thought anew. The thought for it: `RoadmapBars` is hidden from readers and phones and `WorkLines` says all of it again under it. The months become the lead with every work of the plans in force as something to press, the first one late or held up read in full beside it on lime (`WorkLines` for one line, given all lines so that what it waits for keeps its name), and in a hand under the one pressed. `RoadmapBars` and `WorkLines` also stand in `PlanWork`, which is not of this piece.
+- Meant to be gone: the columns of `OptionRows`, the section "what the plan comes to" where only a sum was said (its sentence stands in the lead with the act), the table of how good the forecasts were (`ForecastTrust` says it).
