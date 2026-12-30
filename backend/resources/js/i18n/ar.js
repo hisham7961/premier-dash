@@ -957,6 +957,7 @@ export default {
             addAnother: 'إضافة آخر',
             change: 'تغيير',
             rest: 'يمكن إضافتها: {names}',
+            restHeld: 'وفي هذا النموذج أيضاً: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
             needed: 'ما زال مطلوباً: {fields}.',
             unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',

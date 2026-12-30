@@ -142,3 +142,17 @@ test('what a row is known by goes back as it was read, and is not a row by itsel
     values.themes[1].name = '';
     assert.deepEqual(sendable(fields, values, {}), { themes: [{ key: 'north', name: 'North' }] });
 });
+
+test('a rate stands in its box as it is read, and goes back as it was stored unless somebody changed it', () => {
+    const rates = [{ key: 'low', type: 'percent' }, { key: 'high', type: 'percent' }, { key: 'factor', type: 'number' }, { key: 'amount', type: 'number' }, { key: 'days', type: 'number' }];
+    const held = { low: '18.000000', high: '26.500000', factor: '0.075000', amount: '1250.500', days: 30 };
+    const values = openWith(rates, held);
+
+    assert.deepEqual(values, { low: '18', high: '26.5', factor: '0.075', amount: '1250.500', days: 30 });
+    assert.deepEqual(sendable(rates, values, held), { ...held, days: '30' });
+
+    values.low = '18.5';
+    assert.equal(sendable(rates, values, held).low, '18.5');
+    assert.equal(openWith(rates, { low: '100.00' }).low, '100');
+    assert.equal(openWith(rates, { low: '0.0000' }).low, '0');
+});

@@ -840,6 +840,7 @@ export default {
             addAnother: 'Add another',
             change: 'Change',
             rest: 'Can be added: {names}',
+            restHeld: 'Also in this form: {names}',
             typeToSearch: 'Type a name or a code',
             needed: 'Still needed: {fields}.',
             unchosen: 'Choose one from the list, or clear the box: {fields}.',

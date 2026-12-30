@@ -44,11 +44,13 @@ const parts = computed(() => {
 const restOf = () => parts.value[1]?.fields ?? [];
 /** Opened by what is held in it or was not taken, and by the reader. Nothing but the reader closes it. */
 const isUsual = (field) => field.start !== undefined && field.start !== null && String(values.value[field.key]) === String(field.start);
-const isOpen = ref(restOf().some((field) => isFilled(field, values.value) && !isUsual(field)));
+/** Answers that stand already are not still to be added. */
+const holdsSome = restOf().some((field) => isFilled(field, values.value) && !isUsual(field));
+const isOpen = ref(holdsSome);
 watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
 /** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
 const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);
-const named = (fields) => isolateFigures(t('legal.form.rest', { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }));
+const named = (fields) => isolateFigures(t(holdsSome ? 'legal.form.restHeld' : 'legal.form.rest', { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];

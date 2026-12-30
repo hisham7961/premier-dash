@@ -80,6 +80,8 @@ test('the open row is told apart for the ear, and its record is named after it',
     assert.match(second, /aria-current="true"[^>]*>(<!--\[-->)?Nakheel/);
     assert.match(second, /<article[^>]*aria-label="Nakheel"/);
     assert.match(words(second), /Open now: Nakheel/);
+    assert.match(words(await of({ told: [1] })), /all of Nakheel/, 'what the lead has told already is not opened a second time');
+    assert.match(words(await of({ told: [1, 2] })), /all of Sidra/, 'and with nothing else to open the first is');
     const none = await of({ items: [] });
     assert.match(words(none), /nobody owes/);
     assert.doesNotMatch(none, /<article/);

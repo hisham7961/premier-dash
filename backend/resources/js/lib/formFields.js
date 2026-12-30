@@ -51,8 +51,15 @@ const empty = (field) => (LISTS.includes(field.type) ? [] : '');
 const twoOf = (field) => [field.key, `${field.key}_ar`];
 const unsaid = (value) => value === '' || value === null || value === undefined;
 
+/** A share and a rate as they are read: the noughts a column keeps after them are not. */
+const asRead = (value) => (/^-?\d+\.\d+$/.test(value) ? String(value).replace(/\.?0+$/, '') : value);
+/** More places than any currency has: what was stored is no amount of money. */
+const isMeasure = (value) => /\.\d{4,}$/.test(value);
+
 /** A stored value as its box shows it. */
 const boxed = {
+    percent: asRead,
+    number: (value) => (isMeasure(value) ? asRead(value) : value),
     yes_no: (value) => (value ? 'yes' : 'no'),
     share: (value) => String(Math.round(Number(value) * 1e6) / 1e4),
 };
@@ -128,6 +135,9 @@ export const whatChanged = (body, held) => Object.fromEntries(Object.entries(bod
 /** A percentage as a part of one, or as it was typed where it is no figure. */
 const partOfOne = (percent) => (percent === '' || !Number.isFinite(Number(percent)) ? percent : Number(percent) / 100);
 
+/** A figure nobody touched goes back in the form it came in. */
+const asHeld = (field, value, held) => (typeof held[field.key] === 'string' && held[field.key] !== '' && value === String(boxed[field.type](held[field.key])) ? held[field.key] : value);
+
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
 export function sendable(fields, values, held = {}) {
     const body = {};
@@ -143,7 +153,7 @@ export function sendable(fields, values, held = {}) {
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
         else if (field.type === 'password' || field.type === 'kept') put(field.key, value);
         else if (field.type === 'code') put(field.key, plainNumber(value));
-        else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
+        else if (field.type === 'number' || field.type === 'percent') put(field.key, asHeld(field, plainNumber(value), held));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
         else if (LISTS.includes(field.type)) {

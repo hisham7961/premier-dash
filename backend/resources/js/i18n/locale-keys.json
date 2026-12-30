@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35526,
-    "web_count": 32724,
+    "count": 35527,
+    "web_count": 32725,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -14330,6 +14330,7 @@
         "legal.form.remove",
         "legal.form.removeRow",
         "legal.form.rest",
+        "legal.form.restHeld",
         "legal.form.searchOrWrite",
         "legal.form.typeToSearch",
         "legal.form.unchosen",
