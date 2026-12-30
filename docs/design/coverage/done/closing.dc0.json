@@ -2,143 +2,251 @@
   "dialog:legal.audit.finding.ask": {
     "rethought": {
       "by": "dc0",
-      "on": "2026-12-29",
-      "why": "Asking for a finding to be put right says that it becomes a task and that nothing is sent to Odoo: whoever takes it on makes the change there. It is one dialog for the finding and for the check."
+      "on": "2026-12-30",
+      "why": "Three fields under one another, only the first of them asked for, and over the button that it becomes a task and nothing is sent to Odoo.",
+      "question": "What should be done about this finding, by whom and until when?",
+      "leads": "What should be done, in the reader's own words"
     },
     "seen": {
       "by": "dc0",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-dc0",
+      "on": "2026-12-30"
+    }
+  },
+  "file:ClosingDocument.download": {
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Three fields: what should be done, who, and by when. It says that it becomes a task and that nothing goes to Odoo. Its button waits until something is written. On a phone it rises from the foot with the finding still behind it."
+      "question": "What did somebody attach to this period?",
+      "leads": "The document itself, as it was handed in",
+      "why": "The platform gives back the very file that somebody attached and draws nothing in it. The two of the invented world were downloaded and hold what was put in. The way to it is the name of the document on the period."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    }
+  },
+  "file:ClosingFigures.taxWorkingPaper": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "question": "How does the tax of this period come about?",
+      "leads": "The tax that is worked out, over the lines it is made of",
+      "why": "This is no file: the server answers with the lines of the paper and the page of the period draws them under the tax, in the view of the figures. It leaves the platform only inside the package, as the table called tax working paper."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
+    }
+  },
+  "file:ClosingPackage.download": {
+    "rethought": {
+      "by": "dc0",
+      "on": "2026-12-30",
+      "question": "What was this period closed on, for somebody who was not there?",
+      "leads": "The contents: which paper holds what, for which days and under which rules",
+      "why": "The package of November 2026 of an invented company was made, downloaded and unpacked in Arabic and in English: a reading copy of eleven pages, eighteen tables and a list with the digest of each. Every paper says in its head that nobody has approved the figures yet, and that a finished list is no audited statement, in both languages. Heads, steps and checks are in the language of the reader. The look of the reading copy is as it was, with navy heads, and is settled with the papers."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/AskDialog": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "A question in a window of its own, seen asking for a correction: labels over the fields, the star only on what must be filled, the note beside the acts and the pair of acts at the end of the line in either language."
+      "why": "What should be done, who does it and until when, one under another; beneath it that it becomes a task and that nothing is sent to Odoo."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/AuditOutcomes": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Every check that found something is a row under how grave it is, its count large and its bar on one scale, so 258 papers missing are not mistaken for two settings. What could not be looked at is a column of its own with its reasons."
+      "why": "What was found leads in three groups by how grave it is; what could not be looked at follows with its reasons, and the checks that found nothing are counted and named when asked for. The three are never folded together."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/ChecksSkyline": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "One bar for each check, tallest where most was found, hatched where it could not be made, with the gravest at the edge in coral. It grows with its piece since today and keeps 150 on a phone, where the legend under it is whole."
+      "why": "Every check is a column as high as what it found, in the colour of how much it presses; one that could not be made is hatched and one with nothing to look at is empty. Only the highest of each colour says its number."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/FactValue": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Each recorded value is printed as what it is: an amount with small decimals and its currency, a day as a day, a month by its name, a document number left to right within Arabic. Seen in the facts of two findings."
+      "why": "One recorded value is printed as what the server says it is, an amount with its currency, a day, a month or a number, so that every table and every finding says it alike."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/FinishRequest": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Finish the task is one quiet button beside handing it to somebody else, under the words of what was asked. It is seen on the finding whose correction Second approver has, and it does not compete with what to do."
+      "why": "The work a finding opened is finished on the page of the finding, in the same dialog as everywhere else in the work."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/LeftOut": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Thirteen lines of a month not ended when Odoo was read, and 66 documents judged by their totals alone: the number stands before the reason and both under the run, so a clean result is not taken for a complete one."
+      "why": "What a check met and did not judge: the number stands before each line that counts something, and a line about the check itself has none."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/NothingFound": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "No finding of this check has been explained: one line in the list that was asked for, no picture and no act, because nothing is missing. It leaves the bar of states above it where it was."
+      "why": "Nothing is missing where nothing was found, so it is one quiet line in the words of what was asked and no picture of an empty place."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/PeriodCells": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Seven quarters as seven cells, three filled and four hatched, over the sentence that four could not be compared. It keeps its order from right to left in Arabic and fits seven on a phone."
+      "why": "Past periods as cells: filled where they were compared, hatched where no rule or no record reaches, and open where they are still to come."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/ReasonList": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Checks that could not be made stand under the reason they share, said once, and the one way to settle them, naming the purpose of each account, is a link at the end. It opens with the sentence that this does not mean they are sound."
+      "why": "What could not be judged stands under the reason it shares with the others; the reason is said once, and so is the way to settle it."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/RequestList": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "What was asked for about a finding: the words, who asked and on which day, that it has not begun, who has it and until when. A single request reads as a note rather than as a table with one row."
+      "why": "What was asked for about a finding, who has it and how far it has got, and once it is done what was done and the paper that shows it."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/RunProgress": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Looking back from 2019, 23 of 41 checks done, with when the last one was done and a Stop for whoever may. I saw it over the tab of years and over a single year, with an invented run that was still open."
+      "why": "A run that is still going says how far it is and when it last moved, over one bar, with the way to stop it beside it."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/SaidValues": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "What the books say: two amounts of 18,450.250 with a bar each under the number of its document, so that they are the same is seen before it is read. Values that are no money stand as name and value in pairs."
+      "why": "What the books say of one thing, each value under its name. Amounts of one currency have a bar each, so two that ought to agree are seen beside each other."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/StillGoing": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "One sentence, a thin bar and the moment it last moved, in a strip over the page. It moves nothing else of the page and keeps its act at the end of the line in both directions."
+      "why": "One bar with its share, a sentence over it and a quieter one under it, the same for a run of the checks and for a comparison with the law."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/audit/WorstChecks": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Up to two checks that should not wait, their counts large beside their names on the coral piece, each a way to its findings. On a year with a single one the piece holds that one without stretching it."
+      "why": "The checks to open first stand on coral, each with how many it found in large figures, and a press opens its page."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/closing/CheckCells": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "The checks of the books as a row of cells with their names under them: explained in grey, no remarks in sky, nothing to check hatched, coral where something was found. Seen with eight for a period and six for a company that keeps its own books."
+      "why": "Every check of a period is a cell in one row: coral where something was found, hatched where it could not be made, blue where nothing was found, with its name and its number under it."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/closing/CheckEvidence": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "A check unfolds to its entries: the words of each, why it was named, its day and its amount in one column, and under them how it is asked and what would settle it. Two entries of April without a paper were read this way."
+      "why": "The records behind one finding lie open on the piece they belong to, without a frame of their own: the number of the document, what is said of it and what was compared, with its day and its amount in line."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/closing/CheckList": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "What found something stands first with its count and its sum, those that found nothing are one row called the rest, and a check with nothing to look at says why on its line. The order is the order of the work."
+      "why": "What was found stands open with its records, what could not be looked at says why, and the checks that found nothing are one row that opens for whoever wants their names."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "part:legal/closing/ClosingTabs": {
-    "judged": {
-      "by": "judge-dc0",
+    "rethought": {
+      "by": "dc0",
       "on": "2026-12-30",
-      "words": "Periods and who closes the books as two words with a line under the one that is open, so they are not taken for the bar of views that a period has further down. It stands under the subtitle on a phone as well."
+      "why": "The periods, and who may prepare, review and approve them, as two words under the row of the pages; the one being read is underlined."
+    },
+    "seen": {
+      "by": "dc0",
+      "on": "2026-12-30"
     }
   },
   "web:legal.audit": {
