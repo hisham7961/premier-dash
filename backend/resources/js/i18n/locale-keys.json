@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36906,
+    "count": 36907,
     "web_count": 33978,
-    "handset_count": 22808,
+    "handset_count": 22809,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -28629,6 +28629,7 @@
         "strategy.phone.room.settled",
         "strategy.phone.room.stand",
         "strategy.phone.room.unsettled",
+        "strategy.phone.room.work",
         "strategy.phone.settings.of",
         "strategy.phone.settings.others",
         "strategy.phone.studies.looked",

@@ -79,48 +79,95 @@ class StandingPiles extends StatelessWidget {
     // As high as the page has room for, however many there are of the largest.
     final high = (108 / most - Space.one).clamp(3.0, 9.0);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final MapEntry(key: state, value: own) in cards.entries)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: state == chosen,
-              label: '${standingSaid(context, state)}: ${countOf(context, own.length)}',
-              excludeSemantics: true,
-              child: InkWell(
-                onTap: () => onChoose(state),
-                borderRadius: BorderRadius.circular(Corner.inner),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.one, vertical: Space.two),
-                  decoration: BoxDecoration(
-                    color: state == chosen ? context.shades.line : null,
-                    borderRadius: BorderRadius.circular(Corner.inner),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: Space.one,
-                    children: [
-                      for (var one = 0; one < own.length; one++)
-                        _Piece(state, high: high, wide: Space.six),
-                      Text(countOf(context, own.length), style: context.type.titleLarge),
-                      Text(
-                        standingSaid(context, state),
-                        textAlign: TextAlign.center,
-                        style: context.type.bodySmall?.copyWith(
-                          color: state == chosen ? context.shades.text : null,
-                        ),
-                      ),
-                    ],
-                  ),
+    return LayoutBuilder(
+      builder: (context, room) {
+        final (scaler, tall) = _namesIn(context, room.maxWidth / cards.length - Space.two);
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final MapEntry(key: state, value: own) in cards.entries)
+              Expanded(child: _pile(context, state, own.length, high, scaler, tall)),
+          ],
+        );
+      },
+    );
+  }
+
+  /// How large the names may be so that none breaks inside a word, and how high the highest of them is then: all of them
+  /// take that height, or the piles over them would not stand on one line.
+  (TextScaler, double) _namesIn(BuildContext context, double wide) {
+    final names = [for (final state in cards.keys) standingSaid(context, state)];
+    TextPainter laid(String words, TextScaler scaler, double most) => TextPainter(
+      text: TextSpan(text: words, style: context.type.bodySmall),
+      textDirection: Directionality.of(context),
+      textAlign: TextAlign.center,
+      textScaler: scaler,
+    )..layout(maxWidth: most);
+    double read(TextPainter one, double Function(TextPainter one) what) {
+      final found = what(one);
+      one.dispose();
+
+      return found;
+    }
+
+    final longest = [
+      for (final name in names)
+        for (final word in name.split(' '))
+          read(laid(word, TextScaler.noScaling, double.infinity), (one) => one.width),
+    ].fold(1.0, (a, b) => a > b ? a : b);
+    final asked = MediaQuery.textScalerOf(context).scale(100) / 100;
+    final fits = (wide - 1) / longest;
+    final scaler = TextScaler.linear(asked < fits ? asked : fits);
+    final tall = [for (final name in names) read(laid(name, scaler, wide), (one) => one.height)]
+        .fold(0.0, (a, b) => a > b ? a : b);
+
+    return (scaler, tall);
+  }
+
+  Widget _pile(
+    BuildContext context,
+    String state,
+    int many,
+    double high,
+    TextScaler scaler,
+    double tall,
+  ) => Semantics(
+    button: true,
+    selected: state == chosen,
+    label: '${standingSaid(context, state)}: ${countOf(context, many)}',
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: () => onChoose(state),
+      borderRadius: BorderRadius.circular(Corner.inner),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.one, vertical: Space.two),
+        decoration: BoxDecoration(
+          color: state == chosen ? context.shades.line : null,
+          borderRadius: BorderRadius.circular(Corner.inner),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.one,
+          children: [
+            for (var one = 0; one < many; one++) _Piece(state, high: high, wide: Space.six),
+            Text(countOf(context, many), style: context.type.titleLarge),
+            SizedBox(
+              height: tall,
+              child: Text(
+                standingSaid(context, state),
+                textAlign: TextAlign.center,
+                textScaler: scaler,
+                style: context.type.bodySmall?.copyWith(
+                  color: state == chosen ? context.shades.text : null,
                 ),
               ),
             ),
-          ),
-      ],
-    );
-  }
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// All matters of one company in one line, what presses first.

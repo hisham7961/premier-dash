@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 204 | 909 | 478 |
 | A flow in bands (`flow`) | 44 | 1384 | 794 |
-| A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 321 | 1673 of 3619 | 890 |
+| A heading that states the finding (`finding`) | 74 | 131 | 86 |
+| Any of the three | 322 | 1673 of 3619 | 890 |
 
 ## Where mending reaches furthest
 
@@ -168,6 +168,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
+- finding, `screens/strategy/board/war_room_screens.dart:173`: "Questions the board has heard" (2 lines)
 - flow, `screens/strategy/parts/charts.dart:738`: a shape with edges that curve (1 lines)
 - flow, `screens/strategy/parts/charts.dart:740`: a shape with edges that curve (1 lines)
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
@@ -669,7 +670,7 @@ Built of the new parts, and not finished:
 - `phone:AccountabilityScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:strategy/board/DecisionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/board/DecisionsScreen`: paper ×2, flow ×2; first kit/rows.dart:147
-- `phone:WarRoomScreen`: paper ×2; first kit/rows.dart:147
+- `phone:WarRoomScreen`: paper ×2, finding ×1; first kit/rows.dart:147
 - `phone:SessionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/cso/OfficerScreen`: paper ×3, flow ×2; first screens/strategy/cso/officer_mandate.dart:420
 - `phone:strategy/cso/WorkspaceScreen`: paper ×1; first kit/rows.dart:147
@@ -691,7 +692,7 @@ Built of the new parts, and not finished:
 - `phonesheet:LookFirst.due`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:requests.title`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:open.title`: paper ×1; first screens/legal/searched_list.dart:678
-- `phonesheet:strategy.phone.room.unsettled`: paper ×2, flow ×2; first kit/rows.dart:147
+- `phonesheet:strategy.phone.room.unsettled`: paper ×2, finding ×1, flow ×2; first kit/rows.dart:147
 - `phonesheet:CenterSwitch.t`: paper ×1; first kit/rows.dart:147
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:write.title`: paper ×1; first screens/legal/searched_list.dart:678

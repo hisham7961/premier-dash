@@ -293,7 +293,10 @@ class _BriefRow extends StatelessWidget {
           about: beside(strings, [
             if (one['severity'] case final String severity) gravitySaid(strings, severity),
             // The days of an event are the one it was found on, which is when it was written.
-            if (about != null) say(context, 'kinds.${one['kind']}'),
+            if (about != null)
+              one['severity'] == null
+                  ? say(context, 'kinds.${one['kind']}')
+                  : amidLine(say(context, 'kinds.${one['kind']}')),
             if (howMany(one['edition']) > 1)
               say(context, 'brief.edition', {'n': countOf(context, one['edition'])}),
             moment(context, one['made_at']),
