@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 184 | 775 | 282 |
+| Ruled paper (`paper`) | 182 | 775 | 283 |
 | A flow in bands (`flow`) | 38 | 365 | 122 |
 | A heading that states the finding (`finding`) | 63 | 123 | 72 |
-| Any of the three | 285 | 971 of 3387 | 382 |
+| Any of the three | 283 | 971 of 3387 | 383 |
 
 ## Where mending reaches furthest
 
@@ -124,7 +124,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
-- finding, `pages/legal/RisksPage.vue:210`: "Only one of these can be charged" (1 lines)
+- finding, `pages/legal/RisksPage.vue:216`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
@@ -407,12 +407,13 @@ Built of the new parts, and not finished:
 - `web:legal.taxRegistrations`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.entities`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
-- `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:210
+- `web:legal.risks`: finding ×1, paper ×2; first pages/legal/RisksPage.vue:216
+- `web:legal.officer`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
 - `web:legal.correspondence`: paper ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.filings`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:57
+- `web:legal.overview`: paper ×1; first components/layout/LeadArea.vue:143
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:252
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
@@ -432,7 +433,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/PagedList`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 178 that wait for their redesign.
+And 177 that wait for their redesign.
 
 ## Strategy (158 of 287 lines)
 
