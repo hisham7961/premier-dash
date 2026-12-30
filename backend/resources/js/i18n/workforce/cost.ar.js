@@ -91,7 +91,7 @@ export default {
         change: 'تغيير', changeTitle: 'ميزانية جديدة: {name}', changeBody: 'تحل محل الميزانية السارية. وما أُنفق يبقى محسوباً.',
         states: { waiting: 'تنتظر الاعتماد', in_force: 'سارية', refused: 'رُفضت', withdrawn: 'سُحبت', replaced: 'حلت محلها أخرى', ended: 'انتهت', ran_out: 'انقضى آخر يوم لها' },
         amount: '{amount} {window}', inUsd: '{amount} في الشهر بسعر صرف يوم {day}', pays: 'تدفع إلى: {sources}', paysNothing: 'لا تدفع لأحد. لا عمل مدفوع في هذا الجزء من المكتب.',
-        limit: '{unit}: {most} {window}', together: 'يعمل في الوقت نفسه {most} على الأكثر', leftUntil: 'باقية حتى {day}', noEnd: 'بلا يوم أخير',
+        limit: '{unit}: {most} {window}', until: 'حتى {day}', together: 'يعمل في الوقت نفسه {most} على الأكثر', noEnd: 'بلا يوم أخير',
         askedBy: 'طلبها {name} في {day}', decidedBy: 'بتّ فيها {name} في {day}', endedAt: 'انتهت في {day}',
         approve: 'اعتماد', approveTitle: 'اعتماد هذه الميزانية؟', approveBody: 'يجوز بعدها أن يبدأ العمل المدفوع ضمن هذه الحدود.',
         refuse: 'رفض', refuseTitle: 'رفض هذه الميزانية؟', refuseBody: 'لن يُدفع شيء بموجبها.',
