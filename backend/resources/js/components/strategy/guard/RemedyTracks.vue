@@ -57,6 +57,7 @@ const rows = computed(() => props.remedies.map((one) => {
 .tracks li { position: relative; display: grid; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); border-block-start: 1px solid var(--line); }
 .tracks li:hover { background: var(--control); }
 .is__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.is__name { position: static; }
 .is__name::after { content: ''; position: absolute; inset: 0; }
 .is p, .ends { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .is p { margin-block-start: var(--space-1); overflow-wrap: anywhere; }
