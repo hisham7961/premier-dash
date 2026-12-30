@@ -11,6 +11,8 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 const props = defineProps({
     /** Said of the button where its own words do not say it. */
     label: { type: String, default: null },
+    /** The place that says more of the button to whoever hears it. */
+    describedBy: { type: String, default: null },
     /** The look of the button: `quiet` is a word, `round` a mark by itself, `chosen` the place somebody is in. */
     look: { type: String, default: 'quiet' },
     /** The side of the button the panel begins at: `start` or `end`. */
@@ -79,7 +81,7 @@ defineExpose({ close });
 
 <template>
   <span ref="root" class="drop" @keydown="onKeydown">
-    <button type="button" class="drop__opener" :class="`drop__opener--${look}`" :aria-expanded="open" :aria-label="label ?? undefined" :title="look === 'round' ? label : null" @click="toggle"><slot name="opener" :open="open" /></button>
+    <button type="button" class="drop__opener" :class="`drop__opener--${look}`" :aria-expanded="open" :aria-label="label ?? undefined" :aria-describedby="describedBy ?? undefined" :title="look === 'round' ? label : null" @click="toggle"><slot name="opener" :open="open" /></button>
     <Transition name="opens">
       <span v-if="open" ref="panel" class="drop__panel" :class="`drop__panel--${side}`" :style="{ translate: `${moved}px` }"><slot :close="close" /></span>
     </Transition>

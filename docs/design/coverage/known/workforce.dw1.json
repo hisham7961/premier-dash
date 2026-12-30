@@ -250,6 +250,81 @@
             "page": "workforce\\.feedback",
             "what": "^(اختر|Choose)$|^(ما زال مطلوباً|Still needed): (ماذا يُصنع منها|What is to be made of it)|^\"(هل هي صحيحة؟|ماذا يُصنع منها؟|Is it right\\?|What is to be made of it\\?) \\*\" \\(choice\\)",
             "why": "Whether a remark is right and what becomes of it are answered on cards that say what follows, with the same names and the same answers sent; the second is asked once the first is a yes."
+        },
+        {
+            "page": "workforce\\.rooms\\.versions",
+            "what": "^(# إجمالاً|صفحة # من #|# in total|Page # of #)$|^\"(السابق|التالي|Previous|Next)\" (\\(button\\)|is )|^1 \"(صفحة من|Page of)\"",
+            "why": "All versions stand on one page here, so there is nothing to turn. The pager comes back once there is a second page."
+        },
+        {
+            "page": "workforce\\.rooms\\.versions",
+            "what": "^1 \"غرفة اجتماعات\"$|^\"(الطابق الأرضي|الطابق 1)\"$",
+            "why": "The floor is chosen once over both plans of a comparison and turns them together; before, each plan had a choice of its own that moved the other as well."
+        },
+        {
+            "page": "workforce\\.studio\\.version",
+            "what": "^(Reputation, Competitors and prices, Website review|تحليل العملاء، الطلبات والتوصيل، إيجاد الأدلة، تقرير كملف)$",
+            "why": "Every skill stands by itself under \"Skills and sources\", in the same order, instead of all of them in one line."
+        },
+        {
+            "page": "workforce\\.studio(\\.\\w+)?",
+            "what": "^\"البحث في هذا المكتب\" \\(choice\\)",
+            "why": "The search of the office stands behind the round sign at the end of the row of pages, on every page of the centre."
+        },
+        {
+            "page": "workforce\\.rooms",
+            "what": "^مكان آخر لـ",
+            "after": "نقل إلى قسم",
+            "why": "The dialog of a move says in its title who goes, and where to once a department is chosen; it is opened from the same row."
+        },
+        {
+            "page": "workforce\\.rooms",
+            "what": "^\"(نقل إلى قسم|مقعد آخر): [A-Z]",
+            "why": "The buttons of a row are read out with the name in the language of the reader. In Arabic the name was read in English before."
+        },
+        {
+            "page": "frame",
+            "what": "^(ما هو معروض$|\"العروض المحفوظة\" \\(button\\)|\"المكتب\" \\(choice\\))",
+            "after": "البحث في هذا المكتب",
+            "why": "The office and the saved views stand once in the head of each page of the centre and belong to the page there, not to what lies round it."
+        },
+        {
+            "page": "workforce\\.studio\\.new",
+            "what": ".",
+            "after": "^قالب من المكتب",
+            "why": "The office's own template opens the same second and third question with the same faces, fields and words as a ready role does; clothes and shirt are chosen by their colour there. The tour went on by way of a role."
+        },
+        {
+            "page": "workforce\\.studio(\\.\\w+)?",
+            "what": "^(لم يُفتح مكتب .* بعد|افتح مكتباً لها من الإعدادات.*)$|/workforce/settings was called \"فتح الإعدادات\"",
+            "why": "An office that was never opened says so on every page of the centre, with the way to the settings; the tour stood in an office that is open the second time."
+        },
+        {
+            "page": "workforce\\.rooms\\.arrange",
+            "what": ".",
+            "after": "^المختار",
+            "why": "A room that is chosen opens in \"Chosen\" with its names, kind, department, floor, colour, measures, walls, doors, pieces and all that is done with it. The tour went on while the model of the office was still being built."
+        },
+        {
+            "page": "workforce\\.rooms\\.arrange",
+            "what": "^(سلسلة التبريد|غرفة الإدارة التنفيذية|المنتجات والمشتريات|البيانات والذكاء الاصطناعي)$",
+            "after": "^الطابق",
+            "why": "The rooms of the first floor are named over the model once that floor is shown. The tour went on while it was still being built."
+        },
+        {
+            "page": "workforce\\.rooms\\.arrange",
+            "what": "^\"(إلغاء|مكتب|انشر|تخلّص من المسودة)\"$|^[12] \"غرفة اجتماعات",
+            "why": "The dialogs of the draft and the pieces of a chosen room carry these words, the same as before. The tour opened fewer of them while the model was still being built."
+        },
+        {
+            "page": "workforce\\.rooms",
+            "what": "^\"(إغلاق|إلغاء|خصّص هذا المقعد|نقل|المقعد \\*|القسم|المدير|المراجع|المسؤول عنه|السبب)\"$",
+            "why": "Every row of \"Who sits where\" opens the same two dialogs, with the same fields, as before. The tour opened them for fewer of the people."
+        },
+        {
+            "page": "workforce\\.studio\\.new",
+            "what": "^(الخطأ في هذا المجال أثقل|يعتمد أدوار هذا المجال|قراءة السجلات، قراءة الأرقام|يستطيع أن يبدأ بنفسه)|^\\d \"السؤال من\"$",
+            "why": "What a role may do, who approves its field and that a mistake weighs more there comes with the role that is chosen, in the same words. The tour chose another role than before."
         }
     ]
 }

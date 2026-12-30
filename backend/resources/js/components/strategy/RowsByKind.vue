@@ -34,7 +34,7 @@ const shown = computed(() => props.kinds.filter(({ rows }) => rows.length > 0).m
 </template>
 
 <style scoped>
-.kinds { display: grid; gap: var(--space-5); min-width: 0; }
+.kinds { display: grid; gap: var(--space-5); min-width: 0; margin-block-start: var(--space-3); }
 .kinds section { display: grid; gap: var(--space-2) var(--space-5); align-items: start; min-width: 0; }
 .kinds h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .kinds i { flex: none; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--hue); }

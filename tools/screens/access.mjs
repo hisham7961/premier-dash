@@ -60,4 +60,5 @@ console.log(`${looked} pages looked at, ${all.size} kinds of findings.`);
 for (const [id, { impact, help, times, on, first }] of [...all].sort(([, a], [, b]) => b.on.size - a.on.size)) {
     console.log(`\n${id} [${impact}] ${help}: ${times} times on ${on.size} pages`);
     for (const [mark, where] of first) console.log(`  ${where}\n    ${mark}`);
+    console.log(`  on ${[...new Set([...on].map((one) => one.split(' (')[0]))].join('  ')}`);
 }

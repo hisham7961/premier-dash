@@ -40,7 +40,7 @@ const changed = (name, change) => { const answer = fixture(name); change(answer.
 
 test('at one glance: how each site answers over how many visits, the worst of it, and why a channel is not read', async () => {
     const text = (await open('presence')).text();
-    has(text, ['Our shop', '83%', 'of 6 visits', 'High', '8 pages, all of it', 'Our films', 'This network shows its posts only to somebody who signs in.', '84.6 of 100', 'Pages of others to look into']);
+    has(text, ['Our shop', '83%', 'of 6 visits', 'High', '8 pages, all of it', 'Our films', 'This network shows its posts only to somebody who signs in.', '84.6', 'Out of 100', 'Pages of others to look into']);
     has(text, ['Rose shampoo 250 ml is shown at 2.900 KWD', 'Fact', 'Question', 'A question for the compliance center']);
 });
 

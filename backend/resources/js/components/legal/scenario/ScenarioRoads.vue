@@ -81,7 +81,21 @@ const pointed = computed(() => props.rows.find(({ id }) => id === near.value) ??
 .roads__near { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); min-block-size: 24px; margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .roads__near b { font-weight: var(--weight-name); color: var(--text); }
 @media (max-width: 640px) {
-    .roads__stages p { font-size: var(--type-0); padding-inline-end: var(--space-2); }
+    /* A stage is as wide as its beads, and its name is not: the names stand on two lines in turn, each as far as the one after next. */
+    .roads__stages { row-gap: var(--space-1); }
+    .roads__stages p { display: contents; font-size: var(--type-0); }
+    .roads__stages b { grid-row: 1; }
+    .roads__stages span { grid-row: 2; }
+    .roads__stages p:nth-child(even) span { grid-row: 3; }
+    .roads__stages p:nth-child(1) > * { grid-column: 1; }
+    .roads__stages p:nth-child(2) > * { grid-column: 2; }
+    .roads__stages p:nth-child(3) > * { grid-column: 3; }
+    .roads__stages p:nth-child(4) > * { grid-column: 4; }
+    .roads__stages p:nth-child(5) > * { grid-column: 5; }
+    .roads__stages p:nth-child(1) span { grid-column-end: span 2; }
+    .roads__stages p:nth-child(2) span { grid-column-end: span 2; }
+    .roads__stages p:nth-child(3) span { grid-column-end: span 2; padding-inline-end: var(--space-2); }
+    .roads__stages p:nth-child(4) span { grid-column-end: span 2; }
     .roads__stages b { font-size: var(--type-4); }
     .bead { inline-size: 25px; }
     .bead i { inline-size: 20px; block-size: 20px; }

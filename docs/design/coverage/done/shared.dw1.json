@@ -1,4 +1,11 @@
 {
+  "dialog:VersionsPage.backTitle": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Going back to a version makes a new one out of it and loses none, which is said before the button and answers the only worry"
+    }
+  },
   "dialog:useExerciseActs.box": {
     "rethought": {
       "by": "dw1",
@@ -29,6 +36,22 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Opened out of Set an exercise with financial analysis chosen: question, kind, period and what has to come, with the invented books at the side on a desk; on a handset it is one column that scrolls over a fixed foot"
+    }
+  },
+  "dialog:useStudioActs.version": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Each step of the way asks in one dialog and says what cannot be changed meanwhile"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Seen as handing in for the tests, which says that nothing can be changed meanwhile, and as refusing, red, with a reason that the writer will read"
     }
   },
   "dialog:workforce.academy.exercises.act.approveCurriculumTitle": {
@@ -287,6 +310,166 @@
       "words": "Two cards, right or not right, each with what follows; only after yes come the four things a remark can become, so nobody meets every field at once"
     }
   },
+  "dialog:workforce.arrange.hand.giveBackTitle@ModesPart": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says before the button that what was placed by hand is lost and that earlier versions stay"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Opened from the page of the rooms on a desk and a phone: that the order is made anew at once, that some may get another seat, and that older versions stay"
+    }
+  },
+  "dialog:workforce.arrange.hand.giveBackTitle@Workshop": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The same question as on the page of the rooms"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Opened for the finance room out of its panel, with the model still in sight behind it: names the room, then what is lost, and the button says who arranges it from then on"
+    }
+  },
+  "dialog:workforce.arrange.publish.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says first who published meanwhile, then asks for the note, and names what the button replaces"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "With a newer version in between, the button itself changes to publish mine instead of it; the warning is a soft amber ground with a way to look at what is different"
+    }
+  },
+  "dialog:workforce.arrange.seats.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The desk is chosen in one field and where it goes from there is said beside the button"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Another desk for Tareq: the field, under it where he sits now, and beside the button that two people swap where the desk is taken and that it holds at once"
+    }
+  },
+  "dialog:workforce.arrange.sets.copyTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The other office first, then the name it gets there"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Which office gets the furniture comes before how it is called there, the order in which one thinks of it"
+    }
+  },
+  "dialog:workforce.arrange.sets.removeTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One sentence says what stays, and the button is the red one"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The kept room is taken out with one red button; the sentence says that rooms already built from it stand as they are"
+    }
+  },
+  "dialog:workforce.arrange.sets.rename": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The name in both languages side by side"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Two fields next to each other, already holding both names of the kept room, and one of them is enough"
+    }
+  },
+  "dialog:workforce.arrange.workshop.dropTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One sentence says what is lost and what stays"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Red button, and one line that everything changed since the draft was begun is gone while the office stays as it is"
+    }
+  },
+  "dialog:workforce.arrange.workshop.keepTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The name in both languages, as where it is renamed"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Says that the furniture is kept as published and not as it stands in this draft, which one would not guess, and asks for a name in one language"
+    }
+  },
+  "dialog:workforce.arrange.workshop.removeTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "A question in the same dialog as the others"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Taking out the finance room names who loses a desk there and says that they get another when it is published"
+    }
+  },
   "dialog:workforce.skills.acts.putOnOne": {
     "rethought": {
       "by": "dw1",
@@ -319,6 +502,322 @@
       "words": "Red and in one sheet at 390: it stops at once in every office, also in work under way, what it made before stays, and the reason is asked under it"
     }
   },
+  "dialog:workforce.studio.acts.discard.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One sentence says that the present version goes on"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Version 2 of Rana by its number, so nobody thinks of Rana herself; the one in force stays, and the red button names the draft"
+    }
+  },
+  "dialog:workforce.studio.acts.next_version.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says that the present version holds until the new one is approved"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Begins with what version 1 of Najla holds, so that only the mistake has to be put right; two lines and a button that repeats the title"
+    }
+  },
+  "dialog:workforce.studio.approvers.endTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says what holds where nobody is named"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The name and the field stand in the title, and the line says who approves where nobody is named, so ending it leaves no hole"
+    }
+  },
+  "dialog:workforce.studio.approvers.nameTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The person, then why, and beside the button that nobody else approves from then on"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Field of law and tax in its title, the person, the reason, and at the foot that this one alone approves there from then on"
+    }
+  },
+  "dialog:workforce.studio.change.title@StudioPage": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Only who it is, and that they go on as they are until the new version is approved"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Opened by the button over the road: one list of those at work with name and post, and that the work goes on until the new version is approved"
+    }
+  },
+  "dialog:workforce.studio.change.title@StudioPage~2": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Only who it is, and that they go on as they are until the new version is approved"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Opened with an invented advice at 1440 and 390: who it is, each reason as a sentence, then what happens to the work meanwhile. The comma between name and post is that of the language"
+    }
+  },
+  "dialog:workforce.studio.department.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Opened under the departments when the one that is needed is not there yet"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Reached from the place of Hashem, whose department was not in the list; one field and the news that a department also gets a room"
+    }
+  },
+  "dialog:workforce.studio.new.whose": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Asked once somebody shared was chosen"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Came up after a personal assistant was chosen: one person to pick, and that the assistant never sees more than that person does"
+    }
+  },
+  "dialog:workforce.studio.proposals.asideTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Asks why, and says when the proposal comes back"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Whom and what is put aside stands in the title over two lines and fits; the reason has to be given, and what would bring it back is said"
+    }
+  },
+  "dialog:workforce.studio.proposals.backTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "One sentence and the button"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Pressed on a proposal that lay aside: it shows again for as long as its reasons hold, one black button"
+    }
+  },
+  "dialog:workforce.studio.proposals.renewTitle": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says that the present terms go on until the draft is approved"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "For Walid: which skills are added, that he keeps his terms and works by them until the draft is tested, reviewed and approved"
+    }
+  },
+  "dialog:workforce.studio.templates.make": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "What it begins from, then its title and what it is for in both languages"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Asks first what the template is taken from, then for title and purpose; the button turns while the list is fetched and opens it whole"
+    }
+  },
+  "dialog:workforce.studio.templates.rename": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The title and what it is for in both languages side by side"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Title and purpose in Arabic and in English in a square of four fields, all filled, so one sees both languages together"
+    }
+  },
+  "dialog:workforce.studio.templates.title": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Says that whoever began from it goes on"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Closing a template: no longer offered, and whoever began from it goes on; in red, though nothing is lost with it"
+    }
+  },
+  "filter:BuildingPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Stone, wood and metal one under the other, then width, depth and the cut corner in metres with the note that they are the same on every floor"
+    }
+  },
+  "filter:ChosenPanel": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "With nothing chosen it lists the eight rooms of the floor; each opens by a press, so the whole workshop can be used without touching the picture"
+    }
+  },
+  "filter:ComparePage@ComparePage~2": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The other version is chosen on the piece that says what follows from the difference"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "One list on the amber piece, set to the version in force or the one before; choosing another takes both large numbers along"
+    }
+  },
+  "filter:LinesEditor": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Its lines are written where they stand in the paper"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Three duties of Joud, each a line that can be written in, its English behind a press under it and a small cross at its end; a goal has its measure beside it"
+    }
+  },
+  "filter:PieceFields": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "A desk: its kind, where it stands, 90 degrees, its colour, then who sits there and where that is changed; turn, copy and remove close it"
+    }
+  },
+  "filter:RoleChoice": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Search and department over the roles, each with a face"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "One hit for assistant among 53, with its face and in amber how many of its skills are ready here; the department stands beside the search on a desk and under it on a phone"
+    }
+  },
+  "filter:RoomFields": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Runs from the two names over kind, department, floor and colour to measures, four walls, doors and what stands in it. Long, but in the order in which one builds"
+    }
+  },
+  "filter:SkillsEditor": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Search and shelf over the skills, those chosen first"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Chosen skills are told in a sentence each with a cross; the rights that would let them say more are offered in one press, and what it may see at most is folded behind its count"
+    }
+  },
   "filter:SkillsPage": {
     "rethought": {
       "by": "dw1",
@@ -333,6 +832,69 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Search and kind stand open, department and what a skill leaves behind come with one press on Other choices; on a handset all four lie behind the sign beside the search, opened and seen there"
+    }
+  },
+  "form:LookForm": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Faces first, then two rows of colours, then one button; the figure beside it changes with the press and nothing is saved before the button"
+    }
+  },
+  "form:StepForm@StepForm~2": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "What is missing stands in amber over the fields it is about; every box says under it what it wants, and Save and go on is the one dark button"
+    }
+  },
+  "panel:ChosenPanel": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Title of the thing and Done in one row, then its fields; read with a room, a desk and a door in it, each with only what belongs to it"
+    }
+  },
+  "panel:NewEmployeePage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Question to one side, the colleague who comes of it to the other; at 390 the question leads and the colleague follows under it"
+    }
+  },
+  "panel:PreviewPage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Acts on white, the colleague and what never happens in two dark pieces beside them; one goes from what is allowed to what is not without scrolling"
+    }
+  },
+  "panel:TemplatePage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Paper on the wide side, its sum on black, what it needs and its versions on the narrow one; the first line of the paper lines up with the sentence above it"
+    }
+  },
+  "panel:VersionPage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Lime, the way with five stops, then the paper; the black colleague stays beside them while one scrolls down to the open part"
+    }
+  },
+  "panel:Workshop": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Picture and side in one piece at 1440, the side scrolling by itself; at 390 the picture alone to look at, with the word that furniture is moved on a wider window"
+    }
+  },
+  "part:office/PlanMarks": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Around the shared office on the plan: a heavy frame with a handle on each wall, over a grid one only notices when looking for it"
     }
   },
   "part:workforce/academy/AcademyTabs": {
@@ -524,6 +1086,132 @@
       "words": "Writes one value wherever an answer is told, a figure with its currency unbroken in Arabic, a word in the language of the reader, or that nothing came"
     }
   },
+  "part:workforce/arrange/ArrangeStage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Shows the plan, pale, with a word that the office is being built until the model is there, so the place is never empty; if the model cannot be drawn the plan stays and works"
+    }
+  },
+  "part:workforce/arrange/ByHand": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Says by hand in words with what that means for this room, and has only the way back next to it; the same piece holds office, floor and room"
+    }
+  },
+  "part:workforce/arrange/CataloguePart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Desks, a printer and a reception as small models on the light of the stage, two to a row with their names, and one line on how they get into the room"
+    }
+  },
+  "part:workforce/arrange/DraftStands": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Draft saved, 00:42, beside Publish; with the line cut it said not saved and that there is no connection, and claimed nothing else"
+    }
+  },
+  "part:workforce/arrange/FigureStage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The figure from head to shoes with its shadow on the ground, and turn, walk a few steps and closer under it; until it has come the portrait waits in its place"
+    }
+  },
+  "part:workforce/arrange/FloorsPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "From the roof down, with 8 and 17 people on them; order, name and removal as small signs, and why a floor with people on it cannot go"
+    }
+  },
+  "part:workforce/arrange/HousePlan": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Two floors in the same light, furniture in wood and green, faces at the desks. With 25 people on it none covers another so far that it cannot be told"
+    }
+  },
+  "part:workforce/arrange/IconAct": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Round signs on the picture in three groups; the magnet that is on is black, what cannot be done now is pale, and its name comes with the pointer"
+    }
+  },
+  "part:workforce/arrange/KeysHelp": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Folded under the picture until asked for; open it is one sentence on the hand and eight keys drawn as keys, five to a row at 1440"
+    }
+  },
+  "part:workforce/arrange/MeasureField": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "26.3 and 14.9 with the unit in the name of the field; the wall moves when the field is left and not with each digit"
+    }
+  },
+  "part:workforce/arrange/ModesPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Office, floor and room under each other, each with its state and one button; the lines between them are thin and carry an order that would be lost without them"
+    }
+  },
+  "part:workforce/arrange/NameFields": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Arabic over English; an empty one shows as a hint the name the room has from its department"
+    }
+  },
+  "part:workforce/arrange/ProblemList": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Read with the line cut in the workshop: a sentence for what does not work, over the picture and under the row of the draft, in words and without a code"
+    }
+  },
+  "part:workforce/arrange/PublishDialog": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "First who published meanwhile, then whether anybody loses a seat, then the note; nothing in it is boxed twice and its warning is a tinted piece without a stripe"
+    }
+  },
+  "part:workforce/arrange/RoomSetsPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "One kept room in one row: its name, 8.4 by 4.8 metres with 6 desks, who kept it and when, then rename, copy and delete, the last in red"
+    }
+  },
+  "part:workforce/arrange/SeatsPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "25 people and 6 free desks over the search, then each by face with desk, room and floor; at 390 every person is a piece of its own with the button inside"
+    }
+  },
+  "part:workforce/arrange/StageBar": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Two choices at the start of the picture and the tools at its end, on frosted pills that stay readable by day, in the evening and before the sky"
+    }
+  },
+  "part:workforce/shared/LookChoice": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Fifteen portraits, the chosen one in a black frame, then swatches that carry the name of their colour, so a choice never hangs on seeing colour; nothing breaks at 390"
+    }
+  },
   "part:workforce/skills/ShelfOfSkills": {
     "judged": {
       "by": "judge-dw1",
@@ -580,6 +1268,150 @@
       "words": "Three to five signs go in, solid when needed and outlined when optional, the middle says what stays behind, one comes out; under each other at 390 with the direction kept"
     }
   },
+  "part:workforce/studio/ActReach": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Three figures over blocks that are as wide as the acts reach and as high as they are many. With a gap at each occasion a strip is counted, not measured"
+    }
+  },
+  "part:workforce/studio/ApproversPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Law and tax has its colleague with who named her on a line of its own, whatever language the reason is in; the field without anybody is hatched"
+    }
+  },
+  "part:workforce/studio/BeginWith": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The five ways on black, the chosen one on lime with the reason one would take it; going from one to the next leaves the question where it is"
+    }
+  },
+  "part:workforce/studio/Colleague": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Face over the cloth, name, post, four bars of reach and three counts as points; without a name yet it says so, and it changes while one types"
+    }
+  },
+  "part:workforce/studio/LevelChoice": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Four levels from answers to leads, each with a sentence of what it means at work; the second is chosen and lies on a grey ground"
+    }
+  },
+  "part:workforce/studio/NextStage": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Lime with one button for Joud, two things to settle for Hashem, white and without lime for Najla, whose tests are not through: the colour tells whose turn it is"
+    }
+  },
+  "part:workforce/studio/OpenDepartment": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "A quiet line under the list of departments, only where one is not open; what was opened is chosen in the list at once"
+    }
+  },
+  "part:workforce/studio/ProposalOne": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Person or empty place, a figure with the skills behind it, four small marks of the level and two buttons; two to a row and each reads in one glance"
+    }
+  },
+  "part:workforce/studio/ProposalsPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "The reason, the day of the count and that it costs nothing are said once over seven proposals; what was laid aside waits folded below with its way back"
+    }
+  },
+  "part:workforce/studio/RoleStands": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Four ticks: made for this business, books there, customers there, all skills ready; what lacks or may not be looked up has a sign and words of its own"
+    }
+  },
+  "part:workforce/studio/SaysPart": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "What it may do unasked and when asked, folded behind 11 and 6; open, both lists stand under their question and touch nothing beside them in either language"
+    }
+  },
+  "part:workforce/studio/StageRoad": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "One blue line with four stops and the people below, 4 beside draft and not at the far end of its column; the longest column decides the height"
+    }
+  },
+  "part:workforce/studio/StepsBoard": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Ten parts hang on one line whose dot says kept, changed or open. On a phone Change stands beside the title and the words get the full width"
+    }
+  },
+  "part:workforce/studio/TemplateRead": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Violet for what it is and the button, black for how far it goes, white for duties, skills and what the office has for it; nothing on it is a table"
+    }
+  },
+  "part:workforce/studio/TemplateRow": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "A violet sheet with its lines, the title and one small line of department, version and day; the one being read has a black ground"
+    }
+  },
+  "part:workforce/studio/TwoVersions": {
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Not mentioned beside the new instruction, plain beside brief: old on grey, new on blue, in one line each. A chip says which of them asks for new tests"
+    }
+  },
+  "tabs:CataloguePart.group": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The kinds of furniture over their pictures"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Ten kinds from desks to rooms in three rows of small pills; the pictures under them change with the pill and none of the names is cut"
+    }
+  },
+  "tabs:HousePlan.floor": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The whole house or one floor, over the picture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Whole house, ground floor, floor 1, right under the heading of the picture; one floor alone comes from above with the names of its rooms"
+    }
+  },
   "tabs:SkillsPage.filters.stands": {
     "rethought": {
       "by": "dw1",
@@ -594,6 +1426,102 @@
       "by": "judge-dw1",
       "on": "2026-12-30",
       "words": "Five ways a skill can stand, each with its count, over the shelves; at 390 the row slides under a soft edge and the chosen one stays white on black"
+    }
+  },
+  "tabs:StageBar.as": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Model or plan, on the picture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Model and plan as a pair on the picture itself; the plan came at once with the same room still chosen"
+    }
+  },
+  "tabs:StageBar.wide": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Arrange, by day, in the evening or from outside, on the picture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Four looks at one house: arranging, by day, evening with the lamps on and the sky dark, and the building from the street with the company's name on its wall"
+    }
+  },
+  "tabs:TemplatesPage.which": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Offered and closed over the list; where nothing is closed it says so"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Offered or closed; pressing closed in an office that has closed nothing gives a sentence, not a blank list"
+    }
+  },
+  "tabs:VersionsPage.floor": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The floor whose two pictures are compared"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Stands once over two plans of the office and turns both, so that nobody compares a ground floor with the first"
+    }
+  },
+  "tabs:Workshop.place.floor": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "The floors under the picture"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "A small pair floating over the foot of the picture, away from the tools at its top; it shows the floor that is being worked on"
+    }
+  },
+  "tabs:Workshop.tab": {
+    "rethought": {
+      "by": "dw1",
+      "on": "2026-12-30",
+      "why": "Add, chosen, floors and building at the side"
+    },
+    "seen": {
+      "by": "dw1",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw1",
+      "on": "2026-12-30",
+      "words": "Four words over the side. They keep their full height with a room, a desk or a door open under them, where a long list had pressed them flat"
     }
   }
 }

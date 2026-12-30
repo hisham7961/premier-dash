@@ -3,20 +3,23 @@
  *
  * What the page is for, whose books stand behind the company chosen, and what a choice leaves out were three lines over
  * the first figure. `LegalPage` keeps the line, and a choice in the command bar puts its sentence into it: what holds
- * only now comes first, and what the page is for comes last.
+ * only now stands under the name, and what the page is for goes behind its mark (`PageHeader`).
  */
 import { computed, inject, onBeforeUnmount, provide, reactive, watch } from 'vue';
 
 const LINE = Symbol('page line');
 
-/** @param {() => Array<?string>} own what the page says of itself */
+/**
+ * @param {() => Array<?string>} own what the page says of itself
+ * @returns what holds now, for the line under the name, and what usually holds, for the mark of the page
+ */
 export function keepPageLine(own) {
     const others = reactive({});
     provide(LINE, others);
 
     const said = (last) => Object.values(others).filter((one) => one.last === last).map((one) => one.text);
 
-    return computed(() => [...said(false), ...own(), ...said(true)].filter(Boolean));
+    return { now: computed(() => said(false).filter(Boolean)), usual: computed(() => [...own(), ...said(true)].filter(Boolean)) };
 }
 
 /**
