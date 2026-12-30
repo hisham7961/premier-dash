@@ -29,7 +29,7 @@ export function useImprovementActs(one, after) {
     const long = (key, label, more = {}) => ({ key, type: 'long', label, required: true, wide: true, ...more });
 
     /** @param {string} act its name, which is also the one of its words */
-    const form = (act, to, spec, shape = (body) => body) => ({ title: word(`acts.${act}`), action: word(`acts.${act}`), body: word(`means.${spec.means ?? act}`), ...spec, send: (body) => api.post(at(to), { lock_version: one.value.lock_version, ...worth.sent(shape(body)) }) });
+    const form = (act, to, spec, shape = (body) => body) => ({ title: word(`acts.${act}`), about: sentenceOf(one.value.title, locale.value), action: word(`acts.${act}`), body: word(`means.${spec.means ?? act}`), ...spec, send: (body) => api.post(at(to), { lock_version: one.value.lock_version, ...worth.sent(shape(body)) }) });
 
     const acts = {
         find: () => form('find', 'found', { held: { found: one.value.found ?? '' }, fields: [long('found', word('found'))] }),
@@ -47,10 +47,10 @@ export function useImprovementActs(one, after) {
             const names = (values) => OPTIONS.filter((n) => values[`name${n}`]).map((n) => ({ value: String(n), label: values[`name${n}`] }));
 
             return form('recommend', 'recommend', {
-                size: 'lg', held: { ...Object.fromEntries(its.flatMap((each, n) => [[`name${n}`, each.name], [`says${n}`, each.says]])), recommended: String(one.value.recommended ?? 0), ...worth.held(value('estimated'), one.value.currency) },
+                held: { ...Object.fromEntries(its.flatMap((each, n) => [[`name${n}`, each.name], [`says${n}`, each.says]])), recommended: String(one.value.recommended ?? 0), ...worth.held(value('estimated'), one.value.currency) },
                 fields: [
                     ...OPTIONS.flatMap((n) => [{ key: `name${n}`, type: 'text', label: word('option', { n: n + 1 }), required: n === 0, when: (values) => n === 0 || Boolean(values[`name${n - 1}`]) }, { key: `says${n}`, type: 'text', label: word('optionSays'), required: true, when: (values) => n === 0 || Boolean(values[`name${n}`]) }]),
-                    { key: 'recommended', type: 'choice', label: word('whichOne'), required: true, wide: true, options: names }, ...worth.fields(),
+                    { key: 'recommended', type: 'choice', label: word('whichOne'), required: true, wide: true, options: names }, ...worth.fields(one.value.currency),
                 ],
             }, (body) => {
                 const given = OPTIONS.filter((n) => body[`name${n}`]);
@@ -65,20 +65,20 @@ export function useImprovementActs(one, after) {
         to_board: () => form('to_board', 'ask', { fields: [] }, () => ({ where: 'board' })),
         ask_no_more: () => form('ask_no_more', 'ask-no-more', { fields: [] }),
         assign: async () => form('assign', 'hand', { held: { person: one.value.assignee?.id ?? '' }, fields: [{ key: 'person', type: 'choice', label: word('person'), required: true, options: people((await choices()).people) }, { key: 'until', type: 'date', label: word('until') }] }, (body) => ({ ...body, as: 'does' })),
-        carry_out: () => form('carry_out', 'carried-out', { size: 'lg', held: worth.held(value('approved'), one.value.currency), fields: [{ key: 'on', type: 'date', label: word('on'), required: true }, { key: 'look_on', type: 'date', label: word('lookOnField'), required: true }, long('says', word('says')), ...worth.fields()] }),
+        carry_out: () => form('carry_out', 'carried-out', { held: worth.held(value('approved'), one.value.currency), fields: [{ key: 'on', type: 'date', label: word('on'), required: true }, { key: 'look_on', type: 'date', label: word('lookOnField'), required: true }, long('says', word('says')), ...worth.fields(one.value.currency)] }),
         measure: () => {
             const isSaid = ({ by }) => by === 'person';
 
             return form('measure', 'measure', {
-                size: 'lg', held: { by: one.value.measure || one.value.kind === 'leak' ? 'platform' : 'person', from_day: one.value.done_on, ...worth.held(null, one.value.currency) },
+                held: { by: one.value.measure || one.value.kind === 'leak' ? 'platform' : 'person', from_day: one.value.done_on, ...worth.held(null, one.value.currency) },
                 fields: [
                     { key: 'by', type: 'choice', label: word('by'), required: true, wide: true, options: [{ value: 'platform', label: word('byPlatform') }, { value: 'person', label: word('byPerson') }] },
-                    { key: 'from_day', type: 'date', label: word('fromDay'), required: true, when: isSaid }, { key: 'until_day', type: 'date', label: word('untilDay'), required: true, when: isSaid }, ...worth.fields(isSaid),
+                    { key: 'from_day', type: 'date', label: word('fromDay'), required: true, when: isSaid }, { key: 'until_day', type: 'date', label: word('untilDay'), required: true, when: isSaid }, ...worth.fields(one.value.currency, isSaid),
                     long('worth.note', word('note'), { when: isSaid }), long('worth.beside', word('beside'), { when: isSaid }),
                 ],
             }, (body) => (body.by === 'platform' ? { by: 'platform' } : body));
         },
-        verify: () => form('verify', 'verify', { size: 'lg', held: worth.held(latest('measured'), one.value.currency), fields: [...worth.fields(), long('worth.note', word('note')), long('worth.beside', word('beside'), { required: !value('measured')?.beside })] }),
+        verify: () => form('verify', 'verify', { held: worth.held(latest('measured'), one.value.currency), fields: [...worth.fields(one.value.currency), long('worth.note', word('note')), long('worth.beside', word('beside'), { required: !value('measured')?.beside })] }),
         say_overlap: async () => {
             const options = others((await choices()).others);
 

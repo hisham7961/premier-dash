@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 199 | 900 | 476 |
-| A flow in bands (`flow`) | 46 | 1390 | 791 |
+| Ruled paper (`paper`) | 200 | 901 | 477 |
+| A flow in bands (`flow`) | 46 | 1390 | 793 |
 | A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 318 | 1676 of 3612 | 887 |
+| Any of the three | 319 | 1676 of 3615 | 889 |
 
 ## Where mending reaches furthest
 
@@ -823,11 +823,12 @@ Built of the new parts, and not finished:
 
 And 65 that wait for their redesign.
 
-## Enterprise center (V7) (107 of 238 lines)
+## Enterprise center (V7) (107 of 241 lines)
 
 Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
+- `web:enterprise.improvement`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
 - `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
@@ -844,7 +845,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.stops`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.keeping`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:177
-- `web:enterprise.price_rules`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.price_rules`: paper ×1, flow ×1; first components/enterprise/commerce/StoresOfRules.vue:61
 - `web:enterprise.files`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.follows`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
@@ -854,6 +855,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
 - `web:enterprise.money.way`: paper ×2, flow ×1; first components/enterprise/ties/WayStations.vue:68
+- `web:enterprise.leak`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
 - `web:enterprise.thing`: paper ×1, flow ×1; first components/enterprise/links/DecisionsMade.vue:37
@@ -875,7 +877,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 60 that wait for their redesign.
+And 58 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 
