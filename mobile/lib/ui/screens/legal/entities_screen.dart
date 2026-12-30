@@ -107,10 +107,11 @@ class EntitiesScreen extends StatelessWidget {
             EntryRow(
               name: strings('legal.entities.all'),
               about: together(strings, [
-                if (registered != null)
-                  strings.plural('legal.entities.group.registered', registered.toInt()),
-                if (planned != null && planned > 0)
-                  strings.plural('legal.entities.group.planned', planned.toInt()),
+                for (final (kind, n) in [
+                  if (registered != null) ('registered', registered),
+                  if (planned != null && planned > 0) ('planned', planned),
+                ])
+                  strings.plural('legal.entities.group.$kind', n.toInt()),
                 if (listOf(mapOf(count['scope'])['connection_ids']).toSet().length
                     case final systems when systems > 1)
                   strings.plural('legal.entities.manyConnections', systems),
