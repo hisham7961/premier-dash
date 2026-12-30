@@ -97,6 +97,7 @@ class RuleAsks {
 
   /// [known] is a rule already on record: it keeps what it decides and the name others call it by.
   List<FormAsk> about({required bool known}) => [
+    if (!known) FormAsk.choice('kind', _w('decides'), _of(offers['kinds']), required: true),
     for (final name in ['title', 'title_ar'])
       FormAsk.words(
         name,
@@ -106,17 +107,14 @@ class RuleAsks {
         hint: name == 'title' ? _w('ruleNameHint') : null,
         required: true,
       ),
-    if (!known) ...[
-      FormAsk.choice('kind', _w('decides'), _of(offers['kinds']), required: true),
-      FormAsk.words('key', _w('shortName'), hint: _w('shortNameHint'), required: true),
-    ],
+    if (!known) FormAsk.words('key', _w('shortName'), hint: _w('shortNameHint'), required: true),
     FormAsk.words('notes', strings('legal.place.notes'), lines: 3),
   ];
 
   List<FormAsk> days() => [
-    FormAsk.words('version_label', _w('versionName'), hint: _w('versionNameHint'), required: true),
     FormAsk.day('effective_from', strings('legal.source.from')),
     FormAsk.day('effective_to', strings('legal.source.until'), hint: _w('untilHint')),
+    FormAsk.words('version_label', _w('versionName'), hint: _w('versionNameHint'), required: true),
     FormAsk.words('review_note', _w('noteForReader'), hint: _w('noteForReaderHint'), lines: 3),
   ];
 
