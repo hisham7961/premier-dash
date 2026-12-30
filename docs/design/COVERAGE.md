@@ -53,7 +53,7 @@ A run that was stopped goes on with `--go-on`. It writes into `PROOF_HOME/sheets
 
 - `index.html` and the sheets, before beside after, for the eye; `00-all` shows the whole center at once;
 - `whole.md`: what is gone, changed, stands there less often or is asked of the server in another way;
-- `faults.md`: what does not work and did before; `clothes.md`: what is not of the design system, and first what is of another direction.
+- `faults.md`: what does not work and did before, and under it what a reason was given for: only words that the server wrote or somebody typed can have one (`"faults"` in `known/`); `clothes.md`: what is not of the design system, and first what is of another direction.
 
 and into the repository `coverage/proven/<center>.json` and `coverage/found/<center>.json`, which nobody edits by hand.
 

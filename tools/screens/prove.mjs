@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { BORROWED } from '../../docs/design/borrowed.mjs';
 import { hashes, keepFound, register, takeIn } from '../../docs/design/coverage.mjs';
 import { CENTERS } from '../../docs/design/surfaces.mjs';
-import { comparedAll, knownIn, written } from './compare.mjs';
+import { comparedAll, knownIn, reasonFor, written } from './compare.mjs';
 import { lost } from './tour/compared.mjs';
 import { fileName, keep, keptBefore, toldIn } from './tour/kept.mjs';
 import { draw, paired, sizeIn } from './tour/sheets.mjs';
@@ -192,7 +192,7 @@ const after = whole.filter(inCenter);
 /* ── Whole, working, and in the new clothes ──────────────────────────────────────────────── */
 
 const SHEETS = join(HOME, 'sheets', `${NAME}${IT.folder}`, center);
-const { renamed, reasons } = knownIn();
+const { renamed, reasons, faults: explained } = knownIn();
 // Where only some steps were gone through, what the others would have opened is no loss.
 const windowsOf = new Set(whole.map(({ reader, language, width }) => `${reader} ${language} ${width}`));
 const isWhole = steps.length === Object.keys(STEPS).length;
@@ -206,6 +206,7 @@ const today = new Date(performance.timeOrigin + performance.now()).toISOString()
 const proven = existsSync(join(DESIGN, `proven/${center}.json`)) ? JSON.parse(readFileSync(join(DESIGN, `proven/${center}.json`), 'utf8')) : {};
 const clothes = [];
 const broken = [];
+const meant = [];
 for (const line of mine) {
     const [was, is] = [before, after].map((all) => all.filter((one) => one.name === line.name));
     const found = pages.filter(({ page }) => page === line.name);
@@ -213,7 +214,9 @@ for (const line of mine) {
     const others = readersOf(center);
     // Whoever may not open a page is refused, before as after.
     const fresh = is.flatMap(({ reader, address, language, width, opening }) => (opening?.faults ?? []).filter(({ kind, what }) => !old.has(`${kind}: ${what}`) && !(others.includes(reader) && kind === 'answer' && /^40[34] /.test(what))).map((fault) => ({ ...fault, address, reader, language, width })));
-    broken.push(...fresh);
+    const left = fresh.filter((one) => reasonFor(line.name, one, explained) === null);
+    broken.push(...left);
+    meant.push(...fresh.filter((one) => !left.includes(one)).map((one) => ({ ...one, why: reasonFor(line.name, one, explained).why })));
     const marks = [...Map.groupBy(is.flatMap((one) => (one.clothes ?? []).map((mark) => ({ ...mark, page: line.name, address: one.address, width: one.width }))), ({ kind, what, file }) => `${kind} ${what} ${file}`).values()].map(([one]) => one);
     clothes.push(...marks);
     const made = new Set();
@@ -225,7 +228,7 @@ for (const line of mine) {
         ...kept, on: today,
         pictures: [...new Set([...(kept.pictures ?? []), ...made])].sort(), states: [...new Set([...(kept.states ?? []), ...states])].sort(),
         whole: { of: hash.get(line.id), open: found.reduce((sum, one) => sum + lost(one), 0) + (was.length > 0 && is.length === 0 ? 1 : 0), said: found.reduce((sum, one) => sum + one.told.length, 0), windows: found.length, ...(found.some(({ left }) => left) ? { left: Math.max(...found.map(({ left }) => left ?? 0)) } : {}) },
-        works: { of: hash.get(line.id), open: fresh.length, readers: [...new Set(is.map(({ reader }) => reader))].sort(), pressed: is.reduce((sum, { presses = [] }) => sum + presses.length, 0) },
+        works: { of: hash.get(line.id), open: left.length, ...(left.length < fresh.length ? { said: fresh.length - left.length } : {}), readers: [...new Set(is.map(({ reader }) => reader))].sort(), pressed: is.reduce((sum, { presses = [] }) => sum + presses.length, 0) },
         clothes: marks.filter(({ kind }) => !(kind in BORROWED)).length,
         borrowed: Object.fromEntries(Object.keys(BORROWED).map((kind) => [kind, marks.filter((one) => one.kind === kind).reduce((sum, { times }) => sum + times, 0)]).filter(([, times]) => times > 0)),
     };
@@ -249,7 +252,7 @@ if (!flags.quick || flags.sheets) {
     console.log(`${sheets.length} sheets in ${SHEETS}`);
 }
 writeFileSync(join(SHEETS, 'whole.md'), written(pages, { all: Boolean(flags.all) }));
-writeFileSync(join(SHEETS, 'faults.md'), ['# What does not work', '', ...[...Map.groupBy(broken, ({ kind, what, file }) => `${kind}: ${what}${file ? ` (${file})` : ''}`)].map(([what, all]) => `- ${what}; ${all.length} times, first at ${all[0].address} (${all[0].reader}, ${all[0].language}, ${all[0].width})`), ''].join('\n'));
+writeFileSync(join(SHEETS, 'faults.md'), ['# What does not work', '', ...[...Map.groupBy(broken, ({ kind, what, file }) => `${kind}: ${what}${file ? ` (${file})` : ''}`)].map(([what, all]) => `- ${what}; ${all.length} times, first at ${all[0].address} (${all[0].reader}, ${all[0].language}, ${all[0].width})`), ...(meant.length > 0 ? ['', '## Said why', '', ...[...Map.groupBy(meant, ({ kind, what, why }) => `${kind}: ${what}: ${why}`)].map(([what, all]) => `* ${what} (${all.length} times)`)] : []), ''].join('\n'));
 writeFileSync(join(SHEETS, 'clothes.md'), ['# What is left of the old clothes', '', ...[...Map.groupBy(clothes, ({ kind }) => kind)].sort(([one, a], [other, b]) => (other in BORROWED) - (one in BORROWED) || b.length - a.length).flatMap(([kind, all]) => [`## ${BORROWED[kind] ? `${BORROWED[kind]}, which is not of the Control Room` : kind} (${all.length})`, '', ...[...Map.groupBy(all, ({ what, file }) => `${what}${file ? ` in ${file.replace('backend/resources/js/', '')}` : ''}`)].map(([what, some]) => `- ${what}: ${[...new Set(some.map(({ page }) => page))].slice(0, 6).join(', ')}${some.length > 6 ? ' …' : ''}`), ''])].join('\n'));
 
 const sum = (of) => pages.reduce((all, one) => all + one[of].length, 0);
