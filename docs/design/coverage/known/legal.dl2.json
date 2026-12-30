@@ -469,6 +469,60 @@
       "what": "\"(القواعد معتمدة|Rules approved|لا يُراقَب|لم يُقرأ قط|لا أحد)\", \\d+ times",
       "after": "",
       "why": "A value that nearly every row holds is said once under the list, and only a row that differs writes its own; it is still read out in each row."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "(أنشطة تنتظر التأكيد|بلا ترخيص مسجَّل|Activities to confirm|No licence on record)(,|\" stands under another name)",
+      "after": "",
+      "why": "Activities to confirm and those without a licence lead the lime piece where there are any. This company has no activity on record: the piece says so and offers to record one, in place of two noughts."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "word: (بسبب نشاطها|Because of what it does), under",
+      "after": "",
+      "why": "Where no activity is recorded nothing can follow from one; the first piece says that in a sentence, so the empty heading is not drawn. A company with activities has the heading in each country."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "(word: |the column \"[^\"]+\" of the table \")(الدول التي تخضع لها|Countries it answers to)",
+      "after": "",
+      "why": "Each country the company answers to has a piece of its own: its name with why it counts beside it, its rules for every business, and how many of its activities have rules. The table is gone."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "act: \"[^\"]*(\\(مثال\\)|\\(example\\)) (الكويت|Kuwait) [^\"]*\" is \"",
+      "after": "",
+      "why": "A requirement stands in the piece of its country, whose name heads it, so the row does not repeat the country."
+    },
+    {
+      "page": "^legal\\.industries$",
+      "what": "figure: 0 \"(مطلوبة أياً كان نشاطها|لم تُحسم)\", 1 times",
+      "after": "",
+      "why": "The three counts stand in one piece, What is asked of it, and a nought is written there like any other count."
+    },
+    {
+      "page": "^legal\\.industry-coverage$",
+      "what": "word: (ما بُحث منها|What has been researched), under",
+      "after": "",
+      "why": "The heading over the old list is gone with the list: the board of countries and activities is the first piece, with its key above it, and the sentence on what is not researched stands under the amber list."
+    },
+    {
+      "page": "^legal\\.by-country$",
+      "what": "word: (غير متاح|Not available), under \"(المبيعات خارج الكويت|Sold outside Kuwait)\"",
+      "after": "",
+      "why": "The books of this company do not say where a customer is. The first piece gives that sentence at once, without the words «not available» above it."
+    },
+    {
+      "page": "^legal\\.by-country$",
+      "what": "(word: (السلع|المشتريات المطلوبة من الموردين|Goods), under|the column \"[^\"]+\" of the table|the table) ?\"(ما باعه الكيان|ما اشتراه وما أنفقه|What it sold|What it bought and spent)\"",
+      "after": "",
+      "why": "Lines without a figure stand together by their reason, each by its name, five of what was sold and eight of what was bought; counted by hand beside the release before. A line with a figure has its bar."
+    },
+    {
+      "page": "^legal\\.by-country-records$",
+      "what": "word: (لا يوجد شيء هنا بعد|Nothing here yet), under",
+      "after": "",
+      "why": "Why nothing is listed is said in one sentence: the books do not name whom a sale was made to. The general words above it are gone."
     }
   ]
 }
