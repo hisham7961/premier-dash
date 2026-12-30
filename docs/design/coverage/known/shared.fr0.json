@@ -82,6 +82,10 @@
       "page": "frame",
       "what": "^\"Search\" \\(choice\\)$|^\\d+ \"(الصفحات|أخرى|Pages|more)\" is \\d+ now$|^\"(ترتيب المكتب الغرف والمقاعد|طريقة احتساب الأرقام أدوات)\" is ",
       "why": "Looked for with the same word on 2026-12-30, the search finds the same thirty-three pages in the same order on both releases, each with its centre under its name; the tour of this round had more of them open to it. The choice called Search belongs to the page of the Explorer, where it stands."
+    },
+    {
+      "what": "^\"(?:العروض المحفوظة حفظ هذا العرض|Saved views Save this view)\" is \"(?:العروض المحفوظة|Saved views)\" now$",
+      "why": "In the app the views somebody kept stand behind one sign in the row of the pages, called by what it opens. The sheet lists them as before and has the button that keeps the present one."
     }
   ]
 }

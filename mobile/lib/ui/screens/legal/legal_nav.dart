@@ -4,8 +4,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/legal_choices.dart';
+import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../center/center_nav.dart';
+import '../center/purposes.dart';
 import '../search_screen.dart';
 import 'legal_modules.dart';
 import 'legal_pages.dart';
@@ -32,6 +34,7 @@ class LegalNav extends StatelessWidget {
     current: current,
     auth: auth,
     filters: filters,
+    purpose: purposeOf(Strings.of(context), current, under: current),
     scope: scope,
     resting: {
       for (final module in LegalModule.values)
