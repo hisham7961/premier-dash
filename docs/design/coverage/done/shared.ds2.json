@@ -10,6 +10,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The site stands by name, one choice asks for the reason, and what follows is said beside the red act. Read in Arabic at 1440 and 390; the act is in reach of the thumb."
     }
   },
   "dialog:strategy.chances.form.begin": {
@@ -98,6 +103,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The opportunity stands by name under the title; how it ended, why, what was learned and what is done now follow in the order one would tell it, the evidence last. Read on an opportunity whose stage was shown as abandoned."
     }
   },
   "dialog:strategy.chances.form.plan": {
@@ -205,6 +215,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What is asked for first is whether the site may be read and how often; six boxes wait behind a line that names them, and an empty one follows the rule of all sites. Read in Arabic, wide and in a hand."
     }
   },
   "dialog:strategy.group.form.changeTitle": {
@@ -218,6 +233,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The use of capital comes back with everything written before; sum and currency share a line, amounts add up by rows, and rare boxes are named in one line. English, 1440 and 390."
     }
   },
   "dialog:strategy.group.portfolio.fileTitle": {
@@ -231,6 +251,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One choice, the kind of file, and the act that makes it. The line between them says that the file holds what stands on the page, company by company. Read in English with two companies chosen."
     }
   },
   "dialog:strategy.group.write.changeTitle": {
@@ -244,6 +269,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Only name, companies and note can change, and the window says who may see the record. The boxes hold what stands on the page behind it. Read in Arabic."
     }
   },
   "dialog:strategy.group.write.orderTitle": {
@@ -257,6 +287,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Currency and the sum there is stand first; the five weights are filled in and named in one line, so the order comes with one press. The foot says that no money moves."
     }
   },
   "dialog:strategy.group.write.tieTitle": {
@@ -270,6 +305,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Which use, what binds it, and to which other: read across it is a sentence. Sent without the second one, the box itself says what is missing and keeps the rest."
     }
   },
   "dialog:strategy.group.write.untieTitle": {
@@ -283,6 +323,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The tie is written out with both names and its reason before the red act, so nobody takes off the wrong one. Opened and left without pressing it."
     }
   },
   "dialog:strategy.guard.guardian.limits": {
@@ -296,6 +341,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Each limit stands under its question with the usual value and its bounds as the hint of its box; what is asked for goes to somebody for a yes, and the window says so at its foot."
     }
   },
   "dialog:strategy.guard.guardian.settings": {
@@ -309,6 +359,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "When it looks and whom it tells come first; quiet days, minutes of work and its place among the guardians wait behind a line that names all four and what they begin with. Read at 1440 and 390."
     }
   },
   "dialog:strategy.guard.ways.chooseTitle": {
@@ -322,6 +377,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The chosen way stands by name with whether it needs a yes; who does it, until when and why are three boxes, and the button says that it begins or asks."
     }
   },
   "dialog:strategy.markets.form.enterGap": {
@@ -335,6 +395,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What is missing is written in either language, then where it was seen and how sure one is. Read in Arabic and, dark, in a hand in English: every box has its name over it and the act stays in sight."
     }
   },
   "dialog:strategy.plans.points.form.changeTitle": {
@@ -384,6 +449,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Opened by the star of the bar: views kept before are rows with their page, and under them one box keeps the present one. With none kept it is that box alone."
     }
   },
   "dialog:useMarketForms.answerCheck": {
@@ -415,6 +485,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Open or closed stands in the bar, for it changes the drawing too; guardian, gravity and whose stand over the rows they narrow, each with what it is set to. Read in Arabic, dark, over 25 rows of a page."
     }
   },
   "filter:InitiativesPage": {
@@ -464,6 +539,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Going on or all, mine or everybody's: two pills beside the company. On a phone the second one slides under the star and can be drawn into view."
     }
   },
   "form:SavedViews": {
@@ -477,6 +557,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One field with an example of a name and the act at its end, opened by the star of the bar. Read in Arabic; the box takes the width of the window and nothing else competes with it."
     }
   },
   "part:marks/DayThreads": {
@@ -488,6 +573,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Each day hangs by a thread from its place on the line of time, so two days near each other keep their words apart; in a hand the line stands upright and the threads are gone. Read with three and four days in both directions of writing."
     }
   },
   "part:marks/KindShape": {
@@ -499,6 +589,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Seven kinds, seven shapes that hold apart at the size of a letter: four corners, a cross, two lines crossing, a fan of ways. The same shape stands in the row, in the lead and at the act that begins one."
     }
   },
   "part:strategy/CenterFigure": {
@@ -510,6 +605,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The cash that an analysis of capital is weighed against, with its day after it: one figure at the head of the uses that ask for it, in the currency they ask in."
     }
   },
   "part:strategy/CoverageNote": {
@@ -521,6 +621,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Beside a score the share of what counts that is known stands in words alone, 80% and 55% under the health of two companies, so nobody takes a second bar for the score."
     }
   },
   "part:strategy/HangsOnPlans": {
@@ -532,6 +637,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "With no plan it is one low piece: the sentence, and 'put it on a plan' at the end of the same line. It closes the page of an incident without asking for attention."
     }
   },
   "part:strategy/ScoreCard": {
@@ -543,6 +653,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Each part of a score is a mark on one scale of a hundred, with what it weighs; a part nobody knows is named and has no mark. The figure is not written twice where it stands beside it."
     }
   },
   "part:strategy/StageBar": {
@@ -554,6 +669,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The step at hand is full, what is over is quiet and what comes is hatched; three and five steps were read, waiting and measured, and the name under each never runs into the next."
     }
   },
   "part:strategy/StrategyCenter": {
@@ -565,6 +685,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The frame gives every page of the centre the same row: centre, pages, search, star, company. With several companies chosen, their names follow each other in the pill and the pages keep each in its currency."
     }
   },
   "part:strategy/StrategyNav": {
@@ -576,6 +701,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "It draws nothing and hands its groups on to the row every centre has. An onlooker who may not see the figures finds the same four pages of the autopilot there, in both languages."
     }
   },
   "part:strategy/chances/ChanceBasis": {
@@ -763,6 +893,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Read or not read as one large word, the last reading and the last failure as two sentences under it, both with their day. The acts that change it stand at its foot."
     }
   },
   "part:strategy/fetch/SiteVisits": {
@@ -774,6 +909,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Ten visits, one bar each: five read, three not asked and two that failed, told apart by form as well as colour, on one line under the word that says whether the site is read."
     }
   },
   "part:strategy/group/OptionStanding": {
@@ -849,6 +989,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One incident in large words, why it comes first and the act that opens it; two others wait under it as lines. The fold counts what may follow from it."
     }
   },
   "part:strategy/guard/GuardianHistory": {
@@ -860,6 +1005,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Ten looks in one table: moment, reason, days looked at, what was found. It stays folded under a line that gives the count, for the dots above say the same at a glance."
     }
   },
   "part:strategy/guard/GuardianLearned": {
@@ -871,6 +1021,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "What people said of its incidents as five short lines with their counts, two judged and one a false alarm; where no remedy was measured it says so in words."
     }
   },
   "part:strategy/guard/GuardianNext": {
@@ -882,6 +1037,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The day of the next look is the largest word on lime, its hour under it, 'look now' at the foot. A late one says so first and that what changed since is not in the incidents."
     }
   },
   "part:strategy/guard/GuardianQuestions": {
@@ -893,6 +1053,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Amber, teal or an empty ring before each question, always with the word; limits sit at the end of the row as a figure and a bead that shows how far it was moved from the usual."
     }
   },
   "part:strategy/guard/IncidentBeside": {
@@ -904,6 +1069,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Ten incidents that may follow from this one, five in sight, with gravity as a mark at the end of the row. An incident that led here is named under a heading of its own."
     }
   },
   "part:strategy/guard/IncidentFindings": {
@@ -915,6 +1085,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Behind 'five findings, each with its days and its limits' each one is a sentence in bold with the days before it to hold it against, its days, the way to its records and how it was worked out. Opened and read to the last."
     }
   },
   "part:strategy/guard/IncidentHistory": {
@@ -926,6 +1101,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Each step in bold with who did it and the hour under it, behind a line that counts them. It adds the hands to the days that the thread in the lead already shows."
     }
   },
   "part:strategy/guard/IncidentLead": {
@@ -937,6 +1117,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One sentence with the figures inside it, the course of a year to the end of its last month, dashed where that is not over, and the days of the matter under it. Without a figure to follow it says so in a line."
     }
   },
   "part:strategy/guard/IncidentParts": {
@@ -948,6 +1133,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Another guardian that sees the same matter keeps a piece of its own under the reasons, with its name, how grave it finds it and its own words; one whose figures the reader may not see is counted in a quiet line. Read with such an answer laid into the page."
     }
   },
   "part:strategy/guard/IncidentTold": {
@@ -959,6 +1149,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Under the reasons, in quiet lines: which guardian, how often it was found and when it is over by itself. Whoever only decides can leave it folded."
     }
   },
   "part:strategy/guard/IncidentWays": {
@@ -970,6 +1165,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The ways stand as columns, leaving it as it is among them, and share their rows: what it brings, cost, effort, risk, whether a yes is needed. An unknown cost has the act that writes it down in its place."
     }
   },
   "part:strategy/guard/IncidentWhy": {
@@ -981,6 +1181,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "For on one side and against on the other of an upright line, each led by how far it moved with both sums under it; an empty side says that nothing speaks there. The caution about causes heads it."
     }
   },
   "part:strategy/guard/OpenCounts": {
@@ -992,6 +1197,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The total in the largest type and four small counts beside it from critical to low, the grave ones as marks with a sign. Two that are muted or put off are named in the sentence under it."
     }
   },
   "part:strategy/guard/RemedyResult": {
@@ -1003,6 +1213,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Before, after and the change in points stand side by side under the bar that is full, with 'partly reached' as a word; what else happened in those days follows with its caution. Read with a measured result laid into the page, for no remedy of this world has one."
     }
   },
   "part:strategy/guard/RemedyWaits": {
@@ -1014,6 +1229,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The remedy that waits, its day in large and, when it has gone by, a sentence of its own that says so; reading and answering the request is the act on it."
     }
   },
   "part:strategy/guard/RemedyWork": {
@@ -1025,6 +1245,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Name, reason, who and until when on one side, the five steps on the other; the red act that drops it is outlined and stands last. Two under each other keep their columns in line."
     }
   },
   "part:strategy/guard/WatchLanes": {
@@ -1036,6 +1261,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "From the last look to the next with 'now' as one line through all lanes; how late one is shows as length and in amber. 'Something changed, and it will look again soon' is a sentence of its own under its lane."
     }
   },
   "part:strategy/plans/AnalysisFirst": {
@@ -1047,6 +1277,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The count of suggestions in the largest type, the analysis they are for with its plan and its shape at the foot, and 'decide on them'. In a hand it is the first thing under the bar."
     }
   },
   "part:strategy/plans/AnalysisKinds": {
@@ -1058,6 +1293,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Seven shapes, each with its name and one line on the question it answers, so a kind is chosen by what one wants to know; it says of growth and share that somebody has to have published the shares."
     }
   },
   "part:strategy/plans/AnalysisRows": {
@@ -1069,6 +1309,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Shape, name, a dot for each point and the plan it belongs to; one without points shows none and says so. Names in either script begin at the edge of the row."
     }
   },
   "part:strategy/plans/CapitalOptions": {
@@ -1112,6 +1357,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Growth of the market upright, our share beside the largest rival's across, both limits dashed and named inside the field, also in a hand where the name now breaks. A published share and one that stands in for it differ in form. Read with the tests' own answer."
     }
   },
   "part:strategy/plans/PlaceMap": {
@@ -1139,6 +1389,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "The point that was pressed, in full: its words, its weight, what it rests on and who kept it, with changing and leaving out at its foot. Pressing another changes it in place."
     }
   },
   "part:strategy/plans/PointField": {
@@ -1150,6 +1405,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Points hang from a stem at the place they belong to, larger where they weigh more; places without any are named in one line. In a hand the stem stands at the edge and the names keep their full width."
     }
   },
   "part:strategy/plans/PointRows": {
@@ -1177,6 +1437,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "One suggestion to read, keep or turn down and 'four more' under it; with nothing written, what each place wants to hear waits in one fold. The lime ends where the stem ends."
     }
   },
   "part:strategy/plans/ScenarioCases": {
@@ -1257,6 +1522,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Six short bars with the one at hand named under it, then what is due now and since when; a way that waits for its yes follows below a line with its day and its owner, and with a day gone by in bold."
     }
   },
   "steps:StageBar": {
@@ -1270,6 +1540,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Stage one of five to stage five of five in one line of words over the bar, so it is read without the bar too; every stage has its name while there is room for all."
     }
   },
   "tabs:LaidOptions.by": {
@@ -1301,6 +1576,11 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds2",
+      "on": "2026-12-30",
+      "words": "Picture, basis, papers, work and record as names on one line with the open one underlined; on a phone the row slides and the open one is in sight. The address holds it, so the way back returns to it."
     }
   },
   "tabs:PipelinePage.view": {

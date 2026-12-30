@@ -199,7 +199,7 @@ export default {
         no: 'لا',
         asEverywhere: 'كما في كل المواقع',
         emptyIsUsual: 'اتركه فارغاً ليسري ما يسري في كل المواقع.',
-        closedPathsHint: 'يبدأ كل منها بشرطة مائلة، مثل /account.',
+        closedPathsHint: 'يبدأ كل منها بشرطة مائلة، مثل \u2066/account\u2069.',
         seconds: 'بالثواني: {n}',
         days: 'بالأيام: {n}',
         characters: 'بالأحرف: {n}',
