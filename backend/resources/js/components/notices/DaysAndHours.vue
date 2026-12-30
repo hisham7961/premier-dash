@@ -1,6 +1,6 @@
 <script setup>
 /*
- * When notices came: a stream for each day, midnight to midnight, that widens at the hour they came in, and on it a bead for every one
+ * When notices came: a stream for each day, midnight to midnight from left to right in both languages, that widens at the hour they came in, and on it a bead for every one
  * of them in the colour of how grave it is. Those of one hour are heaped up on that hour, so none stands on another. What nobody has
  * read yet is a full bead, what was read an open one. The list under it says the same in words.
  */
@@ -61,9 +61,9 @@ const tones = computed(() => TONES.filter((tone) => props.days.some(({ items }) 
 .came__days { display: grid; gap: var(--space-1); }
 .came__day { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: end; gap: var(--space-3); min-block-size: 38px; }
 .came__name { color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-tight); }
+.came__way, .came__hours { direction: ltr; }
 .came__way { position: relative; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); align-items: end; padding-block-end: var(--space-3); }
 .came__way svg { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 12px; }
-html[dir='rtl'] .came__way svg { transform: scaleX(-1); }
 .came__way path { fill: color-mix(in srgb, var(--teal-hue) 46%, transparent); }
 /* Filled from the foot upward: as many beside one another as the hour is wide, and the rest on top of them. */
 .came__hour { grid-row: 1; grid-column: var(--hour); display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 1px; min-inline-size: 0; }
@@ -78,5 +78,5 @@ html[dir='rtl'] .came__way svg { transform: scaleX(-1); }
 .came__hours > * { inline-size: 0; display: flex; justify-content: center; }
 .came__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0; padding: 0; color: var(--text-2); font-size: var(--type-1); list-style: none; }
 .came__key li { display: flex; align-items: center; gap: var(--space-2); }
-@media (max-width: 640px) { .came__day { grid-template-columns: minmax(0, 1fr); gap: 0; } .came__day--hours > :first-child { display: none; } }
+@media (max-width: 640px) { .came__day { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } .came__day--hours > :first-child { display: none; } }
 </style>

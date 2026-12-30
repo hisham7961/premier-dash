@@ -28,7 +28,7 @@ Six digits are typed into `ui/CodeInput.vue`, a cell for each. A link that no lo
 
 ## What the server draws itself
 
-`views/errors`: 403, 404, 419, 429, 500, 503 and one for each of the two families. Each says whether it is the reader or the house and what to do now, in Arabic and under it in English, because nobody knows yet whose language it is. They hold everything they need: the program may be what is not there. `views/legal`: the policy as a paper on a tile, with its parts beside it as a list of ways. What both share (colours, letters, the tile of the house) is in `views/house`; `plain.test.mjs` holds its colours beside those of the product. Where programs are switched off, the shell and the pages from outside show the mark and say so (`house/noscript`).
+`views/errors`: 403, 404, 419, 429, 500, 503 and one for each of the two families. Each says whether it is the reader or the house and what to do now, in Arabic and under it in English, because nobody knows yet whose language it is. They hold everything they need: the program may be what is not there. On a wide window the tile of the house carries the letter written by the current, drawn once and still (`views/house/current.blade.php`, from the geometry of `theCurrent.js`); under 900 it gives its room to the words and the plain mark stands in the band. `views/legal`: the policy as a paper on a tile, with its parts beside it as a list of ways. What both share (colours, letters, the tile of the house) is in `views/house`; `plain.test.mjs` holds its colours beside those of the product. Where programs are switched off, the shell and the pages from outside show the mark and say so (`house/noscript`).
 
 ## The frame
 

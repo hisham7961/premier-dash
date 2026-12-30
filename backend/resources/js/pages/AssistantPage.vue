@@ -504,6 +504,7 @@ function pickUp(id = null) {
 /** The turns go with the conversation and no endpoint returns them: there is no archive behind this. */
 const remove = (id) => dialog.ask({
     title: t('assistant.delete'),
+    about: nameOfOpen.value,
     body: t('assistant.deleteAsk'),
     action: t('app.delete'),
     danger: true,
@@ -536,6 +537,10 @@ const nameOfOpen = computed(() => {
 
     return current.value.title_withheld ? t('assistant.titleWithheld') : current.value.title || t('assistant.untitled');
 });
+/** The name is the first question, which stands at the head of what is read. */
+const namedByAsking = computed(() => withheld.value === 0 && !loading.value && messages.value[0]?.role === 'user' && messages.value[0].content?.trim() === nameOfOpen.value?.trim());
+/** Nothing was asked before, which takes a line and no sheet of its own. */
+const isFirst = computed(() => !listComing.value && !listFailed.value && list.value.length === 0);
 /** Something is being read, or was asked for and is on its way. */
 const isReading = computed(() => gone.value || failed.value || (loading.value && inAddress.value !== null) || messages.value.length > 0);
 
@@ -591,10 +596,11 @@ watch(() => filters.companies, () => {
 
     <AlertBanner v-if="notReady && isReading" tone="warning" :title="t('assistant.notReady')" :body="blockers.join(' ')" />
 
-    <div class="assistant" :class="isReading ? 'assistant--reads' : 'assistant--asks'">
+    <div class="assistant" :class="[isReading ? 'assistant--reads' : 'assistant--asks', { 'assistant--first': isFirst }]">
       <header v-if="isReading" class="open">
         <router-link class="open__back" to="/assistant"><UiIcon name="chevron" :size="18" class="open__turned" />{{ t('assistant.conversations') }}</router-link>
-        <h2 class="open__name" dir="auto">{{ nameOfOpen }}</h2>
+        <!-- The first question names a conversation: while it stands under its name in the same words, it is written once. -->
+        <h2 class="open__name" :class="{ 'sr-only': namedByAsking }" dir="auto">{{ nameOfOpen }}</h2>
         <div class="open__acts">
           <UiButton @click="startNew"><UiIcon name="plus" :size="18" />{{ t('assistant.new') }}</UiButton>
           <UiButton v-if="current" variant="danger-quiet" :aria-label="t('assistant.delete')" :title="t('assistant.delete')" @click="remove(current.id)"><UiIcon name="bin" :size="18" /></UiButton>
@@ -708,7 +714,7 @@ watch(() => filters.companies, () => {
 /* Nothing open: the box leads, four questions run into it, and what was asked before stands beside it. */
 .ask { display: grid; align-content: start; gap: var(--space-4); min-width: 0; }
 .assistant--asks .ask { padding: var(--space-6); border-radius: var(--corner-tile); color: var(--text); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
-.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, 58px); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.ask__name { margin: 0 0 var(--space-2); font-size: clamp(var(--type-5), 4vw, var(--figure-lead)); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .offers { margin-block-start: calc(-1 * var(--space-4)); }
 .examples { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .example {
@@ -769,7 +775,7 @@ html[dir='rtl'] .composer { padding: var(--space-4) var(--space-5) var(--space-3
 .open__turned { transform: rotate(180deg); }
 html[dir='rtl'] .open__turned { transform: none; }
 .open__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); text-align: -webkit-match-parent; text-align: match-parent; text-wrap: balance; overflow-wrap: anywhere; }
-.open__acts { display: flex; gap: var(--space-2); }
+.open__acts { grid-row: 1; grid-column: 3; display: flex; gap: var(--space-2); }
 .read { min-width: 0; padding: var(--space-6); border-radius: var(--corner-tile); background: var(--tile); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a); }
 .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 .thread p { margin: 0; }
@@ -786,11 +792,14 @@ html[dir='rtl'] .open__turned { transform: none; }
 .assistant--reads .files { grid-column: 1 / -1; }
 
 @media (min-width: 1100px) {
-    .assistant--asks { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
+    .assistant--asks:not(.assistant--first) { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
+    /* What was asked before is as high as the piece it stands beside, and goes on within itself. */
+    .assistant--asks:not(.assistant--first) > .earlier { block-size: 0; min-block-size: 100%; overflow-y: auto; scrollbar-width: thin; }
 }
 @media (max-width: 899px) {
     .open { grid-template-columns: minmax(0, 1fr) auto; }
     .open__name { grid-row: 2; grid-column: 1 / -1; }
+    .open__acts { grid-column: 2; }
 }
 @media (max-width: 640px) {
     .assistant--asks .ask, .read { padding: var(--space-5) var(--space-4); }
