@@ -110,6 +110,7 @@ const turn = computed(() => {
 .about a { color: var(--text); font-weight: var(--weight-word); text-underline-offset: 4px; }
 .goes { margin-block-start: var(--space-6); }
 .counts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-word); }
+@media (max-width: 640px) { .stands { font-size: var(--type-5); } }
 @media (min-width: 900px) {
     .is-in-force .lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; gap: var(--space-7); }
     .is-in-force .goes { margin-block-start: 0; }
