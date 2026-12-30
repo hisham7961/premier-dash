@@ -56,10 +56,19 @@
 - A piece of work is a `FoldRow` with `WorkSpan`: whole up to today, hatched beyond it and where it never began, its milestones as beads. `hueOfWork(one, hues)` of `work_part.dart` is for work of a plan (done teal, under way sky, held up amber, late coral); the one of `officer_lead.dart` is for the adviser's.
 - A yes and a no are `ActBar(isEven: true)`: a refusal of the server stands under them. A bare `act.form!(context)` loses it.
 - `StepMatrix(row:)` lists each entry as its page says it; the risks are not said a second time.
-- InitiativesScreen shares `WorkRows` and has its rows already, but it still opens on a sentence, tabs and a `PlanHead` for each plan: it is not thought anew.
 
-**Slow machine:** where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
+**Stands as well:** HealthScreen (`plans/health_screen.dart`), InitiativesScreen (`plans/initiatives_screen.dart`), StrategySettingsScreen (`settings_screen.dart`, `center_switch.dart`) and OnboardingScreen (`know/onboarding_screen.dart`).
+
+- A score out of weighed parts is `Rose` (`parts/charts.dart`, where all that is painted for the strategy stands): a finger holds a petal and it is read under the rose, a part nobody knows is hatched to its whole length. `hueOfPart(place, hues)` gives the petal and its row the same hue. `ScoreCard` is the old form and still stands on seven pages of other pieces.
+- What is read under a drawing stands in the foot of the lead, beside what grips in: `EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0)` with `share: 0.57`. No empty foot is left so.
+- All work at once is a field of `WorkSpan(high:, isQuiet:)` lanes; its rows then take `WorkRows(hasSpans: false, onOpen:)`. `noteStep(...)` is the act that says how far a piece of work is.
+- `CenterSwitch` is shared with the settings of the connected companies: the word On or Off leads, `Switch.adaptive` in each row asks first and stands where it stood until the answer is there.
+- A question of the onboarding is found by `_idOf`, never by `indexOf`: `rowsOf` makes new maps each time.
+
+**Proofs nobody has read yet:** 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+
+**Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 
 **Still as before:** The sheet "Make something of it" (`followUpAct`) opens on one choice of two behind a field, which would be two rows.
 
-**To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`.
+**To look at it:** `/strategy/plans/1?entity=1` (in force, one waits), `…&version=7` (to be answered), `…&version=6` and `/strategy/plans/4?entity=1` (drafts held up), `/strategy/plans/2?entity=1` (ended), `/strategy/decisions`, `/strategy/decisions?view=decisions`, `?view=requests`, `/strategy/decisions/requests/331?entity=1` (waits), `/323` (refused), `/strategy`, `/strategy?entities=1%2C2`, `/strategy/officer`, `/strategy/workspace`, `/strategy/office`, `/strategy/briefing`, `/strategy/briefing?show=settings`, `/strategy/briefings`, `/strategy/briefings/72?entity=1` (weekly), `/strategy/briefings/79?entity=1` (one event), `/strategy/war-room`, `/strategy/war-room/3?entity=1`, `/strategy/health`, `/strategy/initiatives`, `/strategy/onboarding`, `/strategy/settings`.
