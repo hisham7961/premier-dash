@@ -178,3 +178,4 @@ Judged again (part 17): every page, dialog, drawing and part of the piece has it
 - `StoppedWork` leads to the page of stops, for whoever may open it. `cases` offers the tolerances only to who may open them. In Arabic the names on lime in `authority` stand beside their marks. `questions`: a source told as nought has no bar, and a bar always has a line of its own.
 - Left to the server: a bank movement read from a file is named by a hash (case 27 of company 1, "It could be one of these").
 - The second half of 52830375261 had not answered yet; it stands for the pages as they were before this part.
+- RUN 52847391896: cases, case, money.way, questions, tolerances, authority after this part. Not read yet.
