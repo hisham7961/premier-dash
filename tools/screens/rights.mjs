@@ -1,0 +1,94 @@
+/*
+ * What each reader finds on a page, before and now. A page asks the server several questions, and a reader with half the rights has some of them
+ * refused: what they could read and do then, they can read and do now.
+ *
+ *   node tools/screens/rights.mjs --before=8400 --after=8590 --tokens=/path/tokens.json [--readers=analyst,lawyer] [--part=1/3] /legal /finance …
+ *   … --pages=FILE     addresses one a line
+ *   … --now=2026-12-30T06:00:00Z   the day of the world that is shown
+ *   … --workers=4      so many windows at once
+ *
+ * It prints one line for each reader and page where the two differ in more than their looks, and what differs: `closed` nothing but a refusal is
+ * left, `opened` the other way round, `fields` nothing can be filled in or chosen any more, `acts` nothing can be done, `figures` most amounts are
+ * gone, `words` most of what was said is gone, `refused` a question the server refuses now and was not asked before. The owner is not asked, whom
+ * the tour follows everywhere.
+ */
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { onThatDay } from './looks/day.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name, other) => args.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3) ?? other;
+const { chromium } = createRequire(opt('playwright', '/opt/node22/lib/node_modules/'))('playwright');
+const tokens = JSON.parse(readFileSync(opt('tokens'), 'utf8'));
+const pages = [...args.filter((one) => !one.startsWith('--')), ...(opt('pages') ? readFileSync(opt('pages'), 'utf8').split('\n').filter(Boolean) : [])];
+const readers = opt('readers')?.split(',') ?? Object.keys(tokens).filter((one) => typeof tokens[one] === 'string' && one !== 'owner');
+const [part, of] = opt('part', '1/1').split('/').map(Number);
+const browser = await chromium.launch();
+
+/** Runs in the browser: whether the page has come. */
+const isThere = () => Boolean(document.querySelector('main, form')?.innerText.trim()) && ![...document.querySelectorAll('[aria-busy="true"]')].some((el) => el.checkVisibility());
+/** Runs in the browser: what this reader finds. What a page puts into the bar above it counts as its own. */
+const found = () => {
+    const main = document.querySelector('main') ?? document.body;
+    const own = [...document.querySelectorAll('input, select, textarea, button, a[href]')].filter((el) => (main.contains(el) || el.closest('#bar-acts, #bar-scope, #row-scope, #bar-kept')) && el.checkVisibility({ visibilityProperty: true }));
+    const text = main.innerText.replace(/[\u2060\u2066-\u2069\u200e\u200f]/g, '');
+
+    return {
+        at: location.pathname, words: (text.match(/\p{L}{2,}/gu) ?? []).length, figures: [...new Set(text.match(/\d[\d,]*\.\d{2,3}\b/g) ?? [])],
+        fields: own.filter((el) => el.matches('input, select, textarea')).length, acts: own.filter((el) => el.matches('button, a[href]')).length,
+    };
+};
+
+async function look(context, port, path) {
+    const page = await context.newPage(), refused = new Set();
+    page.on('response', (answer) => { if (answer.status() === 403) refused.add(new URL(answer.url()).pathname.replace(/\d+/g, 'N')); });
+    try {
+        await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: 'networkidle', timeout: 60_000 });
+        await page.waitForFunction(isThere, null, { timeout: 30_000 });
+
+        return { ...await page.evaluate(found), refused: [...refused] };
+    } catch (error) { return { failed: error.message.split('\n')[0].slice(0, 120) }; } finally { await page.close(); }
+}
+
+/** Nothing but a refusal: few words, no amount, nothing to fill in. */
+const isShut = (one) => one.refused.length > 0 && one.words < 45 && one.figures.length === 0 && one.fields === 0;
+function differs(was, is) {
+    if (was.failed || is.failed) return was.failed === is.failed ? [] : [`did not open: ${was.failed ?? 'before it did'} / ${is.failed ?? 'now it does'}`];
+    const all = [];
+    if (was.at !== is.at) all.push(`led to ${was.at}, now to ${is.at}`);
+    if (!isShut(was) && isShut(is)) all.push('closed');
+    if (isShut(was) && !isShut(is) && is.figures.length > 0) all.push('opened');
+    if (was.fields > 0 && is.fields === 0) all.push(`fields ${was.fields} → 0`);
+    if (was.acts > 1 && is.acts === 0) all.push(`acts ${was.acts} → 0`);
+    if (was.figures.length > 1 && was.figures.filter((one) => is.figures.includes(one)).length < was.figures.length / 3) all.push(`figures ${was.figures.length} → ${is.figures.length}`);
+    if (was.words > 60 && is.words < was.words / 4) all.push(`words ${was.words} → ${is.words}`);
+    const now = is.refused.filter((one) => !was.refused.includes(one));
+    if (now.length > 0) all.push(`refused ${now.join(' ')}`);
+
+    return all;
+}
+
+const queue = readers.flatMap((reader) => pages.map((path) => [reader, path])).filter((_, place) => place % of === part - 1);
+const lines = []; let looked = 0;
+await Promise.all(Array.from({ length: Number(opt('workers', 2)) }, async () => {
+    let context = null, whose = null;
+    while (queue.length > 0) {
+        const [reader, path] = queue.shift();
+        if (whose !== reader) {
+            await context?.close(); whose = reader;
+            context = await browser.newContext({ bypassCSP: true, locale: 'en', reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+            if (opt('now')) await context.addInitScript({ content: onThatDay(opt('now')) });
+            await context.addInitScript((token) => { sessionStorage.setItem('premier.token', token); localStorage.setItem('premier.locale', 'en'); localStorage.setItem('premier.theme', 'light'); }, tokens[reader]);
+            await context.route(/\.woff2$/, (route) => route.abort());
+        }
+        const [was, is] = [await look(context, opt('before'), path), await look(context, opt('after'), path)];
+        looked += 1;
+        const said = differs(was, is);
+        if (said.length > 0) lines.push(`${reader}\t${path}\t${said.join('; ')}`);
+        if (args.includes('--all')) console.log(`${reader}\t${path}\t${JSON.stringify({ was: { ...was, figures: was.figures?.length }, is: { ...is, figures: is.figures?.length } })}`);
+    }
+    await context?.close();
+}));
+await browser.close();
+console.log(`${looked} pages looked at by ${readers.length} readers, ${lines.length} differ in more than their looks.\n`);
+for (const line of lines.sort()) console.log(line);

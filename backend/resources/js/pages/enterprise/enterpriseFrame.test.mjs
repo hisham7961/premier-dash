@@ -138,6 +138,12 @@ test('an area with nothing in it says which first step is missing, a closed one 
     assert.match(connected.text(), /Work for this company is stopped: .?Rosalie Trading/);
     connected.close();
 
+    const ending = enterpriseCenter({ sources: { 7: 2 }, states: { 7: 'stopped' } });
+    ending.data.companies[0].name = 'Rosalie Trading W.L.L.';
+    const named = await open('/enterprise/marketing?entity=7', {}, { answers: { '/enterprise/center': ending } });
+    assert.match(named.text(), /W\.L\.L.? ?\. What was recorded/);
+    named.close();
+
     const closed = await open('/enterprise/treasury?entity=7', { areas: { treasury: { state: 'closed', needs: { en: 'You need to view the treasury.', ar: 'تحتاج إلى عرض الخزينة.' } } } });
     assert.match(closed.text(), /This area is not open to you.*You need to view the treasury/s);
     closed.close();

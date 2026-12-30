@@ -46,7 +46,7 @@ const under = (row) => inOneLine([row.companyName, row.where, row.about], locale
       />
       <template v-else>
         <section v-for="{ research, rows } in unread" :key="research" class="unread">
-          <h4>{{ t(`legal.industries.reason.${research}`) }}</h4>
+          <h3>{{ t(`legal.industries.reason.${research}`) }}</h3>
           <ul>
             <li v-for="row in rows" :key="row.id"><router-link :to="row.to"><bdi>{{ row.what }}</bdi></router-link><span>{{ under(row) }}</span></li>
           </ul>
@@ -59,7 +59,7 @@ const under = (row) => inOneLine([row.companyName, row.where, row.about], locale
 
 <style scoped>
 .unread { margin-block-end: var(--space-4); padding: var(--space-4) var(--space-5); border: 1.5px dashed var(--hatch); border-radius: var(--corner-inner); }
-h4 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--amber-ink); }
+h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--amber-ink); }
 .unread ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .unread a { display: block; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; }
 .unread a:hover { text-decoration: underline; text-underline-offset: 4px; }

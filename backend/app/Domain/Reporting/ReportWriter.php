@@ -25,6 +25,9 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\AutoFilter;
 use OpenSpout\Writer\XLSX\Entity\SheetView;
 use OpenSpout\Writer\XLSX\Options as XlsxOptions;
+use OpenSpout\Writer\XLSX\Options\PageOrientation;
+use OpenSpout\Writer\XLSX\Options\PageSetup;
+use OpenSpout\Writer\XLSX\Options\PaperSize;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
@@ -55,6 +58,9 @@ final class ReportWriter
 {
     /** Rows of one table shown in the copy of a package made for reading. The file has all of them. */
     private const READABLE_ROWS = 1000;
+
+    /** Letters of what is said of a file that stand on its first sheet, and as many again before any of it moves behind the rows. */
+    private const AHEAD = 1600;
 
     /**
      * @param  list<string>  $headers
@@ -132,6 +138,8 @@ final class ReportWriter
     {
         $options = new XlsxOptions;
         $options->DEFAULT_COLUMN_WIDTH = 18;
+        // Whoever prints it gets every column of a row on one sheet, however many sheets the rows take.
+        $options->setPageSetup(new PageSetup(PageOrientation::LANDSCAPE, PaperSize::A4, fitToHeight: 0, fitToWidth: 1));
 
         $writer = new XlsxWriter($options);
         $writer->openToFile($path);
@@ -175,13 +183,14 @@ final class ReportWriter
         $quiet = (new Style)->setFontColor('43454F')->setShouldWrapText(false);
         $figures = array_map(static fn (string $class): bool => $class === 'num', PaperTable::classes($types));
         $atItsEnd = array_map(static fn (): Style => (new Style)->setCellAlignment(CellAlignment::RIGHT), array_filter($figures));
-        $words = $isArabic ? (new Style)->setCellAlignment(CellAlignment::RIGHT) : null;
-        $heading = ($isArabic ? (new Style)->setCellAlignment(CellAlignment::RIGHT) : new Style)->setFontBold()->setCellVerticalAlignment(CellVerticalAlignment::BOTTOM)
+        // Names of both languages begin at the same edge of their column. A heading longer than its figures takes a second line.
+        $words = (new Style)->setCellAlignment($isArabic ? CellAlignment::RIGHT : CellAlignment::LEFT);
+        $heading = (new Style)->setCellAlignment($isArabic ? CellAlignment::RIGHT : CellAlignment::LEFT)->setFontBold()->setShouldWrapText()->setCellVerticalAlignment(CellVerticalAlignment::BOTTOM)
             ->setBorder(new Border(new BorderPart(Border::BOTTOM, '0A0A0C', Border::WIDTH_THIN)));
 
         // A sheet of which nothing more is to be said begins with its headings: its name is what it is.
         foreach ($about === [] ? [] : [$title, ...$about, ''] as $at => $line) {
-            $writer->addRow(Row::fromValues([$line], $at === 0 ? (new Style)->setFontBold()->setFontSize(18)->setShouldWrapText(false) : $quiet));
+            $writer->addRow(Row::fromValues([$isArabic ? Figures::inSentence($line) : $line], $at === 0 ? (new Style)->setFontBold()->setFontSize(18)->setShouldWrapText(false) : $quiet));
         }
 
         $isTable = $headers !== [] && $headers !== [''];
@@ -199,6 +208,10 @@ final class ReportWriter
             foreach ($cells as $at => $cell) {
                 $long[$at] = max($long[$at] ?? 0, mb_strlen($cell));
             }
+        }
+
+        if ($count === 0 && $isTable) {
+            $writer->addRow(Row::fromValues([$isArabic ? 'لا صفوف هنا.' : 'No rows here.'], $quiet));
         }
 
         $view = (new SheetView)->setRightToLeft($isArabic);
@@ -274,11 +287,13 @@ final class ReportWriter
             $count = $isSaid ? $this->nothing($handle, $rows, $meta) : $table->write($handle, $headers, $rows);
             $count > 0 || fwrite($handle, '<p class="nothing">'.e(self::said($meta, 'There are no rows in this file.', 'لا صفوف في هذا الملف.')).'</p>');
             fwrite($handle, $table->style());
-            $leads = $isSaid || $count === 0 ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(self::said($meta, 'Rows', 'عدد الصفوف'))]]);
+            $leads = $isSaid || $count === 0 || ($table->isPaper() && $table->leads() === []) ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(self::said($meta, 'Rows', 'عدد الصفوف'))]]);
             // What is no figure of the report's own does not stand there a second time.
-            $meta['rows'] = $isSaid || $count === 0 || $table->leads() === [] ? null : PaperTable::figure((string) $count);
+            $meta['rows'] = $isSaid || $count === 0 || ($table->leads() === [] && ! $table->isPaper()) ? null : PaperTable::figure((string) $count);
         }
 
+        [$meta['notes'], $after] = self::ahead($meta);
+        $after === [] || fwrite($handle, '<section class="after"><h2>'.e(self::said($meta, 'More about this file', 'المزيد عن هذا الملف')).'</h2><div class="notes in-two">'.self::noteLines($after, $meta).'</div></section>');
         fwrite($handle, self::pageSize($width, $meta).'</body></html>');
         fclose($handle);
 
@@ -293,6 +308,29 @@ final class ReportWriter
         self::printToPdf($htmlPath, $path);
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /**
+     * What is said on the first sheet, and what would push the first row off it and stands behind the last one
+     * instead. The first sheet then says so.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return array{0: list<string>, 1: list<string>}
+     */
+    private static function ahead(array $meta): array
+    {
+        $notes = array_values(array_filter((array) ($meta['notes'] ?? []), static fn (mixed $note): bool => is_string($note) && $note !== ''));
+        $long = 0;
+
+        foreach ($notes as $at => $note) {
+            $long += mb_strlen($note);
+
+            if ($at > 0 && $long > self::AHEAD && mb_strlen(implode('', array_slice($notes, $at))) > self::AHEAD) {
+                return [[...array_slice($notes, 0, $at), self::said($meta, 'More is said of this file behind its last row.', 'بقية ما يُقال عن هذا الملف بعد آخر صف فيه.')], array_slice($notes, $at)];
+            }
+        }
+
+        return [$notes, []];
     }
 
     /** @param  array<string, mixed>  $meta */
@@ -1250,6 +1288,10 @@ final class ReportWriter
          */
         $heading = e($title);
 
+        // A name with a company and its days in it is set lower, and no day of it is taken apart.
+        $isLong = mb_strlen($title) > 36 ? ' is-long' : '';
+        $named = $isRtl ? self::prose($title, $meta) : preg_replace('/\d{4}-\d\d-\d\d/', '<bdi>$0</bdi>', $heading);
+
         // Each fact under its own name and fenced off from the next: a line of Latin names and dates
         // run together is laid out from the wrong end on a page that reads from the right.
         $days = (string) ($meta['period'] ?? '');
@@ -1272,7 +1314,7 @@ final class ReportWriter
             'page' => $isRtl ? 'صفحة' : 'Page',
             'of' => $isRtl ? 'من' : 'of',
             'running' => array_map(self::marginText(...), [
-                'top-'.$start => $title,
+                'top-'.$start => $isRtl ? Figures::inSentence($title) : $title,
                 'top-center' => $isRtl ? Figures::inSentence($days) : $days,
                 'top-'.$end => implode($isRtl ? '، ' : ', ', array_filter([mb_strimwidth((string) ($meta['companies'] ?? $meta['entity'] ?? ''), 0, 140, '…'), (string) ($meta['currency'] ?? '')])),
                 'bottom-'.$start => isset($meta['artifact_class']) ? (ArtifactClass::label((string) $meta['artifact_class'])[$language] ?? '') : '',
@@ -1280,7 +1322,7 @@ final class ReportWriter
             ]),
         ])->render();
         $house = view('house.mark')->render().($isRtl ? 'لوحة بريمير' : 'Premier Dashboard');
-        $says = $days === '' ? '' : '<p class="days"><b>'.e(self::said($meta, 'Period', 'الفترة')).'</b> '.self::prose($days, $meta).'</p>';
+        $says = $days === '' ? '' : '<p class="days"><b>'.e(self::said($meta, 'Period', 'الفترة')).'</b> '.($isRtl ? self::prose($days, $meta) : preg_replace('/\d{4}-\d\d-\d\d/', '<bdi>$0</bdi>', self::prose($days, $meta))).'</p>';
         $figures = $leads === [] ? '' : '<div class="figures'.match (count($leads)) {
             1 => '', 4 => ' of-many of-four', default => ' of-many'
         }.'">'.implode('', array_map(
@@ -1299,7 +1341,7 @@ final class ReportWriter
         <body>
         <header>
           <div class="house">{$house}</div>
-          <div class="named"><h1>{$heading}</h1>{$says}</div>
+          <div class="named{$isLong}"><h1>{$named}</h1>{$says}</div>
           {$figures}
           <div class="subtitle">{$subtitle}</div>
           {$notes}
