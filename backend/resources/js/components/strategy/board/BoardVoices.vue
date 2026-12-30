@@ -90,7 +90,7 @@ const agrees = computed(() => word(props.session.do_they_disagree === null ? 'ca
 <style scoped>
 .agree { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-1); padding-inline: var(--space-5); }
 .agree p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
-.sides { margin-block-start: var(--space-3); flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-4); margin: 0 0 var(--space-3); }
+.sides { flex: 1 1 auto; display: grid; align-content: space-evenly; gap: var(--space-4); margin: var(--space-3) 0; }
 .sides dt { font-size: var(--type-2); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .sides dt.is-for { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .sides dd { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
