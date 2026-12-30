@@ -3,24 +3,28 @@
  * Which countries this entity sold to, was paid from and paid into, what it did with the owner's
  * other legal entities, and beneath that what it sold and bought over the same days.
  *
- * It leads with sales abroad. A customer with no country in Odoo may be anywhere, so where there is
+ * It leads with sales abroad, on the bar of all sales: what crossed the border stands whole, what stayed at home is pale. A customer with no country in Odoo may be anywhere, so where there is
  * one the figure is a span; and a payment nobody entered in Odoo is not in Odoo, so what was paid is
  * at least what is shown. Sales are cut once more by whom they went to and by state, with whoever Odoo
  * says too little about in a column or a line of their own. Every line opens the documents it was
  * added up from.
  */
 import { computed } from 'vue';
+import AmountBar from '../../components/legal/crossBorder/AmountBar.vue';
+import CountryLanes from '../../components/legal/crossBorder/CountryLanes.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
-import DataTable from '../../components/DataTable.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
-import FigureValue from '../../components/FigureValue.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import SoldTo from '../../components/legal/crossBorder/SoldTo.vue';
+import Stretch from '../../components/marks/Stretch.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import WhatIsTraded from '../../components/legal/crossBorder/WhatIsTraded.vue';
@@ -29,10 +33,14 @@ import { useEntityResource, useFilingPeriod } from '../../composables/useLegalSc
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { isolateFigures } from '../../components/figureText.js';
-import { CUSTOMERS, MOVEMENTS, countedIn, linkBehind, missingAmounts, partsClosed, partsOpen, stripOf } from '../../lib/dealings.js';
-import { formatDateRange } from '../../lib/format.js';
+import { MOVEMENTS, countedIn, linkBehind, longestOf, missingAmounts, partsClosed, partsOpen, reachOf, stripOf } from '../../lib/dealings.js';
+import { formatDateRange, formatList } from '../../lib/format.js';
 import { inLocale, saidIn } from '../../lib/bilingual.js';
 import { unavailableText } from '../../lib/metric.js';
+
+/** Where nothing stands beside the first window it takes the whole row. */
+const Plain = (_, { slots }) => slots.lead({ grips: null });
+Plain.inheritAttrs = false;
 
 const { t, tn, locale } = useI18n();
 const say = computed(() => ({ t, tn, locale: locale.value }));
@@ -67,27 +75,27 @@ const books = computed(() => [
     ...(meta.value?.companies ?? []).map((company) => ({ value: company.id, label: company.name })),
 ]);
 
-const columns = computed(() => [
-    { key: 'country', label: t('legal.shared.country'), primary: true },
-    ...MOVEMENTS.filter((part) => open.value.includes(part) && !parts.value[part].why)
-        .map((key) => ({ key, label: t(`legal.crossBorder.dealing.${key}`), numeric: true, sentence: true })),
-]);
+const ways = computed(() => MOVEMENTS.filter((part) => open.value.includes(part) && !parts.value[part].why));
 const countries = computed(() => (data.value?.countries ?? []).map((row) => ({ ...row, id: row.country?.code ?? 'none' })));
-const ownColumns = computed(() => [
-    { key: 'entity', label: t('legal.shared.entity'), primary: true },
-    { key: 'sold', label: t('legal.crossBorder.dealing.sold'), numeric: true, sentence: true },
-    { key: 'bought', label: t('legal.crossBorder.dealing.bought'), numeric: true, sentence: true },
-]);
 const own = computed(() => (data.value?.own_entities ?? []).map((row) => ({ ...row, id: row.entity.id })));
+
+/* All of what the page leads with as one bar: what went abroad first, then what nobody can place, then what stayed at home. */
+const across = computed(() => {
+    const rows = leading.value?.why ? [] : countries.value.filter((row) => row[lead.value]);
+    const most = longestOf([leading.value?.total?.amount]);
+    const at = (row) => (row.is_home ? 2 : row.country ? 0 : 1);
+
+    return rows.map((row) => ({ row, at: at(row), reach: reachOf(row[lead.value].amount, most), name: row.country ? saidIn(row.country, locale.value) : t('legal.crossBorder.dealing.noCountry') }))
+        .filter(({ reach }) => reach).sort((a, b) => a.at - b.at || b.reach.high - a.reach.high);
+});
+
+/** Whose the parts of that bar are, by the side of the border they lie on. */
+const sides = computed(() => [0, 1, 2].map((at) => ({ at, names: formatList(across.value.filter((one) => one.at === at).map(({ name }) => name), locale.value) })).filter(({ names }) => names));
 
 /* The same sales once more: whom they went to in each country, and the state on the address. */
 const sold = computed(() => (parts.value.sales?.is_open && !parts.value.sales.why ? parts.value.sales : null));
 const soldTo = computed(() => countries.value.filter(({ sales }) => sales).map((row) => ({ ...row, ...row.sales.customers })));
-const customerColumns = computed(() => [
-    { key: 'country', label: t('legal.shared.country'), primary: true },
-    ...CUSTOMERS.map((key) => ({ key, label: t(`legal.crossBorder.dealing.customers.${key}`), numeric: true, sentence: true })),
-]);
-const everywhere = computed(() => (soldTo.value.length > 1 ? { isEverywhere: true, ...sold.value.customers } : null));
+const everywhere = computed(() => sold.value?.customers ?? {});
 const soldToNotes = computed(() => {
     const unknown = sold.value?.customers.not_known;
 
@@ -95,10 +103,8 @@ const soldToNotes = computed(() => {
 });
 
 const states = computed(() => (data.value?.states.rows ?? []).map((row) => ({ ...row, id: `${row.country.code} ${row.state ?? ''}` })));
-const stateColumns = computed(() => [
-    { key: 'state', label: t('legal.crossBorder.dealing.state'), primary: true },
-    { key: 'sales', label: t('legal.crossBorder.dealing.sales'), numeric: true, sentence: true },
-]);
+const longestState = computed(() => longestOf(states.value.map(({ amount }) => amount)));
+const longestOwn = computed(() => longestOf(own.value.flatMap(({ sold: out, bought }) => [out?.amount, bought?.amount])));
 
 const behind = (part, row, customer) => linkBehind(part, row, query.company, customer);
 const counted = (part, cell) => isolateFigures(countedIn(part, cell, say.value));
@@ -108,7 +114,7 @@ const notes = computed(() => {
 
     return [
         // How a country was found, where one was: a company that is not on Odoo has no contacts there.
-        columns.value.length > 1 ? inLocale(meta.value, 'note', locale.value) : null,
+        ways.value.length > 0 ? inLocale(meta.value, 'note', locale.value) : null,
         unsorted > 0 ? tn('legal.crossBorder.dealing.unsorted', unsorted) : null,
         ...missingAmounts([...countries.value, ...own.value], say.value),
         partsClosed(parts.value, say.value),
@@ -128,80 +134,78 @@ const notes = computed(() => {
 
     <ResourceState :resource="dealings" :rows="6">
       <NothingYet v-if="lead === null" :text="t('legal.crossBorder.dealing.closed')" />
-      <LeadFigure v-else :label="leadLabel" :metric="leading.why ?? leading.abroad.amount">
-        <p class="scope">{{ isolateFigures(formatDateRange(meta.from, meta.to, locale)) }}</p>
-        <p v-if="!leading.why" class="scope">{{ inLocale(leading, 'source', locale) }}</p>
-        <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least" class="scope">{{ saidIn(leading.abroad.because, locale) }}</p>
-      </LeadFigure>
-
-      <FigureStrip v-if="figures.length > 0" :figures="figures" />
-
-      <PageSection v-if="columns.length > 1" :title="t('legal.crossBorder.dealing.byCountry')" :framed="countries.length > 0">
-        <DataTable v-if="countries.length > 0" :columns="columns" :rows="countries">
-          <template #cell-country="{ row }">
-            <bdi class="record">{{ row.country ? saidIn(row.country, locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
-            <span v-if="row.is_home" class="under">{{ t('legal.crossBorder.dealing.home') }}</span>
-          </template>
-          <template v-for="part in MOVEMENTS" :key="part" #[`cell-${part}`]="{ row }">
-            <template v-if="row[part]">
-              <FigureValue :metric="row[part].amount" />
-              <router-link :to="behind(part, row)" class="behind">{{ counted(part, row[part]) }}</router-link>
-            </template>
-            <span v-else class="under">{{ t('legal.crossBorder.dealing.none') }}</span>
-          </template>
-        </DataTable>
-        <NothingYet v-else :text="t('legal.crossBorder.dealing.nothing')" />
-        <ListNotes :notes="notes" />
-      </PageSection>
-      <ListNotes v-else-if="lead !== null" :notes="notes" />
-
-      <template v-if="soldTo.length > 0">
-        <PageSection :title="t('legal.crossBorder.dealing.toWhom')" :subtitle="t('legal.crossBorder.dealing.toWhomNote')" framed>
-          <DataTable :columns="customerColumns" :rows="soldTo" :totals="everywhere" :totals-label="t('legal.crossBorder.dealing.everywhere')">
-            <template #cell-country="{ row }">
-              <bdi class="record">{{ row.country ? saidIn(row.country, locale) : t('legal.crossBorder.dealing.noCountry') }}</bdi>
-            </template>
-            <template v-for="who in CUSTOMERS" :key="who" #[`cell-${who}`]="{ row }">
-              <template v-if="row[who]">
-                <FigureValue :metric="row[who].amount" />
-                <router-link :to="behind('sales', row, who)" class="behind">{{ counted('sales', row[who]) }}</router-link>
+      <template v-else>
+        <component :is="figures.length > 0 ? Gripping : Plain" form="step" :wide="8">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="leadLabel" :wide="12" :grips="grips">
+              <p class="count"><FigureText class="big" :metric="leading.why ?? leading.abroad.amount" reason /></p>
+              <template v-if="!leading.why">
+                <div v-if="across.length > 1" class="across" aria-hidden="true">
+                  <span v-for="{ row, at, reach } in across" :key="row.id" :class="{ 'across--home': at === 2 }" :style="{ inlineSize: `max(${reach.high * 100}%, 6px)` }">
+                    <Stretch :look="['full', 'open', 'rest'][at]" :hue="['sky', 'amber', 'chalk'][at]" :round="14" />
+                  </span>
+                </div>
+                <ul v-if="across.length > 1" class="names">
+                  <li v-for="side in sides" :key="side.at" :class="`names--${side.at}`"><i aria-hidden="true" />{{ side.names }}</li>
+                </ul>
               </template>
-              <span v-else class="under">{{ t('legal.crossBorder.dealing.none') }}</span>
-            </template>
-          </DataTable>
-          <ListNotes :notes="soldToNotes" />
-        </PageSection>
-
-        <PageSection :title="t('legal.crossBorder.dealing.byState')" :subtitle="t('legal.crossBorder.dealing.byStateNote')" :framed="states.length > 0">
-          <DataTable v-if="states.length > 0" :columns="stateColumns" :rows="states">
-            <template #cell-state="{ row }">
-              <bdi class="record">{{ row.state ?? t('legal.crossBorder.dealing.noState') }}</bdi>
-              <span class="under">{{ saidIn(row.country, locale) }}</span>
-            </template>
-            <template #cell-sales="{ row }">
-              <FigureValue :metric="row.amount" />
-              <router-link :to="behind('sales', row)" class="behind">{{ counted('sales', row) }}</router-link>
-            </template>
-          </DataTable>
-          <NothingYet v-else :text="data.states.why ? unavailableText(data.states.why, t, locale) : t('legal.crossBorder.dealing.noStates')" />
-        </PageSection>
-      </template>
-
-      <PageSection v-if="open.includes('own_entities') && !parts.own_entities.why" :title="t('legal.crossBorder.dealing.withOwn')" :subtitle="inLocale(parts.own_entities, 'source', locale)" :framed="own.length > 0">
-        <DataTable v-if="own.length > 0" :columns="ownColumns" :rows="own">
-          <template #cell-entity="{ row }"><bdi class="record">{{ inLocale(row.entity, 'name', locale) }}</bdi></template>
-          <template v-for="side in ['sold', 'bought']" :key="side" #[`cell-${side}`]="{ row }">
-            <template v-if="row[side]">
-              <FigureValue :metric="row[side].amount" />
-              <router-link :to="behind(side, row)" class="behind">{{ counted(side, row[side]) }}</router-link>
-            </template>
-            <span v-else class="under">{{ t('legal.crossBorder.dealing.none') }}</span>
+              <div class="scope">
+                <p>{{ isolateFigures(formatDateRange(meta.from, meta.to, locale)) }}</p>
+                <p v-if="!leading.why">{{ inLocale(leading, 'source', locale) }}</p>
+                <p v-if="!leading.why && leading.abroad.because && leading.abroad.at_least">{{ saidIn(leading.abroad.because, locale) }}</p>
+              </div>
+            </Tile>
           </template>
-        </DataTable>
-        <NothingYet v-else :text="t('legal.crossBorder.dealing.noneWithOwn')">
-          <router-link to="/legal/cross-border/related-parties" class="more">{{ t('legal.crossBorder.dealing.toRegister') }}</router-link>
-        </NothingYet>
-      </PageSection>
+          <template v-if="figures.length > 0" #beside="{ grips }">
+            <Tile hue="teal" :title="figures[0].label" :wide="12" :grips="grips">
+              <p class="second"><FigureText class="big" :metric="figures[0].metric" reason /></p>
+              <p v-if="figures[0].note" class="note">{{ figures[0].note }}</p>
+              <dl v-if="figures.length > 1" class="others">
+                <div v-for="one in figures.slice(1)" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureText :metric="one.metric" reason /><small v-if="one.note && one.note !== figures[0].note">{{ one.note }}</small></dd></div>
+              </dl>
+            </Tile>
+          </template>
+        </component>
+
+        <Sheet v-if="ways.length > 0">
+          <SheetPart :title="t('legal.crossBorder.dealing.byCountry')">
+            <CountryLanes v-if="countries.length > 0" :countries="countries" :parts="ways" :behind="behind" :counted="counted" />
+            <NothingYet v-else :text="t('legal.crossBorder.dealing.nothing')" />
+            <ListNotes :notes="notes" />
+          </SheetPart>
+          <template v-if="soldTo.length > 0">
+            <SheetPart :title="t('legal.crossBorder.dealing.toWhom')" :note="t('legal.crossBorder.dealing.toWhomNote')">
+              <SoldTo :countries="soldTo" :everywhere="everywhere" :behind="behind" :counted="counted" />
+              <ListNotes :notes="soldToNotes" />
+            </SheetPart>
+            <SheetPart :title="t('legal.crossBorder.dealing.byState')" :note="t('legal.crossBorder.dealing.byStateNote')">
+              <ul v-if="states.length > 0" class="short">
+                <li v-for="row in states" :key="row.id">
+                  <p><bdi>{{ row.state ?? t('legal.crossBorder.dealing.noState') }}</bdi><small>{{ saidIn(row.country, locale) }}</small></p>
+                  <div class="amount"><AmountBar :metric="row.amount" :most="longestState" /><FigureText :metric="row.amount" /> <router-link :to="behind('sales', row)">{{ counted('sales', row) }}</router-link></div>
+                </li>
+              </ul>
+              <NothingYet v-else :text="data.states.why ? unavailableText(data.states.why, t, locale) : t('legal.crossBorder.dealing.noStates')" />
+            </SheetPart>
+          </template>
+          <SheetPart v-if="open.includes('own_entities') && !parts.own_entities.why" :title="t('legal.crossBorder.dealing.withOwn')" :note="inLocale(parts.own_entities, 'source', locale)">
+            <ul v-if="own.length > 0" class="short">
+              <li v-for="row in own" :key="row.id">
+                <p><bdi>{{ inLocale(row.entity, 'name', locale) }}</bdi></p>
+                <div v-for="side in ['sold', 'bought']" :key="side" class="amount">
+                  <span class="side">{{ t(`legal.crossBorder.dealing.${side}`) }}</span>
+                  <template v-if="row[side]"><AmountBar :metric="row[side].amount" :most="longestOwn" :hue="side === 'sold' ? 'sky' : 'orchid'" /><FigureText :metric="row[side].amount" /> <router-link :to="behind(side, row)">{{ counted(side, row[side]) }}</router-link></template>
+                  <span v-else class="side">{{ t('legal.crossBorder.dealing.none') }}</span>
+                </div>
+              </li>
+            </ul>
+            <NothingYet v-else :text="t('legal.crossBorder.dealing.noneWithOwn')">
+              <router-link to="/legal/cross-border/related-parties" class="more">{{ t('legal.crossBorder.dealing.toRegister') }}</router-link>
+            </NothingYet>
+          </SheetPart>
+        </Sheet>
+        <ListNotes v-else :notes="notes" />
+      </template>
     </ResourceState>
 
     <WhatIsTraded v-if="isAsked" :company="query.company" />
@@ -209,11 +213,29 @@ const notes = computed(() => {
 </template>
 
 <style scoped>
-.scope { margin: 0 0 var(--space-2); }
 .filters { margin-block-end: var(--space-3); }
-.record { color: var(--text); font-weight: 500; }
-.under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); }
-.behind { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
-.behind:hover { color: var(--brand-ink); }
-.more { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.count { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
+.second { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); }
+.across { display: flex; flex: 1 1 64px; gap: 3px; min-block-size: 64px; max-block-size: 112px; margin-block: var(--space-5) var(--space-3); }
+.across > span { position: relative; flex: 0 1 auto; min-inline-size: 6px; }
+.across > .across--home { flex: 1 1 0; }
+.across .stretch { position: absolute; inset: 0; block-size: 100%; }
+.names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.names li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.names i { flex: none; inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--sky); }
+.names--1 i { background: repeating-linear-gradient(135deg, var(--amber) 0 2px, transparent 2px 4px); }
+.names--2 i { background: var(--up); }
+.scope { margin-block-start: auto; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.scope p, .note { margin: 0; }
+.note { font-size: var(--type-1); line-height: var(--leading-body); }
+.others { display: grid; gap: var(--space-2); margin: auto 0 0; padding-block-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
+.others div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); }
+.others dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.short { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.short li { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2) var(--space-5); padding-block: var(--space-3); }
+.short li + li { border-block-start: 1px solid var(--line); }
+.short p { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.short a { color: var(--text-2); text-underline-offset: 4px; }
+small, .side { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.more { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
 </style>

@@ -11047,6 +11047,7 @@ export default {
                     other: 'For {n} documents Odoo does not say whether the customer is a business, so they are on neither side. Once the customers are complete in Odoo they move to the right one.',
                 },
                 state: 'State',
+                records: { documents: 'Documents', payments: 'Payments', each: 'Each in the currency it was paid in.', eachBeforeTax: 'Each before tax, in its own currency.' },
                 byState: 'Sales by state',
                 byStateNote: 'The state is the one on the customer’s address in Odoo.',
                 noState: 'No state in Odoo',

@@ -157,6 +157,54 @@
       "on": "2026-12-30"
     }
   },
+  "web:legal.by-country": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How much of what we sell crosses the border, to where, and what came back?",
+      "leads": "sales abroad on the bar of all sales, what crossed whole and what stayed at home pale; beside it on teal what was received from abroad",
+      "why": "The page was seven tables under each other. Countries are now lanes with sold, received and paid drawn against one another, the same sales by whom they went to stand in three columns with their totals, and what was sold stands beside what was bought. A company that is not on Odoo had 'not available' on fourteen rows; each reason is now said once with the names it holds for."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:DealingsPage": "whose books, only where there is more than one",
+      "part:legal/crossBorder/WhatIsTraded": "sold and bought beside each other, lines without a figure together by their reason",
+      "part:legal/crossBorder/CountryLanes": {
+        "words": "a lane for each country, its own country pale",
+        "looked": "dl2 opened the invoices of Kuwait from it"
+      },
+      "part:legal/crossBorder/SoldTo": {
+        "words": "businesses, individuals and not known, each with its total and its countries",
+        "looked": "dl2 at 1440 and 390"
+      },
+      "part:legal/crossBorder/TradedLines": {
+        "words": "amounts with their length, a span hatched, reasons once",
+        "looked": "dl2 with books and without"
+      }
+    }
+  },
+  "web:legal.by-country-records": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "Which documents make up this line?",
+      "leads": "how many there are, for which days",
+      "why": "Rows of one table are now a ledger by day: the day once, the other party first, the document under it, the amount at the end. What takes money back is marked at its edge."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:legal/crossBorder/DealingLedger": {
+        "words": "the records under the day each is of",
+        "looked": "dl2 with invoices and payments, 1440 and 390"
+      }
+    }
+  },
   "web:legal.change": {
     "rethought": {
       "by": "dl2",
@@ -801,6 +849,34 @@
       "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
       "part:legal/monitoring/LookFacts": "when, why, how it ended and whose books, as four short columns at the foot of a look",
       "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet"
+    }
+  },
+  "web:legal.presence": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "In which country may we have made ourselves taxable, and what is it about us there?",
+      "leads": "how many countries an adviser has to look at; then each country, its answer on amber beside what is on record there",
+      "why": "The answer and the record behind it lay under each other as two boxes of small text. The answer now stands large, and beside it what a rule reads: how many people, how many days, premises, who signs, and the time it has run, hatched while nobody has confirmed it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.crossBorder.presence.correct": "the form of the record with what it holds filled in",
+      "dialog:legal.crossBorder.presence.askConclusion@usePresenceActs": {
+        "words": "two fields and what happens to them",
+        "looked": "dl2 opened it at 390"
+      },
+      "dialog:legal.crossBorder.presence.conclude@usePresenceActs": {
+        "words": "it repeats the approved words and asks for none",
+        "looked": "opened by the test of the approved conclusion, not in a picture"
+      },
+      "part:legal/crossBorder/PresenceRows": {
+        "words": "what was counted large, the time it has run as a lane",
+        "looked": "dl2 opened the correction from it"
+      }
     }
   },
   "web:legal.rule": {

@@ -1,7 +1,7 @@
 <script setup>
 /*
- * People and premises in other countries, a country at a time, and what the approved rules make of
- * them there.
+ * People and premises in other countries, a country at a time: what the approved rules make of it, and beside that what is on record
+ * there with what was counted of it. The question of an adviser is amber; one nobody asked is hatched.
  *
  * A rule can indicate exposure. Whether an establishment exists is a conclusion somebody qualified
  * writes and somebody else approves, and until then the page says that nobody has.
@@ -9,16 +9,19 @@
 import { computed } from 'vue';
 import AnswerBlock from '../../components/legal/crossBorder/AnswerBlock.vue';
 import ApprovalStep from '../../components/legal/ApprovalStep.vue';
-import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
 import DatedRecords from '../../components/legal/DatedRecords.vue';
 import DutyList from '../../components/legal/crossBorder/DutyList.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import Gripping from '../../components/layout/Gripping.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
-import PageSection from '../../components/PageSection.vue';
+import PresenceRows from '../../components/legal/crossBorder/PresenceRows.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
+import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
@@ -46,20 +49,20 @@ const dialog = useDialog(() => resource.load());
 const { opening } = dialog;
 const acts = usePresenceActs(dialog, entityId);
 
-/* What is known of one, in one line. What nobody counted is left out and never read as none. */
+/* What was counted of one, a sentence each. What nobody counted is left out and never read as none. */
+const factsOf = (row) => [
+    row.personnel_count === null ? null : tn('legal.crossBorder.presence.people', row.personnel_count),
+    row.days_present === null ? null : tn('legal.crossBorder.presence.daysThere', row.days_present),
+    row.has_premises === null ? null : t(row.has_premises ? 'legal.crossBorder.presence.premises' : 'legal.crossBorder.presence.noPremises'),
+    row.agent_concludes_contracts === null ? null : t(row.agent_concludes_contracts ? 'legal.crossBorder.presence.signs' : 'legal.crossBorder.presence.signsNot'),
+].filter(Boolean);
 const said = (row) => ({
     ...row,
     says: row.description ? `${t(`legal.crossBorder.presence.kind.${row.kind}`)}: ${row.description}` : t(`legal.crossBorder.presence.kind.${row.kind}`),
-    note: [
-        formatList([
-            row.personnel_count === null ? null : tn('legal.crossBorder.presence.people', row.personnel_count),
-            row.days_present === null ? null : tn('legal.crossBorder.presence.daysThere', row.days_present),
-        ].filter(Boolean), locale.value),
-        row.has_premises === null ? null : t(row.has_premises ? 'legal.crossBorder.presence.premises' : 'legal.crossBorder.presence.noPremises'),
-        row.agent_concludes_contracts === null ? null : t(row.agent_concludes_contracts ? 'legal.crossBorder.presence.signs' : 'legal.crossBorder.presence.signsNot'),
-        row.source_note,
-    ].filter(Boolean).join('. '),
+    facts: factsOf(row),
+    note: [formatList(factsOf(row), locale.value), row.source_note].filter(Boolean).join('. '),
 });
+const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status === 'review_required' ? 'amber' : null);
 </script>
 
 <template>
@@ -67,47 +70,53 @@ const said = (row) => ({
     <CrossBorderTabs />
 
     <ResourceState :resource="resource" :rows="5">
-      <LeadFigure :label="t('legal.crossBorder.presence.lead')" :metric="counted(meta.to_review)" kind="count">
-        <p class="scope">{{ isolateFigures(tn('legal.crossBorder.presence.outOf', meta.countries)) }}</p>
-        <p v-if="meta.not_asked > 0" class="scope">{{ isolateFigures(tn('legal.crossBorder.presence.notAsked', meta.not_asked)) }}</p>
-        <p class="scope">{{ inLocale(meta, 'note', locale) }}</p>
-        <template #answer>
-          <UiButton v-if="mayWrite && countries.length > 0" class="record" size="sm" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
-        </template>
-      </LeadFigure>
-
-      <NothingYet v-if="countries.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none')">
-        <UiButton v-if="mayWrite" size="sm" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
-      </NothingYet>
-
-      <PageSection v-for="row in countries" :key="row.jurisdiction.id" :title="inLocale(row.jurisdiction, 'name', locale)">
-        <template #actions>
-          <UiButton v-if="mayWrite" size="sm" @click="acts.ask(row.jurisdiction.id, resource.load)">
-            {{ t(row.answer ? 'legal.crossBorder.answer.askAgain' : 'legal.crossBorder.answer.ask') }}
-          </UiButton>
-        </template>
-        <div class="country">
-          <div class="country__answer">
-            <AnswerBlock question="permanent_establishment" :answer="row.answer">
-              <div v-if="!row.answer.conclusion" class="step">
-                <ApprovalStep :approval="row.answer.approval ?? null" :may="mayConclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(row.answer)" @carry-out="acts.conclude(row.answer)" />
-              </div>
-            </AnswerBlock>
+      <Tile rank="lead" :wide="12" :title="t('legal.crossBorder.presence.lead')">
+        <div class="lead">
+          <p class="count"><FigureText class="big" :metric="counted(meta.to_review)" kind="count" /></p>
+          <div>
+            <p>{{ isolateFigures(tn('legal.crossBorder.presence.outOf', meta.countries)) }}</p>
+            <p v-if="meta.not_asked > 0">{{ isolateFigures(tn('legal.crossBorder.presence.notAsked', meta.not_asked)) }}</p>
+            <p>{{ inLocale(meta, 'note', locale) }}</p>
           </div>
-          <BoxedRegion>
-            <h3>{{ t('legal.crossBorder.presence.recorded') }}</h3>
-            <DatedRecords v-if="row.presences.length > 0" :records="row.presences.map(said)" :may-write="mayWrite" correctable @confirm="acts.confirm" @correct="acts.record" @end="acts.end" />
-            <p v-if="row.premises.length > 0" class="files">
-              {{ t('legal.crossBorder.presence.premisesOnFile') }}: <bdi>{{ formatList(row.premises.map((one) => one.name), locale) }}</bdi>
-            </p>
-          </BoxedRegion>
-          <DutyList v-if="row.obligations.length > 0" :duties="row.obligations" />
+          <UiButton v-if="mayWrite" class="record" size="sm" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
         </div>
-      </PageSection>
+      </Tile>
 
-      <PageSection v-if="meta.proposals.length > 0" :title="t('legal.crossBorder.supply.proposals')" :subtitle="t('legal.crossBorder.supply.proposalsNote')">
-        <BoxedRegion><DatedRecords :records="meta.proposals.map(said)" :may-write="mayWrite" proposed @confirm="acts.confirm" @end="acts.refuse" /></BoxedRegion>
-      </PageSection>
+      <NothingYet v-if="countries.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none')" />
+
+      <section v-for="row in countries" :key="row.jurisdiction.id" class="country">
+        <Gripping form="step" :wide="7">
+          <template #lead="{ grips }">
+            <Tile :hue="hueOf(row)" :title="inLocale(row.jurisdiction, 'name', locale)" :wide="12" :grips="grips">
+              <AnswerBlock class="verdict" question="permanent_establishment" :answer="row.answer" bare>
+                <div v-if="!row.answer.conclusion" class="step">
+                  <ApprovalStep :approval="row.answer.approval ?? null" :may="mayConclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(row.answer)" @carry-out="acts.conclude(row.answer)" />
+                </div>
+              </AnswerBlock>
+              <p v-if="mayWrite" class="again">
+                <UiButton size="sm" @click="acts.ask(row.jurisdiction.id, resource.load)">
+                  {{ t(row.answer ? 'legal.crossBorder.answer.askAgain' : 'legal.crossBorder.answer.ask') }}
+                </UiButton>
+              </p>
+            </Tile>
+          </template>
+          <template #beside="{ grips }">
+            <Tile :title="t('legal.crossBorder.presence.recorded')" :wide="12" :grips="grips">
+              <PresenceRows v-if="row.presences.length > 0" :records="row.presences.map(said)" :as-of="meta.as_of" :may-write="mayWrite" @confirm="acts.confirm" @correct="acts.record" @end="acts.end" />
+              <p v-if="row.premises.length > 0" class="files">
+                {{ t('legal.crossBorder.presence.premisesOnFile') }}: <bdi>{{ formatList(row.premises.map((one) => one.name), locale) }}</bdi>
+              </p>
+            </Tile>
+          </template>
+        </Gripping>
+        <DutyList v-if="row.obligations.length > 0" :duties="row.obligations" />
+      </section>
+
+      <Sheet v-if="meta.proposals.length > 0">
+        <SheetPart :title="t('legal.crossBorder.supply.proposals')" :note="t('legal.crossBorder.supply.proposalsNote')">
+          <DatedRecords :records="meta.proposals.map(said)" :may-write="mayWrite" proposed @confirm="acts.confirm" @end="acts.refuse" />
+        </SheetPart>
+      </Sheet>
     </ResourceState>
 
     <LegalDialog :dialog="dialog" />
@@ -115,11 +124,12 @@ const said = (row) => ({
 </template>
 
 <style scoped>
-.scope { margin: 0 0 var(--space-2); }
-.record { margin-block-start: var(--space-3); }
+.lead { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-6); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.lead p { margin: 0; }
+.lead .count { font-size: var(--type-7); line-height: var(--leading-tight); color: var(--text); }
+.record { margin-inline-start: auto; }
 .country { display: grid; gap: var(--space-3); }
-.country__answer { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.step { margin-block-start: var(--space-2); }
-h3 { margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
-.files { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step { margin-block-start: var(--space-4); }
+.again { margin: auto 0 0; padding-block-start: var(--space-5); }
+.files { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

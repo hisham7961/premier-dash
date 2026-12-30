@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35456,
-    "web_count": 32670,
+    "count": 35460,
+    "web_count": 32674,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -11741,6 +11741,10 @@
         "legal.crossBorder.dealing.payments.other",
         "legal.crossBorder.dealing.paymentsOne",
         "legal.crossBorder.dealing.received",
+        "legal.crossBorder.dealing.records.documents",
+        "legal.crossBorder.dealing.records.each",
+        "legal.crossBorder.dealing.records.eachBeforeTax",
+        "legal.crossBorder.dealing.records.payments",
         "legal.crossBorder.dealing.sales",
         "legal.crossBorder.dealing.sold",
         "legal.crossBorder.dealing.soldIn",
