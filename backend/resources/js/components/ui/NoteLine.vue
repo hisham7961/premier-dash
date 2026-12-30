@@ -3,7 +3,8 @@
  * What changes how something is read, in sight: whole sentences, one after another, as many as have room in four lines (two in a
  * small window), and the rest once somebody asks. A sentence is never cut, and whoever hears the page hears every one of them.
  * A note that is longer than its place by itself is taken sentence by sentence (`lib/sentences.js`), so that it ends at a stop too;
- * a note that is an object and goes on from the one before it says so with `goesOn`.
+ * a note that is an object and goes on from the one before it says so with `goesOn`. After one that ends at no stop, a count or a
+ * name, the next begins at some distance, so that the two are never read as one sentence.
  *
  *     <NoteLine :notes="[t('...')]" />            under a heading, or under a figure
  *     <NoteLine :notes="reasons" marked>          with the mark of a note before it
@@ -29,6 +30,7 @@ const { t } = useI18n();
 const said = computed(() => [...new Set(props.notes.filter(Boolean))].flatMap((note) => (typeof note === 'string'
     ? sentencesIn(note).map((sentence, at) => ({ note: sentence, goesOn: at > 0 }))
     : [{ note, goesOn: note.goesOn === true }])));
+const isBare = (before) => typeof before?.note === 'string' && !/[.!?؟…:]["'»”)]*\s*$/.test(before.note);
 const lines = ref(null);
 const isOpen = ref(false);
 /** How many of them have room. The first always has. */
@@ -61,7 +63,7 @@ watch(said, measure, { flush: 'post' });
   <div v-if="said.length > 0" class="note" :class="{ 'note--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
     <div ref="lines" class="note__lines">
-      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn, 'note__apart': !goesOn && isBare(said[at - 1]) }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
       <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
         {{ t(isOpen ? 'app.less' : 'app.more') }}
       </button>
@@ -77,6 +79,7 @@ watch(said, measure, { flush: 'post' });
 .note__lines p + p { margin-inline-start: var(--space-1); }
 /* A sentence that goes on in the same note follows at the width of a word. */
 .note__lines p + p.note__goesOn { margin-inline-start: 0; }
+.note__lines p + p.note__apart { margin-inline-start: var(--space-4); }
 .note__lines:not(.note__lines--all) > .note__later { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .note--open .note__lines { max-inline-size: 70ch; }
 /* Opened, each note begins a line of its own, and the sentences of one note stay together. */
