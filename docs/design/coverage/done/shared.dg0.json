@@ -10,6 +10,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Seen on orders, purchase orders and deliveries: the field says by what the rows stand and the arrow beside it turns them. Every order it offers was asked of the server when pressed, and it takes no more room than the state before it."
     }
   },
   "part:FreshnessBanners": {
