@@ -117,15 +117,15 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
-- finding, `pages/legal/PricingFilesPage.vue:65`: "Files nobody has approved" (1 lines)
+- finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:225`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
-- finding, `pages/legal/TaxMattersPage.vue:101`: "A record is missing" (1 lines)
+- finding, `pages/legal/TaxMattersPage.vue:104`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:157`: "Tax on purchases, by what it was declared to be" (1 lines)
-- finding, `pages/legal/TaxWithholdingPage.vue:134`: "Tax to hold back" (1 lines)
+- finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/WriteRulePage.vue:233`: "Cases it has to pass" (1 lines)
 - finding, `pages/strategy/fetch/ReadPage.vue:97`: "The last {n} versions" (17 lines)
@@ -348,15 +348,15 @@ Built of the new parts, and not finished:
 - `web:legal.taxReconciliation`: finding ×1, paper ×2; first pages/legal/TaxReconciliationPage.vue:157
 - `web:legal.taxWorkings`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.taxAlternatives`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:134
+- `web:legal.withholding`: finding ×1, paper ×1; first pages/legal/TaxWithholdingPage.vue:135
 - `web:legal.taxStanding`: paper ×1; first components/layout/LeadArea.vue:143
-- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:101
+- `web:legal.taxMatters`: finding ×1, paper ×1; first pages/legal/TaxMattersPage.vue:104
 - `web:legal.outside`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.industry-coverage`: finding ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.by-country`: paper ×5; first pages/legal/DealingsPage.vue:241
 - `web:legal.presence`: paper ×1; first components/legal/crossBorder/PresenceRows.vue:54
-- `web:legal.transfer-pricing`: finding ×1, paper ×1; first pages/legal/PricingFilesPage.vue:65
+- `web:legal.transfer-pricing`: finding ×1, paper ×1; first pages/legal/PricingFilesPage.vue:66
 - `web:legal.treaties`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.reports`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.filing.adjustments`: paper ×1; first components/layout/LeadArea.vue:143
