@@ -53,7 +53,7 @@ const facts = computed(() => {
 .came__figures { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-7); margin: 0; }
 .came__figures dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .came__figures dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.came__figures .came__first dd { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: 300; color: var(--text); }
+.came__figures .came__first dd { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--text); }
 .came > :not(:first-child) { justify-self: stretch; }
 .came__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

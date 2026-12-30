@@ -753,6 +753,50 @@
       "on": "2026-12-30"
     }
   },
+  "part:strategy/guard/IncidentDays": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: a lane for each guardian with a strand from the day an incident opened to the day it was found last, dotted since; the row pointed at lights its strand"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentFirst": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the gravest incident that nobody has, with the act that takes it here and the names of the next three nobody has"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/IncidentRows": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: rows under one heading for each gravity, so that no row repeats it; what most agree on stands once at the foot"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/guard/RemedyTracks": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "New: the steps of every remedy under the same five names, with its day and who does it at the end of the row"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/markets/EntryAsks": {
     "rethought": {
       "by": "ds2",
@@ -1023,6 +1067,19 @@
       "on": "2026-12-30"
     }
   },
+  "web:strategy.analysis": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What do we have and lack here, what weighs most, and what was found that nobody decided on?",
+      "leads": "The points on one stem, larger where they weigh more; the first suggestion of the figures on lime",
+      "why": "Places and points were a list with acts in each row; they became one drawing, one point is read beside it, and suggestions moved to where they are decided"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "web:strategy.capitalOption": {
     "rethought": {
       "by": "ds2",
@@ -1088,6 +1145,22 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    }
+  },
+  "web:strategy.incidents": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What is broken, since when, and which of it has nobody?",
+      "leads": "The open incidents as strands along the days to today, in a lane for each guardian, beside the gravest that nobody has",
+      "why": "The table of six columns became a drawing of days and rows set off by how grave they are; the state moved to the bar, and who has it and when to act are said once under the rows unless one differs"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:IncidentsPage": "Guardian, gravity and whose stand at the head of the rows; the state is a pill of the bar, and a lane leads to the rows of its guardian"
     }
   },
   "web:strategy.initiatives": {
@@ -1298,6 +1371,22 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
+    }
+  },
+  "web:strategy.remedies": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What did we set in motion against the incidents, how far is it, and when is its next day?",
+      "leads": "Each remedy as a way of five steps in the same places, with the bead where it stands now",
+      "why": "The columns for state and next day became one way per remedy, whole up to where it stands; a refused or dropped one breaks off there, and a light one begins at the work"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:RemediesPage": "Both choices, the state and whose they are, are pills of the bar and leave the page to the ways"
     }
   }
 }

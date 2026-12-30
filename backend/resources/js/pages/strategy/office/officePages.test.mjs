@@ -41,18 +41,13 @@ test('the tower answers its four questions, and what is not known stands apart f
     view.close();
 });
 
-test('the tower is asked before anything else that stands on its page, and what stands under it once it has answered or failed', async () => {
+test('the tower is asked before anything else that stands on its page, and what stands under it right behind it', async () => {
     const under = ['strategic-health', 'guard', 'opportunities/board', 'objectives', 'decisions'].map((part) => `/strategy/companies/7/${part}`);
-    const askedUnder = (view) => under.filter((address) => view.asked.some(({ path }) => path === address));
-
-    const waits = await open('/strategy?entity=7', { [`${AT}/tower`]: NOT_YET });
-    assert.ok(waits.asked.some(({ path }) => path === `${AT}/tower`));
-    assert.deepEqual(askedUnder(waits), []);
-    waits.close();
-
-    for (const answer of [read('office-tower'), refused(500, { message: 'Broken.' })]) {
+    for (const answer of [NOT_YET, read('office-tower'), refused(500, { message: 'Broken.' })]) {
         const view = await open('/strategy?entity=7', { [`${AT}/tower`]: answer });
-        assert.deepEqual(askedUnder(view), under);
+        const paths = view.asked.map(({ path }) => path);
+        for (const address of under) assert.ok(paths.indexOf(address) > paths.indexOf(`${AT}/tower`), address);
+        assert.ok(paths.includes(`${AT}/tower`));
         view.close();
     }
 });
