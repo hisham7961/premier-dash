@@ -188,3 +188,26 @@ test('what failed in days that are over is a loss and no call for somebody', () 
     assert.deepEqual(opening.beside.map(({ key, hue }) => [key, hue]), [['failed_share', 'coral']]);
     assert.deepEqual(opening.strip.map(({ key }) => key), ['failed']);
 });
+
+test('a line of the days to come begins at what there is today, and only where that is known', () => {
+    const line = { key: 'closing', title: said('On documents'), values: ['-4', '-5', '-6'].map((value) => money(value)) };
+    const parts = (opening) => [
+        { kind: 'figures', key: 'at_a_glance', title: said('At a glance'), says: null, tiles: [{ key: 'opening', title: said('Cash in the books'), value: opening, course: [], link: null }, { key: 'restricted', title: said('Restricted'), value: money('1'), course: [], link: null }] },
+        { kind: 'course', key: 'course', title: said('The next weeks'), says: null, every: 'week', steps: ['2027-01-02', '2027-01-09', '2027-01-16'], lines: [line] },
+    ];
+    assert.equal(composed(parts(money('6')), 'treasury.ahead').opening.drawing.begins.key, 'opening');
+    assert.equal(composed(parts({ state: 'unavailable', value: null }), 'treasury.ahead').opening.drawing.begins, undefined);
+    assert.equal(composed(parts(money('6')), 'treasury.movements').opening.drawing.begins, undefined);
+});
+
+test('a figure that lies within another is drawn in its block, and never where it is more or of another unit', () => {
+    const tile = (key, value) => ({ key, title: said(key), value, course: [], link: null });
+    const parts = (byNow) => [{ kind: 'figures', key: 'pace', title: said('Pace'), says: null, tiles: [tile('spent', money('9')), tile('planned', money('20')), tile('by_now', byNow), tile('left', money('11')), tile('would_end', money('18'))] },
+        { kind: 'course', key: 'days', title: said('Day by day'), says: null, every: 'day', steps: ['2026-12-01', '2026-12-02', '2026-12-03'], lines: [{ key: 'spent', title: said('Spent'), values: ['3', '6', '9'].map((value) => money(value)) }] }];
+    const { beside, strip } = composed(parts(money('15')), 'marketing.budget').opening;
+    const planned = beside.find(({ key }) => key === 'planned');
+    assert.equal(planned.part.share, 75);
+    assert.equal(planned.part.tile.key, 'by_now');
+    assert.ok(![...beside, ...strip].some(({ key }) => key === 'by_now'));
+    for (const other of [money('21'), money('15', 'USD')]) assert.ok(!composed(parts(other), 'marketing.budget').opening.beside?.some(({ part }) => part));
+});

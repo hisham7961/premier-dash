@@ -130,6 +130,8 @@ const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.
 const asExceptions = computed(() => grid.value.columns.slice(1).filter((column) => column.type === 'words' && !column.is_main && grid.value.usual[column.key] !== undefined && !ordersBy(column)));
 /** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. */
 const A_LINE = 28;
+/** A state has its sign and its ground beside the word: half a line of a phone holds so many. */
+const A_CHIP = 16;
 /** Names of more than a line, beside columns enough to press them: the name keeps the width of a line, and the table runs sideways before a name stands in six. */
 const hasLongNames = computed(() => props.block.columns.length > 4 && Math.max(0, ...lettersOf(props.block.columns[0])) > A_LINE);
 const asNotes = computed(() => {
@@ -204,7 +206,7 @@ const ofOne = computed(() => (isOne.value ? props.block.columns.slice(1).filter(
     if (cell === null || cell === undefined) return false;
 
     return !(type === 'figure' && toldAbove?.value.some((tile) => tile.key === key && isAvailable(cell) && tile.value?.value === cell.value));
-}).map((column) => ({ ...column, label: sentenceOf(column.title, locale.value), isLong: column.type === 'words' && (textOf(column, props.block.rows[0].cells[column.key]) ?? '').length > A_LINE })) : []));
+}).map((column) => ({ ...column, label: sentenceOf(column.title, locale.value), isLong: ['words', 'state'].includes(column.type) && (textOf(column, props.block.rows[0].cells[column.key]) ?? '').length > (column.type === 'state' ? A_CHIP : A_LINE) })) : []));
 /** Rows that are worked through one by one are read beside their list, where there is room for both. */
 const isWorked = computed(() => view !== null && isTight?.value === false && READ_ONE_BY_ONE.includes(`${view}/${props.block.key}`));
 const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((column) => {
@@ -220,6 +222,13 @@ const isNames = computed(() => asNotes.value.length === 0 && props.block.rows.le
 const areShort = computed(() => isNames.value && Math.max(...lettersOf(props.block.columns[0])) <= 12);
 /** What every name here has alike is said once over them, and not once beside each. */
 const besideNames = computed(() => (isNames.value && columns.value[1] ? new Set(rows.value.map((row) => written(row[columns.value[1].key], { t, tn, locale: locale.value }))) : new Set()));
+/** In how many systems a thing is known is no figure about it: said once in words. */
+const allNames = computed(() => {
+    const [column] = columns.value.slice(1), metric = rows.value[0]?.[column?.key];
+    if (/\.origins$/.test(props.block.columns.find(({ key }) => key === column?.key)?.title.key ?? '') && placeOf(metric) !== null) return tn('enterprise.ground.eachKnownIn', placeOf(metric), { n: written(metric, { t, tn, locale: locale.value }) });
+
+    return t('enterprise.ground.everyRow', { label: column.label, value: [...besideNames.value][0] });
+});
 const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
 /** A row is called by its first cell. */
 const nameOf = (cells) => {
@@ -243,7 +252,7 @@ const nameOf = (cells) => {
     <template v-else-if="isNames">
       <div v-if="orders.length > 1 || columns[1]" class="rows__over">
         <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
-        <span v-if="columns[1]" :aria-hidden="besideNames.size === 1 ? null : 'true'">{{ besideNames.size === 1 ? isolateFigures(t('enterprise.ground.everyRow', { label: columns[1].label, value: [...besideNames][0] })) : columns[1].label }}</span>
+        <span v-if="columns[1]" :aria-hidden="besideNames.size === 1 ? null : 'true'">{{ besideNames.size === 1 ? isolateFigures(allNames) : columns[1].label }}</span>
       </div>
       <ul class="rows__names" :class="{ 'rows__names--short': areShort }"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi :dir="runs(textOf(columns[0], row[columns[0].key]), locale)">{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
     </template>

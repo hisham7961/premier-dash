@@ -26,7 +26,7 @@ const TAKES = {
     BarList: ['rows', 'currency', 'decimals', 'labelKey', 'secondaryKey', 'countKey', 'countLabel', 'emptyText'],
     Sparkline: ['values', 'width', 'height', 'colour', 'label'],
     StepGraph: ['columns', 'edges', 'label'],
-    'enterprise/CourseChart': ['steps', 'every', 'lines', 'marks', 'band', 'label', 'height'],
+    'enterprise/CourseChart': ['steps', 'every', 'lines', 'marks', 'band', 'begins', 'label', 'height'],
     'strategy/ScatterPlot': ['points', 'across', 'up', 'groups', 'extra', 'label', 'height'],
 };
 

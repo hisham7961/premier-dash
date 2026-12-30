@@ -44,6 +44,11 @@ class EnterpriseDesk extends CenterDesk {
     ...?more,
   });
 
+  /// The address of an act on what is seen. The door of the center reads whose it is from the address and
+  /// never from what is sent, so the companies stand there.
+  String actAt(String path) =>
+      companies.isEmpty ? at(path) : '${at(path)}?companies=${companies.join(',')}';
+
   @override
   String toString() => '/enterprise/${companies.join(',')}?$view';
 }

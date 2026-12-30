@@ -110,11 +110,10 @@ class ViewsRepository {
 
   /// A file of the answer to the same question: `{status, format, download_url, …}`.
   Future<Json> file(String view, Json question) async => mapOf(
-    (await _desk.post('views/$view/file', {
-      ..._desk.view,
-      ...question,
-      'companies': _desk.companies.join(','),
-    }))['data'],
+    (await _desk.api.post(
+      _desk.actAt('views/$view/file'),
+      body: {..._desk.view, ...question},
+    ))['data'],
   );
 }
 

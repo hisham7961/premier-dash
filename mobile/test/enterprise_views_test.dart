@@ -430,8 +430,11 @@ void main() {
       await screen.tap('Make a file');
       await screen.tap('Make a file');
 
-      final sent = screen.asked.lastWhere((one) => one.method == 'POST').body as Map;
-      expect(sent, containsPair('companies', '1'));
+      final posted = screen.asked.lastWhere((one) => one.method == 'POST');
+      final sent = posted.body as Map;
+      // The door of the center reads whose it is from the address alone.
+      expect(posted.query['companies'], '1');
+      expect(sent.keys, isNot(contains('companies')));
       expect(sent, containsPair('format', 'pdf'));
       expect(sent, containsPair('locale', 'en'));
       expect(sent, containsPair('source', '5'));
