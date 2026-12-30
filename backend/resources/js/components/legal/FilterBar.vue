@@ -15,6 +15,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
+import { foldAtWidth } from '../../lib/foldAtWidth.js';
 import { useFilterBar } from '../../composables/useNarrowing.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -48,15 +49,15 @@ function isUnread(input) {
     pen.font = `${drawn.fontWeight} ${drawn.fontSize} ${drawn.fontFamily}`;
     return pen.measureText(input.placeholder).width > input.clientWidth - parseFloat(drawn.paddingInlineStart) - parseFloat(drawn.paddingInlineEnd);
 }
-let tooNarrow = 0;
+const room = foldAtWidth();
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
 function measure() {
     const el = bar.value;
     if (!el?.clientWidth || isOpen.value) return;
-    if (isFolded.value) { if (el.clientWidth > tooNarrow) isFolded.value = false; return; }
+    if (isFolded.value) { if (room.hasRoom(el.clientWidth)) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
-    if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { tooNarrow = el.clientWidth; isFolded.value = true; }
+    if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { room.fold(el.clientWidth); isFolded.value = true; }
 }
 let sized = null;
 onMounted(() => {
