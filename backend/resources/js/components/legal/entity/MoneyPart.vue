@@ -113,7 +113,8 @@ const there = computed(() => (calendar.data.value?.meta.years_of_places ?? []).m
 .year__span { margin: var(--space-1) 0 0; font-size: var(--type-2); color: var(--text-2); }
 .year__why { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); }
 .year__there { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.year__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-1); margin-block-start: auto; padding-block-start: var(--space-6); }
+/* Time runs from left to right in both languages. */
+.year__months { direction: ltr; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-1); margin-block-start: auto; padding-block-start: var(--space-6); }
 .year__months span { display: grid; gap: var(--space-2); min-width: 0; }
 .year__months small { overflow: hidden; font-size: var(--type-0); color: var(--text-3); text-align: center; white-space: nowrap; }
 .year__months :deep(svg) { block-size: 72px; }
