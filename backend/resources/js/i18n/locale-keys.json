@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36524,
-    "web_count": 33646,
+    "count": 36526,
+    "web_count": 33648,
     "handset_count": 22754,
     "keys": [
         "abc.bandCount",
@@ -25679,6 +25679,7 @@
         "strategy.guard.guardian.limitsHint",
         "strategy.guard.guardian.limitsOf",
         "strategy.guard.guardian.limitsOnTheWeb",
+        "strategy.guard.guardian.limitsWithin",
         "strategy.guard.guardian.look",
         "strategy.guard.guardian.looked",
         "strategy.guard.guardian.looks",
@@ -25750,6 +25751,7 @@
         "strategy.guard.guardian.toldAll",
         "strategy.guard.guardian.turnOn",
         "strategy.guard.guardian.usual",
+        "strategy.guard.guardian.usualLimit",
         "strategy.guard.guardian.version",
         "strategy.guard.guardian.versions",
         "strategy.guard.guardian.watches",

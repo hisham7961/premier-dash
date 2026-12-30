@@ -74,12 +74,12 @@ const choices = (all) => all.map((each) => ({ value: each.code, label: said(each
 const open = ref(null);
 const why = computed(() => [{ key: 'because', type: 'choice', label: t('strategy.fetch.site.because'), required: true, options: choices(one.value.reasons) }]);
 const field = (key, type, more = {}) => ({ key, type, label: t(`strategy.fetch.site.fields.${key}`), ...more });
-const usual = computed(() => ({ hint: t('strategy.fetch.site.emptyIsUsual') }));
+const usual = computed(() => ({ hint: t('strategy.fetch.site.emptyIsUsual'), rest: true }));
 const rules = computed(() => [
     field('kind', 'choice', { required: true, options: choices(one.value.kinds) }),
     field('publisher', 'text'),
-    field('licence', 'text'),
-    field('terms_address', 'text', { placeholder: 'https://' }),
+    field('licence', 'text', { rest: true }),
+    field('terms_address', 'text', { placeholder: 'https://', rest: true }),
     field('seconds_between', 'number', usual.value),
     field('pages_a_day', 'number', usual.value),
     field('keep_days', 'number', usual.value),
@@ -127,9 +127,9 @@ const TONES = { open: 'positive', paused: 'warning', excluded: 'neutral' };
         <DataTable :columns="columns" :rows="visits" :state="visits.length === 0 ? 'empty' : 'ready'" :empty-text="t('strategy.fetch.visits.none')" />
       </PageSection>
 
-      <ActForm v-if="open === 'rules'" open size="lg" :title="t('strategy.fetch.site.change')" :action="t('app.save')" :fields="rules" :held="held" :send="keep" :said="t('strategy.fetch.saved')" @close="open = null" @done="done" />
+      <ActForm v-if="open === 'rules'" open size="lg" :title="t('strategy.fetch.site.change')" :about="one.host" :action="t('app.save')" :fields="rules" :held="held" :send="keep" :said="t('strategy.fetch.saved')" @close="open = null" @done="done" />
       <ActForm
-        v-else-if="open" open :danger="open === 'excluded'" :title="t(`strategy.fetch.site.${open === 'excluded' ? 'exclude' : 'pause'}`)" :body="t(`strategy.fetch.site.${open}Note`)"
+        v-else-if="open" open :danger="open === 'excluded'" :about="one.host" :title="t(`strategy.fetch.site.${open === 'excluded' ? 'exclude' : 'pause'}`)" :body="t(`strategy.fetch.site.${open}Note`)"
         :action="t(`strategy.fetch.site.${open === 'excluded' ? 'exclude' : 'pause'}`)" :fields="why" :send="(body) => stand({ ...body, standing: open })" @close="open = null" @done="done"
       />
     </StrategyPage>
