@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35451,
-    "web_count": 32666,
+    "count": 35456,
+    "web_count": 32671,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -21638,6 +21638,11 @@
         "record.money",
         "record.openAlone",
         "record.standing",
+        "record.step.done",
+        "record.step.here",
+        "record.step.late",
+        "record.step.none",
+        "record.step.part",
         "recordSource.companies",
         "recordSource.company",
         "recordSource.connection",

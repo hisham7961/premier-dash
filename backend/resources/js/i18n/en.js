@@ -12694,6 +12694,8 @@ export default {
         lastRead: 'Last read from Odoo',
         openAlone: 'Open on its own',
         history: 'What happened to it',
+        /* A step of its way, said to a reader who does not see its mark. */
+        step: { done: 'step done', part: 'step partly done', here: 'where it stands now', late: 'step late', none: 'step not done yet' },
     },
     recordSource: {
         company: 'Company',
