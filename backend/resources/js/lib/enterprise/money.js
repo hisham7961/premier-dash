@@ -1,5 +1,8 @@
 /* What the pages of cases and of the way of money share. */
 
+import { inOneLine } from '../bilingual.js';
+import { sentenceOf } from '../strategy/words.js';
+
 /** How a case stands: what waits for somebody, what is only late, and what is closed. */
 export const CASE_TONES = { open: 'warning', reopened: 'danger', explained: 'info', settled: 'positive', accepted: 'neutral' };
 
@@ -8,6 +11,9 @@ export const wayOf = (side, query = {}) => (side.hidden || side.gone || !side.ke
 
 /** The company a page is about stays in its links. */
 export const entityOf = (route) => (route.query.entity ? { entity: route.query.entity } : {});
+
+/** Two records by kind and name: what a window about them says it is about. */
+export const bothOf = (sides, locale) => inOneLine(sides.map((side) => [sentenceOf(side.kind?.title, locale), side.name].filter(Boolean).join(' ')), locale);
 
 /** Evidence as the list of reasons reads it: a word both sides share stands once. */
 export const asReasons = (evidence) => evidence.map(({ title, said }) => ({ code: title.key, title, ours: said, theirs: said, percent: null }));

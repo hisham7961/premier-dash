@@ -33,4 +33,5 @@ export default {
     doesNotAgree: 'Where it does not agree', onTheWay: 'On the way', whyTied: 'Why they belong together', andMore: 'And {n} more.',
     ofAll: 'of', allTied: { one: 'The one record is tied', other: 'All {n} are tied' }, tiedOf: '{tied} of {all} tied', notYetTied: { one: '1 not tied yet', other: '{n} not tied yet' }, askedTied: { one: '1 waits for an answer', other: '{n} wait for an answer' }, cannotOf: { one: '1 record', other: '{n} records' }, noneIn: 'Nothing in {currency}',
     tiedSay: 'of {all} records are tied to what comes before or after them.', besideTitle: 'Beside the way', nothingAskedMeans: 'Once a connected source tells of orders, payments or movements of an account, this shows how far each is tied to the next.', daysOf: 'From {from} to {to}', chainKey: 'Whole is tied, hatched is not tied yet, an outline has nothing it could be tied to.',
+    askedHere: 'is asked', showMore: 'Show {n} more', showFewer: 'Show fewer',
 };
