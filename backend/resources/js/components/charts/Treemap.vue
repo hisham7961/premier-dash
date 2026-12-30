@@ -82,7 +82,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 .land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: var(--corner-inner); background: color-mix(in oklab, var(--b) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
 .land__tile.is-toned { background: linear-gradient(165deg, color-mix(in oklab, var(--b) 88%, var(--a)), var(--b)) padding-box; color: var(--ink-b); }
 .land__tile.is-strong { color: var(--ink-b); }
-.land__tile.is-away { opacity: 0.55; }
+.land__tile.is-away { filter: saturate(0.55); }
 .land__tile p { margin: 0; padding: 0 15px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
 .land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: calc(var(--lines) + 1); }
 .land__tile p:first-child { padding-block-start: 11px; font-weight: var(--weight-word); }

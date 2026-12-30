@@ -3,11 +3,15 @@
 import AnalysisChart from '../../../backend/resources/js/components/AnalysisChart.vue';
 import BarList from '../../../backend/resources/js/components/BarList.vue';
 import ForecastChart from '../../../backend/resources/js/components/ForecastChart.vue';
+import ProgressBar from '../../../backend/resources/js/components/ProgressBar.vue';
+import Stretch from '../../../backend/resources/js/components/marks/Stretch.vue';
 import Sparkline from '../../../backend/resources/js/components/Sparkline.vue';
 import StepGraph from '../../../backend/resources/js/components/StepGraph.vue';
 import TrendChart from '../../../backend/resources/js/components/TrendChart.vue';
 import WaterfallChart from '../../../backend/resources/js/components/WaterfallChart.vue';
 import CourseChart from '../../../backend/resources/js/components/enterprise/CourseChart.vue';
+import Progression from '../../../backend/resources/js/components/ui/Progression.vue';
+import ChartFigure from '../../../backend/resources/js/components/strategy/ChartFigure.vue';
 import ScatterPlot from '../../../backend/resources/js/components/strategy/ScatterPlot.vue';
 import { L, customers, dice, fall, kinds, longDays, names, net } from '../figures.js';
 
@@ -43,6 +47,10 @@ const graph = { columns: [{ key: 1, title: L('في البداية', 'At once'), 
     <div class="g__tile" data-wide="4"><h3>BarList</h3><BarList :rows="customers" label-key="name" secondary-key="note" currency="KWD" :decimals="3" /></div>
     <div class="g__tile" data-wide="8"><h3>WaterfallChart</h3><WaterfallChart :steps="fall.map(({ key, name, value, sign }) => ({ id: key, label: name, value, sign }))" currency="KWD" :decimals="3" :label="base.label" /></div>
     <div class="g__tile" data-wide="4"><h3>Sparkline</h3><p>184,250.750 <Sparkline :values="net.map(({ value }) => value)" :label="base.label" /></p><p>12 <Sparkline :values="[4, 9, null, 7, 7, 3, 8, 12]" /></p><p><Sparkline :values="[]" /></p></div>
+    <div class="half"><ChartFigure :title="L('سعر منافس واحد شهرًا بعد شهر', 'The price of one competitor, month by month')" :says="L('ارتفع السعر مرتين منذ مارس، ولم يرتفع سعرنا.', 'The price went up twice since March, and ours did not.')" :days="{ start: '2026-01-01', end: '2026-12-01' }" unit="KWD" :method="[L('رقم واحد لكل شهر: آخر سعر سُجّل فيه.', 'One figure for each month: the last price recorded in it.')]"><TrendChart :points="net.map(({ value }, i) => ({ bucket: at(i), value }))" currency="KWD" :decimals="3" :label="base.label" grain="month" /></ChartFigure></div>
+    <div class="g__tile" data-wide="6"><h3>ui/Progression</h3><Progression :label="L('أين وصل', 'Where it stands')" :steps="[{ key: 'a', label: L('الطلب', 'Ordered'), at: 'done' }, { key: 'b', label: L('الفوترة', 'Invoiced'), at: 'part' }, { key: 'c', label: L('التسليم إلى العميل', 'Delivered to the customer'), at: 'none' }, { key: 'd', label: L('التركيب', 'Installed'), at: 'off' }]" /></div>
+    <div class="g__tile" data-wide="6"><h3>ProgressBar</h3><p v-for="[percent, tone] in [['64', 'brand'], ['100', 'positive'], ['88', 'warning'], ['140', 'danger'], ['0', 'brand'], ['2', 'brand'], [null, 'brand']]" :key="`${percent}${tone}`" class="far"><span>{{ percent === null ? L('غير متاح', 'Not available') : `${percent}%` }}</span><ProgressBar :percent="percent" :tone="tone" /></p></div>
+    <div class="g__tile" data-wide="6"><h3>marks/Stretch</h3><p v-for="[look, name] in [['full', L('ما يسري', 'Holds')], ['open', L('خطة أو تقدير', 'A plan or an estimate')], ['unknown', L('غير متاح', 'Not available')], ['empty', L('لا شيء هنا', 'Nothing here')], ['rest', L('ما يقاس عليه', 'What it is measured against')]]" :key="look" class="far"><span>{{ name }}</span><Stretch :look="look" hue="teal" :style="{ blockSize: '20px', inlineSize: look === 'full' ? '100%' : '62%' }" /></p></div>
     <div class="g__tile" data-wide="6"><h3>enterprise/CourseChart</h3><CourseChart :steps="weeks" every="week" :lines="lines" :band="band" :marks="[{ at: 4, number: 1 }, { at: 9, number: 2 }]" :label="L('المهام في الأسبوع', 'Tasks in a week')" /></div>
     <div class="g__tile" data-wide="6"><h3>strategy/ScatterPlot</h3><ScatterPlot :points="names.map((name, i) => ({ key: i, name, across: String(4 + i * 31 % 97), up: i === 5 ? null : String(12 + i * 17 % 29), group: i % 2 }))" :groups="[{ key: 0, label: L('ندخلها', 'We enter') }, { key: 1, label: L('ننتظر', 'We wait') }]" :across="{ label: L('حجم السوق', 'Size of the market'), kind: 'number' }" :up="{ label: L('الهامش', 'Margin'), kind: 'percent', line: 20, lineLabel: L('الهدف', 'Goal') }" :label="L('الأسواق', 'Markets')" /></div>
     <div class="g__tile" data-wide="12"><h3>StepGraph</h3><StepGraph v-bind="graph" :label="L('الخطوات', 'The steps')"><template #default="{ node }"><p class="box">{{ node.key }}</p></template></StepGraph></div>
@@ -50,5 +58,8 @@ const graph = { columns: [{ key: 1, title: L('في البداية', 'At once'), 
 </template>
 <style scoped>
 h3 { margin: 0 0 var(--space-3); color: var(--text-3); font-size: var(--type-0); font-weight: 500; }
+.half { grid-column: span 6; min-inline-size: 0; }
+@media (max-width: 900px) { .half { grid-column: span 12; } }
 .box { margin: 0; padding: var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
+.far { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); align-items: center; gap: var(--space-4); margin: 0; padding-block: var(--space-2); font-size: var(--type-1); }
 </style>

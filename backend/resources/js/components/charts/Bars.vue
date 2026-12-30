@@ -155,7 +155,8 @@ watch(lines, () => {
     .bars__row { row-gap: var(--space-2); padding-block: var(--space-2); }
     .bars__mark { align-self: start; padding-block-start: 2px; }
     .bars__track { grid-column: name / -1; grid-row: 2; block-size: 12px; }
-    .bars__nought { position: absolute; inset-block: -13px; inline-size: 1.5px; background: var(--rest-lit); }
-.bars__was { inset-block: -3px; }
+    .bars__was { inset-block: -3px; }
+    /* In a list of parts the mark is the first sign of its name and stands on its line. */
+    .is-parts .bars__mark { align-self: center; padding: 0; }
 }
 </style>
