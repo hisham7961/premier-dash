@@ -26,3 +26,4 @@ Meant: the picture opens with the priority as `ScoreRose` over the way (`StageBa
 
 ## Proofs
 RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
+RUN 52743012526 (partners, partner, opportunities) was handed over; nobody has read its words yet. Its likely lines: the columns `owner` and `places` of the two lists and the board of cards.
