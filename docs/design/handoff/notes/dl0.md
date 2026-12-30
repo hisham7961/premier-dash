@@ -1,6 +1,6 @@
 # dl0, judged: the front rooms of the law
 
-- `overview`, `status`, `duty`, `calendar`, `inbox`, `inbox.everybody`, `approvals`, `outside` and `workspace` are looked at and judged; `calendar` is unchanged.
+- `overview`, `status`, `duty`, `calendar`, `inbox`, `inbox.everybody`, `approvals`, `outside` and `workspace` are looked at and judged.
 - Each head draws its own list and no two neighbours alike: beads on rows (tower), beads by standing (status) and by kind (inbox), shelves by time (everybody), a band by age (approvals), a band of the period (duty), one line of counts (outside).
 - The drawing of a head stands only where more than one kind, time or age holds something. One piece of work gets a low head.
 - Shared in the centre: `layout/RecordHead` measures its corner for every centre; `LegalRegister` takes `opening`, and says `line` where another piece leads the page.
@@ -13,3 +13,10 @@
 - The steps of a review and of a run are closed lines with their counts; a step of a review that did not come to its end stands open.
 - `LegalRegister` passes `#drawing` on to `Register`.
 - The refusal of a closing, a payment on a fine, taking a payment off it and moving a fine to a tax were looked at with a changed answer of the server in the browser, since the example data holds none in that state.
+- Of the tower's two blocks of matters the late one stands beside the confirmed breaches and the waiting one has a row of its own; `Waits` sets its matters beside each other by the room it has.
+- An address with `?entity=all` is read as no entity chosen (`useAcrossEntities`), so a link from a list over all companies opens the calendar and both lists of work.
+- While a page comes, or cannot, `PageComing` stands in its place with the height of its own lead (`--coming-lead`). On `risks` and `cases`, which ask twice, what fails in both is said once.
+- Where a reader may not see amounts, the lime of `risks` is led by how long ago the day was. A withheld conclusion on `reviews` has no counts, since the server sends empty lists for it.
+- A request on `approvals` has one press, at the end of its row.
+- A folded row of a table lets its name wrap even where the column is kept on one line elsewhere, and an amount known between two bounds wraps too.
+- `late` in the old clothes is excused in the lines of the pages that are led by a word, a day or a name.
