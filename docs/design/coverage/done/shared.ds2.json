@@ -134,6 +134,19 @@
       "on": "2026-12-30"
     }
   },
+  "filter:PapersPage": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The state of the papers is one more pill of the bar beside the company, so that no row of tabs stands between the bar and the first paper.",
+      "question": "Do I want to see all papers, or only drafts, those that wait, or the approved ones?",
+      "leads": "All of them; the state that is chosen stands as a pill beside the company"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "part:strategy/chances/ChanceBasis": {
     "rethought": {
       "by": "ds2",

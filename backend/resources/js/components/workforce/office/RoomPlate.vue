@@ -70,5 +70,5 @@ const told = computed(() => [isCounted.value ? t('workforce.office.atWorkOf', { 
     .plate--room .plate__name { max-width: 100%; overflow: visible; }
 }
 /* Over a very small one the name has to do: the count is told where the room is opened, and to whoever hears the plate. */
-@container (max-width: 560px) { .plate--room { max-width: 104px; padding-block: 0; } .plate--room .plate__count { display: none; } }
+@container (max-width: 560px) { .plate--room { justify-content: center; max-width: 104px; min-block-size: 24px; padding-block: 0; } .plate--room .plate__count { display: none; } }
 </style>

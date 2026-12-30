@@ -106,10 +106,14 @@ String initialsOf(String name) {
 /// its corner, a colleague a round one: told by the shape, and never by the colour alone. It says nothing
 /// aloud, because the name always stands beside it.
 class WhoFace extends StatelessWidget {
-  const WhoFace(this.who, {super.key, this.size = 40});
+  const WhoFace(this.who, {super.key, this.size = 40, this.isMarked = true});
 
   final Somebody who;
   final double size;
+
+  /// Bears the mark of an AI employee. Where all that stand together are of one kind, that is said once and not on
+  /// every face.
+  final bool isMarked;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +147,7 @@ class WhoFace extends StatelessWidget {
                       errorBuilder: (_, _, _) => initials,
                     ),
             ),
-            if (who.isAi)
+            if (who.isAi && isMarked)
               PositionedDirectional(
                 end: -4,
                 bottom: -4,

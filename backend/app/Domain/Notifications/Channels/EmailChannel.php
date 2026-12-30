@@ -68,11 +68,14 @@ final class EmailChannel implements Channel
         $address = (string) $recipient->email;
         // The sentence of the type, as a push carries it. A mailbox is read on a lock screen, is
         // forwarded, and is searched by people who hold none of this platform's permissions.
-        $text = NotificationTypes::pushTextFor((string) $notification->type, $this->localeFor($recipient));
+        $locale = $this->localeFor($recipient);
+        $text = NotificationTypes::pushTextFor((string) $notification->type, $locale);
+        // The same words laid out, for whoever reads mail that way. The way in it leads to the door.
+        $laidOut = view('letters.notice', [...$text, 'locale' => $locale, 'address' => (string) config('app.url')])->render();
 
         try {
-            $sent = Mail::raw($text['body'], static function (Message $message) use ($address, $text): void {
-                $message->to($address)->subject($text['title']);
+            $sent = Mail::raw($text['body'], static function (Message $message) use ($address, $text, $laidOut): void {
+                $message->to($address)->subject($text['title'])->html($laidOut);
             });
         } catch (Throwable $e) {
             return [DeliveryAttempt::failed(Redactor::string($e->getMessage()), retryable: true)];

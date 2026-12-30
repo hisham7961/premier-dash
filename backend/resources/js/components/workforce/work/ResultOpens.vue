@@ -13,6 +13,7 @@ import WhoLine from '../shared/WhoLine.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -29,6 +30,8 @@ const word = (key, values) => t(`workforce.work.result.${key}`, values);
 const say = (line) => isolateFigures(inLocale(line, 'text', locale.value));
 const n = (value) => formatNumber(value, { locale: locale.value });
 
+const isSmall = useNarrow('row');
+const isFigureFirst = computed(() => isSmall.value && props.leading !== null);
 const MOST = 6;
 const name = (called) => (called !== null && typeof called === 'object' ? saidIn(called, locale.value) ?? called.title : String(called ?? ''));
 const day = (value) => formatDate(value, locale.value);
@@ -39,13 +42,15 @@ const part = computed(() => (props.drawn && !props.drawn.isTime && props.drawn.r
 
 <template>
   <div class="opens">
-    <div class="opens__who"><WhoLine :who="result.who" :size="44" /><SinceWhen :on="result.at" /></div>
+    <!-- On a phone the figure stands over who made it, so that it is in sight without a move. -->
+    <div v-if="!isFigureFirst" class="opens__who"><WhoLine :who="result.who" :size="44" /><SinceWhen :on="result.at" /></div>
     <div v-if="leading" class="opens__figure">
       <p class="opens__label">{{ isolateFigures(saidIn(leading.label, locale)) }}</p>
       <p class="opens__value big"><ResultValue :value="leading" /></p>
       <p v-if="leading.as_of" class="opens__label">{{ isolateFigures(`${word('asOf')} ${formatDate(leading.as_of, locale)}`) }}</p>
       <div v-if="leading.was" class="opens__was"><Pair :now="leading.value" :before="leading.was.value" :hue="leading.hue" :open="leading.estimated" /><p>{{ word('before') }} <ResultValue :value="leading.was" />{{ ' ' }}<span v-if="leading.was.as_of">{{ isolateFigures(day(leading.was.as_of)) }}</span></p></div>
     </div>
+    <div v-if="isFigureFirst" class="opens__who"><WhoLine :who="result.who" :size="44" /><SinceWhen :on="result.at" /></div>
     <div v-if="lines.length > 0" class="opens__lines"><p v-for="(line, at) in lines" :key="at" :class="{ 'opens__first': at === 0 && !leading }">{{ say(line) }}</p></div>
     <div v-if="drawn" class="opens__drawing">
       <p class="opens__label"><strong>{{ isolateFigures(drawing) }}</strong>{{ ' ' }}<span v-if="part">{{ isolateFigures(part) }}</span><span v-if="drawn.isUnsure">{{ word('estimated') }}</span></p>
@@ -68,5 +73,5 @@ const part = computed(() => (props.drawn && !props.drawn.isTime && props.drawn.r
 .opens__lines { display: grid; gap: var(--space-2); max-width: 64ch; font-size: var(--type-2); line-height: var(--leading-read); }
 .opens__first { font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .opens__drawing { display: grid; gap: var(--space-3); min-width: 0; }
-@media (max-width: 640px) { .opens__value { font-size: var(--type-5); } .opens__first { font-size: var(--type-4); } }
+@media (max-width: 640px) { .opens__value { font-size: var(--type-5); } .opens__figure > .opens__label:first-child { margin-block-start: calc(-1 * var(--space-2)); } .opens__first { font-size: var(--type-4); } }
 </style>

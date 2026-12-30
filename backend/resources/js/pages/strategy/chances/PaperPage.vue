@@ -1,7 +1,7 @@
 <script setup>
 /*
- * One feasibility paper. What it lacks and whether what was asked is met stand first, then the ways beside each
- * other, the money of the chosen one month by month, and everything it takes. A version is never changed: a
+ * One feasibility paper, read for what it wants decided: whether its conditions are met or what it lacks leads, and beside it where the paper
+ * stands and the next step. Then what it says in short and its ways, the money of the chosen one month by month, and everything it takes. A version is never changed: a
  * new one is written part by part and tried on the server after each part, and kept only when somebody says so.
  */
 import { computed, ref, watch } from 'vue';
@@ -10,16 +10,19 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PaperMoney from '../../../components/strategy/chances/PaperMoney.vue';
 import PaperOutcome from '../../../components/strategy/chances/PaperOutcome.vue';
+import PaperStanding from '../../../components/strategy/chances/PaperStanding.vue';
+import PaperTake from '../../../components/strategy/chances/PaperTake.vue';
 import PaperVersions from '../../../components/strategy/chances/PaperVersions.vue';
 import PaperWays from '../../../components/strategy/chances/PaperWays.vue';
 import PaperWork from '../../../components/strategy/chances/PaperWork.vue';
 import PaperWriting from '../../../components/strategy/chances/PaperWriting.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
+import Gripping from '../../../components/layout/Gripping.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { contentOf, usePaperForms } from '../../../composables/usePaperForms.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useChanceChoices } from '../../../composables/useChanceForms.js';
@@ -74,6 +77,7 @@ const leaveOut = (list, its, name) => dialog.ask({
     send: () => takeIn({ content: { ...draft.value.content, [list]: draft.value.content[list].filter(({ key }) => key !== its.key) } }),
 });
 
+const toNewest = () => router.push({ query: { ...route.query, version: undefined } });
 const { busy, refusals, run } = useAct();
 async function keep() {
     const { name, content } = draft.value;
@@ -90,12 +94,13 @@ async function keep() {
     <StrategyPage v-if="one" :title="draft?.name ?? one.name" :subtitle="one.opportunity ? inLocale(one.opportunity, 'title', locale) : null">
       <template #actions>
         <OpenableLink v-if="one.opportunity" class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>
-        <UiButton v-if="mayWrite && !draft" @click="begin">{{ word('write') }}</UiButton>
+        <PaperTake v-if="!draft" :paper="one" />
       </template>
-      <p v-if="one.out_of_date" class="older" role="status">{{ sentenceOf(one.out_of_date, locale) }}</p>
-      <p v-if="!isNewest" class="older">{{ word('older', { n: shown.version }) }} <router-link :to="{ query: { ...route.query, version: undefined } }">{{ word('toNewest') }}</router-link></p>
-      <PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" />
-      <PaperOutcome :shown="shown" />
+      <Gripping form="step" stacked :beside-first="draft !== null" :wide="8" :rows="[210, 190]">
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('outcome')" :wide="12" :grips="grips"><PaperOutcome :shown="shown" /></Tile></template>
+        <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>
+        <Tile :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
+      </Gripping>
       <PaperWays :shown="shown" />
       <PaperMoney :shown="shown" />
       <PaperWork :shown="shown" />
@@ -107,6 +112,5 @@ async function keep() {
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.older { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--edge); border-radius: var(--corner-inner); font-size: var(--type-1); line-height: var(--leading-body); }
-.older a { font-weight: 500; color: var(--text); text-decoration-line: underline; }
+.summary { margin: 0; max-width: 60ch; font-size: var(--type-3); line-height: var(--leading-body); white-space: pre-line; }
 </style>
