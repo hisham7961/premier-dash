@@ -20,14 +20,18 @@ import { useI18n } from '../../../i18n/index.js';
 import { useTellApart } from '../../../composables/useTellApart.js';
 import NoteLine from '../../ui/NoteLine.vue';
 
-const props = defineProps({ entries: { type: Array, required: true } });
+const props = defineProps({
+    entries: { type: Array, required: true },
+    /** They stand on the page of their market, which names it. */
+    within: { type: Boolean, default: false },
+});
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.markets.entries.${key}`, values);
 const columns = computed(() => [
     { key: 'name', label: word('name'), primary: true, prose: true }, { key: 'state', label: word('state') },
     { key: 'drawn', label: word('cash') }, { key: 'lowest', label: word('lowest'), numeric: true }, { key: 'net', label: word('net'), numeric: true }, { key: 'back', label: word('back'), numeric: true }, { key: 'open', label: word('open') },
 ]);
-const about = (one) => formatFacts([asWritten(inLocale(one.market, 'name', locale.value)), word('version', { n: formatNumber(one.version, { locale: locale.value }), day: formatDate(one.changed_at, locale.value) })], locale.value);
+const about = (one) => formatFacts([props.within ? null : asWritten(inLocale(one.market, 'name', locale.value)), word('version', { n: formatNumber(one.version, { locale: locale.value }), day: formatDate(one.changed_at, locale.value) })], locale.value);
 const held = (one) => sentencesOf(one.in_the_way.map(({ said }) => said), locale.value).slice(0, 2);
 const open = (one) => (one.asks_open > 0 ? isolateFigures(tn('strategy.markets.entries.openAsks', one.asks_open)) : word('allSettled'));
 const grid = useTellApart(columns, () => props.entries, { keep: ['name', 'drawn', 'lowest', 'net', 'back'], of: (one, key) => (key === 'state' ? labelOf(one.state, locale.value) : key === 'open' ? open(one) : null) });

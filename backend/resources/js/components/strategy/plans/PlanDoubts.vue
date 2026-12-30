@@ -41,10 +41,10 @@ const assumptions = computed(() => version.value.assumptions.map((one) => ({
 
 const level = (value) => (value ? t(`strategy.parts.severity.${value}`) : word('notSaid'));
 const risks = computed(() => version.value.risks.map((one) => ({
-    key: one.key, one, name: one.text,
+    key: one.key, one, name: one.text, ...(one.likelihood && one.effect ? { across: LEVELS.indexOf(one.effect), up: LEVELS.indexOf(one.likelihood) } : {}),
     about: [word('riskIs', { likelihood: level(one.likelihood), effect: level(one.effect) }), one.answer ? word('answer', { answer: asWritten(one.answer) }) : { text: word('noAnswer'), tone: ['high', 'medium'].includes(one.effect) ? 'danger' : undefined }, one.person ? word('person', { name: asWritten(one.person.name) }) : null].filter(Boolean),
 })));
-const placed = computed(() => version.value.risks.filter((one) => one.likelihood && one.effect).map((one) => ({ key: one.key, name: one.text, across: LEVELS.indexOf(one.effect), up: LEVELS.indexOf(one.likelihood) })));
+const isDrawn = computed(() => risks.value.filter(({ up }) => up !== undefined).length > 1);
 const steps = computed(() => LEVELS.map(level));
 </script>
 
@@ -64,13 +64,12 @@ const steps = computed(() => LEVELS.map(level));
     </CenterRegion>
     <CenterRegion :title="word('risks')" :is-empty="() => risks.length === 0" :empty="word('noRisks')">
       <template v-if="forms" #actions><UiButton size="sm" :loading="forms.dialog.opening.value === 'risk'" @click="forms.risk()">{{ t('strategy.plans.form.riskAdd') }}</UiButton></template>
-      <StepMatrix v-if="placed.length > 1" class="doubts__matrix" :entries="placed" :across="t('strategy.plans.form.effect')" :up="t('strategy.plans.form.likelihood')" :across-steps="steps" :up-steps="steps" />
-      <RowList :rows="risks">
+      <component :is="isDrawn ? StepMatrix : RowList" v-bind="isDrawn ? { entries: risks, across: t('strategy.plans.form.effect'), up: t('strategy.plans.form.likelihood'), acrossSteps: steps, upSteps: steps } : { rows: risks }">
         <template v-if="forms" #acts="{ row }">
           <UiButton size="sm" variant="ghost" :aria-label="`${word('change')}: ${row.name}`" @click="forms.risk(row.one)">{{ word('change') }}</UiButton>
           <UiButton size="sm" variant="ghost" :aria-label="`${word('drop')}: ${row.name}`" @click="forms.dropRisk(row.one)">{{ word('drop') }}</UiButton>
         </template>
-      </RowList>
+      </component>
     </CenterRegion>
     <EvidenceDialog :path="opened ? `/plans/${plan.id}/evidence?key=${opened.key}&version=${version.version}` : null" :what="opened?.text ?? null" @close="opened = null" />
   </div>
@@ -78,5 +77,4 @@ const steps = computed(() => LEVELS.map(level));
 
 <style scoped>
 .doubts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.doubts__matrix { margin-block-end: var(--space-3); }
 </style>

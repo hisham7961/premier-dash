@@ -85,7 +85,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
         </FoldedPart>
       </article>
     </div>
-    <BriefLines v-if="brief.lines.length > 0" class="head__lines" :lines="brief.lines" :height="isNarrow ? 190 : named ? 320 : 190" first />
+    <BriefLines v-if="brief.lines.length > 0" class="head__lines" :lines="brief.lines" :height="isNarrow ? 190 : named ? 250 : 190" first />
     <p class="head__came-to" :class="{ 'is-alone': !gravest && figures.length === 0 }">{{ isolateFigures(sentenceOf(brief.came_to, locale)) }}</p>
     <p class="head__about"><SeverityChip v-if="brief.severity && !gravest" :severity="brief.severity" /><span>{{ isolateFigures(about) }}</span> <span>{{ isolateFigures(taken) }}</span></p>
     <div class="head__acts">
