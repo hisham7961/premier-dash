@@ -440,7 +440,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:Register.record`, `phonesheet:filters.title@risks_screen` | sheet | in it | |
 | | `phonetabs:RiskForecast.build`, `phonetabs:Register.build` | filter | in it | |
 | | `phonepart:RiskForecast`, `phonepart:RiskGrid` | part | in it | |
-| ····· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
+| r···· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
 | | `phonesheet:legal.law.tryIt` | sheet | in it | |
 | | `phonepart:StepsTaken`*, `phonepart:RuleTexts`* | part | in it | |
 | ····· | `phone:RulesScreen` | screen | screens/legal/rules_screen.dart | empty, waiting |
@@ -451,11 +451,11 @@ Counts of everything are in `web.md`.
 | | `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:CellView`, `phonepart:ScenarioPanel`, `phonepart:WhatDiffers`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`* | part | in it | |
 | ····· | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.compare` | sheet | in it | |
-| ····· | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
 | | `phonepart:ReadingLane`* | part | in it | |
-| ····· | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
+| r···· | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
 | | `phonepart:FoundSource`*, `phonepart:SourceTexts`* | part | in it | |
-| ····· | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
+| r···· | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@sources_screen` | sheet | in it | |
 | | `phonepart:LineBetween`* | part | in it | |
 | ····· | `phone:StatusScreen` | screen | screens/legal/status_screen.dart | empty, waiting |
@@ -548,7 +548,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (116 lines, 52 surfaces within them)
+## Strategy (118 lines, 52 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -557,8 +557,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:OutcomeFacts`*, `phonepart:VersionDifferences`* | part | in it | |
 | ····· | `phone:strategy/board/DecisionsScreen` | screen | screens/strategy/board/decisions_screens.dart | empty, waiting |
 | ····· | `phone:strategy/board/RequestScreen` | screen | screens/strategy/board/decisions_screens.dart, not reached: no address and no press led to it | empty, refused, waiting |
-| ····· | `phone:WarRoomScreen` | screen | screens/strategy/board/war_room_screens.dart |  |
-| ····· | `phone:SessionScreen` | screen | screens/strategy/board/war_room_screens.dart | empty |
+| r···· | `phone:WarRoomScreen` | screen | screens/strategy/board/war_room_screens.dart | empty |
+| r···· | `phone:SessionScreen` | screen | screens/strategy/board/war_room_screens.dart |  |
 | ····· | `phone:OpportunityScreen` | screen | screens/strategy/chances/opportunity_screen.dart | empty, refused |
 | ····· | `phone:strategy/chances/PapersScreen` | screen | screens/strategy/chances/papers_screens.dart | waiting |
 | ····· | `phone:strategy/chances/PaperScreen` | screen | screens/strategy/chances/papers_screens.dart | empty |
@@ -666,6 +666,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:BudgetsPart`, `phonepart:PausesPart` | part | in it | |
 | r···· | `phone:StrategyPage` | screen | screens/strategy/strategy_page.dart | empty, refused |
 | | `phonepart:SavedViews`*, `phonepart:StrategyNav` | part | in it | |
+| ····· | `phonesheet:open.title` | sheet | screens/strategy/board/session_lead.dart, on 2 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:strategy.phone.room.unsettled` | sheet | screens/strategy/board/war_room_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:sources_screens._ask` | sheet | screens/strategy/fetch/sources_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
