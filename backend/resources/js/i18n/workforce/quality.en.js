@@ -75,6 +75,7 @@ export default {
         how: 'Only the results of the work are measured. How many tasks somebody had or how long a machine was busy is no measure.', fewer: 'Too few for a share: below {n} results the counts stand alone.', none: 'No AI employee works here yet.', noDepartment: 'Without a department',
     },
     employee: {
+        how: 'How each is counted', fewer: 'Below {n} results the counts stand alone, without a share.', nothingYet: 'Nothing could be counted yet',
         version: 'Version {n}', everyVersion: 'All versions', whichVersion: 'Version', beside: 'Beside', nobody: 'Nobody', toEmployee: 'Open the page of this employee',
         besideTitle: 'Side by side', besideHow: 'Only over the kinds of work both did.', measures: 'Measures', monthsLeftOut: { one: '{n} month is not shown, because it counts work you may not open.', other: '{n} months are not shown, because they count work you may not open.' }, months: 'Month by month', monthsHow: 'Months that are over, as they were counted then.', noMonths: 'No month has been counted yet.',
         found: 'What reviews found', noneFound: 'No review has found anything.', allReviews: 'All reviews of its work', work: 'The work', results: 'Results', open: 'On its table now', median: 'Usual time for a run', models: 'Models used', modelRuns: '{model} ({n})', noModel: 'No model was used',

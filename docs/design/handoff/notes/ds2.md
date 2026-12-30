@@ -31,3 +31,4 @@
 ## Proofs
 RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
 RUN 52743012526 (partners, partner, opportunities) was handed over; nobody has read its words yet. Its likely lines: the columns `owner` and `places` of the two lists and the board of cards.
+RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 on still want reading; the first two have finished. The window `outcome` (looking back at an abandoned or finished chance) has no words yet: the invented world has no such chance to open it on.
