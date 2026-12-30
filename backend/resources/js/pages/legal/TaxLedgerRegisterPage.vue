@@ -207,7 +207,7 @@ const notes = computed(() => [
             <Tile v-if="next" v-bind="onSignal(next.row.approval ? mayDecide : mayRecord)" :title="t('legal.taxEntry.waiting')" :grips="grips">
               <p class="large"><FigureText :metric="next.metric" /></p>
               <p class="says">{{ next.name }}. {{ next.days }}</p>
-              <p class="act"><ApprovalStep :approval="next.row.approval" :may="next.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(next.row)" @carry-out="acts.approve(next.row)" /></p>
+              <p class="act"><ApprovalStep leads :approval="next.row.approval" :may="next.row.approval ? mayDecide : mayRecord" :action="t('legal.taxEntry.approve')" @ask="acts.askApproval(next.row)" @carry-out="acts.approve(next.row)" /></p>
             </Tile>
             <Tile v-else :title="t('legal.taxEntry.inForce')" hue="graphite" :grips="grips">
               <p class="large num">{{ count('carried') }}</p>
