@@ -1029,6 +1029,32 @@
    "page": "^legal\\.product-report$",
    "what": "^(word: )?(Product|المنتج)$",
    "why": "The name of the product stands right under how bad the harm was, at the head of the page, and is known for a product without the word before it."
+  },
+  {
+   "page": "^legal\\.product-report$",
+   "what": "^the link to /legal/products was called \"(الأسواق|Markets)\" and is \"(المنتجات والأسواق|Products & markets)\"$",
+   "why": "The lists of products no longer stand over a single report; the way to them is the page of the centre in the bar, which is called by its whole name."
+  },
+  {
+   "page": "^legal\\.product-(recall|report)$",
+   "what": "^\"(حالات الاسترداد|Recalls|بلاغات الضرر|Reports of harm)\" to /legal/products/(recalls|reports)$",
+   "why": "The lists of products do not stand over a single case any more; its own list is the way back over the first piece and keeps the house, and the other is one press on from there."
+  },
+  {
+   "page": "^legal\\.product-recall$",
+   "what": "^POST /legal/product-recalls/1/texts/1/withdraw\\?companies\\[\\]=1 with \\{\\}$",
+   "why": "The window that takes a draft back was opened by hand from the draft to the buyers of recall 1: it names whom it speaks to, shows the text and has its button; the tour had sent it on for approval first."
+  },
+  {
+   "page": "^legal\\.pack$",
+   "what": "^POST /legal/packs/147/versions/39/next\\?companies\\[\\]=1 with ",
+   "why": "The window of a new version was opened by hand from the row of the frame on pack 147: it says which version it begins from and has the name, the three days and both texts; without a name it is not sent."
+  },
+  {
+   "page": "^frame$",
+   "what": "^(word: )?الجمارك والتجارة في الكويت \\(مثال\\)$",
+   "after": "ابحث في المركز",
+   "why": "It is the name of a pack of rules among what the search of the centre finds; it is found there as before once its first letters are typed, and stands on the page of the pack."
   }
  ],
  "faults": [
