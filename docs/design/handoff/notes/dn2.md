@@ -15,3 +15,11 @@ Stands (part 2 of 6): `hosts` (a way through a second person for each server, th
 - The invented accounts of company 1 all say "not being read" (their connector is not in the catalogue here); company 5 shows them read: `?entity=5`. In `pd_dn2` stand two stops and two past ones of company 1, and three lengths of company 5, written in by hand to look at.
 - Acts of a reading (read now, days, compare, missing days, rows not taken in) were looked at on `source` with answers changed on their way to the browser, for no invented source offers them.
 - RUN 52741375631: source, holders, hosts, keeping, stops. Not read yet, nor are 52735696909 (catalogue, provider, connect, consent) and 52736773040 (accounts).
+
+Stands (part 3 of 6): `account` (its state over a thread for each kind of data, the next step on lime, whose right it is), with its five parts and all its dialogs.
+Not begun: `connectors`, `connector.version`, `connector.writing`. They were only read. What was seen: `connectors` holds three lists under each other (waiting, in force, being written) with the same rows; `connector.version` answers whom it asks, with which right and what differs, and has it as grey rows; the window that drops a writing does not say which.
+
+- `WhatPasses` draws `evidence` of the health of an account: teal runs through, amber late, with gaps or not read, coral broke off, an outline never came. `StepsDone`, `KeyOfAnAccount` and `ChangesOfAnAccount` belong to `account` alone. `useWhoseSource` holds the two forms of whose a source is, for `account` and `connect`.
+- `calledBy(written, name)` takes no language; a third word becomes the name.
+- What ends an account stands in the menu "More: NAME" of the bar, never in sight beside the first two acts.
+- States nobody can have here (rights beyond, a budget, a new version, a storage, an unknown word, rows not taken in) are looked at with the answers of the tests: `node /tmp/premier-v4/tmp/shots/dn2/states/look.mjs OUT.jpg 'NAME|/enterprise/integrations/accounts/1|ar-light-1440|BUTTON;BUTTON|FILE.mjs'`, with `rich.mjs`, `stor.mjs`, `runs.mjs` beside it as files; the accounts 1 to 14 of the tests are one for each state.
