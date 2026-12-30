@@ -52,7 +52,7 @@ test('every fault state reaches the reader as a word, not only as a colour', () 
         'a state carries a tone without a word',
     );
     // In the list the usual state, open, is not said; every other one is.
-    assert.match(template, /row\.is_regressed \|\| row\.state !== 'open' \? \[stateLabel\(row\)\]/);
+    assert.match(template, /row\.is_regressed \|\| row\.state !== 'open' \? \[\{ word: stateLabel\(row\), hue: /);
 
     /*
      * And a label exists for every state the server can send, including the derived one. The page

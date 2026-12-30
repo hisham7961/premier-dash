@@ -274,13 +274,18 @@ export function formatChoice(items, locale = 'en') {
     return joined(items, locale, { style: 'long', type: 'disjunction' });
 }
 
-/** A name in Latin letters stands apart in an Arabic list, or the word that joins it to the next is drawn on its wrong side. */
+/**
+ * A name in Latin letters stands apart in an Arabic list, or the word that joins it to the next is drawn on its wrong side. A list that
+ * begins with one says first that it is read from the right, for a cell that asks its first letter would turn all of it round.
+ */
 function joined(items, locale, how) {
     const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String)
         .map((item) => (locale === 'ar' && /^[A-Za-z]/.test(item) ? `\u2068${item}\u2069` : item));
 
     try {
-        return new Intl.ListFormat(locale, how).format(clean);
+        const list = new Intl.ListFormat(locale, how).format(clean);
+
+        return clean.length > 1 && list.startsWith('\u2068') ? `\u200f${list}` : list;
     } catch {
         return clean.join(', ');
     }
