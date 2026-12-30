@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1396 | 851 | 1563 | 2 |
+| Parts | 1417 | 851 | 1565 | 2 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3160 | 1624 | 3346 | 6 |
+| All | 3181 | 1624 | 3348 | 6 |
 
 15 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
-| Legal and compliance (`legal`) | 580 | 291 | 691 | 796 |
+| Legal and compliance (`legal`) | 580 | 291 | 712 | 798 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
@@ -336,16 +336,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 | ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
-## Legal and compliance (267 lines, 591 surfaces within them)
+## Legal and compliance (267 lines, 610 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `web:legal.by-country-records` | T3 Register | `/legal/cross-border/by-country/records` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····· | `web:legal.rule.write` | T7 Form and steps | `/legal/rules/packs/:pack/write`, not reached: it led to legal.pack | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.by-country-records` | T3 Register | `/legal/cross-border/by-country/records` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| | `part:legal/crossBorder/DealingLedger`* | part | in it | |
+| r···· | `web:legal.rule.write` | T7 Form and steps | `/legal/rules/packs/:pack/write`, not reached: it led to legal.pack | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:ConditionEditor.node.op`* | tabs | in it | |
 | | `dialog:legal.law.caseOf`*, `dialog:legal.law.lookAt`* | dialog | in it | |
 | | `form:WriteRulePage`* | form | in it | |
-| | `part:legal/law/CasesEditor`*, `part:legal/law/ConditionEditor`* | part | in it | |
+| | `part:legal/law/CasesEditor`*, `part:legal/law/ConditionEditor`*, `part:legal/law/RuleSoFar`*, `part:legal/law/SaidConditions`* | part | in it | |
 | r···· | `web:legal.guardrail-policy-write` | T7 Form and steps | `/legal/guardrails/policies/:policy(\d+\|new)/write` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:GuardrailPolicyForm` | filter | in it | |
 | ····· | `web:legal.pack` | T5 Record | `/legal/rules/packs/:pack` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -415,9 +416,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.filing.taxonomies.removeName`* | question | in it | |
 | | `filter:ConceptPicker` | filter | in it | |
 | | `part:legal/filings/ConceptForm`, `part:legal/filings/NamesJoined`*, `part:legal/filings/TaxonomyNames` | part | in it | |
-| ····· | `web:legal.discovery.duties` | T3 Register | `/legal/discovery/duties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.discovery.duties` | T3 Register | `/legal/discovery/duties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:WhatAppliesPage` | filter | in it | |
-| | `part:legal/duty/AnsweredDuties`, `part:legal/duty/DutyRuleLine` | part | in it | |
+| | `part:legal/duty/AnsweredDuties`, `part:legal/duty/DutyRuleLine`, `part:legal/duty/WhatWouldSettle`* | part | in it | |
 | r···· | `web:legal.inbox.everybody` | T4 Work queue | `/legal/inbox/everybody` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:EverybodysWorkPage`* | filter | in it | |
 | ····j | `web:legal.taxReconciliation` | T6 Paper | `/legal/tax-position/reconciliation` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -444,15 +445,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.product-reports` | T6 Paper | `/legal/products/reports` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.product-parties` | T3 Register | `/legal/products/parties` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.products.parties.add`, `dialog:legal.products.parties.addSite`, `dialog:legal.products.parties.addCertificate`, `dialog:legal.products.parties.withdrawTitle` | dialog | in it | |
-| ····· | `web:legal.industry-coverage` | T3 Register | `/legal/industries/coverage` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.industry-coverage` | T3 Register | `/legal/industries/coverage` | loading, error, forbidden, offline, old, off, sending, done, refused, waiting |
+| | `part:legal/industries/CoverageBoard`* | part | in it | |
 | ····j | `web:legal.supply-kinds` | T3 Register | `/legal/cross-border/classifications` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/crossBorder/KindsSaid`* | part | in it | |
-| ····· | `web:legal.by-country` | T3 Register | `/legal/cross-border/by-country` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.by-country` | T3 Register | `/legal/cross-border/by-country` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `filter:DealingsPage` | filter | in it | |
-| | `part:legal/crossBorder/WhatIsTraded` | part | in it | |
-| ····· | `web:legal.presence` | T2 Analysis | `/legal/cross-border/presence` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| | `part:legal/crossBorder/AmountBar`*, `part:legal/crossBorder/CountryLanes`*, `part:legal/crossBorder/SoldTo`*, `part:legal/crossBorder/TradedLines`*, `part:legal/crossBorder/WhatIsTraded` | part | in it | |
+| r···· | `web:legal.presence` | T2 Analysis | `/legal/cross-border/presence` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.crossBorder.presence.correct`, `dialog:legal.crossBorder.presence.askConclusion@usePresenceActs`* | dialog | in it | |
 | | `dialog:legal.crossBorder.presence.conclude@usePresenceActs`* | question | in it | |
+| | `part:legal/crossBorder/PresenceRows`* | part | in it | |
 | r···j | `web:legal.related-parties` | T3 Register | `/legal/cross-border/related-parties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/crossBorder/LinkRows`*, `part:legal/crossBorder/PartyPlates`* | part | in it | |
 | r···j | `web:legal.agreements` | T3 Register | `/legal/cross-border/agreements` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -513,7 +516,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.place.addAuthority`, `dialog:legal.source.correctOf@Authorities`, `dialog:legal.drafting.ask`, `dialog:legal.law.writeRule`, `dialog:legal.place.rates.record`, `dialog:legal.source.correctOf@PublishedRates`, `dialog:legal.place.rates.approveOf`*, `dialog:legal.place.rates.refuseOf`*, `dialog:legal.place.rates.withdrawOf`*, `dialog:legal.lookedFor.ask`*, `dialog:legal.lookedFor.makeSource`*, `dialog:legal.lookedFor.makeAuthority`*, `dialog:legal.lookedFor.asideOf`, `dialog:legal.lawSearch.walks.ask`, `dialog:legal.source.correctOf@JurisdictionPage`, `dialog:legal.place.off.of` | dialog | in it | |
 | | `dialog:legal.place.removeOf@Authorities`, `dialog:legal.place.on.of`, `dialog:legal.place.removeOf@JurisdictionPage` | question | in it | |
 | | `part:legal/law/Authorities`, `part:legal/law/DraftsFromTexts`, `part:legal/law/FormsOfPlace`*, `part:legal/law/LawAround`*, `part:legal/law/LawOfPlace`*, `part:legal/law/PublishedRates`, `part:legal/law/RuleLines`*, `part:legal/law/SourcesLookedFor`, `part:legal/law/UntouchedSubjects`, `part:legal/search/BesideTheLaw`*, `part:legal/search/PlaceWalks` | part | in it | |
-| ····· | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.lawSearch.one.takeUp`*, `dialog:legal.lawSearch.one.setAside`*, `dialog:legal.source.nameReader`, `dialog:legal.source.review.*`*, `dialog:legal.source.recordText`, `dialog:legal.source.compareOf`, `dialog:legal.source.*Of`*, `dialog:legal.source.correctOf@SourcePage` | dialog | in it | |
 | | `dialog:legal.source.*`* | question | in it | |
 | | `part:legal/search/FoundSource`*, `part:legal/source/Copies`, `part:legal/source/Looks`, `part:legal/source/ReadingLane`*, `part:legal/source/SourceCare`, `part:legal/source/SourceFacts`*, `part:legal/source/TextsOnRecord` | part | in it | |
@@ -570,8 +573,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
 | | `filter:StatusPage` | filter | in it | |
 | | `part:legal/duty/DutiesOfEach`, `part:legal/duty/EarlierPeriods`, `part:legal/duty/RestsOn` | part | in it | |
-| ····· | `web:legal.discovery` | T3 Register | `/legal/discovery` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `part:legal/duty/DutiesByActivity` | part | in it | |
+| r···· | `web:legal.discovery` | T3 Register | `/legal/discovery` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `part:legal/duty/AnswerRows`*, `part:legal/duty/DutiesByActivity` | part | in it | |
 | ····· | `web:legal.calendar` | T12 Calendar and timeline | `/legal/calendar` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.calendar.weekendTitle`, `dialog:legal.calendar.holidaysTitle`, `dialog:WorkingDays` | dialog | in it | |
 | | `filter:CalendarPage` | filter | in it | |
@@ -580,18 +583,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.inbox.recurring.changeOf`, `dialog:legal.inbox.recurring.removeTitle`, `dialog:legal.inbox.stopTitle`* | dialog | in it | |
 | | `part:legal/work/CenterAlerts`, `part:legal/work/RecurringWork` | part | in it | |
 | ····· | `web:legal.monitoring` | T3 Register | `/legal/monitoring` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `part:legal/monitoring/LookResult`, `part:legal/monitoring/OneLook`*, `part:legal/monitoring/OneSubject`, `part:legal/monitoring/WatchedSubjects` | part | in it | |
+| | `part:legal/monitoring/LastLook`*, `part:legal/monitoring/LookFacts`*, `part:legal/monitoring/LookFindings`*, `part:legal/monitoring/LookResult`, `part:legal/monitoring/NextLooks`*, `part:legal/monitoring/OneLook`*, `part:legal/monitoring/OneSubject`, `part:legal/monitoring/Rounds`*, `part:legal/monitoring/WatchedSubjects`, `part:marks/OpenRing`* | part | in it | |
 | r···j | `web:legal.settings` | T9 Settings | `/legal/settings` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:PartsOfTheCenter` | dialog | in it | |
 | | `filter:HowOften` | filter | in it | |
 | | `part:legal/settings/NeededFromOutside`*, `part:legal/settings/PartsOfTheCenter`, `part:legal/settings/TwoPeople`, `part:legal/settings/WhatStaysOwed`* | part | in it | |
 | r···· | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.add` | dialog | in it | |
-| ····· | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···· | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.law.bringIn` | dialog | in it | |
 | | `part:legal/law/BringPack` | part | in it | |
 | | `part:legal/law/LawGrid`* | table | in it | |
-| ····· | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FoundPages.state`, `tabs:ChangeFeed.shown`, `tabs:SourcesPage.part` | tabs | in it | |
 | | `dialog:legal.lawSearch.company.form`, `dialog:legal.lawSearch.company.ask`, `dialog:legal.lawSearch.rules.form`, `dialog:legal.lawSearch.sites.add`*, `dialog:legal.lawSearch.sites.removeOf`, `dialog:legal.source.signFor`, `dialog:legal.source.askToSignFor`, `dialog:SettledEarlier.versions`*, `dialog:legal.source.add` | dialog | in it | |
 | | `filter:FoundPages`, `filter:SourceTable` | filter | in it | |
@@ -645,9 +648,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···· | `web:legal.controls` | T3 Register | `/legal/controls` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | r···· | `web:legal.technology` | T3 Register | `/legal/technology` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | ····· | `web:legal.products` | T3 Register | `/legal/products` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| ····· | `web:legal.industries` | T3 Register | `/legal/industries` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···· | `web:legal.industries` | T3 Register | `/legal/industries` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.industries.form.recordTitle`, `dialog:legal.industries.form.placeTitle` | dialog | in it | |
-| | `part:legal/industries/ActivityRows`*, `part:legal/industries/RequirementRows` | part | in it | |
+| | `part:legal/industries/ActivityLine`*, `part:legal/industries/ActivityRows`*, `part:legal/industries/PlaceAsks`*, `part:legal/industries/RequirementRows` | part | in it | |
 | ····· | `web:legal.cross-border` | T3 Register | `/legal/cross-border` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ····· | `web:legal.advisors` | T3 Register | `/legal/advisors` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.adviser.invite.title` | dialog | in it | |
@@ -661,9 +664,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/filings/OpenFiling` | part | in it | |
 | ····· | `web:legal.overview` | T1 Command view | `/legal` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/tower/AmountParts`, `part:legal/tower/AmountRows`, `part:legal/tower/CompaniesOwing`, `part:legal/tower/CountedList`, `part:legal/tower/NeedsYou`, `part:legal/tower/PlacesInScope`, `part:legal/tower/ScoreLead`, `part:legal/tower/ShareRow`, `part:legal/tower/Waits`*, `part:legal/tower/WorkRows`, `part:marks/Abacus`* | part | in it | |
-| ····· | `tabs:TryPolicy.days` | tabs | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
+| rs··· | `tabs:TryPolicy.days` | tabs | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
 | ····· | `tabs:CaseList.query.show` | tabs | components/legal/products/CaseList.vue, on 2 pages |  |
-| ····· | `tabs:BringText.as` | tabs | components/legal/source/BringText.vue, on 2 pages |  |
+| rs··· | `tabs:BringText.as` | tabs | components/legal/source/BringText.vue, on 2 pages |  |
 | ···k· | `dialog:legal.case.form.revise` | dialog | components/legal/case/CaseForm.vue, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.record` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.change` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
@@ -711,8 +714,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:legal.risk.fine.pay` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
 | ···k· | `dialog:legal.risk.fine.loosen` | question | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:legal.scenario.form.which` | dialog | components/legal/scenario/ScenarioForm.vue, on 2 pages |  |
-| ····· | `dialog:legal.source.bringOf` | dialog | components/legal/source/BringText.vue, on 2 pages |  |
-| ····· | `dialog:ReadWords` | dialog | components/legal/source/ReadWords.vue, on 2 pages |  |
+| rs··· | `dialog:legal.source.bringOf` | dialog | components/legal/source/BringText.vue, on 2 pages |  |
+| rs··· | `dialog:ReadWords` | dialog | components/legal/source/ReadWords.vue, on 2 pages |  |
 | ····· | `dialog:legal.taxRegister.standing.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
 | ····· | `dialog:legal.taxWork.withholding.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
 | ····· | `dialog:legal.crossBorder.presence.askConclusion@useStandingActs` | dialog | components/legal/tax/useStandingActs.js, on 2 pages, not reached: no press led to it |  |
@@ -752,38 +755,38 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:useRecordActs.changeRegistration` | dialog | composables/useRecordActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:legal.record.particulars.fillIn` | dialog | composables/useRecordActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.record.particulars.change` | dialog | composables/useRecordActs.js, on 2 pages |  |
-| ···k· | `dialog:legal.law.mark` | dialog | lib/legalLaw.js, on 9 pages |  |
+| rs·k· | `dialog:legal.law.mark` | dialog | lib/legalLaw.js, on 9 pages |  |
 | ····· | `form:NotesPart` | form | components/legal/advisors/NotesPart.vue, on 2 pages |  |
 | rs··· | `filter:DeclaredField` | filter | components/legal/compliance/DeclaredField.vue, on 7 pages |  |
-| ····· | `filter:RegisterSection` | filter | components/legal/compliance/RegisterSection.vue, on 2 pages |  |
-| ····· | `filter:RequirementsOfEvery` | filter | components/legal/compliance/RequirementsOfEvery.vue, on 4 pages, not reached: no press led to it |  |
+| rs··· | `filter:RegisterSection` | filter | components/legal/compliance/RegisterSection.vue, on 2 pages |  |
+| rs··· | `filter:RequirementsOfEvery` | filter | components/legal/compliance/RequirementsOfEvery.vue, on 4 pages, not reached: no press led to it |  |
 | rs··· | `filter:StepsInput` | filter | components/legal/compliance/StepsInput.vue, on 7 pages, not reached: no press led to it |  |
 | rs··· | `steps:StepsInput` | steps | components/legal/compliance/StepsInput.vue, on 7 pages, not reached: no press led to it |  |
-| ····· | `panel:CasesPanel` | panel | components/legal/compliance/panels/CasesPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:ChangesPanel` | panel | components/legal/compliance/panels/ChangesPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:ControlsPanel` | panel | components/legal/compliance/panels/ControlsPanel.vue, on 2 pages |  |
-| ····· | `filter:CostBudget` | filter | components/legal/compliance/panels/CostBudget.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:CostPanel` | panel | components/legal/compliance/panels/CostPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:EvidencePanel` | panel | components/legal/compliance/panels/EvidencePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:HeldPanel` | panel | components/legal/compliance/panels/HeldPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:InvoicePanel` | panel | components/legal/compliance/panels/InvoicePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `form:KnowledgePanel` | form | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `filter:KnowledgePanel` | filter | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:KnowledgePanel` | panel | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:MarketsPanel` | panel | components/legal/compliance/panels/MarketsPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:PartiesPanel` | panel | components/legal/compliance/panels/PartiesPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:RegimePanel` | panel | components/legal/compliance/panels/RegimePanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:RegistrationsPanel` | panel | components/legal/compliance/panels/RegistrationsPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `filter:ReportsPanel` | filter | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `panel:ReportsPanel` | panel | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
-| ····· | `panel:ScreeningPanel` | panel | components/legal/compliance/panels/ScreeningPanel.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `panel:WorkflowsPanel` | panel | components/legal/compliance/panels/WorkflowsPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:CasesPanel` | panel | components/legal/compliance/panels/CasesPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:ChangesPanel` | panel | components/legal/compliance/panels/ChangesPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:ControlsPanel` | panel | components/legal/compliance/panels/ControlsPanel.vue, on 2 pages |  |
+| rs··· | `filter:CostBudget` | filter | components/legal/compliance/panels/CostBudget.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:CostPanel` | panel | components/legal/compliance/panels/CostPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:EvidencePanel` | panel | components/legal/compliance/panels/EvidencePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:HeldPanel` | panel | components/legal/compliance/panels/HeldPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:InvoicePanel` | panel | components/legal/compliance/panels/InvoicePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `form:KnowledgePanel` | form | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `filter:KnowledgePanel` | filter | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:KnowledgePanel` | panel | components/legal/compliance/panels/KnowledgePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:MarketsPanel` | panel | components/legal/compliance/panels/MarketsPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:PartiesPanel` | panel | components/legal/compliance/panels/PartiesPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:RegimePanel` | panel | components/legal/compliance/panels/RegimePanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:RegistrationsPanel` | panel | components/legal/compliance/panels/RegistrationsPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `filter:ReportsPanel` | filter | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `panel:ReportsPanel` | panel | components/legal/compliance/panels/ReportsPanel.vue, on 3 pages, not reached: no press led to it |  |
+| rs··· | `panel:ScreeningPanel` | panel | components/legal/compliance/panels/ScreeningPanel.vue, on 2 pages, not reached: no press led to it |  |
+| rs··· | `panel:WorkflowsPanel` | panel | components/legal/compliance/panels/WorkflowsPanel.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:DocumentFields` | filter | components/legal/documents/DocumentFields.vue, on 2 pages |  |
 | ····· | `filter:BookPicker` | filter | components/legal/filings/BookPicker.vue, on 8 pages, not reached: no press led to it |  |
 | rs··· | `filter:ActRegister` | filter | components/legal/governance/ActRegister.vue, on 2 pages |  |
 | ····· | `filter:PortalFrame` | filter | components/legal/portal/PortalFrame.vue, on 9 pages |  |
 | ····· | `steps:WorkingBody` | steps | components/legal/tax/WorkingBody.vue, on 2 pages, not reached: no press led to it |  |
-| ····· | `filter:ComplianceModulePage` | filter | pages/legal/ComplianceModulePage.vue, on 2 pages |  |
+| rs··· | `filter:ComplianceModulePage` | filter | pages/legal/ComplianceModulePage.vue, on 2 pages |  |
 | ····· | `file:ComplianceReport.exportAcross` | file | `/api/v1/legal/compliance-reports/exports` |  |
 | ····· | `file:CustomReport.export` | file | `/api/v1/legal/custom-reports/{report}/export` |  |
 | ····· | `file:BooksAudit.export` | file | `/api/v1/legal/entities/{entity}/books-audit/export` |  |
@@ -1566,7 +1569,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
 | ····· | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |
-| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 258 pages |  |
+| ····· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 265 pages |  |
 | rs··· | `form:ActDialog` | form | components/legal/ActDialog.vue, on 287 pages |  |
 | rs··· | `panel:ActForm` | panel | components/legal/ActForm.vue, on 253 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
