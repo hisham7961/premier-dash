@@ -89,7 +89,7 @@ const rows = computed(() => room.value.documents.map((paper) => ({
 </script>
 
 <template>
-  <PortalFrame :title="room?.name ?? t('legal.trail.room')" :mine="mine" :resource="answer" form="step">
+  <PortalFrame :title="room?.name ?? t('legal.room.one')" :mine="mine" :resource="answer" form="step">
     <div v-if="reading" class="desk">
       <Tile rank="lead" :title="titleOf(reading.paper)" :wide="12" class="desk__paper">
         <template #acts><UiButton size="sm" variant="secondary" @click="close">{{ word('back') }}</UiButton></template>

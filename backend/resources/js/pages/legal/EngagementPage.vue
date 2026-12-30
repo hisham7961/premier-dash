@@ -266,7 +266,7 @@ const looking = ref(false);
         </Tile>
         <WorkFile v-if="packs && given > 0" @make="dialog.ask(pack)" />
 
-        <Tile v-if="mayEnd || held.notes.length > 0" :title="t('legal.adviser.notes')" :wide="held.documents.length > 0 ? 6 : packs && !given ? 8 : 12">
+        <Tile v-if="mayEnd || held.notes.length > 0" :title="t('legal.adviser.notes')" :wide="packs && !given && held.documents.length === 0 ? 8 : 12">
           <p class="says says--quiet">{{ t('legal.adviser.notesBody') }}</p>
           <NotesPart
             :notes="held.notes"
@@ -277,8 +277,8 @@ const looking = ref(false);
           />
         </Tile>
 
-        <Tile v-if="held.documents.length > 0" :title="t('legal.adviser.papers')" :wide="6"><DocumentRows :rows="held.documents" /></Tile>
-        <WorkFile v-if="packs && !given" :wide="held.documents.length > 0 ? 12 : 4" @make="dialog.ask(pack)" />
+        <Tile v-if="held.documents.length > 0" :title="t('legal.adviser.papers')" :wide="packs && !given ? 8 : 12"><DocumentRows :rows="held.documents" /></Tile>
+        <WorkFile v-if="packs && !given" :wide="4" @make="dialog.ask(pack)" />
       </TileGrid>
 
       <details class="log" @toggle="looking ||= $event.target.open">

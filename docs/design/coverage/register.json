@@ -2745,7 +2745,7 @@
 {"id":"part:strategy/CenterFigure","kind":"part","name":"CenterFigure","file":"components/strategy/CenterFigure.vue","center":"shared","on":["strategy.analysis","not-found"]},
 {"id":"part:strategy/CenterRegion","kind":"part","name":"CenterRegion","file":"components/strategy/CenterRegion.vue","center":"shared","onPages":52},
 {"id":"part:strategy/CenterRegister","kind":"part","name":"CenterRegister","file":"components/strategy/CenterRegister.vue","center":"shared","on":["strategy.rivals","strategy.plans","strategy.warRoom","strategy.decisions","strategy.briefings","not-found"]},
-{"id":"part:strategy/ChartFigure","kind":"part","name":"ChartFigure","file":"components/strategy/ChartFigure.vue","center":"shared","onPages":10},
+{"id":"part:strategy/ChartFigure","kind":"part","name":"ChartFigure","file":"components/strategy/ChartFigure.vue","center":"shared","onPages":9},
 {"id":"part:strategy/CompareTable","kind":"table","name":"CompareTable","file":"components/strategy/CompareTable.vue","center":"shared","onPages":30},
 {"id":"part:strategy/ConfidenceNote","kind":"part","name":"ConfidenceNote","file":"components/strategy/ConfidenceNote.vue","center":"shared","onPages":36},
 {"id":"part:strategy/CoverageNote","kind":"part","name":"CoverageNote","file":"components/strategy/CoverageNote.vue","center":"shared","onPages":8},
