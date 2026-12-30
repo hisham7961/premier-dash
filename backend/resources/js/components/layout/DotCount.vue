@@ -6,7 +6,8 @@
  * A dot has one size wherever it stands, so that three blocks beside each other can be compared by eye; a wide place takes more of
  * them in a row, and `lines` is how many rows it may grow to before a dot stands for several.
  *
- * `large` where the count has its block to itself and is compared with none beside it: the dots are as large as two rows of them allow.
+ * `large` where the count has its block to itself and is compared with none beside it: the dots are as large as two rows of them allow, or as many
+ * rows as it names (`:large="6"`) where the block is high.
  *
  * With `of` they stand among so many: those that are not of them are rings, and one of them is never rounded away.
  *
@@ -21,14 +22,14 @@ const props = defineProps({
     lines: { type: Number, default: 6 },
     of: { type: Number, default: null },
     hue: { type: String, default: 'chalk' },
-    large: { type: Boolean, default: false },
+    large: { type: [Boolean, Number], default: false },
 });
 const { t } = useI18n();
 const host = ref(null);
 /** From the middle of one dot to the middle of the next. */
 const PITCH = 18;
 const width = useWidth(host, 0);
-const pitch = computed(() => (props.large && width.value > 0 ? [36, 30, 24].find((one) => Math.max(props.count, props.of ?? 0) <= 2 * Math.floor(width.value / one)) : null) ?? PITCH);
+const pitch = computed(() => (props.large && width.value > 0 ? [36, 30, 24].find((one) => Math.max(props.count, props.of ?? 0) <= Math.max(2, Number(props.large)) * Math.floor(width.value / one)) : null) ?? PITCH);
 const row = computed(() => Math.max(6, Math.floor(width.value / pitch.value)));
 const all = computed(() => Math.max(props.count, props.of ?? 0));
 const each = computed(() => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => all.value / n <= row.value * props.lines) ?? 1000);

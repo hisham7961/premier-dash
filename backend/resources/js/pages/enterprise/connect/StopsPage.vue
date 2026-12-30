@@ -167,7 +167,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
                 <strong class="held__name"><bdi>{{ row.name }}</bdi></strong>
                 <span class="held__scope">{{ row.isEverywhere ? word('everywhere') : row.scope }}</span>
                 <span class="held__long">{{ isolateFigures(row.held) }}</span>
-                <q v-if="row.why" class="held__why"><bdi>{{ row.why }}</bdi></q>
+                <bdi v-if="row.why" class="held__why"><q>{{ row.why }}</q></bdi>
                 <span v-for="line in row.about" :key="line" class="held__line">{{ isolateFigures(line) }}</span>
                 <span v-if="row.isEverywhere && !mayEverywhere" class="held__line">{{ word('everywhereSays') }}</span>
                 <UiButton v-if="row.isEverywhere ? mayEverywhere : row.one.may.includes('let_go_on')" class="held__act" size="sm" variant="primary" :aria-label="`${word('goOn')}: ${row.name}`" @click="row.isEverywhere ? goOnEverywhere(row) : goOn(row)">{{ word('goOn') }}</UiButton>
@@ -190,7 +190,7 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
             <li v-for="row in before" :key="row.key" class="was">
               <div class="was__head"><strong><bdi>{{ row.name }}</bdi></strong><span v-if="row.scope">{{ row.scope }}</span></div>
               <div class="was__time"><div class="was__line" aria-hidden="true"><i :style="{ insetInlineStart: row.start, inlineSize: row.long }" /></div><b>{{ isolateFigures(row.held) }}</b></div>
-              <div class="was__says"><q><bdi>{{ row.why }}</bdi></q><span v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</span></div>
+              <div class="was__says"><bdi><q>{{ row.why }}</q></bdi><span v-for="line in row.about" :key="line">{{ isolateFigures(line) }}</span></div>
             </li>
           </ul>
           <div class="was" aria-hidden="true"><div class="axis"><bdi>{{ since }}</bdi><bdi>{{ word('today') }}</bdi></div></div>
@@ -226,6 +226,8 @@ const goOn = ({ one, name, why: because }) => dialog.ask(async () => {
 .held__name { grid-column: 1; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .held__scope { grid-row: 2; }
 .held__long { grid-column: 2; grid-row: 1; align-self: baseline; font-size: var(--type-3); font-weight: var(--weight-figure); }
+/* What somebody wrote runs its own way with its quotation marks, and lies where the lines of the page lie. */
+.held__why, .was__says > bdi { text-align: match-parent; }
 .held__why { font-size: var(--type-2); }
 .held__act { justify-self: start; margin-block-start: var(--space-2); }
 .nothing { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }

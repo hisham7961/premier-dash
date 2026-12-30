@@ -23,6 +23,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { CONNECTOR } from '../../../lib/enterprise/connecting.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
@@ -45,7 +46,7 @@ const counted = (n) => ({ state: 'ok', value: n });
  * about it is going.
  */
 const NAMED = 2;
-const fewOf = (all) => (all.length <= NAMED ? list(all) : tn('enterprise.ground.andMore', all.length - NAMED, { names: list(all.slice(0, NAMED)), count: formatNumber(all.length - NAMED, { locale: locale.value }) }));
+const fewOf = (all, named = NAMED) => (all.length <= named ? list(all) : tn('enterprise.ground.andMore', all.length - named, { names: list(all.slice(0, named)), count: formatNumber(all.length - named, { locale: locale.value }) }));
 
 const known = useEnterpriseResource(async (ask) => {
     const [connectors, accounts] = await Promise.all([ask('/connectors'), ask('/accounts')]);
@@ -129,7 +130,7 @@ const notesOf = (row) => [
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile hue="teal" :title="word('accountsFact')" to="/enterprise/integrations" :wide="12" :grips="grips"><p class="here"><BigFigure class="big" :metric="counted(live.length)" kind="count" /></p></Tile>
+          <Tile hue="teal" :title="word('accountsFact')" to="/enterprise/integrations" :wide="12" :grips="grips"><p class="here"><BigFigure class="big" :metric="counted(live.length)" kind="count" /></p><p v-if="live.length > 0" class="names">{{ fewOf(live.map(({ name }) => asWritten(name)), 5) }}</p></Tile>
         </template>
         <Tile :title="word('elsewhere')" :wide="12">
           <div class="else">
@@ -178,6 +179,8 @@ const notesOf = (row) => [
 .socket--read { background: var(--teal-hue); box-shadow: inset 0 0 0 5px var(--teal-hue), inset 0 0 0 9px var(--teal-on); }
 .socket--ready { background: var(--teal-hue); }
 .socket--not { border: 2px dashed var(--text-3); }
+/* Which they are, so nobody connects a second time what is read already. */
+.names { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .board { display: grid; margin: var(--space-3) calc(-1 * var(--space-3)); padding: 0; list-style: none; }
 .area { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); inline-size: 100%; min-block-size: 36px; padding: var(--space-1) var(--space-3); font: inherit; color: inherit; text-align: start; background: none; border: 0; border-radius: var(--corner-pill); cursor: pointer; }
 .area:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
@@ -197,7 +200,7 @@ const notesOf = (row) => [
 .group h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .providers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
 .one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); }
-.one__words { display: grid; gap: var(--space-1); min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.one__words { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .one__words p { margin: 0; }
 .one__name { justify-self: start; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .one__name:hover { text-decoration-line: underline; }

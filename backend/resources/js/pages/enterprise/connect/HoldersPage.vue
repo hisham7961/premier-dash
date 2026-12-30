@@ -116,6 +116,7 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
         </template>
         <Tile hue="amber" :title="word('sensitiveRights')" :wide="12">
           <p class="count"><BigFigure class="big" :metric="{ state: 'ok', value: sensitive }" kind="count" /> <span>{{ isolateFigures(word('ofRights', { n: n(rights.length) })) }}</span></p>
+          <span v-if="sensitive > 0" class="part" aria-hidden="true"><i :style="{ inlineSize: `${(sensitive / rights.length) * 100}%` }" /></span>
           <UiButton v-if="sensitive > 0" class="show" size="sm" variant="primary" :aria-pressed="only === 'sensitive'" @click="narrow('sensitive')">{{ word(only === 'sensitive' ? 'showAll' : 'showThem') }}</UiButton>
         </Tile>
       </Gripping>
@@ -147,6 +148,9 @@ const title = computed(() => (person.value ? word('rightsOf', { name: calledAs(p
 .count { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-2); }
 .count :deep(.big) { font-size: var(--type-7); }
 .count__of { color: var(--text-muted); }
+/* How many of all rights are sensitive, as one length: the dots beside it say who holds them. */
+.part { display: block; block-size: 28px; margin-block: auto; overflow: hidden; background: color-mix(in srgb, currentcolor 18%, transparent); border-radius: var(--corner-pill); }
+.part i { display: block; block-size: 100%; background: currentcolor; border-radius: inherit; }
 /* Every right there is, a dot for each: filled where it is theirs, amber where it is sensitive, a ring where it is not theirs. */
 .right { display: inline-block; flex: none; box-sizing: border-box; inline-size: 12px; block-size: 12px; border: 1.5px solid var(--text-3); border-radius: var(--corner-pill); }
 .right--held { background: var(--orchid-hue); border-color: var(--orchid-hue); }
