@@ -114,7 +114,8 @@ const when = (one) => inOneLine([
 </template>
 
 <style scoped>
-.knowledge, .result { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
+/* No gap between columns: a tile of a whole row spans twelve, and each gap would narrow what stands under it. */
+.knowledge, .result { display: grid; gap: var(--space-3) 0; grid-template-columns: minmax(0, 1fr); }
 .ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-block: var(--space-4) var(--space-3); }
 .ask__words { flex: 1 1 18rem; }
 .found { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
