@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
 import MoneyText from '../../MoneyText.vue';
-import OpenableLink from '../../OpenableLink.vue';
+import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import { asFigure } from '../../../lib/crossBorder.js';
 import { formatDate } from '../../../lib/format.js';
@@ -27,7 +27,7 @@ const facts = computed(() => [
   <Tile :title="t(`legal.crossBorder.supply.type.${paper.type}`)" :grips="grips" :wide="12">
     <p v-if="paper.amount" class="amount"><MoneyText :metric="asFigure(paper.amount)" /></p>
     <FactList :facts="facts" />
-    <p v-if="to" class="books"><OpenableLink :to="to">{{ t('legal.crossBorder.supply.inTheBooks') }}</OpenableLink></p>
+    <p v-if="to" class="books"><OpenableName :to="to">{{ t('legal.crossBorder.supply.inTheBooks') }}</OpenableName></p>
   </Tile>
 </template>
 

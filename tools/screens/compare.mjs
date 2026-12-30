@@ -42,6 +42,22 @@ const OF_WORDS = ['language', 'code', 'plural', 'blank', 'time', 'style', 'state
 /** The reason a fault of a page has, or null. */
 export const reasonFor = (page, { kind, what }, faults) => faults.find((one) => one.kind === kind && new RegExp(one.page).test(page) && new RegExp(one.what).test(what)) ?? null;
 
+/**
+ * What was found, less what somebody gave a reason for. A reason may be held to one part of the page: `"under": "^Figures "` speaks of what
+ * stood under that heading and of nothing else, so that a wide pattern for a list of many names hides no other loss.
+ */
+export function explainedHere(found, page, reasons) {
+    let { open, told } = explained(found, page, reasons.filter(({ under }) => !under));
+    for (const { under, ...reason } of reasons.filter((one) => one.under)) {
+        const isUnder = (one) => new RegExp(under).test(one.in ?? '');
+        const there = explained(Object.fromEntries(Object.entries(open).map(([kind, all]) => [kind, all.filter(isUnder)])), page, [reason]);
+        open = Object.fromEntries(Object.entries(open).map(([kind, all]) => [kind, all.filter((one) => !isUnder(one) || there.open[kind].includes(one))]));
+        told = [...told, ...there.told];
+    }
+
+    return { open, told };
+}
+
 const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
 
 /** Every page of a run beside itself in another. */
@@ -64,7 +80,7 @@ export function comparedAll(before, after, { renamed = [], reasons = [], fits = 
     for (const one of before.filter((each) => each.things && fits(each))) {
         const other = now.get(keyOf(one));
         const found = compared(one, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), asks: asksAround.get(windowOf(one)), elsewhere: (thing) => elsewhere(thing, one.address) });
-        const { open, told } = explained(found, one.name, reasons);
+        const { open, told } = explainedHere(found, one.name, reasons);
         pages.push({ page: one.name, address: one.address, reader: one.reader, language: one.language, width: one.width, whole: lost(open) === 0, ...open, told, said: one.things.length + one.presses.reduce((sum, { things }) => sum + things.length, 0), ...(one.left || other?.left ? { left: Math.max(one.left ?? 0, other?.left ?? 0) } : {}) });
     }
     for (const [key, all] of Map.groupBy(before.filter((each) => each.things && fits(each)), windowOf)) {
@@ -74,7 +90,7 @@ export function comparedAll(before, after, { renamed = [], reasons = [], fits = 
         const unique = (presses) => { const seen = new Set(); return presses.map((press) => ({ ...press, frame: true, asks: press.asks ?? [], things: press.things.filter((thing) => { const at = `${thing.kind} ${thing.v ?? thing.to ?? thing.role ?? ''} ${thing.n}`; if (seen.has(at)) return false; seen.add(at); return true; }) })); };
         const theirs = others.flatMap(({ things, presses }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]);
         const found = compared({ address: 'frame', things: [], presses: unique(mine), asks: [] }, { address: 'frame', things: [], presses: unique(theirs), asks: [], rounds: [] }, { renamed, elsewhere, frame: true });
-        const { open, told } = explained(found, 'frame', reasons);
+        const { open, told } = explainedHere(found, 'frame', reasons);
         const [reader, language, width] = key.split(' ');
         pages.push({ page: 'frame', address: 'round every page', reader, language, width, whole: lost(open) === 0, ...open, told, said: mine.length });
     }
