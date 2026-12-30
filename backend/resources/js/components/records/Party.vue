@@ -16,13 +16,15 @@ const props = defineProps({
     hue: { type: String, default: 'orchid' },
     round: { type: Boolean, default: false },
     icon: { type: String, default: null },
+    /** No mark: where every row would bear the same one it tells none from the other. */
+    plain: { type: Boolean, default: false },
 });
 const letter = computed(() => [...props.name.trim()][0] ?? '');
 </script>
 
 <template>
   <span class="party" :class="`hue-${hue}`">
-    <i class="party__mark" :class="{ 'party__mark--round': round }" aria-hidden="true"><UiIcon v-if="icon" :name="icon" :size="18" /><template v-else>{{ letter }}</template></i>
+    <i v-if="!plain" class="party__mark" :class="{ 'party__mark--round': round }" aria-hidden="true"><UiIcon v-if="icon" :name="icon" :size="18" /><template v-else>{{ letter }}</template></i>
     <span class="party__said"><span class="party__name" dir="auto">{{ name }}</span><small v-if="under || $slots.default" class="party__under"><slot>{{ under }}</slot></small></span>
   </span>
 </template>
