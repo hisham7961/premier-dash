@@ -56,7 +56,7 @@ const rows = computed(() => props.levers.map((lever) => ({ ...lever, name: sente
 
 <style scoped>
 /* Two rows beside each other where there is one field to a lever; a lever with three cases takes the whole line. */
-.levers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-5) var(--space-8); margin: 0; padding: 0; list-style: none; }
+.levers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-5) var(--space-8); margin: 0; padding: 0; list-style: none; }
 .levers--cases { grid-template-columns: minmax(0, 1fr); }
 .levers__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: start; }
 .levers__name, .levers__now, .levers__about, .levers__needed { margin: 0; line-height: var(--leading-body); }
