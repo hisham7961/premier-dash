@@ -164,16 +164,20 @@ async function signOut() {
 .who__one:hover { color: var(--text); }
 .who__one[aria-pressed='true'] { background: var(--bone); color: var(--on-bone); }
 
-/* Two choices of a page stand in the first row, on a desk three, from 1440 four, and long names give way there before anything leaves it. More take a line of their own. */
+/*
+ * Two choices of a page stand in the first row, on a desk three, from 1440 four, and long names give way there before anything leaves it. More take a line of
+ * their own, and so do four of which two are rows of words, until the desk is a wide one.
+ */
 .bar:has(.bar__scope > :nth-child(5)) .bar__scope { order: 1; flex: 1 1 100%; justify-content: flex-start; }
 @media (max-width: 1239px) { .bar:has(.bar__scope > :nth-child(3)) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
 @media (max-width: 1439px) { .bar:has(.bar__scope > :nth-child(4)) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
+@media (max-width: 1679px) { .bar:has(.bar__scope > :nth-child(4)):has(.bar__scope > .seg ~ .seg) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
 @media (min-width: 900px) {
     .bar { --others: 450px; }
     .bar:has(.bar__state > *) { --others: 510px; }
     .bar:has(.bar__state .rests) { --others: 610px; }
     .bar__scope:not(:has(> :nth-child(5))) { max-inline-size: calc(100% - var(--others)); }
-    .bar__scope:not(:has(> :nth-child(5))) :deep(.pill) { min-inline-size: 0; }
+    .bar__scope:not(:has(> :nth-child(5))) :deep(.pill) { flex-shrink: 20; min-inline-size: 0; }
 }
 @media (min-width: 1240px) {
     .bar { --others: 570px; }
@@ -181,7 +185,7 @@ async function signOut() {
     .bar:has(.bar__state .rests) { --others: 610px; }
 }
 @media (min-width: 1240px) and (max-width: 1359px) { .bar:has(.bar__scope > :nth-child(3)) { --others: 450px; } }
-@media (min-width: 1440px) and (max-width: 1679px) { .bar:has(.bar__scope > :nth-child(4)) { --others: 450px; } }
+@media (min-width: 1440px) and (max-width: 1679px) { .bar:has(.bar__scope > :nth-child(4)):not(:has(.bar__scope > .seg ~ .seg)) { --others: 450px; } }
 @media (min-width: 1560px) { .bar:has(.bar__state .rests) { --others: 740px; } }
 /* Where there is no room for a name in two lines beside what the answer rests on, the companies take a line of their own. */
 @media (min-width: 900px) and (max-width: 1023px) { .bar:has(.bar__state .rests) .bar__scope.bar__scope { order: 1; flex: 0 1 auto; max-inline-size: 100%; } }
@@ -204,9 +208,9 @@ async function signOut() {
     .bar:has(.bar__scope > :nth-child(3)) .bar__find > kbd { display: none; }
 }
 @media (min-width: 1440px) and (max-width: 1679px) {
-    .bar:has(.bar__scope > :nth-child(4)) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .bar:has(.bar__scope > :nth-child(4)) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .bar:has(.bar__scope > :nth-child(4)) .bar__find > kbd { display: none; }
+    .bar:has(.bar__scope > :nth-child(4)):not(:has(.bar__scope > .seg ~ .seg)) .bar__find { inline-size: var(--frame-round); padding: 0; justify-content: center; }
+    .bar:has(.bar__scope > :nth-child(4)):not(:has(.bar__scope > .seg ~ .seg)) .bar__find > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .bar:has(.bar__scope > :nth-child(4)):not(:has(.bar__scope > .seg ~ .seg)) .bar__find > kbd { display: none; }
 }
 @media (max-width: 899px) {
     .bar { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
