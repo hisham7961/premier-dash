@@ -143,17 +143,17 @@ A part that only one page uses stands in the line of that page.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ··w·· | `part:consolidation/AmountCell` | part | components/consolidation/AmountCell.vue, on 8 pages |  |
-| ··w·· | `part:consolidation/ChartPaper` | part | components/consolidation/ChartPaper.vue, on 7 pages |  |
-| ··w·· | `part:consolidation/EntryPaper` | part | components/consolidation/EntryPaper.vue, on 5 pages |  |
-| ··w·· | `part:consolidation/GroupPage` | part | components/consolidation/GroupPage.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
-| ··w·· | `part:consolidation/GroupReasons` | part | components/consolidation/GroupReasons.vue, on 6 pages |  |
-| ··w·· | `part:consolidation/GroupRecord` | part | components/consolidation/GroupRecord.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ··w·· | `part:consolidation/HeldCompanies` | part | components/consolidation/HeldCompanies.vue, on 9 pages |  |
-| ··w·· | `part:consolidation/PaperLead` | part | components/consolidation/PaperLead.vue, on 4 pages |  |
-| ··w·· | `part:consolidation/PolicyFacts` | part | components/consolidation/PolicyFacts.vue, on 8 pages |  |
-| ··wk· | `part:consolidation/ReportPeriods` | part | components/consolidation/ReportPeriods.vue, on 2 pages |  |
-| ··w·· | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
+| rsw·j | `part:consolidation/AmountCell` | part | components/consolidation/AmountCell.vue, on 8 pages |  |
+| rsw·j | `part:consolidation/ChartPaper` | part | components/consolidation/ChartPaper.vue, on 7 pages |  |
+| rsw·j | `part:consolidation/EntryPaper` | part | components/consolidation/EntryPaper.vue, on 5 pages |  |
+| rsw·j | `part:consolidation/GroupPage` | part | components/consolidation/GroupPage.vue, on 14 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `part:consolidation/GroupReasons` | part | components/consolidation/GroupReasons.vue, on 6 pages |  |
+| rsw·j | `part:consolidation/GroupRecord` | part | components/consolidation/GroupRecord.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `part:consolidation/HeldCompanies` | part | components/consolidation/HeldCompanies.vue, on 9 pages |  |
+| rsw·j | `part:consolidation/PaperLead` | part | components/consolidation/PaperLead.vue, on 4 pages |  |
+| rsw·j | `part:consolidation/PolicyFacts` | part | components/consolidation/PolicyFacts.vue, on 8 pages |  |
+| rswkj | `part:consolidation/ReportPeriods` | part | components/consolidation/ReportPeriods.vue, on 2 pages |  |
+| rsw·j | `part:consolidation/StructurePaper` | part | components/consolidation/StructurePaper.vue, on 7 pages |  |
 | ··w·· | `part:legal/crossBorder/CrossingLink` | part | components/legal/crossBorder/CrossingLink.vue, on 2 pages |  |
 | rsw·j | `part:records/InvoiceRecord` | part | components/records/InvoiceRecord.vue, on 2 pages |  |
 | rsw·j | `part:records/JournalSides` | part | components/records/JournalSides.vue, on 2 pages |  |

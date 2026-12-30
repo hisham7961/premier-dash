@@ -6,7 +6,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
 | Rows of tabs | 87 | 30 | 65 | 0 |
-| Dialogs and forms over a page | 710 | 0 | 338 | 0 |
+| Dialogs and forms over a page | 710 | 0 | 338 | 1 |
 | Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 57 | 21 | 36 | 0 |
 | Filters and searches | 141 | 47 | 105 | 0 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 0 |
 | Phone sheets | 0 | 196 | 106 | 0 |
 | Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1391 | 850 | 1557 | 1 |
+| Parts | 1391 | 850 | 1557 | 2 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3155 | 1623 | 3340 | 4 |
+| All | 3155 | 1623 | 3340 | 6 |
 
 15 that the release before had and this one has not.
 
@@ -32,7 +32,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
 | Dashboard and analysis (`dashboard`) | 36 | 34 | 154 | 162 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
-| Finance (`finance`) | 55 | 21 | 51 | 78 |
+| Finance (`finance`) | 55 | 21 | 51 | 76 |
 | Treasury (`treasury`) | 10 | 2 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 2 | 4 | 4 |
@@ -155,35 +155,35 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `web:consolidation.line` | T5 Record | `/finance/consolidation/:group/reports/:report/lines/:line` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.line` | T5 Record | `/finance/consolidation/:group/reports/:report/lines/:line` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:GroupLinePage` | filter | in it | |
-| r···· | `web:consolidation.part` | T5 Record | `/finance/consolidation/:group/reports/:report/parts/:part` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:consolidation.report` | T6 Paper | `/finance/consolidation/:group/reports/:report` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.part` | T5 Record | `/finance/consolidation/:group/reports/:report/parts/:part` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.report` | T6 Paper | `/finance/consolidation/:group/reports/:report` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:ReportStatement.shown`, `tabs:GroupReportPage.view` | tabs | in it | |
 | | `dialog:consolidation.report.save` | dialog | in it | |
 | | `part:consolidation/LineParts`, `part:consolidation/ReportAgreement`, `part:consolidation/ReportBasis`, `part:consolidation/ReportCompanies`, `part:consolidation/ReportLead`, `part:consolidation/ReportStatement` | part | in it | |
-| r·w·· | `web:consolidation.entry` | T5 Record | `/finance/consolidation/:group/entries/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r·wk· | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·w·j | `web:consolidation.entry` | T5 Record | `/finance/consolidation/:group/entries/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:consolidation.structure` | T13 Structure | `/finance/consolidation/:group/structures/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:consolidation.policy` | T9 Settings | `/finance/consolidation/:group/policies/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:consolidation.chart` | T13 Structure | `/finance/consolidation/:group/charts/:paper` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r·wkj | `web:consolidation.reports` | T6 Paper | `/finance/consolidation/:group/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupReportsPage.filters.kind` | tabs | in it | |
-| r···· | `web:consolidation.matches` | T3 Register | `/finance/consolidation/:group/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.matches` | T3 Register | `/finance/consolidation/:group/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:GroupMatchesPage.state` | tabs | in it | |
 | | `dialog:consolidation.contacts.settleTitle`, `dialog:consolidation.matches.verifyTitle`*, `dialog:consolidation.matches.refuseTitle`*, `dialog:consolidation.matches.findTitle` | dialog | in it | |
 | | `part:consolidation/GroupContacts`, `part:consolidation/LoneDocuments`, `part:consolidation/MatchReading` | part | in it | |
-| r·wkj | `web:consolidation.entries` | T3 Register | `/finance/consolidation/:group/entries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.entries` | T3 Register | `/finance/consolidation/:group/entries` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:consolidation.structures` | T13 Structure | `/finance/consolidation/:group/structures` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:consolidation.policies` | T9 Settings | `/finance/consolidation/:group/policies` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:consolidation.charts` | T13 Structure | `/finance/consolidation/:group/charts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:consolidation.group` | T1 Command view | `/finance/consolidation/:group` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.policies` | T9 Settings | `/finance/consolidation/:group/policies` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.charts` | T13 Structure | `/finance/consolidation/:group/charts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation.group` | T1 Command view | `/finance/consolidation/:group` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:consolidation.overview.add`, `dialog:consolidation.overview.rename` | dialog | in it | |
 | | `dialog:consolidation.overview.removeTitle`, `dialog:consolidation.overview.putAwayTitle` | question | in it | |
 | | `part:consolidation/GroupGoverns` | part | in it | |
 | r·wk· | `web:account-kinds` | T9 Settings | `/finance/account-kinds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:accountKinds.propose` | dialog | in it | |
 | | `part:accounts/KindLead` | part | in it | |
-| r···· | `web:consolidation` | T3 Register | `/finance/consolidation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:consolidation` | T3 Register | `/finance/consolidation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:consolidation.groups.new` | dialog | in it | |
 | | `part:consolidation/GroupResult` | part | in it | |
 | r·wkj | `web:invoice` | T5 Record | `/invoices/:id` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -191,23 +191,23 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:charts/Statement`, `part:marks/Ages`, `part:marks/Course` | part | in it | |
 | r···j | `web:invoices` | T3 Register | `/invoices` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:InvoicesPage`* | filter | in it | |
-| ·sw·j | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
-| ·sw·j | `dialog:consolidation.chart.removeTitle` | question | components/consolidation/ChartPaper.vue, on 7 pages |  |
-| ·sw·j | `dialog:consolidation.structure.stateTitle` | dialog | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ·sw·j | `dialog:consolidation.structure.newPair` | dialog | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ·sw·j | `dialog:consolidation.structure.forgetTitle` | question | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ·sw·j | `dialog:consolidation.drafting.changePolicy` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
-| ·sw·j | `dialog:consolidation.drafting.changeDay` | dialog | composables/usePaperDrafting.js, on 8 pages, not reached: its page has more to press than one visit presses |  |
-| ·sw·j | `dialog:consolidation.drafting.new.entries` | question | composables/usePaperDrafting.js, on 8 pages |  |
-| ·sw·j | `dialog:consolidation.drafting.changeEntry@usePaperDrafting` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
-| ·sw·j | `dialog:consolidation.drafting.changeEntry@usePaperDrafting~2` | question | composables/usePaperDrafting.js, on 8 pages |  |
-| ·sw·j | `dialog:consolidation.drafting.reverse` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
-| ·swkj | `dialog:consolidation.ask.title` | dialog | composables/useReportAsking.js, on 2 pages |  |
-| ·sw·j | `dialog:consolidation.paper.putUpTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
-| ·sw·j | `dialog:consolidation.paper.takeBackTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
-| ·sw·j | `dialog:consolidation.paper.approveTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
-| ·sw·j | `dialog:consolidation.paper.refuseTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
-| ·sw·j | `dialog:consolidation.paper.dropTitle` | question | pages/consolidation/PaperPage.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.chart.changeTitle` | dialog | components/consolidation/ChartPaper.vue, on 7 pages |  |
+| rsw·j | `dialog:consolidation.chart.removeTitle` | question | components/consolidation/ChartPaper.vue, on 7 pages |  |
+| rsw·j | `dialog:consolidation.structure.stateTitle` | dialog | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.structure.newPair` | dialog | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.structure.forgetTitle` | question | components/consolidation/StructurePaper.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.drafting.changePolicy` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
+| rsw·j | `dialog:consolidation.drafting.changeDay` | dialog | composables/usePaperDrafting.js, on 8 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.drafting.new.entries` | question | composables/usePaperDrafting.js, on 8 pages |  |
+| rsw·j | `dialog:consolidation.drafting.changeEntry@usePaperDrafting` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
+| rsw·j | `dialog:consolidation.drafting.changeEntry@usePaperDrafting~2` | question | composables/usePaperDrafting.js, on 8 pages |  |
+| rsw·j | `dialog:consolidation.drafting.reverse` | dialog | composables/usePaperDrafting.js, on 8 pages |  |
+| rswkj | `dialog:consolidation.ask.title` | dialog | composables/useReportAsking.js, on 2 pages |  |
+| rsw·j | `dialog:consolidation.paper.putUpTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
+| rsw·j | `dialog:consolidation.paper.takeBackTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
+| rsw·j | `dialog:consolidation.paper.approveTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
+| rsw·j | `dialog:consolidation.paper.refuseTitle` | dialog | pages/consolidation/PaperPage.vue, on 4 pages |  |
+| rsw·j | `dialog:consolidation.paper.dropTitle` | question | pages/consolidation/PaperPage.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rsw·j | `filter:ChartPlacings` | filter | components/consolidation/ChartPlacings.vue, on 7 pages |  |
 | rs··j | `file:Report.export` | file | `/api/v1/finance/consolidation/groups/{group}/reports/{run}/export` |  |
 
