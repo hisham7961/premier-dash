@@ -198,7 +198,8 @@ test('rows of which there is nothing are named once under the table, and stay ro
 });
 
 test('ways that were not planned are told in words, and the better of two things only where the server says which', async () => {
-    assert.match(await shown('paths'), /Handed over, then Packed[\s\S]*?47[\s\S]*?Not planned/);
+    // The word stands beside the name of the way, those ways come first, and the rest is said once.
+    assert.match(await shown('paths'), /Handed over, then Packed\s*Not planned\s*47[\s\S]*?Placed, then Packed\s*1,420[\s\S]*?All others were gone as planned/);
     assert.equal((await shown('beside')).match(/Better/g).length, 2);
 });
 
