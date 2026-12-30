@@ -64,6 +64,25 @@
       "on": "2026-12-30"
     }
   },
+  "phone:ObjectivesScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which key results are behind where they should be by now?",
+      "leads": "Every key result as a bar from where it began to what is wanted, with the mark of where it should stand today, what is late first",
+      "why": "Five labelled amounts for each result under each other became one line each on black; the one farthest behind stands on amber with its figure large, the objectives follow with a light for each of their results, and all amounts open under the row"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonepart:GoalRow": {
+        "words": "One key result is a light, a share and its bar with the mark of today; the five amounts and the count to note open under it",
+        "looked": "ms0, first row of /strategy/objectives, by its test"
+      }
+    }
+  },
   "phone:SessionScreen": {
     "rethought": {
       "by": "ms0",
@@ -125,7 +144,7 @@
     "with": {
       "phonepart:VersionDifferences": {
         "words": "What was and what is now stand under each other for every field that differs, the two versions picked beside each other",
-        "looked": "ms0, /strategy/decisions/2 with tab=versions"
+        "looked": "ms0, pressed only by the test that compares two versions; no picture of it was looked at"
       },
       "phonepart:DecisionLead": {
         "words": "Choice, reason, way: three things in the order they are asked",
@@ -284,6 +303,46 @@
       "phonepart:StandingLane": {
         "words": "All matters of one company on one line, what presses first",
         "looked": "ms0 drew /strategy with two companies in view"
+      }
+    }
+  },
+  "phone:strategy/plans/PlansScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "question": "Which plan are we following, how does it stand, and what waits for my word?",
+      "leads": "The name of the plan in force over a run of its key results, a piece for each in the hue of its state",
+      "why": "A list of cards with chips became the plan in force on black gripping what waits for this reader on lime, and all plans lie as bars on one time with today across them; plans laid beside each other take the place of the lead and answer one question at a time"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:PlansScreen.chosen": "Two to four plans are ticked in one sheet, and what is wrong is said once under the last of them",
+      "phonepart:PlanSpan": {
+        "words": "Beginning and end of a plan lie on the time all of them share, today across it",
+        "looked": "ms0, /strategy/plans"
+      },
+      "phonepart:ResultsRun": {
+        "words": "The counts of the key results became pieces of one bar, hatched where nobody can tell",
+        "looked": "ms0, /strategy/plans"
+      },
+      "phonepart:PlansLead": {
+        "words": "The plan in force and what waits for this reader grip each other, made of the first page un-narrowed",
+        "looked": "ms0, /strategy/plans"
+      },
+      "phonepart:PlansInTime": {
+        "words": "All plans in view stand in one panel, so that their bars can be compared",
+        "looked": "ms0, /strategy/plans"
+      },
+      "phonepart:PlanRow": {
+        "words": "Chips became a light and at most three marks of news; the rest is one quiet line",
+        "looked": "ms0, /strategy/plans"
+      },
+      "phonepart:PlansCompared": {
+        "words": "Each question once with the answer of every plan under it, where cards had to be swiped",
+        "looked": "ms0, /strategy/plans?compare=1%2C2"
       }
     }
   },
@@ -562,6 +621,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:NoPlans": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "Where no plan is in force the page says it large on black, with the way to the plans at its corner"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:NotKnownNote": {
     "rethought": {
       "by": "ms0",
@@ -644,6 +714,17 @@
       "by": "ms0",
       "on": "2026-12-30",
       "why": "New: a ring where it was expected, a ball where it came and the way between them, for one outcome or many under each other"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:PageNote": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-30",
+      "why": "One quiet line about a whole piece or a list, the same on every page of the plans"
     },
     "seen": {
       "by": "ms0",
