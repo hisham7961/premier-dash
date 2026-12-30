@@ -7,12 +7,27 @@
 - `market`: the numbers on black, one read in full (`MarketNumbers`, with its years by `MarketSeries` under it), the others pressed into its place; `MarketNext` beside it by state. Under three numbers with nothing to draw, what has to hold leads (`MarketHolds large`). The law stands under the lime where the lead is as tall (`lawIsNear`). Offers on one scale of prices.
 - `entry`: `EntryCash` (lowest cash, course, range of the cases), `EntryNext` on lime, `EntryPaper` with `LineMonths`, `EntryAsks` as a field. An earlier version (`?version=1`) in the same shape.
 
+- `partners`: `PartnerThreads` (a thread a country, a bead a business at the place it could take), the first suggestion on lime, fit as `ScoreBar` in the rows. `partner`: `PartnerPoints` (how many of ten are settled, on paper apart from by word), `PartnerNext` on lime, `PartnerFit`.
+- `opportunities` (`/strategy/pipeline`): `ChanceWay`, `ChanceFirst` on lime (`firstOf` chooses it), `ChanceFound`, the ended folded; list of four columns; lessons led by their sentence.
+
+- `opportunity` (`/strategy/pipeline/87` under way, `/88` waits for an answer, `/86` lacks a paper, `/76` and `/77` only found): `ChancePicture` leads with `ScoreRose` under the way of its stages, or with `ChanceSign` until somebody judged a side; `ChanceNext` or `ChanceWaits` on lime; `ChanceWorth` draws value against cost; `ChanceSides` reads the rest. The other views lead with the weighed evidence, the newest paper, agreed against measured, the thread of steps. `useChanceSteps` holds the steps it can take; `sidesOf` in `lib/strategy/chances.js` reads the sides and what most of them share.
+
+## Next: `papers`, `paper` and what follows them in the piece. `EvidenceList` still shows equal readings of several days one by one (asked in the piece).
+
 ## Shared parts changed with them
+`ScoreBar` is the bar of `ScoreCard`, also for a row; `lib/strategy/partners.js` holds what the list and the page of a partner read alike.
 `LawCard brief` (three of each, the rest at a press); `ProjectFigures` names under the grid what no case has; `DecisionBar` does not repeat a name its title holds; `StrategyPage` takes a list as `subtitle`; the forms of `useMarketForms` fold what decides nothing.
 
+`StageBar` with more than ten stages keeps their names from 50rem on.
+
 ## Settled
+- In a hand the quiet acts of a record stand under its content (`useNarrow('row')`), the one act stays on lime.
 - A market that is pressed is read on lime next to the drawing, never far beneath it. Parts and markets nothing is known of leave a grid and are named once.
 - The 40 of a hundred a score needs is only in the server's sentence: it is not drawn as a line.
 
 ## Look
 `dev.sh ds2 8517`; `/strategy/markets/3` is Oman (most is known), `/strategy/expansion/1` the paper. `/strategy/markets/1` has one number, `/5` is only suggested, `/22` was set aside; `/strategy/expansion/2` has eleven things in its way.
+
+## Proofs
+RUN 52731799877 (markets, expansion) is worked through, its reasons in `known/strategy.ds2.json`. RUN 52737530329 (market, entry) was handed over and nobody has read its words yet.
+RUN 52743012526 (partners, partner, opportunities) was handed over; nobody has read its words yet. Its likely lines: the columns `owner` and `places` of the two lists and the board of cards.

@@ -94,6 +94,7 @@ export default {
     trail: {
         subtitle: 'Who did what in this office. Nothing in it can be changed.', none: 'Nothing was recorded in this office yet.', noneOfThese: 'Nothing matches this choice.',
         action: 'What happened', person: 'Who', from: 'From', to: 'Until', allActions: 'Everything', allPeople: 'Everybody', another: 'Another act', platform: 'The platform', nothing: 'nothing', fromTo: 'from {from} to {to}',
+        acts: 'Acts', drawn: '{n} of them drawn here',
         columns: { at: 'When', action: 'What happened', by: 'Who', about: 'About', said: 'What changed' }, about: '{kind} no. {n}', record: 'Record',
         kinds: {
             WorkforceOffice: 'Office', WorkforceDeployment: 'Employee', WorkforceDeploymentVersion: 'Version of an employee', WorkforceEmployee: 'Employee', WorkforceDepartment: 'Department', WorkforcePerson: 'Colleague', WorkforcePolicy: 'Rule',

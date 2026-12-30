@@ -5,7 +5,7 @@ import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { lesson } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, planRequest, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
+import { GOV_PAGES, LINES, approvals, emergency, everything, foreseen, govAnswers, governance, grantOf, policyOf, holdOf, planRequest, trail, versionRequest, workRequest } from '../../../testing/workforceGov.mjs';
 
 const open = (path, over = {}, { locale = 'en', ...held } = {}) => openPage(path, {
     locale, answers: { '/auth/me': holderOf([...GOV_PAGES, 'workforce.work.item', 'workforce.lesson', 'legal.approvals'], { locale, ...held }), '/workforce/center/offices': workforceOffices(), ...govAnswers(over) },
@@ -266,6 +266,17 @@ test('the trail tells who did what and what changed in words, one it does not kn
     const narrowed = await open('/workforce/trail?person=6&from=2026-12-01', {});
     assert.ok(narrowed.asked.some(({ path, query }) => path.endsWith('/trail') && query.get('person') === '6' && query.get('from') === '2026-12-01'));
     narrowed.close();
+});
+
+test('a trail of a few entries has no search over it, and a longer one keeps the acts of whoever is pressed', async () => {
+    const few = await open('/workforce/trail');
+    saysNot(few, /Everybody/);
+    few.close();
+    const long = await open('/workforce/trail', { '/trail': trail({ total: 90, last_page: 2 }) });
+    says(long, /5 of them drawn here/, /Everybody/);
+    await long.click('Huda Nasser');
+    assert.ok(long.asked.some(({ path, query }) => path.endsWith('/trail') && query.get('person') === '6'));
+    long.close();
 });
 
 test('every page speaks Arabic', async () => {

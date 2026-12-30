@@ -2,6 +2,27 @@
 
 Read `docs/design/PHONE.md` (the kit; everything is built of it), `docs/design/pages/phone-finance.md`, `docs/design/pages/phone-centres.md`, and the page of your centre in `docs/design/pages/`: what the web settled for the same page (its question, what leads, what was joined or folded) holds here too, laid out for a hand. Where the web stands already, look at its pictures beside the old screen.
 
+**The kit is not read, it is looked up**: its sources are 10,800 lines and fill a context before the first screen is drawn. `python3 /tmp/premier-v4/tools/kit.py` (25 KB) names every part with one line of what it is and how it is made; `kit.py - Gripping Tile` tells all that is said of these; `kit.py legal` (or `strategy`, `workforce`, `enterprise`) names file by file what the screens of a centre share, and `kit.py legal LegalPage` how one of them is made. Open the source of a part only where you change it. A word of the app is found with `grep -n "'legal\.law\." mobile/lib/l10n/strings.dart | cut -c1-160`, never by printing a dictionary.
+
+**The first ten minutes, in this order and nothing else** (what is read once more at every step is what costs)
+1. This page, `docs/design/PHONE.md`, your piece, `notes/KEY.md`, and the notes of the other pieces of the same centre in the app (`ls docs/design/handoff/notes/m*.md`; the law: `ml2.md`): what holds for all pages of the centre stands there once.
+2. `mobile/lib/ui/screens/CENTRE/README.md` (`legal`, `strategy`, `workforce`, `enterprise`): the frame of a page, whose it is, what it is narrowed to, its parts that come by themselves, asking again after an act, tests. Its sources stay shut; its table "Drawing what it says" names the old parts, the kit has the new ones.
+3. `dev.sh KEY PORT`, `phone.sh KEY PORT`, then **all** screens of your part as they are on one sheet: `bash /tmp/premier-v4/tools/drawn.sh KEY OUT.jpg '/legal/rules,/legal/sources' ar-light-390,en-dark-390 HEIGHT=1500`, and beside it the web's pages of the same (`snap.mjs … ar-light-390`). With both in front of you write down for each screen what leads, what grips into it and what goes: five lines, before any code. Screens of one shape are built one after the other, the second out of the first.
+4. The source of the first screen, and then to work: change, `drawn.sh`, look, change. Two rounds are usual, five are too many.
+
+**The shape of the code**, as `rules_screen.dart` has it:
+```dart
+regions: (context, subject) => [
+  AsyncSection<Json>(rows: 6, panel: true, load: () => …, builder: (context, answer) => _Rules(…)),
+],
+// inside: the black piece, and what waits gripping into it
+Gripping.isFor(context) ? Gripping(above: (grip) => _lead(context, grip), below: (grip) => _waiting(context, grip)) : …one under the other
+Tile(title: …, rank: Rank.lead, grip: grip, child: Builder(builder: (context) => InHue((hues) => hues.sky, child: Column(…  // Digits(n, style: FigureSize.lead.style(context)), the drawing
+Tile(rank: isMine ? Rank.signal : Rank.usual, grip: grip, child: Builder(builder: (context) => Column(children: [BesideGrip(grip, child: Headline(…)), …, ActRow([RecordAct.asking(…)], done: …)])))
+RowPanel(title: …, about: …said once for all rows…, children: [EntryRow(name: …, about: …, figure: …, goesOn: true, onTap: …), FoldRow(…)])
+```
+After an act: `SectionedPage.refresh(context)`. Words of the law, the money and the frame stand in `l10n/strings.dart` in both tables; those of the strategy, the workforce and the connected companies come out of the web's (`node tools/v6/phone_words.mjs PIECE`), and what only the app says stands in `PIECE_phone.dart` beside them.
+
 **How a screen of the app is made**
 - **The first view answers.** One dark tile with the figure or the day or the state that answers, its drawing under the figure and readable with the thumb; the one matter that waits, on the signal, with its answer under the thumb. No paragraph, no caution and no choice stands before it: what holds a figure back is one line that opens (`StateLine`), what it is shown for is one line of picks (`ScopeLine`), the rest of the choices is a sheet.
 - **A hand, not a mouse.** The acts stand under the thumb (`ThumbBar`, `Doing`), at least 48 points high; what is done to a row is done on the row (a swipe with its button beside it, never a swipe alone); a sheet for three to eight fields or a choice, a page for what has its own address; the way back is one gesture. Nothing needs two hands.

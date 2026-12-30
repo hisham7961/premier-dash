@@ -105,6 +105,11 @@
       "page": "deliveries",
       "what": "^the table \"(التسليمات|Deliveries)\" had 100 rows and has 25$",
       "why": "The tour set how many stand on a page and looked before they were there; asked for a hundred, the list holds a hundred."
+    },
+    {
+      "page": "deliveries",
+      "what": "^\"Status\" is \"Compliance status\" now$",
+      "why": "On a phone the rows have no headings, so the state is chosen, and ordered by, in the sheet beside the search. The other name is that of a page in the menu."
     }
   ]
 }

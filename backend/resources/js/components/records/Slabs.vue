@@ -43,7 +43,8 @@ button.slabs__way { cursor: pointer; }
 .slabs__way:focus-visible { outline-offset: 4px; border-radius: var(--corner-inner); }
 .slabs__block { display: flex; flex: 1 1 auto; align-items: flex-end; min-block-size: 96px; padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: linear-gradient(165deg, var(--hue-lit), var(--hue) 55%); }
 .slabs__block strong { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.is-done .slabs__block strong { color: var(--on-signal); }
+.slabs__block strong { color: var(--on-signal); }
+.is-none .slabs__block strong { color: var(--text); }
 .is-part .slabs__block { background: repeating-linear-gradient(135deg, var(--hue) 0 3px, color-mix(in srgb, var(--hue) 22%, var(--tile)) 3px 10px); }
 .is-part .slabs__block strong, .is-lit.is-part .slabs__block strong { padding: var(--space-2) var(--space-3); margin: 0 calc(var(--space-1) * -1); border-radius: var(--corner-inner); background: var(--tile); color: var(--text); }
 .is-none .slabs__block { background: none; box-shadow: inset 0 0 0 2.5px var(--hue); }

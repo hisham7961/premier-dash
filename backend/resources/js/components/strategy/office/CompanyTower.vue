@@ -74,23 +74,25 @@ const threads = computed(() => groups.value.reduce((sum, { rows }) => sum + rows
 const heldBy = (state) => formatNumber(groups.value.reduce((sum, { rows }) => sum + rows.filter((one) => one.state === state).length, 0), { locale: locale.value });
 const tells = computed(() => t('current.pressing', { act: heldBy('act'), watch: heldBy('watch'), n: formatNumber(threads.value, { locale: locale.value }) }));
 
-/* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. */
+/* What other parts of the center say in their own answers. A part that is closed to this reader leaves its place out. They stand under
+ * the first window and are asked for once the tower has answered: it is what the page is opened for, and it takes the server longest. */
 const opens = useOpenable();
-const health = useStrategyResource((ask) => ask('/strategic-health'));
+const afterTheTower = { ready: () => tower.value !== null || !['idle', 'loading'].includes(read.state.value) };
+const health = useStrategyResource((ask) => ask('/strategic-health'), afterTheTower);
 const score = computed(() => health.data.value?.data ?? null);
 const petals = computed(() => (score.value?.score?.parts ?? []).map((part) => ({ key: part.key, name: sentenceOf(score.value.names?.[part.key], locale.value) ?? part.key, weight: part.weight, value: part.value, why: sentenceOf(part.missing, locale.value) })));
 const PETAL = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 const nearPart = ref(null);
-const guard = useStrategyResource((ask) => ask('/guard'));
+const guard = useStrategyResource((ask) => ask('/guard'), afterTheTower);
 const GRAVE = [['critical', 'coral'], ['high', 'amber'], ['medium', 'petrol'], ['low', 'graphite']];
 const cases = computed(() => { const open = guard.data.value?.data?.open; return open ? GRAVE.map(([key, hue]) => ({ key, hue, name: t(`strategy.parts.severity.${key}`), value: open[key] ?? 0 })) : []; });
 const allCases = computed(() => cases.value.reduce((sum, { value }) => sum + value, 0));
-const board = useStrategyResource((ask) => ask('/opportunities/board'));
+const board = useStrategyResource((ask) => ask('/opportunities/board'), afterTheTower);
 const stages = computed(() => { const rows = (board.data.value?.data ?? []).filter(({ total }) => total > 0); const top = Math.max(1, ...rows.map(({ total }) => total)); return rows.map((one) => ({ key: one.stage.value, name: sentenceOf(one.stage.label, locale.value), total: one.total, share: one.total / top })); });
-const aims = useStrategyResource((ask) => ask('/objectives'));
+const aims = useStrategyResource((ask) => ask('/objectives'), afterTheTower);
 const AIM = { on_track: 'teal', ahead: 'aqua', reached: 'aqua', behind: 'coral', not_known: 'graphite' };
 const lines = computed(() => (aims.data.value?.data ?? []).flatMap(({ scorecard }) => scorecard?.lines ?? []).slice(0, 5).map((one) => ({ key: one.key, name: one.name, state: sentenceOf(one.state.label, locale.value), hue: AIM[one.state.value] ?? 'sky', reached: one.reached_percent?.value ?? null })));
-const board7 = useStrategyResource((ask) => ask('/decisions'));
+const board7 = useStrategyResource((ask) => ask('/decisions'), afterTheTower);
 const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: sentenceOf(one.state_name, locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
 
 /* The books day by day, as the tower sent them. A day it does not know is a gap, and the sentence for it stands beneath. */
