@@ -58,7 +58,7 @@ import { useTerminologyStore } from '../stores/terminology.js';
 import { formatDate, formatNumber, quantityDecimals } from '../lib/format.js';
 import { isolate } from '../components/figureText.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 /* What this business calls a product — V3 §15 — so the register's rows are headed as the catalogue's are. */
 const terminology = useTerminologyStore();
 terminology.load();
@@ -148,7 +148,7 @@ const nearest = computed(() => {
 const usual = computed(() => (rows.value.some((row) => row.risk === ORDINARY) ? ORDINARY : theUsual(rows.value.map((row) => row.risk))));
 const notes = computed(() => [
     usual.value ? t('enterprise.ground.usualRow', { label: t('reorder.riskLabel'), value: riskWord(usual.value) }) : null,
-    meta.value ? t('reorder.askedShort', { n: meta.value.products_asked }) : null,
+    meta.value ? tn('reorder.askedShort', meta.value.products_asked) : null,
     meta.value?.horizon ? t('reorder.horizon', { n: meta.value.horizon }) : null,
     t('reorder.watchListNote'),
 ]);

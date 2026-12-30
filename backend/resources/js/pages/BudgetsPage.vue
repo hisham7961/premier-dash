@@ -95,7 +95,7 @@ function basis(metric) {
     return locale.value === 'ar' ? (metric.basis_ar ?? metric.basis) : metric.basis;
 }
 
-const inWords = (label, year) => (year === null || year === undefined ? label : `${label} \u00b7 ${year}`);
+const inWords = (label, year) => inOneLine([label, year === null || year === undefined ? null : String(year)], locale.value);
 /*
  * What one plan answers. Where its periods sit in a fiscal year, that is where the year ends at this rate and how far
  * from the plan that is; without one it is what the last of its periods came to.
@@ -187,9 +187,9 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                         <OpenableLink v-if="isLegalCosts(plans[0].entry.subject) && mayOpenLegalCosts" :to="LEGAL_COSTS">{{ t('budgets.legalCosts') }}</OpenableLink>
                     </template>
                     <template #change><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plans[0].far" :favourable="plans[0].isWelcome" /></template>
-                    <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :more="[plans[0].alone, plans[0].whose.join(' \u00b7 '), plans[0].said]" :decimals="meta?.currency_decimals ?? 3" />
+                    <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :more="[plans[0].alone, inOneLine(plans[0].whose, locale), plans[0].said]" :decimals="meta?.currency_decimals ?? 3" />
                     <template #beside="{ grips }">
-                        <NeedsYou :grips="grips" :title="t('budgets.behind')" :items="behind" :nothing="t('budgets.nothingBehind')" />
+                        <NeedsYou :grips="behind.length > 1 ? null : grips" :title="t('budgets.behind')" :items="behind" :nothing="t('budgets.nothingBehind')" />
                     </template>
                 </LeadArea>
 
@@ -201,7 +201,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                         <p class="plan__figure big"><FigureText :metric="plan.metric" reason /></p>
                         <p class="plan__far"><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plan.far" :favourable="plan.isWelcome" /></p>
                         <dl class="plan__facts"><div v-for="fact in plan.facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText :metric="fact.metric" /></dd></div></dl>
-                        <PlanPeriods :entry="plan.entry" :label="plan.name" :more="[plan.alone, plan.whose.join(' \u00b7 '), plan.said]" :decimals="meta?.currency_decimals ?? 3" />
+                        <PlanPeriods :entry="plan.entry" :label="plan.name" :more="[plan.alone, inOneLine(plan.whose, locale), plan.said]" :decimals="meta?.currency_decimals ?? 3" />
                     </Tile>
                 </TileGrid>
             </template>
