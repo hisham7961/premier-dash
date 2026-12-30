@@ -1660,6 +1660,7 @@
 {"id":"view:503","kind":"outside","name":"503","file":"backend/resources/views/errors/503.blade.php","center":"entrance"},
 {"id":"view:5xx","kind":"outside","name":"5xx","file":"backend/resources/views/errors/5xx.blade.php","center":"entrance"},
 {"id":"view:layout","kind":"outside","name":"layout","file":"backend/resources/views/errors/layout.blade.php","center":"entrance"},
+{"id":"view:current","kind":"outside","name":"current","file":"backend/resources/views/house/current.blade.php","center":"entrance"},
 {"id":"view:mark","kind":"outside","name":"mark","file":"backend/resources/views/house/mark.blade.php","center":"entrance"},
 {"id":"view:noscript","kind":"outside","name":"noscript","file":"backend/resources/views/house/noscript.blade.php","center":"entrance"},
 {"id":"view:plain","kind":"outside","name":"plain","file":"backend/resources/views/house/plain.blade.php","center":"entrance"},

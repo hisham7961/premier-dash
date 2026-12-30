@@ -20,25 +20,27 @@
         .page { display: grid; grid-template-rows: auto 1fr; gap: 8px; min-height: 100vh; min-height: 100dvh; padding: 8px; }
         main { display: grid; align-content: center; gap: 48px; padding: 48px 24px; border-radius: 26px; background: var(--tile); }
         .said { display: grid; justify-items: start; gap: 8px; max-width: 34rem; }
-        .said h1, .said h2 { font-weight: 400; line-height: 1.35; }
-        .said h1 { font-size: 28px; }
-        .said h2 { font-size: 20px; }
+        .said h1, .said h2 { font-weight: 600; line-height: 1.35; }
+        .said h1 { font-size: 30px; font-weight: 700; }
+        .said h2 { font-size: 21px; }
         .said p { color: var(--text-2); }
         .said a { display: inline-flex; align-items: center; min-height: 44px; margin-block-start: 8px; }
         .said .act { min-height: 52px; padding-inline: 32px; border-radius: 999px; background: var(--signal); color: var(--on-signal); font-weight: 500; text-decoration: none; }
+        .house > .current { display: none; }
         .code { color: var(--text-3); font-size: 12px; direction: ltr; }
         @media (min-width: 900px) {
             .page { grid-template: minmax(0, 1fr) / minmax(0, 7fr) minmax(440px, 5fr); padding: 16px; }
-            .house { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: clamp(32px, 4vw, 64px); }
-            .house svg { height: clamp(140px, 26vh, 240px); }
-            .house p { font-size: clamp(44px, 5vw, 72px); font-weight: 300; }
+            .house { position: relative; align-items: flex-start; overflow: hidden; padding: clamp(32px, 4vw, 64px); }
+            .house > svg { display: none; }
+            .house > .current { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+            .house p { position: relative; font-size: 21px; font-weight: 600; }
             main { padding: 48px; }
         }
     </style>
 </head>
 <body>
     <div class="page">
-        <header class="house">@include('house.mark')<p>لوحة بريمير</p></header>
+        <header class="house">@include('house.mark')@include('house.current')<p>لوحة بريمير</p></header>
         <main>
             <section class="said">
                 <h1>{{ $arabic[0] }}</h1>

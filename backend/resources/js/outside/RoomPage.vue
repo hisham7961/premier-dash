@@ -232,7 +232,7 @@ p { margin: 0; }
 /* On the tile of the house. */
 .facts { display: grid; gap: var(--space-4); margin: var(--space-3) 0 0; }
 .facts__one { min-width: 0; }
-.facts dt { color: var(--text-3); font-size: var(--type-0); font-weight: 400; }
+.facts dt { color: color-mix(in srgb, currentColor 74%, transparent); font-size: var(--type-0); font-weight: 400; }
 .facts dd { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .facts__one--closes dd { font-size: var(--type-3); }
 @media (max-width: 899px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); } .facts__one:is(.facts__one--closes, .facts__one--purpose) { grid-column: 1 / -1; } }
