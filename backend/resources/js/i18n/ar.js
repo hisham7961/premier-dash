@@ -19561,6 +19561,7 @@ export default {
                 override: 'مُنحت لهم بالاسم: {names}.',
                 engagement: 'بموجب تكليف: {names}.',
             },
+            way: { role: 'من دورهم', override: 'مُنحت لهم بالاسم', engagement: 'بموجب تكليف' },
         },
         named: {
             finance: { view: 'عرض المالية', view_tax: 'عرض الضريبة' },

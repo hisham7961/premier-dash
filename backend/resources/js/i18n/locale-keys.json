@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35791,
-    "web_count": 32980,
+    "count": 35794,
+    "web_count": 32983,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -21185,6 +21185,9 @@
         "permissions.decides.through.override",
         "permissions.decides.through.role",
         "permissions.decides.title",
+        "permissions.decides.way.engagement",
+        "permissions.decides.way.override",
+        "permissions.decides.way.role",
         "permissions.decision",
         "permissions.differs",
         "permissions.discard",

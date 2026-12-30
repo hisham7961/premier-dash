@@ -18795,6 +18795,7 @@ export default {
                 override: 'Given to them by name: {names}.',
                 engagement: 'Through an engagement: {names}.',
             },
+            way: { role: 'With their role', override: 'Given to them by name', engagement: 'Through an engagement' },
         },
         // Named on a page that stays closed for want of one, in the server's words.
         named: {

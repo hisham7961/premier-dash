@@ -43,11 +43,13 @@ const rows = computed(() => held.data.value.data.map((permission) => ({
     about: permission.people.length === 0
         ? [word('nobody')]
         : heldBy(permission.people),
-    by: new Map(permission.people.map((one) => [one.id, one.source === 'companies' ? 'some' : 'open'])),
+    by: new Map(permission.people.map((one) => [one.id, one.source === 'companies' ? 'some' : one.source])),
 })));
 /** Everybody who may say yes to something, whoever may to most of it first. */
 const people = computed(() => [...new Map(held.data.value.data.flatMap((one) => one.people).map((one) => [one.id, asWritten(one.name)]))]
     .map(([id, name]) => ({ id, name, many: rows.value.filter(({ by }) => by.has(id)).length })).sort((a, b) => b.many - a.many));
+/** The ways that somebody came to one of these, each with the bead that stands for it. */
+const ways = computed(() => ['role', 'override', 'engagement'].filter((way) => held.data.value.data.some((one) => one.people.some(({ source }) => source === way))));
 /** For which companies the half beads are, once for each person and set of companies. */
 const partly = computed(() => [...new Set(held.data.value.data.flatMap((one) => one.people).filter((one) => one.source === 'companies').map((way) => word('from.companies', { name: asWritten(way.name), companies: companiesHeld(way, tn, locale.value) })))]);
 </script>
@@ -68,7 +70,7 @@ const partly = computed(() => [...new Set(held.data.value.data.flatMap((one) => 
             </tbody>
           </table>
         </div>
-        <ul v-if="!isNarrow && partly.length > 0" class="partly" aria-hidden="true"><li v-for="line in partly" :key="line"><i class="is-some" />{{ line }}</li></ul>
+        <ul v-if="!isNarrow && ways.length + partly.length > 0" class="partly" aria-hidden="true"><li v-for="way in ways" :key="way"><i :class="`is-${way}`" />{{ word(`way.${way}`) }}</li><li v-for="line in partly" :key="line"><i class="is-some" />{{ line }}</li></ul>
       </SheetPart>
     </Sheet>
   </ResourceState>
@@ -86,6 +88,9 @@ tbody tr > :first-child { border-start-start-radius: var(--corner-small); border
 tbody tr > :last-child { border-start-end-radius: var(--corner-small); border-end-end-radius: var(--corner-small); }
 .table__nobody { margin: 0; color: var(--text-3); font-size: var(--type-0); font-weight: var(--weight-text); }
 i { display: inline-block; vertical-align: middle; inline-size: 18px; block-size: 18px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+/* A role fills the bead, a name in its own right has a ring around it, and an engagement is a bar. */
+.is-override { box-sizing: border-box; border: 2px solid var(--teal-hue); background: radial-gradient(circle, var(--teal-hue) 4px, transparent 4.5px); }
+.is-engagement { block-size: 8px; }
 .is-some { box-sizing: border-box; border: 2px solid var(--teal-hue); background: linear-gradient(to top, var(--teal-hue) 50%, transparent 50%); }
 .is-none { inline-size: 5px; block-size: 5px; background: var(--body); }
 .partly { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; color: var(--text-2); font-size: var(--type-1); }
