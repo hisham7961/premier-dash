@@ -24,7 +24,7 @@ import { filings as api } from '../../api/endpoints.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { inLocale } from '../../lib/bilingual.js';
-import { documentName } from '../../lib/filings.js';
+import { documentName, filingName } from '../../lib/filings.js';
 import { today } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -56,6 +56,7 @@ const FORMS = {
 
         return {
             title: t('legal.filing.authorityPart.handIn'),
+            about: filingName(one.value, locale.value),
             action: t('legal.filing.authorityPart.handIn'),
             said: t('legal.filing.authorityPart.handInSaid'),
             body: t('legal.filing.authorityPart.handInBody'),
@@ -75,6 +76,7 @@ const FORMS = {
     },
     receipt: (row) => ({
         title: t('legal.filing.authorityPart.addReceipt'),
+        about: filingName(one.value, locale.value),
         action: t('legal.filing.authorityPart.addReceipt'),
         said: t('legal.filing.authorityPart.receiptSaid'),
         fields: [],
@@ -84,6 +86,7 @@ const FORMS = {
     // What the authority's system answered may have been no decision to this platform. Whoever read it says what it means.
     outcome: (row = one.value.submissions.find(({ outcome }) => !outcome)) => ({
         title: t('legal.filing.authorityPart.outcome.record'),
+        about: filingName(one.value, locale.value),
         action: t('legal.filing.authorityPart.outcome.record'),
         said: t('legal.filing.authorityPart.outcome.said'),
         body: t('legal.filing.authorityPart.outcome.body'),

@@ -25,7 +25,7 @@ import { taxFigures as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, inLocale, inOneLine } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate } from '../../lib/format.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
@@ -91,6 +91,8 @@ const answer = computed(() => {
 const dialog = useDialog(() => kept.load());
 const keep = () => dialog.ask({
     title: word('keep'),
+    about: inOneLine([t(`legal.taxWork.kind.${kind.value}`), filingPeriodLabel(period.value, t)], locale.value),
+    note: about.value,
     body: word('keepBody'),
     action: word('keep'),
     said: word('keepSaid'),
@@ -123,7 +125,7 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
           <template v-if="answer.metric" #beside="{ grips }">
             <Tile rank="signal" :title="word('keep')" :grips="grips">
               <p class="said">{{ word('keepBody') }}</p>
-              <UiButton class="keep" @click="keep">{{ word('keep') }}</UiButton>
+              <UiButton class="keep" variant="primary" @click="keep">{{ word('keep') }}</UiButton>
             </Tile>
           </template>
           <template v-else #beside><KeptWorkings :resource="kept" :rows="rows" /></template>

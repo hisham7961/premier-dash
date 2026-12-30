@@ -14,7 +14,7 @@
     {
       "page": "legal.taxWorkings|legal.taxWorking|legal.taxPosition|legal.taxAlternatives|legal.taxLedger|legal.withholding",
       "what": "^من دفاتر|^From the books of|^الاحتسابات المحفوظة|^Kept workings|^الكيان القانوني|^Legal entity",
-      "why": "Whose books they are is said under the name of the page, and the entity by the choice in the bar."
+      "why": "Whose books they are is said once, beside the figure or the word that leads (From the books of one company), and the entity by the choice in the bar."
     },
     {
       "page": "legal.taxWorking",
@@ -304,7 +304,7 @@
     {
       "page": "legal.taxPosition",
       "what": "^544483\\.87 \\\"الضريبة المقدَّرة\\\"",
-      "why": "The amount leads the page once, under the name of the net tax; the two bars that make it carry their own names."
+      "why": "The amount leads the page once, under the name of the net tax on record or, where only the rules give one, of the estimated tax; the two bars beside it carry their own names."
     },
     {
       "page": "legal.taxPosition",

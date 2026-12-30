@@ -150,7 +150,7 @@ const takeSchema = () => download(() => api.schema(one.value.id, one.value.forma
             <Tile v-if="isBare" :title="t('legal.filing.reports.one')" hue="sky" :grips="grips"><dl class="facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt> <dd><bdi>{{ fact.value }}</bdi><small v-if="fact.note">{{ ' ' }}{{ fact.note }}</small></dd></div></dl></Tile>
             <Tile v-else :rank="mayTake ? 'signal' : null" :hue="mayTake ? null : 'graphite'" :title="t('legal.filing.documents.format')" :grips="grips">
               <p class="large"><bdi>{{ formatName(one.format) }}</bdi></p>
-              <UiButton v-if="mayTake" class="take" size="sm" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
+              <UiButton v-if="mayTake" class="take" variant="primary" size="sm" :loading="fetching === 'file'" @click="take">{{ t('legal.filing.reports.take', { format: formatName(one.format) }) }}</UiButton>
               <FileNeeds v-else-if="rows.length > 0" class="take" :needs="one.file_needs" />
               <template v-if="isForAProgram(one.format)">
                 <p class="says">{{ t('legal.filing.reports.schemaFor') }}</p>

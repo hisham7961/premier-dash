@@ -72,7 +72,7 @@ const makeWorkpaper = () => download(
         <template #others>
           <Tile v-if="kept.may_export" rank="signal" :title="word('workpaper')">
             <p class="said">{{ word('workpaperBody') }}</p>
-            <UiButton class="make" :loading="fetching === 'workpaper'" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
+            <UiButton class="make" variant="primary" :loading="fetching === 'workpaper'" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
           </Tile>
           <Tile v-else :title="word('workpaper')"><FileNeeds :needs="kept.export_needs" /></Tile>
         </template>

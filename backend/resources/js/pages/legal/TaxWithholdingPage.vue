@@ -138,7 +138,7 @@ const acts = useStandingActs(dialog, entityId);
             <Tile v-if="unasked" rank="signal" :title="word('ask')" :grips="grips">
               <p class="asks">{{ isolateFigures(unasked.from) }}</p>
               <p class="says">{{ said(unasked.treaty) }}.</p>
-              <UiButton class="act" @click="acts.askTreaty(unasked)">{{ word('ask') }}</UiButton>
+              <UiButton class="act" variant="primary" @click="acts.askTreaty(unasked)">{{ word('ask') }}</UiButton>
             </Tile>
             <Tile v-else-if="found.figures.left_out" v-bind="onSignal(meta.may_ask)" :title="word('leftOut')" :grips="grips"><p class="figure"><FigureText :metric="found.figures.left_out" /></p></Tile>
             <Tile v-else :title="t('legal.taxLedger.title')" hue="graphite" :grips="grips"><p class="act"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></p></Tile>
