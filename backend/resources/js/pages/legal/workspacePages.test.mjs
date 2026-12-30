@@ -159,7 +159,8 @@ test('an assistant that cannot be asked says why, and takes no question', async 
     const closed = asking({ '/ai/status': { data: { ready: false, blockers: ['No model is approved for use yet.'] } } });
 
     await visit('/legal/workspace?entity=1', closed, {}, (page) => {
-        inOrder(page.text(), 'The assistant is not switched on yet', 'No model is approved for use yet.', 'Ask about First Trading Company W.L.L.');
+        // Why nothing can be typed is said over the box, under whom the page asks about.
+        inOrder(page.text(), 'Ask about First Trading Company W.L.L.', 'The assistant is not switched on yet', 'No model is approved for use yet.', 'Ask about duties, tax, documents or risks');
         assert.deepEqual(page.all('textarea').map((field) => field.props.disabled), [true]);
     });
 });

@@ -185,7 +185,8 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
       </BarField>
     </template>
 
-    <CriticalBreaches v-if="every || !together" :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
+    <!-- A confirmed breach is said over every answer, and over an entity with nothing in its register as well: it may be another's. -->
+    <CriticalBreaches v-if="every || !together || register.isFirst.value" :risks="alwaysShown" :elsewhere="elsewhere" :several="every" />
 
     <ResourceState v-if="every" :resource="open">
       <EachCompany :meta="open.data.value?.meta" :address="register.address" :figures="each" />

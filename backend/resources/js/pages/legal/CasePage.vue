@@ -72,7 +72,7 @@ const lead = computed(() => {
     if (!now.is_closed) return { label: t('legal.case.deadline'), on: now.action_deadline, none: t('legal.case.noDeadline') };
     if (now.stage !== 'decided') return { label: t('legal.case.ended'), none: t(`legal.risk.caseStage.${now.stage}`) };
 
-    return { label: t('legal.case.decided'), on: now.decision_on, over: true, none: t('legal.risk.caseStage.decided') };
+    return { label: t(now.decision_on ? 'legal.case.move.decidedOn' : 'legal.case.decided'), on: now.decision_on, over: true, none: t('legal.risk.caseStage.decided') };
 });
 
 const facts = computed(() => {

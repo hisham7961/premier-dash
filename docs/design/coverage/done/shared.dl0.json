@@ -1,4 +1,20 @@
 {
+  "part:assistant/QuestionStreams": {
+    "rethought": {
+      "by": "dl0",
+      "on": "2026-12-30",
+      "why": "Fine dotted streams from each question to the box, one hue for each matter, so it is seen that a press asks; on a phone the questions are lines under the box and the streams stand aside."
+    },
+    "seen": {
+      "by": "dl0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Seen under the box of the legal assistant in Arabic and English: five streams end at the middle of five offers, mirrored in Arabic, still when movement is not wanted, and gone at 390 where the offers are lines."
+    }
+  },
   "part:layout/PageComing": {
     "rethought": {
       "by": "dl0",
@@ -8,6 +24,11 @@
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Seen on the tower and on the work of a person while they come: grey pieces in the shape of what will stand there, corner and heights included, so nothing jumps. Seen failed on risks and the calendar: one black piece at the height of the lead, once for all that failed, with the way to try again."
     }
   },
   "part:layout/RecordHead": {
@@ -19,6 +40,11 @@
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "Seen on a duty, a risk and a case: name, whose it is, one figure and its line of time, and the standing in a corner cut to what it says, measured at 1440 with a long reason and a short one. On a phone the corner falls under it as a piece of its own. Offline only the kind of record is left in it, low, over the notice."
     }
   },
   "part:legal/RecordTrail": {
@@ -78,6 +104,11 @@
     "seen": {
       "by": "dl0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl0",
+      "on": "2026-12-30",
+      "words": "One bead is one thing: seen with 9 and with 1 in a standing, rows of five that break evenly, unknown ones as a ring, late ones in coral. Where a kind holds none its number stays and nothing is drawn."
     }
   },
   "part:records/Shelves": {
