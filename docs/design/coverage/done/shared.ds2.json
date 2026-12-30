@@ -1,0 +1,28 @@
+{
+  "dialog:strategy.chances.form.begin": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "Country, owner and offers are folded and named; that it begins at the first stage is said beside the button",
+      "question": "What did I think of, and why should the company look at it?",
+      "leads": "What it is, in one language or both, then its kind, what it is about and why it was thought of"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:PipelinePage.view": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Do I look at the way of all, at the rows, or at what came of them?",
+      "leads": "The way by stage, which is the address without a word behind it",
+      "why": "The three views stand at the start of the row that narrows them, in place of a row of their own over a sentence and a button"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  }
+}

@@ -153,13 +153,13 @@ export function useMarketForms(choices) {
         fields: [
             { key: 'name', type: 'both', label: word('partnerName'), required: 'english' },
             { key: 'role', type: 'choice', label: word('role'), required: true, options: choices.options('roles') },
-            { key: 'address', type: 'text', label: word('site'), hint: word('addressHint') },
+            { key: 'markets', type: 'several', label: word('worksIn'), options: countryOptions(locale.value) },
             { key: 'why', type: 'text', wide: true, label: word('why'), required: true },
-            { key: 'markets', type: 'several', label: word('worksIn'), options: countryOptions(locale.value), wide: true },
+            { key: 'address', type: 'text', label: word('site'), hint: word('addressHint'), rest: true },
         ],
     });
     const describePartner = (party, send) => ({
-        title: word('describePartner'), size: 'lg', action: t('app.save'), said: word('describePartnerDone'),
+        title: word('describePartner'), about: inLocale(party, 'name', locale.value), size: 'lg', action: t('app.save'), said: word('describePartnerDone'),
         held: { ...party, contact_kind: party.contact?.kind.value ?? null, contact: party.contact?.value ?? null, contact_page: party.contact?.page ?? null, contact_seen_on: party.contact?.seen_on ?? null, risks: party.risks.map((text) => ({ text })) },
         send: ({ risks, ...body }) => send({ ...body, ...(risks ? { risks: risks.map(({ text }) => text).filter(Boolean) } : {}) }),
         fields: [
@@ -167,15 +167,15 @@ export function useMarketForms(choices) {
             { key: 'channels', type: 'words', label: word('channels'), wide: true },
             { key: 'capacity', type: 'long', label: word('capacity') },
             { key: 'risks', type: 'rows', label: word('risks'), add: word('addRisk'), of: [{ key: 'text', type: 'text', label: word('risk'), wide: true }] },
-            { key: 'contact_kind', type: 'choice', label: word('contactKind'), hint: word('contactHint'), options: choices.options('contacts') },
-            { key: 'contact', type: 'text', label: word('contact'), required: true, when: (values) => Boolean(values.contact_kind) },
-            { key: 'contact_page', type: 'text', label: word('contactPage'), hint: word('contactPageHint'), required: true, when: (values) => Boolean(values.contact_kind) },
-            { key: 'contact_seen_on', type: 'date', label: word('seenOn'), required: true, when: (values) => Boolean(values.contact_kind) },
-            { key: 'note', type: 'long', label: word('note') },
+            { key: 'contact_kind', type: 'choice', label: word('contactKind'), hint: word('contactHint'), options: choices.options('contacts'), rest: true },
+            { key: 'contact', type: 'text', label: word('contact'), required: true, rest: true, when: (values) => Boolean(values.contact_kind) },
+            { key: 'contact_page', type: 'text', label: word('contactPage'), hint: word('contactPageHint'), required: true, rest: true, when: (values) => Boolean(values.contact_kind) },
+            { key: 'contact_seen_on', type: 'date', label: word('seenOn'), required: true, rest: true, when: (values) => Boolean(values.contact_kind) },
+            { key: 'note', type: 'long', label: word('note'), rest: true },
         ],
     });
-    const answerCheck = (check, send) => ({
-        title: labelOf(check, locale.value), body: check.needs_a_paper ? word('needsPaper') : null, action: word('answerDo'), said: word('answerDone'),
+    const answerCheck = (check, send, about = null) => ({
+        title: labelOf(check, locale.value), about, body: check.needs_a_paper ? word('needsPaper') : null, action: word('answerDo'), said: word('answerDone'),
         held: { answer: check.answer.value, note: check.note, valid_until: check.valid_until, evidence_id: check.paper?.id ?? null },
         send: ({ evidence_id: evidence, ...body }) => send({ ...body, ...(evidence ? { evidence_id: Number(evidence) } : {}) }),
         fields: [
