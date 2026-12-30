@@ -2,14 +2,14 @@
   "web:strategy.accountability": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "Did what we decided come as we said, and were we right?",
-      "leads": "each outcome on a lane: a ring where it was expected, a ball where it came, and the way between them",
-      "why": "Lists of counts, most of them nought, came before the one outcome there is. How far it was from what was expected is seen before it is read."
+      "on": "2026-12-30",
+      "question": "Did what we decided come true, and was it carried out?",
+      "leads": "each measured outcome on a lane between what was expected and what came, over the room that was allowed",
+      "why": "One decision of one filled a wide black bar that looked like a button without words. Each decision is a disc now, full where it was carried out, and a lesson stands large in its own words with its decision and its reader under it, where its text had come last."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.board.calibration.take": "What it does, and a note why."
@@ -104,14 +104,14 @@
   "web:strategy.channels": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "Do our channels speak, and can anybody hear them?",
-      "leads": "each channel as a run of its last weeks, lit for those in which something was published",
-      "why": "A channel that is gone and one that sleeps were two rows of the same shape. A sleeping one is a dark run now, and one nobody can read is hatched and says why."
+      "on": "2026-12-30",
+      "question": "Do our channels publish, and which of them cannot be seen?",
+      "leads": "a lane of weeks for each channel, lit where something was published and hatched red where it could not be read",
+      "why": "Looked at anew: with two channels the lanes are the whole page, the one that has gone stands on the signal with the day it was last tried, and where all can be read the lanes take the full width instead of an empty tile beside them."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.presence.channels.bringTitle": "What is in the table, where it is from and the file, in this order; what is left out is said before the file is chosen."
@@ -136,14 +136,14 @@
   "web:strategy.exclusions": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What do we never want to see, and why?",
-      "leads": "each name behind a hatched bar with the reason in the words of whoever left it out",
-      "why": "Three entries stood in a table of five columns with most of it empty."
+      "on": "2026-12-30",
+      "question": "What must research never open or name, who said so, and may it come back?",
+      "leads": "what is left out, each word or site struck through by its hatch, with the reason and the way back beside it",
+      "why": "Looked at anew in both languages, dark and on the phone: the register is itself the piece that leads, leaving something out is one press on the signal, and the count by kind stands under it. There is no second list and no table to empty."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.look.exclusions.add": "What it is, its name and the reason."
@@ -186,14 +186,14 @@
   "web:strategy.gaps": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What do people ask for and not get, and what do we say to it?",
-      "leads": "a shelf for each kind with an empty place for each gap, the taller the longer it has been missing, full where we said yes",
-      "why": "Twenty one rows repeated the same two sentences. The shelf shows at once that one kind of gap is most of it and has stood for months."
+      "on": "2026-12-30",
+      "question": "What do people ask for that they do not get from us, and could we give it?",
+      "leads": "a column for each gap by its kind, as tall as it lasted, with those that wait for a word on the signal",
+      "why": "Looked at anew in both languages, dark and on the phone: fifteen gaps that share their reasons already say them once at the head of their kind, three to a row, and the drawing tells their age, which no name does. It stays as it was thought."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:GapsPage": "Search, market and state over the shelves, kind and offer folded."
@@ -243,14 +243,14 @@
   "web:strategy.presenceAdvice": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What do we take up first?",
-      "leads": "all advice on one field, by what it weighs and what it takes",
-      "why": "Ten pieces of advice were ten alike rows that each repeated its priority, its effort and its state. Weight and work are two directions now, and a mark is open until somebody takes it up."
+      "on": "2026-12-30",
+      "question": "Which advice should be taken up first, and what is it worth against its effort?",
+      "leads": "the advice as rings and beads in a field of weight against effort, with the first to take up on the signal",
+      "why": "Eleven pieces of advice ran down one half of the window. Two stand beside each other under their priority now, so that the whole of it is read with the field in two windows, and what was taken up keeps its state beside its name."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
@@ -259,14 +259,14 @@
   "web:strategy.presenceSite": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "Does this site answer, and what is wrong on it?",
-      "leads": "every visit of ours on its day, lit where the site answered",
-      "why": "Two columns of facts said how it answers, and the days were folded away as a table. The days are the drawing now, the time of each page is a bar, and what everybody has in common left the comparison as one line."
+      "on": "2026-12-30",
+      "question": "Does our site answer, what is wrong on it, and what stands on its pages?",
+      "leads": "every visit of ours as a block in the hue of how the site answered, beside the gravest finding",
+      "why": "The pages were a table with a name at one end, a short bar at the other and nothing between. They stand by kind now, three to a row, each with its time as a bar over its whole width, its price under it, and what is missing or closed said at that page alone."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:SitePages": "The kind of page over the list, as before.",
@@ -278,14 +278,14 @@
   "web:strategy.readPage": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What did this page say, and since when?",
-      "leads": "its versions on one line from the first reading",
-      "why": "A list of dates, a list of facts and a table of one version stood under one another. How most facts were found is said once under them."
+      "on": "2026-12-30",
+      "question": "What did this page say when it was read, and did it ever change?",
+      "leads": "the course of the page from its first reading to the last, with every change as a mark on it",
+      "why": "Looked at anew: a page that never changed is one sentence over one line, its state and its days beside it, and what was understood from it under them. There is no more to say of a page with one fact, and nothing is said twice."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     }
   },
   "web:strategy.reputation": {
@@ -307,14 +307,14 @@
   "web:strategy.research": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What did our searches bring, and what do we look for next?",
-      "leads": "the last searches by day, a ball for each find, a hollow ring where one brought nothing",
-      "why": "The form was folded over a list in which every search said it had finished. That is said once, and what was found is counted at the end of its line."
+      "on": "2026-12-30",
+      "question": "What did each search bring, what may be looked for next, and what left the house?",
+      "leads": "the last searches as columns of what each one found, with the next one to begin on the signal",
+      "why": "The list under the drawing named the same eight searches in the same order. It is a row for each thing looked for now, so one sees what was sought how often and never found; and the words that left are underlined by where each is from, which took the place of one sentence repeated for every search."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:ResearchPage": "Kind and state over the searches.",
@@ -404,14 +404,14 @@
   "web:strategy.run": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What did this search bring, and what did it take?",
-      "leads": "the way from its words to its finds, a bead for each search, each page and each find",
-      "why": "Used and allowed were lines among names and dates, and a step that failed was a chip in a list. It is a hatched bead in its place now."
+      "on": "2026-12-30",
+      "question": "What was sent out, what was read, and what did it bring?",
+      "leads": "the way from the words to the finds as beads, a bead for each search, page and find",
+      "why": "Eleven steps stood under each other with the same three origins explained six times over. The words sent stand in two columns with their origins underlined and explained once, and beside them the sites by what came of the visit, so a closed door is seen at once."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     }
   },
   "web:strategy.sources": {

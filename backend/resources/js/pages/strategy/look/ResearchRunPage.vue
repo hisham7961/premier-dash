@@ -1,27 +1,26 @@
 <script setup>
 /*
  * One research. From its words to its finds leads: a bead for each search that was sent, each page that was read and everything that was found.
- * What may be done with it, or where its finds are, stands on the signal, and what it used of what it was allowed beside that. Then every step
- * with its words, and who asked for it.
+ * What may be done with it, or where its finds are, stands on the signal, and what it used of what it was allowed beside that. Then every search
+ * with its words beside the sites that were read, and who asked for it.
  */
 import { computed } from 'vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import FactGrid from '../../../components/legal/FactGrid.vue';
-import FirstFew from '../../../components/FirstFew.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
-import RowsByKind from '../../../components/strategy/RowsByKind.vue';
 import RunFlow from '../../../components/strategy/look/RunFlow.vue';
+import SentWords from '../../../components/strategy/look/SentWords.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { paidOf, STEP_TONES, whereOf } from '../../../lib/strategy/look.js';
+import { paidOf, whereOf } from '../../../lib/strategy/look.js';
 import { said } from '../../../lib/legalDuty.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -84,22 +83,32 @@ const flow = computed(() => {
 });
 const isUnderWay = computed(() => ['waiting', 'running', 'paused'].includes(one.value.state.code));
 
-const steps = computed(() => one.value.steps_in_order.map((step) => ({
-    key: step.position, kind: step.kind, name: step.search?.words ?? step.address ?? said(step.kind, locale.value), state: said(step.state, locale.value), tone: STEP_TONES[step.state.code],
-    about: [
-        [step.search || step.address ? null : said(step.kind, locale.value), step.search ? whereOf(step.search, locale.value) : null, said(step.came_to, locale.value), step.search?.state.code === 'answered' ? tn('strategy.look.run.hits', step.search.hits.length, { n: count(step.search.hits.length) }) : null].filter(Boolean).join('. '),
-        step.search ? step.search.origin.map((part) => t('strategy.look.plan.from', { text: part.text, from: said(part.from, locale.value) })).join('. ') : null,
-        said(step.reason, locale.value),
-        step.search?.cost ? word('paid', { sum: paidOf({ [step.search.currency]: step.search.cost }, locale.value) }) : null,
-    ],
-})));
-const KIND_HUES = { search: 'sky', read: 'teal' };
-const kindsOf = (rows) => {
+/** What is so for nearly every step is said once, over them; a step says only what is its own. */
+const cameTo = (step) => (step.state.code === 'done' ? null : said(step.state, locale.value));
+const isSearch = ({ search }) => Boolean(search);
+const sent = computed(() => {
+    const some = one.value.steps_in_order.filter(isSearch);
+
+    return some.length === 0 ? [] : [{ key: 'sent', name: null, notes: [], searches: some.map((step) => ({
+        key: step.position, words: step.search.words, origin: step.search.origin, isAmiss: Boolean(step.reason),
+        about: [
+            [whereOf(step.search, locale.value), step.search.state.code === 'answered' ? tn('strategy.look.run.hits', step.search.hits.length, { n: count(step.search.hits.length) }) : said(step.came_to, locale.value), cameTo(step)].filter(Boolean).join('. '),
+            said(step.reason, locale.value),
+            step.search.cost ? word('paid', { sum: paidOf({ [step.search.currency]: step.search.cost }, locale.value) }) : null,
+        ].filter(Boolean),
+    })) }];
+});
+/** What was read, by what came of it: the pages that say the same stand together. */
+const read = computed(() => {
     const some = new Map();
-    for (const row of rows) some.set(row.kind.code, { key: row.kind.code, name: said(row.kind, locale.value), means: null, hue: KIND_HUES[row.kind.code] ?? 'graphite', open: false, rows: [...(some.get(row.kind.code)?.rows ?? []), row] });
+    for (const step of one.value.steps_in_order.filter((each) => !isSearch(each))) {
+        const says = [...new Set([said(step.kind, locale.value), said(step.came_to, locale.value), cameTo(step), said(step.reason, locale.value)].filter(Boolean))];
+        const key = says.join('. ');
+        some.set(key, { key, says: says[1] ?? says[0], more: says.slice(2).join('. '), code: step.state.code, pages: [...(some.get(key)?.pages ?? []), { key: step.position, name: step.address ?? said(step.kind, locale.value) }] });
+    }
 
     return [...some.values()];
-};
+});
 const title = computed(() => t('strategy.look.research.one', { kind: said(one.value.kind, locale.value), day: formatDate(one.value.asked_on, locale.value) }));
 </script>
 
@@ -128,7 +137,12 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
       <p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
       <GapsNote v-if="one.is_exploratory && one.gaps.length > 0" :gaps="one.gaps" />
 
-      <CenterRegion v-if="steps.length > 0" :title="word('stepsTitle')" :subtitle="word('stepsSubtitle')"><FirstFew v-slot="{ rows }" :rows="steps" :most="16"><RowsByKind :kinds="kindsOf(rows)" /></FirstFew></CenterRegion>
+      <div class="steps">
+        <CenterRegion v-if="sent.length > 0" :title="t('strategy.look.searches.title')"><SentWords :groups="sent" /></CenterRegion>
+        <CenterRegion v-if="read.length > 0" :title="word('readTitle')">
+          <ul class="read"><li v-for="some in read" :key="some.key"><h3><i :class="`is-${some.code}`" aria-hidden="true" />{{ isolateFigures(some.says) }}</h3><p v-if="some.more">{{ isolateFigures(some.more) }}</p><bdi v-for="page in some.pages" :key="page.key">{{ page.name }}</bdi></li></ul>
+        </CenterRegion>
+      </div>
       <CenterRegion :title="word('about')"><FactGrid :facts="facts" /></CenterRegion>
     </StrategyPage>
   </RecordState>
@@ -145,4 +159,14 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 .limits dd { margin: 0; font-weight: var(--weight-figure); }
 .limits > div > i { grid-column: 1 / -1; display: block; block-size: 9px; border-radius: var(--corner-mark); background: color-mix(in srgb, currentColor 16%, transparent); }
 .limits i i { display: block; block-size: 100%; border-radius: inherit; background: currentColor; }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.steps > :deep(*) { min-inline-size: 0; margin: 0; }
+@media (min-width: 1240px) { .steps:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
+.read { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
+.read li { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-2); line-height: var(--leading-read); }
+.read h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.read p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.read bdi { overflow-wrap: anywhere; }
+.read i { inline-size: 14px; block-size: 14px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--amber-hue) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--amber-hue); }
+.read .is-done { background: linear-gradient(var(--sky-lit), var(--sky-deep)); box-shadow: none; }
 </style>

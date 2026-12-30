@@ -65,7 +65,7 @@ const taken = computed(() => list.rows.value.filter((one) => one.state.value ===
   </Gripping>
   <PresenceList :title="word('title')" :list="list" :filters="filters" :none="word('none')" :none-so="t('strategy.presence.findings.noneSo')" :opens-with="word('live')">
     <p v-if="list.filters.value.place" class="note">{{ word('ofOneSite') }} <UiButton size="sm" variant="ghost" @click="list.set({ place: null })">{{ word('ofAll') }}</UiButton></p>
-    <RowsByKind :kinds="kinds" />
+    <RowsByKind pairs :kinds="kinds" />
   </PresenceList>
 </template>
 
