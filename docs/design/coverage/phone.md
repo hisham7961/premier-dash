@@ -440,7 +440,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:Register.record`, `phonesheet:filters.title@risks_screen` | sheet | in it | |
 | | `phonetabs:RiskForecast.build`, `phonetabs:Register.build` | filter | in it | |
 | | `phonepart:RiskForecast`, `phonepart:RiskGrid` | part | in it | |
-| ····· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
+| r···· | `phone:RuleVersionScreen` | screen | screens/legal/rule_version_screen.dart | empty |
 | | `phonesheet:legal.law.tryIt` | sheet | in it | |
 | | `phonepart:StepsTaken`*, `phonepart:RuleTexts`* | part | in it | |
 | ····· | `phone:RulesScreen` | screen | screens/legal/rules_screen.dart | empty, waiting |
@@ -451,11 +451,11 @@ Counts of everything are in `web.md`.
 | | `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:CellView`, `phonepart:ScenarioPanel`, `phonepart:WhatDiffers`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`* | part | in it | |
 | ····· | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.compare` | sheet | in it | |
-| ····· | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
 | | `phonepart:ReadingLane`* | part | in it | |
-| ····· | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
+| r···· | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
 | | `phonepart:FoundSource`*, `phonepart:SourceTexts`* | part | in it | |
-| ····· | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
+| r···· | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@sources_screen` | sheet | in it | |
 | | `phonepart:LineBetween`* | part | in it | |
 | ····· | `phone:StatusScreen` | screen | screens/legal/status_screen.dart | empty, waiting |
