@@ -128,10 +128,8 @@ const AS_A_READING = 120;
 const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.cells[column.key] ?? null) ?? '').length);
 /** Words nearly every row shares: the rows where they differ say so under their name, and the column, empty but for them, is not there. */
 const asExceptions = computed(() => grid.value.columns.slice(1).filter((column) => column.type === 'words' && !column.is_main && grid.value.usual[column.key] !== undefined && !ordersBy(column)));
-/** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. */
-const A_LINE = 28;
-/** A state has its sign and its ground beside the word: half a line of a phone holds so many. */
-const A_CHIP = 16;
+/** What has more letters than one line of a phone holds: there it stands in the opened row, and not cut off under the name. A state has its sign beside the word. */
+const [A_LINE, A_CHIP] = [28, 16];
 /** Names of more than a line, beside columns enough to press them: the name keeps the width of a line, and the table runs sideways before a name stands in six. */
 const hasLongNames = computed(() => props.block.columns.length > 4 && Math.max(0, ...lettersOf(props.block.columns[0])) > A_LINE);
 const asNotes = computed(() => {
@@ -223,12 +221,9 @@ const areShort = computed(() => isNames.value && Math.max(...lettersOf(props.blo
 /** What every name here has alike is said once over them, and not once beside each. */
 const besideNames = computed(() => (isNames.value && columns.value[1] ? new Set(rows.value.map((row) => written(row[columns.value[1].key], { t, tn, locale: locale.value }))) : new Set()));
 /** In how many systems a thing is known is no figure about it: said once in words. */
-const allNames = computed(() => {
-    const [column] = columns.value.slice(1), metric = rows.value[0]?.[column?.key];
-    if (/\.origins$/.test(props.block.columns.find(({ key }) => key === column?.key)?.title.key ?? '') && placeOf(metric) !== null) return tn('enterprise.ground.eachKnownIn', placeOf(metric), { n: written(metric, { t, tn, locale: locale.value }) });
-
-    return t('enterprise.ground.everyRow', { label: column.label, value: [...besideNames.value][0] });
-});
+const allNames = computed(() => (/\.origins$/.test(props.block.columns.find(({ key }) => key === columns.value[1]?.key)?.title.key ?? '') && placeOf(rows.value[0]?.[columns.value[1].key]) !== null
+    ? tn('enterprise.ground.eachKnownIn', placeOf(rows.value[0][columns.value[1].key]), { n: [...besideNames.value][0] })
+    : t('enterprise.ground.everyRow', { label: columns.value[1].label, value: [...besideNames.value][0] })));
 const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
 /** A row is called by its first cell. */
 const nameOf = (cells) => {
