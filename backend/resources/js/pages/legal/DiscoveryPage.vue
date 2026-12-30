@@ -1,23 +1,28 @@
 <script setup>
 /*
- * Which duties the approved rules put on the companies in view: how many apply, how many nobody can
- * decide, by place, by company and by what each of them does. Each row opens the step below it.
+ * Which duties the approved rules put on the companies in view: how many apply as one bar of all answers, and under it the same
+ * bar for each place. What nobody can say stands beside it with the companies to ask about. Each row opens the step below it.
  *
  * A place nobody has rules for and a company nobody has gone through have no counts. A nought there
  * would say that nothing is owed.
  */
 import { computed } from 'vue';
-import DataTable from '../../components/DataTable.vue';
+import AnswerBar from '../../components/legal/duty/AnswerBar.vue';
+import AnswerKey from '../../components/legal/duty/AnswerKey.vue';
+import AnswerRows from '../../components/legal/duty/AnswerRows.vue';
 import DiscoveryTabs from '../../components/legal/duty/DiscoveryTabs.vue';
 import DutiesByActivity from '../../components/legal/duty/DutiesByActivity.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
-import FigureStrip from '../../components/FigureStrip.vue';
-import LeadFigure from '../../components/LeadFigure.vue';
+import FigureText from '../../components/ui/FigureText.vue';
+import Gripping from '../../components/layout/Gripping.vue';
+import HoldsLine from '../../components/legal/compliance/HoldsLine.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import Tile from '../../components/layout/Tile.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
@@ -25,7 +30,7 @@ import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { formatNumber } from '../../lib/format.js';
 import { counted } from '../../lib/legalDuty.js';
-import { goneThrough, isGoneThrough, OTHER_ANSWERS } from '../../lib/whatApplies.js';
+import { goneThrough, isGoneThrough } from '../../lib/whatApplies.js';
 
 const { t, tn, locale } = useI18n();
 const { view, viewed } = useLegalView(['place', 'activity']);
@@ -34,40 +39,33 @@ const found = useCompanyResource((signal) => api.whatApplies(view.value, signal)
 const answer = computed(() => found.data.value?.data ?? {});
 const counts = computed(() => answer.value.counts ?? {});
 
-const covers = computed(() => [
-    tn('legal.applies.ofAll', counts.value.in_all),
+/** What is not known, and how far that reaches. */
+const unseen = computed(() => [
     answer.value.companies_never_gone_through > 0 && tn('legal.applies.neverGone', answer.value.companies_never_gone_through),
     answer.value.places_without_rules > 0 && tn('legal.applies.placesWithoutRules', answer.value.places_without_rules),
 ].filter(Boolean).map(isolateFigures));
 
-const strip = computed(() => [...OTHER_ANSWERS, 'by_a_person'].map((key) => ({
-    key, label: t(`legal.applies.counts.${key}`), metric: counted(counts.value[key]), kind: 'count',
-})));
-
-const ANSWERS = ['yes', ...OTHER_ANSWERS];
-const answers = computed(() => ANSWERS.map((key) => ({ key, label: t(`legal.applies.columns.${key}`), numeric: true })));
 const count = (value) => formatNumber(value, { locale: locale.value });
+const nameOf = (one) => inLocale(one, 'name', locale.value);
 
+/** The places without a rule first: nothing is known of them, and no count says so. */
 const places = computed(() => (answer.value.places ?? []).map((row) => ({
-    ...row, ...row.counts,
-    id: row.place.id,
+    ...row,
+    key: row.place.id,
+    name: nameOf(row.place),
+    to: { name: 'legal.discovery', query: { jurisdiction_id: row.place.id } },
     hasRules: row.subjects_spoken_for > 0,
     isKnown: row.subjects_spoken_for > 0 || row.counts.in_all > 0,
-})));
-const placeColumns = computed(() => [
-    { key: 'place', label: t('legal.applies.place'), primary: true, prose: true },
-    ...answers.value,
-    { key: 'subjects_spoken_for', label: t('legal.applies.rules') },
-]);
+})).sort((a, b) => a.hasRules - b.hasRules || b.counts.in_all - a.counts.in_all));
 
 const companies = computed(() => (answer.value.companies ?? []).map((row) => ({
-    ...row, ...row.counts, id: row.company.id, isKnown: isGoneThrough(row.pass) || row.counts.in_all > 0,
+    ...row, key: row.company.id, name: nameOf(row.company), to: dutiesOf(row.company), isKnown: isGoneThrough(row.pass) || row.counts.in_all > 0,
 })));
-const companyColumns = computed(() => [
-    { key: 'company', label: t('legal.applies.company'), primary: true, prose: true },
-    ...answers.value,
-    { key: 'pass', label: t('legal.applies.goneThrough') },
-]);
+const known = computed(() => companies.value.filter(({ isKnown }) => isKnown));
+const unknown = computed(() => companies.value.filter(({ isKnown }) => !isKnown));
+/** When they were last gone through: said once where it is the same of all of them. */
+const passes = computed(() => new Set(known.value.map(({ pass }) => goneThrough(pass, { t, locale: locale.value }))));
+const undecided = computed(() => companies.value.filter(({ counts: { unknown: some } }) => some > 0).sort((a, b) => b.counts.unknown - a.counts.unknown));
 
 const dutiesOf = (company, place = undefined) => ({ name: 'legal.discovery.duties', query: { entity: company.id, jurisdiction_id: place } });
 const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOften'].map((key) => t(`legal.applies.${key}`)));
@@ -84,62 +82,68 @@ const notes = computed(() => ['howCounted', 'howSeveral', 'howUnknown', 'howOfte
         :body="t(viewed ? 'legal.view.nothing' : 'legal.applies.noCompanyBody')"
         :retryable="false"
       />
-      <div v-else class="page">
-        <div class="head">
-          <LeadFigure :label="t('legal.applies.counts.yes')" :metric="counted(counts.yes)" kind="count">
-            <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
-          </LeadFigure>
-          <FigureStrip :figures="strip" />
-        </div>
+      <template v-else>
+        <Gripping form="step" :wide="8">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="t('legal.applies.counts.yes')" :wide="12" :grips="grips">
+              <div class="told">
+                <p class="count"><FigureText class="big" :metric="counted(counts.yes)" kind="count" /></p>
+                <p class="says">{{ isolateFigures(tn('legal.applies.ofAll', counts.in_all)) }}</p>
+              </div>
+              <AnswerBar v-if="counts.in_all > 0" big :counts="counts" :most="counts.in_all" />
+              <AnswerKey :counts="counts" />
+              <section class="places">
+                <h3>{{ t('legal.applies.byPlace') }}</h3>
+                <AnswerRows :rows="places">
+                  <template #under="{ row }">
+                    <template v-for="(company, at) in row.companies" :key="company.id"><template v-if="at > 0">{{ locale === 'ar' ? '، ' : ', ' }}</template><router-link :to="dutiesOf(company, row.place.id)"><bdi>{{ nameOf(company) }}</bdi></router-link></template>
+                  </template>
+                  <template #unknown="{ row }"><StatusChip tone="warning" :label="row.is_switched_off ? t('legal.place.off.is') : `${t('legal.applies.rules')}: ${t('legal.tower.hasNoRules')}`" /></template>
+                  <template #end="{ row }"><span v-if="row.hasRules" :title="t('legal.applies.rules')">{{ isolateFigures(t('legal.applies.spokenFor', { count: count(row.subjects_spoken_for), all: count(answer.subjects) })) }}</span></template>
+                </AnswerRows>
+              </section>
+            </Tile>
+          </template>
+          <template #beside="{ grips }">
+            <Tile :hue="counts.unknown > 0 || unseen.length > 0 ? 'amber' : null" :title="t('legal.applies.counts.unknown')" :wide="12" :grips="grips">
+              <p class="count"><FigureText class="big" :metric="counted(counts.unknown)" kind="count" /></p>
+              <ul v-if="undecided.length > 0" class="ask">
+                <li v-for="row in undecided" :key="row.key"><router-link :to="{ name: 'legal.discovery.duties', query: { entity: row.company.id, answer: 'unknown' }, hash: '#duties' }"><bdi>{{ row.name }}</bdi></router-link><b class="num">{{ count(row.counts.unknown) }}</b></li>
+              </ul>
+              <ul class="unseen"><li v-for="line in unseen" :key="line">{{ line }}</li></ul>
+            </Tile>
+          </template>
+        </Gripping>
 
-        <PageSection :title="t('legal.applies.byPlace')" framed>
-          <DataTable :columns="placeColumns" :rows="places">
-            <template #cell-place="{ row }">
-              <router-link :to="{ name: 'legal.discovery', query: { jurisdiction_id: row.id } }" class="name">{{ inLocale(row.place, 'name', locale) }}</router-link>
-              <span class="under">
-                <template v-for="(company, at) in row.companies" :key="company.id"><template v-if="at > 0">{{ locale === 'ar' ? '، ' : ', ' }}</template><router-link :to="dutiesOf(company, row.id)" class="whose"><bdi>{{ inLocale(company, 'name', locale) }}</bdi></router-link></template>
-              </span>
-            </template>
-            <template v-for="{ key } in answers" :key="key" #[`cell-${key}`]="{ row, value }">
-              <span :class="{ quiet: !row.isKnown || value === 0 }">{{ row.isKnown ? count(value) : '—' }}</span>
-            </template>
-            <template #cell-subjects_spoken_for="{ row, value }">
-              <span v-if="row.hasRules" class="figures">{{ isolateFigures(t('legal.applies.spokenFor', { count: count(value), all: count(answer.subjects) })) }}</span>
-              <StatusChip v-else tone="warning" :label="t(row.is_switched_off ? 'legal.place.off.is' : 'legal.tower.hasNoRules')" />
-            </template>
-          </DataTable>
-        </PageSection>
-
-        <PageSection :title="t('legal.applies.byCompany')" framed>
-          <DataTable :columns="companyColumns" :rows="companies">
-            <template #cell-company="{ row }">
-              <router-link :to="dutiesOf(row.company)" class="name"><bdi>{{ inLocale(row.company, 'name', locale) }}</bdi></router-link>
-              <span v-if="row.places_without_rules > 0" class="under">{{ isolateFigures(tn('legal.applies.inPlacesWithoutRules', row.places_without_rules)) }}</span>
-            </template>
-            <template v-for="{ key } in answers" :key="key" #[`cell-${key}`]="{ row, value }">
-              <span :class="{ quiet: !row.isKnown || value === 0 }">{{ row.isKnown ? count(value) : '—' }}</span>
-            </template>
-            <template #cell-pass="{ value }">
-              <span class="figures" :class="{ quiet: isGoneThrough(value) }">{{ isolateFigures(goneThrough(value, { t, locale })) }}</span>
-            </template>
-          </DataTable>
-        </PageSection>
-
-        <DutiesByActivity :view="view" />
+        <Sheet>
+          <SheetPart :title="t('legal.applies.byCompany')" :note="passes.size === 1 ? isolateFigures(t('legal.applies.goneThroughOn', { when: [...passes][0] })) : null">
+            <AnswerRows v-if="known.length > 0" :rows="known">
+              <template #under="{ row }">
+                <span v-if="row.places_without_rules > 0">{{ isolateFigures(tn('legal.applies.inPlacesWithoutRules', row.places_without_rules)) }}</span>
+                <span v-if="passes.size > 1">{{ isolateFigures(goneThrough(row.pass, { t, locale })) }}</span>
+              </template>
+            </AnswerRows>
+            <HoldsLine :word="t('legal.applies.notGone')" :items="unknown" icon="calendar" :hue="null" :counted="false" />
+          </SheetPart>
+          <DutiesByActivity :view="view" />
+        </Sheet>
 
         <ExplainNotes :notes="notes" />
-      </div>
+      </template>
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.head { display: grid; gap: var(--space-3); }
-.covers { margin: 0; padding: 0; list-style: none; }
-.name { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.name:hover, .whose:hover { text-decoration: underline; }
-.under { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.whose { color: var(--text-muted); text-decoration: none; }
-.quiet { color: var(--text-muted); }
+.told { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-5); margin-block-end: var(--space-4); }
+.count { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.places { margin-block-start: var(--space-5); }
+h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.ask, .unseen { display: grid; margin: 0; padding: 0; list-style: none; }
+.ask { gap: var(--space-3); margin-block-start: var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); }
+.ask li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.ask a { font-weight: var(--weight-name); color: inherit; text-underline-offset: 4px; }
+.ask b { font-size: var(--type-3); font-weight: var(--weight-figure); }
+.unseen { gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-5); font-size: var(--type-1); line-height: var(--leading-body); }
 </style>
