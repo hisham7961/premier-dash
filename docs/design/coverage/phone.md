@@ -547,7 +547,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (113 lines, 45 surfaces within them)
+## Strategy (113 lines, 46 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -625,8 +625,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:BriefScreen` | screen | screens/strategy/office/briefings_screens.dart |  |
 | ····· | `phone:strategy/office/OfficeScreen` | screen | screens/strategy/office/meeting_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:Reports._add` | sheet | in it | |
-| ····· | `phone:strategy/office/TowerScreen` | screen | screens/strategy/office/tower_screen.dart | empty, sending, refused, waiting |
-| | `phonepart:StandingDots`*, `phonepart:TowerTile` | part | in it | |
+| r···· | `phone:strategy/office/TowerScreen` | screen | screens/strategy/office/tower_screen.dart | empty, sending, refused, waiting |
+| | `phonepart:StandingPiles`*, `phonepart:StandingLane`*, `phonepart:TowerTile` | part | in it | |
 | ····· | `phone:AnalysesScreen` | screen | screens/strategy/plans/analyses_screen.dart | waiting |
 | ····· | `phone:AnalysisScreen` | screen | screens/strategy/plans/analysis_screen.dart | empty |
 | | `phonepart:DrawnAnalysis`* | part | in it | |
