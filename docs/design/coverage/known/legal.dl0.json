@@ -543,6 +543,66 @@
       "page": "legal.officer",
       "what": "^\\d+ \"متأخر إقرار ضريبة المبيعات مثال Q\\d+ الكويت\"",
       "why": "What asks for one act stands under it, and the duty is named in the finding; the rest of the list is behind Show all."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(خيارات أخرى|More filters)( \\d)?\"|^\"(المطلوب منك|What is asked of you|الحالة)\"( \\(choice\\)|, 2 times)|^Anything$|^\"(الكيان القانوني|Legal entity)\" does not offer",
+      "why": "On a phone the menus stand on the sheet of the Filters button, whose name says what it opens, with every choice they had."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^\"(مسح الاختيارات|أضف عملاً متكرراً)\", \\d times",
+      "why": "The same button, once."
+    },
+    {
+      "page": "legal.inbox",
+      "what": "^[\\d:*-]+ \"(يوم من كل شهر|من كل سنة|يوم الأحد من كل أسبوع|تجهيز إقرار|مراجعة التزام|الرد على ما طلبه المستشار|إقرار ضريبة المبيعات|من Owner|أنشأه المسؤول القانوني|آخر دور في|على أن يُنجز)",
+      "why": "The line says the same, with its day and hour; fewer lines stand before Show all than stood on the page at once."
+    },
+    {
+      "page": "legal.calendar",
+      "what": "^[\\d-]+ \"(لا )?مواعيد من إلى\"|^\"عرض أقل\", 3",
+      "why": "The days the list covers are said in the head with how many dates they hold; a country with none was opened only before."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\"(اقرأ واتخذ القرار|افتح|Read and decide|Open): .*\\(button\\)",
+      "why": "Each request is a row whose whole length opens it, with the same words. The first that wait are shown and the rest come with Show all, and which come first changes with the day."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\\d+ \"Show all\"",
+      "why": "The button has the count of what it opens."
+    },
+    {
+      "page": "frame",
+      "what": "^\"More pages below\"",
+      "why": "The mark at the foot of the map goes on by one length; at the end of the map there is nothing to go on to."
+    },
+    {
+      "page": "legal.approvals",
+      "what": "^\"فتح السجل\"|^\"مستندات طلبها مستشار، الطلب رقم \\d+\"|^FY\\d+-Q\\d+|^The board meets in Kuwait and every decision is taken there \\(example\\)\\.|^أفاد به أحدهم|^أين تُعدّ الشركة مقيمة ضريبياً|^إعادة فتح فترة إقفال معتمدة|^الجهة|^الخلاصة|^الرقم|^السؤال|^الموظفون والرواتب: \\# أشخاص بأجر \\# AED سنوياً، شخصان بأجر \\# AED سنوياً|^النتيجة المحسوبة|^تاريخ التسجيل|^تغيير مدير|^تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه|^توظيف موظفين في دولة جديدة|^تُستبدل بـ|^حالة التسجيل|^سؤال لمستشار رقم \\#|^سارٍ|^صلاحيات إضافية لمدة محددة: سعد|^صوت يعارضه: المخاطر|^عرض تقييم المخزون|^غير مقيمة ضريبياً هناك|^كيف عُرف|^لا يمكن التوصية بأي خيار بعد: يتقدم With one distributor ووضعه القانون|^لم يُستوفَ بعد|^ما قاله المجلس|^مشاركة مستند مع جهة خارجية|^معرّض للمخالفة|^هيئة ضرائب \\(مثال\\)|^يسري اعتباراً من|^يُضاف إلى تسجيلات الشركة\\.",
+      "why": "The register shows the first that wait and the rest with Show all, each with what is asked, why, whose it is and who asked on which day; a press on its end opens the whole request. The tour did not open the rest in its time, and which come first changes with the day."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^Arabic written by the server: \"(أبدِ رأيك في: إقرار ضريبة المبيعات|راقب عن قرب|ليتابع يحتاج أن يعرف:)",
+      "why": "The name of a piece of work, or what stopped it, was written down in the language of whoever it was for when it happened, and is shown as it was written."
+    },
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^English written by the server: \"(A permission for it is missing|It waits for an approval|Something the skill needs is missing in this office|To go on it has to know:)",
+      "why": "What stopped a piece of work was written down in English when it stopped, and is shown as it was written."
+    },
+    {
+      "page": "^legal(\\.(overview|calendar|inbox|inbox\\.everybody))?$",
+      "kind": "language",
+      "what": "^Arabic where the English is on record: \"الإمارات العربية المتحدة\" for \"United Arab Emirates\"",
+      "why": "The country stands inside the name of a duty's work, which was written down in Arabic when the work was made; a menu that names countries has the English."
     }
   ]
 }
