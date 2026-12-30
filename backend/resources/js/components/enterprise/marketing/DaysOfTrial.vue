@@ -45,11 +45,11 @@ const said = computed(() => {
 .days { display: grid; gap: var(--space-3); margin-block-start: auto; padding-block-start: var(--space-6); }
 .days__line { position: relative; block-size: 44px; }
 .days__part { position: absolute; inset-block: 0; block-size: 100%; }
-.days__now { position: absolute; inset-block: calc(var(--space-2) * -1); inline-size: 4px; margin-inline-start: -1px; border-radius: var(--corner-pill); background: var(--text); }
+.days__now { position: absolute; inset-block: calc(var(--space-2) * -1); inline-size: 4px; border-radius: var(--corner-pill); background: var(--text); }
 .days__now b { position: absolute; inset-block-end: 100%; inset-inline-start: 50%; font-size: var(--type-0); font-weight: var(--weight-name); white-space: nowrap; translate: -50% 0; }
 .days--inked .days__line :deep(.stretch--full rect) { fill: currentColor; }
 .days dl { display: flex; justify-content: space-between; gap: var(--space-4); margin: 0; font-size: var(--type-1); }
-.days dl > div:last-child { text-align: right; }
+.days dl > div:last-child { text-align: end; }
 .days dt { color: var(--text-2); }
 .days--inked dt { color: inherit; }
 .days dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }

@@ -32,6 +32,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
 const route = useRoute();
+/** A rate of a hundred people is told as the server measured it, to the hundredth. */
+const PLACES = 2;
 const word = (key, values) => t(`enterprise.marketing.${key}`, values);
 const answer = useEnterpriseResource((ask) => ask(`/experiments/${route.params.experiment}`));
 const one = computed(() => answer.data.value?.data ?? null);
@@ -77,7 +79,7 @@ const plan = computed(() => [
               <template v-if="isRead">
                 <p class="verdict">{{ word(`verdicts.${one.verdict}`) }}</p>
                 <template v-if="isCompared(one)">
-                  <p class="apart"><b><FigureText :value="one.measured.difference" kind="number" :decimals="2" /></b> {{ word('ofPeople') }}</p>
+                  <p class="apart"><b><FigureText :value="one.measured.difference" kind="number" :decimals="PLACES" /></b> {{ word('ofPeople') }}</p>
                   <SpanOfDifference :items="[one]" lone />
                   <FactsOf class="seen" :facts="seen" />
                 </template>

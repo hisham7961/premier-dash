@@ -8,6 +8,8 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ one: { type: Object, required: true } });
 const { t, locale } = useI18n();
+/** A rate of a hundred people is told as the server measured it, to the hundredth. */
+const PLACES = 2;
 const word = (key, values) => t(`enterprise.marketing.${key}`, values);
 const rows = computed(() => props.one.groups.map((group) => ({ ...group, rate: props.one.measured?.[group.key === 'shown' ? 'rate_shown' : 'rate_left_out'] ?? null })));
 const most = computed(() => Math.max(...rows.value.map(({ rate }) => Number(rate ?? 0))) || 1);
@@ -18,7 +20,7 @@ const whole = (value) => formatNumber(value, { locale: locale.value, decimals: 0
   <ul class="groups">
     <li v-for="row in rows" :key="row.key">
       <span class="groups__name"><bdi>{{ row.name }}</bdi></span>
-      <b><FigureText v-if="row.rate !== null" :value="row.rate" kind="number" :decimals="2" /><template v-else>{{ word('notCompared') }}</template></b>
+      <b><FigureText v-if="row.rate !== null" :value="row.rate" kind="number" :decimals="PLACES" /><template v-else>{{ word('notCompared') }}</template></b>
       <span v-if="row.rate !== null" class="groups__bar" aria-hidden="true"><Stretch :look="row.key === 'shown' ? 'full' : 'rest'" hue="teal" :round="8" :style="{ inlineSize: `${(Number(row.rate) / most) * 100}%` }" /></span>
       <small>{{ word('didOf', { results: whole(row.results), people: whole(row.people) }) }}</small>
     </li>

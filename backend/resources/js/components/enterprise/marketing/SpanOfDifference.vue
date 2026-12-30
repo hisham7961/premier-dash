@@ -60,13 +60,14 @@ const lanes = computed(() => props.items.map((one) => ({
 .spans { display: grid; align-content: end; flex: 1 1 auto; gap: var(--space-2); margin-block-start: var(--space-4); }
 .spans ul { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr) auto; gap: var(--space-3) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .spans li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
-.spans__name { display: grid; gap: 2px; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.spans__name { display: grid; gap: var(--space-1); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .spans__name small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
 .spans__figure { font-size: var(--type-3); font-weight: var(--weight-figure); text-align: end; }
 .spans__bar { position: relative; block-size: 36px; }
 .spans__bar::before { content: ''; position: absolute; inset-block: calc(var(--space-3) / -2); inset-inline-start: var(--nought); inline-size: 2px; background: var(--text-3); }
 .spans__part { position: absolute; inset-block: var(--space-2); block-size: calc(100% - var(--space-4)); }
-.spans__seen { position: absolute; inset-block: 0; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--corner-pill); background: var(--text); }
+.spans__seen { position: absolute; inset-block: 0; inline-size: 4px; border-radius: var(--corner-pill); background: var(--text); translate: -50% 0; }
+.spans__seen:dir(rtl) { translate: 50% 0; }
 .spans__axis { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr) auto; gap: var(--space-5); margin: 0; font-size: var(--type-0); color: var(--text-2); }
 .spans__axis > span { position: relative; grid-column: 2; display: flex; justify-content: space-between; min-block-size: var(--space-5); }
 .spans__axis b { font-weight: var(--weight-text); }
