@@ -159,7 +159,7 @@ const pane = ref(null);
 .door--room .door__mark, .door--band .door__mark { color: var(--lime-hue); }
 .door--room .door__pane, .door--band .door__pane { margin: 0; border-radius: var(--corner-tile); }
 .door--room .door__languages, .door--band .door__languages { order: -1; align-self: flex-end; }
-.door--room .door__asked, .door--band .door__asked { max-width: none; padding: 0; }
+.door--room .door__asked, .door--band .door__asked { max-width: none; margin-block: 0; padding: 0; }
 @media (min-width: 900px) {
     .door--room { --mark: 64px; grid-template: minmax(calc(100dvh - 2 * var(--space-4)), auto) / minmax(300px, 1fr) minmax(0, 2.4fr); }
     .door--room .door__house { flex-direction: column; justify-content: space-between; position: sticky; inset-block-start: var(--space-4); max-height: calc(100dvh - 2 * var(--space-4)); padding: var(--space-6); overflow-y: auto; }

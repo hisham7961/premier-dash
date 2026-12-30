@@ -1,21 +1,54 @@
 {
-  "renamed": [
-    {
-      "before": "Tick the ones this question is about — up to {n}.",
-      "after": "The question is about those that are ticked, up to {n}.",
-      "why": "It says what holds, and is read before anything is ticked as well."
-    }
-  ],
-  "reasons": [
-    {
-      "page": "assistant",
-      "what": "^\\\"?(جديدة|New)\\\"?",
-      "why": "With nothing open the page is a new conversation already: its box leads. The act stands over a conversation that is open."
-    },
-    {
-      "page": "notifications",
-      "what": "غير مقروءة?$|unread notifications?$",
-      "why": "The number leads the page and the word unread stands over it, so the sentence that counted them is not there twice."
-    }
-  ]
+    "renamed": [
+        {
+            "before": "Tick the ones this question is about — up to {n}.",
+            "after": "The question is about those that are ticked, up to {n}.",
+            "why": "It says what holds, and is read before anything is ticked as well."
+        }
+    ],
+    "reasons": [
+        {
+            "page": "assistant",
+            "what": "^\\\"?(جديدة|New)\\\"?",
+            "why": "With nothing open the page is a new conversation already: its box leads. The act stands over a conversation that is open."
+        },
+        {
+            "page": "notifications",
+            "what": "غير مقروءة?$|unread notifications?$",
+            "why": "The number leads the page and the word unread stands over it, so the sentence that counted them is not there twice."
+        },
+        {
+            "page": "^notifications$",
+            "what": "^(الفترة|الافتراضية — KWD|تُجمع أرقام هذه الشركات.*|تغيير الشركات التي تشملها الأرقام)$|^\\d+ \"(آخر يوماً|آخر أيام|Last days)\"|^\\d{4}-\\d\\d-\\d\\d \".*أمس\"|^\"(أمس|اليوم|آخر \\d+ (يوماً|أيام)|هذ[اه] (الأسبوع|الشهر|الربع|السنة)|(الأسبوع|الشهر|الربع|السنة) (الماضي|الماضية|حتى تاريخه|حتى تاريخها)|مخصص|كل الشركات|الشركات المعروضة: .*|Cedarline .*|(غير )?شامل الضريبة|إلغاء|تطبيق)\"( \\((button|tab)\\)$| is )|^\"(عملة التقارير|من|إلى)\" \\((choice|date)\\)|GET /notifications\\?companies\\[\\]|PUT /companies/selection",
+            "why": "The notices of a person are those of every company they hold, whatever is chosen: the server reads neither the companies nor the days for them. A choice over them changed nothing on the page, so the bar has no switch of companies and days here; it stands over every page whose figures follow it."
+        },
+        {
+            "page": "^notifications$",
+            "what": "^73 \"",
+            "why": "How many there are stands with the drawing of their days: the latest 25 of 73."
+        },
+        {
+            "page": "^assistant$",
+            "what": "^(تحتاج هذه الصفحة إلى صلاحية|This page needs a permission)",
+            "why": "The same said in two lines, the permission by its name and under it whom to ask, beside the drawing of the closed gate."
+        },
+        {
+            "page": "^notifications$",
+            "what": "^POST /notifications/\\d+/acknowledge\\?companies\\[\\]=1&companies\\[\\]=2",
+            "why": "Taking a matter on was pressed on both releases on 2026-12-30 and sends the same with the company that is chosen; the tour had three companies chosen before and one after."
+        },
+        {
+            "page": "^notifications$",
+            "what": "^14 \"قيمة المخزون",
+            "why": "The alert is a sentence of the server, laid beside the release before on 2026-12-30 and the same word for word on both. Its numbers are of the hour it was sent, and the two rounds read other pages of the list."
+        }
+    ],
+    "faults": [
+        {
+            "page": "^notifications$",
+            "kind": "time",
+            "what": "^a day as a machine writes it",
+            "why": "The sentence of an alert is written and kept by the server as it was sent by letter and to the phone; the page shows it word for word and writes its own days itself."
+        }
+    ]
 }
