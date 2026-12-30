@@ -119,7 +119,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
-- finding, `pages/admin/ErrorsPage.vue:353`: "The last {count} times" (1 lines)
+- finding, `pages/admin/ErrorsPage.vue:354`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
 - finding, `pages/admin/SyncPage.vue:457`: "This account is not synchronised for now" (1 lines)
@@ -150,7 +150,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/SubscriptionsPage.vue:438`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
-- finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
+- finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/quality/PerformancePage.vue:72`: "Nothing was counted yet" (21 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
@@ -734,7 +734,7 @@ Built of the new parts, and not finished:
 - `web:workforce.studio.template`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.studio.version`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.academyEmployee`: finding ×1, flow ×2; first pages/workforce/academy/AcademyEmployeePage.vue:96
-- `web:workforce.trial`: finding ×1, flow ×2; first pages/workforce/academy/TrialPage.vue:71
+- `web:workforce.trial`: finding ×1, flow ×2; first pages/workforce/academy/TrialPage.vue:72
 - `web:workforce.quality.item`: flow ×2, paper ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.studio.new`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.studio.templates`: flow ×1; first components/ui/FirstShape.vue:43
@@ -894,7 +894,7 @@ Built of the new parts, and not finished:
 - `web:admin.reconciliation`: finding ×1, flow ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.accounts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:217
-- `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:424
+- `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
 
