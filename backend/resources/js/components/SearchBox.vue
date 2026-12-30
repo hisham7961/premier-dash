@@ -298,7 +298,7 @@ defineExpose({ focusField });
 }
 .search--inline .search__field { background: var(--up); }
 .search--keys:not(:focus-within) .search__field { padding-inline-end: calc(var(--space-8) + var(--space-3)); }
-.search__field::placeholder { color: var(--text-3); opacity: 1; }
+.search__field::placeholder { padding-block: var(--space-1); color: var(--text-3); opacity: 1; }
 .search__field::-webkit-search-cancel-button { appearance: none; }
 .search__field:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .search__keys {

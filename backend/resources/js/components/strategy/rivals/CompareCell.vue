@@ -65,5 +65,6 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 .cell__quiet { color: var(--text-3); }
 .cell__mind { color: var(--warning); font-weight: var(--weight-word); }
 .cell__more { grid-column: 1 / -1; }
+@media (max-width: 899px) { .cell__ask { margin-inline-start: calc(-1 * var(--space-4)); } }
 @media (min-width: 900px) { .cell { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 11rem; align-items: start; } .cell__ask { grid-column: 4; justify-self: end; white-space: nowrap; } }
 </style>

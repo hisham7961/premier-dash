@@ -71,7 +71,7 @@ const score = computed(() => (now.value.score?.value ? now.value.score : null));
               <div class="stand">
                 <OpenableLink to="/strategy/brand-score" class="stand__score" plain>
                   <Dial :value="score ? score.value : null" hue="violet" :label="word('score')" :size="150" :thick="20" :open="score === null"><b v-if="score" class="num">{{ pointsOf(score.value, locale) }}</b></Dial>
-                  <span><b>{{ word('score') }}</b><small>{{ isolateFigures(score ? `${word('scoreIs', { value: pointsOf(score.value, locale) })}. ${word('scoreOn', { day: dayOf(score.on, locale) })}` : word('noScore')) }}</small></span>
+                  <span><b>{{ word('score') }}</b><small>{{ isolateFigures(score ? `${t('strategy.parts.score.value')}. ${word('scoreOn', { day: dayOf(score.on, locale) })}` : word('noScore')) }}</small></span>
                 </OpenableLink>
                 <ul class="stand__ways">
                   <li><b class="num">{{ count(now.advice_to_decide) }}</b><OpenableLink to="/strategy/presence-advice?state=proposed">{{ word('advice') }}</OpenableLink></li>

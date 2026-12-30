@@ -2647,7 +2647,7 @@
 {"id":"part:strategy/ProjectFigures","kind":"part","name":"ProjectFigures","file":"components/strategy/ProjectFigures.vue","center":"shared","onPages":9},
 {"id":"part:strategy/RowsByKind","kind":"part","name":"RowsByKind","file":"components/strategy/RowsByKind.vue","center":"shared","onPages":7},
 {"id":"part:strategy/SaidLines","kind":"part","name":"SaidLines","file":"components/strategy/SaidLines.vue","center":"shared","onPages":84},
-{"id":"part:strategy/SaidRecord","kind":"part","name":"SaidRecord","file":"components/strategy/SaidRecord.vue","center":"shared","on":["strategy.presenceSite","strategy.reputation","strategy.presenceAdvice","not-found"]},
+{"id":"part:strategy/SaidRecord","kind":"part","name":"SaidRecord","file":"components/strategy/SaidRecord.vue","center":"shared","on":["strategy.presenceSite","strategy.reputation","strategy.presenceAdvice","strategy.rivalsChanges","not-found"]},
 {"id":"part:strategy/ScatterPlot","kind":"drawing","name":"ScatterPlot","file":"components/strategy/ScatterPlot.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":14},
 {"id":"part:strategy/ScoreCard","kind":"drawing","name":"ScoreCard","file":"components/strategy/ScoreCard.vue","center":"shared","onPages":8},
 {"id":"part:strategy/ScoreRose","kind":"part","name":"ScoreRose","file":"components/strategy/ScoreRose.vue","center":"shared","on":["strategy.find","strategy.rival","strategy.brandScore","not-found"]},

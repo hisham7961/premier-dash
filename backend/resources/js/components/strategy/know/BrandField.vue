@@ -55,6 +55,8 @@ const bare = computed(() => all.value.filter((one) => !(one.offers > 0 || one.is
 .brands__hatch { flex: none; align-self: center; inline-size: 18px; block-size: 9px; background: repeating-linear-gradient(135deg, var(--text-2) 0 2px, transparent 2px 7px); }
 .brands__none { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .brands__none li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
+.brands__none li:has(> .brands__hatch) { position: relative; padding-inline-start: var(--space-6); }
+.brands__none .brands__hatch { position: absolute; inset-inline-start: 0; inset-block-start: calc((1lh - 9px) / 2); }
 .brands__none a { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .brands__none a:hover, .brands__none a:focus-visible { text-decoration: underline; }
 .brands__bare { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 9px; background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 7px); }

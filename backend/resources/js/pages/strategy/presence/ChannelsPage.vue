@@ -35,7 +35,7 @@ const rows = computed(() => all.value.map((one) => ({
 })));
 /** A channel of the profile that is not there or did not answer wants somebody; one whose network shows nothing to strangers does not. */
 const broken = computed(() => all.value.filter((one) => lookOf(one).tone === 'danger').map((one) => ({
-    key: one.id, kind: stateOf(one), to: opened.at(one.id), said: formatFacts([nameOf(one), labelOf(one.kind, locale.value)], locale.value), line: [sentenceOf(one.why, locale.value), one.tried_at ? t('strategy.presence.home.lastLook', { when: formatDateTime(one.tried_at, locale.value) }) : null].filter(Boolean).join(' '),
+    key: one.id, kind: stateOf(one), to: opened.at(one.id), title: formatFacts([nameOf(one), labelOf(one.kind, locale.value)], locale.value), note: isolateFigures([sentenceOf(one.why, locale.value), one.tried_at ? t('strategy.presence.home.lastLook', { when: formatDateTime(one.tried_at, locale.value) }) : null].filter(Boolean).join(' ')),
 })));
 </script>
 
@@ -50,7 +50,7 @@ const broken = computed(() => all.value.filter((one) => lookOf(one).tone === 'da
           <Tile rank="lead" :title="word('rhythm')" :wide="12" :grips="grips"><ChannelLanes :channels="rows" :label="t('strategy.presence.home.channels')" /><template #foot><p class="note">{{ word('weeksNote') }}</p></template></Tile>
         </template>
         <template v-if="broken.length > 0" #beside="{ grips }">
-          <NeedsYou :title="word('broken')" :items="broken" :nothing="word('none')" :grips="grips"><template #first="{ item }"><OpenableLink class="said" :to="item.to">{{ item.said }}</OpenableLink><p class="line">{{ isolateFigures(item.line) }}</p></template></NeedsYou>
+          <NeedsYou :title="word('broken')" :items="broken" :nothing="word('none')" :grips="grips" :more="{ label: word('toAssets'), to: '/strategy/assets' }" />
         </template>
       </Gripping>
     </ResourceState>
@@ -59,8 +59,5 @@ const broken = computed(() => all.value.filter((one) => lookOf(one).tone === 'da
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
-.said { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: inherit; text-decoration: none; }
-.said:hover { text-decoration: underline; }
-.line { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .note { margin: 0; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); }
 </style>

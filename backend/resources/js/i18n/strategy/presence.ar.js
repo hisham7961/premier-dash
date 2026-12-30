@@ -53,7 +53,6 @@ export default {
         lastLook: 'آخر فحص: {when}',
         elsewhere: 'أين نقف',
         score: 'درجة العلامة',
-        scoreIs: '{value} من 100',
         scoreOn: 'في {day}',
         openFindings: 'نتائج مفتوحة على مواقعنا', openOf: '{n} {severity}',
         noScore: 'ما نعرفه لا يكفي لحسابها',
