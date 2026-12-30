@@ -202,7 +202,6 @@ onMounted(load);
 
         <ActDialog
             :open="changing !== null"
-            holds
             :danger="takesOut"
             :title="`${t('app.edit')}: ${changing?.display_name ?? ''}`"
             :body="takesOut ? t('admin.companies.takeOutConfirm', { name: changing.display_name }) : t('admin.companies.changeBody')"

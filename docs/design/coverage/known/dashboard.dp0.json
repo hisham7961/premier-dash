@@ -1,0 +1,10 @@
+{
+  "faults": [
+    {
+      "page": "^statistics$",
+      "kind": "plural",
+      "what": "None of the 1 lines in scope carries a recorded",
+      "why": "The sentence is written whole by the server, which has one form for every number in English. The number is right, and the Arabic has its forms"
+    }
+  ]
+}
