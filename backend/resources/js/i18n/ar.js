@@ -1337,6 +1337,9 @@ export default {
             },
             control: {
                 working: 'ضوابط نجحت في آخر اختبار',
+                failedLast: 'ضوابط فشلت في آخر اختبار',
+                testedOnce: 'ضوابط اختُبرت مرة على الأقل',
+                ofAll: 'من {n}',
                 defined: { zero: 'لا ضوابط معرَّفة.', one: 'ضابط واحد معرَّف.', two: 'ضابطان معرَّفان.', few: '{n} ضوابط معرَّفة.', many: '{n} ضابطاً معرَّفاً.', other: '{n} ضابط معرَّف.' },
                 unfinished: {
                     zero: 'كلها موصوفة بالكامل.',
@@ -9486,6 +9489,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}، منها {new} جديدة',
             findingAllNew: '{what}: {n}، كلها جديدة',
+            allNew: 'كل ما وُجد جديد',
             nothing: 'لم يُعثر على شيء',
             notYet: 'لم يُفحص بعد',
             withheld: { one: 'نتيجة واحدة محجوبة عنك', two: 'نتيجتان محجوبتان عنك', few: '{n} نتائج محجوبة عنك', many: '{n} نتيجة محجوبة عنك', other: '{n} نتيجة محجوبة عنك' },
@@ -12363,6 +12367,7 @@ export default {
             runs: {
                 title: 'متى احتُسب',
                 once: '{date}، وفق قواعد {rules}',
+                notHere: 'هذا الاحتساب غير مسجَّل',
                 several: '{times}، آخرها في {date}، وفق قواعد {rules}',
                 times: { one: 'مرة واحدة', two: 'مرتان', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' },
                 shown: 'المعروض الآن',

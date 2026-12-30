@@ -16,6 +16,7 @@ import { nameIn, today } from '../../../lib/legalRisk.js';
 import { monthName, paperName } from '../../../lib/ownBooks.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 
 const props = defineProps({
     month: { type: String, required: true },
@@ -87,7 +88,7 @@ const lastDay = computed(() => { const [y, m] = props.month.split('-').map(Numbe
 const gap = () => ask('noteGap', [
     { key: 'what', type: 'text', label: t('legal.books.complete.what'), required: true, wide: true },
     { key: 'about', type: 'choice', label: t('legal.books.complete.about'), wide: true, options: [
-        ...props.expected.map((one) => ({ value: `expectation_id ${one.id}`, label: `${named(one)}, ${t(`legal.books.complete.kinds.${one.kind}`)}` })),
+        ...props.expected.map((one) => ({ value: `expectation_id ${one.id}`, label: inOneLine([named(one), t(`legal.books.complete.kinds.${one.kind}`)], locale.value) })),
         ...it.value.balances.filter(({ agrees }) => agrees === false).map((one) => ({ value: `balance_id ${one.id}`, label: t('legal.books.complete.differsAt', { name: named(one) }) })),
     ] },
 ], ({ about, ...sent }) => {
