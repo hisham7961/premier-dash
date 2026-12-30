@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 0 |
-| Phone sheets | 0 | 196 | 106 | 0 |
-| Phone pickers | 0 | 5 | 3 | 0 |
-| Parts | 1417 | 851 | 1566 | 2 |
+| Phone sheets | 0 | 195 | 105 | 0 |
+| Phone pickers | 0 | 2 | 1 | 0 |
+| Parts | 1417 | 851 | 1569 | 2 |
 | Tables | 33 | 0 | 22 | 0 |
 | Drawings | 16 | 10 | 24 | 0 |
-| All | 3182 | 1624 | 3349 | 6 |
+| All | 3182 | 1620 | 3349 | 6 |
 
 15 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 33 | 16 | 18 | 52 |
-| Dashboard and analysis (`dashboard`) | 36 | 34 | 155 | 164 |
+| Dashboard and analysis (`dashboard`) | 36 | 32 | 155 | 166 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 10 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 76 |
 | Treasury (`treasury`) | 10 | 2 | 12 | 5 |
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 5 | 3 | 13 |
 | AI assistant and notices (`assistant`) | 12 | 9 | 17 | 24 |
 | Legal: audit and closing (`closing`) | 43 | 31 | 81 | 84 |
-| Legal and compliance (`legal`) | 580 | 291 | 712 | 799 |
+| Legal and compliance (`legal`) | 580 | 289 | 712 | 797 |
 | Strategy (`strategy`) | 77 | 124 | 130 | 286 |
 | AI workforce and virtual office (`workforce`) | 73 | 108 | 147 | 250 |
 | Enterprise center (V7) (`enterprise`) | 211 | 72 | 103 | 230 |
@@ -92,43 +92,43 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:decisions` | T4 Work queue | `/insights/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:insights/DecisionRows`* | part | in it | |
 | r···j | `web:dashboard` | T1 Command view | `/` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `part:current/River`*, `part:marks/DotField`*, `part:marks/Hills`*, `part:marks/Twin`* | part | in it | |
-| ····j | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:current/River`, `part:marks/DotField`, `part:marks/Hills`, `part:marks/Twin`* | part | in it | |
+| r···· | `web:statistics` | T2 Analysis | `/statistics` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:StatisticsPage.section` | tabs | in it | |
-| | `dialog:records.filters`* | dialog | in it | |
+| | `dialog:records.filters` | dialog | in it | |
 | | `part:StatisticsPanelCard`, `part:layout/Wall`* | part | in it | |
 | r···j | `web:explorer` | T8 Workbench | `/explorer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:explorer.saveTitle` | dialog | in it | |
 | r···j | `web:insights` | T4 Work queue | `/insights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `form:FindingReading`* | form | in it | |
-| | `part:marks/Orbit`* | part | in it | |
-| r···j | `web:abc` | T2 Analysis | `/abc` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| | `form:FindingReading` | form | in it | |
+| | `part:marks/Orbit` | part | in it | |
+| r··kj | `web:abc` | T2 Analysis | `/abc` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `filter:AbcPage` | filter | in it | |
-| | `part:abc/FewAndMuch`* | part | in it | |
-| r···j | `web:subscriptions` | T2 Analysis | `/subscriptions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:abc/FewAndMuch` | part | in it | |
+| r···· | `web:subscriptions` | T2 Analysis | `/subscriptions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SubscriptionsPage.view` | tabs | in it | |
 | | `part:charts/HeatGrid`* | table | in it | |
 | | `part:marks/Reaches`* | part | in it | |
 | r···j | `web:reports` | T6 Paper | `/reports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reports.saveTitle`, `dialog:reports.scheduleTitle@ReportsPage` | dialog | in it | |
-| | `filter:Library`* | filter | in it | |
+| | `filter:Library` | filter | in it | |
 | | `part:LedgerTable` | table | in it | |
-| | `part:UiCard`, `part:records/Against`*, `part:reports/Deliveries`*, `part:reports/ReportHead`* | part | in it | |
-| r···j | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `part:UiCard`, `part:records/Against`, `part:reports/Deliveries`*, `part:reports/ReportHead` | part | in it | |
+| r··kj | `web:targets` | T3 Register | `/targets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:app.delete@TargetsPage`, `dialog:targets.editTarget` | dialog | in it | |
 | r···j | `web:exports` | T3 Register | `/exports` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:ExportsPage` | filter | in it | |
-| r···j | `web:definitions` | T3 Register | `/definitions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r·wkj | `web:definitions` | T3 Register | `/definitions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `filter:DefinitionsPage` | filter | in it | |
 | r···j | `web:dashboards` | T8 Workbench | `/dashboards` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:builder.settings`*, `dialog:builder.reset`*, `dialog:builder.create` | dialog | in it | |
 | | `filter:SizePicker`*, `filter:WidgetSettings`*, `filter:WhichPart`* | filter | in it | |
 | | `panel:Workbench`* | panel | in it | |
-| | `part:DashboardWidget`*, `part:builder/KindSketch`*, `part:builder/PlanCells`*, `part:enterprise/dashboard/PartOfAView`*, `part:insights/WaitingInShort`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
-| ····· | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
-| ····· | `file:Export.index` | file | `/api/v1/exports` |  |
-| ····· | `file:Export.store` | file | `/api/v1/exports` |  |
-| ····· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
+| | `part:DashboardWidget`*, `part:builder/KindSketch`*, `part:builder/PlanCells`, `part:enterprise/dashboard/PartOfAView`*, `part:insights/WaitingInShort`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
+| rswk· | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
+| rswk· | `file:Export.index` | file | `/api/v1/exports` |  |
+| rswk· | `file:Export.store` | file | `/api/v1/exports` |  |
+| rswk· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
 
 ## Forecasts and planning (7 lines, 14 surfaces within them)
 
@@ -331,10 +331,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:legal.closing` | T3 Register | `/legal/closing` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.closing.open.title` | dialog | in it | |
 | | `part:legal/closing/YearOfBooks`* | part | in it | |
-| ·s··j | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
-| ····· | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
-| ····· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
-| ····· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
+| rs··· | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
+| rswk· | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
+| rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
+| rswk· | `file:ClosingFigures.taxWorkingPaper` | file | `/api/v1/legal/closing/periods/{period}/tax-working-paper` |  |
 
 ## Legal and compliance (267 lines, 609 surfaces within them)
 
@@ -342,7 +342,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|---|---|---|---|
 | r···· | `web:legal.by-country-records` | T3 Register | `/legal/cross-border/by-country/records` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `part:legal/crossBorder/DealingLedger`* | part | in it | |
-| r···· | `web:legal.rule.write` | T7 Form and steps | `/legal/rules/packs/:pack/write`, not reached: it led to legal.pack | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.rule.write` | T7 Form and steps | `/legal/rules/packs/:pack/write`, not reached: it led to legal.pack | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:ConditionEditor.node.op`* | tabs | in it | |
 | | `dialog:legal.law.caseOf`*, `dialog:legal.law.lookAt`* | dialog | in it | |
 | | `form:WriteRulePage`* | form | in it | |
@@ -354,12 +354,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:PackChanges` | filter | in it | |
 | | `steps:PathSteps` | steps | in it | |
 | | `part:legal/law/PackEffect`, `part:legal/law/PackInForce`*, `part:legal/law/PackRules`, `part:legal/law/RulePairs`*, `part:legal/law/TriedOut`, `part:legal/law/VersionList` | part | in it | |
-| r···· | `web:legal.rule` | T5 Record | `/legal/rules/versions/:version` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.rule` | T5 Record | `/legal/rules/versions/:version` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.law.cite`, `dialog:legal.law.answerFor` | dialog | in it | |
 | | `dialog:legal.law.unciteOf`* | question | in it | |
 | | `steps:RuleLead`* | steps | in it | |
 | | `part:legal/law/TextsBehind`, `part:legal/law/TryRule` | part | in it | |
-| r···· | `web:legal.change` | T5 Record | `/legal/sources/changes/:change` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.change` | T5 Record | `/legal/sources/changes/:change` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.change.correct`, `dialog:legal.change.ask`*, `dialog:legal.change.accept`*, `dialog:legal.change.refuse`*, `dialog:legal.change.recordNew`, `dialog:legal.change.propose`, `dialog:legal.change.followOf`, `dialog:legal.change.leaveOf` | dialog | in it | |
 | | `panel:ChangePage` | panel | in it | |
 | | `part:legal/source/ChangeReading`, `part:legal/source/WhatToDo`, `part:legal/source/WhomItConcerns` | part | in it | |
@@ -416,7 +416,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:legal.filing.taxonomies.removeName`* | question | in it | |
 | | `filter:ConceptPicker` | filter | in it | |
 | | `part:legal/filings/ConceptForm`, `part:legal/filings/NamesJoined`*, `part:legal/filings/TaxonomyNames` | part | in it | |
-| r···· | `web:legal.discovery.duties` | T3 Register | `/legal/discovery/duties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.discovery.duties` | T3 Register | `/legal/discovery/duties` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `filter:WhatAppliesPage` | filter | in it | |
 | | `part:legal/duty/AnsweredDuties`, `part:legal/duty/DutyRuleLine`, `part:legal/duty/WhatWouldSettle`* | part | in it | |
 | r···· | `web:legal.inbox.everybody` | T4 Work queue | `/legal/inbox/everybody` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -512,11 +512,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.duty` | T5 Record | `/legal/status/:duty` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.duty.evidence.replace`, `dialog:DutyEvidence`, `dialog:legal.duty.judgement.ask`, `dialog:legal.duty.judgement.*`*, `dialog:legal.duty.work.*`* | dialog | in it | |
 | | `part:legal/duty/DutyEvidence`, `part:legal/duty/DutyHistory`, `part:legal/duty/DutyJudgement`*, `part:legal/duty/DutyRules`, `part:legal/duty/DutyWork`, `part:legal/duty/EvidencePiece` | part | in it | |
-| r···· | `web:legal.jurisdiction` | T5 Record | `/legal/jurisdictions/:place` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.jurisdiction` | T5 Record | `/legal/jurisdictions/:place` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.addAuthority`, `dialog:legal.source.correctOf@Authorities`, `dialog:legal.drafting.ask`, `dialog:legal.law.writeRule`, `dialog:legal.place.rates.record`, `dialog:legal.source.correctOf@PublishedRates`, `dialog:legal.place.rates.approveOf`*, `dialog:legal.place.rates.refuseOf`*, `dialog:legal.place.rates.withdrawOf`*, `dialog:legal.lookedFor.ask`*, `dialog:legal.lookedFor.makeSource`*, `dialog:legal.lookedFor.makeAuthority`*, `dialog:legal.lookedFor.asideOf`, `dialog:legal.lawSearch.walks.ask`, `dialog:legal.source.correctOf@JurisdictionPage`, `dialog:legal.place.off.of` | dialog | in it | |
 | | `dialog:legal.place.removeOf@Authorities`, `dialog:legal.place.on.of`, `dialog:legal.place.removeOf@JurisdictionPage` | question | in it | |
 | | `part:legal/law/Authorities`, `part:legal/law/DraftsFromTexts`, `part:legal/law/FormsOfPlace`*, `part:legal/law/LawAround`*, `part:legal/law/LawOfPlace`*, `part:legal/law/PublishedRates`, `part:legal/law/RuleLines`*, `part:legal/law/SourcesLookedFor`, `part:legal/law/UntouchedSubjects`, `part:legal/search/BesideTheLaw`*, `part:legal/search/PlaceWalks` | part | in it | |
-| r···· | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.source` | T5 Record | `/legal/sources/:source` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.lawSearch.one.takeUp`*, `dialog:legal.lawSearch.one.setAside`*, `dialog:legal.source.nameReader`, `dialog:legal.source.review.*`*, `dialog:legal.source.recordText`, `dialog:legal.source.compareOf`, `dialog:legal.source.*Of`*, `dialog:legal.source.correctOf@SourcePage` | dialog | in it | |
 | | `dialog:legal.source.*`* | question | in it | |
 | | `part:legal/search/FoundSource`*, `part:legal/source/Copies`, `part:legal/source/Looks`, `part:legal/source/ReadingLane`*, `part:legal/source/SourceCare`, `part:legal/source/TextsOnRecord` | part | in it | |
@@ -573,7 +573,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:legal.status` | T3 Register | `/legal/status` | loading, error, forbidden, offline, old, empty, unknown, off, sending, done, refused, waiting |
 | | `filter:StatusPage` | filter | in it | |
 | | `part:legal/duty/DutiesOfEach`, `part:legal/duty/EarlierPeriods`, `part:legal/duty/RestsOn` | part | in it | |
-| r···· | `web:legal.discovery` | T3 Register | `/legal/discovery` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.discovery` | T3 Register | `/legal/discovery` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/duty/AnswerRows`*, `part:legal/duty/DutiesByActivity` | part | in it | |
 | ····· | `web:legal.calendar` | T12 Calendar and timeline | `/legal/calendar` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.calendar.weekendTitle`, `dialog:legal.calendar.holidaysTitle`, `dialog:WorkingDays` | dialog | in it | |
@@ -582,19 +582,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `web:legal.inbox` | T4 Work queue | `/legal/inbox` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.inbox.recurring.changeOf`, `dialog:legal.inbox.recurring.removeTitle`, `dialog:legal.inbox.stopTitle`* | dialog | in it | |
 | | `part:legal/work/CenterAlerts`, `part:legal/work/RecurringWork` | part | in it | |
-| r···· | `web:legal.monitoring` | T3 Register | `/legal/monitoring` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.monitoring` | T3 Register | `/legal/monitoring` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/monitoring/LastLook`*, `part:legal/monitoring/LookFacts`*, `part:legal/monitoring/LookFindings`*, `part:legal/monitoring/LookResult`, `part:legal/monitoring/NextLooks`*, `part:legal/monitoring/OneLook`*, `part:legal/monitoring/OneSubject`, `part:legal/monitoring/Rounds`*, `part:legal/monitoring/WatchedSubjects`, `part:marks/OpenRing`* | part | in it | |
 | r···j | `web:legal.settings` | T9 Settings | `/legal/settings` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:PartsOfTheCenter` | dialog | in it | |
 | | `filter:HowOften` | filter | in it | |
 | | `part:legal/settings/NeededFromOutside`*, `part:legal/settings/PartsOfTheCenter`, `part:legal/settings/TwoPeople`, `part:legal/settings/WhatStaysOwed`* | part | in it | |
-| r···· | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.add` | dialog | in it | |
-| r···· | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
+| r···j | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
 | | `dialog:legal.law.bringIn` | dialog | in it | |
 | | `part:legal/law/BringPack` | part | in it | |
 | | `part:legal/law/LawGrid`* | table | in it | |
-| r···· | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| r···j | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FoundPages.state`, `tabs:ChangeFeed.shown`, `tabs:SourcesPage.part` | tabs | in it | |
 | | `dialog:legal.lawSearch.company.form`, `dialog:legal.lawSearch.company.ask`, `dialog:legal.lawSearch.rules.form`, `dialog:legal.lawSearch.sites.add`*, `dialog:legal.lawSearch.sites.removeOf`, `dialog:legal.source.signFor`, `dialog:legal.source.askToSignFor`, `dialog:SettledEarlier.versions`*, `dialog:legal.source.add` | dialog | in it | |
 | | `filter:FoundPages`, `filter:SourceTable` | filter | in it | |
@@ -626,7 +626,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:legal.expansion` | T3 Register | `/legal/expansion` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | r···· | `web:legal.simulator` | T8 Workbench | `/legal/simulator` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/scenario/ScenarioRoads`* | part | in it | |
-| ···k· | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| ····· | `web:legal.approvals` | T4 Work queue | `/legal/approvals` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/approvals/RequestList` | part | in it | |
 | r··k· | `web:legal.workspace` | T4 Work queue | `/legal/workspace` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | ···k· | `web:legal.officer` | T11 Conversation | `/legal/officer` | loading, error, forbidden, offline, old, off, empty, sending, done, refused, waiting |
@@ -666,7 +666,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/tower/AmountParts`, `part:legal/tower/AmountRows`, `part:legal/tower/CompaniesOwing`, `part:legal/tower/CountedList`, `part:legal/tower/NeedsYou`, `part:legal/tower/PlacesInScope`, `part:legal/tower/ScoreLead`, `part:legal/tower/ShareRow`, `part:legal/tower/Waits`*, `part:legal/tower/WorkRows`, `part:marks/Abacus`* | part | in it | |
 | rs··· | `tabs:TryPolicy.days` | tabs | components/legal/guardrails/TryPolicy.vue, on 2 pages |  |
 | ····· | `tabs:CaseList.query.show` | tabs | components/legal/products/CaseList.vue, on 2 pages |  |
-| rs··· | `tabs:BringText.as` | tabs | components/legal/source/BringText.vue, on 2 pages |  |
+| rs··j | `tabs:BringText.as` | tabs | components/legal/source/BringText.vue, on 2 pages |  |
 | ···k· | `dialog:legal.case.form.revise` | dialog | components/legal/case/CaseForm.vue, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.record` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.crossBorder.agreement.change` | dialog | components/legal/crossBorder/useAgreementActs.js, on 2 pages |  |
@@ -714,7 +714,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `dialog:legal.risk.fine.pay` | dialog | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
 | ···k· | `dialog:legal.risk.fine.loosen` | question | components/legal/risk/useFineActs.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:legal.scenario.form.which` | dialog | components/legal/scenario/ScenarioForm.vue, on 2 pages |  |
-| rs··· | `dialog:legal.source.bringOf` | dialog | components/legal/source/BringText.vue, on 2 pages |  |
+| rs··j | `dialog:legal.source.bringOf` | dialog | components/legal/source/BringText.vue, on 2 pages |  |
 | rs··· | `dialog:ReadWords` | dialog | components/legal/source/ReadWords.vue, on 2 pages |  |
 | ····· | `dialog:legal.taxRegister.standing.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
 | ····· | `dialog:legal.taxWork.withholding.ask` | dialog | components/legal/tax/useStandingActs.js, on 2 pages |  |
@@ -755,7 +755,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:useRecordActs.changeRegistration` | dialog | composables/useRecordActs.js, on 2 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:legal.record.particulars.fillIn` | dialog | composables/useRecordActs.js, on 2 pages |  |
 | rs··j | `dialog:legal.record.particulars.change` | dialog | composables/useRecordActs.js, on 2 pages |  |
-| rs·k· | `dialog:legal.law.mark` | dialog | lib/legalLaw.js, on 9 pages |  |
+| rs·kj | `dialog:legal.law.mark` | dialog | lib/legalLaw.js, on 9 pages |  |
 | ····· | `form:NotesPart` | form | components/legal/advisors/NotesPart.vue, on 2 pages |  |
 | rs··· | `filter:DeclaredField` | filter | components/legal/compliance/DeclaredField.vue, on 7 pages |  |
 | rs··· | `filter:RegisterSection` | filter | components/legal/compliance/RegisterSection.vue, on 2 pages |  |
@@ -1001,9 +1001,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:PlanPage.endTitle`* | question | in it | |
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
-| r···· | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.alert` | T5 Record | `/enterprise/tower/alerts/:alert([a-z][a-z._]*-\d+)` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.putOff`, `dialog:enterprise.tower.close`* | dialog | in it | |
-| r···· | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.request` | T5 Record | `/enterprise/tower/requests/:request`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.conflict` | T5 Record | `/enterprise/questions/conflicts/:conflict`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:enterprise.trust.answerTitle`* | dialog | in it | |
 | ····· | `web:enterprise.file` | T5 Record | `/enterprise/integrations/files/:id`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1051,7 +1051,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:CostRulesPage.propose`* | dialog | in it | |
 | | `dialog:CostRulesPage.endTitle`* | question | in it | |
 | ····· | `web:enterprise.tolerances` | T3 Register | `/enterprise/cases/tolerances` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.weights` | T3 Register | `/enterprise/tower/weights` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.tower.propose` | dialog | in it | |
 | ····· | `web:enterprise.accounts` | T3 Register | `/enterprise/treasury/accounts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/treasury/AccountCard` | part | in it | |
@@ -1079,10 +1079,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r·w·j | `web:enterprise.data` | T2 Analysis | `/enterprise/data` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.marketing` | T2 Analysis | `/enterprise/marketing` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.commerce` | T2 Analysis | `/enterprise/commerce` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r···· | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r·w·· | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
-| r·w·· | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.treasury` | T2 Analysis | `/enterprise/treasury` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r···j | `web:enterprise.supply` | T2 Analysis | `/enterprise/supply` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·j | `web:enterprise.technology` | T2 Analysis | `/enterprise/technology` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
+| r·w·j | `web:enterprise.excellence` | T2 Analysis | `/enterprise/excellence` | loading, error, forbidden, offline, old, missing, empty, unknown, sending, done, refused, waiting |
 | r···j | `web:enterprise.settings` | T9 Settings | `/enterprise/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | ····· | `web:enterprise.events` | T3 Register | `/enterprise/events` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/hub/HubHealth` | part | in it | |
@@ -1497,7 +1497,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:workforce.studio.acts.next_version.title` | question | composables/useStudioActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | ···k· | `dialog:workforce.talk.write.title` | dialog | composables/useTalk.js, on 8 pages |  |
 | ···k· | `dialog:workforce.people.act.declineTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
-| ···k· | `dialog:workforce.people.act.askTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
+| ···k· | `dialog:workforce.people.act.askTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.people.act.answerTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.people.act.attachTitle` | dialog | composables/useWorkActs.js, on 3 pages |  |
 | ···k· | `dialog:workforce.people.act.outsideTitle` | dialog | composables/useWorkActs.js, on 3 pages, not reached: its page has more to press than one visit presses |  |
@@ -1557,14 +1557,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ···k· | `form:AskingTalk` | form | components/AskingTalk.vue, on 7 pages |  |
 | ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
-| ····· | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
+| ····j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
 | ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
 | ····· | `filter:SortField` | filter | components/SortField.vue, on 5 pages |  |
 | ····· | `filter:TablePager` | filter | components/TablePager.vue, on 144 pages |  |
 | ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
 | ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
-| ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages, not reached: its page has more to press than one visit presses |  |
+| ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | ····j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ····· | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, not reached: it is no part of a page |  |

@@ -2,7 +2,7 @@
  * Reading what the audit answers: the words written for this reader, each reason once, and what
  * became of each check.
  */
-import { formatDate, formatDateRange, formatList, formatNumber } from './format.js';
+import { formatDate, formatDateRange, formatFacts, formatList, formatNumber } from './format.js';
 import { lengthOf } from './recoveries.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
@@ -162,20 +162,23 @@ export function monthsLabel(months, { t, locale }) {
         : [t('legal.audit.finding.span', { from: monthLabel(run[0], locale), to: monthLabel(run.at(-1), locale) })])), locale);
 }
 
+const ACCOUNT_THEN = /^(\S+) (\d{4}-\d{2})(-\d{2})?$/;
+
 /** What the books call the record: a month in words, and nothing where a finding is about no record. */
 export const recordName = ({ kind, reference }, locale) => {
     if (kind === 'month' && reference) return monthLabel(reference, locale);
     // An account and its month, or its statement and the day of it: the server writes both as one, and a day is read as a day.
-    const [, account, month, day] = /^(\S+) (\d{4}-\d{2})(-\d{2})?$/.exec(reference ?? '') ?? [];
+    const [, account, month, day] = ACCOUNT_THEN.exec(reference ?? '') ?? [];
     if (!account) return reference || null;
 
-    return `${account} · ${day ? formatDate(month + day, locale) : monthLabel(month, locale)}`;
+    // In Arabic the line begins from the right, or the Latin letters of the account would turn the date behind it round.
+    return formatFacts([locale === 'ar' ? `\u200f${account}\u200f` : account, day ? formatDate(month + day, locale) : monthLabel(month, locale)], locale);
 };
 
 /** A document is known by its number. An account, a month and a product go by a name, and a name is read as words. */
 const NAMED_IN_WORDS = ['account', 'account_month', 'month', 'product'];
 
-export const knownByNumber = ({ kind, reference }) => Boolean(reference) && !NAMED_IN_WORDS.includes(kind);
+export const knownByNumber = ({ kind, reference }) => Boolean(reference) && !NAMED_IN_WORDS.includes(kind) && !ACCOUNT_THEN.test(reference);
 
 export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informational: 'neutral' };
 

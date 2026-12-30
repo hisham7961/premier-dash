@@ -164,7 +164,7 @@ async function end() {
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="t('legal.access.subtitle')" :within="{ label: called ?? t('legal.frame.entity') }">
+  <LegalPage :title="title" :purpose="t('legal.access.subtitle')" :within="{ label: called ?? t('legal.frame.entity') }">
     <template #actions>
       <UiButton v-if="kinds.length > 0" variant="primary" @click="askToGive">{{ t('legal.access.give') }}</UiButton>
     </template>

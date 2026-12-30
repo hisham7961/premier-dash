@@ -56,7 +56,7 @@ const aboutIt = ({ version_label: label, effective_from: from, effective_to: to 
 
 <style scoped>
 .pairs, .pair { margin: 0; padding: 0; list-style: none; }
-.pairs { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); font-size: var(--type-1); line-height: var(--leading-body); }
+.pairs { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); font-size: var(--type-1); line-height: var(--leading-body); }
 .pairs p { margin: 0 0 var(--space-2); color: var(--text-2); }
 .why { margin: 0 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .pairs > li { padding: var(--space-4); background: var(--surface); border-radius: var(--corner-inner); }

@@ -45,11 +45,9 @@ const filled = every(en).filter((words) => /\{\w+\}/.test(words) && words.replac
 
 /** An amount or a percentage is nobody's but the server's, even where the dictionary says it. */
 const AMOUNT = /\d[\d.,]*\s?(?:%|[A-Z]{3}\b)/;
-/** Whether it is the dictionary's, the server's or a quarter of the calendar, or a few of them set apart by commas or one after another. */
+/** Whether it is the dictionary's, the server's or a quarter of the calendar, or a few of them set apart by commas. */
 const accounted = (said) => !AMOUNT.test(said) && (sentences.has(said) || /^Q[1-4] \d{4}$/.test(said) || filled.some((one) => one.test(said))
-    || (said.includes(', ') && said.split(', ').every(accounted))
-    // What a page is for and whose books it reads are one line behind its mark.
-    || [...said.matchAll(/\. /g)].some(({ index }) => accounted(said.slice(0, index + 1)) && accounted(said.slice(index + 2))));
+    || (said.includes(', ') && said.split(', ').every(accounted)));
 const strange = (words) => words.map(tidy).filter((said) => !accounted(said));
 
 /* ── The five times ───────────────────────────────────────────────────────────────────── */
@@ -68,8 +66,7 @@ const TIMES = {
 const drawn = (page) => new Set(page.all('div').flatMap(({ props }) => [...String(props.class ?? '').matchAll(/\bstate(?:__icon)?--(\w+)/g)].map(([, state]) => state)));
 
 test('an amount or a name nobody sent is told apart from what the dictionary says', () => {
-    assert.deepEqual(strange(['Try again', 'Q4 2026', 'First Trading Company W.L.L.', '12,500.000 KWD', 'Try again, Gulf Example Trading', `${REFUSED} ${REFUSED}`, `${REFUSED} Gulf Example Trading`]),
-        ['12,500.000 KWD', 'Try again, Gulf Example Trading', `${REFUSED} Gulf Example Trading`]);
+    assert.deepEqual(strange(['Try again', 'Q4 2026', 'First Trading Company W.L.L.', '12,500.000 KWD', 'Try again, Gulf Example Trading']), ['12,500.000 KWD', 'Try again, Gulf Example Trading']);
 });
 
 for (const [state, otherwise] of Object.entries(TIMES)) {

@@ -20,7 +20,7 @@ import { admin } from '../../api/endpoints.js';
 import { ApiError } from '../../api/client.js';
 import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
-import { saidIn } from '../../lib/bilingual.js';
+import { inOneLine, saidIn } from '../../lib/bilingual.js';
 import { formatDateTime } from '../../lib/format.js';
 
 const props = defineProps({
@@ -98,7 +98,7 @@ const facts = computed(() => {
 });
 
 /** What it settled on, in one line: the protocol in force and the version the server says. */
-const settled = computed(() => [nameOf(props.account.protocol ?? 'json2'), props.account.server?.series].filter(Boolean).join(', '));
+const settled = computed(() => inOneLine([nameOf(props.account.protocol ?? 'json2'), props.account.server?.series], locale.value));
 
 /** Save the choice and, where asked to, ask the server which version it is and what it answers. */
 async function save(detect) {

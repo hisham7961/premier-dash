@@ -12,7 +12,7 @@ import ActForm from '../ActForm.vue';
 import BesideTheLaw from '../search/BesideTheLaw.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -164,8 +164,8 @@ async function done(answer) {
 </script>
 
 <template>
-  <PageSection v-if="mayKeep || runs.length > 0" :title="words('title')" :subtitle="words('note')">
-    <template v-if="mayKeep && meta" #actions>
+  <SheetPart :level="2" beside v-if="mayKeep || runs.length > 0" :title="words('title')" :note="words('note')">
+    <template v-if="mayKeep && meta" #acts>
       <UiButton size="sm" :variant="mayAsk ? 'ghost' : undefined" @click="doing = 'write'">{{ t('legal.law.writeRule') }}</UiButton>
       <UiButton v-if="mayAsk" size="sm" @click="doing = 'ask'">{{ words('ask') }}</UiButton>
     </template>
@@ -181,7 +181,7 @@ async function done(answer) {
           <p v-if="run.is_under_way" class="run__about">{{ words('underWay') }}</p>
         </div>
         <template v-if="run && !run.is_under_way">
-          <RowList v-if="drafts.length > 0" :rows="shown">
+          <RowList bare v-if="drafts.length > 0" :rows="shown">
             <template #within="{ row }"><BesideTheLaw v-if="lineOf(row)" :line="lineOf(row)" /></template>
           </RowList>
           <NothingYet v-else :text="words('none')" />
@@ -199,7 +199,7 @@ async function done(answer) {
     </ResourceState>
 
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="done" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>

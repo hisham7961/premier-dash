@@ -3,10 +3,12 @@
  * The law on record as one sheet: a subject a row, a place a column, and where they meet the version that is held there. What is solid
  * is in force; what is hatched is still being prepared; an empty place in the grid is a subject nobody has recorded for that place.
  *
- * A cell opens its version. The day most versions begin on is said by the page once, so a cell writes a day only where it is another.
+ * A cell opens its version. What most versions are called and the day they begin on are said by the page once, so a cell in force is
+ * a plain field, and writes a name or a day only where it is another.
  * In a small window the same rows are read as subjects with the places under them.
  */
 import { computed } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { useNarrow } from '../../../composables/useNarrow.js';
@@ -14,7 +16,7 @@ import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
     label: { type: String, required: true },
-    /** `[{ key, subject, subjectName, place, placeName, name, version, day, state, isOpen, to }]`: the days and versions are written by the page. */
+    /** `[{ key, subject, subjectName, place, placeName, name, version, isUsual, day, state, isOpen, to }]`: the days and versions are written by the page. */
     cells: { type: Array, required: true },
 });
 
@@ -29,8 +31,8 @@ const at = (subject, place) => props.cells.filter((cell) => cell.subject === sub
 </script>
 
 <template>
-  <ul v-if="narrow" class="subjects" :aria-label="label">
-    <li v-for="subject in subjects" :key="subject.key">
+  <FirstFew v-if="narrow" v-slot="{ rows: shown }" :rows="subjects" :most="6"><ul class="subjects" :aria-label="label">
+    <li v-for="subject in shown" :key="subject.key">
       <strong>{{ subject.name }}</strong>
       <div class="subjects__places">
         <template v-for="place in places" :key="place.key">
@@ -38,7 +40,7 @@ const at = (subject, place) => props.cells.filter((cell) => cell.subject === sub
         </template>
       </div>
     </li>
-  </ul>
+  </ul></FirstFew>
   <div v-else class="grid" tabindex="0" role="region" :aria-label="label">
     <table>
       <thead>
@@ -56,7 +58,7 @@ const at = (subject, place) => props.cells.filter((cell) => cell.subject === sub
               <OpenableName v-for="cell in at(subject, place)" :key="cell.key" :to="cell.to" class="cell" :class="{ 'cell--open': cell.isOpen }" :title="cell.name">
                 <Stretch v-if="cell.isOpen" look="open" :round="8" />
                 <span class="sr-only">{{ cell.name }}{{ ' ' }}</span>
-                <span class="cell__says"><bdi>{{ cell.version }}</bdi><small v-if="cell.day">{{ cell.day }}</small></span>
+                <span class="cell__says"><bdi :class="{ 'sr-only': cell.isUsual }">{{ cell.version }}</bdi><small v-if="cell.day">{{ cell.day }}</small></span>
               </OpenableName>
             </span>
           </td>
@@ -79,8 +81,8 @@ td { min-inline-size: 72px; padding: 0; }
 .cell small { display: block; font-size: var(--type-0); }
 .cell--open { color: var(--text); background: none; }
 .cell--open .stretch { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
-.cell__says { position: relative; padding-inline: var(--space-1); font-weight: var(--weight-name); line-height: var(--leading-head); font-size: var(--type-0); }
-.cell--open .cell__says { border-radius: var(--corner-pill); background: var(--fill-b); }
+.cell__says { position: relative; padding: var(--space-1) var(--space-2); font-weight: var(--weight-name); line-height: var(--leading-head); font-size: var(--type-0); }
+.cell--open .cell__says { padding-block: 0; border-radius: var(--corner-pill); background: var(--fill-b); }
 .none { display: block; min-block-size: 32px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 1px var(--line); }
 @media (hover: hover) { a.cell:hover { scale: 1.04; } }
 .subjects { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }

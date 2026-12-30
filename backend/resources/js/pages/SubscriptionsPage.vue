@@ -44,7 +44,7 @@ const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.v
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatMonthRange } from '../lib/format.js';
+import { formatDate, formatFacts, formatMonthRange } from '../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -318,7 +318,7 @@ const hasLifetime = computed(() => {
 const beganIn = ({ cohort }) => (/^\d{4}-\d{2}$/.test(cohort) ? formatMonthRange(cohort, cohort, locale.value) : cohort);
 /** The cohorts against the months, as shares. A month nobody observed has none, and is no nought. */
 const cohortGrid = computed(() => ({
-    rows: (retention.value?.cohorts ?? []).map((cohort) => ({ key: cohort.cohort, name: `${beganIn(cohort)} · ${cohort.subscriptions}` })),
+    rows: (retention.value?.cohorts ?? []).map((cohort) => ({ key: cohort.cohort, name: formatFacts([beganIn(cohort), cohort.subscriptions], locale.value) })),
     columns: cohortMonths.value.map((month) => ({ key: String(month), name: t('subscriptions.monthN', { n: month }) })),
     values: (retention.value?.cohorts ?? []).map((cohort) => cohortMonths.value.map((month) => cohortAt(cohort, month)?.retention_percent ?? null)),
 }));

@@ -77,7 +77,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
     <h2 :id="heading" class="sr-only">{{ sentenceOf(opening.figures.title, locale) }}</h2>
     <Gripping :form="form" :wide="7" :rows="opening.drawing || opening.needs ? [216, 196] : [140, 124]">
       <template #lead="{ grips }">
-        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing && !opening.needs }]">
+        <Tile rank="lead" :title="lead.label" :to="lead.link" :wide="12" :grips="grips" :class="['opening__lead', { 'opening__lead--bare': !opening.drawing }]">
           <div class="opening__top">
             <div class="opening__answer">
               <p class="opening__figure big" :class="{ 'opening__figure--long': lead.signs > 11, 'opening__figure--between': lead.value?.state === 'range' }"><BigFigure :metric="lead.value" /></p>

@@ -293,7 +293,8 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
               _ => News.critical,
             },
           )
-        else if (_error != null && _error!.isOffline)
+        // An empty register says it in the place of its rows.
+        else if (_items.isNotEmpty && _error != null && _error!.isOffline)
           Caution(
             title: strings('state.offline'),
             body: strings('state.offlineBody'),
@@ -824,7 +825,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           about: formats.facts([
             if (invoice.partner != null) invoice.name,
             if (!invoice.isCreditNote && (invoice.daysOverdue ?? 0) <= 0)
-              strings('invoices.due', {'date': formats.date(invoice.dueDate)}),
+              strings('invoices.due', {'date': formats.dayInList(invoice.dueDate)}),
             ?companyRowWord(widget.filters, invoice.companyId),
           ]),
           state: _invoiceMark(context, invoice, strings),

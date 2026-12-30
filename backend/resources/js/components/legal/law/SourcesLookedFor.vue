@@ -11,7 +11,7 @@ import OpenableName from '../../OpenableName.vue';
 import ActForm from '../ActForm.vue';
 import ListNotes from '../ListNotes.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
@@ -223,8 +223,8 @@ function turn(to) {
 </script>
 
 <template>
-  <PageSection v-if="mayKeep || searches.length > 0" :title="words('title')" :subtitle="words('note')">
-    <template v-if="mayKeep && mayAsk" #actions><UiButton size="sm" @click="begin('ask')">{{ words('ask') }}</UiButton></template>
+  <SheetPart :level="2" beside v-if="mayKeep || searches.length > 0" :title="words('title')" :note="words('note')">
+    <template v-if="mayKeep && mayAsk" #acts><UiButton size="sm" @click="begin('ask')">{{ words('ask') }}</UiButton></template>
 
     <ResourceState :resource="list" :rows="3">
       <NothingYet v-if="why" :text="why"><OpenableLink :to="{ name: 'legal.sources', query: { jurisdiction_id: place.id } }" class="go">{{ t('legal.place.toSources') }}</OpenableLink></NothingYet>
@@ -240,7 +240,7 @@ function turn(to) {
           <RefusalNote :reasons="refusals" />
           <section v-for="group in groups" :key="group.what" class="group">
             <h3 class="group__title">{{ group.title }}</h3>
-            <RowList :rows="group.rows">
+            <RowList bare :rows="group.rows">
               <template #within="{ row }">
                 <p class="where"><a :href="row.find.address" target="_blank" rel="noopener noreferrer" dir="ltr">{{ row.find.address }}</a></p>
                 <p v-if="row.known" class="where">
@@ -274,7 +274,7 @@ function turn(to) {
     </ResourceState>
 
     <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="done" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>

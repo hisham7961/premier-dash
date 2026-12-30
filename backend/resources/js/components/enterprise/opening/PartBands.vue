@@ -56,7 +56,7 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
       <li v-for="row in drawn" :key="row.key">
         <p class="bands__name"><OpenableName :to="row.link"><bdi>{{ row.name }}</bdi></OpenableName><span v-if="asked && row.whole" class="bands__whole"><ViewFigure :metric="row.whole" /></span></p>
         <p class="bands__band" :style="{ inlineSize: `${Math.max(4, row.long)}%` }">
-          <span v-for="one in row.parts" :key="one.key" class="bands__part" :class="[`hue-${one.hue}`, { 'is-quiet': near && near !== one.key }]" :style="{ flexGrow: one.place }" :title="`${words(one.title)}: ${say(one.value)}`"><span class="sr-only">{{ words(one.title) }}: </span><b class="num" :class="roomOf(say(one.value))">{{ say(one.value) }}</b></span>
+          <span v-for="one in row.parts" :key="one.key" class="bands__part" :class="[`hue-${one.hue}`, { 'is-quiet': near && near !== one.key }]" :style="{ flexGrow: one.place, '--on': `var(--${one.hue}-on)`, '--fill': `var(--${one.hue}-${one.hue === 'graphite' ? 'hue' : 'fill'})` }" :title="`${words(one.title)}: ${say(one.value)}`"><span class="sr-only">{{ words(one.title) }}: </span><b class="num" :class="roomOf(say(one.value))">{{ say(one.value) }}</b></span>
         </p>
         <p v-if="row.end" class="bands__end big"><ViewFigure :metric="row.end" /></p>
         <p v-if="row.note" class="bands__none">{{ t('enterprise.ground.notKnownOf', { names: row.note }) }}</p>
@@ -78,7 +78,7 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
 .bands__name { font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .bands__whole { display: block; margin-block-start: var(--space-1); color: var(--text-3); font-size: var(--type-0); font-weight: var(--weight-word); }
 .bands__band { display: flex; gap: var(--space-1); block-size: 40px; }
-.bands__part { display: grid; flex-basis: 0; min-inline-size: var(--space-1); place-content: center; overflow: hidden; border-radius: var(--corner-mark); background: var(--hue); color: var(--on); container-type: inline-size; transition: opacity var(--time-quick); }
+.bands__part { display: grid; flex-basis: 0; min-inline-size: var(--space-1); place-content: center; overflow: hidden; border-radius: var(--corner-mark); background: var(--fill); color: var(--on); container-type: inline-size; transition: opacity var(--time-quick); }
 .bands__part:first-child { border-start-start-radius: var(--corner-inner); border-end-start-radius: var(--corner-inner); }
 .bands__part:last-child { border-start-end-radius: var(--corner-inner); border-end-end-radius: var(--corner-inner); }
 .bands__part b { font-size: var(--type-1); font-weight: var(--weight-figure); white-space: nowrap; }
@@ -86,7 +86,8 @@ const keys = computed(() => (props.rows[0]?.parts ?? []).map(({ key, title }, at
 @container (max-width: 68px) { .bands__part .is-middling { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 @container (max-width: 96px) { .bands__part .is-wide { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
 @container (max-width: 132px) { .bands__part .is-widest { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); } }
-.is-quiet { opacity: 0.35; }
+/* What steps back keeps its name readable: only its colour fades. */
+.bands__part.is-quiet, .is-quiet i { opacity: 0.35; }
 .bands__end { font-size: var(--type-3); font-weight: var(--weight-figure); text-align: var(--side-of-figures); white-space: nowrap; }
 .bands__none { grid-column: 2 / -1; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 @container (max-width: 560px) {

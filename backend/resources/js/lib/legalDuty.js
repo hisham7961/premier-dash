@@ -6,11 +6,7 @@ import { formatBucket, formatDate, formatDateRange, formatMonthRange } from './f
 /** `{ en, ar }` as the server words it, in the reader's language, or the other where that one is missing. */
 export const said = (words, locale) => (words ? (locale === 'ar' ? words.ar || words.en : words.en || words.ar) || null : null);
 
-/** Between two things said one after the other. */
-export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');
-
-/** Several things about one record on one line, without those that are missing. They are not a list, so no "and". */
-export const inOneLine = (parts, locale) => parts.filter(Boolean).join(comma(locale));
+export { comma, inOneLine } from './bilingual.js';
 
 /** A count the server sent as a plain number, as the figure a strip prints. */
 export const counted = (number) => (Number.isInteger(number) ? { state: 'ok', value: number } : null);

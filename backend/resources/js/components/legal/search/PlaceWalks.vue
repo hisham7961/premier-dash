@@ -9,7 +9,7 @@ import ActForm from '../ActForm.vue';
 import FoldedPart from '../FoldedPart.vue';
 import NothingYet from '../NothingYet.vue';
 import OpenableLink from '../OpenableLink.vue';
-import PageSection from '../../PageSection.vue';
+import SheetPart from '../../layout/SheetPart.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -123,13 +123,13 @@ function turn(to) {
 </script>
 
 <template>
-  <PageSection id="public-bodies" :title="words('title')" :subtitle="words('note')">
-    <template v-if="mayAsk" #actions><UiButton size="sm" @click="isAsking = true">{{ words('ask') }}</UiButton></template>
+  <SheetPart :level="2" beside id="public-bodies" :title="words('title')" :note="words('note')">
+    <template v-if="mayAsk" #acts><UiButton size="sm" @click="isAsking = true">{{ words('ask') }}</UiButton></template>
 
     <ResourceState :resource="list" :rows="4">
       <template v-if="sites.length > 0">
         <h3 class="title">{{ words('sites') }}</h3>
-        <RowList :rows="sites" />
+        <RowList bare :rows="sites" />
       </template>
       <NothingYet v-else :text="words('noSite')"><OpenableLink :to="{ name: 'legal.sources', query: { part: 'looking' } }" class="go">{{ words('nameSite') }}</OpenableLink></NothingYet>
       <NothingYet v-if="openId === null && sites.length > 0" class="after" :text="words('never')" />
@@ -144,7 +144,7 @@ function turn(to) {
         <template v-if="walk && !walk.is_under_way">
           <component :is="group.state === 'refused' ? FoldedPart : 'section'" v-for="group in groups" :key="group.state" :label="group.state === 'refused' ? inOneLine([group.title, count(group.of)], locale) : null" class="group">
             <h3 v-if="group.state !== 'refused'" class="title">{{ group.title }}</h3>
-            <RowList :rows="group.rows">
+            <RowList bare :rows="group.rows">
               <template #within="{ row }"><p class="where"><a :href="row.address" target="_blank" rel="noopener noreferrer" dir="ltr">{{ row.address }}</a></p></template>
             </RowList>
           </component>
@@ -168,7 +168,7 @@ function turn(to) {
     </ResourceState>
 
     <ActForm v-if="isAsking" open :title="words('ask')" :action="words('ask')" :body="words('askBody')" :fields="fields" :send="(body) => api.askForWalk(place.id, body)" @close="isAsking = false" @done="begun" />
-  </PageSection>
+  </SheetPart>
 </template>
 
 <style scoped>

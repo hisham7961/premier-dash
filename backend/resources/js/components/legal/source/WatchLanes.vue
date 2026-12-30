@@ -8,7 +8,7 @@ import OpenableName from '../../OpenableName.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
-import { daysBetween, said } from '../../../lib/legalDuty.js';
+import { daysBetween, inOneLine, said } from '../../../lib/legalDuty.js';
 import { byUrgency, placeName } from '../../../lib/legalSources.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -30,10 +30,10 @@ const rows = computed(() => {
 
     return watched.map((one) => ({ ...one, reach: share(one.age ?? 0), due: one.staleness_days !== null && one.age !== null ? `${(one.staleness_days / most) * 100}%` : null }));
 });
-const wordOf = (row) => [
+const wordOf = (row) => inOneLine([
     row.last_succeeded_at ? formatDate(row.last_succeeded_at, locale.value) : null,
     row.health.code === 'current' ? null : said(row.worded.health, locale.value),
-].filter(Boolean).join(', ');
+], locale.value);
 </script>
 
 <template>
@@ -51,7 +51,7 @@ const wordOf = (row) => [
 </template>
 
 <style scoped>
-.lanes { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.lanes { container-type: inline-size; display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .lanes li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(96px, auto); align-items: center; gap: var(--space-1) var(--space-4); }
 .lanes__name { margin: 0; line-height: var(--leading-head); }
 .lanes__name a { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
@@ -64,5 +64,6 @@ const wordOf = (row) => [
 .lanes__way .lanes__due { inset-block: -5px; inline-size: 3px; border-radius: var(--corner-mark); background: var(--text); }
 .lanes__say { font-size: var(--type-1); color: var(--text-2); }
 .is-overdue .lanes__say, .is-out_of_reach .lanes__say, .is-withdrawn .lanes__say { font-weight: var(--weight-name); color: var(--text); }
-@media (max-width: 720px) { .lanes li { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { grid-row: 2; grid-column: 1 / -1; } }
+/* The room of the piece decides, not the window: beside another piece a lane is as short as on a telephone. */
+@container (max-width: 560px) { .lanes li { grid-template-columns: minmax(0, 1fr) auto; } .lanes__way { grid-row: 2; grid-column: 1 / -1; } }
 </style>

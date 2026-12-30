@@ -12,7 +12,7 @@ import Sheet from '../layout/Sheet.vue';
 import SheetPart from '../layout/SheetPart.vue';
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
-import { asWritten } from '../../lib/bilingual.js';
+import { asWritten, calledBy } from '../../lib/bilingual.js';
 import { asCell, choicesOf, companyOptions, inSentence, isAbout, memberSent, rulingSent, said } from '../../lib/consolidation.js';
 import { formatDate, formatFacts, formatList } from '../../lib/format.js';
 import { consolidation as api } from '../../api/endpoints.js';
@@ -163,7 +163,7 @@ const forget = (ruling) => dialog.ask({
     <SheetPart>
       <HeldCompanies v-if="rows.length > 0" :label="word('members')" :items="rows">
         <template v-if="editable" #acts="{ item }">
-          <UiButton size="sm" :variant="item.member.isMissing ? 'primary' : 'ghost'" :loading="dialog.opening.value === `state-${item.key}`" :aria-label="word('stateTitle', { company: item.name })" @click="state(item.member)">{{ item.member.isMissing ? word('state') : t('app.edit') }}</UiButton>
+          <UiButton size="sm" :variant="item.member.isMissing ? 'primary' : 'ghost'" :loading="dialog.opening.value === `state-${item.key}`" :aria-label="calledBy(item.member.isMissing ? word('state') : t('app.edit'), word('stateTitle', { company: item.name }), item.name)" @click="state(item.member)">{{ item.member.isMissing ? word('state') : t('app.edit') }}</UiButton>
         </template>
         <template #under="{ item }"><blockquote v-if="item.member.basis" class="rests"><bdi>{{ item.member.basis }}</bdi></blockquote></template>
       </HeldCompanies>

@@ -90,8 +90,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) { grid-template-rows: none; }
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__lead { grid-column: 1 / -1; grid-row: 1; }
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__lead :deep(> .tile > .tile__head) { padding-inline-end: 0; }
-/* With nothing under it, what stands beside the lead is as tall as the lead. */
-.is-gripping.gripping--step:not(:has(> .gripping__others)) > .gripping__beside { grid-row: 1 / 3; }
+/* With nothing under it, or a slot that came to nothing, what stands beside the lead is as tall as the lead. */
+.is-gripping.gripping--step:not(:has(> .gripping__others:not(:empty))) > .gripping__beside { grid-row: 1 / 3; }
 .is-gripping.gripping--step > .gripping__others { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 2; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
 .is-gripping.gripping--step > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 3 !important; }
 .is-gripping.gripping--step > .gripping__others > :deep(:last-child:nth-child(2)) { grid-column: span 2 !important; }
