@@ -80,6 +80,8 @@ test('the open row is told apart for the ear, and its record is named after it',
     assert.match(second, /aria-current="true"[^>]*>(<!--\[-->)?Nakheel/);
     assert.match(second, /<article[^>]*aria-label="Nakheel"/);
     assert.match(words(second), /Open now: Nakheel/);
+    assert.match(words(await of({ told: [1] })), /all of Nakheel/, 'what the lead has told already is not opened a second time');
+    assert.match(words(await of({ told: [1, 2] })), /all of Sidra/, 'and with nothing else to open the first is');
     const none = await of({ items: [] });
     assert.match(words(none), /nobody owes/);
     assert.doesNotMatch(none, /<article/);
@@ -98,4 +100,20 @@ test('a workbench has its piece and its tools, and the settings only while somet
     const props = { label: 'Flow', toolsLabel: 'Steps', handLabel: 'Chosen step' };
     assert.doesNotMatch(words(await drawn('Workbench', props, slots)), /the settings/);
     assert.match(words(await drawn('Workbench', { ...props, hand: true }, slots)), /the tools the piece Chosen step the settings/);
+});
+
+test('a register with nothing to draw has what narrows it on its head, once, and every other register has it under the head', async () => {
+    const slots = { default: () => 'rows', bar: () => h('input', { type: 'search' }) };
+    const props = { label: 'Results', noun: 'Results', held: 38, lenses: [{ key: 'all', label: 'All', held: 38 }, { key: 'draft', label: 'Draft', held: 4 }], on: 'all' };
+    for (const [opening, inside] of [['band', true], ['corner', false], ['line', false]]) {
+        const html = await drawn('Register', { ...props, opening }, slots);
+        const head = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+        assert.equal(html.match(/type="search"/g).length, 1, opening);
+        assert.equal(/type="search"/.test(head), inside, opening);
+        assert.equal(/aria-pressed="true"[^>]*>All/.test(head), inside, opening);
+        assert.match(words(html), /Results 38 .*All 38 Draft 4 rows/, opening);
+    }
+    // Narrowed to nothing, what was typed stays where it was typed.
+    const none = await drawn('Register', { ...props, held: 0, opening: 'band' }, slots);
+    assert.match(none.slice(none.indexOf('<header'), none.indexOf('</header>')), /type="search"/);
 });

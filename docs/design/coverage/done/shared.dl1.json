@@ -1,0 +1,18 @@
+{
+  "part:legal/FileChoice": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A dashed field with one act to choose and the words to drop it there, the limit under it; seen in adding files to a taxonomy, on the desk in Arabic and in the dark on a phone, where dropping is still offered as a word only."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "One place to drop a file or choose it from this computer, with its kinds and its limit said in it, and the chosen file by name."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  }
+}

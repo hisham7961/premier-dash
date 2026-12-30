@@ -19,7 +19,7 @@
  * register is named only where it is not one of the pages in the row above. The neighbours of the record in its list are two round
  * buttons (`useTurns`).
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import Piece from './Piece.vue';
 import ChangeBadge from '../ChangeBadge.vue';
@@ -27,6 +27,7 @@ import FigureText from '../ui/FigureText.vue';
 import RoundWay from './RoundWay.vue';
 import UiIcon from '../UiIcon.vue';
 import { formatNumber } from '../../lib/format.js';
+import { giveName } from '../../composables/useActedOn.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { useGripping } from '../../composables/useGripping.js';
@@ -49,7 +50,7 @@ const props = defineProps({
     /** Its own page, for a record that is read beside its list. */
     alone: { type: String, default: null },
     level: { type: Number, default: 1 },
-    /** How tall what stands in its corner is, on a wide page. */
+    /** How tall what stands in its corner is at the least, on a wide page. What says more is as tall as its words. */
     stands: { type: Number, default: 134 },
     /** The colour of that corner where it says something of its own: lime for what wants somebody. */
     standsIn: { type: String, default: null },
@@ -58,6 +59,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+giveName(() => props.name);
 const openable = useOpenable();
 const turns = useTurns();
 const back = computed(() => (props.backTo ? openable(props.backTo) : null));
@@ -71,12 +73,30 @@ const n = (value) => formatNumber(value, { locale: locale.value, decimals: 0 });
 const host = ref(null);
 const isWide = useGripping(host);
 const BUTTON = [62, 62];
+const GAP = 10;
+const standing = ref(null);
+const tall = ref(0);
+const measure = () => { tall.value = standing.value?.$el?.offsetHeight ?? 0; };
+let watching = null, seen = null;
+/** What stands in the corner may come, go and grow while the record is open. */
+const follow = () => {
+    const now = standing.value?.$el ?? null;
+    if (now === seen) return;
+    watching?.disconnect(); watching = null; seen = now;
+    measure();
+    if (now && typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(measure); watching.observe(now); }
+};
+onMounted(follow);
+onUpdated(follow);
+onBeforeUnmount(() => watching?.disconnect());
+const least = computed(() => props.stands - GAP);
+const high = computed(() => (isWide.value ? Math.max(least.value, tall.value) : least.value));
 /** Where it stands takes the corner of the head on a page of its own. */
-const corner = computed(() => [560, props.stands]);
+const corner = computed(() => [560, high.value + GAP]);
 </script>
 
 <template>
-  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing, 'rec--high': $slots.standing && standsHigh }" :style="{ '--stands': `${stands - 10}px` }">
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing, 'rec--high': $slots.standing && standsHigh }" :style="{ '--stands': `${high}px`, '--least': `${least}px` }">
     <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { [standsHigh ? 'te' : 'be']: corner } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
@@ -112,7 +132,7 @@ const corner = computed(() => [560, props.stands]);
       <div v-if="$slots.course" class="rec__course"><slot name="course" /></div>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
-    <Piece v-if="$slots.standing" class="rec__standing" :class="{ 'on-signal': standsIn === 'lime' }" :hue="standsIn"><slot name="standing" /></Piece>
+    <Piece v-if="$slots.standing" ref="standing" class="rec__standing" :class="{ 'on-signal': standsIn === 'lime' }" :hue="standsIn"><slot name="standing" /></Piece>
   </header>
 </template>
 
@@ -157,7 +177,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .is-wide.rec--stands .rec__piece:not(:has(> .rec__foot)) { min-block-size: calc(var(--stands) + 96px); }
 .is-wide .rec__name { font-size: var(--figure-large); }
 .is-wide .rec__value { font-size: var(--figure-lead); }
-.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: var(--stands); display: grid; align-content: center; }
+.is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; min-block-size: var(--least); display: grid; align-content: center; }
 .is-wide.rec--stands :is(.rec__foot, .rec__course) { max-inline-size: calc(100% - 580px); }
 .is-wide.rec--high .rec__standing { inset-block: 0 auto; }
 .is-wide.rec--high .rec__top { max-inline-size: calc(100% - 580px); }

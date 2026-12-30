@@ -37,9 +37,9 @@ const newest = computed(() => one.value.versions[0] ?? null);
 const facts = computed(() => [
     { key: 'canonical', label: t('strategy.fetch.page.canonical'), value: one.value.canonical_address === one.value.address ? null : one.value.canonical_address },
     { key: 'visited', label: t('strategy.fetch.page.visited'), value: at(one.value.visited_at), sentence: true },
-    { key: 'read', label: t('strategy.fetch.page.read'), value: at(one.value.read_at) ?? t('strategy.fetch.neverYet'), sentence: true, note: versions.value.length === 1 && things.value.length > 0 ? versions.value[0].when : null },
+    { key: 'read', label: t('strategy.fetch.page.read'), value: at(one.value.read_at) ?? t('strategy.fetch.neverYet'), sentence: true },
     { key: 'published', label: t('strategy.fetch.page.published'), value: day(newest.value?.published_on), sentence: true },
-    { key: 'changed', label: t('strategy.fetch.page.changed'), value: at(one.value.changed_at), sentence: true },
+    { key: 'changed', label: t('strategy.fetch.page.changed'), value: at(one.value.changed_at), sentence: true, note: versions.value.length === 1 && things.value.length > 0 && !isShort.value ? versions.value[0].when : null },
 ]);
 const signs = computed(() => newest.value?.signs ?? []);
 const doubted = computed(() => one.value.facts.flatMap((fact) => fact.doubts.map((doubt) => ({ key: `${fact.id}-${doubt.code}`, says: said(doubt, locale.value) }))));
@@ -64,6 +64,8 @@ const things = computed(() => {
         })) };
     }).sort((some, other) => other.rows.length - some.rows.length);
 });
+/** A page that says little has room for its course under what it says; under more than that the course has a place of its own. */
+const isShort = computed(() => versions.value.length > 0 && things.value.reduce((sum, { rows }) => sum + rows.length, 0) <= 3);
 /** The two things most is said of lead; the rest stand under them. */
 const further = computed(() => things.value.slice(2));
 const STOCK = ['in_stock', 'out_of_stock', 'limited', 'in_store_only', 'pre_order', 'back_order', 'made_to_order', 'reserved', 'discontinued'];
@@ -86,18 +88,19 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
 
 <template>
   <RecordState page :resource="read" :title="t('strategy.fetch.page.missing')" :body="t('strategy.fetch.page.missingBody')">
-    <StrategyPage v-if="one" :title="one.title || one.host" :subtitle="t('strategy.fetch.page.subtitle')" :within="{ label: one.host }">
+    <StrategyPage v-if="one" :title="one.title || one.host" :within="{ label: one.host }">
       <template #actions><UiButton v-if="mayTranslate" :loading="busy" @click="translate">{{ t('strategy.fetch.page.translate') }}</UiButton></template>
       <Gripping form="step" :rows="[124, 150]" :wide="8">
         <template #lead="{ grips }">
           <Tile v-if="things.length > 0" rank="lead" :title="t('strategy.fetch.page.facts')" :period="one.facts_in_all > one.facts.length ? t('strategy.fetch.page.firstFacts', { shown: formatNumber(one.facts.length, { locale }), all: formatNumber(one.facts_in_all, { locale }) }) : null" :wide="12" :grips="grips">
             <SaidOnPage leads :things="things.slice(0, 2)" />
-            <template #foot><p class="note">{{ [t('strategy.fetch.page.factsNote'), usualHow && t('strategy.fetch.page.usually', { how: usualHow })].filter(Boolean).join(' ') }}</p><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
+            <VersionLine v-if="isShort" class="line" :versions="versions" :label="t('strategy.fetch.versions.title')" />
+            <template #foot><p class="note">{{ [`${t('strategy.fetch.page.subtitle')}.`, t('strategy.fetch.page.factsNote'), usualHow && t('strategy.fetch.page.usually', { how: usualHow })].filter(Boolean).join(' ') }}</p><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
           </Tile>
           <Tile v-else rank="lead" :title="versions.length > 1 ? tn('strategy.fetch.versions.note', versions.length) : t('strategy.fetch.versions.title')" :wide="12" :grips="grips">
             <template v-if="versions.length > 0"><VersionLine class="line" :versions="versions" :label="t('strategy.fetch.versions.title')" /><p class="note">{{ t('strategy.fetch.page.noFacts') }}</p></template>
             <p v-else class="line never">{{ t('strategy.fetch.versions.none') }}</p>
-            <template #foot><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
+            <template #foot><p class="note">{{ t('strategy.fetch.page.subtitle') }}</p><a class="address" :href="one.address" target="_blank" rel="noopener noreferrer"><bdi>{{ one.address }}</bdi></a></template>
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -115,14 +118,14 @@ const translate = async () => { if (await run(() => center.post(`/sources/pages/
       <PageSection v-if="further.length > 0" :title="t('strategy.fetch.page.further')">
         <FirstFew v-slot="{ rows }" :rows="further" :most="12"><SaidOnPage :things="rows" /></FirstFew>
       </PageSection>
-      <PageSection v-if="things.length > 0 && versions.length > 1" :title="t('strategy.fetch.versions.title')"><VersionLine :versions="versions" :label="t('strategy.fetch.versions.title')" /></PageSection>
+      <PageSection v-if="things.length > 0 && versions.length > 1 && !isShort" :title="t('strategy.fetch.versions.title')"><VersionLine :versions="versions" :label="t('strategy.fetch.versions.title')" /></PageSection>
     </StrategyPage>
   </RecordState>
 </template>
 
 <style scoped>
 .address { font-size: var(--type-1); color: var(--text-2); overflow-wrap: anywhere; }
-.line { margin-block: auto; }
+.line { margin-block: auto; padding-block-start: var(--space-4); }
 .state { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .why, .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .note { color: var(--text-3); }

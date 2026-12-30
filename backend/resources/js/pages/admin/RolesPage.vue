@@ -176,7 +176,7 @@ onMounted(load);
             <RoleMatrix v-model:chosen="chosen" :roles="roles" :groups="groups" :name-of="nameOf" :caption="t('admin.roles.matrix')" />
         </Tile>
 
-        <Register v-if="!blocked" :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
+        <Register v-if="!blocked" opening="line" :label="t('admin.roles.title')" :noun="t('admin.roles.title')" :held="data ? roles.length : null">
             <template #acts><UiButton variant="primary" @click="startCreate">{{ t('admin.roles.create') }}</UiButton></template>
 
             <StateBlock v-if="!data" state="loading" :rows="4" />

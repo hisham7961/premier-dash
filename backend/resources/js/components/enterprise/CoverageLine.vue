@@ -99,7 +99,7 @@ const rests = computed(() => [
 .rests__state { display: none; }
 @media (max-width: 559px) {
     .rests :deep(.drop__opener) { inline-size: var(--frame-round); padding: 0; justify-content: center; }
-    .rests :deep(.drop__opener .chip) { gap: 0; padding: 0; background: none; font-size: 0; }
+    .rests :deep(.drop__opener .chip) { inline-size: 14px; padding: 0; overflow: hidden; border-radius: 0; background: none; }
     .rests__state { display: block; margin-block-end: var(--space-2); }
 }
 @media (max-width: 1359px) { .rests__word { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); } }

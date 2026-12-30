@@ -49,6 +49,7 @@ import { formatDate, formatNumber } from '../../lib/format.js';
 import { today } from '../../lib/legalRisk.js';
 import { isAvailable, isRange } from '../../lib/metric.js';
 import { decimalSign } from '../../lib/money.js';
+import { onSignal } from '../../lib/signal.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -208,7 +209,7 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
             :gap="isAvailable(first.paid) ? { label: t('legal.taxLedger.balances.outstanding'), metric: first.outstanding } : null"
           />
           <template #beside="{ grips }">
-            <Tile :rank="first.due_on || mayRecord ? 'signal' : null" :hue="first.due_on || mayRecord ? null : 'graphite'" :title="t('legal.taxLedger.balances.dueOn')" :grips="grips">
+            <Tile v-bind="onSignal(mayRecord)" :title="t('legal.taxLedger.balances.dueOn')" :grips="grips">
               <template v-if="first.due_on"><p class="large">{{ day(first.due_on) }}</p><p class="says"><DaysAway :on="first.due_on" /></p></template>
               <p v-else class="says">{{ t('legal.taxLedger.balances.noDay') }}</p>
               <UiButton v-if="mayRecord" class="act" @click="act.pay(first)">{{ t('legal.taxLedger.pay.record') }}</UiButton>
@@ -231,9 +232,9 @@ const hasRest = computed(() => Object.values(rest.value).some((rows) => rows.len
           </template>
         </LeadArea>
         <LeadArea v-else :label="t('legal.taxLedger.lead')" :period="filingPeriodLabel(period, t)" :statement="standing.word" :finding="standing.why" />
-        <NoteLine v-if="second || cost || nextDay" marked :notes="[`${standing.word}. ${standing.why}`]" />
+        <NoteLine v-if="first && (second || cost || nextDay)" marked :notes="[`${standing.word}. ${standing.why}`]" />
 
-        <ListAndReading v-if="balances.length > 0" v-model:chosen="open" :items="balances" :label="t('legal.taxLedger.balances.title')" :name-of="(row) => row.name">
+        <ListAndReading v-if="balances.length > 0" v-model:chosen="open" :items="balances" :told="[first?.id, second?.id]" :label="t('legal.taxLedger.balances.title')" :name-of="(row) => row.name">
           <template #item="{ item: row }">
             <RowLine
               :name="row.name" :day="row.due_on" :when="row.due_on ? day(row.due_on) : null" :figure-label="t('legal.taxLedger.balances.outstanding')"

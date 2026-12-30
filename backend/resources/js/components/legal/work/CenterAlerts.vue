@@ -20,7 +20,7 @@ const { open, takeOn, busyWith, refusedOn } = useNotices(() => emit('changed'));
 </script>
 
 <template>
-  <PageSection :title="t('legal.inbox.alerts.title')" :subtitle="tn('notifications.unread', alerts.unread)" framed>
+  <PageSection :title="t('legal.inbox.alerts.title')" :subtitle="tn('notifications.unread', alerts.unread)">
     <template #actions><router-link class="all" to="/notifications">{{ t('legal.inbox.alerts.all') }}</router-link></template>
     <ul class="alerts">
       <NoticeRow
@@ -37,6 +37,9 @@ const { open, takeOn, busyWith, refusedOn } = useNotices(() => emit('changed'));
 </template>
 
 <style scoped>
-.alerts { margin: 0; padding: 0; list-style: none; }
+/* Each stands on a piece of its own, and not in a box in a box; the mark of what is unread keeps clear of the edge. */
+.alerts { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.alerts :deep(.notice) { padding-inline-start: var(--space-5); background: var(--tile); }
+.alerts :deep(.notice--unread)::before { inset-inline-start: var(--space-2); }
 .all { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -96,7 +96,7 @@ figcaption p { margin: 0 0 var(--space-1); font-size: var(--type-1); }
 ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); min-block-size: 30px; }
 li i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
-li span { color: var(--text-2); line-height: var(--leading-head); overflow-wrap: break-word; text-align: match-parent; }
+li span { color: var(--text-2); line-height: var(--leading-head); overflow-wrap: break-word; text-align: -webkit-match-parent; text-align: match-parent; }
 li.is-near span { color: var(--text); }
 li b { font-weight: var(--weight-name); }
 @media (prefers-reduced-motion: no-preference) { .streams__one { animation: stream-in var(--time-slow) var(--spring) calc(var(--n) * 60ms) backwards; } }

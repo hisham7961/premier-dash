@@ -33,15 +33,15 @@ const MOST = 14;
 .known__part:hover .known__name { text-decoration: underline; }
 .known__part[aria-pressed='true'] { background: var(--up); }
 .known__part b { font-size: var(--type-2); font-weight: var(--weight-figure); }
-.known__run { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; min-block-size: 18px; }
-.known i { block-size: 18px; border-radius: 4px; }
+.known__run { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: var(--space-1); min-block-size: 18px; }
+.known i { block-size: 18px; border-radius: var(--corner-mark); }
 .known .is-proven { background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .known .is-said { background: linear-gradient(var(--violet-lit), var(--violet-deep)); }
 .known .is-found { background: linear-gradient(var(--sky-lit), var(--sky-deep)); }
 .known .is-guess { background: repeating-linear-gradient(135deg, var(--text-3) 0 2px, transparent 2px 6px); }
 .known .is-open { background: repeating-linear-gradient(135deg, var(--amber-hue) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1.5px var(--amber-hue); }
 .known .is-bare { color: var(--text-3); }
-.is-bare .known__run { border-radius: 4px; background: repeating-linear-gradient(135deg, var(--rest-lit) 0 1.5px, transparent 1.5px 7px); }
+.is-bare .known__run { border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 1.5px, transparent 1.5px 7px); }
 .known__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .known__legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .known__legend i { inline-size: 14px; block-size: 14px; }

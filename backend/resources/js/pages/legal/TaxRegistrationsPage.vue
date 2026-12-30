@@ -31,10 +31,12 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { asWritten, inLocale, saidIn } from '../../lib/bilingual.js';
 import { companyOf } from '../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 const opens = useOpenable();
 const settings = opens({ name: 'legal.tax' });
 const { entityId } = useLegalEntity();
@@ -146,7 +148,7 @@ const facts = computed(() => [
           <RegistrationPlates v-if="rows.length > 0" :rows="rows" />
           <p v-if="file" class="act"><OpenableLink class="go" :to="file">{{ t('legal.taxRegister.record') }}</OpenableLink></p>
           <template #beside="{ grips }">
-            <NeedsYou :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
+            <NeedsYou :hue="auth.can('tax.manage_registrations') ? 'lime' : 'graphite'" :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
               <template #acts="{ item }"><router-link v-if="item.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
             </NeedsYou>
           </template>

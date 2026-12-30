@@ -172,7 +172,7 @@ test('an adjustment with no rule or no amount, and a rule nobody answered, each 
     const answers = { '/legal/entities/1/tax-adjustments': adjusted() };
 
     await visit('/legal/filings/adjustments?period=2026-q4', answers, { companies: TWO }, (page) => {
-        inOrder(page.text(), '2 still unsettled', 'the taxable profit is unknown', 'Recorded for other periods:', 'The year 2026',
+        inOrder(page.text(), '2 still unsettled', 'the taxable profit is unknown', 'Recorded for other periods', 'The year 2026',
             'Put back into the profit', 'Donations', 'Under: Donations. 50% of it counts.', '1,250.000', 'Entertainment', 'No approved rule is named for it', 'Nobody has put an amount to it',
             'Left out of the profit', 'Dividends received', 'If it comes to nothing, record nought.', 'Not answered');
         assert.deepEqual(page.driftingFigures(), []);

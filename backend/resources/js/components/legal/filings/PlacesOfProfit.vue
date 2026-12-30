@@ -30,6 +30,8 @@ const props = defineProps({
     of: { type: Object, required: true },
     currency: { type: String, default: '' },
     mayRecord: { type: Boolean, default: false },
+    /** Why a place is open, where the page leads with it: it is not said a second time in its row. */
+    led: { type: String, default: null },
 });
 const emit = defineEmits(['changed']);
 
@@ -60,7 +62,7 @@ const rows = computed(() => props.places.map((place) => {
         place,
         name: nameOf(place),
         about: [
-            ...(place.rule === null ? [place.is_open ? { text: why, tone: 'danger' } : why] : [
+            ...(place.rule === null ? [place.is_open ? why !== props.led && { text: why, tone: 'danger' } : why] : [
                 word('under', { rule: inLocale(place.rule, 'title', locale.value) }),
                 said(place.rule.says, locale.value),
                 place.rule.counts && word('places.counted', { what: said(place.rule.counts, locale.value) }),
@@ -127,7 +129,7 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
     <SheetPart>
     <RowList bare :rows="rows">
       <template #within="{ row }">
-        <RowList v-if="row.figures.length > 0" bare class="figures" :rows="row.figures">
+        <RowList v-if="row.figures.length > 0" bare class="of-place" :rows="row.figures">
           <template #within="{ row: { figure } }">
             <div v-if="Number(figure.everywhere) > 0" class="of" aria-hidden="true"><Stretch look="rest" :round="5" /><Stretch :round="5" :style="{ inlineSize: `${Math.min(100, (Number(figure.here) / Number(figure.everywhere)) * 100)}%` }" /></div>
           </template>
@@ -157,7 +159,7 @@ const calls = (key, row, figure) => word(`places.${key}`, { what: said(measureOf
 
 <style scoped>
 .amount { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
-.figures { margin-block-start: var(--space-2); }
+.of-place { margin-block-start: var(--space-2); }
 .of { display: grid; inline-size: min(100%, 22rem); block-size: 10px; margin-block: var(--space-1); }
 .of > * { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; }
 .other { justify-self: start; margin-block-start: var(--space-2); }

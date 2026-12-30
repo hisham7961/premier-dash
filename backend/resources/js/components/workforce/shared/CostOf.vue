@@ -51,7 +51,7 @@ const nothing = computed(() => Number(now.value?.spent.total) === 0);
 
 <style scoped>
 .cost { display: grid; gap: var(--space-3); }
-.cost > :deep(.lead) { padding: 0; }
+.cost > :deep(.lead-figure) { padding: 0; }
 .note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .see { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

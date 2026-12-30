@@ -14,7 +14,7 @@
  *
  * The page gives it the name, the kind and the acts (`record.head`), and leaves its own head away while this one stands.
  */
-import { computed, inject, onScopeDispose, ref, watch } from 'vue';
+import { computed, inject, onScopeDispose } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import { isolateFigures } from '../figureText.js';
@@ -41,24 +41,11 @@ const props = defineProps({
 const head = inject('record.head');
 onScopeDispose(head.take());
 
-/* The corner is as tall as what stands in it, with its own padding and the gap to the head. */
-const LEAST = 134;
-const corner = ref(null);
-const stands = ref(LEAST);
-let measuring = null;
-watch(corner, (element) => {
-    measuring?.disconnect();
-    if (!element || typeof ResizeObserver === 'undefined') return;
-    measuring = new ResizeObserver(() => { stands.value = Math.max(LEAST, Math.ceil(element.offsetHeight) + 42); });
-    measuring.observe(element);
-}, { flush: 'post' });
-onScopeDispose(() => measuring?.disconnect());
-
 const isWords = computed(() => props.statement !== null && !props.large);
 </script>
 
 <template>
-  <RecordHead class="reclead" :kind="head.kind" :name="head.name" :under="head.under" :figure-label="label" :stands="stands" :stands-in="standsIn" :stands-high="standsHigh">
+  <RecordHead class="reclead" :kind="head.kind" :name="head.name" :under="head.under" :figure-label="label" :stands-in="standsIn" :stands-high="standsHigh">
     <template v-if="head.acts" #acts><component :is="head.acts" /></template>
     <template v-if="statement !== null || metric" #figure>
       <bdi v-if="statement !== null" :class="{ words: isWords }">{{ statement }}</bdi>
@@ -74,7 +61,7 @@ const isWords = computed(() => props.statement !== null && !props.large);
     </template>
     <template v-if="$slots.default" #course><slot /></template>
     <template v-if="$slots.standing" #standing>
-      <div ref="corner" class="reclead__corner">
+      <div class="reclead__corner">
         <h2 v-if="standingTitle" class="reclead__stands">{{ standingTitle }}</h2>
         <slot name="standing" />
       </div>

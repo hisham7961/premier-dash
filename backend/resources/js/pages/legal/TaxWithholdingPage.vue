@@ -42,6 +42,7 @@ import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { decimalSign, decimalsOf, formatDecimal, formatPercent } from '../../lib/money.js';
+import { onSignal } from '../../lib/signal.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -139,7 +140,7 @@ const acts = useStandingActs(dialog, entityId);
               <p class="says">{{ said(unasked.treaty) }}.</p>
               <UiButton class="act" @click="acts.askTreaty(unasked)">{{ word('ask') }}</UiButton>
             </Tile>
-            <Tile v-else-if="found.figures.left_out" rank="signal" :title="word('leftOut')" :grips="grips"><p class="figure"><FigureText :metric="found.figures.left_out" /></p></Tile>
+            <Tile v-else-if="found.figures.left_out" v-bind="onSignal(meta.may_ask)" :title="word('leftOut')" :grips="grips"><p class="figure"><FigureText :metric="found.figures.left_out" /></p></Tile>
             <Tile v-else :title="t('legal.taxLedger.title')" hue="graphite" :grips="grips"><p class="act"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></p></Tile>
           </template>
           <template v-if="byDocument" #others>

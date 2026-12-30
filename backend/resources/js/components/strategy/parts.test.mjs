@@ -220,6 +220,28 @@ test('an act asks for its reason first, and one that opens a request is not offe
     waiting.close();
 });
 
+test('the window that asks names what is acted on: the record the acts stand under, or the row they belong to', async () => {
+    const acts = [{ key: 'drop', label: 'Drop it', reason: true, danger: true }];
+    const act = async () => ({ data: {}, meta: {} });
+    const bar = await part('DecisionBar');
+    const head = (await import('../layout/RecordHead.vue')).default;
+    const asked = async (draw) => {
+        const page = await open(() => draw);
+        await page.click('Drop it');
+        const said = page.text();
+        page.close();
+
+        return said;
+    };
+
+    const under = await asked(() => h(head, { name: 'Bright serum' }, { acts: () => h(bar, { acts, act }) }));
+    assert.equal(under.match(/Bright serum/g).length, 2, 'once over the page, once in the window');
+    const row = await asked(() => h(head, { name: 'Bright serum' }, { acts: () => h(bar, { acts, act, about: ['Page of the shop'] }) }));
+    assert.match(row, /Page of the shop/);
+    assert.equal(row.match(/Bright serum/g).length, 1);
+    assert.match(await asked(() => h(bar, { acts, act })), /Reason/, 'without a name it asks all the same');
+});
+
 test('a card of the tower that knows nothing is no good news, and leads only where its reader may go', async () => {
     const one = await part('TowerCard');
     const page = await open(() => () => h('div', cards.map((card) => h(one, { card }))), { permissions: ['strategy.view', 'strategy.administer'] });

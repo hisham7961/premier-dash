@@ -26,7 +26,9 @@ import { bookKey } from '../../../lib/legalEntities.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { decimalSign } from '../../../lib/money.js';
 import { useFilingPeriod } from '../../../composables/useLegalScope.js';
+import { onSignal } from '../../../lib/signal.js';
 import { useFilterStore } from '../../../stores/filters.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -35,6 +37,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const auth = useAuthStore();
 const filters = useFilterStore();
 const { period } = useFilingPeriod();
 const word = (key) => t(`legal.taxLedger.balances.${key}`);
@@ -98,9 +101,9 @@ const notes = computed(() => [
   <ResourceState :resource="list.resource" :rows="6">
     <p v-if="readOn" class="read-on" role="status">{{ readOn }}</p>
     <LeadArea v-if="first" class="soonest" :label="first.name" :period="filingPeriodLabel(period, t)" :statement="formatDate(first.due_on, locale)" :finding="companyOf(first, locale)">
-      <p class="away"><DaysAway :on="first.due_on" /></p>
+      <p class="countdown"><DaysAway :on="first.due_on" /></p>
       <template #beside>
-        <Tile class="soonest__left" rank="signal" :title="word('outstanding')">
+        <Tile class="soonest__left" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('outstanding')">
           <p class="left"><FigureText :metric="first.outstanding" reason /></p>
           <p class="act"><router-link :to="only(first)" class="go" @click="goTo(first)">{{ word('openLedger') }}</router-link></p>
         </Tile>
@@ -126,7 +129,7 @@ const notes = computed(() => [
                 </router-link>
               </li>
             </ul>
-            <p v-if="group.bare.length > 0" class="bare"><span>{{ word('noDay') }}{{ comma }}{{ t('legal.taxLedger.each.notKnown') }}</span> <router-link v-for="row in group.bare" :key="row.id" :to="only(row)" @click="goTo(row)">{{ row.name }}</router-link></p>
+            <p v-if="group.bare.length > 0" class="dayless"><span>{{ word('noDay') }}{{ comma }}{{ t('legal.taxLedger.each.notKnown') }}</span> <router-link v-for="row in group.bare" :key="row.id" :to="only(row)" @click="goTo(row)">{{ row.name }}</router-link></p>
           </div>
         </section>
       </div>
@@ -141,7 +144,8 @@ const notes = computed(() => [
 .read-on { max-width: 62ch; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .soonest :deep(.area__figure--words) { font-size: var(--figure-large); font-weight: var(--weight-lead); }
 .soonest .soonest__left { flex: 1 1 auto; }
-.away { margin: 0; font-size: var(--type-2); }
+.countdown { margin: 0; font-size: var(--type-2); }
+.countdown > * { font-size: inherit; }
 .taxes .soon { font-size: inherit; }
 .left { margin: 0; font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .act { margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); }
@@ -153,9 +157,9 @@ const notes = computed(() => [
 .taxes { margin: 0; padding: 0; list-style: none; }
 .tax { display: block; padding: var(--space-2) var(--space-3); margin-inline: calc(-1 * var(--space-3)); border-radius: var(--corner-inner); color: var(--text); text-decoration: none; }
 .tax:hover { background: var(--up); }
-.bare { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.bare span { color: var(--text-3); }
-.bare a { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
-.bare a:hover { text-decoration: underline; }
+.dayless { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.dayless span { color: var(--text-3); }
+.dayless a { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
+.dayless a:hover { text-decoration: underline; }
 @container (min-width: 760px) { .whose { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
 </style>

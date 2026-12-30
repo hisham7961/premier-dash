@@ -9,7 +9,9 @@
  * share. What nobody has recorded and what no rule covers are read of one company at a time.
  */
 import { computed, ref, shallowRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import AddDuty from '../../components/legal/duty/AddDuty.vue';
+import Beads from '../../components/records/Beads.vue';
 import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import DataTable from '../../components/DataTable.vue';
 import DueDay from '../../components/legal/DueDay.vue';
@@ -42,10 +44,11 @@ import { useI18n } from '../../i18n/index.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { companyOf, EVERY, underItsCompany, withCompany } from '../../lib/everyCompany.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { counted, isUntold, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATUSES } from '../../lib/legalDuty.js';
+import { isUntold, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATUSES } from '../../lib/legalDuty.js';
 
 const { t, tn, locale } = useI18n();
 const { entityId, choose } = useLegalEntity();
+const router = useRouter();
 
 const NARROWS = ['status', 'topic', 'due'];
 const list = useLegalList(
@@ -78,14 +81,15 @@ const covers = computed(() => [
     t('legal.duty.judgedOn', { date: formatDate(report.value.today, locale.value) }),
 ].filter(Boolean).map(isolateFigures));
 
-const facts = computed(() => STATUSES.filter((status) => !['compliant', 'not_applicable'].includes(status)).map((status) => ({
-    key: status,
-    label: t(`legal.status.${status}`),
-    metric: counted(counts.value[status]),
-    kind: 'count',
-    tone: counts.value[status] > 0 ? { non_compliant: 'danger', at_risk: 'warning' }[status] : null,
-    to: counts.value[status] > 0 ? { ...list.address({ status, topic: undefined, due: undefined }), hash: '#duties' } : undefined,
+/** Every duty that applies as one bead under how it stands. Pressed, a standing brings its duties. */
+const HUES = { compliant: 'teal', non_compliant: 'coral', at_risk: 'amber', under_review: 'sky', unknown: 'graphite', pending: 'chalk' };
+const stands = computed(() => STATUSES.filter((status) => status !== 'not_applicable').map((status) => ({
+    key: status, name: t(`legal.status.${status}`), held: counts.value[status], hue: HUES[status] ?? 'graphite', isOpen: ['unknown', 'pending'].includes(status),
 })));
+const standing = computed({
+    get: () => filters.value.status || null,
+    set: (status) => router.push({ ...list.address({ status: status ?? undefined, topic: undefined, due: undefined }), hash: '#duties' }),
+});
 
 /* ── The duties ────────────────────────────────────────────────────────────────────────── */
 
@@ -173,13 +177,14 @@ function open(id) {
           <StateBlock v-if="list.viewed.value" state="empty" :body="t('legal.view.nothing')" />
           <StateBlock v-else state="unknown" :title="t('legal.duty.nothingYet')" :body="t('legal.duty.nothingYetBody')" />
         </template>
-        <LeadArea v-else :label="t('legal.duty.met')" :metric="report.score" kind="percent" :facts="facts" beside-first>
+        <LeadArea v-else :label="t('legal.duty.met')" :metric="report.score" kind="percent" beside-first>
           <template #change><ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul></template>
+          <Beads v-model="standing" :label="t('legal.duty.statusLabel')" :groups="stands" picks />
           <template v-if="report.confirmed_critical?.count > 0" #beside><ConfirmedFindings :findings="report.confirmed_critical" /></template>
         </LeadArea>
       </div>
 
-      <LegalRegister v-if="listed" id="duties" :list="register" :noun="t('legal.duty.list')" :notes="notes" :lenses="lenses" :nothing="none" report="legal_duties">
+      <LegalRegister v-if="listed" id="duties" :list="register" :noun="t('legal.duty.list')" :notes="notes" :lenses="lenses" :nothing="none" opening="line" report="legal_duties">
         <template #bar>
           <FilterBar :clear="list.narrowed(NARROWS) > 0 ? () => list.clear() : null">
             <UiField v-for="menu in menus" :key="menu.key" :label="menu.label" :for-id="`duties-${menu.key}`">

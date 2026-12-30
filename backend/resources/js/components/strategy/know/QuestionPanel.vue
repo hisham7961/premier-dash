@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
+import Piece from '../../layout/Piece.vue';
 import PlainForm from '../../legal/PlainForm.vue';
 import ProposalList from './ProposalList.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
@@ -82,7 +83,7 @@ async function nobodyKnows() {
 </script>
 
 <template>
-  <section class="question" :aria-label="sentenceOf(question.ask, locale)">
+  <Piece as="section" class="question" hue="ink" :aria-label="sentenceOf(question.ask, locale)">
     <p class="question__part">{{ know.nameOf('sections', question.section) }}</p>
     <h2>{{ sentenceOf(question.ask, locale) }}</h2>
     <p class="question__why">{{ sentenceOf(question.why, locale) }}</p>
@@ -105,12 +106,12 @@ async function nobodyKnows() {
       <UiButton v-if="hasNext" size="sm" :variant="question.state === 'done' ? 'primary' : 'secondary'" @click="$emit('next')">{{ word(question.state === 'done' ? 'next' : 'later') }}</UiButton>
     </footer>
     <LegalDialog :dialog="dialog" />
-  </section>
+  </Piece>
 </template>
 
 <style scoped>
-.question { --box-inset: 0px; --box-ground: transparent; --table-inset: 0px; --table-ground: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); min-width: 0; background: var(--tile); border-radius: var(--corner-tile); }
-.question h2 { max-width: 40rem; margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: 400; text-wrap: balance; color: var(--text); }
+.question { --box-inset: 0px; --box-ground: transparent; --table-inset: 0px; --table-ground: transparent; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6); min-width: 0; }
+.question h2 { max-width: 40rem; margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); text-wrap: balance; color: var(--text); }
 .question h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-3); }
 .question__part, .question__why { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .question__why { max-width: 46rem; }

@@ -7,13 +7,16 @@ import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
 import { PAYMENT_KINDS, RELIEF_METHODS } from '../../../lib/crossBorder.js';
 import { placeOptions } from '../../../lib/legalPlaces.js';
+import { asWritten, inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 export function useTreatyActs(dialog) {
     const { t, locale } = useI18n();
     const choices = useChoices();
     const word = (key) => t(`legal.crossBorder.treaty.${key}`);
-    const step = (treaty, version, name, spec) => dialog.ask({ ...spec, send: (body) => api.versionStep(treaty.id, version.id, name, { ...body, ...(spec.with ?? {}) }) });
+    /** Which version of which treaty it is done to, under the name of the act. */
+    const its = (treaty, version) => inOneLine([inLocale(treaty, 'title', locale.value), asWritten(version?.version_label)], locale.value);
+    const step = (treaty, version, name, spec) => dialog.ask({ about: its(treaty, version), ...spec, send: (body) => api.versionStep(treaty.id, version.id, name, { ...body, ...(spec.with ?? {}) }) });
 
     const versionFields = (source) => [
         { key: 'version_label', type: 'text', label: word('label'), required: true },
@@ -54,6 +57,7 @@ export function useTreatyActs(dialog) {
 
         draft: (treaty) => dialog.ask({
             title: word('addVersion'),
+            about: its(treaty),
             body: word('versionIntro'),
             size: 'lg',
             held: { effective_from: today() },
@@ -62,6 +66,7 @@ export function useTreatyActs(dialog) {
         }),
         change: (treaty, version) => dialog.ask({
             title: word('changeVersion'),
+            about: its(treaty, version),
             body: word('versionIntro'),
             size: 'lg',
             held: { ...version, legal_source_version_id: version.source?.legal_source_version_id },

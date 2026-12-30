@@ -22,11 +22,14 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { formatList, formatNumber } from '../../lib/format.js';
 import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
+import { onSignal } from '../../lib/signal.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 const TONES = { record_meets_it: 'info', not_established: 'warning', record_does_not_meet_it: 'neutral' };
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 const { books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 const offered = useEntityResource(
@@ -99,7 +102,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
           </ul>
           <p class="books">{{ isolateFigures(asWritten(book.name)) }}</p>
           <template v-if="lacking.length > 0" #beside="{ grips }">
-            <Tile rank="signal" :title="word('lacking')" :grips="notes.length > 0 ? grips : undefined">
+            <Tile v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('lacking')" :grips="notes.length > 0 ? grips : undefined">
               <ul class="lacking"><li v-for="one in lacking" :key="one.key">{{ isolateFigures(one.name) }}</li></ul>
             </Tile>
           </template>

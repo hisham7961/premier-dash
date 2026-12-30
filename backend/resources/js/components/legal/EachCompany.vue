@@ -96,7 +96,7 @@ const notes = computed(() => {
 .count--warning { color: var(--watch); }
 .quiet { color: var(--text-2); }
 .each { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
-.each--under { margin: var(--space-3) 0 0; }
+.each--under { margin: var(--space-3) 0 0; padding-inline: var(--table-inset, 0); }
 .long { display: block; inline-size: 100%; min-inline-size: 4rem; block-size: var(--space-2); margin-block-start: var(--space-1); }
 .long i { display: block; block-size: 100%; margin-inline-start: auto; border-radius: var(--corner-mark); background: var(--hue); }
 </style>

@@ -126,8 +126,8 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 <style scoped>
 .cloud { display: grid; grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr); font-size: var(--type-0); color: var(--text-3); }
 .cloud p { margin: 0; }
-.cloud__up { grid-area: 1 / 1 / 2 / 3; padding-block-end: 18px; color: var(--text-2); }
-.cloud__axis { grid-area: 2 / 1; position: relative; padding-inline-end: 22px; }
+.cloud__up { grid-area: 1 / 1 / 2 / 3; padding-block-end: var(--space-4); color: var(--text-2); }
+.cloud__axis { grid-area: 2 / 1; position: relative; padding-inline-end: var(--space-5); }
 .cloud__axis span { display: block; block-size: 0; }
 .cloud__axis b { position: absolute; inset-inline-start: 0; font-weight: 400; line-height: var(--leading-tight); transform: translateY(-50%); white-space: nowrap; }
 .cloud__axis i { display: block; block-size: 0; overflow: hidden; white-space: nowrap; visibility: hidden; font-style: normal; }

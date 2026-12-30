@@ -1,80 +1,32 @@
 {
-  "web:strategy.tower": {
+  "web:strategy.boardSession": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "What wants me today, and how does each company stand?",
-      "leads": "the matter that waits, on the signal",
-      "why": "A tower of equal cards said everything at one strength. The matter that waits leads, the questions follow as tiles with the first twice as wide, and the cards nothing is known of are one sentence at the end."
+      "question": "What do the voices say, and where do they part?",
+      "leads": "what the hearing came to",
+      "why": "The options stand beside each other with what tells them apart and nothing else, their cases on one scale, and the recommended one on its own ground."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
     },
     "with": {
-      "tabs:TowerPage.days": "The days are a small choice over the lines they change, and no more a bar over the whole page."
+      "tabs:SessionPage.tab": "The answer, the voices, the facts, what is open and the question: five words over the content. The voices are read by the option they speak for.",
+      "part:strategy/board/BoardMatrix": "A grid of points: one mark for every criterion, in figures, with the reason under it only where the options differ in it."
     }
   },
-  "web:strategy.officer": {
+  "web:strategy.brief": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "What is the adviser doing, and on whose authority?",
-      "leads": "how it stands, large, with the mandate in force beside it",
-      "why": "What it does was told in rows under one another, a state on each. Now a heading over the steps says how they stand, and what it does alone, prepares and never does are three tiles side by side."
+      "question": "What did this brief find?",
+      "leads": "what it came to, at the size of a head",
+      "why": "A long column of equal parts became a head, a chart and two reading columns; what is not known and what did not change stand at the end."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
-    },
-    "with": {
-      "dialog:strategy.cso.officer.mandate.write": "The limits are asked in the order in which they are read on the page; the note comes last."
-    }
-  },
-  "web:strategy.workspace": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What can I ask about this company?",
-      "leads": "the box to ask in, and the first questions as tiles",
-      "why": "The page opened on an empty conversation. The question stands first at the size of a head, and earlier conversations are read beside it."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:strategy.office": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What do I ask this morning?",
-      "leads": "the six answers, each larger than its question",
-      "why": "Six cards showed the question large and its answer small. The answer leads now, and asking on and the reports stand beside."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    },
-    "with": {
-      "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
-      "form:OfficePage": "One field for a question of one's own, with the ones asked before under it."
-    }
-  },
-  "web:strategy.briefings": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Which briefs are there, and which did nobody take on?",
-      "leads": "how many there are, and those not taken on",
-      "why": "The kind of brief was a select that hid what it holds. It is a row of presses with counts, and the ways a brief was sent are words and no chips."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    },
-    "with": {
-      "filter:BriefingsPage": "The kinds are presses, each with how many it leads to."
     }
   },
   "web:strategy.briefing": {
@@ -94,47 +46,42 @@
       "filter:BriefRhythms": "Each rhythm is a line whose day and hour are set in it."
     }
   },
-  "web:strategy.brief": {
+  "web:strategy.briefings": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What did this brief find?",
-      "leads": "what it came to, at the size of a head",
-      "why": "A long column of equal parts became a head, a chart and two reading columns; what is not known and what did not change stand at the end."
+      "on": "2026-12-30",
+      "question": "Which briefs are there, and which did nobody take on?",
+      "leads": "how many were written, and on the signal those nobody took on, a press from their list",
+      "why": "Every row of a grave event had the same name. What happened leads the row now and the kind with its days stands under it; the count of those not taken on is a block that narrows the list, and what was sent stands three beside each other."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:strategy.warRoom": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Which question is before the board?",
-      "leads": "how many sittings are open",
-      "why": "Every row said how it stands and why it was called, though nearly all said the same. That is said once, and a room nobody closed is on the signal."
+      "on": "2026-12-30"
     },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
+    "with": {
+      "filter:BriefingsPage": "Whether somebody took it on stands in the bar, the days from and to one press behind it."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "77 written and 76 not taken on stand side by side, and the lime one narrows the list. Rows are told apart by what happened. Annual gives an honest nought with the way back to all. The two dates behind More filters open on a phone."
     }
   },
-  "web:strategy.boardSession": {
+  "web:strategy.decision": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "What do the voices say, and where do they part?",
-      "leads": "what the hearing came to",
-      "why": "The options stand beside each other with what tells them apart and nothing else, their cases on one scale, and the recommended one on its own ground."
+      "question": "What was chosen, and on what?",
+      "leads": "the option that was chosen, or why it is asked",
+      "why": "The paper of a decision began with its number and its dates. It begins with the choice, then the options side by side, then what it reaches, what it takes for granted and its weights."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
     },
     "with": {
-      "tabs:SessionPage.tab": "The answer, the voices, the facts, what is open and the question: five words over the content. The voices are read by the option they speak for.",
-      "part:strategy/board/BoardMatrix": "A grid of points: one mark for every criterion, in figures, with the reason under it only where the options differ in it."
+      "tabs:DecisionPage.tab": "The question, its sittings, the work that came of it and its versions: words over the content.",
+      "filter:DecisionVersions": "Two versions are chosen, and what differs stands under them."
     }
   },
   "web:strategy.decisions": {
@@ -159,50 +106,91 @@
       "filter:RequestList": "Whose requests and in which state: two selects in the one bar of the register."
     }
   },
-  "web:strategy.decision": {
+  "web:strategy.health": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "What was chosen, and on what?",
-      "leads": "the option that was chosen, or why it is asked",
-      "why": "The paper of a decision began with its number and its dates. It begins with the choice, then the options side by side, then what it reaches, what it takes for granted and its weights."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    },
-    "with": {
-      "tabs:DecisionPage.tab": "The question, its sittings, the work that came of it and its versions: words over the content.",
-      "filter:DecisionVersions": "Two versions are chosen, and what differs stands under them."
-    }
-  },
-  "web:strategy.request": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "May this be done?",
-      "leads": "what is asked, in full",
-      "why": "Who asks, until when and the answer stand beside what is asked, so that nothing is scrolled for between reading and answering."
+      "question": "How healthy is the company, and which way does it go?",
+      "leads": "the score, large, with its course beside it",
+      "why": "The score stood among the parts it is made of. It leads, its course says which way it goes, and the parts stand under both in the order in which they pull it down."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
     }
   },
-  "web:strategy.plans": {
+  "web:strategy.objectives": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "Which plans are off their way?",
-      "leads": "how many plans there are, and those that are late",
-      "why": "A plan had two chips and a row of dates. It has one bar with a piece for each of its key results, solid where it is on its way and hatched where nobody knows."
+      "question": "Where do the goals of the company stand?",
+      "leads": "how each key result stands now",
+      "why": "The goals were a table of seven columns. Each key result is a line with its figure large and its way beside it, the same as in the plan it belongs to."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-28"
+    }
+  },
+  "web:strategy.office": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-28",
+      "question": "What do I ask this morning?",
+      "leads": "the six answers, each larger than its question",
+      "why": "Six cards showed the question large and its answer small. The answer leads now, and asking on and the reports stand beside."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
     },
     "with": {
-      "dialog:strategy.plans.list.compareTitle": "Two to four plans are ticked by name; what stands beside each other afterwards is only what differs."
+      "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
+      "form:OfficePage": "One field for a question of one's own, with the ones asked before under it."
+    }
+  },
+  "web:strategy.officer": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-28",
+      "question": "What is the adviser doing, and on whose authority?",
+      "leads": "how it stands, large, with the mandate in force beside it",
+      "why": "What it does was told in rows under one another, a state on each. Now a heading over the steps says how they stand, and what it does alone, prepares and never does are three tiles side by side."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-28"
+    },
+    "with": {
+      "dialog:strategy.cso.officer.mandate.write": "The limits are asked in the order in which they are read on the page; the note comes last."
+    }
+  },
+  "web:strategy.onboarding": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "What is still to be said about this company?",
+      "leads": "one question, large on the black piece, with what the records say and the one press that settles it",
+      "why": "A form of everything at once became one question at a time. The answer found in the records waits for a yes on the piece itself; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "panel:QuestionPanel": "The question at the size of a head, what was found for it as lines to press, then the field.",
+      "filter:OnboardingPage": "What the answers are needed for is one choice, beside how far one is, since it changes what is still asked."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a question in words, and how many are settled follows it on a phone."
+      }
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The question reads across the room, what the register of the company says lies under it, and one bright press settles it. With several countries found each has its own yes and no; for a reader who may not write the page says from whom answers come."
     }
   },
   "web:strategy.plan": {
@@ -222,60 +210,119 @@
       "part:strategy/StepMatrix": "Likely against grave as steps of one ink, the count in each field, with the risks named beside it."
     }
   },
-  "web:strategy.objectives": {
+  "web:strategy.plans": {
     "rethought": {
       "by": "ds0",
       "on": "2026-12-28",
-      "question": "Where do the goals of the company stand?",
-      "leads": "how each key result stands now",
-      "why": "The goals were a table of seven columns. Each key result is a line with its figure large and its way beside it, the same as in the plan it belongs to."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:strategy.health": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "How healthy is the company, and which way does it go?",
-      "leads": "the score, large, with its course beside it",
-      "why": "The score stood among the parts it is made of. It leads, its course says which way it goes, and the parts stand under both in the order in which they pull it down."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:strategy.settings": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Is the centre on, and what may I do in it?",
-      "leads": "whether it is on, and for whom",
-      "why": "A list of rights with a mark on each said nothing about which matter. Those that can do harm have a heading of their own, and the other settings are a row of ways."
-    },
-    "seen": {
-      "by": "ds0",
-      "on": "2026-12-28"
-    }
-  },
-  "web:strategy.onboarding": {
-    "rethought": {
-      "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What is still to be said about this company?",
-      "leads": "one question, large, with what was found for it",
-      "why": "A form of everything at once became one question at a time; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
+      "question": "Which plans are off their way?",
+      "leads": "how many plans there are, and those that are late",
+      "why": "A plan had two chips and a row of dates. It has one bar with a piece for each of its key results, solid where it is on its way and hatched where nobody knows."
     },
     "seen": {
       "by": "ds0",
       "on": "2026-12-28"
     },
     "with": {
-      "panel:QuestionPanel": "The question at the size of a head, what was found for it as lines to press, then the field.",
-      "filter:OnboardingPage": "What the answers are needed for is one choice, beside how far one is, since it changes what is still asked."
+      "dialog:strategy.plans.list.compareTitle": "Two to four plans are ticked by name; what stands beside each other afterwards is only what differs."
+    }
+  },
+  "web:strategy.request": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "May this be done?",
+      "leads": "what the yes is about, by its name on the black piece, and the answer that waits on lime beside it",
+      "why": "The name of what is asked stood under the title and again as the first of six lines. It stands once, large, over the lines that were signed. The answer, that nothing moved since, and the three acts are one piece beside it, and what happened to the request lies under the answer. The fingerprint is folded into the piece it belongs to."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Seen on a decision, a plan and a refused mandate, as owner and as onlooker: the name of what is asked leads on black, the three answers stand on the only lime with the sentence that nothing has moved, and at 390 the answer follows what was read. Whoever may not see what it rests on is told so, without an empty black field."
+    }
+  },
+  "web:strategy.settings": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "Is the centre on, and for whom?",
+      "leads": "the word that says whether it is on, with the companies it works for beside it",
+      "why": "Whether it is on is a word on the black piece, and the companies are counted as circles that grip into it. The fourteen rights are looked up when a role is made, so they are folded under one line, those that can do harm under a heading of their own; the other settings are a row of ways."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a word, whether the centre is on, and the count of the companies follows it on a phone."
+      }
+    ],
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "On, in one word, and two of eight as circles gripped into it, in both languages and on both grounds. The table says the usual state once, the wall of fourteen rights is one line that opens, and stopping the centre asks for a reason beside what will close."
+    }
+  },
+  "web:strategy.tower": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "What wants me today, and how does each company stand?",
+      "leads": "every matter as a thread from its question to how it stands, with what waits beside it",
+      "why": "Twenty-four equal cards became one drawing: a thread for each, gathered by how it stands. What calls for action stands in one line under it, the figures of the other parts are drawn, and what is merely watched or in order ends the page."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change."
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "With one company in view: twenty-four threads run from four questions to act, watch, as it is and well, and 128 matters wait on the lime beside them. Read as onlooker the block turns amber and says that somebody else is waited for. On a phone the threads become counted strips that open. Several companies side by side are GroupTower's own line and are not passed with this."
+    }
+  },
+  "web:strategy.warRoom": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "Which question is before the board?",
+      "leads": "how many meetings there were, and how many of their questions nobody has settled",
+      "why": "The head held a count and an empty band. The questions still open stand in it on amber, for they are to be watched and settled elsewhere; who called a meeting and when is one line, and what all of them share is said once."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "Four meetings on black, two questions not settled on amber, and the rows say only what differs: the question, who called it when, and where the question is now. Everything stands in one window of a desk, and the one act opens a short form."
+    }
+  },
+  "web:strategy.workspace": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "What can I ask about this company?",
+      "leads": "the box to ask in, on black under the name of the company",
+      "why": "The box stood under eight questions and out of the first window of a phone. It comes first now, the eight questions stand under it four by four, and what was asked before stands beside it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ds0",
+      "on": "2026-12-30",
+      "words": "The company's name and the box to write in stand first on black, in the first window of a phone too; eight questions lie under them in two even rows. A reader without the right to ask sees which right is missing, and five pages that need no assistant."
     }
   }
 }

@@ -76,7 +76,7 @@ const pairs = computed(() => groups.value.flatMap(({ rows: some }) => some));
 const deepest = computed(() => {
     const all = offered.value.flatMap((one) => one.cells.filter(({ cell }) => cell.state === 'compares' && Number(cell.pair.percent) < 0).map((each) => ({ ...each, offer: one }))).sort((one, other) => Number(one.cell.pair.percent) - Number(other.cell.pair.percent));
 
-    return all.slice(0, 1).map(({ cell, name, offer }) => ({ key: `${offer.key}-${cell.party_id}`, kind: word('deepest'), figure: { metric: { state: 'ok', value: cell.pair.percent }, kind: 'percent' }, title: `${name}${locale.value === 'ar' ? '، ' : ', '}${offer.name}`, to: `/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`, pair: cell.pair }));
+    return all.slice(0, 1).map(({ cell, name, offer }) => ({ key: `${offer.key}-${cell.party_id}`, kind: word('deepest'), figure: { metric: { state: 'ok', value: cell.pair.percent }, kind: 'percent', decimals: 1 }, title: `${name}${locale.value === 'ar' ? '، ' : ', '}${offer.name}`, to: `/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`, pair: cell.pair }));
 });
 /** What customers paid on average is not known of any of them: that is one line, and no word at each. */
 const paidNowhere = computed(() => { const all = offered.value.filter(({ cells }) => cells.length > 0).flatMap(({ row }) => row.realized.map(({ figure }) => figure)); return all.length > 0 && all.every((one) => one?.state === 'unavailable') ? all[0] : null; });

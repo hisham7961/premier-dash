@@ -6,6 +6,7 @@
 import { taxLedger as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { formatDateRange } from '../../../lib/format.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -14,6 +15,9 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
     const { t, locale } = useI18n();
     const choices = useChoices();
     const named = (row) => inLocale(row, 'label', locale.value);
+    /** Which tax a form is about, and its days, under the name of the form. */
+    const days = (row) => (row ? formatDateRange(row.period.from, row.period.to, locale.value) : null);
+    const of = (row) => ({ about: named(row), note: days(row) });
     const why = { key: 'reason', type: 'long', label: t('legal.taxLedger.pay.why'), hint: t('legal.taxLedger.pay.whyHint'), required: true };
 
     /** Which tax, where and for which days: the row's own, or what the reader says of the period on show. */
@@ -33,6 +37,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
     return {
         pay: (row = null) => dialog.ask(async () => ({
             title: row ? t('legal.taxLedger.pay.recordOf', { tax: named(row) }) : t('legal.taxLedger.pay.record'),
+            note: days(row),
             action: t('legal.taxLedger.pay.record'),
             body: t('legal.taxLedger.pay.body'),
             fields: [
@@ -47,6 +52,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }), 'pay'),
 
         takeBack: (payment) => dialog.ask({
+            about: payment.reference,
             title: t('legal.taxLedger.pay.takeBack'),
             action: t('legal.taxLedger.pay.takeBack'),
             body: t('legal.taxLedger.pay.takeBackBody'),
@@ -57,6 +63,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }),
 
         addProof: (payment) => dialog.ask({
+            about: payment.reference,
             title: t('legal.taxLedger.pay.addProof'),
             action: t('app.save'),
             fields: [{ ...paper(), hint: t('legal.shared.proof.search'), required: true }],
@@ -70,6 +77,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
 
             return {
                 title: row ? t('legal.taxLedger.event.recordOf', { tax: named(row) }) : t('legal.taxLedger.event.record'),
+                note: days(row),
                 action: t('legal.taxLedger.event.record'),
                 body: t('legal.taxLedger.event.body'),
                 fields: [
@@ -89,6 +97,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }, 'change'),
 
         takeBackChange: (event) => dialog.ask({
+            about: event.reference,
             title: t('legal.taxLedger.event.takeBack'),
             action: t('legal.taxLedger.event.takeBack'),
             body: t(event.take_back_needs_approval ? 'legal.taxLedger.event.takeBackAsks' : 'legal.taxLedger.event.takeBackBody'),
@@ -132,6 +141,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         },
 
         nameEntry: (row) => dialog.ask({
+            ...of(row),
             title: t('legal.taxLedger.entry.name'),
             action: t('app.save'),
             body: t('legal.taxLedger.entry.body'),
@@ -146,6 +156,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }),
 
         proveEntry: (row) => dialog.ask({
+            ...of(row),
             title: t('legal.taxLedger.entry.addPaper'),
             action: t('app.save'),
             fields: [{ ...paper(), hint: t('legal.shared.proof.search'), required: true }],
@@ -154,6 +165,7 @@ export function useSettlementActs(dialog, { entityId, book, period, taxes, kinds
         }),
 
         forgetEntry: (row) => dialog.ask({
+            ...of(row),
             title: t('legal.taxLedger.entry.forget'),
             action: t('legal.taxLedger.entry.forget'),
             body: t('legal.taxLedger.entry.forgetBody'),

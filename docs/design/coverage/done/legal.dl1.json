@@ -4,6 +4,17 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "A conclusion to pick and the reasons for it, both required; the foot says who will read them and that the same words are what gets recorded."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The conclusion is picked before its reasons are written, and who will read them is said at the foot.",
+      "question": "What do I conclude, and what do I rest it on?",
+      "leads": "The conclusion to pick, over the reasons for it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.presence.conclude@useStandingActs": {
@@ -11,6 +22,282 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "No fields at all: the agreed conclusion and its reasons are read back, and one button records them. Seen with an invented approval, in Arabic."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What was agreed is read back whole and recorded by one act, so nothing is typed a second time.",
+      "question": "Is what I record now what was agreed?",
+      "leads": "The agreed conclusion with its reasons, read back"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.pricing.approve": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The one who approves reads which file it is, of whom and over which days, and that a later change makes a new version.",
+      "question": "Do I put my name to this price?",
+      "leads": "Which file it is: the dealing, the party and its days"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.pricing.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The argument comes back as it was written, under the name of the goods and the party. The range shows six decimals as the server keeps them, which is plain and not wrong."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Its figures come back as they are read, 18, 26 and 22 with their sign beside the box, and go back as the server keeps them.",
+      "question": "What did we argue, and what do I put right in it?",
+      "leads": "The argument as it was written, with its range and result"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.pricing.draft": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Asks what it is about, the related party, what was priced and the two days, and no more: method and range come with the file itself. It fits without scrolling on the desk."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Asks for the kind, the party and the two days, and leaves method and range to the file, where there is room for them.",
+      "question": "Which dealing do I want to explain the price of?",
+      "leads": "What was dealt in and with whom, over which days"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.pricing.file": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "One question, the kind of file, answered with Excel beforehand, under the goods and the party, and one line that says the file holds what the page shows."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The kind of file is all it asks, and it says that the file holds what the page shows.",
+      "question": "As what do I take this file with me?",
+      "leads": "The kind of file, with Excel chosen"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.describe@usePublishedActs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Eight answers in the order of the title page of a form, with whether it is invented as the last. At 390 it scrolls under its name and its acts stay in place."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "In the order of the title page of a form, from its code to its days, with whether it is invented as the last.",
+      "question": "What has the authority published, and since when is it for?",
+      "leads": "Whose description it is and what it is called"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.describe@usePublishedActs~2": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A layout of the file is described from its form, so it asks for the kind of file first and never for the authority, and starts with the days of that form. Opened from the draft of 2027 on the desk and in the dark at 390."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A layout belongs to its form, so the authority is not asked for and the days start with those of the form.",
+      "question": "What kind of file does the authority take for this form?",
+      "leads": "The kind of file"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.addFiles": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "One place to drop schemas or choose them, the limit of 8 MB in its own words, and the act stays asleep until a file is there."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Several files are dropped at once, and the act sleeps until there is one.",
+      "question": "Which files did the authority publish for this version?",
+      "leads": "The place where files are dropped, with its limit"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.another": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Carries the two titles over from the version one stands on and asks only for the new version, where it is published and its days; which one it follows is said under the name."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Starts from the version one stands on: the titles come along, and only what is new in the next one is asked for.",
+      "question": "What is new in the next version?",
+      "leads": "The version it follows, then the name of the new one"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.ask": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Two lines and two acts: which version goes for approval, and that nothing changes until it is decided. Opened on the taxonomy of 2027."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Says which version goes to be decided on and that it rests until then, in the size of two sentences.",
+      "question": "Is this version ready for somebody to decide on?",
+      "leads": "The version by its whole name"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Opened on the draft of a layout: titles, place of publication and days, with the name, version and that it is invented as one line over them."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Which description it is stands over the boxes in one line, and only what may still change is asked for.",
+      "question": "What did I write wrongly about this version?",
+      "leads": "Which version it is, over the titles as they stand"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.discard": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Says which draft goes, and that nothing was made from it; at 390 it takes a third of the screen and no more."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Says that nothing was made from it, which is why it may be deleted whole.",
+      "question": "May this draft go for good?",
+      "leads": "The draft by its whole name"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.removeFile": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Names return.xsd in the sentence and takes it out by a red act that says what it does."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "It names the file that goes and the version it goes out of, in one sentence before the red act.",
+      "question": "Is this the file that has to go?",
+      "leads": "The name of the file in the sentence that says what happens"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.published.withdraw": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The red act stands beside the sentence that nothing new will be made with it and that earlier filings stay as they are. Opened on the taxonomy of 2026."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What happens to filings already made from it stands beside the red act, where the doubt is.",
+      "question": "What happens if nobody may use this any more?",
+      "leads": "The version that ends, beside what stays as it was"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.filing.reports.change": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The report on the chamber of commerce comes back whole: its two figures as chips, the company ticked among the ways to split it, its days. The act to save stays in place while the rest scrolls."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The report comes back with its figures as chips and its splits ticked, so one changes a part and keeps the rest.",
+      "question": "What should this report show from now on?",
+      "leads": "Its name and what it is for, then its figures as chips"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.shared.askApproval@usePricingActs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Goods with the party in one line, then that another person decides and that a later change makes a new version; the act is the one dark button in it."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The party and the days of the file stand under its name, since one party has a file for each period.",
+      "question": "Is this the file I want decided on?",
+      "leads": "The dealing with its party, over the days of the file"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.taxRegister.standing.ask": {
@@ -18,6 +305,17 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "A question and a country, side by side, and one button that asks the rules. The foot says that nothing is settled by asking, and that is the one thing a hurried reader might get wrong."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Question and country side by side, and that asking settles nothing stands beside the act.",
+      "question": "Where might we owe tax, and in which way?",
+      "leads": "The question and the country, side by side"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.taxWork.withholding.ask": {
@@ -25,6 +323,35 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Two things are asked, what the payment was for and from which day the invoices count; the supplier is the one whose document was open. The foot says that the full rate stays until an adviser concludes."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What was paid for and from which day the invoices count are all it asks; the supplier is the one it was opened at.",
+      "question": "May this supplier be charged less than the full rate?",
+      "leads": "What the payment was for"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:BookPicker": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Entity and period are two pills in the bar beside the company, one row less over the first figure on reports, adjustments and pricing. At 390 the row slides and the second pill shows that there is more."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "One pill in the bar beside the company, where an entity has more than one set of books, in place of a row of its own; with one set it is not there.",
+      "question": "Whose books are these figures from?",
+      "leads": "The set of books that is chosen, by the name of its company"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/ContestedRules": {
@@ -32,6 +359,170 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "One strip above the figures with the key of the rule that was approved twice, and what has to happen to one of them. Seen over the tax position and over the limits, light and dark."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "One strip over the figures names the rule that was approved twice, and what has to become of one of them."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/OptionalSection": {
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A part the server may leave out for a reader takes no room at all then, and where it is only unknown it says why in one line."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/ResultInRange": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A bar for the range on a faint track and one white mark for the result; at 390 it keeps its height and the mark stays inside. Its two ends are said in words under it."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The range as a bar and the tested result as a mark in it or outside it, with both ends in words below."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/CustomReportForm": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Figures, how they are split, days and format are asked in that order, and a report that is being changed brings its own choices along; it was opened from the list and from the report itself."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What to show, how to split it, over which days and as which file, asked in the order one thinks of a report."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/FilingStairs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Five steps that rise from prepared to answered; the one that waits is hatched, those to come are outlines, and in Arabic they rise the way the language is read. Who and when stand under each step that is done."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The way from prepared to answered as steps that rise, the one that waits hatched, with who took each of them."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/FilingsTabs": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Six pages of filings in one underlined row; on a phone the first two and the page one stands on, with the rest behind the last word. A reader who may not see reports and adjustments is shown four."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The six pages on filings in one row, shorter for whoever may not open all of them."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/FormSheet": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The box in its frame, the name, the value at the end of the row. A seven digit amount with its currency stays whole at 390 since the columns give way, and a line of the platform itself no longer shows its long key as a box."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A return as it lies on paper: number, words, amount at the end of the line, and an amount is never broken on a phone."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/PublishedFiles": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "The files of a taxonomy by name and kind; a draft offers adding and taking out, an approved one shows the same list with no act at all."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Files by name and kind, with acts beside them only while the version is a draft."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/PublishedLibrary": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Forms and taxonomies share one arrangement: versions over the years, the draft on the lime, the authorities with a dot for each version, then the list."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The versions over the years they are for come before the list of them; the signal is lime only for whoever can take the draft further."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/PublishedStanding": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "Where a description stands leads, the days it is for stand beside it with the acts, and the authority holds the facts. For somebody who may not act the lime is graphite and the three blocks keep their size."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "How far a description has come leads, and beside it the days it is for with the step that comes next."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/filings/VersionSpans": {
+    "judged": {
+      "by": "judge-dl1",
+      "on": "2026-12-30",
+      "words": "A bar runs on to the edge where no end is known and is cut where one is; the years stand under all of them, left to right in both languages, which was wrong in Arabic until today."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A bar for each version over the years it holds, open to the edge where no end is known."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/BooksAndRules": {
@@ -39,6 +530,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Solid for what is recorded, hatched for what is worked out, a dashed gap for what is left, all on one scale. The piece whose amount already leads the page gives its name alone, and the amount to a reader of the screen."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What is recorded and what is worked out on one scale, with the gap between them left open and drawn."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/CreditsTaken": {
@@ -46,6 +546,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Three amounts in a row, applied, left after it and unused, with the way to the register of credits under them. It stands on the page and no longer runs over the edge of a sheet."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Three amounts in the order they come about: applied, left after it, not used, with the way to where the credits are kept."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/EarlierRegistrations": {
@@ -53,6 +562,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "What was said before about a registration, each with its number or that it had none, its days and who put it right. Seen with two invented ones in English on dark; quiet, as history should be."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What the register said before stays under the registration it was corrected in, quietly and with who put it right."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/FigureLines": {
@@ -60,6 +578,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "The first figure is large and the others lead up to it, each beside its name; why one is missing is said once below and not in every line."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The figure a reader came for is the first and the largest, and those it is made of stand beside their names."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/OtherTaxTabs": {
@@ -67,6 +594,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Two ways into one subject, every tax or withholding by document. The chosen one is underlined and the period goes along to the other."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Every other tax, or withholding by document: two words under the pages of the subject, and the period goes along."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/RateOfBase": {
@@ -74,6 +610,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Ten full marks of a hundred say ten per cent before the number does, and what the rate was charged on stands under them."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A rate shown as so many marks of a hundred, with what it was charged on below."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/RatesInForce": {
@@ -81,6 +626,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "The rate is set large, then its rule, the days it holds and the pack it came in. A rate that may not hold for this company says so on its own line."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A rate is a line with the rule it comes from, its days and whether it holds here, in place of a table of columns."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/RegisterAtRest": {
@@ -88,6 +642,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "The word off, the day, who decided and why, and what may still be recorded meanwhile; every earlier time folds out beneath. A plain card now, in the corner of its neighbours, without the stripe at its edge."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Says that the register is off, since when, by whom and why, before anybody looks for an act that is not there."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/RulesBehind": {
@@ -95,6 +658,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Sits in the margin of the paper: each pack of rules once with the rules taken from it, so whoever checks a working knows which edition to open."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The rules a working rests on stand in the margin of the paper, by the pack they came in, once each."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/SizeOfEach": {
@@ -102,6 +674,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "1,250 solid, 640 and 310 hatched: one looks and knows which credits count and which still wait. A bar opens its entry below."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Every entry of a register on one scale, solid where it counts and hatched where it waits; pressing one opens it."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/TaxLedgerTabs": {
@@ -109,6 +690,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Due and paid, credits, provisions, results: four words, and on a phone the last two go behind More and can still be reached."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "What is owed, then credits, provisions and results: the four registers of one ledger in the order they are used."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/TaxPositionTabs": {
@@ -116,6 +706,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Position, compared with the books, how it was worked out, reliefs: the order in which an accountant would ask. Period and company stay as they were chosen."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The position, against the books, how it was worked out and the reliefs, with company and period kept from one to the next."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/TaxRegisterTabs": {
@@ -123,6 +722,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Registrations, where the entity is taxed and the open matters. Three names that cannot be mistaken for one another, the last understood without its page."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "Where one is registered, where one owes tax and what the rules answer, as three pages of one register."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/WorkingDrawing": {
@@ -130,6 +738,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "The totals add up and take off along one line to the last; with one line at one rate it turns into a hundred marks, and with too many steps it leaves the drawing out."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The totals of a working as steps along one line to its result, and no drawing where there are too many to be read."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "part:legal/tax/WorkingStep": {
@@ -137,6 +754,15 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Name, amount, size among its neighbours, and the rule underneath. In a narrow column the name takes the line and the amount goes below, so neither is broken in the middle."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "A step is its name and its amount with the rule under it, as long as its share of the part it stands in."
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "steps:WorkingBody": {
@@ -144,82 +770,185 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Each part of a working has its total at the head and its steps under it by size, and a step opens to the documents and to the published exchange rate it was turned at."
+    },
+    "rethought": {
+      "by": "dl1",
+      "on": "2026-12-30",
+      "why": "The steps of a working under the part they belong to, the largest first, with the total at the head of each part.",
+      "question": "Which steps make this figure, and which of them weighs most?",
+      "leads": "The total of each part, with its largest step first under it"
+    },
+    "seen": {
+      "by": "dl1",
+      "on": "2026-12-30"
     }
   },
   "web:legal.filing": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Is this return ready, what is missing, and what was handed in and answered?",
       "leads": "How it stands over the steps it took, with who took each and when; on the signal, its day and the one thing to do next, and once it was handed in the number the authority gave it",
       "why": "What it still needs stands beside the form instead of above it. The facts of the return left the head for a block of their own"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "tabs:FilingPage.view": "what it says, its documents, who signed and the authority: four words over one block, kept in the address so that a link opens the same one",
+      "dialog:legal.filing.versions.amend": "asks only why, and says that a new version opens with the figures of today while this one stays as it was handed in",
+      "dialog:legal.filing.lines.chooseForm": "the versions of the form that cover the period, with the one in use chosen, and what choosing another asks for afterwards",
+      "dialog:legal.filing.documents.make": "the kind of file is the one question; what else a kind needs is asked only once it is chosen",
+      "dialog:PaperForm": "a paper already on file or one from this computer, and the act sleeps until there is either",
+      "dialog:legal.filing.lines.fill": "only the answers a person has to give, in the order of the form, with what has to be made again said beside the act",
+      "dialog:legal.filing.signing.ask": {
+        "words": "names the return, the entity and the period, and says that what is signed is the document as it is now",
+        "looked": "dl1 for a review and for the final approval, with the right to ask given by hand"
+      },
+      "dialog:legal.filing.signing.do": {
+        "words": "who signs as what, a note, and beside the act that it sends nothing",
+        "looked": "dl1 with an invented request that waits for the reader, at 1440"
+      },
+      "dialog:legal.filing.signing.sendBack": "asks what has to change, and says that it returns to work with that reason on it",
+      "dialog:legal.filing.authorityPart.handIn": {
+        "words": "today is filled in; number, note and receipt follow, and the act sleeps until there is a number, a receipt or the word that there is neither",
+        "looked": "dl1 on filing 4 from its lead and from the part of the authority"
+      },
+      "dialog:legal.filing.authorityPart.addReceipt": "the receipt of the authority from the file or from this computer, and nothing else is asked",
+      "dialog:legal.filing.authorityPart.outcome.record": {
+        "words": "what was answered, on which day and how it is known, then the paper; the foot says that it cannot be changed",
+        "looked": "dl1 on filing 3, which waits for its answer, at 1440"
+      },
+      "part:legal/filings/FilingAuthority": "what was handed in and answered, then whether it could be sent from here and each thing that keeps it, then its versions",
+      "part:legal/filings/FilingDocuments": {
+        "words": "each document with what its checks said, the latest first",
+        "looked": "dl1 on filings 2 and 4 at 1440 and 390"
+      },
+      "part:legal/filings/FilingLines": "the fields of the form in its own order, a reason where a value is missing, and what the books say now where it differs",
+      "part:legal/filings/FilingNeeds": "the four things it needs, those it has as a mark and what is missing from the rest in words",
+      "part:legal/filings/FilingSigning": {
+        "words": "who asked and who signed, and which document each covers",
+        "looked": "dl1 on filings 4 and 5, one signed and one not"
+      },
+      "part:legal/filings/FilingStanding": "the state over its five steps, and on the signal the day with the one act that comes next for this reader",
+      "part:legal/filings/MakeDocument": "the formats this filing can be made in; a taxonomy or a layout is asked for only by the kinds that need one",
+      "part:legal/filings/PaperForm": "one choice among the papers of the entity over one place to drop a new one, the same for a receipt and an answer"
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The steps say who prepared and what comes next. Contents, documents, signing and the authority each open; review, refusal, the choice of a form, a document and an amendment were sent."
+      "on": "2026-12-30",
+      "words": "Opened filings 1 to 6: rejected, accepted, handed in, an approval that fell, draft and waiting for review. The staircase says how far each came with who and when, and the lime asks for the one step that is next. An outside adviser and a reader get the same stairs with no lime, and the reader is told that figures are not for this role. Large amounts now stay in the card at 390."
     }
   },
   "web:legal.filing.adjustments": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What makes the taxed profit differ from the books, by how much, and what is not settled?",
       "leads": "Whether everything is settled, over the books as a post with what is put back on one side of it and what is left out on the other, hatched where it is not settled; on the signal, the first thing nobody has settled",
       "why": "The act that records one stands under its side of the drawing. The two lists of nothing are gone where nothing is recorded, and the other periods with adjustments are a block of their own"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.adjustments.places.recordOf": {
+        "words": "the place is in its name; what it is and how much stand side by side over what it rests on",
+        "looked": "dl1 for Kuwait and for the Emirates, at 1440"
+      },
+      "dialog:legal.filing.adjustments.places.correctOf": {
+        "words": "both amounts and what they rest on come back, and why it is corrected is asked last",
+        "looked": "dl1 with an invented figure of sales, sent to nobody, at 1440"
+      },
+      "dialog:legal.filing.adjustments.places.takeOutOf": {
+        "words": "place and measure in its name, the reason, and what no longer counts beside the red act",
+        "looked": "dl1 with an invented figure of sales, sent to nobody, at 1440"
+      },
+      "dialog:legal.filing.adjustments.*.record": {
+        "words": "what it is, how much and what it rests on; without an approved rule the foot says that the tax stays unknown",
+        "looked": "dl1 from both sides of the post, at 1440"
+      },
+      "dialog:legal.filing.adjustments.takeOut": {
+        "words": "names what goes, asks why, and says that the reason is kept",
+        "looked": "dl1 with an invented one put back, dark, sent to nobody, at 1440"
+      },
+      "part:legal/filings/EitherWay": {
+        "words": "the books as a post, what is put back on one side and what is left out on the other, on one scale",
+        "looked": "dl1 with an invented one put back and with none, sent to nobody, at 1440"
+      },
+      "part:legal/filings/PlacesOfProfit": {
+        "words": "each place that taxes the profit with its figure as a part of the whole, and what nobody has recorded",
+        "looked": "dl1 with an invented figure of sales and without, sent to nobody, at 1440"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The books are a post with two sides, and an empty side says that nothing is there; the place without a rule is on the signal."
+      "on": "2026-12-30",
+      "words": "The lead says in large words that the split of the profit is not settled, and under it what is added and what is taken out stand as two sides with their acts. The Emirates wait on the lime with the reason, and that row no longer repeats it; what is recorded for the year is one link in blue. A bookkeeper without the right gets the page that says so."
     }
   },
   "web:legal.filing.connections": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Which authority can this platform hand a filing to by itself, and what does the next one still need?",
       "leads": "How many are connected, over every authority as a socket with a pin for each step taken; on the signal, the one that waits for its next step",
       "why": "The authorities with an address stand by themselves with where they are; the many without one are names under their place with the act that begins"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.connections.add": "the address first, then whether it is for testing, which it is at first; the foot says whose it is and that recording it allows nothing",
+      "dialog:legal.filing.connections.verify": {
+        "words": "asks where the address was seen and repeats it beside the act",
+        "looked": "dl1 with an invented address nobody has confirmed, sent to nobody, at 1440"
+      },
+      "dialog:legal.filing.connections.allow": "says which address may be talked to, and that each filing sent there still needs its own approval",
+      "dialog:legal.filing.connections.remove": "says that nothing can be sent to that address any more, and which it is",
+      "part:legal/filings/Sockets": {
+        "words": "a socket for each authority with a pin for every step taken, closed once all three are in",
+        "looked": "dl1 with an address allowed for nothing yet and with one not confirmed"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "Every authority is a socket whose pins fill as it is allowed; the form names the authority it was opened at, and nothing is sent while sending is off."
+      "on": "2026-12-30",
+      "words": "Every authority is a socket of three pins under its country, and one of twenty has two filled: the state of all is read before a word. The lime names that one with its next step, and is graphite for a reader who may not take it."
     }
   },
   "web:legal.filing.form": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "May filings use this form, and what fills each of its boxes?",
       "leads": "How it stands over the whole form as numbered boxes by what fills them, hatched where nothing does; on the signal, the periods it is for and the request to approve it",
       "why": "The facts left the head for the block of its authority"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.forms.add": "the number of the field and what it stands after come first, then what it asks for, then what fills it; what it is filled from decides which box follows",
+      "dialog:legal.filing.forms.removeField": "names the field by its number and its words before the red act",
+      "part:legal/filings/FormDescription": "the fields under the headings of the form, each with what fills it; only a draft has the acts beside them",
+      "part:legal/filings/FormLayouts": {
+        "words": "the file its authority wants, version by version, and nothing but the act where none is described",
+        "looked": "dl1 on forms 1 and 2, one with a layout and one without"
+      },
+      "part:legal/filings/FormMap": {
+        "words": "every field as its numbered box: solid from the books or the record, outlined where a person answers, hatched where nothing fills it",
+        "looked": "dl1 on forms 1 and 2, ar and en at 1440"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The form is seen as its numbered boxes by who fills them. On a phone each box has the full width, and another version, withdrawing and deleting ask first."
+      "on": "2026-12-30",
+      "words": "The boxes A1 to C2 stand in the lead as the authority prints them, coloured by who fills each, and B4 without a source is hatched. The draft of 2027 asks for approval on the lime and the approved ones offer another version quietly."
     }
   },
   "web:legal.filing.forms": {
@@ -237,65 +966,99 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The versions lie on the years they are for, the draft hatched; the authorities show how many of theirs are in use."
+      "on": "2026-12-30",
+      "words": "Three versions run as bars over 2026 to 2028 and the draft is hatched from 2027 on; in Arabic they ran against their years and now stand over them. The table under it folds into named rows on a phone."
     }
   },
   "web:legal.filing.layout": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What does the file this authority takes look like, and may documents be made in it?",
       "leads": "How it stands over one line of the file as a strip, each place as long as the characters it takes; on the signal, the periods and the request to approve it",
       "why": "What the file looks like comes before the description that makes it"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.layouts.file": "only what is true of the whole file, here its characters and what ends a line, with what it is now already chosen",
+      "dialog:legal.filing.layouts.addRecord": "what the record is called, what it stands after and for which kinds of field it is written again; nothing chosen means once, and it says so",
+      "dialog:legal.filing.layouts.removeRecord": "says that every place in the record goes with it, and names the record",
+      "dialog:legal.filing.layouts.add": "where the place starts is filled in as the first character that is free; what goes into it opens the boxes that follow from it",
+      "dialog:legal.filing.layouts.removePlace": {
+        "words": "names the place that goes, in a third of the screen",
+        "looked": "dl1 on layout 1 from the first place of its list, at 1440"
+      },
+      "part:legal/filings/FileStrip": {
+        "words": "one line of the file from left to right in both languages, each place as long as the characters it takes",
+        "looked": "dl1 on layout 1 in Arabic and in English"
+      },
+      "part:legal/filings/LayoutFile": "what holds for the whole file beside the strip, with one act to change it while it is a draft",
+      "part:legal/filings/LayoutPlaces": {
+        "words": "what stands where, what goes into it and how it is written; the boxes without a place are counted behind one line",
+        "looked": "dl1 on layout 1, opened the line and three forms from it"
+      },
+      "part:legal/filings/LayoutPreview": "the file as it would be, made of invented figures and saying so, read from the left"
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One line of the file is drawn to its true lengths; the five boxes without a place are named behind the line that counts them."
+      "on": "2026-12-30",
+      "words": "A line of the file is drawn to scale, thirty characters cut at 1, 2 and 17, and the written sample stands under it on a ruler. The name of the form in the blue block leads back to it, so the head keeps no spare act."
     }
   },
   "web:legal.filing.report": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What does this report say for its days, and may I take the file?",
       "leads": "The days over the amounts by their size; on the signal, the file in the format it was made for",
       "why": "The file and its description for a program left the head for the signal. Where nothing is on record the lead says so and no empty table stands under it"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.reports.remove": "says that it goes for everybody and that the files already made of it stay; the red act names what it does"
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "With nothing recorded it says so where the amounts would be, and the format of the file is still in sight."
+      "on": "2026-12-30",
+      "words": "With rows, revenue by country runs as three bars and the table under it carries the estimates by name; with none, the lead says so in large words. A figure that is no longer worked out gives one line on what to choose. XLSX stands on the lime as the thing to take."
     }
   },
   "web:legal.filing.reports": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Which paper can these books be printed as for an authority, and what is each of them worth?",
       "leads": "The drafts of returns as sheets with a hatched band, because making one files nothing; the statements and the working papers beside them by name",
       "why": "Three lists under one another became one window. What people here put together stands under it"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/filings/CustomReports": {
+        "words": "what people here put together, by name, with the act that makes another",
+        "looked": "dl1 on entity 1 and opened the first of them"
+      },
+      "part:legal/filings/PaperShelf": {
+        "words": "a sheet for each paper, with a hatched band on a draft because making one files nothing",
+        "looked": "dl1 on entity 1 in both languages at 1440 and at 390"
+      },
+      "part:legal/filings/ReportNames": {
+        "words": "the statements and the working papers by name on one block, each with what it holds",
+        "looked": "dl1 on entity 1, light and dark"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The drafts look like the papers they make, hatched because nothing is filed; the statements and the working papers are read by name, one that is closed to the books says so."
+      "on": "2026-12-30",
+      "words": "Three draft papers with a hatched foot fill the lead with what each holds; statements from the books and working papers stand as two lists beside it, and one that is not available says so apart from its name."
     }
   },
   "web:legal.filing.taxonomies": {
@@ -313,42 +1076,59 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One taxonomy in use and one draft are told apart on the years before the table is read."
+      "on": "2026-12-30",
+      "words": "One version in use and one draft of the taxonomy stand over their years as the forms do; the draft of 2027 opens from the lime, and at 390 the years still stand under the bars they belong to."
     }
   },
   "web:legal.filing.taxonomy": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What does the authority call each of our figures, and may documents be written in it?",
       "leads": "How it stands over the figures joined to the names they are reported under",
       "why": "The facts of the version left the head for the block of its authority"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.taxonomies.changeName": "the concept it has now stands chosen, then the number of the entity and its scheme; which figure it is for is said at the foot",
+      "dialog:legal.filing.taxonomies.removeName": {
+        "words": "names the figure and says that it is not reported until it has a concept again",
+        "looked": "dl1 on taxonomy 2 from the row of the legal name, at 1440"
+      },
+      "filter:ConceptPicker": "a search among the names the files declare, offering only those that take a figure of this kind",
+      "part:legal/filings/ConceptForm": "where the figure comes from decides which figures are offered, and only then is its concept asked for",
+      "part:legal/filings/NamesJoined": {
+        "words": "our name on one side joined by a line to the name of the authority on the other",
+        "looked": "dl1 on taxonomies 1 and 2, 1440 and 390"
+      },
+      "part:legal/filings/TaxonomyNames": "one row for each figure with the concept it is reported as, and first the figures that have none"
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "Each figure is joined by a line to the name it is reported under, which is the whole matter of the page."
+      "on": "2026-12-30",
+      "words": "Each figure of ours is joined by a line to the concept of the authority, and a long concept now breaks between its words. Files, entry point and unmatched figures stand under it in that order."
     }
   },
   "web:legal.filings": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Which return has to be handed in next, by which day, and how far has each one come?",
       "leads": "The day of the next return over the five steps it has to take; on the signal, how far away the day is and the way into it",
       "why": "How many stand where became the block of the record. In the register the same five steps are marks before the word of each return"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.filing.open.title": "one question, what is owed, and each answer brings the next only where there is something left to choose",
+      "filter:FilingsPage": "over which companies and which filings, in the row of the list they narrow",
+      "part:legal/filings/OpenFiling": "what is owed, who takes it, from which books and on which form, one under the other; a choice of one is made for the reader"
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -377,54 +1157,71 @@
   "web:legal.pricing-file": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Where does this price stand in the range of others, and what keeps the file from being approved?",
       "leads": "The result that was tested, large, over the range with a post where it stands; on the signal, how the file stands, what it lacks and the next step of its approval",
       "why": "The totals of what was sold and bought come before the documents, drawn by size. The conclusion is read under the result"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/crossBorder/SoldAndBought": {
+        "words": "a bar for what was sold and one for what was bought, each currency on its own scale",
+        "looked": "dl1 on the file with Cedarline Trading FZ-LLC, 1440 and 390"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The result, its place in the range and the conclusion are one sight, and what keeps the file from approval stands beside them with the next step."
+      "on": "2026-12-30",
+      "words": "22% stands large over the range from 18 to 26 with the mark where it falls, so the finding is seen before it is read. Bought and sold are two bars in blue, the lime says why it cannot be approved yet, and the two acts stand at the end of the row of pages."
     }
   },
   "web:legal.supply-kinds": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Of what is sold, what has nobody said the kind of for tax and customs?",
       "leads": "How many have a kind, over a dot for each thing sold, filled where somebody said what it is; on the signal, the first that waits with its act",
       "why": "The search and the choice of what is shown stand with the list they narrow. What nearly every row agrees on is said once under the list, and a phone has the act beside the name"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/crossBorder/KindsSaid": {
+        "words": "a dot for each thing sold, filled where somebody said what it is",
+        "looked": "dl1 on entity 1, which sells, and on 3, which does not"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "One filled dot among eighty-five says how much is left to do. What the rows share is said once; where the books hold no product it says that and offers no search."
+      "on": "2026-12-30",
+      "words": "One dot of eighty-five is filled: how little of what is sold has a kind on record is seen at once. The product whose kind was named and not confirmed waits on the lime with its act; search and choice hold one row over the list. A company without products gets one line."
     }
   },
   "web:legal.tax": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What did we say about each company’s tax, and which taxes has nobody decided about?",
       "leads": "How the company is registered, over the lines of its return with the taxes that fall on each; on the signal, the taxes with no line, or the registration nobody has stated",
       "why": "The company is chosen in the bar of the page. What is on record about its tax became figures in the first window, and the declaration stands beside the taxes it is about. The act that changes what was said stands where the question is asked"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:admin.tax.title": "the registration with its number and days, the lines of the return as boxes, and that a second person has to agree beside the act",
+      "dialog:admin.tax.assignTitle": "names the tax and asks which line of the return it belongs to, with the reason as something one may leave out",
+      "part:legal/tax/ReturnLines": {
+        "words": "each line with the taxes that fall on it, those with none as names alone, the undecided in a hatched box",
+        "looked": "dl1 on two companies, one with taxes and one without"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -434,16 +1231,21 @@
   "web:legal.taxAlternatives": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What may I choose between, what is each worth, and what is missing before I may?",
       "leads": "How many reliefs wait for a review, and on the signal the conditions no record shows",
       "why": "What a relief takes off is the large figure of its piece, solid where the record holds and hatched where it only would. The conditions carry the mark of the record. What the reliefs rest on came up from the notes at the foot to the first window"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/ReliefOffer": {
+        "words": "what it takes off set large, hatched where the record does not show it yet, over its conditions with a mark each",
+        "looked": "dl1 on entity 1, ar and en, light and dark"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -453,16 +1255,63 @@
   "web:legal.taxLedger": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What do I owe, to whom, by which day, and what has been paid of it?",
       "leads": "What is left of the tax whose day comes first, over what is due and what was paid of it; its day on the signal, with the payment to record; what being late could cost in coral",
       "why": "Six sections under one another became one list with the tax beside it: its payments, what changed it, what was asked back and what being late could cost are read under the tax they are of, and what nobody recorded takes no room. What belongs to a tax without a row stands by itself under the list. Over every company the one whose day comes first leads. There the lead is that day, and each company has its taxes under its name, those without a day or an amount in one line. Where the tax that leads has no day, the next day on record stands beside it with the name of its tax"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.taxLedger.pay.recordOf": "the tax is in its name and its days under it; amount and day side by side, and the foot says that no money moves",
+      "dialog:legal.taxLedger.pay.takeBack": {
+        "words": "named by the reference of the payment, asks why, and says that the record is kept",
+        "looked": "dl1 on the invented payment EXAMPLE-TT-2107, at 1440"
+      },
+      "dialog:legal.taxLedger.pay.addProof": "the payment by its reference and one search in the archive for the paper that proves it",
+      "dialog:legal.taxLedger.event.recordOf": "what happened decides whether a day to pay by and a paper are asked for; the foot says who has to agree",
+      "dialog:legal.taxLedger.event.takeBack": "named by the reference of the authority, asks why, and says that it goes on counting until somebody else agrees",
+      "dialog:legal.taxLedger.refund.record": "which tax and where, how much and why it is owed back; nothing is sent to the authority from here, and it says so",
+      "dialog:legal.taxLedger.refund.step": "what happened offers only the steps that may come next, and an amount is asked for by those that have one",
+      "dialog:legal.taxLedger.entry.name": {
+        "words": "the tax with its days, then the number as Odoo writes it, with an example of one",
+        "looked": "dl1 on the tax on sales of the first quarter, at 1440"
+      },
+      "dialog:legal.taxLedger.entry.addPaper": {
+        "words": "the tax with its days and one search for the paper",
+        "looked": "dl1 with an invented entry that waits for its paper, sent to nobody, at 1440"
+      },
+      "dialog:legal.taxLedger.entry.forget": {
+        "words": "the tax with its days, the reason, and that it is counted by itself again",
+        "looked": "dl1 with an invented entry in the books, sent to nobody, at 1440"
+      },
+      "steps:TaxAskedBack": {
+        "words": "each step from the request to the money with its day, the next one open",
+        "looked": "dl1 on the refund of 2026 on entity 1, at 1440"
+      },
+      "part:legal/tax/BalancesOfEvery": {
+        "words": "the tax that wants its money first leads with its day, then every company in the order of its days",
+        "looked": "dl1 on all companies at 1440 and 390"
+      },
+      "part:legal/tax/LatenessList": {
+        "words": "what each rule could charge for being late, one by one and not added up",
+        "looked": "dl1 on the tax on sales of entity 1 whose day is over"
+      },
+      "part:legal/tax/TaxEvents": {
+        "words": "what an authority assessed or a document took off, with its paper and who recorded it",
+        "looked": "dl1 with an invented assessment, dark, sent to nobody, at 1440"
+      },
+      "part:legal/tax/TaxInLedger": {
+        "words": "what is left of one tax set large, what was paid and when it is due beside it, the rest under it only where it was recorded",
+        "looked": "dl1 on all five taxes of the fourth quarter, 1440 and 390"
+      },
+      "part:legal/tax/TaxPaid": {
+        "words": "the day, the reference and the receipt of a payment, or that there is none",
+        "looked": "dl1 on the payments of 2026 on entity 1"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -472,16 +1321,47 @@
   "web:legal.taxLedger.register": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Which credits, provisions and losses count now, which wait for somebody, and what does each rest on?",
       "leads": "What the register comes to, with every entry on one scale: solid where it counts, hatched where it waits; for the results, the way from each loss through what every year used of it to what is left; on the signal the entry that waits for approval",
       "why": "Three lists by standing became one, with the entry beside it, its reason, its proof and its acts. The choice of the tax a schedule is about went into the bar of the page. A register with nothing in it says so once and offers the first entry. How many count and how many wait is a row of marks"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.taxEntry.credits.abroad.putIn": {
+        "words": "the documents are ticked already, one act for a country, and the foot says that the amounts come from them",
+        "looked": "dl1 with an invented document from Egypt, sent to nobody, at 1440"
+      },
+      "dialog:useEntryActs.because": {
+        "words": "refusing, taking back and asking to take off: the entry with its days, one box for why, and red only where something ends",
+        "looked": "dl1 on the credits of 2024 and 2025, at 1440"
+      },
+      "dialog:useEntryActs.carryOut": {
+        "words": "names the entry and its days, says that it is approved and what happens now",
+        "looked": "dl1 with an invented approval, for putting in force and for taking off, sent to nobody, at 1440"
+      },
+      "dialog:legal.taxEntry.propose": {
+        "words": "tax, place and days first, then the figure, then what proves it; the reasons are asked in both languages side by side",
+        "looked": "dl1 for a credit, a provision and a result, and sent a credit that was stopped on its way"
+      },
+      "dialog:legal.taxEntry.reviseTitle": {
+        "words": "names the entry; figure and reasons are stated anew, and its period and tax are not asked because they stay",
+        "looked": "dl1 on each of the three registers, at 1440"
+      },
+      "dialog:legal.shared.askApproval@useEntryActs": "names the entry with its days, and says who decides and that nothing changes until then",
+      "part:legal/tax/CreditProof": {
+        "words": "its paper by name and the documents behind one line that counts them",
+        "looked": "dl1 with an invented paper and one document, dark, sent to nobody, at 1440"
+      },
+      "part:legal/tax/HeldBackAbroad": "one country at a time with what was held back there, and one line where the period has none",
+      "part:legal/tax/LossSchedule": {
+        "words": "each loss on its way through the years that used it, to what is left",
+        "looked": "dl1 on the results of entity 1 at 1440 and 390"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -491,16 +1371,21 @@
   "web:legal.taxMatters": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Which tax matters do our approved rules answer, and which does nobody answer?",
       "leads": "A band of all matters by where they stand, over how many each part has; on the signal, what cannot be answered because a record is missing",
       "why": "Five long lists became one board in columns that is seen at once. Pressing a part of the band keeps its matters and lets the others step back. The forms stand in the same columns"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/MatterStates": {
+        "words": "a band of five parts by share, each a button that keeps its matters",
+        "looked": "dl1 on entity 1 in English at 1440 and in Arabic at 390"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -510,16 +1395,32 @@
   "web:legal.taxPosition": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What does this period owe, by the books and by the rules, and what is not known?",
       "leads": "The net tax on record, or the estimate of the rules where the books recorded none, over two bars on one scale with the gap open between them; on the signal, what is missing",
       "why": "The figures of the books and of the rules were two rows of one weight; they are one drawing now. The rates in force are the margin of the sales by kind. Sales taxed abroad and registrations abroad stand side by side, by country. Reports that cannot be shown are named together with the reason once. A company that is not on Odoo has its sentence and its two ways in place of figures nobody has. The kinds of sale stand under their rate, each a line with its size, and what all under one rate share is said once beside it"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:layout/Strip": {
+        "words": "the period, what the books recorded and what is missing in one row of facts",
+        "looked": "dl1 on entity 1 and on one without books, 1440 and 390"
+      },
+      "part:legal/tax/SalesByKind": {
+        "words": "the kinds of sale under the rate a rule puts on them, those nobody settled first, with their size",
+        "looked": "dl1 on entity 1 in both languages, light and dark"
+      },
+      "part:legal/tax/SalesTaxedAbroad": "sales under a registration abroad and what the law at home makes of them, two currencies beside each other and never added",
+      "part:legal/tax/TaxAbroad": "what each other place asks for by its own rules and in its own money, with how many documents belong to none",
+      "part:legal/tax/TaxReports": "the reports that show the same period, by name, as the way on from the position",
+      "part:legal/tax/WhatIsMissing": {
+        "words": "the first thing that keeps the tax unknown on the signal, its hue only where the reader may mend it",
+        "looked": "dl1 as the owner and as the adviser, who may not"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -538,7 +1439,16 @@
       "by": "dl1",
       "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/MeasureTile": {
+        "words": "one measure as a block: its figure large, the other side under it and why a side is missing",
+        "looked": "dl1 on entity 1 and on one without books, ar and en"
+      },
+      "part:legal/tax/MeasuresBeside": {
+        "words": "books solid, rules hatched, on one scale, with the difference at the end of the row",
+        "looked": "dl1 on entity 1 at 1440 and 390"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -548,16 +1458,21 @@
   "web:legal.taxRegistrations": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Where is the company registered for tax, under which number, and does Odoo hold the same?",
       "leads": "Each registration as a plate with its number large; on the signal, what does not agree with Odoo",
       "why": "The rows of sentences became plates, the comparison with Odoo went from the foot of the page onto the signal, and in force has no word because it is the usual. The counts of places and of differences lead the block of the record"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/RegistrationPlates": {
+        "words": "each registration as a plate with its number large enough to read out, and a word only where it is not in order",
+        "looked": "dl1 on entity 1 and over all companies, 1440 and 390"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -567,16 +1482,21 @@
   "web:legal.taxStanding": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "Where may the company owe tax or be resident, and which of it has an adviser concluded?",
       "leads": "The countries with a mark for each question: solid once concluded, hatched where a rule indicates it, open where none does; on the signal, the question the reader can take further",
       "why": "Long blocks country under country became a list with the answer beside it. The marks open their question"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/QuestionsAsked": {
+        "words": "a mark for each question beside its country, solid once an adviser concluded it",
+        "looked": "dl1 on entity 1 and as the adviser, who may read and not act"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -605,16 +1525,29 @@
   "web:legal.taxWorkings": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "How was this tax worked out, and may I hold on to it as it stands?",
       "leads": "The result over the steps that make it, or over so many of a hundred where one rate does it all; keeping it is the act on the signal",
       "why": "The statement of equal lines became parts with their total at the head and their steps by size, each with what it was charged on, its rate and the records read. Which tax and where are choices of the command bar. The workings that were kept stand in the first window. Converted amounts stand in the step that converted them, and the rules are the margin. A total that is not known is said so in the place of the figure, over a drawing of what is settled and what holds it up"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.taxWork.working.keep": {
+        "words": "says that it is kept as it stands with its rules and records, and has one dark act",
+        "looked": "dl1 on the tax on sales of the fourth quarter, at 1440"
+      },
+      "part:legal/tax/KeptWorkings": {
+        "words": "the workings somebody kept, by name, with who and when",
+        "looked": "dl1 on entity 1, which has two of them, light and dark"
+      },
+      "part:legal/tax/WorkingHeld": {
+        "words": "each line as wide as what it was charged on, hatched where it has no figure, and those that hold the total up named under it",
+        "looked": "dl1 with two lines whose figure was taken out by hand, dark at 1440"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -624,16 +1557,25 @@
   "web:legal.thresholds": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "How near is the company to a limit at which it has to register, and by which day?",
       "leads": "The nearest limit as the way gone towards it, solid up to where the business stands and hatched where some of it is not known; on the signal, how it stands and the way to the duty",
       "why": "The other limits left their table and stand on the same drawing, a row each with its figure, its limit and why it was or was not compared. The days that hang on the limit stand with it"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "part:legal/tax/LimitReach": {
+        "words": "the way gone towards the limit solid, what is not known hatched on top, and the limit as a post",
+        "looked": "dl1 on entity 1, whose turnover is not known, en and ar at 1440 and 390"
+      },
+      "part:legal/tax/LimitsLeftOut": {
+        "words": "the limits not measured for this company, each with its place and its reason",
+        "looked": "dl1 with an invented limit of that kind, sent to nobody, at 1440"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
       "on": "2026-12-30",
@@ -655,27 +1597,37 @@
     "with": {},
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "The range and the post of the result are read without a word; the draft on the signal opens its file."
+      "on": "2026-12-30",
+      "words": "One file for the quarter: its result lies in the range it was compared with, the draft waits on the lime and opens the file. On a phone the row now goes by the goods and the party and no longer by the method."
     }
   },
   "web:legal.treaties": {
     "rethought": {
       "by": "dl1",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "With which countries is there a treaty in force on record, and which has nobody looked at?",
       "leads": "How many, over a line from the country to each one it has a treaty with, hatched where the treaty is not in force, and the countries nobody looked at without a line; on the signal, the version that waits and its next step",
       "why": "The country it is seen from stands in the bar, and the list of pairs became the drawing"
     },
     "seen": {
       "by": "dl1",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
-    "with": {},
+    "with": {
+      "dialog:legal.crossBorder.treaty.record": "its two titles, its code and the countries it binds; the foot says that rates come with a version of it",
+      "dialog:legal.crossBorder.treaty.addVersion": "only its name and first day are asked at once, and the rest waits behind a line that names all of it",
+      "dialog:legal.crossBorder.treaty.changeVersion": "what was written comes back with rates as one says them, 4 and not 4.0000; the line names what is written and what may be added",
+      "dialog:legal.crossBorder.treaty.withdraw": "names the version, asks for the reason and says that what was worked out with it stays",
+      "part:legal/crossBorder/TreatyVersions": "each version with its rates by payment and the step it waits for; an old one is only read",
+      "part:legal/crossBorder/TreatyWays": {
+        "words": "a line to each country with a treaty, hatched where it is not in force, none where nobody has looked",
+        "looked": "dl1 on entity 1 at 1440 and 390, light and dark"
+      }
+    },
     "judged": {
       "by": "judge-dl1",
-      "on": "2026-12-29",
-      "words": "A line runs from the country to the one it has a treaty with, and the countries nobody looked at stand without a line. A version with its rates, its review and its withdrawal open from the row."
+      "on": "2026-12-30",
+      "words": "Kuwait stands white on the map with one line in blue to the Emirates and six countries nobody looked at as outlines, which says more than the list of before. Opened, the treaty shows both versions with their rates, and the draft of 2027 waits on the lime."
     }
   },
   "web:legal.withholding": {
