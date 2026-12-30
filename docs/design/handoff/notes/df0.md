@@ -67,3 +67,12 @@ was seen with the plan read as approved in the browser alone.
 - "A heading that states the finding" in `clothes.md` is a name with its period or count; "bands as thick" is the dial. The tour says both wrongly.
 - `Way` says beside each station whether it is done, not done yet or late; its marks were drawn only, so "matched" and "not matched" sounded alike.
 - Left: on `cash-flow` in English at 390 the three choices take three rows and the day that leads begins in the lower part of the first half of the window.
+
+## 30 December, night: judged again, all that went back
+
+- Time runs from the left in both languages (`CHARTS.md`); the months of the reports did not and do now. `SYSTEM.md` still says "time runs with the reading".
+- `finance` for a role that may see neither profit, cash nor receivables: sales lead, and what is withheld stands by its names under one reason (`seesLittle`). See it with `--as=reader`.
+- `planning/DueRows` goes by the room it has and not by the window: at 834 two of them stand beside each other.
+- A pair whose contact is not settled has a sign in the list, because all pairs of a page can be ticked at once.
+- `InvoiceRecord` and `PaymentRecord`: the parts are one heading level under the record. `OrderRecord`, `PurchaseOrderRecord` and `DeliveryRecord` still leave one out.
+- `pages/legal/pageStates.test.mjs` fails on what other pieces joined: seven legal pages say "Its figures come from the books of …" under every state.

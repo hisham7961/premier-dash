@@ -13579,6 +13579,7 @@ export default {
         overdue_90_plus: 'أكثر من 90 يوماً',
         ageingCredit: 'رصيد دائن',
         ageingTotal: 'الإجمالي',
+        withheld: 'غير متاح لدورك',
         invoices: 'الفواتير المسدَّدة',
         statement: 'القائمة',
         theWay: 'من صافي المبيعات المفوترة إلى صافي الربح',

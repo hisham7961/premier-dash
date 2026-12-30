@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35465,
-    "web_count": 32679,
+    "count": 35466,
+    "web_count": 32680,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -8114,6 +8114,7 @@
         "finance.title",
         "finance.toProfit",
         "finance.unclassified_expenses",
+        "finance.withheld",
         "finance.workingCapital",
         "freshness.asOf",
         "freshness.daysAgo",
