@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35526,
-    "web_count": 32724,
+    "count": 35525,
+    "web_count": 32723,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -13915,7 +13915,6 @@
         "legal.filing.layouts.theRows",
         "legal.filing.layouts.timeOf",
         "legal.filing.layouts.title",
-        "legal.filing.layouts.toForm",
         "legal.filing.layouts.width",
         "legal.filing.layouts.without",
         "legal.filing.layouts.withoutAPlace.one",

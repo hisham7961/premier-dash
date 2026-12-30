@@ -275,6 +275,21 @@
       "page": "legal.tax",
       "what": "^\\\"حفظ\\\", 2 times before and 1 now",
       "why": "The second is of the form that says which line of the return a tax is reported on. It opens on the taxes of the second company, chosen in the bar, and saves from there."
+    },
+    {
+      "page": "legal.filing.layout",
+      "what": "^(\\S+ \\\")?(link: )?\\\"?(فتح النموذج|Open the form)",
+      "why": "The form a file is laid out for is named in the block of its authority, and its name opens it."
+    },
+    {
+      "page": "legal.pricing-file",
+      "what": "^(ما الذي سُعِّر وكيف، وبماذا قورن\\.|What was priced, how, and what it was compared with\\.)$",
+      "why": "It says the same of every file, so it stands behind the mark at the end of the row of pages; whose books the figures come from stands there with it."
+    },
+    {
+      "page": "legal.filing",
+      "what": "^sales_abroad_[0-9a-f_]+$",
+      "why": "The key a line is kept under is no box of the authority's form: the line goes by its words, and the key is read out."
     }
   ]
 }

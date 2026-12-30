@@ -74,7 +74,7 @@ export function useSupplyActs(dialog, entity) {
         /** @param {object} product `{ product_id, name, classification }` */
         classify: (product) => dialog.ask({
             title: t('legal.crossBorder.kinds.classifyTitle'),
-            body: product.name,
+            about: product.name,
             held: { effective_from: today(), kind: product.classification?.kind ?? '', basis: product.classification?.basis ?? '' },
             fields: [
                 { ...kind({ required: true }), key: 'kind', label: t('legal.crossBorder.kinds.forTax') },

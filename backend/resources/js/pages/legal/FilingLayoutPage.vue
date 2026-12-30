@@ -14,7 +14,6 @@ import PublishedFiles from '../../components/legal/filings/PublishedFiles.vue';
 import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
-import OpenableLink from '../../components/legal/OpenableLink.vue';
 import { filingForms, filingLayouts as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -38,7 +37,7 @@ const dialog = useDialog(() => record.load());
 
 const mayChange = computed(() => one.value.may_change && auth.can('legal.manage_jurisdictions'));
 const facts = computed(() => [
-    { key: 'form', label: t('legal.filing.layouts.form'), value: inLocale(one.value, 'form', locale.value) },
+    { key: 'form', label: t('legal.filing.layouts.form'), value: inLocale(one.value, 'form', locale.value), to: { name: 'legal.filing.form', params: { form: one.value.form_definition_id } } },
     { key: 'kind', label: t('legal.filing.layouts.kind'), value: t(`legal.filing.layouts.kinds.${one.value.kind}`) },
 ]);
 
@@ -53,9 +52,6 @@ const places = computed(() => inOrder(one.value).map((place, at) => ({
 
 <template>
   <LegalPage :title="inLocale(one, 'title', locale) ?? t('legal.filing.layouts.one')" :subtitle="one && t('legal.filing.versionOf', { n: one.version })">
-    <template v-if="one" #actions>
-      <OpenableLink class="go" :to="{ name: 'legal.filing.form', params: { form: one.form_definition_id } }">{{ t('legal.filing.layouts.toForm') }}</OpenableLink>
-    </template>
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.layouts.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="layouts" :one="one" :dialog="dialog" :facts="facts"><FileStrip v-if="places.length > 0" :places="places" /></PublishedStanding>
@@ -67,8 +63,3 @@ const places = computed(() => inOrder(one.value).map((place, at) => ({
     <LegalDialog :dialog="dialog" />
   </LegalPage>
 </template>
-
-<style scoped>
-/* As tall as a finger, because the way back stands right above it. */
-.go { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); }
-</style>

@@ -246,6 +246,7 @@ const takeOut = (row) => dialog.ask({
           :of="madeFor"
           :currency="book.currency"
           :may-record="mayRecord"
+          :led="first?.why"
           @changed="list.load()"
         />
 

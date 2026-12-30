@@ -41,6 +41,8 @@ const route = useRoute();
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('tax.prepare_calculations'));
+/** It waits for this reader: a draft somebody may prepare further, or approve once they are asked. */
+const isTheirs = computed(() => paper.value.state === 'draft' && (mayWrite.value || (paper.value.approval && auth.can('tax.review_calculations'))));
 const maySave = computed(() => auth.can('reports.export') && auth.can('finance.view'));
 const word = (key, values) => t(`legal.crossBorder.pricing.${key}`, values);
 
@@ -102,7 +104,7 @@ const below = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="word('oneSubtitle')" entity>
+  <LegalPage :title="title" :purpose="word('oneSubtitle')" entity>
     <template v-if="paper" #actions>
       <UiButton v-if="mayWrite && paper.state !== 'superseded'" size="sm" @click="acts.change(paper)">{{ word('change') }}</UiButton>
       <UiButton v-if="maySave" size="sm" @click="acts.save(paper)">{{ word('file') }}</UiButton>
@@ -113,7 +115,7 @@ const below = computed(() => [
       <LeadArea form="step" :class="{ result: paper.tested_result !== null }" :label="word('result')" :period="formatDateRange(paper.period_from, paper.period_to, locale)" :statement="measured(paper.tested_result, paper.range_unit) ?? word('notStated')" :finding="totals.length > 0 ? `${word('conclusion')}: ${stated(paper.conclusion)}` : null">
         <ResultInRange :file="paper" />
         <template #beside="{ grips }">
-          <Tile :rank="paper.state === 'draft' ? 'signal' : null" :hue="paper.state === 'draft' ? null : 'graphite'" :title="t('legal.shared.standing')" :grips="grips">
+          <Tile :rank="isTheirs ? 'signal' : null" :hue="isTheirs ? null : 'graphite'" :title="t('legal.shared.standing')" :grips="grips">
             <p class="large">{{ word(`state.${paper.state}`) }}</p>
             <p class="says">{{ isolateFigures(signed) }}</p>
             <p v-for="note in stops" :key="note" class="says strong">{{ note }}</p>
