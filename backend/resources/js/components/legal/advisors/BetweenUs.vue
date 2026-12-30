@@ -166,7 +166,7 @@ const toRow = (key) => {
 .between__stem i { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
 .between__side { display: grid; gap: var(--space-2); }
 .between__side h3 { font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--hue-ink); }
-@container (max-width: 480px) { .between__side h3 { padding-inline-start: calc(var(--clear) + min(var(--space-2), var(--clear))); } }
+@container (max-width: 480px) { .between__side h3 { position: relative; inset-inline-start: calc(var(--clear) + min(var(--space-2), var(--clear))); max-inline-size: calc(100% - var(--clear) - var(--space-2)); } }
 .between__band + .between__side { grid-template-rows: auto auto; }
 .between__band { position: relative; block-size: var(--space-3); }
 .between__band .stretch { position: absolute; block-size: 100%; }
