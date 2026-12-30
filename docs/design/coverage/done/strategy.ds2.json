@@ -1607,6 +1607,57 @@
       "words": "899,120 KWD for December over three reaches: October's dot lies far outside its own, and one sees it. The other figures are chosen by how often they were right, with a dot for each; the spans of days in the list are whole at 390."
     }
   },
+  "web:strategy.guard": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Is anybody watching, is one of them behind, and where do I begin?",
+      "leads": "The count of what is open, and a lane for each guardian from its last look over now to its next, with a dot for each thing it found",
+      "why": "The table of guardians became lanes on one scale of time; late is said once; fourteen links became one incident on lime with what follows from it behind a count; those that are off stand together and data that are all up to date are one sentence"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "web:strategy.guardian": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What does this guardian ask, what did it find, and when does it look again?",
+      "leads": "Its questions with what the last look came to, each limit as a bead beside the usual one, and a dot for each finding of every look so far",
+      "why": "Five sheets of label and value became one lead, the next look with its act on lime, one paragraph on how it watches with the rest folded, and the earlier looks behind their count; what a reader may not see is said once"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by what came of its questions, a word for each, and a guardian has no figure that would answer for it"
+      }
+    ]
+  },
+  "web:strategy.incident": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What broke, who is on it, what do I do now, and when is it over?",
+      "leads": "What was found on black: its figure by month, and under it the days of the matter with what was done on each",
+      "why": "Fifteen facts became one sentence, a course and a thread of days; the step it waits for stands beside it on lime with its act; a chosen way folds the comparison; clues stand on two sides; findings, steps and how it is watched are folded with their count"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a sentence and a drawing of days: its answer is what broke, and no single figure says it"
+      }
+    ]
+  },
   "web:strategy.incidents": {
     "rethought": {
       "by": "ds2",
@@ -1923,5 +1974,24 @@
     "with": {
       "filter:RemediesPage": "Both choices, the state and whose they are, are pills of the bar and leave the page to the ways"
     }
+  },
+  "web:strategy.site": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Is this site read, how did it go last, and does it want something of me?",
+      "leads": "Whether it is read, as one word, over a strip of its last visits, tall where they were read and low where nothing was asked",
+      "why": "Fifteen facts on bare ground became the two rules that are its own with seven usual ones folded; equal visits are gathered with how often and when last; the three acts stand with what the site lacks on lime"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Its answer is the word read or paused, which stands large; the count of visits comes after it"
+      }
+    ]
   }
 }

@@ -3264,7 +3264,7 @@
  },
  "S20.5": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/Diagnosis.php, app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, resources/js/components/strategy/guard/IncidentWhy.vue, resources/js/components/strategy/guard/IncidentCourse.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
+  "evidence": "app/Domain/Strategy/Guard/Diagnosis.php, app/Domain/Intelligence/Insights/Watch/WhyItMoved.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/WhatTheDetectorsFindTest.php, resources/js/components/strategy/guard/IncidentWhy.vue, resources/js/components/strategy/guard/IncidentLead.vue, resources/js/pages/strategy/guard/guardPages.test.mjs",
   "tests": [
    "sales_that_fall_become_one_incident_with_what_speaks_for_it_and_ways_to_go_on",
    "a_fall_after_one_large_day_and_one_that_comes_every_year_are_said_beside_it",
@@ -3327,7 +3327,7 @@
  },
  "S20.11": {
   "state": "tested",
-  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/IncidentDesk.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentFacts.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php",
+  "evidence": "app/Domain/Strategy/Guard/IncidentBook.php, app/Domain/Strategy/Guard/IncidentDesk.php, app/Domain/Strategy/Guard/Telling.php, tests/Feature/Strategy/Guard/GuardiansLookTest.php, tests/Feature/Strategy/Guard/GuardAddressesTest.php, resources/js/components/strategy/guard/IncidentNext.vue, resources/js/pages/strategy/guard/guardPages.test.mjs, tests/Feature/Strategy/Guard/WhatPeopleSaidStandsTest.php",
   "tests": [
    "the_same_thing_found_again_stays_one_incident_and_one_that_is_over_comes_back_as_itself",
    "what_somebody_muted_or_called_a_false_alarm_stays_silent",

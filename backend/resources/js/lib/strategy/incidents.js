@@ -33,3 +33,28 @@ export function lanesOf(incidents, now) {
 
     return { since: new Date(first).toISOString().slice(0, 10), lanes: [...lanes.values()] };
 }
+
+/**
+ * What happened to one incident, a day each and the first first: from the day it was found to the day it was found last, or until it was over.
+ * `at` is the place of the day between the two, in percent. Of many days the first and the last ones stay; `more` says how many lie between them.
+ */
+export function courseDays(incident, now, most = 5) {
+    const days = new Map([[incident.opened_at.slice(0, 10), []]]);
+    for (const one of [...incident.history].sort((a, b) => a.at.localeCompare(b.at))) {
+        const day = one.at.slice(0, 10);
+        days.set(day, [...(days.get(day) ?? []), one]);
+    }
+    const all = [...days].map(([day, said]) => ({ day, said }));
+    const seen = incident.last_seen_at?.slice(0, 10);
+    if (isLive(incident) && seen && seen > all.at(-1).day) all.push({ day: seen, said: [], isSeen: true });
+    const from = dayOf(all[0].day);
+    const until = Math.max(isLive(incident) ? dayOf(now) : dayOf(all.at(-1).day), from + DAY);
+    const placed = all.map((one) => ({ ...one, at: Math.min(100, ((dayOf(one.day) - from) / (until - from)) * 100) }));
+
+    return placed.length > most ? { days: [placed[0], ...placed.slice(1 - most)], more: placed.length - most } : { days: placed, more: 0 };
+}
+
+/** The chosen way that wants the next step: one to begin or to end before one that waits for a yes, then one whose result is awaited. */
+const WAYS_ON = ['approved', 'underway', 'waiting', 'done'];
+export const chosenOf = ({ remedies }) => remedies.filter(({ state, weight }) => state !== 'offered' && weight !== 'nothing');
+export const nextWay = (incident) => chosenOf(incident).filter(({ state }) => WAYS_ON.includes(state)).sort((one, other) => WAYS_ON.indexOf(one.state) - WAYS_ON.indexOf(other.state))[0] ?? null;

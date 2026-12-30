@@ -178,6 +178,7 @@ export default {
         hostHint: 'مثل example.com',
     },
     site: {
+        reading: 'هل يُقرأ', lastRead: 'قُرئ آخر مرة في {at}.', neverRead: 'لم يُقرأ قط.', lastFailed: 'تعذّر آخر مرة في {at}. {why}', restsUntil: 'يُترك حتى {at}.', wants: 'ما يحتاجه منا', wantsNothing: 'لا شيء. يُقرأ وفق القواعد أدناه.', usualRules: 'القواعد المعتادة لكل المواقع: {n}',
         subtitle: 'موقع عام، وكيف يُقرأ',
         missing: 'هذا الموقع غير موجود هنا',
         missingBody: 'العنوان لا يدل على موقع قُرئ أو أُغلق.',
@@ -221,6 +222,7 @@ export default {
         },
     },
     visits: {
+        each: 'كل زيارة على حدة', counted: { one: 'زيارة واحدة.', two: 'زيارتان.', few: '{n} زيارات.', many: '{n} زيارة.', other: '{n} زيارة.' },
         title: 'آخر الزيارات',
         subtitle: 'تُحفظ 90 يوماً.',
         none: 'لا زيارات بعد',
