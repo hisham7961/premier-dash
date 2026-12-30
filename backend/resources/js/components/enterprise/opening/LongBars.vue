@@ -54,7 +54,7 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
 </script>
 
 <template>
-  <div class="long" :class="`hue-${hue}`">
+  <div class="long" :class="[`hue-${hue}`, { 'long--many': shown.length > 5 }]">
     <p v-if="measure" class="long__measure">{{ measure }}</p>
     <ol class="long__all">
       <li v-for="one in shown" :key="one.key" class="long__one" :class="{ 'long__one--between': isRange(one.value) }">
@@ -82,6 +82,9 @@ const shown = computed(() => all.value.filter((one) => !nothings.value.includes(
     .long { display: flex; flex-direction: column; }
     .long__all { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 88px); align-content: center; }
     .long .long__track { block-size: 100%; min-block-size: 30px; max-block-size: 52px; }
+    /* Six and more are a ranking that is read down in one look, and no longer a tower beside which every other piece stands empty. */
+    .long--many .long__all { grid-auto-rows: minmax(min-content, 60px); }
+    .long.long--many .long__track { max-block-size: 38px; }
     .long .long__track--none { block-size: 0; min-block-size: 0; }
 }
 .long__measure, .long__none { margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }

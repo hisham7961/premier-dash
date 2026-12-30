@@ -21,6 +21,7 @@ import UiSelect from '../../UiSelect.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
+import { countryName } from '../../../lib/countries.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { chipOf } from '../../../lib/enterprise/tones.js';
 import { areAllEstimates, isAlike } from '../../../lib/enterprise/composition.js';
@@ -65,12 +66,16 @@ function goTo(page) {
     question.narrow({ page: there === 1 ? null : there });
 }
 
+const COUNTRIES = /^[A-Z]{2}(?:, [A-Z]{2})*$/;
+const PLACES = /columns\.(?:country|where)$/;
 /** What a cell says, written out: a sentence in the reader's language, a day, a state's word. */
 function textOf(column, value) {
     if (value === null || value === undefined) return null;
     if (column.type === 'state') return sentenceOf(value.said, locale.value);
     if (column.type === 'day') return formatDate(value, locale.value);
     if (column.type === 'moment') return formatDateTime(value, locale.value);
+    // A country that came as its code is called by its name.
+    if (typeof value === 'string' && COUNTRIES.test(value) && PLACES.test(column.title?.key ?? '')) return formatList(value.split(', ').map((code) => countryName(code, locale.value)), locale.value);
 
     return sentenceOf(value, locale.value) ?? (typeof value === 'object' ? null : String(value));
 }
@@ -101,6 +106,7 @@ const unknown = computed(() => (props.block.rows.length < 2 ? [] : grid.value.co
 const forAll = computed(() => [
     ...grid.value.forAll.map((one) => isolateFigures(one)),
     ...(nothings.value.length > 0 ? [isolateFigures(t('enterprise.ground.noneOf', { names: formatList(nothings.value.map(({ cells }) => nameOf(cells)), locale.value) }))] : []),
+    ...(silent.value.length > 0 ? [isolateFigures(silentSays.value ? t('enterprise.ground.theySay', { names: formatList(silent.value.map(({ cells }) => nameOf(cells)), locale.value), says: silentSays.value }) : t('enterprise.ground.notKnownOf', { names: formatList(silent.value.map(({ cells }) => nameOf(cells)), locale.value) }))] : []),
     ...(unknown.value.length > 0 ? [isolateFigures(t('enterprise.ground.unknownHere', { names: formatList(unknown.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
     ...(estimates.value.length > 0 ? [isolateFigures(t('enterprise.ground.estimatedHere', { names: formatList(estimates.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
 ]);
@@ -114,6 +120,8 @@ const isQuiet = (key, value) => isUsual(value, grid.value.usual[key]);
  * the order the server put the columns in, each with the column's own name, and nothing of them is dropped.
  */
 const AS_A_SENTENCE = 48;
+/** Among more than eight columns half a line of words has room for one word to a line and makes every row four lines tall. */
+const AS_A_LINE = 24;
 /** A column the server does call a main one has to be a reading, not a sentence, before it leaves the grid. */
 const AS_A_READING = 120;
 const lettersOf = (column) => props.block.rows.map((row) => (textOf(column, row.cells[column.key] ?? null) ?? '').length);
@@ -125,12 +133,13 @@ const A_LINE = 28;
 const hasLongNames = computed(() => props.block.columns.length > 4 && Math.max(0, ...lettersOf(props.block.columns[0])) > A_LINE);
 const asNotes = computed(() => {
     if (grid.value.columns.length < 4) return [];
+    const isCrowded = grid.value.columns.length > 8;
     const moved = grid.value.columns.slice(1).filter((column) => {
         if (column.type !== 'words' || column.key === sorted.value.key) return false;
         const written = lettersOf(column);
         const letters = written.length === 0 ? 0 : written.reduce((sum, one) => sum + one, 0) / written.length;
 
-        return letters > (column.is_main ? AS_A_READING : AS_A_SENTENCE);
+        return letters > (column.is_main ? AS_A_READING : isCrowded ? AS_A_LINE : AS_A_SENTENCE);
     });
 
     // A table whose every column but the name would leave is a list of readings and keeps its last column.
@@ -158,7 +167,7 @@ const estimates = computed(() => props.block.columns.filter(({ key, type }) => t
 const isEstimated = (key) => estimates.value.some((one) => one.key === key);
 const columns = computed(() => grid.value.columns.filter((column) => !asNotes.value.includes(column) && !asExceptions.value.includes(column) && !unknown.value.includes(column)).map((column, at) => ({
     ...(measured.value?.key === column.key ? { share: measured.value.share, hue: measured.value.hue } : {}),
-    key: column.key, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
+    key: column.key, title: column.title, label: sentenceOf(column.title, locale.value), type: column.type, numeric: column.type === 'figure', sentence: column.type === 'figure', align: column.type === 'figure' ? 'end' : 'start',
     prose: at > 0 && column.type === 'words' && Math.max(0, ...lettersOf(column)) > A_LINE, nowrap: ['day', 'moment'].includes(column.type), sortable: ordersBy(column), primary: at === 0,
     defaultDirection: FROM_THE_TOP.includes(column.type) ? 'desc' : 'asc',
 })));
@@ -169,7 +178,19 @@ const nothings = computed(() => {
 
     return none.length > 1 && none.length < props.block.rows.length ? none : [];
 });
-const rows = computed(() => props.block.rows.filter((row) => !nothings.value.includes(row)).map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
+/** Rows of which nobody knows a figure and that all say the same instead are named once with it, and leave no line of dashes each. */
+const silent = computed(() => {
+    if ((props.block.pages ?? 1) > 1 || sorted.value.key || question?.asked.value.search) return [];
+    const others = props.block.columns.slice(1);
+    const saidOf = ({ cells, link, tone }) => (link || tone || !others.some(({ key, type }) => type === 'figure' && key in cells) || others.some(({ key, type }) => type !== 'words' && !isMissing(cells[key]) ) ? null : JSON.stringify(others.map((column) => textOf(column, cells[column.key]))));
+    const seen = props.block.rows.map(saidOf);
+    const first = seen.find((one) => one !== null);
+    const all = props.block.rows.filter((_, at) => first !== undefined && seen[at] === first);
+
+    return all.length > 1 && all.length < props.block.rows.length ? all : [];
+});
+const silentSays = computed(() => (silent.value.length === 0 ? null : props.block.columns.slice(1).map((column) => textOf(column, silent.value[0].cells[column.key])).filter(Boolean).join(t('enterprise.ground.apart'))));
+const rows = computed(() => props.block.rows.filter((row) => !nothings.value.includes(row) && !silent.value.includes(row)).map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
 const totals = computed(() => (Object.keys(props.block.sums ?? {}).length > 0 ? props.block.sums : null));
 const meta = computed(() => ({ page: props.block.page, last_page: props.block.pages, per_page: question?.asked.value.size ?? 25, total: props.block.all }));
 const figures = computed(() => props.block.columns.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map(({ cells }) => ({ label: nameOf(cells), metric: cells[key] })))
@@ -194,6 +215,8 @@ const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((colu
 /** Nothing but names, or names to choose from with one figure each: they stand beside each other, and not one to a line across the whole window. */
 const isNames = computed(() => asNotes.value.length === 0 && props.block.rows.length > 5 && totals.value === null
     && (columns.value.length === 1 || (columns.value.length === 2 && columns.value[1].type === 'figure' && measured.value === null && props.block.rows.every(({ link }) => link))));
+/** Numbers and names of one word have room for two beside each other on a phone. */
+const areShort = computed(() => isNames.value && Math.max(...lettersOf(props.block.columns[0])) <= 12);
 /** What every name here has alike is said once over them, and not once beside each. */
 const besideNames = computed(() => (isNames.value && columns.value[1] ? new Set(rows.value.map((row) => written(row[columns.value[1].key], { t, tn, locale: locale.value }))) : new Set()));
 const isNought = (column, value) => column.type === 'figure' && placeOf(value) === 0;
@@ -201,7 +224,7 @@ const isNought = (column, value) => column.type === 'figure' && placeOf(value) =
 const nameOf = (cells) => {
     const first = cells[props.block.columns[0].key];
 
-    return sentenceOf(first?.said ?? first, locale.value) ?? t('enterprise.ground.unnamed');
+    return (first?.said ? sentenceOf(first.said, locale.value) : textOf(props.block.columns[0], first)) ?? t('enterprise.ground.unnamed');
 };
 </script>
 
@@ -221,7 +244,7 @@ const nameOf = (cells) => {
         <UiSelect v-if="orders.length > 1" class="rows__order" :model-value="question.asked.value.sort ?? null" :options="orders" :placeholder="t('enterprise.ground.order')" :aria-label="t('enterprise.ground.order')" @update:model-value="question.narrow({ sort: $event || null, page: null })" />
         <span v-if="columns[1]" :aria-hidden="besideNames.size === 1 ? null : 'true'">{{ besideNames.size === 1 ? isolateFigures(t('enterprise.ground.everyRow', { label: columns[1].label, value: [...besideNames][0] })) : columns[1].label }}</span>
       </div>
-      <ul class="rows__names"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
+      <ul class="rows__names" :class="{ 'rows__names--short': areShort }"><li v-for="row in rows" :key="row[' key']"><OpenableName :to="row[' link']"><bdi>{{ isolateFigures(textOf(columns[0], row[columns[0].key]) ?? t('enterprise.ground.unnamed')) }}</bdi></OpenableName><span v-if="columns[1] && besideNames.size !== 1 && row[columns[1].key]" class="rows__beside"><span class="sr-only">{{ columns[1].label }}</span>{{ ' ' }}<ViewFigure :metric="row[columns[1].key]" /></span></li></ul>
     </template>
     <template v-else>
       <!-- On a phone a row is its name and one figure, and the heads of the other columns are not there to press: the order is chosen over the rows. -->
@@ -241,7 +264,7 @@ const nameOf = (cells) => {
         <StatusChip v-else-if="column.type === 'state' && value" :tone="chipOf(value.tone)" :label="sentenceOf(value.said, locale)" />
         <span v-else-if="column.type === 'day' && value" class="figures">{{ formatDate(value, locale) }}</span>
         <span v-else-if="column.type === 'moment' && value" class="figures">{{ formatDateTime(value, locale) }}</span>
-        <bdi v-else-if="value !== null && value !== undefined">{{ isolateFigures(sentenceOf(value, locale) ?? String(value)) }}</bdi>
+        <bdi v-else-if="value !== null && value !== undefined">{{ isolateFigures(textOf(column, value) ?? String(value)) }}</bdi>
         <span v-else-if="!isTotal" class="rows__none"><span aria-hidden="true">–</span><span class="sr-only">{{ t('enterprise.ground.notKnown') }}</span></span>
         <NoteLine v-if="at === 0 && !isTotal && notesOf(row).length > 0" class="rows__notes" :notes="notesOf(row)" />
       </template>
@@ -262,6 +285,7 @@ const nameOf = (cells) => {
 .rows__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .rows__nought { color: var(--text-3); }
 .rows__names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 640px) { .rows__names--short { grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); } }
 .rows__over { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); color: var(--text-3); font-size: var(--type-1); }
 .rows__order { flex: 0 1 260px; }
 .rows__over--folded { display: none; }
@@ -273,6 +297,8 @@ const nameOf = (cells) => {
  * A reading under a name is one line long and never widens the table: a cell that does not wrap makes the grid as wide
  * as its longest sentence, which pushed a glossary of 25 readings sideways out of its own sheet.
  */
+/* Facts that are no sentences follow each other with a point between them, so that the name of the next is not read into the last. */
+.rows__notes:not(.note--open) :deep(.note__lines p + p:not(.note__goesOn))::before { content: '·'; margin-inline-end: var(--space-1); }
 .rows__notes { max-inline-size: 64ch; margin-block-start: var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 /* A name and its notes want the room a sentence was taking in a column of its own. */
 @media (min-width: 641px) { .rows--noted :deep(td:first-child) { min-width: 22rem; } }

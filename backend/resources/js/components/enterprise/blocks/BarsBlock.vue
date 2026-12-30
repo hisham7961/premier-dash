@@ -8,6 +8,7 @@ import OpenableName from '../../OpenableName.vue';
 import ViewFigure from '../ViewFigure.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
+import { formatBucket } from '../../../lib/format.js';
 import { lengthOf, longestOf, placeOf } from '../../../lib/enterprise/figures.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -16,9 +17,12 @@ const props = defineProps({ block: { type: Object, required: true } });
 const { t, locale } = useI18n();
 const said = (one) => sentenceOf(one, locale.value);
 
+/** A month that came as its number is written as one is. */
+const monthOf = (title) => (typeof title === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(title) ? formatBucket(`${title}-01`, 'month', locale.value, { long: true }) : null);
+
 const longest = computed(() => longestOf(props.block.bars.map(({ value }) => value)));
 const bars = computed(() => props.block.bars.map((bar) => ({
-    ...bar, name: said(bar.title), length: lengthOf(bar.value, longest.value), isBelow: placeOf(bar.value) < 0,
+    ...bar, name: monthOf(bar.title) ?? said(bar.title), length: lengthOf(bar.value, longest.value), isBelow: placeOf(bar.value) < 0,
 })));
 /** Why one is missing is said of both measures, the second one with its name. */
 const figures = computed(() => bars.value.flatMap(({ name, value, beside }) => [

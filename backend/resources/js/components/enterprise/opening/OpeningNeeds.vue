@@ -25,6 +25,8 @@ const { t, tn, locale } = useI18n();
 const opens = useOpenable();
 const isAll = ref(false);
 const whose = inject('enterprise.whose', null);
+/** A name in Latin letters runs its own way, with its number at its end; an Arabic sentence that begins with one does not. */
+const runs = (text) => (locale.value === 'ar' && /[\u0590-\u08ff]/.test(text) ? 'rtl' : 'auto');
 const words = (one) => isolateFigures(withoutCompany(sentenceOf(one, locale.value), whose?.value));
 
 /** Rows are called by the column that tells them apart. */
@@ -71,11 +73,11 @@ const hidden = computed(() => all.value.length - 1 - props.most);
     <p v-if="figure" class="needs-of__figure big"><BigFigure :metric="figure.value" /></p>
     <p v-if="figure?.note" class="needs-of__more">{{ isolateFigures(figure.note) }}</p>
     <template v-if="first">
-      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link">{{ first.said }}</OpenableName></p>
+      <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link"><bdi :dir="runs(first.said)">{{ first.said }}</bdi></OpenableName></p>
       <dl v-if="facts.length > 0" class="needs-of__facts"><div v-for="one in facts" :key="one.key" :class="{ 'is-long': one.said.length > 24 }"><dt>{{ one.name }}</dt><dd>{{ one.said }}</dd></div></dl>
       <p v-else-if="first.more" class="needs-of__more">{{ first.more }}</p>
       <ul v-if="others.length > 0" class="needs-of__others">
-        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link">{{ one.said }}</OpenableName><span v-if="one.more && block.kind === 'rows'" class="needs-of__under">{{ one.more }}</span></li>
+        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link"><bdi :dir="runs(one.said)">{{ one.said }}</bdi></OpenableName><span v-if="one.more && block.kind === 'rows'" class="needs-of__under">{{ one.more }}</span></li>
       </ul>
       <button v-if="hidden > 0" type="button" class="needs-of__all" :aria-expanded="isAll ? 'true' : 'false'" @click="isAll = !isAll">{{ isAll ? t('app.less') : tn('enterprise.ground.others', hidden, { n: formatNumber(hidden, { locale }) }) }}</button>
     </template>
