@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35827,
-    "web_count": 33016,
+    "count": 35831,
+    "web_count": 33020,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -35671,6 +35671,8 @@
         "workforce.work.result.asked",
         "workforce.work.result.assumptions",
         "workforce.work.result.basis",
+        "workforce.work.result.before",
+        "workforce.work.result.counts",
         "workforce.work.result.coverage",
         "workforce.work.result.coverageOf",
         "workforce.work.result.disagree",
@@ -35690,6 +35692,8 @@
         "workforce.work.result.file.whole",
         "workforce.work.result.findings",
         "workforce.work.result.former",
+        "workforce.work.result.held",
+        "workforce.work.result.largest",
         "workforce.work.result.no",
         "workforce.work.result.noFigures",
         "workforce.work.result.noSources",
