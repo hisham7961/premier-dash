@@ -638,6 +638,38 @@
       "page": "legal.approvals",
       "what": "^GET /legal/approvals/\\d+\\?companies\\[\\]=1, by a press$",
       "why": "A press on the end of a row asks for its request; the tour opened other rows of the same list."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"(مسح الاختيارات|Clear filters)\" to /legal/risks",
+      "why": "The same name is a button now, in the bar of the filters, and lets go of the same choices."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"(الخطورة|الثبوت|الاحتمال|Severity|Standing|Likelihood)\" \\(choice\\)|^\"خيارات أخرى \\d+\" \\(button\\)",
+      "why": "On a phone the menus stand on the sheet of the Filters button, with every choice they had."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^the table \"الغرامات التي قد تُفرض، بحسب شهر اكتشاف المخاطرة\" had \\d+ rows",
+      "after": "أشهر|شهراً",
+      "why": "The table grows with the months that are pressed as before, once the answer has come; the tour read it sooner."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^GET /legal/entities/\\d+/penalty-forecast\\?.*, by a press$",
+      "why": "The months ahead are asked for with the same press; the tour pressed them with other choices in the address."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"تسجيل\" is \"تسجيل مخاطرة\"",
+      "why": "The act is named by what it records."
+    },
+    {
+      "page": "legal.risks",
+      "what": "^\"الدولة\" does not offer \"اختر\"",
+      "after": "تسجيل مخاطرة",
+      "why": "The menu of the form offers every country once they have come; the tour read it sooner."
     }
   ],
   "faults": [
