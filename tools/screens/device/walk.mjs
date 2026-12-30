@@ -99,19 +99,8 @@ await step('home-further', { do: 'drag', by: 620 });
 for (const at of [1, 2, 3, 4]) await step(`place-${at}`, { do: 'place', at });
 await step('place-0', { do: 'place', at: 0 });
 
-/**
- * A page opened by its address. The server here is PHP's own, which hangs up on a line that has rested a while; what is asked in that
- * very moment breaks off, and the page says that nothing answers. It is looked at as it says so, and opened once more.
- */
-async function open(name, address) {
-    const said = await step(name, { do: 'go', to: address }, { may: [/^ClientException/] });
-    if (!said.refused?.some((one) => one.startsWith('ClientException'))) return;
-    await tell({ do: 'home' });
-    await step(`${name}-again`, { do: 'go', to: address });
-}
-
 for (const address of PAGES) {
-    await open(plain(address), address);
+    await step(plain(address), { do: 'go', to: address });
     await step(`${plain(address)}-further`, { do: 'drag', by: 620 });
     await tell({ do: 'home' });
 }
@@ -119,11 +108,11 @@ for (const address of PAGES) {
 // The same in the other language and on white, and with the letters a telephone is set to for tired eyes.
 await tell({ do: 'dress', language: 'en', theme: 'light' });
 await step('en-light-home', { do: 'place', at: 0 });
-for (const address of PAGES.filter((_, at) => at % 5 === 0)) { await open(`en-light-${plain(address)}`, address); await tell({ do: 'home' }); }
+for (const address of PAGES.filter((_, at) => at % 5 === 0)) { await step(`en-light-${plain(address)}`, { do: 'go', to: address }); await tell({ do: 'home' }); }
 await tell({ do: 'dress', language: 'ar', theme: 'system' });
 PHONE.letters(1.6);
 await step('large-home', { do: 'place', at: 0 });
-for (const address of PAGES.filter((_, at) => at % 5 === 2)) { await open(`large-${plain(address)}`, address); await tell({ do: 'home' }); }
+for (const address of PAGES.filter((_, at) => at % 5 === 2)) { await step(`large-${plain(address)}`, { do: 'go', to: address }); await tell({ do: 'home' }); }
 PHONE.letters(1); PHONE.night(false);
 await step('system-light', { do: 'place', at: 0 });
 PHONE.night(true);
