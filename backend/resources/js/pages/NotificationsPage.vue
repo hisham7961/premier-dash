@@ -120,7 +120,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
     </PageHeader>
 
     <ResourceState v-if="tab === 'inbox'" :resource="feed" :rows="6">
-      <Gripping v-if="days.length > 0" form="step" :wide="8">
+      <Gripping v-if="days.length > 0" form="step" :wide="8" beside-first>
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('notifications.cameWhen')" :period="drawnSays" :wide="12" :grips="grips"><DaysAndHours :days="drawnDays" /></Tile>
         </template>
