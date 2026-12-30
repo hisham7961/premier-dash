@@ -64,19 +64,6 @@
       "on": "2026-12-30"
     }
   },
-  "filter:ActRegister": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "What narrows the register of a law's articles, over it.",
-      "question": "Which articles of this law?",
-      "leads": "what narrows the register of a law's articles, over it"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
   "filter:ComplianceModulePage": {
     "rethought": {
       "by": "dl2",
@@ -97,19 +84,6 @@
       "why": "The budget of a year, chosen over its bars.",
       "question": "Which year's budget?",
       "leads": "the budget of a year, chosen over its bars"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "filter:DeclaredField": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "The search of a field that names another entry, inside the form it belongs to.",
-      "question": "Which entry does this field mean?",
-      "leads": "the search of a field that names another entry, inside the form it belongs to"
     },
     "seen": {
       "by": "dl2",
@@ -162,19 +136,6 @@
       "why": "What is asked of every company, narrowed over the list itself.",
       "question": "Which of what is asked, and of which company?",
       "leads": "what is asked of every company, narrowed over the list itself"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "filter:StepsInput": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "Who takes a step, found by name in the row of the step.",
-      "question": "Who takes this step?",
-      "leads": "who takes a step, found by name in the row of the step"
     },
     "seen": {
       "by": "dl2",
@@ -389,33 +350,11 @@
       "on": "2026-12-30"
     }
   },
-  "part:legal/DatedRecords": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "dated records about one thing, a line each: what it says, for how long, who stands behind it, and what a person can do to it"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
   "part:legal/LeftOut": {
     "rethought": {
       "by": "dl2",
       "on": "2026-12-30",
       "why": "what a country or an activity left out of a list only because nobody wrote one on it"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "part:legal/ReadList": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "a paper that is read, clause by clause: beside each clause what is said of it, and what a person may decide about it"
     },
     "seen": {
       "by": "dl2",
@@ -438,17 +377,6 @@
       "by": "dl2",
       "on": "2026-12-30",
       "why": "a date and how far away it is: the days in words, and a colour only when they are gone or few"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "part:legal/compliance/DeclaredForm": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "a form whose fields the server declares, for everything the compliance pages record"
     },
     "seen": {
       "by": "dl2",
@@ -521,33 +449,11 @@
       "on": "2026-12-30"
     }
   },
-  "part:legal/compliance/FoldedRow": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "one thing of a list that opens where it stands: what it is and how it stands, then the rest of it"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
   "part:legal/compliance/HoldsLine": {
     "rethought": {
       "by": "dl2",
       "on": "2026-12-30",
       "why": "what stands as it should, in one line: the word, how many, and their names, each leading to its own"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "part:legal/compliance/ListedMark": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "that somebody confirmed a party to be on a sanctions list, wherever the party's name stands"
     },
     "seen": {
       "by": "dl2",
@@ -999,19 +905,6 @@
       "by": "dl2",
       "on": "2026-12-30",
       "why": "how many of a few named things are held: a seal, one field of the ring for each"
-    },
-    "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    }
-  },
-  "steps:StepsInput": {
-    "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
-      "why": "The steps of a workflow written one under the other, in the order they are done.",
-      "question": "What is done, in which order and by whom?",
-      "leads": "the steps of a workflow written one under the other, in the order they are done"
     },
     "seen": {
       "by": "dl2",
