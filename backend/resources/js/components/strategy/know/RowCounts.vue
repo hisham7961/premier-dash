@@ -25,12 +25,12 @@ const parts = computed(() => ['new', 'differs', 'known', 'problem'].filter((key)
 <style scoped>
 .counts { display: grid; gap: var(--space-2); inline-size: 100%; min-width: 0; }
 .counts p { display: flex; margin: 0; }
-.counts__bar { gap: 3px; block-size: 26px; }
-.counts__bar i { flex: 1 1 0; min-inline-size: 10px; border-radius: 7px; }
+.counts__bar { gap: var(--space-1); block-size: 26px; }
+.counts__bar i { flex: 1 1 0; min-inline-size: 10px; border-radius: var(--corner-mark); }
 .counts__says { flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .counts__says span { display: inline-flex; align-items: center; gap: var(--space-1); }
 .counts__says b { font-weight: var(--weight-figure); color: var(--text); }
-.counts__says i { inline-size: 12px; block-size: 12px; border-radius: 4px; }
+.counts__says i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
 .counts .is-new { background: var(--teal-hue); }
 .counts .is-differs { background: var(--amber-hue); }
 .counts .is-known { background: var(--rest-lit); }
