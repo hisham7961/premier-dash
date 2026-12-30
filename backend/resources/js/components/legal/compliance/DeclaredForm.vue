@@ -26,6 +26,8 @@ import { formatList } from '../../../lib/format.js';
 const props = defineProps({
     open: { type: Boolean, default: false },
     title: { type: String, required: true },
+    /** What it is done to, by name; both where it is about a pair. */
+    about: { type: [String, Array], default: null },
     entity: { type: Number, default: null },
     /**
      * `{ key, type, label, label_ar?, help?, help_ar?, required?, wide?, options?, when?, permission? }`.
@@ -113,6 +115,7 @@ async function submit() {
   <ActDialog
     :open="open"
     :title="title"
+    :about="about"
     :action="saveLabel ?? t('app.save')"
     :body="note"
     :size="fields.length > 5 ? 'lg' : 'md'"

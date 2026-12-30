@@ -1,0 +1,20 @@
+{
+ "renamed": [],
+ "reasons": [
+  {
+   "page": "^legal\\.products$",
+   "what": "^(Market|What|Runs out|Time left|السوق|البيان|ينتهي في|المتبقي)$",
+   "why": "The heads of the table of what runs out: each paper is a line now, its name over the paper and the market, its day and how far off it is at the end of the line."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "A market nobody has opened a file for reads as not recorded|السوق الذي لم يُفتح له ملف يظهر غير مدوَّن",
+   "why": "The line under the list says it with the names of the markets looked at: one that is not named beside a product is not recorded, and that is not permission to sell it."
+  },
+  {
+   "page": "^legal\\.products$",
+   "what": "^(Not recorded|غير مدوَّن)$",
+   "why": "It stood in nearly every cell of the grid of markets; the line under the list says it once, with the markets by name."
+  }
+ ]
+}
