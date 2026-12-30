@@ -201,7 +201,7 @@ function done(answer) {
           <PackEffect v-else-if="hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" :wide="5" />
           <PackChanges v-if="others.length > 0" :changes="detail.changes" :against="others" :chosen="compared" @choose="against = $event" />
           <PackEffect v-if="next && hasEffect" :key="shown.id" :pack="Number(id)" :version="shown.id" />
-          <Tile v-if="detail.forms_of_company.length > 0" :title="t('legal.place.form.title')" :wide="12" class="flat"><FormsTable :forms="detail.forms_of_company" :in-force="false" /></Tile>
+          <Tile v-if="detail.forms_of_company.length > 0" :title="t('legal.place.form.title')" :wide="12" class="forms"><FormsTable :forms="detail.forms_of_company" :in-force="false" /></Tile>
           <RulePairs :pack="Number(id)" :rules="detail.rules" @changed="changed" />
         </TileGrid>
       </ResourceState>
@@ -215,7 +215,7 @@ function done(answer) {
 
 <style scoped>
 .law :deep(.area__figure--words) { padding-block-start: var(--space-3); font-size: var(--type-6); line-height: var(--leading-head); }
-.flat { --table-ground: transparent; --table-inset: 0px; }
+.forms { --table-ground: transparent; --table-inset: 0px; }
 .line { max-inline-size: 46rem; margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-read); }
 .line--off { color: var(--coral-ink); }
 .way { margin-block-start: var(--space-4); }
