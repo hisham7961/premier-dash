@@ -2,11 +2,11 @@
 /*
  * What one part of the work cost since it began: a task with everything cut from it, an employee, a
  * department, a project or a run. A section of the page that thing has. It is asked for by itself and is
- * not there for whoever may not see costs.
+ * not there for whoever may not see costs. The amount leads, and what it is made of is drawn beside it.
  */
 import { computed } from 'vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
-import LeadFigure from '../../LeadFigure.vue';
+import FigureText from '../../ui/FigureText.vue';
 import LimitRows from '../cost/LimitRows.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import PartsOfCost from '../cost/PartsOfCost.vue';
@@ -40,15 +40,19 @@ const isUntouched = computed(() => nothing.value && now.value.used.calls === 0 &
 <template>
   <WorkforceRegion v-if="mayRead" :title="say('title')" :resource="cost">
     <div v-if="now" class="cost">
-      <LeadFigure :label="say('spent')" :metric="nothing ? null : inDollars(now.spent.total, digitsOfSpent(now.spent))" :statement="nothing ? say('nothing') : null">
-        <template #answer>
+      <div class="cost__spent">
+        <div>
+          <p v-if="nothing" class="cost__none">{{ say('nothing') }}</p>
+          <dl v-else class="cost__figure"><dt>{{ say('spent') }}</dt><dd class="big"><FigureText :metric="inDollars(now.spent.total, digitsOfSpent(now.spent))" /></dd></dl>
           <p v-if="now.with_what_is_under_it && !nothing" class="note">{{ say(what === 'project' ? 'underProject' : 'under') }}</p>
           <p v-if="!nothing && !isInParts" class="note">{{ say('allCharged') }}</p>
           <OpenableLink v-if="!nothing" class="see" :to="{ path: '/workforce/costs/lines', query: { [`of_${what}`]: String(id) } }">{{ say('see') }}</OpenableLink>
-        </template>
-        <template v-if="now.used.calls > 0" #default><UsedLine :used="now.used" /></template>
-      </LeadFigure>
-      <PartsOfCost v-if="!nothing && isInParts" :spent="now.spent" />
+        </div>
+        <div v-if="(!nothing && isInParts) || now.used.calls > 0" class="cost__of">
+          <PartsOfCost v-if="!nothing && isInParts" :spent="now.spent" />
+          <UsedLine v-if="now.used.calls > 0" :used="now.used" />
+        </div>
+      </div>
       <p v-if="now.limits.length === 0" class="note">{{ say('noLimit') }}</p>
       <FoldedPart v-else-if="isUntouched" :label="t('workforce.cost.limits.title')"><LimitRows :limits="now.limits" /></FoldedPart>
       <LimitRows v-else :limits="now.limits" />
@@ -58,7 +62,13 @@ const isUntouched = computed(() => nothing.value && now.value.used.calls === 0 &
 
 <style scoped>
 .cost { display: grid; gap: var(--space-3); }
-.cost > :deep(.lead-figure) { padding: 0; }
+.cost__spent { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-4) var(--space-7); }
+.cost__spent > div { flex: 1 1 280px; min-inline-size: 0; }
+.cost__of { display: grid; gap: var(--space-4); }
+.cost__figure { margin: 0; }
+.cost__figure dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.cost__figure dd { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); }
+.cost__none { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .see { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }
 </style>

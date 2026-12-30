@@ -45,6 +45,9 @@ final class PaperTable
     /** A column that says something of a row only where there is something to say. */
     private const REMARK = '/(^|_)(note|reason|remark)s?(_|$)/';
 
+    /** A figure as it comes, with its currency behind it where each column of a table is in another one. */
+    private const A_FIGURE = '/^([-+]?)(\d+)(\.\d+)?(%?)( [A-Z]{3})?$/';
+
     /** What the drawing takes of the sheet, of a hundred. */
     private const DRAWN = 18;
 
@@ -98,7 +101,7 @@ final class PaperTable
         $this->isASum = $mixed === false ? null : static fn (array $cells, int $index): ?bool => $index === $mixed && is_numeric($cells[$index]) ? ($cells[$money] ?? '') !== '' : null;
 
         $isOfFigures = ($this->keys()[0] ?? '') === 'figure' && in_array('value', $this->keys(), true);
-        $isGrouped = self::isOfFew($first) && in_array($this->keys()[0] ?? '', self::WHOSE, true);
+        $isGrouped = in_array($this->keys()[0] ?? '', self::WHOSE, true) && self::isOfFew($first, $this->isPaper() ? 2 : 3);
         $this->width->table($headers);
         $count = 0;
         $whose = null;
@@ -151,7 +154,7 @@ final class PaperTable
     /** Whether these are the parts of one paper read from top to foot. How many lines it has is then no answer to anything. */
     public function isPaper(): bool
     {
-        return in_array($this->keys()[0] ?? '', ['section', 'part'], true);
+        return in_array($this->keys()[0] ?? '', ['section', 'part', 'field'], true);
     }
 
     /** What the page is told once the last row is known. */
@@ -217,14 +220,14 @@ final class PaperTable
             .'<tr>'.$cells.($drawn === null ? '' : '<th class="drawn"><bdi>'.e($drawn).'</bdi></th>').'</tr></thead><tbody>';
     }
 
-    /** A figure in three-digit groups, with what stands after the point quieter. The digits are those it came with. */
+    /** A figure in three-digit groups, with what stands after the point and its currency quieter. The digits are those it came with. */
     public static function figure(string $value): string
     {
-        if (preg_match('/^([-+]?)(\d+)(\.\d+)?(%?)$/', $value, $of) !== 1) {
+        if (preg_match(self::A_FIGURE, $value, $of) !== 1) {
             return e($value);
         }
 
-        return $of[1].preg_replace('/\B(?=(\d{3})+$)/', ',', $of[2]).(($of[3] ?? '') === '' ? '' : '<i>'.$of[3].'</i>').($of[4] ?? '');
+        return $of[1].preg_replace('/\B(?=(\d{3})+$)/', ',', $of[2]).(($of[3] ?? '') === '' ? '' : '<i>'.$of[3].'</i>').($of[4] ?? '').(isset($of[5]) ? ' <i>'.trim($of[5]).'</i>' : '');
     }
 
     /**
@@ -280,7 +283,7 @@ final class PaperTable
 
             // Why there is no figure is a sentence, and may take a second line.
             $class = match (true) {
-                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 => '',
+                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && preg_match(self::A_FIGURE, $value) !== 1 => '',
                 $class === '' && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/', $value) === 1 => 'tight',
                 default => $class,
             };
@@ -544,11 +547,11 @@ final class PaperTable
     }
 
     /**
-     * Whether the first column names somebody for several rows on end.
+     * Whether the first column names somebody for so many rows on end. The parts of a paper are short, and two rows make one.
      *
      * @param  list<list<string|int|null>>  $rows
      */
-    private static function isOfFew(array $rows): bool
+    private static function isOfFew(array $rows, int $rowsEach): bool
     {
         $changes = 1;
 
@@ -556,6 +559,6 @@ final class PaperTable
             $changes += (int) (array_values($rows[$at])[0] !== array_values($rows[$at - 1])[0]);
         }
 
-        return count($rows) >= 3 * $changes;
+        return count($rows) >= $rowsEach * $changes;
     }
 }
