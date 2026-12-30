@@ -1797,11 +1797,13 @@ class AnswerBlockView extends StatelessWidget {
                                   : column.kind == 'mark'
                                   ? _Mark(row[column.key])
                                   : Text(
-                                      row[column.key] ?? '',
+                                      _said(strings, block, column.kind, row[column.key]),
                                       style: theme.textTheme.bodyMedium,
                                       // A customer named in Arabic and one named in Latin
                                       // sit in the same column; each reads in its own.
-                                      textDirection: directionOf(row[column.key] ?? ''),
+                                      textDirection: directionOf(
+                                        _said(strings, block, column.kind, row[column.key]),
+                                      ),
                                     ),
                             ),
                         ],
@@ -2036,6 +2038,21 @@ class _HeadCell extends StatelessWidget {
   );
 }
 
+/// What stands in a cell of words. A period comes as the server counts it, and is written as this reader writes one:
+/// the month where the rows go month by month, and otherwise the day it begins.
+String _said(Strings strings, AnswerBlock block, String kind, String? value) {
+  final begins = kind == 'period' ? DateTime.tryParse(value ?? '') : null;
+  if (begins == null) return value ?? '';
+  final key = block.columns.firstWhere((one) => one.kind == 'period').key;
+  final all = [for (final row in block.rows) DateTime.tryParse(row[key] ?? '')];
+  final byMonth =
+      all.length > 1 &&
+      all.every((one) => one?.day == 1) &&
+      all[0]!.difference(all[1]!).inDays.abs() < 32;
+
+  return Formats(strings.locale.languageCode).bucket(value, byMonth ? 'month' : 'day');
+}
+
 /// One row of a table too wide for a phone: what it is, then what is said about it and each measured
 /// column, named and written under it. Longer than a table and never cropped, which is the trade this app
 /// makes everywhere a figure meets a narrow screen.
@@ -2047,6 +2064,7 @@ class _WideRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
@@ -2057,7 +2075,9 @@ class _WideRow extends StatelessWidget {
     final named = block.columns.where((column) => !const {'metric', 'mark'}.contains(column.kind));
     final measured = block.columns.where((column) => column.kind == 'metric');
     // A line has one name. Whatever else is said about it stands under it, behind the name of its column.
-    final title = named.isEmpty ? '' : row[named.first.key] ?? '';
+    final title = named.isEmpty
+        ? ''
+        : _said(strings, block, named.first.kind, row[named.first.key]);
     final small = theme.textTheme.bodySmall;
 
     return Padding(
@@ -2070,7 +2090,8 @@ class _WideRow extends StatelessWidget {
           for (final mark in marks)
             Padding(padding: const EdgeInsets.only(top: 4), child: _Mark(mark)),
           for (final column in named.skip(1))
-            if (row[column.key] case final said? when said.isNotEmpty)
+            if (_said(strings, block, column.kind, row[column.key]) case final said
+                when said.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text.rich(
