@@ -31,6 +31,8 @@ onScopeDispose(store.leave);
 const OWN = Object.fromEntries(['offTitle', 'offBody', 'notPermittedTitle', 'notPermittedBody'].map((key) => [`closed.${key}`, `enterprise.base.closed.${key}`]));
 
 const isAboutCompanies = computed(() => page.value !== null && page.value.of !== 'center');
+/** A record says under its name what it is; what a list is there for stands behind a mark of its own in the bar. */
+const isRecord = computed(() => page.value?.to?.includes(':') === true);
 
 /** Why nothing stands here, or null where the page does. */
 const closed = computed(() => {
@@ -53,13 +55,13 @@ const mayTurn = computed(() => (closed.value === 'off' ? store.told?.data : stor
   <CenterFrame :state="isAboutCompanies && store.refused !== null ? 'outOfReach' : 'here'" @forget="forget">
     <template #nav><EnterpriseNav /></template>
     <template v-if="closed === 'loading' || (isAboutCompanies && store.state === 'ready' && store.isOn && store.companies.length > 0)" #bar>
-      <InBar v-if="closed === 'loading'" place="scope" coming />
+      <template v-if="closed === 'loading'"><InBar place="scope" coming /><InBar v-if="!isRecord && page.group !== 'areas'" place="purpose" coming /></template>
       <ViewBar v-else :page="page" :store="store" />
     </template>
     <template v-if="closed" #instead>
       <PageBody>
         <!-- What comes is waited for in its own shape, before and after it is known whose it is. -->
-        <WaitingOpening v-if="closed === 'loading'" />
+        <WaitingOpening v-if="closed === 'loading'" :state="page.group === 'areas'" />
         <StateBlock
           v-else-if="['error', 'offline', 'forbidden'].includes(closed)"
           :state="closed" page :body="closed === 'forbidden' ? whyClosed(store.error, locale) : null"

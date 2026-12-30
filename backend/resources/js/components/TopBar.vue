@@ -228,6 +228,9 @@ async function signOut() {
     .bar__page { flex-basis: 90px; margin-inline: var(--space-1); }
     .bar__page--under { min-block-size: 0; }
     .bar__name :deep(h1), .bar__called { font-size: var(--type-3); line-height: var(--leading-head); }
+    /* Beside three or four rounds a long name has two lines, and not four of larger letters. */
+    .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-3); }
+    @container called (max-width: 240px) { .bar__page--long :is(.bar__name :deep(h1), .bar__called) { font-size: var(--type-2); } }
 }
 @media print { .bar > :not(.bar__page, .bar__scope, .bar__state) { display: none; } }
 </style>

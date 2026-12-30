@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router';
 import CenterFrame from '../../components/center/CenterFrame.vue';
 import ClosedOffice from '../../components/workforce/ClosedOffice.vue';
 import HeldNote from '../../components/workforce/HeldNote.vue';
+import InBar from '../../components/frame/InBar.vue';
 import OfficeBar from '../../components/workforce/OfficeBar.vue';
 import PageBody from '../../components/PageBody.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -38,6 +39,8 @@ const ask = computed(() => {
 });
 
 const of = computed(() => page.value?.of ?? 'center');
+/** A record says under its name what it is; what a list is there for stands behind a mark of its own in the bar. */
+const isRecord = computed(() => page.value?.to?.includes(':') === true);
 
 // Every page of an office, and all that is drawn in it, tells time by the clock of that office.
 watch(() => (of.value === 'office' ? store.office?.clock?.zone : null), tellBy, { immediate: true, flush: 'sync' });
@@ -60,6 +63,8 @@ const closed = computed(() => {
 });
 
 const hasBar = computed(() => of.value !== 'center' && store.state === 'ready' && store.isOn && store.offices.length > 0 && !store.isRefused);
+/** Whether the choice of the office, or whom the page is shown for, will stand over it once the offices are known. */
+const willHaveARow = computed(() => closed.value === 'loading' && (of.value === 'office' || (page.value?.takes?.length ?? 0) > 0));
 const isHeld = computed(() => of.value === 'office' && closed.value === null && ['paused', 'stopped'].includes(store.office.state));
 
 /** Another office is another page. What stood in the first is taken away whole, and nothing of it fades out under the name of the next. */
@@ -70,6 +75,7 @@ const whose = computed(() => (of.value === 'office' ? keyOf(store.office) : of.v
   <CenterFrame state="here">
     <template #nav><WorkforceNav :ask="ask" /></template>
     <template #bar>
+      <template v-if="willHaveARow"><InBar place="scope" coming /><InBar v-if="of === 'office'" place="kept" coming /><InBar v-if="!isRecord" place="purpose" coming /></template>
       <OfficeBar v-if="hasBar" :page="page" />
       <HeldNote v-if="isHeld" :office="store.office" />
     </template>

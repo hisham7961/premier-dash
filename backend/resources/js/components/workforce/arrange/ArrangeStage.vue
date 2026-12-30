@@ -13,6 +13,7 @@ import { asSitting, nameAt } from '../../../lib/workforce/arrange.js';
 import { withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
+import { onceItIsSeen } from '../../../lib/firstPicture.js';
 import { readPlan } from '../../../office/plan.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
@@ -119,7 +120,7 @@ function begins(layout, snap) {
         });
     }
 
-    return import('../../../office/engine.js').then(({ openOffice }) => {
+    return onceItIsSeen().then(() => import('../../../office/engine.js')).then(({ openOffice }) => {
         if (isGone) return;
         picture = openOffice(canvas.value, {
             light: ui.resolvedTheme, motion: motionAllowed() ? 'full' : 'still', quality: 'auto', start: props.floor ? { floor: props.floor } : {},

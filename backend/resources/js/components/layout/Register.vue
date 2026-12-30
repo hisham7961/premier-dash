@@ -42,6 +42,7 @@ import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
 import RegisterNarrow from './RegisterNarrow.vue';
 import UiIcon from '../UiIcon.vue';
+import { isInAHand, useFillsDown } from '../../composables/useFillsDown.js';
 import { useGripping } from '../../composables/useGripping.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -68,6 +69,8 @@ const props = defineProps({
     secondHue: { type: String, default: 'azure' },
     /** Whether the figures of the head are still on their way: their places are kept until they come. */
     coming: { type: Boolean, default: false },
+    /** Whether anything of the head is still to come. In a hand, where nobody knows how high it will stand, the rows wait for it. */
+    awaits: { type: Boolean, default: false },
     /** How high the head stands at a desk once all of it is there: so high is its place while it is coming. */
     stands: { type: Number, default: null },
     /** What the drawing in the head is of: one line above it. */
@@ -117,6 +120,7 @@ const head = ref(null);
 const isRoomy = useGripping(head, 620);
 const isWide = useGripping(head);
 const isDrawn = ref(false);
+useFillsDown(computed(() => ((props.coming || props.awaits) && isInAHand() ? head.value : null)));
 const CORNER = [320, 138];
 const BUTTON = [64, 64];
 </script>

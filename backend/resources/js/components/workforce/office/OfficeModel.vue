@@ -13,6 +13,7 @@ import { asDrawn, floorOf, hourIn, othersIn, signOf } from '../../../lib/workfor
 import { besideTheHouse, namesOver, signs, withoutCovering } from '../../../lib/workforce/plates.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { motionAllowed } from '../../../lib/motion.js';
+import { onceItIsSeen } from '../../../lib/firstPicture.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -117,6 +118,7 @@ const tellTheHour = () => office?.setHour(hourIn(props.picture.office.zone));
 
 async function open() {
     try {
+        await onceItIsSeen();
         const { openOffice } = await import('../../../office/engine.js');
         if (isGone) return;
         const style = getComputedStyle(root.value);

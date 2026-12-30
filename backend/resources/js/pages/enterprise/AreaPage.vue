@@ -100,7 +100,7 @@ watch([open, views], () => { if (views.value.some((one) => one.key === open.valu
         <UiButton v-else-if="hasFirstStep && opens('/enterprise/integrations')" size="sm" variant="primary" @click="router.push('/enterprise/integrations')">{{ t('enterprise.base.area.toIntegrations') }}</UiButton>
       </NoAnswer>
       <!-- Which views there are is asked first, and the answer after it: both are waited for in the one shape. -->
-      <WaitingOpening v-else-if="offered.data.value === null && ['idle', 'loading'].includes(offered.state.value)" />
+      <WaitingOpening v-else-if="offered.data.value === null && ['idle', 'loading'].includes(offered.state.value)" state />
       <ResourceState v-else :resource="offered" :rows="6">
         <ViewPage v-if="open !== null && whose !== null" :key="open" class="area__view" :view="open" :companies="whose" :about="wouldHold" :beside="isListed" />
       </ResourceState>

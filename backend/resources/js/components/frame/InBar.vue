@@ -35,5 +35,5 @@ const stays = computed(() => narrow.value && props.place === 'acts' && !isTaken.
 <style scoped>
 .coming { flex: none; block-size: 44px; border-radius: var(--corner-pill); }
 .coming--scope { inline-size: 220px; }
-.coming--state { inline-size: 44px; }
+.coming:is(.coming--state, .coming--kept, .coming--purpose) { inline-size: 44px; }
 </style>
