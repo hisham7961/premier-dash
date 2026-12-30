@@ -138,7 +138,7 @@ const mayPut = computed(() => target.value !== null && target.value !== inHand.v
 watch(side, () => { hand.value = 0; target.value = null; });
 watch(() => inHand.value?.account_id, () => { target.value = null; });
 
-const purpose = computed(() => [(locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note) ?? t('accounts.subtitle')]);
+const purpose = computed(() => [t('accounts.subtitle'), locale.value === 'ar' ? (meta.value?.note_ar ?? meta.value?.note) : meta.value?.note].filter(Boolean));
 
 async function classify(account, category) {
     if (category === account.category) return;

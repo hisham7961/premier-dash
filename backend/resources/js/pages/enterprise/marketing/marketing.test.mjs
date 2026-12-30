@@ -39,7 +39,13 @@ test('what was tried stands with how it was compared, and nothing yet says what 
 
     const none = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [], meta: { ...page1, total: 0 } } });
     assert.ok(read(none).includes('Nothing was tried yet'));
+    // Whoever may write one writes the first from here; anybody else is offered nothing.
+    await none.click('Write an experiment');
+    assert.match(read(none), /Save the draft/);
     none.close();
+    const reads = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [], meta: { ...page1, total: 0 } } }, { permissions: ['enterprise.view', 'enterprise.view_marketing'] });
+    assert.ok(read(reads).includes('Nothing was tried yet') && !read(reads).includes('Write an experiment'));
+    reads.close();
 });
 
 test('one that was read tells its span and its limits, and calls only a drawn one by chance', async () => {
