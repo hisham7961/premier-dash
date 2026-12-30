@@ -1,6 +1,10 @@
 # dt0
 
-Thought anew in the second round: `settings`, `admin.users`, `admin.roles`, `admin.permissions`, `admin.companies`, `admin.brands`, `admin.recoveries`, `admin.recovery`, `admin.audit`, `admin.files`. The other ten pages of the centre stand as the first round left them.
+Thought anew in the second round: `settings`, `admin.users`, `admin.roles`, `admin.permissions`, `admin.companies`, `admin.brands`, `admin.recoveries`, `admin.recovery`, `admin.audit`, `admin.files`. Then, in the part after it: `admin.integrations`, `admin.odoo`, `admin.sync`, `admin.dataQuality`, `admin.reconciliation`, `admin.accounts`, `admin.thresholds`, `admin.benchmarks`. `admin.ai` and `admin.errors` stand as the first round left them.
+
+What the next pages follow: settings that are looked up stand as lines in `layout/FoldedLines`, inside a `Tile`; the choice of an account is a `BarField`; what a page explains on every visit goes to `purpose` and its place takes a figure; a drawing is pressed and narrows the list under it (`DataLoom`, `FiguresTouched`, `WhoIsAsked`, `MeasureField`), and the list says beside its title to what; a field that nothing has filled yet is hatched and is the same field as the filled one (`QuestionField`, `MeaningDrawers`).
+
+Seen only with invented rows that were taken away again: services that answer, are refused or untried; a comparison with three differences; four thresholds; three benchmark runs. Not seen there: loading, refused and failed states, 768 except on the services, a reader without rights, a synchronisation that runs or is held up, a comparison that runs.
 
 Not seen, since the invented world does not hold them: a restored user, a deleted role, the dialog that opens a recovery, agreeing to one, a log that was read through, a connected scanner, a reader without rights.
 
