@@ -80,7 +80,7 @@ In the workshop of the office: publish and drop. Not pictured there: take a piec
 - To be judged anew: `studio.new`, `studio.version`, `studio.template`, `dialog:workforce.studio.templates.rename`, `dialog:workforce.academy.lessons.act.changeTitle`. For the first time: `Story`, `StoryPart`, `TaskArc`, `PlanDrawing`, `NarrowBy`.
 
 - In the whole window of `rooms.arrange` the picture takes what the lines over it leave (`.shop--whole`), so the floors stay in sight; a pressed button of the bar is dark (`StageBar`), else its light sign stands on white.
-- 52661962480 is worked through: what it names on these pages has its reason, each looked at by hand. What it names under "frame" belongs to the frame.
+- 52661962480 and 52669736862 are worked through. Where a page's time ran out (whole.md: "could not be pressed in the time a page is given") no reason stands: `studio.new`, `studio.version`, `studio.template`, `rooms.arrange`, and `feedback` in a small window. They want a longer time. By hand it was seen that the template renames, opens a department and all its steps, that a draft goes to testing, and that a role brings its name and title. The model of `rooms.arrange` is drawn without a graphics card there and slows whatever stands in the same part.
 - `near.mjs` prints "fail 0" where tests were cancelled; look at its exit and at `not ok`.
 
 ## Still to do
