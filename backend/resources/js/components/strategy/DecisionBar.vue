@@ -22,7 +22,7 @@ import { useUiStore } from '../../stores/ui.js';
 
 const props = defineProps({
     /**
-     * `[{ key, label, main?, danger?, reason?, title?, body?, fields?, held?, action?, said?, approval? }]`.
+     * `[{ key, label, main?, danger?, reason?, title?, about?, body?, fields?, held?, action?, said?, approval? }]`.
      * `reason` asks for one before it goes, `fields` for what else it takes (`lib/formFields.js`). With
      * `body` it is asked about once more. `approval` says that it opens a request and does nothing itself.
      */
@@ -54,8 +54,8 @@ async function press(one) {
     if (one.reason || one.fields || one.body) {
         dialog.ask({
             title: one.title ?? one.label,
+            about: one.about ?? props.about ?? actedOn?.value,
             action: one.action ?? one.label,
-            about: props.about ?? actedOn?.value,
             body: one.body,
             danger: one.danger,
             held: one.held,

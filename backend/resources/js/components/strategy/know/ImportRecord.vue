@@ -9,6 +9,7 @@ import DecisionBar from '../DecisionBar.vue';
 import FactList from '../../legal/FactList.vue';
 import FormFields from '../../legal/FormFields.vue';
 import OpenedRecord from './OpenedRecord.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
 import PageSection from '../../PageSection.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowCounts from './RowCounts.vue';
@@ -55,7 +56,7 @@ async function map() {
 
 const STATES = ['new', 'differs', 'known', 'problem', 'withheld'];
 const TONES = { new: 'positive', differs: 'warning', known: 'neutral', problem: 'danger', withheld: 'warning' };
-const tabs = computed(() => [{ value: '', label: word('every') }, ...STATES.map((value) => ({ value, label: know.nameOf('row_states', value) }))]);
+const tabs = computed(() => [{ value: '', label: word('every') }, ...STATES.filter((value) => value !== 'withheld' || one.value.counts?.withheld > 0).map((value) => ({ value, label: one.value.counts?.[value] === undefined ? know.nameOf('row_states', value) : `${know.nameOf('row_states', value)} (${n(one.value.counts[value])})` }))]);
 const columns = computed(() => [
     { key: 'line', label: word('line'), numeric: true, width: '72px' },
     ...one.value.may_say.filter((column) => one.value.mapping[column] !== undefined).map((column, index) => ({ key: column, label: know.nameOf('columns', column), primary: index === 0 })),
@@ -88,14 +89,15 @@ const REGISTERS = { offers: '/strategy/brands?tab=offers&state=proposed', assets
       </Tile>
       <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
       <template v-if="isWaiting">
-        <PageSection :title="word('mapping')" :subtitle="word('mappingNote')">
+        <!-- The columns were matched by their headings: they are read through where one is missing, and are one press away where all are there. -->
+        <FoldedPart :label="word('mapping')" :says="word('mappingNote')" :open="one.missing.length > 0">
           <form class="map" @submit.prevent="map">
             <FormFields v-model="mapping" :fields="fields" />
             <p v-if="one.missing.length > 0" class="note">{{ isolateFigures(word('missing', { columns: formatList(one.missing.map((column) => know.nameOf('columns', column)), locale) })) }}</p>
             <RefusalNote :reasons="refusals" />
             <div><UiButton type="submit" :loading="busy">{{ word('map') }}</UiButton></div>
           </form>
-        </PageSection>
+        </FoldedPart>
         <PageSection v-if="one.missing.length === 0" :title="word('rows')" :subtitle="word('rowsNote')">
           <template #actions><SegmentedTabs :model-value="state" :options="tabs" :aria-label="word('becomes')" @update:model-value="state = $event; page = 1" /></template>
           <DataTable :columns="columns" :rows="rows" row-key="line" :empty-text="word('noRows')">

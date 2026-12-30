@@ -35,16 +35,16 @@ const about = computed(() => formatFacts([countryName(one.value.country, locale.
 
 <template>
   <RecordState page :resource="site" :title="t('strategy.presence.missing')" :body="t('strategy.presence.missingBody')">
-    <StrategyPage v-if="one" :title="name" :subtitle="t('strategy.presence.site.subtitle')">
+    <StrategyPage v-if="one" :title="name">
       <template #actions>
         <OpenableLink class="way" :to="`/strategy/presence-advice?place=${one.id}`">{{ t('strategy.presence.site.advice') }}</OpenableLink>
         <LookNow :place="one.id" />
       </template>
-      <p class="about"><WebLink :address="one.address" /><span v-if="about">{{ about }}</span></p>
+      <p v-if="opened.id.value" class="about"><WebLink :address="one.address" /><span v-if="about">{{ about }}</span></p>
       <FindingRecord v-if="opened.id.value" :id="opened.id.value" @back="opened.close()" />
       <template v-else>
         <Gripping form="step" :rows="[232, 214]">
-          <template #lead="{ grips }"><SiteAnswers :site="one" :grips="grips" /></template>
+          <template #lead="{ grips }"><SiteAnswers :site="one" :grips="grips"><p class="about"><WebLink :address="one.address" /><span v-if="about">{{ about }}</span><span class="about__how">{{ t('strategy.presence.site.subtitle') }}</span></p></SiteAnswers></template>
           <template #beside="{ grips }"><WorstFinding :site="one.id" :grips="grips" /></template>
           <SiteSpeed :speed="one.speed" />
         </Gripping>
@@ -58,5 +58,6 @@ const about = computed(() => formatFacts([countryName(one.value.country, locale.
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.about__how { flex-basis: 100%; }
 .about { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>
