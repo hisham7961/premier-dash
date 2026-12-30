@@ -884,7 +884,7 @@ void main() {
 
       await page.tap('Record an assessment');
       await page.choose('Is it met?', 'Met');
-      await page.choose('Day it was looked at', 'OK');
+      await page.choose('Day it was looked at', 'Take this day');
       await page.enter('What was looked at and what was found', 'The certificate on the wall.');
       await page.tap('Save');
 

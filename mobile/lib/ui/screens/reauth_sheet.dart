@@ -46,7 +46,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../kit/kit.dart';
-import '../widgets/primitives.dart' show ProseText;
+import '../widgets/primitives.dart' show ProseText, readersEdge;
 
 /// Shows the prompt and reports whether the window reopened.
 ///
@@ -127,6 +127,7 @@ class _ReauthSheetState extends State<ReauthSheet> {
   final _passwordFocus = FocusNode();
 
   bool _useRecovery = false;
+  bool _isCovered = true;
   bool _busy = false;
 
   /// The reason the last attempt failed, in the server's own words where it gave one.
@@ -191,122 +192,97 @@ class _ReauthSheetState extends State<ReauthSheet> {
     final strings = Strings.of(context);
     final minutes = widget.windowMinutes;
 
-    return AboveKeys(
+    return SheetFrame(
+      isHeld: true,
+      title: strings('reauth.title'),
+      about: strings(widget.strong ? 'reauth.whyEachTime' : 'reauth.why'),
+      // The act of the sheet stands under the thumb and over the keys, in reach before and after the password is written.
+      acts: [
+        Act(
+          strings('app.cancel'),
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+        ),
+        Act(
+          strings('reauth.confirm'),
+          kind: ActKind.main,
+          sign: Signs.lock,
+          isUnderWay: _busy,
+          onPressed: _submit,
+        ),
+      ],
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
         children: [
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, Space.five, 18, Space.two),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(strings('reauth.title'), style: context.type.titleLarge),
-                  const SizedBox(height: Space.two),
-                  ProseText(
-                    strings(widget.strong ? 'reauth.whyEachTime' : 'reauth.why'),
-                    style: context.type.bodyMedium,
-                  ),
-                  if (widget.strong || minutes != null) ...[
-                    const SizedBox(height: Space.one),
-                    ProseText(
-                      widget.strong
-                          ? strings('reauth.oneAct')
-                          : strings.plural('reauth.window', minutes ?? 0),
-                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                    ),
-                  ],
-                  if (_failure case final why?) ...[
-                    const SizedBox(height: Space.three),
-                    Semantics(
-                      liveRegion: true,
-                      child: StateLine([Caution(title: why, news: News.critical, isGrave: true)]),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _password,
-                    focusNode: _passwordFocus,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: widget.twoFactorEnabled
-                        ? TextInputAction.next
-                        : TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: strings('reauth.password'),
-                      errorText: _fieldError('password'),
-                    ),
-                    onSubmitted: (_) => widget.twoFactorEnabled ? null : _submit(),
-                  ),
-                  if (widget.twoFactorEnabled) ...[
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _code,
-                      keyboardType: _useRecovery ? TextInputType.text : TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: _useRecovery
-                            ? strings('reauth.recoveryCode')
-                            : strings('reauth.code'),
-                        helperText: _useRecovery
-                            ? strings('reauth.recoveryHint')
-                            : strings('reauth.codeHint'),
-                        helperMaxLines: 3,
-                        errorMaxLines: 3,
-                        // Both names, because the server validates whichever field was sent and
-                        // a message under the wrong one would read as a second, mysterious fault.
-                        errorText: _fieldError(_useRecovery ? 'recovery_code' : 'code'),
-                      ),
-                      onSubmitted: (_) => _submit(),
-                    ),
-                    if (!widget.strong) ...[
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Act(
-                          _useRecovery ? strings('reauth.useCode') : strings('reauth.useRecovery'),
-                          kind: ActKind.plain,
-                          onPressed: _busy
-                              ? null
-                              : () => setState(() {
-                                  _useRecovery = !_useRecovery;
-                                  _code.clear();
-                                  _fieldErrors = const {};
-                                }),
-                        ),
-                      ),
-                    ],
-                  ],
-                ],
+          NamedField(
+            strings('reauth.password'),
+            wrong: _fieldError('password'),
+            child: TextField(
+              controller: _password,
+              focusNode: _passwordFocus,
+              obscureText: _isCovered,
+              autocorrect: false,
+              enableSuggestions: false,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: widget.twoFactorEnabled
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              decoration: InputDecoration(
+                fillColor: Ground.raised(context),
+                suffixIcon: IconButton(
+                  tooltip: strings(_isCovered ? 'auth.showPassword' : 'auth.hidePassword'),
+                  onPressed: () => setState(() => _isCovered = !_isCovered),
+                  icon: Icon(_isCovered ? Signs.eye : Signs.eyeOff, size: 20),
+                ),
+              ),
+              onSubmitted: (_) => widget.twoFactorEnabled ? null : _submit(),
+            ),
+          ),
+          if (widget.twoFactorEnabled)
+            NamedField(
+              strings(_useRecovery ? 'reauth.recoveryCode' : 'reauth.code'),
+              help: strings(_useRecovery ? 'reauth.recoveryHint' : 'reauth.codeHint'),
+              // Whichever of the two was sent is the one the server speaks of.
+              wrong: _fieldError(_useRecovery ? 'recovery_code' : 'code'),
+              child: TextField(
+                controller: _code,
+                keyboardType: _useRecovery ? TextInputType.text : TextInputType.number,
+                autocorrect: false,
+                textDirection: TextDirection.ltr,
+                textAlign: readersEdge(context),
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(fillColor: Ground.raised(context)),
+                onSubmitted: (_) => _submit(),
               ),
             ),
-          ),
-          // Under the thumb, and over the keys while they are up.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.four),
-            child: Row(
-              spacing: Space.two,
-              children: [
-                Act(
-                  strings('app.cancel'),
-                  kind: ActKind.plain,
-                  onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-                ),
-                Expanded(
-                  child: Act(
-                    strings('reauth.confirm'),
-                    kind: ActKind.main,
-                    sign: Signs.lock,
-                    isWide: true,
-                    isUnderWay: _busy,
-                    onPressed: _submit,
-                  ),
-                ),
-              ],
+          if (widget.twoFactorEnabled && !widget.strong)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                strings(_useRecovery ? 'reauth.useCode' : 'reauth.useRecovery'),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _useRecovery = !_useRecovery;
+                        _code.clear();
+                        _fieldErrors = const {};
+                      }),
+              ),
             ),
-          ),
+          // What names no field (locked after five tries, no connection) stands over the button it is the answer to.
+          if (_failure case final why?)
+            Semantics(
+              liveRegion: true,
+              child: StateLine([Caution(title: why, news: News.critical, isGrave: true)]),
+            ),
+          // What the press brings, beside it.
+          if (widget.strong || minutes != null)
+            ProseText(
+              widget.strong
+                  ? strings('reauth.oneAct')
+                  : strings.plural('reauth.window', minutes ?? 0),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
         ],
       ),
     );

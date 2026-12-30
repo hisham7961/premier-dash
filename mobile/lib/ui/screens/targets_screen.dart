@@ -406,6 +406,7 @@ class _Period extends StatelessWidget {
                         ? null
                         : ProseText(target.note!, style: context.type.bodySmall),
                     figure: Figure(_amountOf(target)),
+                    goesOn: true,
                     onTap: () => onOpen(target),
                   ),
               ],
@@ -491,11 +492,13 @@ class _TargetSheetState extends State<_TargetSheet> {
   }
 
   Future<void> _pickStart() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: DateTime.utc(2015),
-      lastDate: DateTime.utc(DateTime.now().year + 5, 12, 31),
+    final picked = await pickDay(
+      context,
+      title: Strings.of(context)('targets.startsIn'),
+      act: Strings.of(context)('targets.startsInTake'),
+      opensOn: _start,
+      first: DateTime.utc(2015),
+      last: DateTime.utc(DateTime.now().year + 5, 12, 31),
     );
 
     if (picked != null && mounted) setState(() => _start = picked);

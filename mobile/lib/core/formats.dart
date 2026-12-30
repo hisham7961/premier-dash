@@ -113,6 +113,12 @@ class Formats {
     return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
+  /// A day in a row of a list: without its year where that is the one that runs. The year would break the quiet line of the
+  /// row in two and say the same in every row; a day of another year keeps it.
+  String dayInList(String? iso) => _parse(iso)?.year == toBusiness(DateTime.now()).year
+      ? '$firstStrongIsolate${dateShort(iso)}$popDirectionalIsolate'
+      : date(iso);
+
   /// A month of the year by its number, as "April".
   String monthName(int month) => DateFormat('MMMM', locale).format(DateTime(2000, month));
 

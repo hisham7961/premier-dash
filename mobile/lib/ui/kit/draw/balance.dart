@@ -46,7 +46,12 @@ class Balance extends StatefulWidget {
     this.high = 150,
     this.hasReadout = true,
     this.opensOn,
+    this.waitsForFinger = false,
   });
+
+  /// What is drawn moves by itself from day to day and is no balance: its last day is not its answer. Until a finger is
+  /// on it, its highest day is read.
+  final bool waitsForFinger;
 
   /// The day that is read before a finger is on the drawing. The last one, unless what leads the page says it already.
   final int? opensOn;
@@ -76,7 +81,10 @@ class _BalanceState extends State<Balance> {
     final days = widget.days;
     final measure = widget.measure;
     final last = days.lastIndexWhere((one) => one.value != null);
-    final chosen = (_own ?? widget.opensOn ?? last).clamp(-1, days.length - 1);
+    final chosen = (_own ?? widget.opensOn ?? (widget.waitsForFinger ? -1 : last)).clamp(
+      -1,
+      days.length - 1,
+    );
     final day = chosen < 0 ? null : days[chosen];
     final names = widget.names;
     final moves = names != null && days.any((one) => one.came != null || one.went != null);
@@ -96,8 +104,10 @@ class _BalanceState extends State<Balance> {
         Drawing(
           says: widget.says,
           rows: last < 0 ? const [] : [for (final one in days) (one.said(strings), row(one))],
-          readout: !widget.hasReadout || day == null
+          readout: !widget.hasReadout
               ? null
+              : day == null
+              ? Readout.atRest(context, days, measure)
               : Readout(
                   day.said(strings),
                   day.value == null

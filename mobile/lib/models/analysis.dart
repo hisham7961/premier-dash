@@ -418,6 +418,7 @@ class StatisticsPanelInfo {
     required this.autoGrain,
     this.grain,
     this.limit,
+    this.sort,
   });
 
   final String id;
@@ -432,6 +433,15 @@ class StatisticsPanelInfo {
   final bool autoGrain;
   final String? grain;
   final int? limit;
+
+  /// The figure its rows are ranked by, where that is not the first one it shows.
+  final String? sort;
+
+  /// The figure its order is made by, or null where its rows are a course and stand in the order of time.
+  String? get orderedBy => dimensions.isEmpty ? null : sort ?? metrics.firstOrNull;
+
+  /// Whether the order can be read off the figure its rows show first.
+  bool get isRankedByFirst => orderedBy == null || orderedBy == metrics.firstOrNull;
 
   String name(bool arabic) => arabic && labelAr.isNotEmpty ? labelAr : label;
 
@@ -450,6 +460,7 @@ class StatisticsPanelInfo {
     autoGrain: node['auto_grain'] == true,
     grain: node['grain'] as String?,
     limit: node['limit'] as int?,
+    sort: node['sort'] as String?,
   );
 }
 

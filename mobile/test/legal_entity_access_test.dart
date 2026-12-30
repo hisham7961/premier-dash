@@ -107,7 +107,7 @@ Future<void> _choose(LegalScreen page, String label, DateTime day) async {
     find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
     '${'${day.month}'.padLeft(2, '0')}/${'${day.day}'.padLeft(2, '0')}/${day.year}',
   );
-  await page.tap('OK');
+  await page.tap('Take this day');
 }
 
 void main() {

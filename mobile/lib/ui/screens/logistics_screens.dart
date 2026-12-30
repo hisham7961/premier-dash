@@ -126,7 +126,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           name: payment.partner ?? payment.name,
           about: formats.facts([
             if (payment.partner != null) payment.name,
-            formats.date(payment.date),
+            formats.dayInList(payment.date),
             if (!payment.isInbound) strings('payments.outbound'),
           ]),
           // Three states. A payment Odoo never classified is not a payment that is not a transfer, and the mark

@@ -318,6 +318,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                                 'when': formats.dateTime(setup.lastRunAt),
                               }),
                           ]),
+                          goesOn: true,
                           onTap: () {
                             final entry = everyReport
                                 .where((r) => r.id == setup.report)

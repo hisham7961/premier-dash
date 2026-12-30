@@ -81,6 +81,25 @@ void main() {
       );
     });
 
+    test('a refusal without words of the server is said in words and not as a number', () async {
+      final client = ApiClient(
+        baseUrl: 'https://example.test/api/v1',
+        readToken: () async => 'token',
+        inner: MockClient((_) async => http.Response('<html></html>', 405)),
+      );
+
+      await expectLater(
+        client.post('/admin/users'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            allOf(isNot(contains('405')), Strings(Locale(client.locale))('state.errorBody')),
+          ),
+        ),
+      );
+    });
+
     test('an ordinary 403 is not mistaken for a cold window', () async {
       final client = ApiClient(
         baseUrl: 'https://example.test/api/v1',
