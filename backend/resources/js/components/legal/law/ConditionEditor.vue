@@ -59,10 +59,9 @@ const remove = (at) => props.node.parts.splice(at, 1);
 
 <style scoped>
 .group { display: grid; gap: var(--space-3); }
-.nobody { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.nobody { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .parts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.part { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.part .part { background: var(--bg); }
+.part { padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--corner-inner); }
 .part__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
 .part__not { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: var(--type-1); color: var(--text); cursor: pointer; }
 .part__not input { width: 16px; height: 16px; accent-color: var(--brand-fill); }

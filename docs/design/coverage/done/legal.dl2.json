@@ -183,6 +183,10 @@
       "part:legal/crossBorder/TradedLines": {
         "words": "amounts with their length, a span hatched, reasons once",
         "looked": "dl2 with books and without"
+      },
+      "part:legal/crossBorder/AmountBar": {
+        "words": "an amount as a length, a span hatched, nothing where there is no figure",
+        "looked": "dl2 on two companies, both themes"
       }
     }
   },
@@ -915,6 +919,53 @@
       "part:legal/law/TryRule": {
         "words": "A part of the sheet; its answer stands beside a line and in no box",
         "looked": "dl2, in the pictures"
+      }
+    }
+  },
+  "web:legal.rule.write": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What will this rule say once it is saved, and what does it still want?",
+      "leads": "the rule read out in words as it stands so far, beside the boxes it is written in, with what is still needed named under it",
+      "why": "The form was a column of boxes with half the page empty, and what was missing was said only after a refusal. The rule now stands beside its boxes in words and changes with every choice: whom it reaches, what it gives, for which days, which cases it has to pass. A condition or a group that is not finished is an open line. The notes nobody has to write are folded."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:ConditionEditor.node.op": {
+        "words": "whether all or one of the conditions must hold, said again in the rule beside it",
+        "looked": "dl2 added a group and a condition at 1440"
+      },
+      "dialog:legal.law.caseOf": {
+        "words": "what happens, what is known, what the rule should say",
+        "looked": "dl2 opened it from 'Add a case' in English"
+      },
+      "dialog:legal.law.lookAt": {
+        "words": "the three things that decide what is looked at",
+        "looked": "dl2 opened it on people employed, in Arabic"
+      },
+      "form:WriteRulePage": {
+        "words": "six parts on one sheet, required first, notes folded, saving beside the rule as it reads",
+        "looked": "dl2 on a draft and on a new rule, 1440 and 390; not saved"
+      },
+      "part:legal/law/CasesEditor": {
+        "words": "the cases bare on the sheet, their expected answers in the rule beside",
+        "looked": "dl2 opened a new case"
+      },
+      "part:legal/law/ConditionEditor": {
+        "words": "each condition a ring, a group in a ring of its own",
+        "looked": "dl2 added both"
+      },
+      "part:legal/law/RuleSoFar": {
+        "words": "the rule in words while it is written",
+        "looked": "dl2 with a full draft and with nothing"
+      },
+      "part:legal/law/SaidConditions": {
+        "words": "conditions read out, unfinished ones open",
+        "looked": "dl2 added an empty condition and an empty group"
       }
     }
   },

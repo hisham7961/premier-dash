@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35460,
-    "web_count": 32674,
+    "count": 35461,
+    "web_count": 32675,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -15246,6 +15246,7 @@
         "legal.law.shortNameHint",
         "legal.law.shouldSay",
         "legal.law.shownBelow",
+        "legal.law.soFar",
         "legal.law.stepBack",
         "legal.law.stepNext",
         "legal.law.stepOf",

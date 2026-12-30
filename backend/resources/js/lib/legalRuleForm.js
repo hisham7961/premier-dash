@@ -5,9 +5,10 @@
  * asked for here that a rule cannot hold. Nobody types the rule itself.
  */
 import { countryName, countryOptions } from './countries.js';
-import { openWith } from './formFields.js';
+import { formatDate, formatList } from './format.js';
+import { openWith, shownFields } from './formFields.js';
 import { months, offered } from './legalLaw.js';
-import { said } from './legalDuty.js';
+import { inOneLine, said } from './legalDuty.js';
 
 const CURRENCY = 'currency';
 const LISTS = ['set', 'ordered_set'];
@@ -371,6 +372,36 @@ let made = 0;
 const key = () => { made += 1; return made; };
 
 /** A condition with nothing in it yet, and a group of them. */
+/**
+ * What boxes hold, as somebody would read it: `[{ key, label, text }]`, only of those that are asked now and hold something. A choice
+ * reads as its words, a day as a day. A list whose words have changed since says what it holds.
+ */
+export function heldInWords(fields, values, { t, locale }) {
+    const worded = (field, one) => {
+        const options = typeof field.options === 'function' ? field.options(values) : field.options;
+
+        return options?.find(({ value }) => String(value) === String(one))?.label ?? String(one);
+    };
+    const textOf = (field) => {
+        const held = values[field.key];
+        if (typeof held === 'symbol') return '';
+        if (field.type === 'both' || field.type === 'bothLong') return (locale === 'ar' ? values[`${field.key}_ar`] || held : held || values[`${field.key}_ar`]) ?? '';
+        if (field.type === 'rows') return (held ?? []).map((row) => inOneLine(heldInWords(field.of, row, { t, locale }).map(({ label, text }) => t('legal.law.pair', { label, value: text })), locale)).filter(Boolean).join('; ');
+        if (Array.isArray(held)) return formatList(held.map((one) => worded(field, one)), locale);
+        if (held === null || held === undefined || held === '') return '';
+        if (field.type === 'yes_no') return t(held === 'yes' || held === true ? 'app.yes' : 'app.no');
+        if (field.type === 'date') return formatDate(held, locale);
+
+        return worded(field, held) + (field.type === 'share' || field.type === 'percent' ? '%' : '');
+    };
+
+    return shownFields(fields, values).map((field) => ({ key: field.key, label: field.label, text: textOf(field) })).filter(({ text }) => text);
+}
+
+/** One condition read out: what it looks at, how it stands to what, and the value. That it compares goes without saying. */
+export const leafInWords = (fields, values, words) => heldInWords(fields, values, words)
+    .filter(({ key }) => !(key === 'op' && values.op === 'compare')).map(({ text }) => text).join(' ');
+
 export const emptyLeaf = () => ({ key: key(), leaf: true, not: false, held: {} });
 export const emptyGroup = (op = 'any') => ({ key: key(), op, not: false, parts: [] });
 

@@ -8522,6 +8522,7 @@ export default {
             taxOn: 'On an amount of',
             taxComesTo: 'The tax should come to',
             saveDraft: 'Save the draft',
+            soFar: 'The rule so far',
             saveDraftNote: 'A draft applies to nobody. On its own page you name the text it rests on, and ask for it to be approved.',
         },
         source: {
