@@ -32,6 +32,17 @@
       "on": "2026-12-30"
     }
   },
+  "part:ui/FirstShape": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "why": "New: at the foot of an empty page lies the outline of what will stand there, one of nine shapes, without a word or a figure, fading towards the edge; hidden from whoever is read to"
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
+  },
   "part:ui/StateScene": {
     "rethought": {
       "by": "dp0",

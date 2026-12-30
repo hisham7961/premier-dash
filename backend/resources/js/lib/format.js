@@ -285,7 +285,7 @@ function joined(items, locale, how) {
     try {
         const list = new Intl.ListFormat(locale, how).format(clean);
 
-        return clean.length > 1 && list.startsWith('\u2068') ? `\u200f${list}` : list;
+        return locale === 'ar' && clean.length > 1 && list.startsWith('\u2068') ? `\u200f${list}` : list;
     } catch {
         return clean.join(', ');
     }
