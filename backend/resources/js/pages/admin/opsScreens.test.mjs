@@ -15,6 +15,11 @@ import { openPage } from '../../testing/openPage.mjs';
 const errors = readFileSync(fileURLToPath(new URL('./ErrorsPage.vue', import.meta.url)), 'utf8');
 const integrations = readFileSync(fileURLToPath(new URL('./IntegrationsPage.vue', import.meta.url)), 'utf8');
 
+/* What is held for one service, and its next step, are parts of that page and are held to the same. */
+const part = (name) => readFileSync(fileURLToPath(new URL(`../../components/access/${name}.vue`, import.meta.url)), 'utf8');
+const serviceHeld = part('ServiceHeld');
+const serviceNext = part('ServiceNext');
+
 const templateOf = (source) => source.slice(source.indexOf('<template>'));
 
 test('the fault explorer asks for a reason before it silences a fault', () => {
@@ -99,14 +104,14 @@ test('the services screen never renders a stored key, only its last four', () =>
      * render four characters and a gap — and a screen that seeded its input from the payload would
      * teach whoever reads it that the key is retrievable.
      */
-    const template = templateOf(integrations);
+    const template = [integrations, serviceHeld, serviceNext].map(templateOf).join('\n');
 
     assert.ok(
         !/provider\.secret\b|\.secret_value|public_config\.secret/.test(template),
         'the template reaches for a key the server does not return',
     );
 
-    assert.match(integrations, /provider\.secret_last_four/, 'nothing says which key is stored');
+    assert.match(serviceHeld, /provider\.secret_last_four/, 'nothing says which key is stored');
     assert.match(integrations, /secret: ''/, 'the draft seeds its key box from somewhere');
 });
 
@@ -133,7 +138,7 @@ test('saving, enabling and privacy are three requests, not one', () => {
     }
 
     // And enabling is not reachable until a key is stored, which is the server's own rule.
-    assert.match(integrations, /v-for="provider in providers\.filter\(\(one\) => one\.is_configured\)"[\s\S]*?<div class="acts">\s+<UiSwitch\s+:model-value="provider\.is_enabled"/);
+    assert.match(templateOf(serviceNext), /<UiButton v-if="!service\.isSetUp"[\s\S]*?<template v-else>[\s\S]*?<UiSwitch :model-value="service\.isOn"/);
 });
 
 test('the screen reads the privacy policy off the payload and defaults nothing on', () => {
@@ -141,7 +146,7 @@ test('the screen reads the privacy policy off the payload and defaults nothing o
      * Every switch is off until the owner says otherwise, and the screen must not invent an `?? true`
      * for a field a provider has not got — which would draw a widening switch as already on.
      */
-    assert.match(integrations, /Boolean\(provider\.privacy_policy\?\.\[field\]\)/);
+    assert.match(serviceHeld, /Boolean\(provider\.privacy_policy\?\.\[field\]\)/);
     assert.ok(
         !/privacy_policy\?\.\[field\] \?\? true|privacy_policy\[field\] \|\| true/.test(integrations),
         'a privacy switch falls back to on',
@@ -159,7 +164,7 @@ test('a switch that widens what leaves the platform says what it would send', ()
         );
     }
 
-    assert.match(templateOf(integrations), /privacyWhat\.\$\{?field\}?|privacyWhat\.\$\{field\}/);
+    assert.match(templateOf(serviceHeld), /privacyWhat\.\$\{?field\}?|privacyWhat\.\$\{field\}/);
 });
 
 test('the three readiness states are reported separately', () => {

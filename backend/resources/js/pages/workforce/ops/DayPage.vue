@@ -95,6 +95,7 @@ const hasTomorrow = computed(() => day.value.tomorrow !== null && day.value.tomo
 .day { display: flex; flex-direction: column; gap: var(--space-2); }
 .day > * { min-width: 0; }
 .which { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+@media (min-width: 1240px) { .which { flex-wrap: nowrap; } .which > button { flex: none; white-space: nowrap; } }
 .which__day { flex: 1 1 10rem; max-inline-size: 11rem; white-space: nowrap; }
 @media (max-width: 640px) { .which { flex-wrap: nowrap; inline-size: 100%; } .which__day { min-inline-size: 0; } .which:has(> :nth-child(4)) { flex-wrap: wrap; } }
 .many { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
