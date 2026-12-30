@@ -184,12 +184,13 @@ export function useLifecycleActs() {
 
     /* ── Taking over another company, or being taken over ──────────────────────────────── */
 
-    const succeed = (structures) => dialog.ask(async () => {
+    /** @param {() => void} write opens the form of the decision it needs, where none is on record */
+    const succeed = (structures, write) => dialog.ask(async () => {
         await ready();
         const decided = decision(({ kind }) => kind === 'reorganisation', { required: true });
 
         if (decided.length === 0) {
-            return { title: t('legal.succession.add'), body: t('legal.succession.decideFirst'), action: t('app.close'), said: '', send: () => null };
+            return { title: t('legal.succession.add'), body: t('legal.succession.decideFirst'), action: t('legal.decision.write'), said: '', send: () => null, after: () => queueMicrotask(write) };
         }
 
         return {

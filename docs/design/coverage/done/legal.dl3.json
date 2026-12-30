@@ -4,6 +4,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "On a phone it begins from the contract already in the register, from which party, value and dates are taken, then the template and the name; the foot tells that what is not recorded stays open and is said by name."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The contract in the register is asked before the template, for the other party, the value and the days are taken from it and need not be typed.",
+      "question": "For which contract is the draft written?",
+      "leads": "The contract in the register, from which the rest is taken"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.contractText.begin.template": {
@@ -11,6 +22,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Kind and language, both names, and whether to begin from the usual headings, already answered yes; the foot tells what a template is for once approved."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Kind and language come first because they decide which template a draft is offered later; the usual headings are offered already chosen, and nobody starts from a blank page.",
+      "question": "What kind of contract are these words for?",
+      "leads": "The kind of contract, required before anything else"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.attach": {
@@ -18,6 +40,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "What it proves, what is attached and its copy in the archive follow one another; opened on a phone in dark, with the act at the foot and a line saying only what is already kept can be attached."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What it proves is asked before the paper, since the file of an agreement lacks a kind of proof and not a document.",
+      "question": "What do we hold that proves this agreement?",
+      "leads": "What the paper is to prove"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.change": {
@@ -25,13 +58,30 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Name across the top, then party, role, amount, rate and days in threes, all filled as they stand; the foot tells that the figures are worked out again."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The terms as they stand, in the order in which they are read on the page, so that a correction touches one of them and leaves the rest.",
+      "question": "Which of the terms was written down wrong?",
+      "leads": "The name of the agreement, then the terms as they stand"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.detachTitle": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "A black act and not a red one, rightly: only the tie goes, and the sentence says the paper or the bill stays where it is."
+      "why": "What is taken off is named with what it was to prove, and the sentence says the paper itself stays; so the act is black and not red.",
+      "question": "Is this the proof that does not belong here?",
+      "leads": "The proof and what it was attached for"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.enter": {
@@ -39,6 +89,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Drawn or repaid, the day set to today, the amount with its currency in the label, a note; it says this is a record of what happened and no entry in the books."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What happened under the agreement, its day and its amount, no more, with the currency in the label because an agreement has one.",
+      "question": "What was drawn or paid under it, and when?",
+      "leads": "What happened: drawn or repaid"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.record": {
@@ -46,13 +107,69 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The kind stands first and the fields under it are those of a loan when a loan is chosen, in threes with long words full width; the foot stays put and says that nothing is posted, invoiced or paid."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The kind is asked first and decides what follows: a loan asks for rate and days, a service for its price. The figures are worked out from these terms, which the foot says.",
+      "question": "What was agreed between two entities, and with whom?",
+      "leads": "The kind of agreement, which decides the fields under it"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.agreement.removeTitle": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Two lines and a red Take out: the figures change without the entry, and the audit trail keeps that it was there."
+      "why": "The entry that goes stands named under the title, with its day and its amount, because an agreement holds several drawn on different days. Red, for the figures change without it.",
+      "question": "Is this the entry that should not be there?",
+      "leads": "The entry itself, its day and its amount"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.ledger.pairTitle": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The entry that has no match is named with its number, its day and its amount, and right under it the one entry of the other side is chosen. Nobody ties two amounts together from memory.",
+      "question": "Which entry of the other side is this one?",
+      "leads": "Our entry with its number, its day and its amount"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.ledger.unpair": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Both entries that were tied stand under the title, ours and theirs, since a register of pairs looks alike line after line; the sentence says that only the tie goes.",
+      "question": "Are these the two entries that do not belong together?",
+      "leads": "Both entries, ours over theirs"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.crossBorder.link.approve": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The two companies are named over the purpose the link was asked for, for that is what is being agreed to; what a link does not do follows in the sentence.",
+      "question": "May these two companies be read side by side?",
+      "leads": "The names of the two companies over the purpose"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.link.ask": {
@@ -60,13 +177,30 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Two companies and the purpose, no more; the foot says that somebody else approves and that a link joins no accounts."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Two companies and what the link is for. The purpose is required because it is what somebody else reads when they approve.",
+      "question": "Which two companies are to be read side by side, and what for?",
+      "leads": "The first of the two companies, already the one that is open"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.link.revoke": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "One reason is asked and the act is red; what stops from the next reading on stands beside it."
+      "why": "The two companies and the purpose stand over the reason that is asked, so that nobody ends the link of another pair; red, because the comparison stops with the next reading.",
+      "question": "Why should these two no longer be compared?",
+      "leads": "The names of the two companies whose link ends"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.party.addFact": {
@@ -74,6 +208,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Kind, country and day first, the copy and what it was checked against after them, each with the sentence that says what happens when it is left empty."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Kind, country and day are what a tax question turns on; the paper and what it was checked against say what follows from leaving them empty.",
+      "question": "What do we know of this party that a tax rule turns on?",
+      "leads": "The kind of fact: where it is resident, what it is"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.party.correct": {
@@ -81,6 +226,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The entry of a party opens filled in, contact and reason of the relation in reach, what may be added folded under one line; the foot says that a name alike proves nothing."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The declaration opens as it stands, the five things every party has in sight and what can be added behind one line that names it.",
+      "question": "What was declared wrong about this party?",
+      "leads": "The name of the party as it was declared"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.crossBorder.withhold.work": {
@@ -88,69 +244,134 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Day of payment and amount before tax, with a line saying what an empty amount uses; the foot names where the rate comes from and that nothing is paid or filed."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The day decides the rate, so it is asked first; an amount left empty takes what the agreement came to, and the foot says nothing is paid or filed.",
+      "question": "How much tax is held back when this is paid?",
+      "leads": "The day of the payment, which decides the rate"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.askTitle": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Tells that the second person reads it as it stands now and that a change after this needs a new request, beside the act itself."
+      "why": "What the second person is asked to read is named, and the foot says that they read it as it stands now, so whoever asks knows a later change needs a new request.",
+      "question": "Is this decision ready to be read by somebody else?",
+      "leads": "The title of the decision that is handed over"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.back.proof": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "The reason has room for a sentence, and the foot tells the answer is kept with it although it proves nothing any more."
+      "why": "The authority is named with what it answered and on which day, since a decision can carry several answers; the reason follows and a second person has to agree.",
+      "question": "Why does this answer of the authority no longer count?",
+      "leads": "The authority with what it answered and when"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.back.title": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "A reason and a request; on a phone the sentence under it says the decision is kept as taken back, with the reason, and that a second person has to agree."
+      "why": "The decision that is taken back is named with its kind; the reason has room for a sentence, and the act asks a second person and does not do it at once.",
+      "question": "Why is this decision taken back?",
+      "leads": "The title of the decision that is taken back"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.discard": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Red act, one sentence: a draft decides nothing, so only its words are lost. Enough and no more."
+      "why": "The draft is named with its kind, and one sentence says that only its words are lost. Nothing else is asked, for a draft decides nothing.",
+      "question": "May this draft go for good?",
+      "leads": "The title of the draft over its kind"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.led.title": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "A single choice, what the decision led to, with a line saying it may be a planned company, a place or a registration; dark is as clear as light."
+      "why": "The decision is named, and one choice gathers the planned companies, the places and the registrations it can have led to, in place of three forms.",
+      "question": "What came of this decision to expand?",
+      "leads": "The title of the decision, then the one choice of what it led to"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.proof.title": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "One column in the order the certificate is read: what was done, by whom, when, whether it had to be registered, the paper; it counts only once a second person has checked."
+      "why": "The decision is named, then the certificate is followed from top to bottom: what was done, by whom, when, and whether it had to be registered at all.",
+      "question": "What did the authority do about this decision?",
+      "leads": "The title of the decision, then what the authority did"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.recordTitle": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Opened on an approved draft: it cannot be edited from then on, and what can still be done, replace or take back, is said beside the black act."
+      "why": "The decision that goes on record is named, because from here it can only be replaced or taken back; the sentence says so before the act.",
+      "question": "Does this decision go on record as it stands?",
+      "leads": "The title of the decision that was approved"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.replaced.title": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Asks only why; the foot says which one gives way, that it can still be read and that it stands no longer."
+      "why": "The older decision is named, the one that gives way, because the page behind the form shows the newer one; only the reason is asked.",
+      "question": "Why does the older decision give way?",
+      "leads": "The title of the older decision"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.request.*": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "What a second person agreed to is carried out from here: who agreed and what no longer holds stand in one line beside the red act."
+      "why": "What was agreed to is carried out from here, so the form names the decision, or the authority and its answer, and asks for nothing that was already said in the request.",
+      "question": "Is what a second person agreed to carried out now?",
+      "leads": "The decision or the answer that was agreed about"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.decision.write": {
@@ -158,6 +379,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Kind first, since it decides the rest; dates and choices in threes, long words full width, and the foot stays put saying it remains a draft until a second person agrees."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The kind is asked first and brings its own fields, so a dividend and a new director share one form without either seeing the fields of the other.",
+      "question": "What was decided, by whom and when?",
+      "leads": "The kind of decision"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.document.upload.newer": {
@@ -165,6 +397,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The place for the file is the whole of it, size and kinds beneath; details are folded, since they are read from the file."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The file alone is enough, because kind, days and numbers are read from it; the details wait behind one line for whoever knows better.",
+      "question": "Where is the newer version of this paper?",
+      "leads": "The place to choose or drop the file"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.governance.kind.*": {
@@ -172,6 +415,30 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Headed by the kind itself, change of a director in the one opened, with what the draft holds; fields left empty are folded under a line that names them."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Headed by the kind and filled with what the draft holds, since the kind cannot be changed any more once a draft was begun.",
+      "question": "What in this draft is to be written otherwise?",
+      "leads": "The kind of the decision as the title, its name in two languages under it"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.record.companies.confirm": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The company in Odoo is named, and quietly under it how it is connected: that is the one thing somebody vouches for here, before any figure is read from its books.",
+      "question": "Are the two really one company?",
+      "leads": "The name of the company in Odoo that is vouched for"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.companies.link": {
@@ -179,27 +446,56 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "One choice of the company in Odoo, and under it that a second person confirms before any figure is read."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One choice, and beneath it why the list may be empty: every company in Odoo may belong to a legal entity already. Confirming is a step of its own.",
+      "question": "Which company in Odoo is this legal entity?",
+      "leads": "The one choice of a company in Odoo"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.companies.undo": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "Asks why and says that the figures stop here and nothing changes in Odoo; the act is red and apart from cancel."
+      "why": "The company that is separated is named with its connection, a reason is asked, and the foot says that its figures stop here and that nothing changes in Odoo.",
+      "question": "Why is this company in Odoo not this entity?",
+      "leads": "The name of the company that is separated"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.end.title": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "The last day it held and the source, with the promise that the entry stays for its time; small enough to be read in one look."
+      "why": "The fact is named with its kind over the last day it held, so that ending a licence and ending an address cannot be confused; the foot promises that it stays for its time.",
+      "question": "What was the last day this was so?",
+      "leads": "The fact that ends, with its kind under it"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.never.title@useRecordActs": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "The title says it was never true, the foot tells when to end an entry instead, and only the act itself is red."
+      "why": "What was never true is named with its kind. The foot says when to end an entry instead, which is the mistake people make here, and the act alone is red.",
+      "question": "Why was this never so?",
+      "leads": "The fact that is set aside, with its kind under it"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.particulars.change": {
@@ -207,6 +503,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Names at full width, the rest in threes, the form scrolling under a foot that says a change needs its decision and a mistake only its reason."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Both names at full width, the numbers in threes, and a foot that tells a change, which needs its decision, from a mistake, which needs a reason.",
+      "question": "What about the company itself changed?",
+      "leads": "The two answers to what happened, a change or a mistake"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.particulars.fillIn": {
@@ -214,13 +521,30 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "For the planned company in dark: only what is missing is asked, seven fields in rows of three, and since when it is so."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Only what a planned company still lacks is asked, not the whole sheet again, together with the day from which it holds.",
+      "question": "What does this planned company still lack?",
+      "leads": "The first field nobody has filled in yet"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.place.close": {
-    "judged": {
-      "by": "judge-dl3",
+    "rethought": {
+      "by": "dl3",
       "on": "2026-12-30",
-      "words": "The closing day is filled in with today, document and source under it with what to write there; the foot says that the place stays for the time it was open."
+      "why": "The place is named, for a company has several, and the closing day opens with today; document and source follow with what to write in them.",
+      "question": "On which day was this place closed?",
+      "leads": "The name of the place that closes"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.place.title": {
@@ -228,6 +552,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "A place of work on a phone: a sheet with one field under the other, the marks of what must be filled in, and the act held at the foot while the form is scrolled."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Kind, place and country lead, for they decide whose rules hold there; the store in Odoo ties the place to its stock and may stay empty.",
+      "question": "Where else does the company work from?",
+      "leads": "The kind of place, which decides the licences it needs"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:legal.record.registration.title": {
@@ -235,6 +570,69 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Kind, number and standing in one row, place and days in the next, how often it files in the third; what is not proven may stay empty and it says so."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What it is registered for, the number and the standing open the form; how often it files is left empty where nobody has established it, and the hint says so.",
+      "question": "With whom is the company registered, and under which number?",
+      "leads": "What it is registered for"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.shared.confirmTitle": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One title for whatever is confirmed, and under it the record itself in its own words. What it was checked against is asked for, since only confirmed records answer a question.",
+      "question": "Was this checked, and against what?",
+      "leads": "The record that is confirmed, in its own words"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.shared.endTitle": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What ends is named, the last day opens with today, and the foot says it stays on the register for the time it held. Used for a party, a fact, a presence and what is sold.",
+      "question": "Until which day did this hold?",
+      "leads": "The record that ends, in its own words"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.shared.refuseTitle": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The record that is refused is named over the reason, because a refusal is read later by whoever recorded it; the reason is asked and not offered.",
+      "question": "Why is this record not right?",
+      "leads": "The record that is refused, in its own words"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useDecisionActs.noticed": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What was registered but did not reach the company's own record is told in the words of the server, a sentence each, under the name of the act that was just done, with one way out.",
+      "question": "What did not follow from what was just registered?",
+      "leads": "The first sentence of the server: whether the record of the company changed"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:useRecordActs.addFact": {
@@ -242,6 +640,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Seen for directors in dark and for what a company does not have in Arabic: the fields a subject has stand in threes, document and source under them at full width."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One form for every fact of a company, built from what the kind declares: its own fields first, then the day it began, the document and the source.",
+      "question": "What is newly known about the company?",
+      "leads": "The first field its kind declares, a name or a sum"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:useRecordActs.changeFact": {
@@ -249,6 +658,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Two large choices, it changed or it was written down wrong, each saying what becomes of the entry before; the day follows and the rest is folded away."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What happened is asked before anything can be typed, because a change and a mistake leave the earlier entry in two different states. The rest is what stands today.",
+      "question": "Did this change, or was it written down wrong?",
+      "leads": "The two answers to what happened, each with what becomes of the earlier entry"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:useRecordActs.changePlace": {
@@ -256,6 +676,17 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Headed by the name of the place that is changed, so two stores are not mixed up; kind and place are filled in and the address waits behind one line."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Headed by the name of the place and led by what happened to it, a change or a mistake, with today's particulars under it and the rest behind one line.",
+      "question": "What about this place changed?",
+      "leads": "The name of the place as the title"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "dialog:useRecordActs.changeRegistration": {
@@ -263,6 +694,43 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Opened for the chamber, the trade register and the tax on sales: each headed by its own name with its number and days in place and the same two choices of what happened over them."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Headed by the registration itself, with the same question of what happened as every other change to a company, so it is learned once.",
+      "question": "What about this registration changed?",
+      "leads": "The name of the registration as the title"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:ActRegister": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The kind of decision narrows the register in the head of the piece it narrows. It stands only where a register holds more than one kind.",
+      "question": "Which kind of decision am I looking for?",
+      "leads": "The kind that is chosen, all kinds to begin with"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:DeclaredField": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One choice of a form the server declares, drawn like every other choice of the centre; its options and its name come with the declaration, and nothing here knows a field by name.",
+      "question": "Which of these holds here?",
+      "leads": "The chosen option, or the word to choose where nothing is"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "filter:DocumentFields": {
@@ -270,6 +738,127 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Search and kind stand open over the register on a wide screen, the other choices behind one button; on a phone it folds to the search and a round button beside it."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Search and kind are what a paper is looked for by and stay in sight; the six others wait behind one button that counts how many of them are in use.",
+      "question": "Which papers am I looking for?",
+      "leads": "The search over title, number and words"
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/AnswerLead": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The one large answer of a page that is not itself a record: label, figure, what makes it so beside it and the drawing under both, with room for the piece that grips its corner."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/ApprovalStep": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Says in one place which step of a second person's approval comes next, asking, waiting or carrying out, so that every page of the centre words it alike."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/ApprovalsLink": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The way to where a request is decided, drawn as a link only for whoever may open it; an adviser from outside reads the same words without one."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/BoxedRegion": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The plain ground and the inner distance for facts and sentences that are no list. A table is not put in one, because it brings its own."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/CountList": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Counts under each other, each a way to what it counted; one that is nought keeps its place and loses its colour, for it says that nothing of the kind waits."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/DatedRecords": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What was recorded, for how long and who stands behind it, a line each, with the acts at the end of the line they belong to; the form names the same line again."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/DayLead": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "A day with the weight of a figure and how far off it is under it, because what comes first in this centre is mostly a deadline and not an amount."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/Desk": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Long papers in the wide column and short ones beside them, each column with heights of its own, so that opening one paper pushes only what lies under it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/EachCompany": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "A row a company with its own counts, each a way to what it counted, and a line under each count beside the longest of its column. No sum, for each answers for itself."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/FindingRows": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What is asked for, how it stands and what was found, as rows and not a table, because the third part is a sentence and goes under the other two on a phone."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/LifeSpan": {
@@ -277,6 +866,37 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "From first day to last with today as a post; seen running, late, and closed early, where the days not used are hatched. Both ends keep their dates at phone width."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The days of a paper as one band, for how much of it is left is seen before a date is read; what was closed early is hatched and not late."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/NoneIn": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The companies with nothing to count are named together in one line, each still a way to its own list, in place of a row of noughts for each."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/Paper": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One matter of a record on one piece, its name and its acts in the head; rows and tables lie on it without a ground of their own, so no box stands in a box."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/QuoteText": {
@@ -284,6 +904,26 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The words of the paper in marks that fit their own language, page and line quietly under them; where the words are read elsewhere only the place is left."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "Words of a paper are always a quotation, in the marks of their own language, with page and line under them so that they can be found again."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/ReadList": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "A paper that is read clause by clause keeps one measure down the page, and its rows share the line between what is said and what is quoted."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/ReadRow": {
@@ -291,6 +931,15 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "What was read on one side, the passage it was read from on the other and the acts at the end; without a passage the name has the row to itself."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The clause keeps the wide column because it is what is read; its name, how sure anybody is and the acts stand before it in the narrow one."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/RecordLead": {
@@ -298,6 +947,92 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "One head for a record: name, one answer, what bears on it, a drawing under them and the next step gripping its corner. Seen with a number, a date, a sum and words, and on a phone with the answer before the acts."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "A record opens with one piece: its name, the one answer it is opened for, what makes it so, and in the corner the next step, lime where the reader has to take it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/ReportLink": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The way from a register to its report, which brings the companies read here into view there first. A company that is only planned has none and is offered none."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/WaitingChanges": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What was asked for and holds nothing yet, with what it would make different and who asked, beside the thing it would change; the decision itself is taken in the request."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/DeclaredForm": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "A form drawn from what the server declares and refused in its words: a sentence about a field stands beside it, any other over the acts, and no rule is kept twice."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/FoldedRow": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One thing of a list that opens where it stands: its name and its state are read closed, and the rest is there on a press without leaving the list."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/compliance/ListedMark": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "That a party was confirmed to be on a sanctions list stands wherever its name stands, with who confirmed it and as whom, and leads to the open risk."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/AnswerBlock": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The answer, how far it is settled and whose it is to settle; the rules that were asked wait behind a line. Not asked, no answer and needs a person say three different things."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/crossBorder/CrossBorderTabs": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The pages about business across borders in the order of their use, with those that have no room behind one word on a phone."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/documents/DayDialog": {
@@ -305,6 +1040,15 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "One day and nothing else, in the smallest window; the act stays grey until a day is there. Seen from the time a file is kept."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One day is asked and nothing else, so the window is the smallest there is and the act waits until the day is there."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/documents/DocumentRows": {
@@ -312,6 +1056,15 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Name and kind first, end date and state after, one link a row; a count of things to check shows only where there is one."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The title is the way to the paper, its kind under it, then its end and its state; a count of things to check shows only where there is one."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/documents/UploadDialog": {
@@ -319,6 +1072,147 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "The file is the first and for most people the only thing asked for; what it is and what it says are left to the reading, and the details wait behind one line."
+    },
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The file is the only thing asked for, for its kind and its days are read from it; whoever wants to say them does so behind one line."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/CompaniesSection": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The companies in Odoo behind a legal entity, each with whether somebody confirmed it, since figures are read only then; naming one and confirming it are two acts."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/CompanyHere": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One place that decides whether a company can be read here, is only planned or is out of reach, so that no part of a company draws itself for nobody."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/FactSection": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "One kind of fact, its rows and the act that adds to it. Where a tile beside it already names a holder or a sum, the row adds only what the tile lacks: since when, and who checked it."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/FormOfCompany": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What the law asks of this form of company, told apart from whether the company meets it; a form no rule describes is said to be so and not left blank."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/LackList": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What a record still lacks is gathered under its reason, one line a reason, so that five missing papers are read as one matter and not five."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/OnboardingList": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "How far each unfinished company has come, part by part, with the way on, on the signal of the page that asks for them, for it is work somebody left."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/OwnersBand": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The company as one band with a piece a holder and the names under it; what nobody accounted for is hatched, for a band that stopped at the known would read as the whole."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/ParticularsSection": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The number on the register leads, since it is what a company is looked up by, then the names in both languages and the rest in pairs."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/PlaceSection": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "The places of a company by name, each with its own acts once opened; closing one names it again, and a branch is never drawn as a taxpayer of its own."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/RecordRows": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What stands now, opened by its name for the rest and the acts, and what no longer stands behind one line, so that history is there and does not crowd the present."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/entity/RegistrationSection": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "What the company is registered for, its number and its standing in one line; how often it files is said to be unknown where nobody has said so."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/officer/OfficerMark": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "That the legal officer made a record is said on it, with when and in which run, and how it stood when it was left, since what it makes is a draft and no decision."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "web:legal.agreement": {

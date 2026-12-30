@@ -90,7 +90,7 @@ const passed = (standing) => (successions.data.value?.data ?? []).filter((row) =
   <ResourceState v-if="company.kind !== 'planned'" :resource="successions" :rows="1">
     <RecordRows :title="t('legal.succession.title')" :subtitle="t('legal.succession.body')" :rows="passed(true)" :earlier="passed(false)" :empty="t('legal.succession.none')">
       <template v-if="may.write" #actions>
-        <UiButton size="sm" :loading="dialog.opening.value === 'succeed'" @click="succeed(successions.data.value.meta.structures)">{{ t('legal.succession.add') }}</UiButton>
+        <UiButton size="sm" :loading="dialog.opening.value === 'succeed'" @click="succeed(successions.data.value.meta.structures, () => draft(['reorganisation']))">{{ t('legal.succession.add') }}</UiButton>
       </template>
       <template v-if="may.write" #acts="{ row }">
         <UiButton size="sm" variant="ghost" @click="withdrawSuccession(row.record, row.name)">{{ t('legal.record.never.action') }}</UiButton>
