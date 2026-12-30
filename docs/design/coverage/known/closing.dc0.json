@@ -90,6 +90,36 @@
       "page": "^legal\\.closing$",
       "what": "(^the link to /legal/closing/\\d+\\?.* was called \"a row\"|^2026-\\d{2} \"الفترة\" stands under another name)",
       "why": "A period is a row with the name of its months, and its button says that it opens the page."
+    },
+    {
+      "page": "legal.audit",
+      "what": "^(سنوات فُحصت|لا سجلات محفوظة عن الفترة|يبدأ من يوم تأسيس الكيان|فُحصت في|سنة بعد سنة|كم فحصاً من|يجري سنةً بعد سنة|اتركه فارغاً للبدء من)|\"(السنة|سنوات فُحصت|فُحصت في|فحوص وجدت شيئاً|لم تجد شيئاً|لا شيء أمامها|تعذّر إجراؤها|أول سجل محفوظ بتاريخ|كم فحصاً من قال ماذا عن كل سنة|لا سجلات محفوظة عن الفترة فتعذّر الفحص فيها|اتركه فارغاً للبدء من يوم تأسيس الكيان)\"( stands under another name: .*)?$|of the table \"سنة بعد سنة\"$|^\"[^\"]+\" to /legal/audit/years/\\d+\\?|^GET /legal/entities/\\d+/(books-audit/sweeps|audit-runs)",
+      "why": "This stands under \"Previous years\", the tab beside this one, which has an address of its own. Pressed by hand from here it says all of it, and leads to each year."
+    },
+    {
+      "page": "legal.audit",
+      "what": "^\"(بدءاً من|حتى \\*)\" \\(date\\)$|^\"(ما الذي يُقارَن|طول الفترة)\" \\(choice\\)$|^\"فحص السنوات السابقة\" is \".*\" now$",
+      "why": "A field of the dialog that a check or a comparison of earlier years is started in. The dialogs open from the same places, with the same fields."
+    },
+    {
+      "page": "legal.audit",
+      "what": "^\"a row\" to /legal/audit/periods/\\d+\\?",
+      "why": "The row leads to its comparison by the name in it."
+    },
+    {
+      "page": "legal.audit.check",
+      "what": "^203 \"العدد المفحوص\"$",
+      "why": "How many were looked at stands in the last run of the check, one line for each year; the number is that of its invented world."
+    },
+    {
+      "page": "legal.audit.finding",
+      "what": "^/legal/audit/findings/\\d+\\?",
+      "why": "A finding of the invented world of the earlier tour. Every finding opens at its own address; the tour now opens those there are."
+    },
+    {
+      "page": "legal.closing",
+      "what": "^2026-10 \"Period\" stands under another name: ",
+      "why": "The month that is not closed is named in the list of the periods behind it."
     }
   ]
 }
