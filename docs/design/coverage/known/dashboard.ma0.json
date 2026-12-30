@@ -293,7 +293,7 @@
     },
     {
       "page": "^InsightsScreen$",
-      "what": ".",
+      "what": "AED|^386 \"الكمية المشتراة\"|^(?:AlNahda Supplies|المنتج|السعر الآن|السعر قبلُ|الكمية المشتراة|الكلفة الزائدة)$|^\"غير شامل الضريبة\" is |^\"1 ديسمبر 2026 – ",
       "after": "^الشركات المعروضة",
       "why": "In another currency too the finding that leads stands whole and each of the others is a row that says what it is about and opens to its sentence, its figures and its answers. The sheet of company, days and tax asks once it is confirmed, and there the walk opens none of the rows."
     },

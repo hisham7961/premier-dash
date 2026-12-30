@@ -39,6 +39,7 @@ export default {
             under: 'Under version {n} of the mandate.',
             underUsual: 'Under the usual mandate.',
             groups: { asks: 'Asks before it goes on', open: 'Not done, or only in part', now: 'Being done', done: 'Done', next: 'Next in line', nothing: 'Looked at, nothing new', left: 'Left out' },
+            moreAsks: 'More that ask first',
             yes: 'Go ahead', no: 'Leave it out', yesSaid: 'It goes ahead.', noSaid: 'It is left out.',
             due: 'Due on {day}',
             ended: 'Finished on {when}',
@@ -51,7 +52,7 @@ export default {
             missing: 'That day is not on record for this company.',
         },
         days: {
-            title: 'Earlier days', none: 'No day is on record yet.', on: 'Day', state: 'State', came: 'What came of it', steps: 'Begun', minutes: 'Minutes',
+            title: 'Every day it worked', many: { one: 'One day is on record', other: '{n} days are on record' }, none: 'No day is on record yet.', on: 'Day', state: 'State', came: 'What came of it', steps: 'Begun', minutes: 'Minutes',
             states: { open: 'Under way', ended: 'Over', stopped: 'Stopped' },
             counts: {
                 waiting: 'Next in line: {n}', waits_for_a_yes: 'Asks first: {n}', at_work: 'Being done: {n}', done: 'Done: {n}', nothing: 'Nothing new: {n}',
@@ -63,7 +64,7 @@ export default {
             alone: 'Does by itself', aloneBody: 'Work inside this platform that can be undone, and reading what is public.', aloneNone: 'Nothing. It does no work by itself now.',
             prepares: 'Prepares, and a person decides', preparesBody: 'It writes a draft and says what speaks for and against. Nothing happens before somebody approves it.',
             never: 'Never does', noMandate: 'No mandate can allow this.',
-            asksFirst: 'Asks before each time', notInMandate: 'Not in the mandate of this company',
+            asksFirst: 'Asks before each time', whatIsIn: 'What is in it', notInMandate: 'Not in the mandate of this company',
         },
         mandate: {
             title: 'Its mandate',
@@ -83,6 +84,7 @@ export default {
             withdraw: 'Take back', withdrawBody: 'The request goes, and what held before goes on.', withdrawn: 'The request was taken back.',
             write: 'Write a new mandate', writeBody: 'It comes into force once it is approved. Until then nothing changes.', send: 'Ask for approval', asked: 'The mandate waits for approval.',
             quietFrom: 'No reminders from', quietTo: 'Until', quietHint: 'Leave both empty to allow reminders at any hour.', hearsHint: 'With nobody chosen, whoever administers the center hears.',
+            daily: { steps_a_day: 'Pieces of work', minutes_a_day: 'Minutes', tasks_a_day: 'Tasks it opens' }, mostADay: 'At most in one day.', rest: 'The rest of the mandate', wasBefore: 'Now', noChange: 'It changes nothing of the one that holds.',
             inWords: 'What it says', earlier: 'Earlier mandates', onlyAdministrators: 'Whoever administers the center for this company can set another one.',
         },
     },

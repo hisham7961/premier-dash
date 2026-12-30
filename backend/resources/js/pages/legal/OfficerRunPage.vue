@@ -95,7 +95,7 @@ const undoneLine = ({ step, what, count }) => {
       <LeadArea :label="words('label')" :statement="said(run.state, locale)" :finding="run.why === null ? null : said(run.why, locale)" :facts="counts">
         <template v-if="notes.length > 0" #change><span v-for="line in notes" :key="line">{{ isolateFigures(line) }}</span></template>
         <!-- Which of its steps left something behind, and how much. -->
-        <template v-if="leaves.length > 1" #default><Bars :items="leaves" :decimals="0" hue="sky" :label="words('steps')" bare /></template>
+        <template v-if="leaves.length > 1" #default><Bars :items="leaves" kind="number" hue="sky" :label="words('steps')" bare /></template>
       </LeadArea>
 
       <Sheet>

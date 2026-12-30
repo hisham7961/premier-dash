@@ -36,6 +36,8 @@ const one = computed(() => read.data.value?.data ?? null);
 /** Counts what was done here, so that what is asked for beside the plan is asked again as well. */
 const turn = ref(0);
 const again = () => { turn.value += 1; read.load(); };
+/** How its goals stand leads the page and stands again in the part that is about them: it is asked for once. */
+const scorecard = useStrategyResource((ask) => ask(`/plans/${one.value.id}/scorecard`, { version: one.value.version.version }), { ready: () => one.value !== null, also: () => [one.value?.id, one.value?.version.version, one.value?.version.revision, turn.value] });
 const forms = usePlanForms(() => one.value, again);
 
 const writes = computed(() => one.value.version.may.write);
@@ -52,11 +54,11 @@ const open = (value) => router.replace({ path: route.path, query: { ...route.que
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="t('strategy.plans.missing')" :body="t('strategy.plans.missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read">
     <StrategyPage v-if="one" :title="one.version.name">
-      <PlanTop :plan="one" @done="again" />
+      <PlanTop :plan="one" :scorecard="scorecard" :leads="['about', 'goals'].includes(tab)" @done="again" />
       <WhoWorksOn kind="plan" :which="one.id" />
       <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="t('strategy.plans.tabs.label')" @update:model-value="open" />
       <PlanFrame v-if="tab === 'about'" :plan="one" :forms="writes ? forms : null" />
-      <PlanGoals v-else-if="tab === 'goals'" :plan="one" :forms="forms" :writes="writes" :notes="notes" :turn="turn" />
+      <PlanGoals v-else-if="tab === 'goals'" :plan="one" :forms="forms" :writes="writes" :notes="notes" :scorecard="scorecard" />
       <PlanWork v-else-if="tab === 'work'" :plan="one" :forms="forms" :writes="writes" :notes="notes" :gives="notes" :turn="turn" />
       <PlanDoubts v-else-if="tab === 'doubts'" :plan="one" :forms="writes ? forms : null" />
       <PlanReviews v-else-if="tab === 'reviews'" :plan="one" @done="again" />

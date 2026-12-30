@@ -1199,7 +1199,7 @@
    "the_meeting_answers_out_of_the_brief_and_is_nobody_elses",
    "a_brief_becomes_work_once_and_a_question_for_the_board_where_there_is_one",
    "what_nobody_answers_goes_to_the_stand_in_and_then_to_the_center_and_an_answer_ends_it",
-   "the page of the day puts what is critical first, and taking it on is asked for that one alone",
+   "the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone",
    "the meeting answers six questions under their names, and asks on about this company and these days",
    "taking a brief on is one press, and a point becomes a task or a question that names it",
    "a brief says what was told, what did not change, what is closed and what is not known",
@@ -4064,7 +4064,7 @@
    "settings_say_what_was_set_and_turn_down_who_may_not_see_it",
    "nothing_changed_and_nothing_known_and_a_failure_are_three_answers",
    "how somebody is told is kept as it is changed, in their own order, and a missing way has its reason",
-   "the page of the day puts what is critical first, and taking it on is asked for that one alone",
+   "the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone",
    "a brief says what was told, what did not change, what is closed and what is not known",
    "a rhythm is turned on and off by itself, and its days are the reader’s"
   ],
@@ -4076,7 +4076,7 @@
   "tests": [
    "every_morning_writes_the_day_before_once_and_the_month_when_it_is_over",
    "the_figures_of_the_books_stand_beside_the_same_day_of_the_week_before",
-   "the page of the day puts what is critical first, and taking it on is asked for that one alone",
+   "the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone",
    "the day without a brief says so, and one is written while the page waits",
    "a brief says what was told, what did not change, what is closed and what is not known"
   ],
@@ -4138,7 +4138,7 @@
   "tests": [
    "something_critical_reaches_who_may_read_of_it_and_nobody_twice",
    "high_is_told_to_who_asked_for_it_and_none_is_none",
-   "the page of the day puts what is critical first, and taking it on is asked for that one alone",
+   "the page of the day leads with what the day came to, then what is critical, and taking it on is asked for that one alone",
    "a brief is taken on once and by nobody who sees it is taken",
    "that nothing is critical is told beside how the last look ended"
   ],

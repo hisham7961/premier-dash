@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/act.dart';
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -293,17 +294,19 @@ class NothingToAsk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+    padding: const EdgeInsets.fromLTRB(Space.four, 0, Space.four, Space.five),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.two,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ProseText(why, style: Theme.of(context).textTheme.bodyMedium),
-        TextButton(
+        Text(title, style: context.type.headlineSmall),
+        ProseText(why, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
+        const SizedBox(height: Space.two),
+        Act(
+          Strings.of(context)('app.close'),
+          isWide: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(Strings.of(context)('app.close')),
         ),
       ],
     ),

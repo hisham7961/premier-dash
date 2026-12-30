@@ -74,7 +74,7 @@ const facts = computed(() => {
         <!-- What was found open, the most of one kind first. What was found once is as long as one. -->
         <template v-if="open.length > 0" #default>
           <h3 class="open">{{ words('open') }}</h3>
-          <Bars :items="open" :decimals="0" hue="amber" :label="words('open')" bare :first="6" />
+          <Bars :items="open" kind="number" hue="amber" :label="words('open')" bare :first="6" />
         </template>
       </LeadArea>
       <Sheet>

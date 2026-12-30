@@ -8,6 +8,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The same answer was a course in the company, a ranking in the products and plain figures in the quality of the orders, and the ranking on a dashboard of one's own is this one with its bars."
     }
   },
   "phonepart:AnalysisConditionsNote": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Closed it is one line; opened it says which orders count, by which day, and that the number of orders is counted anew and not added up. How many rows of how many stands in sight and is true of what is shown."
     }
   },
   "phonepart:AnalysisFigures": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The quality of the orders on sky: the average order, the discount, and between them two names that share one reason, said once for both."
     }
   },
   "phonepart:AnalysisLead": {
@@ -41,17 +56,27 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Three leads seen: a sum over its days, a sum over its bodies, and the first row by name where a price cannot be added up. The other figures stand under the drawing and are not said again in the first row then."
     }
   },
   "phonepart:AnalysisRanking": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-30",
-      "why": "The rows of an answer by name with the figure they are ranked by at the end. A bar stands under it only where the order is that figure's own, the others follow in a quiet line, and the row that leads is not said twice."
+      "why": "The rows of an answer by name with the figure they are ranked by at the end. The name over the rows says by what they are counted, and a row repeats it only for a figure counted otherwise. A bar stands under it only where the order is that figure's own, and the row that leads is not said twice."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Name and ranked amount on the first line, the rest beneath without saying by orders in every row, for the line over them says it; the revenue under an average price still says it, for there it is another measure."
     }
   },
   "phonepart:AnalysisSeries": {
@@ -63,17 +88,27 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Thirty days of revenue as violet columns from the left to the right in Arabic too, four dates under them that do not touch, and the table one press away beside the figure."
     }
   },
   "phonepart:AnalysisTotals": {
     "rethought": {
       "by": "ma0",
       "on": "2026-12-30",
-      "why": "What the rows come to in all, under them, and only the figures that may be added."
+      "why": "What all rows come to, those that are not shown too, stands under them by that name. A figure that has no whole says why in place of a sum."
     },
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Under six products the wholes of all forty-seven had no name of their own and could be taken for a seventh; they stand under All together now, each estimate with its sign."
     }
   },
   "phonepart:FactsLine": {
@@ -85,6 +120,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "What an entry was for, its day and its number follow each other on one quiet line and go on in a second where they must; the Latin parts keep their order inside the Arabic one."
     }
   },
   "phonepart:FreshnessBanners": {
@@ -96,6 +136,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "Example data and data older than expected share one amber line with an arrow, under the piece that leads on finance and sales and never over its figure."
     }
   },
   "phonepart:MetricFigure": {
@@ -107,6 +152,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "In the products the margin of the whole carries the sign of an estimate and that of a row that is exact does not; a figure without a unit in common gives that reason where its digits would stand."
     }
   }
 }

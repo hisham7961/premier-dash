@@ -35,6 +35,19 @@
       "words": "On a dark phone the loan account is named by name and number, and one short sentence at the foot says that every reader of the books sees it from then on."
     }
   },
+  "filter:FilePicker": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "question": "Which file, and may it be taken here?",
+      "leads": "one button that chooses the file, and the name and size of the one that is chosen",
+      "why": "The kinds that are read and the largest size stand under the button before a file is chosen; when one is refused, the reason takes their place."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
   "form:ActDialog": {
     "rethought": {
       "by": "dl3",
@@ -69,6 +82,28 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Recording a letter asks for its kind alone and pairs the short boxes; its number, its date and an amount are named on one folded line under them."
+    }
+  },
+  "part:PageCertainty": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "How sure the reading of a scanned paper was is one line, from the least sure page to the surest; page by page it opens under that line, for whoever wants to hold a page against the file."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/FactGrid": {
+    "rethought": {
+      "by": "dl3",
+      "on": "2026-12-30",
+      "why": "In the lead of a record its facts stand beside each other under small labels, as many as there is room for: the piece is full where a list down the page left half of it empty."
+    },
+    "seen": {
+      "by": "dl3",
+      "on": "2026-12-30"
     }
   },
   "part:legal/entity/ClosedAccounts": {

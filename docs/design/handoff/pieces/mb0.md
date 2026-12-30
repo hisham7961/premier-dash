@@ -21,3 +21,5 @@ What to watch:
 - About fifty-five parts that the whole app shares have no words or no judge yet: `Once`, `Later`, `Spark`, `Reach`, `Strata`, `Pillars`, `Swipe`, `ToTop`, `MoreRows`, `FindPick`, `Panes`, `NamedPicks`, `CenterFrame`, `KeptViews`, the parts of the analyses, `AskAboutButton`, `FreshnessBanners`, `FactsLine`. Each is seen in the screens that stand on it.
 - A row that can be pressed shows that it opens: a row with an `onTap` and no `goesOn` looks like one that only tells. A test over `EntryRow` and what is built of it holds that.
 - A date of this year stands without its year in the quiet line of a row: with it the line breaks at 390.
+
+On the pages of the way in (`login_screen`, `way_back_screens`) the names of the fields stand inside the boxes and go away once something is written: `NamedField` keeps them over the box, as on the pages of one's own access. The parts of an account (`AccountHealthChip`, `CarryOver`, the key of an authenticator) wear the new clothes already, and the pages of synchronising, of comparing and of the accounts stand on old cards around them.
