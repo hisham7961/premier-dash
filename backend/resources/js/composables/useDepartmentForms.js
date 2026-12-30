@@ -63,7 +63,7 @@ export function useDepartmentForms(tree, departments, after) {
             send: (body) => office.post(`/departments/${one.id}/close`, { ...body, lock_version: one.lock_version }),
         }),
         reopen: (one) => dialog.ask({
-            title: word('reopen'), body: inLocale(one, 'name', locale.value), action: word('reopen'), said: word('reopened'), fields: [],
+            title: word('reopen'), about: inLocale(one, 'name', locale.value), action: word('reopen'), said: word('reopened'), fields: [],
             send: () => office.post(`/departments/${one.id}/reopen`, { lock_version: one.lock_version }),
         }),
     };

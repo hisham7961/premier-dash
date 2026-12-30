@@ -85,7 +85,7 @@ const done = async () => { await advised.done(); moved(); };
     <LegalDialog :dialog="dialog" />
     <LegalDialog :dialog="hands.dialog" />
     <GiveWork v-if="isGiving" :to="`d${id}`" @close="isGiving = false" />
-    <MoveDialog v-if="moving" :deployment="id" :to="moving" :given="advised.advice.value?.filled ?? {}" :because="advised.reasons()" @close="moving = null; advised.advice.value = null" @done="done" />
+    <MoveDialog v-if="moving" :deployment="id" :to="moving" :who="one" :given="advised.advice.value?.filled ?? {}" :because="advised.reasons()" @close="moving = null; advised.advice.value = null" @done="done" />
   </WorkforcePage>
   <WorkforcePage v-else :title="t('workforce.people.pages.employee')"><RecordState :resource="read" :title="word('gone')" :body="word('goneBody')" /></WorkforcePage>
 </template>

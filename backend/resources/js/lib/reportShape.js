@@ -125,3 +125,9 @@ export function passageOf(rows) {
 
     return { start: rows[from], end: rows[to], moves: rows.slice(from + 1, to).filter((row) => row.level === 'total' && row.amount != null && row.line !== 'Net movement' && Number(row.amount) !== 0) };
 }
+
+/**
+ * What stands in a cell of words: in the reader's language where the server says it in both, and else as it is written. The name
+ * a tax has in the books is in one language only, and stands in every reader's.
+ */
+export const cellWords = (row, { id, localised }, locale) => (localised && locale === 'ar' ? row[`${id}_ar`] : null) ?? row[id];

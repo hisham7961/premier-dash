@@ -27,7 +27,7 @@ const list = useWorkforceList(async (ask, { q, state, who, page, per_page: size 
     const { data, meta } = await ask('/projects', { state: state || 'open', ...(who ? { who: 'me' } : {}), ...(q ? { search: q } : {}), ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
 
     return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
-}, ['q', 'state', 'who']);
+}, ['q', 'state', 'who'], { among: { state: ['over', ...OPEN_STATES, ...OVER_STATES], who: ['me'] } });
 const { filters, rows, meta, resource, set } = list;
 
 const counts = computed(() => Object.fromEntries((meta.value?.counts ?? []).map((one) => [one.state, one])));

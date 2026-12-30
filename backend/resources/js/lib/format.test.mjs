@@ -72,6 +72,16 @@ test('a list of companies is joined the way the reader writes lists', () => {
     assert.equal(formatList(['Alpha', null, '', 'Beta'], 'en'), 'Alpha, Beta');
 });
 
+test('an Arabic list that begins with a name in Latin letters is read from the right, and an English one never is', () => {
+    // A cell asks its first strong letter which way it reads, so the list says it before the name does.
+    assert.equal(formatList(['Alpha', 'Beta'], 'ar').codePointAt(0), 0x200f);
+    assert.notEqual(formatList(['ألفا', 'Beta'], 'ar').codePointAt(0), 0x200f);
+    assert.notEqual(formatList(['Alpha'], 'ar').codePointAt(0), 0x200f);
+
+    // Names that come set apart already say nothing of which way an English list is read.
+    assert.equal(formatList(['\u2068Alpha\u2069', '\u2068Beta\u2069'], 'en'), '\u2068Alpha\u2069, \u2068Beta\u2069');
+});
+
 test('one of several, where nobody knows which, is joined with or', () => {
     assert.equal(formatChoice(['Alpha', 'Beta'], 'en'), 'Alpha or Beta');
     assert.equal(formatChoice(['ألفا', 'بيتا'], 'ar'), 'ألفا أو بيتا');

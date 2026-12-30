@@ -41,7 +41,7 @@ export function useMeetingActs(meeting, again) {
         const read = useWhatWasRead(number, again);
         read.asked();
 
-        return dialog.ask({ title: word(`${name}.title`), action: word(`${name}.do`), ...spec, send: (body) => read.send((seen) => send(body, seen)) });
+        return dialog.ask({ title: word(`${name}.title`), about: meeting.value?.subject, action: word(`${name}.do`), ...spec, send: (body) => read.send((seen) => send(body, seen)) });
     };
     const why = { key: 'why', type: 'long', label: word('why'), required: true };
     const moment = (required) => ({ key: 'starts_at', type: 'moment', label: word('startsAt'), required });
@@ -57,8 +57,8 @@ export function useMeetingActs(meeting, again) {
         agree: () => asks('agree', { body: word('agree.body'), held: { starts_at: momentToType(meeting.value.starts_at) }, fields: [{ ...moment(false), hint: word('agree.hint') }] }, (body, seen) => office.post(at('/agree'), { seen, ...starts(body) })),
         decline: () => asks('decline', { fields: [why] }, (body, seen) => office.post(at('/decline'), { seen, ...body })),
         move: () => asks('move', { held: { starts_at: momentToType(meeting.value.starts_at) }, fields: [moment(true)] }, (body, seen) => office.post(at('/move'), { seen, ...starts(body) })),
-        call_off: () => asks('call_off', { about: meeting.value.subject, danger: true, fields: [why] }, (body, seen) => office.post(at('/call-off'), { seen, ...body })),
-        end: () => asks('end', { about: meeting.value.subject, body: word(meeting.value.keeps_words ? 'end.bodyKeeps' : 'end.body') }, () => office.post(at('/end'), {})),
+        call_off: () => asks('call_off', { danger: true, fields: [why] }, (body, seen) => office.post(at('/call-off'), { seen, ...body })),
+        end: () => asks('end', { body: word(meeting.value.keeps_words ? 'end.bodyKeeps' : 'end.body') }, () => office.post(at('/end'), {})),
         confirm: () => asks('confirm', { body: word('confirm.body') }, (body, digest) => office.post(at('/confirm'), { digest }), () => meeting.value?.minutes.digest),
     };
 
