@@ -469,7 +469,7 @@
     {
       "page": "strategy\\.find",
       "what": "finds/\\d+/(confirm|watch)",
-      "why": "Confirm and follow send the same address with the same empty body (FindPage, DecisionBar); the tour met a find that was answered before it came to these two."
+      "why": "Confirm and follow stand on the page under the same conditions as before and send the same address with the same body (FindPage, act); that line of the page is as it was."
     },
     {
       "page": "strategy\\.(coverage|reputation|rivals|brands|budget)",
