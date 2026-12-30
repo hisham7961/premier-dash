@@ -59,3 +59,4 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Meant to be gone: the tabs of the choice (a pill), the link "Open the plan" at the head of each plan (its name leads there, and the act on lime), "nobody does it yet" (it says "Nobody yet").
 - The five older proofs are fetched; `still.mjs strategy '^strategy\.PAGE$'` names what has no reason: capitalOptions 33, capitalOption 77, forecasts 22, portfolio 83, portfolioCompare 94, portfolioCapital 32, portfolioRecords 45, portfolioRecord 3, partners 50, partner 19, opportunities 140, market 63, entry 88. Most of it is fields behind a fold of a form, columns that became a drawing, and the companies named once. For `opportunity` (52747068502) `told.sh` printed nothing: look whether that run came to its end.
 - **Next: `papers`, `paper`.**
+- RUN 52761526497 holds `initiatives`; its words are still to be read.
