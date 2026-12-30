@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35635,
-    "web_count": 32824,
+    "count": 35636,
+    "web_count": 32825,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -3047,6 +3047,7 @@
         "benchmarks.hideScores",
         "benchmarks.hosted",
         "benchmarks.local",
+        "benchmarks.lookUp",
         "benchmarks.madeWith",
         "benchmarks.madeWithSays",
         "benchmarks.measures",

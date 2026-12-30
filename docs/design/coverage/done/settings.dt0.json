@@ -72,6 +72,25 @@
       }
     }
   },
+  "web:admin.benchmarks": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "Which model answers how well, and where is it weak?",
+      "leads": "How many questions a model answered right, over a field for each kind of question filled as far as its answers were right",
+      "why": "The field told only how many questions there are, in six colours that meant nothing. Now it is the score itself, hatched until something is measured, and the run that is pressed is the one drawn. The start stands whole beside it with models, cost, budget and authorisation; what is said on every visit went behind the mark, and what is looked up stands as lines"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/QuestionField": {
+        "words": "Fifteen kinds of question, each as wide as its questions and filled by what was right; hatched before the first run",
+        "looked": "dt0: seen with three invented runs and with none, ar and en, 1440 and 390"
+      }
+    }
+  },
   "web:admin.brands": {
     "rethought": {
       "by": "dt0",

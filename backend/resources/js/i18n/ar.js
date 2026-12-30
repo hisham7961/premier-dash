@@ -19522,6 +19522,7 @@ export default {
     },
 
     benchmarks: {
+        lookUp: 'على ماذا تقوم النتائج',
         madeWithSays: 'بصمات الأسئلة والأدوات والتعليمات',
         madeWith: 'صُنعت بـ',
         chooseModels: 'اختر النماذج',

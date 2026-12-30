@@ -18757,6 +18757,7 @@ export default {
     },
 
     benchmarks: {
+        lookUp: 'What the scores rest on',
         madeWithSays: 'Fingerprints of the questions, the tools and the prompts',
         madeWith: 'Made with',
         chooseModels: 'Choose the models',
