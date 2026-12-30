@@ -476,7 +476,7 @@
     },
     {
       "page": "strategy\\.office",
-      "what": "^Growth$",
+      "what": "^(Growth|Operations)$",
       "why": "Who answers a question stands small under it, in the press that opens it."
     },
     {
@@ -604,6 +604,11 @@
       "page": "strategy\\.officer",
       "what": "^POST /strategy/companies/\\d+/officer/mandates/\\d+/(approve|refuse)\\?",
       "why": "The same answers to the same mandate with its fingerprint; the tour sends each form once and does so on the opening of one day."
+    },
+    {
+      "page": "strategy\\.objectives",
+      "what": "^2027-03-28 \"(حتى|Target|By)\"",
+      "why": "The day a key result is wanted by stands once in its opened line."
     }
   ]
 }

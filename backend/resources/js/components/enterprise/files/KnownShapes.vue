@@ -12,6 +12,8 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 
+/** `isQuiet`: no file was brought yet, so none is known, and the page has said so. */
+defineProps({ isQuiet: Boolean });
 const { t, locale } = useI18n();
 const word = (key, more) => t(`enterprise.files.shapes.${key}`, more);
 const center = useEnterpriseApi();
@@ -26,7 +28,7 @@ const columns = () => [{ key: 'name', label: t('enterprise.files.shape.name'), p
 </script>
 
 <template>
-  <PageSection :title="word('title')" :subtitle="word('note')">
+  <PageSection v-if="!isQuiet || rows.length > 0 || shapes.state.value === 'error'" :title="word('title')" :subtitle="word('note')">
     <ResourceState :resource="shapes">
       <p v-if="rows.length === 0" class="t-body-sm none">{{ word('none') }}</p>
       <DataTable v-else :columns="columns()" :rows="rows" framed>

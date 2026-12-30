@@ -26,6 +26,12 @@ Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the 
 **After the judging (30 December).** All nineteen pages were opened beside the release before, Arabic and English, light and dark, desk and phone; eighteen pass, `what-if` goes back for the questions of the business.
 
 - Mended here: `Bubbles` writes a figure only under a name; `DataTable` takes `short` for a list of few columns that folds into two lines on a phone with nothing to open; the budgets that are over after the first one stand under the lime (a `NeedsYou` that grips says only the first, so it grips only where there is one); `inOneLine` between two parts of a lead line, and no dot; suppliers use the head in its corner up to twelve of them (`FEW`).
-- `KeptScenario`, `KeptScenarios` and the answer in `AskTheBusiness` are columns and no grids: a block of a view asks for twelve columns, and in a grid of one it made them, so that the head stood one letter wide. `pd_dg0` serves no models; an invented answer in the browser (`testing/enterprise.mjs` has the center) shows it.
-- What still wants building there: the answer of a business question is a table of three cases without a lead, and its form stands half empty beside its short fields.
+- `KeptScenario`, `KeptScenarios` and the answer in `AskTheBusiness` are columns and no grids: a block of a view asks for twelve columns, and in a grid of one it made them, so that the head stood one letter wide. an invented answer in the browser (`testing/enterprise.mjs` has the center) shows it.
 - The first proofs held one centre each, so nine pages were read and ten were not; reasons for those nine are in `coverage/known/*.dg0.json`.
+
+**Finished (30 December).** The questions of the business and the kept scenario are built anew (`docs/design/pages/forecasts.md`), every line of the nineteen pages has its words, every difference to the release before its reason.
+
+- `pd_dg0` does serve the seven models: open `/what-if?model=marketing_budget&companies=1` as `owner`. One kept scenario whose days are over stands there, number 16.
+- Two kept scenarios or more answer 500 wherever lazy loading is refused, which is everywhere but in production: `Desk::list` loads `user` and not `follows`. That is PHP and was left.
+- Files of the first company are held by the policy on an incomplete ledger. Those of the second are not: that is how the exports were opened.
+- Drawings: the steps of heat are mixed in sRGB and end at the bright or deep end of the hue; a full slab carries its figure in ink; on a block of a hue the dot of what came is in the ink of the block.

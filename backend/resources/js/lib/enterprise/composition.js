@@ -261,6 +261,9 @@ export function byWhatTellsThemApart(block) {
  * @param {string} view its key.
  * @returns {{ opening: object|null, rest: object[] }}
  */
+/** Several figures of which every one that is known is nought. */
+export const areNought = (tiles) => { const there = tiles.filter(({ value }) => isKnown(value)); return there.length > 1 && there.every(({ value }) => placeOf(value) === 0); };
+
 export function composed(whole, view) {
     const given = whole.map(byWhatTellsThemApart);
     const hint = OPENINGS[view] ?? {};
@@ -328,6 +331,19 @@ export function composed(whole, view) {
         const ways = full.find(({ kind }) => kind === 'leads') ?? null;
 
         return { opening: { isUnknown: true, figures, needs, ways: needs ? null : ways }, rest: blocks.filter((block) => block !== figures && !isTold(block) && (needs !== null || block !== ways)) };
+    }
+
+    // Figures that are all nought are named in one line: what has rows leads over them, and where nothing has any the page says so once.
+    if (areNought(tiles) && single === null) {
+        const filled = others.filter(({ kind }) => !['said', 'leads'].includes(kind));
+        const line = { ...figures, kind: 'noughts' };
+        const after = blocks.filter((block) => block !== figures && (filled.length > 0 || !holdsNothing(block)));
+        const [first] = needs && !filled.includes(needs) ? after.filter(({ key }) => key === needs.key) : filled;
+        // One sentence that asks nothing of anybody is said with them, and has no piece of its own under them.
+        const says = after.filter(({ kind, sentences }) => kind === 'said' && sentences.length === 1 && !WANTS.includes(sentences[0].tone));
+        if (filled.length === 0) return { opening: { isNought: true, figures, says: says.map(({ sentences }) => sentences[0].said) }, rest: after.filter((block) => !says.includes(block)) };
+
+        return { opening: null, rest: [first, line, ...after.filter((block) => block !== first)] };
     }
 
     const currencies = byCurrency(tiles);

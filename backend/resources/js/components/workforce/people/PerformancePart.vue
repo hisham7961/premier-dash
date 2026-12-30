@@ -1,6 +1,7 @@
 <script setup>
 /*
- * How good the work of an employee was where somebody checked it, as the page of its performance tells it. Where that
+ * What is measured of an employee and not drawn in the lead of its page: what was sent back or broke off, and what is not known yet. The way to
+ * all of it stands under it. Where that
  * is not open to this reader there is nothing here and nothing said about it.
  */
 import { computed } from 'vue';
@@ -8,7 +9,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { measured } from '../../../lib/workforce/quality.js';
+import { isDrawn, measured } from '../../../lib/workforce/quality.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
@@ -18,17 +19,19 @@ const { t, locale } = useI18n();
 const word = (key) => t(`workforce.people.employee.${key}`);
 const read = useWorkforceResource((ask) => ask(`/performance/${props.one.id}`));
 const isThere = computed(() => !(read.state.value === 'forbidden' || read.error.value?.status === 404));
-const facts = computed(() => (read.data.value?.data.measures ?? []).map((one) => ({
-    key: one.key, label: inLocale(one, 'name', locale.value), value: measured(one, t, locale.value) ?? word('unknown'), isKnown: measured(one, t, locale.value) !== null, note: saidIn(one.why ?? one.state, locale.value),
+const measures = computed(() => read.data.value?.data.measures ?? []);
+const noteOf = (one) => saidIn(one.why ?? one.state, locale.value);
+const facts = computed(() => measures.value.filter((one) => !isDrawn(one)).map((one) => ({
+    key: one.key, label: inLocale(one, 'name', locale.value), value: measured(one, t, locale.value) ?? word('unknown'), isKnown: measured(one, t, locale.value) !== null, note: noteOf(one),
 })));
-/** What is said of most of them stands once under them. */
-const usual = computed(() => { const [most] = [...Map.groupBy(facts.value.filter(({ note }) => note), ({ note }) => note)].sort(([, one], [, other]) => other.length - one.length); return most && most[1].length > 3 ? most[0] : null; });
+/** What is said of those the lead draws, and what more than one of the others says, stands once under them. */
+const once = computed(() => { const notes = facts.value.map(({ note }) => note); return [...new Set([...measures.value.filter(isDrawn).map(noteOf), ...notes.filter((note, at) => notes.indexOf(note) !== at)])].filter(Boolean); });
 </script>
 
 <template>
   <WorkforceRegion v-if="isThere" :title="word('performance')" :resource="read" :is-empty="(answer) => answer.data.measures.length === 0" :empty="word('performanceNone')">
-    <dl class="measures"><div v-for="one in facts" :key="one.key"><dt>{{ one.label }}</dt><dd><strong :class="{ 'is-unknown': !one.isKnown }">{{ isolateFigures(one.value) }}</strong><span v-if="one.note" :class="{ 'sr-only': one.note === usual }">{{ one.note }}</span></dd></div></dl>
-    <p v-if="usual" class="usual">{{ usual }}</p>
+    <dl v-if="facts.length > 0" class="measures"><div v-for="one in facts" :key="one.key"><dt>{{ one.label }}</dt><dd><strong :class="{ 'is-unknown': !one.isKnown }">{{ isolateFigures(one.value) }}</strong><span v-if="one.note" :class="{ 'sr-only': once.includes(one.note) }">{{ one.note }}</span></dd></div></dl>
+    <p v-for="note in once" :key="note" class="usual">{{ isolateFigures(note) }}</p>
     <OpenableLink class="way" :to="`/workforce/performance/${one.id}`">{{ word('performanceAll') }}</OpenableLink>
   </WorkforceRegion>
 </template>

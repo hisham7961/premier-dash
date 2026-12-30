@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import UiButton from '../../UiButton.vue';
+import { formatList } from '../../../lib/format.js';
 import { nameOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -29,21 +30,24 @@ const rows = computed(() => ['office', 'department', 'employee', 'run', 'budget'
 
     return { scope, choices, isNamed: !LISTS[scope], isEmpty: choices?.length === 0, rests: !LISTS[scope] && rests(scope) };
 }));
+/** Of what there is none now, that is said once and by name, and no row stands for it. */
+const here = computed(() => rows.value.filter(({ isEmpty }) => !isEmpty));
+const without = computed(() => rows.value.filter(({ isEmpty }) => isEmpty));
 </script>
 
 <template>
   <WorkforceRegion :title="word('put')" :subtitle="word('putNote')">
     <ul class="scopes">
-      <li v-for="one in rows" :key="one.scope">
+      <li v-for="one in here" :key="one.scope">
         <div><h3>{{ word(`scopes.${one.scope}.name`) }}</h3><p>{{ word(`scopes.${one.scope}.says`) }}</p></div>
         <div class="scopes__acts">
-          <p v-if="one.isEmpty" class="scopes__none">{{ word(`scopes.${one.scope}.none`) }}</p>
-          <p v-else-if="one.rests && (one.scope !== 'office' || isStopped)" class="scopes__none">{{ word('restsAlready') }}</p>
+          <p v-if="one.rests && (one.scope !== 'office' || isStopped)" class="scopes__none">{{ word('restsAlready') }}</p>
           <UiButton v-else-if="!one.rests && (one.isNamed || one.choices)" size="sm" @click="$emit('put', one.scope, 'pause', one.choices)">{{ word(`scopes.${one.scope}.act`) }}</UiButton>
           <UiButton v-if="one.scope === 'office' && !isStopped" size="sm" variant="danger" @click="$emit('put', 'office', 'stop')">{{ word('stopOffice') }}</UiButton>
         </div>
       </li>
     </ul>
+    <p v-if="without.length > 0" class="scopes__without">{{ without.length === 1 ? word(`scopes.${without[0].scope}.none`) : word('noneOf', { names: formatList(without.map(({ scope }) => word(`scopes.${scope}.name`)), locale) }) }}</p>
   </WorkforceRegion>
 </template>
 
@@ -52,6 +56,7 @@ const rows = computed(() => ['office', 'department', 'employee', 'run', 'budget'
 .scopes > li { display: grid; gap: var(--space-2) var(--space-5); align-items: center; padding: var(--space-3) 0; }
 .scopes h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .scopes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.scopes__without { margin: 0; padding-block-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .scopes__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 @media (min-width: 760px) { .scopes > li { grid-template-columns: minmax(0, 1fr) auto; } .scopes__acts { justify-content: flex-end; } }
 </style>

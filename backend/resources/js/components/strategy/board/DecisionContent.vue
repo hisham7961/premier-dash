@@ -84,7 +84,7 @@ const shownTiles = computed(() => [isChosen.value, reached.value.length > 0, ass
 
 <template>
   <CenterRegion v-if="!version" :title="word('options')">
-    <NothingYet :text="word('nothingWritten')"><UiButton v-if="mayWrite" size="sm" variant="primary" @click="emit('ask', 'option')">{{ t('strategy.board.form.optionAdd') }}</UiButton></NothingYet>
+    <NothingYet :text="word('nothingWritten')"><UiButton v-if="mayWrite" size="sm" @click="emit('ask', 'option')">{{ t('strategy.board.form.optionAdd') }}</UiButton></NothingYet>
   </CenterRegion>
   <template v-else>
     <SaidLines v-if="version.void_because?.said.length > 0" tone="danger" :title="word('void')" :said="version.void_because.said" />

@@ -170,12 +170,12 @@ onMounted(load);
 
         <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[200, 100]" />
         <template v-else>
-            <Gripping form="step" :wide="8" :rows="[300]">
+            <Gripping form="step" :wide="8" :rows="[300]" :fills="groups.length === 1">
                 <!-- A drawing for each account, so that a company never appears above another's. -->
                 <template #lead="{ grips }">
                     <div class="accounts">
                         <Tile v-for="(group, i) in groups" :key="group.key" :rank="i === 0 ? 'lead' : null" :title="group.name ?? t('admin.companies.accountUnknown')" :period="tn('admin.companies.inAccount', group.companies.length)" :wide="12" :grips="i === 0 ? grips : {}">
-                            <Outlets :services="endsOf(group)" :row="124" :label="group.name ?? t('admin.companies.accountUnknown')">
+                            <Outlets :services="endsOf(group)" :row="groups.length === 1 && groups[0].companies.length < 4 ? 156 : 124" :label="group.name ?? t('admin.companies.accountUnknown')">
                                 <template #house><UiIcon :name="group.id === null ? 'definitions' : 'odoo'" :size="38" /></template>
                                 <template #end="{ service }">
                                     <span v-if="about(service.company)" class="company__about"><bdi>{{ about(service.company) }}</bdi></span>

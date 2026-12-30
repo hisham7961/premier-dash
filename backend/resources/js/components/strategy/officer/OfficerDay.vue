@@ -44,13 +44,13 @@ const isOne = (steps) => new Set(steps.map(({ state }) => state.key)).size === 1
     <div class="day">
       <p class="day__about"><StatusChip :tone="RUN_TONES[run.state]" :label="t(`strategy.cso.officer.days.states.${run.state}`)" /><span>{{ isolateFigures(about) }}</span></p>
       <RefusalNote :reasons="refusals" />
-      <template v-for="group in groups" :key="group.key">
+      <div class="day__groups"><template v-for="group in groups" :key="group.key">
         <FoldedPart v-if="FOLDED.includes(group.key)" :label="`${word(`groups.${group.key}`)} (${n(group.steps.length)})`"><WorkLines :steps="group.steps" /></FoldedPart>
         <section v-else class="day__group">
           <h3 class="day__name">{{ word(`groups.${group.key}`) }}</h3>
           <WorkLines :steps="group.steps" :is-said="isOne(group.steps)" :may-answer="mayAnswer" :busy="answering" @answer="answer" />
         </section>
-      </template>
+      </template></div>
     </div>
   </CenterRegion>
 </template>
@@ -58,6 +58,8 @@ const isOne = (steps) => new Set(steps.map(({ state }) => state.key)).size === 1
 <style scoped>
 .day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .day__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+/* What was done and what was left stand beside each other where there is room for two. */
+.day__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; gap: var(--space-4) var(--space-6); }
 .day__group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .day__name { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: 500; }
 </style>
