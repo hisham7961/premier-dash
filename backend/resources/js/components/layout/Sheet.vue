@@ -81,7 +81,7 @@ provide('sheet.step', computed(() => (props.title ? null : props.level)));
 .sheet__acts { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: center; gap: var(--space-2); }
 .sheet__open, .sheet__body, .sheet__margin { min-width: 0; }
 .sheet__margin { padding: var(--space-5) var(--table-inset); border-block-start: 1px solid var(--line); color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.sheet__foot { padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--edge); }
+.sheet__foot { padding: var(--space-4) var(--table-inset); border-block-start: 1px solid var(--line); }
 .sheet--reads .sheet__body { font-size: var(--type-3); line-height: var(--leading-read); }
 .sheet--reads .sheet__body :deep(p) { max-width: 68ch; }
 @media (max-width: 640px) { .sheet { --table-inset: var(--space-4); } }

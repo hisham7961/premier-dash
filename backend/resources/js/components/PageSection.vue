@@ -47,7 +47,7 @@ provide('table.named', { 'aria-labelledby': heading });
     margin: 0;
     font-size: var(--type-2);
     line-height: var(--leading-body);
-    font-weight: 500;
+    font-weight: var(--weight-word);
     color: var(--text);
 }
 /* Without a subtitle or a button beside it a quiet heading takes no room at all. */

@@ -42,7 +42,7 @@ defineProps({
 .chip__dot { flex: none; width: 7px; height: 7px; border-radius: var(--corner-pill); background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 24%, transparent); margin-inline: var(--space-1); }
 /* What wants somebody lies on a breath of its hue; the usual state has no ground and no colour. */
 .chip--warning,
-.chip--danger { padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--corner-pill); font-weight: 500; }
+.chip--danger { padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--corner-pill); font-weight: var(--weight-word); }
 html[dir='rtl'] :is(.chip--warning, .chip--danger) { padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3); }
 .chip--positive { color: var(--good); }
 /* Both a step nearer to the words of the theme than the hue itself, so that they are read on the darkest ground a chip lies on. */

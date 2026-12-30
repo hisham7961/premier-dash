@@ -564,7 +564,7 @@ function ariaSort(column) {
         display: block;
         padding-block-end: var(--space-1);
         font-size: var(--type-2);
-        font-weight: 500;
+        font-weight: var(--weight-word);
     }
     .table td.td--primary::before { content: none; }
     .table td.td--pick { position: absolute; inset-block-start: 8px; inset-inline-end: 12px; }
@@ -621,7 +621,7 @@ function ariaSort(column) {
     .table--folded tbody tr:not(.tr--open) > .td--name > :deep(:is(a, .as-text):first-child) { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     /* Beside a figure and a state a name has part of the row: what is kept on one line elsewhere takes the lines it needs. */
     .table--folded tbody tr:not(.tr--open) > .td--name > :deep(*) { white-space: normal; }
-    .table--folded tbody tr:not(.tr--open) > .td--figure { grid-area: figure; justify-self: end; font-weight: 500; }
+    .table--folded tbody tr:not(.tr--open) > .td--figure { grid-area: figure; justify-self: end; font-weight: var(--weight-word); }
     /* A figure in words goes on in a new line; digits by themselves never break. */
     .table--folded tbody tr:not(.tr--open) > .td--figure > :deep(*) { white-space: normal; text-align: end; }
     .table--folded tbody tr:not(.tr--open) > .td--second { grid-area: second; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-0); color: var(--text-3); }
