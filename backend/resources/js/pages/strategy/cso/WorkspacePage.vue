@@ -1,6 +1,6 @@
 <script setup>
 /*
- * The strategic workspace: the one assistant with one company of the center in view. What can be asked at once leads, and
+ * The strategic workspace: the one assistant with one company of the center in view. The box to ask in leads, what can be asked at once stands under it, and
  * what this reader asked about that company before stands beside it. Nothing is kept here. Without a model, or without the right, it says which of them is
  * missing, and what is open without the assistant.
  *
@@ -95,16 +95,16 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
             <AlertBanner tone="warning" :title="word('closed')" :body="said(place.why_not, locale)" />
             <p class="shut__ways"><span>{{ word('without') }}</span><OpenableLink v-for="(to, key) in OPEN" :key="key" class="link" :to="to">{{ t(`strategy.${NAMES[key]}`) }}</OpenableLink></p>
           </div>
-          <section class="talk">
-            <AskingTalk :asking="asking" :closed="closed" :placeholder="word('placeholder')" :gone="{ title: word('gone'), body: word('goneBody') }" :dictation="dictation" :hears="mayListen" @again="goOn(named)">
+          <section class="talk ink">
+            <header v-if="messages.length === 0 && !sending">
+              <h2 class="talk__title">{{ word('about', { name: asWritten(inLocale(place.company, 'name', locale)) }) }}</h2>
+              <p class="talk__body">{{ word('body') }}</p>
+            </header>
+            <AskingTalk box-first :asking="asking" :closed="closed" :placeholder="word('placeholder')" :gone="{ title: word('gone'), body: word('goneBody') }" :dictation="dictation" :hears="mayListen" @again="goOn(named)">
               <template #start>
-                <div v-if="!sending">
-                  <h2 class="talk__title">{{ word('about', { name: asWritten(inLocale(place.company, 'name', locale)) }) }}</h2>
-                  <p class="talk__body">{{ word('body') }}</p>
-                  <ul class="talk__first">
-                    <li v-for="one in place.questions" :key="one.key"><button type="button" class="talk__question" :disabled="closed" @click="put(one)">{{ said(one, locale) }}</button></li>
-                  </ul>
-                </div>
+                <ul v-if="!sending" class="talk__first">
+                  <li v-for="one in place.questions" :key="one.key"><button type="button" class="talk__question" :disabled="closed" @click="put(one)">{{ said(one, locale) }}</button></li>
+                </ul>
               </template>
             </AskingTalk>
             <p class="talk__foot">
@@ -126,10 +126,10 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
 .main, .shut { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .shut { gap: var(--space-2); }
 .shut__ways { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.talk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); background: var(--tile); border-radius: var(--corner-tile); }
+.talk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); }
 .talk__title { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); text-wrap: balance; font-weight: 500; }
 .talk__body { max-width: 46rem; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-3); }
-.talk__first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-2); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
+.talk__first { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .talk__question { width: 100%; height: 100%; min-height: 44px; padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--corner-inner); background: var(--up); font: inherit; font-size: var(--type-2); line-height: var(--leading-body); text-align: start; color: var(--text); cursor: pointer; }
 .talk__question:hover:not(:disabled) { background: var(--control-lit); }
 .talk__question:disabled { color: var(--text-3); cursor: default; }
@@ -138,6 +138,7 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
 .link:hover, .link:focus-visible { text-decoration: underline; }
 .way { display: inline-flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 @media (min-width: 1100px) {
+    .talk__first { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .columns { grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); }
 }
 @media (max-width: 640px) {

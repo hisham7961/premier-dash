@@ -23,6 +23,8 @@ const props = defineProps({
     asks: { type: String, default: null },
     /** A line among lines: its count stands at the end and no piece of colour before the name. */
     line: { type: Boolean, default: false },
+    /** The heading over the cards says how all of them stand already. */
+    told: { type: Boolean, default: false },
 });
 
 const TONES = { watch: 'warning', act: 'danger' };
@@ -40,7 +42,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
   <article class="tower" :class="[`tower--${card.state}`, { 'tower--opens': to, 'tower--mute': !holds, 'tower--line': line }]">
     <header>
       <h3><router-link v-if="to" :to="to">{{ sentenceOf(card.title, locale) }}</router-link><template v-else>{{ sentenceOf(card.title, locale) }}</template></h3>
-      <StatusChip v-if="TONES[card.state] && !line" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
+      <StatusChip v-if="TONES[card.state] && !line" :class="{ 'sr-only': told }" :tone="TONES[card.state]" :label="t(`strategy.parts.tower.${card.state}`)" />
       <span v-else-if="['good', 'unknown'].includes(card.state)" class="tower__quiet">{{ t(`strategy.parts.tower.${card.state}`) }}</span>
     </header>
     <span v-if="!holds || line" class="tower__mark" aria-hidden="true" />
