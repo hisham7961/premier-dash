@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36871,
-    "web_count": 33943,
+    "count": 36872,
+    "web_count": 33944,
     "handset_count": 22808,
     "keys": [
         "abc.bandCount",
@@ -25957,6 +25957,7 @@
         "strategy.guard.guardians.notWatching",
         "strategy.guard.guardians.nothing",
         "strategy.guard.guardians.nothingOpen",
+        "strategy.guard.guardians.nothingShown",
         "strategy.guard.guardians.nothingYouSee",
         "strategy.guard.guardians.now",
         "strategy.guard.guardians.nowLine",

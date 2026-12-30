@@ -80,5 +80,6 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
 .fields__empty > div { flex: 1 1 16rem; min-width: 0; }
 .fields__first { margin: 0; max-width: 24ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .fields__first + * { margin-block-start: var(--space-4); }
+@media (max-width: 640px) { .fields__empty { gap: var(--space-4); } .fields__empty .fields__first { font-size: var(--type-4); font-weight: var(--weight-name); } }
 .fields__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

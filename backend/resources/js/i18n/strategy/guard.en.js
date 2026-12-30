@@ -37,6 +37,7 @@ export default {
         heard: 'Something changed, and it will look again soon',
         lateOne: 'Late',
         nothing: 'Nothing open',
+        nothingShown: 'Nothing that you may see',
         notKnown: 'Not known yet',
         sources: 'The data they looked at',
         sourcesNote: 'A guardian holds back what depends on data that are late or missing.',
