@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 202 | 901 | 476 |
-| A flow in bands (`flow`) | 44 | 1384 | 791 |
+| Ruled paper (`paper`) | 205 | 910 | 479 |
+| A flow in bands (`flow`) | 44 | 1384 | 794 |
 | A heading that states the finding (`finding`) | 73 | 129 | 84 |
-| Any of the three | 319 | 1672 of 3615 | 888 |
+| Any of the three | 322 | 1674 of 3620 | 891 |
 
 ## Where mending reaches furthest
 
@@ -36,10 +36,13 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
 - paper, `components/workforce/arrange/RoomSetsPart.vue:62`: li + li has a line of its own (24 lines)
+- paper, `components/workforce/memory/TermsDrawn.vue:40`: .terms + .terms has a line of its own (24 lines)
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
 - paper, `components/workforce/gov/HoldRow.vue:63`: .hold--short + .hold--short has a line of its own (23 lines)
+- paper, `components/workforce/memory/KeptPart.vue:123`: .group + .group has a line of its own (23 lines)
+- paper, `components/workforce/memory/ReadsOfDay.vue:47`: .day + .day has a line of its own (23 lines)
 - paper, `components/workforce/ops/RunningWay.vue:66`: .way li.is-broken::before lies on ruled paper (23 lines)
 - paper, `components/workforce/ops/RunningWay.vue:82`: .way li.is-broken::before lies on ruled paper (23 lines)
 - paper, `components/workforce/plan/ProjectsOnTheirWay.vue:100`: .ways__stop::before has a line of its own (23 lines)
@@ -50,9 +53,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/arrange/ModesPart.vue:64`: li + li has a line of its own (22 lines)
 - paper, `components/workforce/cost/WaitingForMoney.vue:70`: .waits__rows li has a line of its own (22 lines)
 - paper, `components/workforce/gov/TrailDays.vue:45`: .day + .day has a line of its own (22 lines)
-- paper, `components/workforce/people/EmployeeHead.vue:74`: .head__lines > div + div has a line of its own (22 lines)
-- paper, `components/workforce/people/FellShort.vue:38`: .short li + li has a line of its own (22 lines)
-- paper, `components/workforce/people/GapsPart.vue:39`: .kind li + li has a line of its own (22 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -906,12 +906,13 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (610 of 1438 lines)
+## Between the centers (612 of 1443 lines)
 
 Built of the new parts, and not finished:
 
 - `tabs:LaidOptions.by`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ImportRecord.state`: flow ×1; first components/ui/FirstShape.vue:43
+- `tabs:KeptPart.stand`: paper ×1, flow ×1; first components/workforce/memory/KeptPart.vue:123
 - `tabs:ComingPart.days`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ForecastsPage.which`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `tabs:FindsPage.filters.strength`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
@@ -1002,6 +1003,8 @@ Built of the new parts, and not finished:
 - `panel:QuestionPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:VersionRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:ChangeList`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
+- `filter:KeptPart`: paper ×1, flow ×1; first components/workforce/memory/KeptPart.vue:123
+- `filter:ReadsPart`: paper ×1, flow ×1; first components/workforce/memory/ReadsOfDay.vue:47
 - `filter:HeardPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:WorkList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:PapersPage`: paper ×1, flow ×1; first components/strategy/chances/PaperList.vue:78
@@ -1173,4 +1176,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 348 that wait for their redesign.
+And 347 that wait for their redesign.
