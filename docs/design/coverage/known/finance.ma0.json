@@ -71,6 +71,117 @@
       "page": "GroupReportsScreen",
       "what": "^\"(?:التقرير|Report) |^قائمة منبثقة$",
       "why": "Which reports are listed is chosen among names that stand open, and not in a sheet behind one pick."
+    },
+    {
+      "page": "^(?:FinanceScreen|GroupMatchesScreen|GroupReportScreen|consolidation/VersionsScreen)$",
+      "what": "^/(?:FinanceScreen|GroupMatchesScreen|GroupReportScreen|consolidation/VersionsScreen)$",
+      "why": "The page is reached as before, finance from the bar of places and the pages of a group from the group, in every window alike."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^كيف تُحتسب هذه الأرقام؟$|^How these figures are measured$|^\"(?:أعمار الذمم|Receivables ageing) KWD|^(?:Current|النقد|الفترة)$|\"(?:الفواتير|Invoices|total)\"(?:$|:|,)|\"(?:الفواتير|total|Invoices)\" stands under",
+      "why": "The ages of what is owed are bars, each named in the reader's language with its amount and how many invoices it holds, under a title that carries the mark for how they are measured. The cash has its name on its own block and in the strip of parts."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^\"[^\"]+(?:كيف يُحتسب هذا الرقم؟|How is this measured\\?)[^\"]*\" is |^\\d+ \"(?:آخر تحديث للأرقام كان قبل ساعات|The figures were last refreshed h ago)\"|^The figures were last refreshed|\"(?:لا يُعرف ما نوع المصروف|It is not known what kind of expense)",
+      "why": "A line of the statement is its name and its figure, and a press on the whole row says how it is measured. When the figures were refreshed stands at the foot of the piece that leads, and the expenses of a kind not known are a step of the fall and a line of the statement with their sum."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^\\d+ \"(?:مسدَّدة و\\d+ في الموعد والأسوأ يوماً|settled on time worst days)\"",
+      "why": "Each of the slowest payers says how many invoices were settled, how many on time and the worst days in one line under the name, as before; the walk met the list once less."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^هذا الرقم غير مشمول بصلاحيات دورك$",
+      "why": "A figure the reader's role does not hold says so in the row it belongs to, in the words the server sends with it."
+    },
+    {
+      "page": "^(?:FinanceScreen)$",
+      "what": "AED|^64086985\\.02 |^5 figures called \"الفواتير\"|^الفترة$|\"لا يُعرف ما نوع المصروف",
+      "after": "^آخر .*يوماً$",
+      "why": "The sheet of company, days, currency and tax is one shape on every page. The same choices send the same questions; the walk leaves the sheet with another currency chosen, and the places behind wait until the reader comes back to them."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^1 \"الشركات المعروضة|^\"الشركات المعروضة: ",
+      "why": "Whose figures are shown is said once in the head, beside the days, and the sheet names the companies under their heading."
+    },
+    {
+      "page": "^GroupMatchesScreen$",
+      "what": "^[\\d.]+ KWD \"(?:INV|BILL) |^4 figures called \"Cedarline |^\"البيع INV/|^قد تكون جهة الاتصال|^The contact on one of the two|^0 KWD \"(?:الفرق|Difference)\"|^\"(?:تحقق منها|Verify|INV/|BILL/)",
+      "why": "The first pair that waits is read whole and answered where it stands. Each of the others is a row with the numbers of its two papers, their companies and the difference where there is one, and opens to both papers, their amounts, days and contacts, what is to be known of it and the same two answers."
+    },
+    {
+      "page": "^GroupMatchesScreen$",
+      "what": "^\"(?:أي الأزواج|Which pairs) |^قائمة منبثقة$|^\"(?:بلا مقابل|جهات بحاجة إلى تحديد \\(1\\))\"|^0 \"ليست معاملة واحدة\"",
+      "why": "The five lists stand open on the piece that leads, each with how many it holds, and no longer behind one pick that opened a sheet of them."
+    },
+    {
+      "page": "^GroupMatchesScreen$",
+      "what": "\"(?:اخترت أزواج|تسجيل أن أزواج ليست معاملات متقابلة)\"|^تسجيل أن # أزواج ليست معاملات متقابلة$",
+      "why": "Several pairs are chosen as rows that are ticked and answered together, with the same question before they are set aside; the walk had chosen another number of them."
+    },
+    {
+      "page": "^GroupMatchesScreen$",
+      "what": "^POST /finance/consolidation/groups/1/matches/decisions|^GET /finance/consolidation/groups/1/matches/alone\\?",
+      "why": "Setting one pair aside and verifying several send what they sent, with the digests of what was seen wherever pairs are verified. The walk now comes to the one before the other, and asks for the papers without a pair by their own button."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "stands without its currency$|^\"(?:\\d{4} |نتائج فترات|فروق |صافي أصول يخص|نتيجة تخص|كيف تُحسب)|^-?[\\d.]+ KWD \"(?:قيود المجموعة|معاملات مستبعدة|الأصول|الالتزامات|فروق )",
+      "why": "The statement stands in columns with its currency said once over it: the group at the reader's end, and one of its sides beside it, companies, dealings taken out or entries, changed by name. Every line opens to what it was added up from."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^\"(?:جزء التقرير|Part of the report) |^قائمة منبثقة$",
+      "why": "The four parts of a report stand open as one strip over the part that is read, and no longer behind one pick."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "دفاترها بعملة|تنتهي سنتها المالية|^وُزّع # |\"وُزّع من أصل حساباً\"|المعاملات مع المجموعة",
+      "why": "What is known of a company's books, when they were read, when its year ends, how many accounts have a place and which dealings are open, stands under its name in the companies of the report and opens there."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "المدين ناقص الدائن|^تغيّر بعد ذلك$|^لا$",
+      "why": "Whether the books of a company agree with themselves and what moved since opens under its name in the reconciliation; one that does not agree stands open."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^\\d[\\d.]* (?:KWD )?\"(?:مستندات |في دفاتر )",
+      "why": "What a report lacks is said once, in the line that opens over its result, with the way to where each is settled; it is not repeated under every company."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^GET /finance/consolidation/groups/1/reports/3\\?",
+      "why": "The report is read again when the reader comes back from one of its lines, as every page of a group is."
+    },
+    {
+      "page": "^consolidation/VersionsScreen$",
+      "what": "فتحه|ما تملكه المجموعة|^\"كل الإصدارات ",
+      "why": "The version in force is the piece that leads and opens as a whole; how much of a company the group holds is the figure of its row. A first version that is in force stands there alone, and the list of versions comes with the second one. Who prepared it and when is read on the version itself."
+    },
+    {
+      "page": "^GroupsScreen$",
+      "what": "^\"(?:مجموعة خط الأرز|Cedarline group) .* is \"",
+      "why": "The first group is the piece that leads and opens as a whole; its head company, its latest report and what waits are read on it."
+    },
+    {
+      "page": "^GroupMatchesScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(?:Cedarline Medical Supplies فاتورة |بلا مقابل\")|^مع Cedarline ",
+      "why": "The papers without a pair have a button of their own on the piece that leads. The days they are looked for in are named from and to in the filters, and each paper is a row with its company, its kind and its day."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^\"رجوع\", ",
+      "why": "The way back stands in the head as on every page; the walk came back from fewer lines."
+    },
+    {
+      "page": "^FinanceScreen$",
+      "what": "^\"(?:غير )?شامل الضريبة\" is |^\"1 ديسمبر 2026|^GET /(?:dashboard|sales|inventory)\\?.*currency=AED",
+      "why": "The sheet of company, days, currency and tax is one shape on every page, and the places behind the page wait with their questions until the reader comes back to them."
     }
   ]
 }
