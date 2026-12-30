@@ -131,7 +131,7 @@ test('a record that may not be opened is no link, and one that may leads there',
 test('what has no figure is named under the picture, in the way of the language it stands in', async () => {
     const more = { ...DRAWINGS.Flow, links: [...links, { from: 'shop', to: 'cost', value: null }], title: 'Where it goes' };
     const en = await show(await part('Flow'), more);
-    assert.match(en.plain(), /2 have no figure and are not drawn: The shop to The left, The shop to The cost/);
+    assert.match(en.plain(), /2 have no figure and are hatched: The shop to The left, The shop to The cost/);
     en.close();
     const ar = await show(await part('Flow'), more, { locale: 'ar' });
     assert.match(ar.plain(), /The shop إلى The left/);

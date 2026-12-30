@@ -23,7 +23,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
 </script>
 
 <template>
-  <ul v-bind="$attrs" class="findings">
+  <ul v-bind="$attrs" class="findings" :class="{ 'findings--told': rows.some((row) => row.says) }">
     <li v-for="row in rows" :key="row.key">
       <div class="findings__what">
         <router-link v-if="row.to" :to="row.to" class="findings__name"><bdi>{{ row.name }}</bdi></router-link>
@@ -63,9 +63,10 @@ a.findings__name:hover { text-decoration: underline; }
 .findings__act:empty { display: none; }
 @container (max-width: 420px) { .findings__state--long { grid-column: 1 / -1; justify-self: start; } }
 @container (min-width: 44rem) {
-    .findings > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto auto; }
+    .findings > li { grid-template-columns: minmax(0, 1fr) auto auto; }
+    .findings--told > li { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto auto; }
     .findings__says { grid-column: 2; grid-row: 1; }
-    .findings__state { grid-column: 3; grid-row: 1; }
-    .findings__act { grid-column: 4; grid-row: 1; margin: 0; }
+    .findings__state { grid-column: -3; grid-row: 1; }
+    .findings__act { grid-column: -2; grid-row: 1; margin: 0; }
 }
 </style>

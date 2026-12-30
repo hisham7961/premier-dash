@@ -80,7 +80,7 @@ const actsOf = (one) => [['approve', 'approve', () => decide(one, true)], ['refu
                 <div class="way__says">
                   <span v-if="way.key !== first?.key">{{ way.by }}</span>
                   <span v-if="way.decided">{{ way.decided }}</span>
-                  <q v-if="way.key !== first?.key"><bdi>{{ way.why }}</bdi></q>
+                  <bdi v-if="way.key !== first?.key"><q>{{ way.why }}</q></bdi>
                 </div>
                 <div v-if="way.key !== first?.key && actsOf(way.one).length > 0" class="acts" :class="{ 'acts--quiet': !way.one.may.includes('approve') }">
                   <UiButton v-for="act in actsOf(way.one)" :key="act.key" size="sm" :variant="act.key === 'approve' ? 'secondary' : 'ghost'" :aria-label="`${act.label}: ${way.host}`" @click="act.run">{{ act.label }}</UiButton>
@@ -92,9 +92,9 @@ const actsOf = (one) => [['approve', 'approve', () => decide(one, true)], ['refu
         <template v-if="first" #beside="{ grips }">
           <Tile v-bind="onSignal(isYours)" :title="isYours ? word('waitsForYou') : word('waitsForAnother')" :wide="12" :grips="grips">
             <p class="first__host" dir="ltr"><template v-for="(part, nth) in parts(first.host)" :key="nth"><wbr v-if="nth > 0">{{ part }}</template></p>
-            <p class="first__why"><q><bdi>{{ first.why }}</bdi></q></p>
+            <p class="first__why"><bdi><q>{{ first.why }}</q></bdi></p>
             <p class="first__by">{{ first.by }}</p>
-            <div v-if="waited > 0" class="waited"><strong>{{ isolateFigures(tn('enterprise.center.hosts.waitedDays', waited, { n: n(waited) })) }}</strong><DotCount :count="waited" :lines="4" aria-hidden="true" /></div>
+            <div v-if="waited > 0" class="waited"><strong>{{ isolateFigures(tn('enterprise.center.hosts.waitedDays', waited, { n: n(waited) })) }}</strong><DotCount :count="waited" :lines="6" :large="6" aria-hidden="true" /></div>
             <p v-if="isYours" class="first__by first__then">{{ word('approveSays', { host: first.host }) }}</p>
             <div class="acts acts--first"><UiButton v-for="act in actsOf(first.one)" :key="act.key" :variant="act.key === 'approve' ? 'primary' : 'ghost'" @click="act.run">{{ act.label }}</UiButton></div>
           </Tile>

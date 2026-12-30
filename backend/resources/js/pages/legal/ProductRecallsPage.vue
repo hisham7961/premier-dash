@@ -40,6 +40,9 @@ onMounted(async () => {
     await acts.openRecall({ product: its ? { id: its.id, name: its.name } : null, report: { batch }, seen: batch ? t('legal.products.recalls.seen', { batch }) : null });
 });
 
+/** One or two cases say a line each, and what stands beside them no more: the two rows are only as high as that. */
+const FEW = [170, 126];
+
 /** The case that is looked at, in the ways or among the batches. */
 const near = ref(null);
 const isWhole = (meta) => meta.last_page === 1;
@@ -64,7 +67,7 @@ const where = (rows) => {
     </template>
 
     <CaseList v-slot="{ rows, meta, isOpen, setSort }" :label="t('legal.products.tabs.recalls')" :load="api.recalls" :none-open="t('legal.products.recalls.noneOpen')" :none="t('legal.products.recalls.none')">
-      <LeadArea form="step" stacked :label="t(isOpen ? 'legal.products.openRecalls' : 'legal.products.recalls.all')" :metric="counted(meta.total)" kind="count" :facts="facts(rows, meta, isOpen)">
+      <LeadArea form="step" stacked :rows="rows.length < 3 ? FEW : undefined" :label="t(isOpen ? 'legal.products.openRecalls' : 'legal.products.recalls.all')" :metric="counted(meta.total)" kind="count" :facts="facts(rows, meta, isOpen)">
         <RecallWays v-model:near="near" :rows="rows" :label="t('legal.products.tabs.recalls')" :sort="meta.sort" :direction="meta.direction" @sort="setSort" />
         <template v-if="rows.some((row) => !row.is_settled)" #beside="{ grips }">
           <RecallBatches v-model:near="near" :rows="rows.filter((row) => !row.is_settled)" :grips="grips" />

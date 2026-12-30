@@ -67,7 +67,7 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 <template>
   <ChartFrame v-bind="frameOf(props)" :notes="said" :table="table" :height="height" :state="state === 'ready' && tiles.length === 0 ? 'empty' : state">
     <div ref="field" class="land" :style="{ blockSize: `${height}px`, ...toneOf(hue) }">
-      <div v-for="(tile, index) in tiles" :key="tile.item.key" class="land__tile" :class="{ 'is-at': index === found, 'is-away': found !== null && index !== found, 'is-rest': tile.item.isRest, 'is-large': tile.isLarge, 'is-toned': tile.tone, 'is-strong': !tile.tone && tile.step > 62 }" :style="{ insetInlineStart: percent(tile.x), insetBlockStart: percent(tile.y), inlineSize: percent(tile.wide), blockSize: percent(tile.tall), '--much': `${tile.step}%`, ...toneOf(tile.tone) }" aria-hidden="true">
+      <div v-for="(tile, index) in tiles" :key="tile.item.key" class="land__tile" :class="{ 'is-at': index === found, 'is-away': found !== null && index !== found, 'is-rest': tile.item.isRest, 'is-large': tile.isLarge, 'is-toned': tile.tone, 'is-strong': !tile.tone && tile.step > 62, 'is-whole': tile.step >= 98 }" :style="{ insetInlineStart: percent(tile.x), insetBlockStart: percent(tile.y), inlineSize: percent(tile.wide), blockSize: percent(tile.tall), '--much': `${tile.step}%`, ...toneOf(tile.tone) }" aria-hidden="true">
         <p v-if="tile.isNamed" :style="{ '--lines': tile.lines }"><bdi>{{ tile.item.name }}</bdi></p>
         <p v-if="tile.isFull" class="land__figure"><strong>{{ say.short(tile.item.value) }}</strong> <span>{{ say.share(tile.share) }}</span></p>
       </div>
@@ -79,9 +79,14 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.name'), t('cha
 
 <style scoped>
 .land { position: relative; margin: -2.5px; }
-.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: var(--corner-inner); background: color-mix(in oklab, var(--b) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
+.land__tile { position: absolute; display: flex; flex-direction: column; justify-content: space-between; padding: 0; border: 2.5px solid transparent; border-radius: var(--corner-inner); background: color-mix(in oklab, var(--of, var(--b)) var(--much), var(--behind)) padding-box; overflow: hidden; color: var(--text); transition: opacity var(--time-base) var(--spring); }
 .land__tile.is-toned { background: linear-gradient(165deg, color-mix(in oklab, var(--b) 88%, var(--a)), var(--b)) padding-box; color: var(--ink-b); }
 .land__tile.is-strong { color: var(--ink-b); }
+/* The whole hue on black is a little too bright for the words on it. */
+:root:not([data-theme='light']) .land__tile { --of: color-mix(in oklab, var(--b) 93%, black); }
+/* On white the hue fades towards the light, and only the whole of it carries its own ink; paler ones are written on in black. */
+:root[data-theme='light'] .land__tile.is-strong:not(.is-whole) { color: var(--text); }
+:root[data-theme='light'] .ink .land__tile.is-strong:not(.is-whole) { color: var(--ink-b); }
 .land__tile.is-away { filter: saturate(0.55); }
 .land__tile p { margin: 0; padding: 0 15px; overflow: hidden; font-size: var(--type-1); line-height: var(--leading-head); }
 .land__tile bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: calc(var(--lines) + 1); }

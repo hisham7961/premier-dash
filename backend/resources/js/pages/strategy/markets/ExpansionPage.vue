@@ -81,7 +81,7 @@ const regions = computed(() => [...new Map([...(answer.value?.markets ?? [])].ma
 const narrowed = computed(() => [filters.value.region, filters.value.kind, filters.value.buyers, filters.value.model].filter(Boolean).length);
 
 const choose = () => dialog.ask({
-    title: word('choose'), body: word('chooseBody'), action: word('chooseDo'), held: { among: beside.value.map(({ market }) => market.id) }, after: () => {},
+    title: word('choose'), body: word('chooseBody'), action: word('chooseDo'), said: null, held: { among: beside.value.map(({ market }) => market.id) }, after: () => {},
     fields: [{ key: 'among', type: 'several', label: word('chosen'), options: choices.markets.value, wide: true, required: true }],
     send: async ({ among }) => set({ among: (among ?? []).slice(0, 12).join(',') || undefined }),
 });

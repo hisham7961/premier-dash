@@ -59,7 +59,7 @@ const chosen = computed(() => [...new Set(String(route.query.compare ?? '').spli
 const compared = useStrategyResource((ask) => ask('/plan-comparison', { plans: chosen.value }), { ready: () => chosen.value.length > 1, also: () => chosen.value.join() });
 const choice = useDialog(() => {});
 const beside = () => choice.ask({
-    title: word('compareTitle'), body: word('compareBody'), action: word('compare'), held: { plans: chosen.value },
+    title: word('compareTitle'), body: word('compareBody'), action: word('compare'), said: null, held: { plans: chosen.value },
     fields: [{ key: 'plans', type: 'several', label: word('which'), required: true, options: plans.rows.value.map(({ id, name }) => ({ value: String(id), label: name })) }],
     send: async (body) => { await router.replace({ path: route.path, query: { ...route.query, compare: body.plans.slice(0, 4).join() } }); return {}; },
 });

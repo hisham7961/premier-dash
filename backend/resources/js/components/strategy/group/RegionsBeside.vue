@@ -64,7 +64,7 @@ const groups = computed(() => [{ key: 'countries', hue: 'violet', lines: [...cou
 
 <style scoped>
 .regions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.regions__sum, .regions strong { font-size: var(--type-2); font-weight: var(--weight-figure); }
+.regions__sum, .regions strong { justify-self: start; font-size: var(--type-2); font-weight: var(--weight-figure); }
 .regions strong { font-size: var(--type-3); }
 .regions__none { color: var(--text-3); }
 .regions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

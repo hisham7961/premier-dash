@@ -4,24 +4,24 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 192 | 857 | 409 |
-| A flow in bands (`flow`) | 44 | 1365 | 698 |
+| Ruled paper (`paper`) | 191 | 856 | 409 |
+| A flow in bands (`flow`) | 44 | 1370 | 703 |
 | A heading that states the finding (`finding`) | 70 | 126 | 80 |
-| Any of the three | 306 | 1643 of 3558 | 776 |
+| Any of the three | 305 | 1647 of 3564 | 781 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1054 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (289 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (289 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (294 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (294 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (205 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (168 lines)
-- paper, `components/layout/LeadArea.vue:147`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (108 lines)
+- paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (108 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (59 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (60 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (39 lines)
@@ -99,8 +99,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/brand.dart:92`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (289 lines)
-- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (289 lines)
+- flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (294 lines)
+- flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (294 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/river.dart:413`: a shape with edges that curve (1 lines)
@@ -124,7 +124,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:456`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:462`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
-- finding, `pages/enterprise/builder/VersionPage.vue:167`: "{n} things" (1 lines)
+- finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -252,9 +252,9 @@ And 1 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:outlook`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:budgets`: paper ×3, flow ×1; first components/layout/LeadArea.vue:147
-- `web:what-if`: paper ×3, flow ×3; first components/layout/LeadArea.vue:147
+- `web:outlook`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:budgets`: paper ×3, flow ×1; first components/layout/LeadArea.vue:150
+- `web:what-if`: paper ×3, flow ×3; first components/layout/LeadArea.vue:150
 - `web:reorder`: flow ×1; first components/ui/FirstShape.vue:43
 
 And 2 that wait for their redesign.
@@ -263,9 +263,9 @@ And 2 that wait for their redesign.
 
 Built of the new parts, and not finished:
 
-- `web:consolidation.line`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:consolidation.part`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:consolidation.report`: paper ×3, flow ×2; first components/layout/LeadArea.vue:147
+- `web:consolidation.line`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:consolidation.part`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:consolidation.report`: paper ×3, flow ×2; first components/layout/LeadArea.vue:150
 - `web:consolidation.entry`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.structure`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.policy`: flow ×1; first components/ui/FirstShape.vue:43
@@ -276,11 +276,11 @@ Built of the new parts, and not finished:
 - `web:consolidation.structures`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.policies`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.charts`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:consolidation.group`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:consolidation.group`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:account-kinds`: finding ×1, flow ×1; first pages/AccountKindsPage.vue:184
 - `web:consolidation`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:invoice`: paper ×1, flow ×1; first components/records/Sums.vue:56
-- `web:finance`: paper ×3, flow ×3; first components/layout/LeadArea.vue:147
+- `web:finance`: paper ×3, flow ×3; first components/layout/LeadArea.vue:150
 - `web:invoices`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `dialog:consolidation.chart.changeTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:consolidation.chart.removeTitle`: flow ×1; first components/ui/FirstShape.vue:43
@@ -316,7 +316,7 @@ And 1 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:payment`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:cash-flow`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:cash-flow`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:payments`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:records/PaymentRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:CashFlowScreen`: finding ×1, flow ×2; first screens/legal/scenario_payments.dart:195
@@ -326,7 +326,7 @@ Built of the new parts, and not finished:
 
 Built of the new parts, and not finished:
 
-- `web:sales`: paper ×4, flow ×1; first components/layout/LeadArea.vue:147
+- `web:sales`: paper ×4, flow ×1; first components/layout/LeadArea.vue:150
 - `web:orders`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `part:records/OrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:147
@@ -350,7 +350,7 @@ Built of the new parts, and not finished:
 Built of the new parts, and not finished:
 
 - `web:product`: paper ×2, flow ×1; first components/charts/ChartFrame.vue:152
-- `web:inventory`: paper ×4, flow ×1; first components/layout/LeadArea.vue:147
+- `web:inventory`: paper ×4, flow ×1; first components/layout/LeadArea.vue:150
 - `web:products`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:stock`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:InventoryScreen`: paper ×1, flow ×2; first kit/rows.dart:147
@@ -413,58 +413,58 @@ Built of the new parts, and not finished:
 - `web:legal.by-country-records`: paper ×2, flow ×1; first components/legal/crossBorder/DealingLedger.vue:68
 - `web:legal.rule.write`: finding ×1, flow ×1; first pages/legal/WriteRulePage.vue:238
 - `web:legal.guardrail-policy-write`: finding ×1, flow ×1; first pages/legal/GuardrailPolicyForm.vue:234
-- `web:legal.pack`: paper ×1, finding ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.pack`: paper ×1, finding ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.rule`: finding ×2, flow ×1; first pages/legal/RuleVersionPage.vue:160
 - `web:legal.change`: paper ×1, flow ×1; first components/legal/source/ReadWords.vue:74
-- `web:legal.taxWorking`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.taxWorking`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.scenarioCompare`: paper ×1, flow ×1; first pages/legal/ScenarioComparePage.vue:194
-- `web:legal.review`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.officerRun`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.review`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.officerRun`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.guardrail-decision`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.guardrail-policy`: paper ×1, flow ×1; first components/legal/guardrails/PolicyWords.vue:83
-- `web:legal.product-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.product-recall`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.product-report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.product-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.product-recall`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.product-report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.crossing-document`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.crossing-class`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.pricing-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.pricing-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.portal.review`: finding ×1, flow ×1; first pages/legal/PortalReviewPage.vue:192
 - `web:legal.portal.room`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.filing.report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.filing.report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.discovery.duties`: finding ×1, paper ×1, flow ×1; first pages/legal/WhatAppliesPage.vue:109
 - `web:legal.inbox.everybody`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.taxReconciliation`: finding ×1, paper ×2, flow ×1; first pages/legal/TaxReconciliationPage.vue:159
-- `web:legal.taxWorkings`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.taxAlternatives`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.taxWorkings`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.taxAlternatives`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.withholding`: finding ×1, paper ×1, flow ×1; first pages/legal/TaxWithholdingPage.vue:135
-- `web:legal.taxStanding`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.taxMatters`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.outside`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.reviews`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.taxStanding`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.taxMatters`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.outside`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.reviews`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.contractTexts`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.product-recalls`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.product-reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:239
+- `web:legal.product-recalls`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.product-reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:236
 - `web:legal.industry-coverage`: finding ×1, flow ×1; first pages/legal/IndustryCoveragePage.vue:69
-- `web:legal.supply-kinds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.supply-kinds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.by-country`: paper ×5, flow ×1; first pages/legal/DealingsPage.vue:241
 - `web:legal.presence`: paper ×1, flow ×1; first components/legal/crossBorder/PresenceRows.vue:54
 - `web:legal.related-parties`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.agreements`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.transfer-pricing`: finding ×1, paper ×1, flow ×1; first pages/legal/PricingFilesPage.vue:66
 - `web:legal.entities-compared`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.treaties`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.engagements`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.treaties`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.engagements`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.portal.reviews`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal.requests`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal.notes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal.papers`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal.reports`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal.log`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.filing.reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.filing.adjustments`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.filing.connections`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.engagement`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.filing.reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.filing.adjustments`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.filing.connections`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.engagement`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.entity-file`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.entity-day`: paper ×1, flow ×1; first pages/legal/EntityDayPage.vue:272
 - `web:legal.entity-access`: flow ×1; first components/ui/FirstShape.vue:43
@@ -473,14 +473,14 @@ Built of the new parts, and not finished:
 - `web:legal.duty`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.jurisdiction`: paper ×1, flow ×1; first components/legal/law/RuleLines.vue:61
 - `web:legal.source`: finding ×1, paper ×2, flow ×1; first pages/legal/SourcePage.vue:128
-- `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.expansionStudy`: paper ×2, flow ×1; first components/legal/expansion/PlaceAnswer.vue:235
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
-- `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.advisor`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.advisor`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.data-room`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
 - `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
@@ -488,43 +488,43 @@ Built of the new parts, and not finished:
 - `web:legal.technology.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
 - `web:legal.controls.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.technology.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `web:legal.status`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.status`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.discovery`: finding ×1, flow ×1; first pages/legal/DiscoveryPage.vue:105
 - `web:legal.calendar`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
 - `web:legal.inbox`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.settings`: paper ×2, flow ×1; first components/legal/WaitingChanges.vue:62
 - `web:legal.jurisdictions`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.rules`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.rules`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.sources`: paper ×4, flow ×1; first components/legal/source/DisagreeingRules.vue:69
-- `web:legal.tax`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.taxPosition`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.otherTaxes`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.taxLedger`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.taxRegistrations`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.entities`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.tax`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.taxPosition`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.otherTaxes`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.taxLedger`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.taxRegistrations`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.entities`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.onboarding`: paper ×1, flow ×1; first components/legal/entity/AlikeCompanies.vue:48
-- `web:legal.risks`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.risks`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.cases`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.expansion`: paper ×1, flow ×1; first components/legal/expansion/StudyPlaces.vue:62
 - `web:legal.simulator`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.approvals`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.workspace`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
-- `web:legal.officer`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.thresholds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.officer`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.thresholds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.governance`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.guardrails`: paper ×1, flow ×1; first components/legal/guardrails/WaitingList.vue:78
 - `web:legal.documents`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.correspondence`: paper ×1, flow ×1; first components/legal/letters/MailboxPanel.vue:84
 - `web:legal.controls`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.technology`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.products`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.products`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.industries`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.cross-border`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.advisors`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.advisors`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.data-rooms`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.portal`: finding ×1, flow ×1; first pages/legal/PortalPage.vue:102
-- `web:legal.filings`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:legal.overview`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:legal.filings`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:legal.overview`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `tabs:CaseList.query.show`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:legal.filing.published.removeFile`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:legal.filing.published.addFiles`: flow ×1; first components/ui/FirstShape.vue:43
@@ -550,8 +550,8 @@ Built of the new parts, and not finished:
 - `part:legal/compliance/RegistersOfEvery`: paper ×1, flow ×1; first components/legal/compliance/RegisterSection.vue:171
 - `part:legal/entity/ParticularsSection`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/filings/PublishedFiles`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:legal/filings/PublishedLibrary`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `part:legal/filings/PublishedStanding`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `part:legal/filings/PublishedLibrary`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `part:legal/filings/PublishedStanding`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:legal/governance/StandingSection`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/CaseList`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/CaseWork`: flow ×1; first components/ui/FirstShape.vue:43
@@ -578,7 +578,7 @@ Built of the new parts, and not finished:
 
 And 180 that wait for their redesign.
 
-## Strategy (202 of 313 lines)
+## Strategy (206 of 319 lines)
 
 Built of the new parts, and not finished:
 
@@ -630,6 +630,7 @@ Built of the new parts, and not finished:
 - `web:strategy.accountability`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:109
 - `web:strategy.office`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
 - `web:strategy.officer`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:strategy/board/DecisionsScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:WarRoomScreen`: paper ×2; first kit/rows.dart:147
 - `phone:SessionScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/cso/OfficerScreen`: paper ×3, flow ×2; first screens/strategy/cso/officer_mandate.dart:420
@@ -639,6 +640,8 @@ Built of the new parts, and not finished:
 - `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:strategy/office/OfficeScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:strategy/office/TowerScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
+- `phonesheet:LookFirst.due`: flow ×2; first kit/draw/drawing.dart:519
+- `phonesheet:requests.title`: flow ×2; first kit/draw/drawing.dart:519
 - `phonesheet:open.title`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:strategy.phone.room.unsettled`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:519
@@ -646,6 +649,8 @@ Built of the new parts, and not finished:
 - `phonesheet:write.on`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:legal.view.everything@listing`: paper ×1; first screens/legal/searched_list.dart:678
+- `phonepart:WhatWaits`: flow ×2; first kit/draw/drawing.dart:519
+- `phonepart:DaysToSettle`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:SessionLead`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:JudgedBy`: paper ×1; first kit/rows.dart:147
 - `phonepart:MoneyOfEach`: paper ×1, flow ×2; first kit/rows.dart:147
@@ -663,7 +668,7 @@ Built of the new parts, and not finished:
 - `phonepart:WriteBrief`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:678
 
-And 122 that wait for their redesign.
+And 121 that wait for their redesign.
 
 ## AI workforce and virtual office (144 of 263 lines)
 
@@ -694,7 +699,7 @@ Built of the new parts, and not finished:
 - `web:workforce.office`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.organisation`: paper ×1, flow ×1; first components/workforce/people/GapsPart.vue:39
 - `web:workforce.employees`: paper ×3, flow ×2; first components/workforce/people/FellShort.vue:38
-- `web:workforce.people`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `web:workforce.people`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:workforce.mine`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.studio`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.skills`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
@@ -745,7 +750,7 @@ Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
-- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:167
+- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43
@@ -754,18 +759,18 @@ Built of the new parts, and not finished:
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.catalogue`: paper ×1, flow ×1; first pages/enterprise/connect/CataloguePage.vue:196
+- `web:enterprise.catalogue`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.hosts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.stops`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.keeping`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:171
+- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:176
 - `web:enterprise.price_rules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.files`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.follows`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.creative_themes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.supply_rules`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.tolerances`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:enterprise.tolerances`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:enterprise.weights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.accounts`: paper ×1, flow ×1; first components/enterprise/treasury/AccountCard.vue:56
 - `web:enterprise.money.way`: paper ×2, flow ×1; first components/enterprise/ties/WayStations.vue:68
@@ -777,8 +782,8 @@ Built of the new parts, and not finished:
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: paper ×1, flow ×1; first components/enterprise/links/QuestionLanes.vue:61
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
@@ -943,12 +948,12 @@ Built of the new parts, and not finished:
 - `part:charts/Timeline`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `part:charts/Treemap`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `part:enterprise/ViewBlock`: paper ×2, flow ×3; first components/enterprise/blocks/FoundBlock.vue:41
-- `part:layout/LeadArea`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `part:layout/LeadArea`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:layout/NeedsYou`: paper ×1; first components/layout/NeedsYou.vue:109
 - `part:layout/PageComing`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:layout/StoryPart`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:legal/LegalPage`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/CenterFigure`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `part:strategy/CenterFigure`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:strategy/CenterRegion`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/CenterRegister`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/ScoreRose`: flow ×1; first components/current/Rose.vue:28
@@ -998,7 +1003,7 @@ Built of the new parts, and not finished:
 - `part:strategy/office/WaitingList`: paper ×1; first components/layout/NeedsYou.vue:109
 - `part:strategy/officer/MandateWaiting`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/officer/OfficerStands`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/plans/CapitalOptions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
+- `part:strategy/plans/CapitalOptions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:strategy/plans/MarketFields`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanAsks`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanFacts`: finding ×1, flow ×1; first components/strategy/plans/PlanFacts.vue:49
@@ -1021,8 +1026,8 @@ Built of the new parts, and not finished:
 - `part:workforce/academy/LessonTold`: paper ×1; first components/layout/StoryPart.vue:35
 - `part:workforce/ops/ComingLine`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/ops/DayAhead`: paper ×1; first components/workforce/ops/DayAhead.vue:45
-- `part:workforce/ops/HealthOf`: paper ×1, flow ×1; first components/layout/LeadArea.vue:147
-- `part:workforce/ops/ThisTower`: paper ×2, flow ×1; first components/layout/LeadArea.vue:147
+- `part:workforce/ops/HealthOf`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
+- `part:workforce/ops/ThisTower`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `part:workforce/ops/TowersBeside`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/people/EmployeeHead`: paper ×2, flow ×1; first components/workforce/people/EmployeeHead.vue:74
 - `part:workforce/people/FellShort`: paper ×2, flow ×2; first components/workforce/people/FellShort.vue:38

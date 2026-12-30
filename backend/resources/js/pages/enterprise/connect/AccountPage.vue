@@ -58,6 +58,7 @@ const router = useRouter();
 const number = computed(() => Number(route.params.account));
 /** What a source says that nobody described is told to whoever keeps the connection. */
 const keepsIt = computed(() => opensPart(useAuthStore().pageOf('enterprise.account'), 'connect'));
+const mayTurn = computed(() => opensPart(useAuthStore().pageOf('enterprise.settings'), 'turn'));
 
 const told = useEnterpriseResource(async (ask) => {
     const at = `/accounts/${number.value}`;
@@ -138,7 +139,8 @@ async function goTo(one) {
     under.value?.scrollIntoView?.({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
 }
 const isStorage = computed(() => next.value?.code === 'decide_storage' && (life.value.storages ?? []).some(({ state }) => state === 'asked'));
-const isMine = computed(() => Boolean(lead.value || wayOn.value || (nextAt.value && keepsIt.value)));
+/** The page where it is done may be read by whoever cannot take the step there: for them the piece is not on lime. */
+const isMine = computed(() => Boolean(lead.value || ((wayOn.value || nextAt.value) && (next.value.code === 'turn_on' ? mayTurn.value : keepsIt.value))));
 
 const ON_ITS_PART = ['renew', 'rotate', 'take_back_secret', 'allow_rights', 'set_budget', 'move_version', 'back_version', 'take_diagnosis'];
 const renew = computed(() => acts.value.find(({ key }) => ['rotate', 'renew'].includes(key)) ?? null);
@@ -198,7 +200,7 @@ const parts = computed(() => PARTS.map((value) => ({ value, label: partLabel(val
         <KeyOfAnAccount v-if="next || isOver || isStorage || isQuiet" :secrets="account.secrets" :to="partAt('right')" :renew="lead ? null : renew" />
       </Gripping>
 
-      <Tile v-if="seen" :title="t('enterprise.center.steps.tryIt')" :wide="12"><PreviewResult :seen="{ ...seen.page, asked: true }" /></Tile>
+      <Tile v-if="seen" :title="t('enterprise.center.steps.tryIt')" :wide="12"><PreviewResult :seen="{ ...seen.page, asked: 'account' }" /></Tile>
       <StorageOfAnAccount :account="account.id" :life="life" :only="isStorage ? 'others' : null" @decided="told.load()" />
       <WordsNobodyKnows v-if="part === 'reading' && keepsIt && !isBeginning" :account="account.id" :is-written="account.origin === 'written'" />
 

@@ -490,6 +490,7 @@ class RequestLine extends StatelessWidget {
               Text(
                 said(line['text']),
                 textDirection: directionOf(said(line['text'])),
+                textAlign: readersEdge(context),
                 style: theme.textTheme.bodyLarge,
               )
             else if (line['kind'] == 'list') ...[

@@ -12493,6 +12493,7 @@ export default {
             doneOf: '{done} of {all}',
             eachDot: 'One dot stands for {n}',
             unknown: { one: 'One has no figure and is not drawn: {names}', other: '{n} have no figure and are not drawn: {names}' },
+            hatched: { one: 'One has no figure and is hatched: {names}', other: '{n} have no figure and are hatched: {names}' },
             none: { one: 'One is nought or less and is not drawn: {names}', other: '{n} are nought or less and are not drawn: {names}' },
             begins: 'Begins',
             ends: 'Ends',
