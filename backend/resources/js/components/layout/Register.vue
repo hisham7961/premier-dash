@@ -44,6 +44,7 @@ import RegisterNarrow from './RegisterNarrow.vue';
 import UiIcon from '../UiIcon.vue';
 import { isInAHand, useFillsDown } from '../../composables/useFillsDown.js';
 import { useGripping } from '../../composables/useGripping.js';
+import { useMayAct } from '../../composables/useMayAct.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -85,6 +86,7 @@ const emit = defineEmits(['lens']);
 const { t } = useI18n();
 const id = useId();
 const leads = computed(() => props.exception !== null && (props.exception.held ?? 0) > 0);
+const mayAct = useMayAct();
 
 /*
  * A count that has not arrived yet is not a count that cannot be had. Until the server answers, the place the figure
@@ -166,7 +168,7 @@ const BUTTON = [64, 64];
         class="reg__wait" :class="{ 'reg__wait--press': presses }"
         @click="presses ? emit('lens', exception.lens) : null"
       >
-        <Piece :hue="leads ? exception.hue ?? 'lime' : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
+        <Piece :hue="leads ? exception.hue ?? (mayAct ? 'lime' : 'graphite') : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
           <span class="reg__noun">{{ exception.label }}</span>
           <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
           <span v-if="leads && exception.first" class="reg__first"><b dir="auto">{{ exception.first.name }}</b><span v-if="exception.first.note">{{ exception.first.note }}</span></span>

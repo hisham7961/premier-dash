@@ -41,7 +41,6 @@ const { t, locale } = useI18n();
     list-style: none;
 }
 .steps > li { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-3) 0; }
-.steps > li + li { border-block-start: 1px solid var(--border); }
 .steps__says { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); overflow-wrap: anywhere; }
 .steps__rests { font-size: var(--type-1); color: var(--text-2); }
 .steps__rests summary { width: fit-content; padding-block: var(--space-1); cursor: pointer; }

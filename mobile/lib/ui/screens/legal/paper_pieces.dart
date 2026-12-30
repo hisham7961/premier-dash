@@ -347,6 +347,12 @@ class RecordAct {
 
   /// Seldom the answer, beside one that usually is.
   final bool quiet;
+
+  /// The same act where it is what its page waits for.
+  RecordAct get leading => switch (sheet) {
+    final asks? => RecordAct.asking(label, asks, primary: true),
+    null => RecordAct(label, work, primary: true),
+  };
 }
 
 /// What is said of a change that waits for somebody else, from the answer to it. Null where it has

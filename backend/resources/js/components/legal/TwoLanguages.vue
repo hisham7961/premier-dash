@@ -13,6 +13,8 @@ import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     label: { type: String, required: true },
+    /** Something is still needed here: the box that holds nothing is marked. */
+    wrong: { type: Boolean, default: false },
     long: { type: Boolean, default: false },
     /** How many lines a long one opens with. */
     lines: { type: Number, default: 3 },
@@ -40,8 +42,8 @@ const fields = computed(() => {
 <template>
   <div class="two">
     <UiField v-for="field in fields" :key="field.key" :label="`${label} (${field.says})`" :for-id="`${id}-${field.key}`" :required="field.isNeeded">
-      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" :rows="lines" />
-      <UiInput v-else :id="`${id}-${field.key}`" v-model="field.model.value" :dir="field.key === 'ar' ? 'rtl' : 'ltr'" />
+      <UiTextArea v-if="long" :id="`${id}-${field.key}`" v-model="field.model.value" :rows="lines" :invalid="wrong && (field.isNeeded || required === 'either') && !field.model.value" />
+      <UiInput v-else :id="`${id}-${field.key}`" v-model="field.model.value" :dir="field.key === 'ar' ? 'rtl' : 'ltr'" :invalid="wrong && (field.isNeeded || required === 'either') && !field.model.value" />
     </UiField>
     <p v-if="hint" class="t-body-sm two__below">{{ hint }}</p>
     <p v-if="required === 'either'" class="t-body-sm two__below">{{ t('legal.frame.oneLanguage') }}</p>

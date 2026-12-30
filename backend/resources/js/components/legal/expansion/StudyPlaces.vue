@@ -44,7 +44,7 @@ const lines = computed(() => props.studies.map((study) => {
           v-for="place in study.places" :key="place.id" class="place" :class="{ 'place--without': !place.is_covered, 'is-near': near === place.id }"
           :style="isEven ? { '--column': columns.indexOf(place.id) + 1 } : null" @pointerenter="near = place.id" @pointerleave="near = null"
         >
-          <Stretch :look="place.is_covered ? 'full' : 'unknown'" class="place__bar" />
+          <Stretch v-if="!place.is_covered" look="unknown" class="place__bar" />
           <bdi class="place__name">{{ words(place, 'name') }}</bdi>
           <span class="sr-only">{{ t(place.is_covered ? 'legal.expansion.onFile' : 'legal.expansion.wants') }}</span>
         </li>
@@ -65,10 +65,10 @@ const lines = computed(() => props.studies.map((study) => {
 .study__title { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); text-decoration: none; }
 .study__title:hover { text-decoration: underline; text-underline-offset: 4px; }
 .study__places { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block: var(--space-2); }
-.place { position: relative; display: grid; flex: 1 1 7rem; place-items: center; min-height: calc(var(--space-7) + var(--space-5)); padding-inline: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); text-align: center; color: var(--sky-on); }
+.place { position: relative; display: grid; flex: 1 1 7rem; place-items: center; min-height: calc(var(--space-7) + var(--space-5)); padding-inline: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); text-align: center; color: var(--sky-on); background: var(--sky-hue); border-radius: var(--corner-small); }
 .place__bar { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .place__name { position: relative; padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); }
-.place--without { color: var(--text-2); }
+.place--without { color: var(--text-2); background: none; }
 .place--without .place__name { background: var(--surface); }
 .place.is-near { outline: 2px solid var(--text); outline-offset: 1px; border-radius: var(--corner-inner); }
 .study p.study__lacks { color: var(--text); }

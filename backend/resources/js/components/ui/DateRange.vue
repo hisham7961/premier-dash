@@ -42,7 +42,8 @@ html:not([dir='rtl']) .span--whole .span__way::before { background: linear-gradi
 .span__long { position: relative; margin-inline: var(--space-3); padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-0); font-weight: var(--weight-name); white-space: nowrap; }
 @media (max-width: 560px) {
     .span { grid-template-columns: minmax(0, 1fr); }
-    .span__way { block-size: 34px; margin-block: var(--space-2) calc(-1 * var(--space-2)); margin-inline-start: var(--space-5); inline-size: fit-content; }
+    /* It runs from the foot of the one box to the head of the other, at the far end, where neither label stands. */
+    .span__way { --label: calc(var(--type-1) * 1.5 + var(--space-2)); block-size: calc(var(--label) + var(--space-3)); margin-block: 0 calc(-1 * var(--label)); margin-inline: auto var(--space-6); inline-size: fit-content; }
     .span__way::before { inset-inline: 0 auto; inset-block: 0; inline-size: 6px; block-size: auto; margin-block-start: 0; }
 }
 </style>

@@ -24,6 +24,9 @@ Seen in `pd_second` (one company, all empty) and `pd_first`: every address of th
 
 `legal/FilterBar`: folded into one button it shows every choice at one press, those of `more` as well; before, a hand found a second button behind the first.
 
+**Judged, the parts of the web that are no drawings** (30 December): 109 lines passed (`done/shared.dp0.json`, `judged`). Settled on the way: a form says at the box what is still needed (`useForm`, `keysNeeded` of `lib/formFields.js`), marks it (`UiSelect invalid`, `TwoLanguages wrong`) and leads the hand to the first; the sentence at the foot stays. Periods stand in two fields (`DateFilterSheet`), own days right under their button. A window of several companies says once for whom the center is off. No figure is 300 any more. `HeroPanel`, `MetricGrid`, `MetricTile`, `TargetCard`, `SheetSurface` were on no page and are gone. **Back:** `LeadFigure` with `FigureStrip` (white in light, a wide piece with one figure and nothing drawn). **Not judged yet:** what needs an answer of the assistant, a closed center, an approval, a second sign-in or a record: named in the hand-in.
+How to find where a part stands: in a tree served from its source every element knows its part (`__vueParentComponent`), so a tour of the addresses can cut each out of the page.
+
 **Left:**
 - `/workforce`: the building with its rooms lit in the place of the outline. The house of such an office exists already (`/workforce/rooms` draws its three rooms): `OfficePage.vue` has `isEmpty` for `figures.length === 0` and could show the stage with the sentence beside it.
 - The words of the register for the pages above are not written: their lines belong to the pieces of the centres (`dw0`, `dw1`, `dw2`).

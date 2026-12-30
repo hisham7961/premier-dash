@@ -15,6 +15,8 @@
  *     <Gripping v-if="live.length > 0" …>…</Gripping>
  *     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
  *
+ * One that leads with words and draws nothing takes `words`: lines stand where the columns would.
+ *
  * A page whose first piece is low says how low in `--coming-lead`. `form`, `wide`, `reach` and `rows` are those the page gives its first window (`Gripping`), so that nothing moves when the answer comes.
  */
 import { computed, ref } from 'vue';
@@ -30,6 +32,8 @@ const props = defineProps({
     /** What the server said instead, where it did: `{ title, body }`. */
     told: { type: Object, default: () => ({}) },
     form: { type: String, default: 'step' }, wide: { type: Number, default: (props) => (props.form === 'bay' ? 4 : 7) }, reach: { type: Number, default: undefined }, rows: { type: Array, default: undefined },
+    /** The lead holds words and no drawing. */
+    words: { type: Boolean, default: false },
 });
 defineEmits(['retry']);
 const { t } = useI18n();
@@ -67,7 +71,8 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
       <template #lead="{ grips }">
         <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true">
           <i class="coming__name" /><i class="coming__figure" /><i class="coming__line" />
-          <div class="coming__posts"><i v-for="(high, n) in POSTS" :key="n" :style="{ blockSize: `${high}%`, '--n': n }" /></div>
+          <template v-if="words"><i v-for="n in 3" :key="n" class="coming__bar" :style="{ inlineSize: `${92 - n * 14}%`, '--n': n }" /></template>
+          <div v-else class="coming__posts"><i v-for="(high, n) in POSTS" :key="n" :style="{ blockSize: `${high}%`, '--n': n }" /></div>
         </Piece>
       </template>
       <template #beside="{ grips }">

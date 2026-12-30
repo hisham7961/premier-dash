@@ -388,7 +388,7 @@ test('the list of advisers and the page of an engagement say where a signature s
         answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [row, { ...row, id: 42, name: 'Mona Example', vouched: true }], meta: { choices, invitation_days: 7 } } },
     });
     try {
-        const unsure = list.text().split('Accounts nobody has confirmed')[1];
+        const unsure = list.text().split('Accounts to be confirmed')[1];
         assert.match(unsure, /Salem Example/);
         assert.doesNotMatch(unsure, /Mona Example/);
     } finally {

@@ -71,7 +71,7 @@ const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, 
 .score { display: grid; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--box-inset, var(--space-5)); background: var(--box-ground, var(--tile)); border-radius: var(--corner-tile); }
 .score__answer { display: grid; gap: var(--space-2); }
 .score h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
-.score__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; }
+.score__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .score__none { margin: 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 .score__parts :deep(.mark__body) { max-width: none; }
 </style>

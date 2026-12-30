@@ -115,7 +115,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
             <p v-if="isShort(one)" class="short">{{ tooFew(one) }}</p>
             <PartsOfPeople class="push" :holders="one.holders" :parts="PARTS" :is-short="isShort(one)" />
           </Tile>
-          <Tile v-if="offers.length > 0" class="on-signal" hue="lime" :wide="4" :title="word('give')">
+          <Tile v-if="offers.length > 0" rank="signal" :wide="4" :title="word('give')">
             <p class="says">{{ word('giveBody') }}</p>
             <div class="push"><UiButton variant="primary" @click="dialog.ask(give())">{{ word('giveAct') }}</UiButton></div>
           </Tile>
