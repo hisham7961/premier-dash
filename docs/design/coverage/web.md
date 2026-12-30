@@ -1591,8 +1591,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····j | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
-| ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
-| ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
+| ····j | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
+| ····j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
 | ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 250 pages |  |
@@ -1608,7 +1608,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
-| ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |
+| ····j | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |
 | ····· | `form:SavedViews` | form | components/strategy/SavedViews.vue |  |
 | ····· | `steps:StageBar` | steps | components/strategy/StageBar.vue, on 5 pages |  |
 | rs·kj | `filter:DecisionList` | filter | components/strategy/board/DecisionList.vue, on 2 pages |  |
