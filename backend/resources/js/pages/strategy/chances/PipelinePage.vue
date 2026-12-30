@@ -18,7 +18,9 @@ import { useChanceChoices, useChanceForms } from '../../../composables/useChance
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const VIEWS = ['board', 'list', 'lessons'];
+/** Each of them takes the choice between them into the row of what narrows it. */
+const SHOWN = { board: ChanceBoard, list: ChanceList, lessons: ChanceLessons };
+const VIEWS = Object.keys(SHOWN);
 const { t } = useI18n();
 const auth = useAuthStore();
 const route = useRoute();
@@ -41,15 +43,12 @@ const show = (value) => router.replace({ query: { ...Object.fromEntries(['entity
       <OpenableLink class="way" to="/strategy/papers">{{ t('strategy.chances.pages.papers') }}</OpenableLink>
       <UiButton v-if="mayWrite" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.chances.form.begin') }}</UiButton>
     </template>
-    <div class="tabs"><SegmentedTabs :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" /></div>
-    <ChanceBoard v-if="view === 'board'" :may-write="mayWrite" />
-    <ChanceList v-else-if="view === 'list'" :may-write="mayWrite" />
-    <ChanceLessons v-else />
+    <component :is="SHOWN[view]" v-bind="view === 'board' ? { mayWrite } : {}"><SegmentedTabs class="tabs" :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" /></component>
     <LegalDialog :dialog="dialog" />
   </StrategyPage>
 </template>
 
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
-.tabs { max-width: 100%; overflow-x: auto; }
+.tabs { max-width: 100%; }
 </style>

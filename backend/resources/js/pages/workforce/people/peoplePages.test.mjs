@@ -212,6 +212,16 @@ test('work is handed over with a name for each respect there is some in, and for
     page.close();
 });
 
+test('work that could not be handed over is told with its reason once the form has closed', async () => {
+    const page = await open('/workforce/people/3', { [`${O}/colleagues/3`]: oneColleague({ in_hand: 0, answered_for: 0, to_review: 1, open_orders: 1 }), [`POST ${O}/people/30/hand-over`]: { data: { handed: 0, left: [{ order: { title: 'Count the shelves', title_ar: null }, why: [{ en: 'It is being reviewed.', ar: 'قيد المراجعة.' }] }] } } });
+    await page.click('Hand over their work');
+    await page.fill('Who reviews from now on what they were to review', 'u1');
+    await page.fill('What is done so far', 'Handed in');
+    await page.click('Hand over');
+    assert.match(clean(page.text()), /This stayed[\s\S]*Count the shelves: It is being reviewed\./);
+    page.close();
+});
+
 test('an employee that reviews others names who does so in its place when it retires, with or without work of its own', async () => {
     const page = await open('/workforce/employees/13', { [`${O}/deployments/13`]: whole(13, { open_orders: 0, in_hand: 0, may: ['retired'] }), [`POST ${O}/deployments/13/moves`]: whole(),
         [`${O}/deployments/13/moves`]: { data: { problems: ['somebody_has_to_review_in_its_place'], details: [], open_orders: 0, changes: [], needs: { held: true, handover: false } } } });

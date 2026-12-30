@@ -296,7 +296,9 @@ const standsAs = computed(() => [
 ].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })).filter(({ value }) => value !== null));
 const FIGURE_HUES = { order_count: 'violet', average_order_value: 'violet', net_invoiced_sales: 'violet', gross_profit: 'violet', net_profit: 'violet', collections: 'azure', active_customers: 'orchid', gross_margin_percent: 'violet' };
 /* The current of the money, from the countries it was invoiced in to what is left. */
-const flow = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }), { after });
+const { flow, isComing: flowComes } = useRiver(() => ({ invoiced: headline.value.net_invoiced_sales?.current, gross: headline.value.gross_profit?.current, net: headline.value.net_profit?.current }), { after });
+/** Its place is kept while the countries are asked for: what stands under it does not move when it is drawn. */
+const hasFlow = computed(() => flow.value !== null || flowComes.value);
 const nearFlow = ref(null);
 const margin = computed(() => payload.value?.margin?.gross_margin_percent ?? null);
 
@@ -407,13 +409,13 @@ watch(() => filters.query, () => {
             <Later>
             <TileGrid>
               <!-- The current of the money: in by country, out by cost, and what arrives. -->
-              <Tile v-if="flow" rank="lead" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')" to="/finance">
+              <Tile v-if="hasFlow" rank="lead" :loading="flow ? false : 308" :wide="byHouse.length ? 8 : 12" :title="t('current.flow')" :period="[period, t('current.byInvoices')].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')" to="/finance">
                 <River v-model:near="nearFlow" v-bind="flow" :label="t('current.flowLabel')" :height="300" />
               </Tile>
 
               <!-- What differs between the companies: what each sold and what of it was left, on one scale. -->
-              <Tile v-if="byHouse.length" :wide="flow ? 4 : 12" :title="t('look.betweenCompanies')" :period="housesEstimated ? t('metric.estimate') : null" to="/statistics">
-                <Twin inner="violet" :class="{ push: flow }" :items="byHouse" :names="houseNames" :label="t('look.betweenCompanies')" :height="232" :lying="!flow" :currency="houses.currency.value ?? money.currency" />
+              <Tile v-if="byHouse.length" :wide="hasFlow ? 4 : 12" :title="t('look.betweenCompanies')" :period="housesEstimated ? t('metric.estimate') : null" to="/statistics">
+                <Twin inner="violet" :class="{ push: hasFlow }" :items="byHouse" :names="houseNames" :label="t('look.betweenCompanies')" :height="232" :lying="!hasFlow" :currency="houses.currency.value ?? money.currency" />
               </Tile>
 
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->

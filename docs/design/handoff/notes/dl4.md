@@ -1,6 +1,6 @@
 # dl4: products, borders and the advisers
 
-**Stands:** `products`, `product`. Everything else of the piece is in the shape of before.
+**Stands:** `products`, `product`, `product-file`, `product-parties`, `product-reports`, `product-report`, `product-recalls`, `product-recall`. Everything else of the piece is in the shape of before.
 
 **How it was thought.** What ended and what ends soon leads as `legal/products/EndsAlong`: a paper is its row, its bar along the days and
 its link at once (coral before today, amber after). What is open against a product stands on coral, the products with a file among all of
@@ -15,10 +15,25 @@ the markets looked at stand once under it by name.
   piece shows the way back and no `ProductTabs`; code and category go into `whose`, the general sentence into `purpose`.
 - `ProductMarketsCard` (on `/products/:id`) still draws `SoldWithoutAFile` and a table of its own; `<SellsWhere :product>` would take the place
   of both, and `SoldWithoutAFile` could then go. The page belongs to another piece, so it was left.
-- `product-file`: `supports_selling` with `requirements.outstanding` leads, the requirements as met and open; ten parts under it want
-  the three questions "what is missing", "what is on file", "who answers for it". The parts `Market*.vue` still use `PageSection`.
-- `product-parties`: the certificate of a site and its day differ, the rest is a name and a country.
+- `product-file`: `FileStanding` is the whole first window: the answer in a word, under it `MarketAsks` (a stretch for each thing asked: coral missing,
+  hatched coral not on file, hatched orchid for a person, teal met). More than three missing things take a piece of their own under the lead.
+  What stands against the answer (an import limit, a sale without a file) is a plate of its hue right under the word. `FileBeside`: a person's
+  decision on lime, `EndsAlong` with the renewal asked for in its slot `act`, sales and stock on amber.
+- `NotYetRecorded` (`parts: { key, name, says, acts }`) is the quiet piece of what holds nothing yet; `product` and `product-file` share it.
+- `CaseWork` is a `Tile` with a line for each task now; the pages of a recall and a report take it as it is (`wide` in a `TileGrid`).
+- `ProductTabs` has a slot for what narrows the list, in the same row.
+- `product-parties`: certificates in force lead over `EndsAlong`; sites with none in force on lime; `SitesWhere` on sky.
+- A window names what it was opened for (`about`, `note`) in every act of the file and of the makers.
 - Look at it: `/legal/products?entity=1`, `/legal/products/39` (two markets), `/10` (sold in three without a file), `/files/1`.
 - `allNote` in the words stays: the phone uses it.
 
-**Handed over:** RUN 52731719640 holds `products` alone; first reasons stand in `coverage/known/legal.dl4.json`, not yet held against its words (`told.sh 52731719640`, `left.py`).
+**Recalls and reports of harm.**
+- `CaseList` is the frame of both registers (row of the pages with open/all, states, pages of the list) and draws no table; the rows are its slot
+  `{ rows, meta, isOpen, setSort }`. `RecallWays` is a register that is its own drawing, `HarmDays` stands over a table.
+- `useCaseFollows(record, prepare)` holds duties, letters and the duty whose day comes first; `CaseNext` shows it on lime (else the next step, else how
+  it ended), `CaseFollows` the rows, `lacks()` the lines for `NotYetRecorded`.
+- `product-recall` also reads `GET /legal/products/:id/batches`, an address the page of a product reads already: what is on hand of its batches. What went
+  out and what came back of a batch is held nowhere, and the page says so in the server's words. The invented world has no duty about a case.
+
+**Handed over:** RUN 52737398057 holds `product-file`, `product-parties` and `product` once more (its buttons had no name before). The words of
+52733210950 (`product`) and 52731719640 (`products`) are worked through; the reasons stand in `coverage/known/legal.dl4.json`.
