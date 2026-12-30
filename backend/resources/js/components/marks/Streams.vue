@@ -3,6 +3,8 @@
  * Where each cost goes: what it is known by on one side, whose it is on the other, and a stream between them. What a project owns runs into
  * it whole, several marks into one; what is shared parts into strands, as wide as the shares that were written down where there are any; what
  * belongs to nobody runs out. A rule that waits for a yes is a broken stream. A cost is pressed to be read, or to be given an owner.
+ *
+ *     <Streams :owners="owners" :label="…" :chosen="key" @press="read" />
  */
 import { computed, useId } from 'vue';
 

@@ -152,7 +152,7 @@ function say(text) {
 
 <style scoped>
 .said { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; color: var(--text-2); }
-.said__n { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: 1; color: var(--text); }
+.said__n { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); color: var(--text); }
 .said__words { margin-block-start: var(--space-4); }
 @media (min-width: 900px) { .says--across { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5); } }
 .said__why { max-inline-size: 60ch; margin: auto 0 0; padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

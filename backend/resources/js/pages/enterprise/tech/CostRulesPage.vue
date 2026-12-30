@@ -7,7 +7,6 @@
  */
 import { computed, nextTick, ref } from 'vue';
 import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
-import CostStreams from '../../../components/enterprise/tech/CostStreams.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -18,10 +17,12 @@ import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import StateBlock from '../../../components/StateBlock.vue';
+import Streams from '../../../components/marks/Streams.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { asWritten, calledBy } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
+import { glide } from '../../../lib/motion.js';
 import { onSignal } from '../../../lib/signal.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
@@ -69,7 +70,7 @@ function press(key) {
     on.value = 'all';
     pressed.value = key;
 
-    return nextTick(() => document.getElementById(key)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
+    return nextTick(() => document.getElementById(key)?.scrollIntoView?.({ block: 'nearest', behavior: glide() }));
 }
 
 /* What wants somebody. */
@@ -128,7 +129,7 @@ const end = (one) => dialog.ask({ title: word('endTitle'), about: nameOf(one), n
         <component :is="wants ? Gripping : 'div'" v-if="owners.length > 0" v-bind="wants ? { form: 'step', wide: 8, rows: [300] } : {}">
           <template #[wants?`lead`:`default`]="told">
             <Tile rank="lead" :title="word('goesTo')" :wide="12" :grips="told?.grips">
-              <CostStreams class="streams" :owners="owners" :chosen="pressed" :can-give="Boolean(mayPropose)" :label="word('goesTo')" @press="press" />
+              <Streams class="streams" :owners="owners" :chosen="pressed" :can-give="Boolean(mayPropose)" :label="word('goesTo')" @press="press" />
               <div v-if="mayPropose" class="acts acts--foot"><UiButton :variant="onLime ? 'secondary' : 'primary'" @click="label()">{{ word('label') }}</UiButton><UiButton variant="ghost" @click="driver">{{ word('driver') }}</UiButton></div>
             </Tile>
           </template>

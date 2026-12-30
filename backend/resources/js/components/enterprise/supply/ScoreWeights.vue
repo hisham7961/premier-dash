@@ -33,5 +33,5 @@ const most = computed(() => Math.max(...props.parts.map(({ weight }) => weight ?
 .weights__n { position: absolute; inset-block-end: calc(100% + var(--space-1)); inset-inline-start: 0; font-size: var(--type-3); font-weight: var(--weight-figure); white-space: nowrap; }
 .weights__bar { block-size: 100%; }
 .weights__bar.stretch--full { --hue: currentColor; }
-.weights__name { min-block-size: calc(2 * var(--type-1) * 1.4); font-size: var(--type-0); line-height: 1.4; overflow-wrap: anywhere; }
+.weights__name { min-block-size: calc(2 * var(--type-0) * var(--leading-head)); font-size: var(--type-0); line-height: var(--leading-head); overflow-wrap: anywhere; }
 </style>
