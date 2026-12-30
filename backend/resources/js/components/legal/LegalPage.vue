@@ -40,6 +40,8 @@ import { useI18n } from '../../i18n/index.js';
 const props = defineProps({
     title: { type: String, required: true },
     subtitle: { type: String, default: null },
+    /** What the page is there for, where it is a page of one record: behind the mark, as a `subtitle` is elsewhere. */
+    purpose: { type: String, default: null },
     /** The page answers for one legal entity. */
     entity: { type: Boolean, default: false },
     /** Its list can be read over every company the reader may open. `useLegalList` is told the same. */
@@ -67,7 +69,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const { now, usual } = keepPageLine(() => (props.record ? [] : [props.subtitle]));
+const { now, usual } = keepPageLine(() => (props.record ? [] : [props.purpose ?? props.subtitle]));
 /* A record keeps its own name out of the bar, which goes on naming the list it is in, and gives it to the window. */
 if (props.record) useWindowName(() => [tabShown.value, props.title, props.record]);
 /* A record read for one answer has its name on the piece that answers (`RecordLead`), which takes the head over while it stands. */
@@ -139,7 +141,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
     </RecordHead>
     <div v-else-if="!record" class="named">
       <NoteLine v-if="now.length > 0" class="named__line" :notes="now" />
-      <PageHeader :title="title" :subtitle="usual.join(' ') || null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
+      <PageHeader :title="title" :purpose="purpose ? usual : null" :subtitle="!purpose && usual.length ? usual : null" :show-scope="!entity || isNarrowed"><template #actions><slot name="actions" /></template></PageHeader>
     </div>
 
     <StateBlock
@@ -173,7 +175,7 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
 <style scoped>
 /* The sentence belongs to the name above it, and the act of the page stands at the end of its line. */
 .named { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: calc(-1 * var(--space-2)); }
-.named:not(:has(.named__line, .head__side *)) { display: none; }
+.named:not(:has(.named__line, .head__subtitle, .head__side *)) { display: none; }
 .named__line { flex: 1 1 320px; }
 .choices {
     display: flex;

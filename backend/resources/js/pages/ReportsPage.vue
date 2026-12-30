@@ -284,11 +284,11 @@ const daysOf = (value) => {
 
     return two ? formatDateRange(two[1], two[2], locale.value) : value;
 };
-/** A share the server wrote out in full, and a remark of several lines, told by what stands in the column. */
+/** A share the server wrote out in full, and a remark: a note, or words of several lines, told by what stands in the column. */
 const SHARE = /^-?\d+(\.\d+)?%$/;
 const LONG = 90;
 const isShare = (column) => column.type === 'text' && rows.value.some((row) => SHARE.test(row[column.id] ?? ''));
-const isTold = (column) => column.type === 'text' && rows.value.some((row) => String(inLocale(row, column.id) ?? '').length > LONG);
+const isTold = (column) => column.type === 'text' && (column.id === 'note' && shape.value !== LEDGER ? rows.value.some((row) => inLocale(row, 'note')) : rows.value.some((row) => String(inLocale(row, column.id) ?? '').length > LONG));
 /** What a register calls by a code, in the words the other pages have for it. */
 const CODES = {
     direction: (code) => t(`payments.${code}`, {}, code),
