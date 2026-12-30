@@ -28,6 +28,7 @@ const holding = (pattern, among = SOURCES) => among.filter((path) => pattern.tes
  * form as its authority prints it, and each line has a heading of its own.
  */
 const GRIDS = [
+    'components/legal/advisors/MayBeGiven.vue', // what each engagement may be given: a part a line, an engagement a column, and whether it is open where they meet
     'components/legal/calendar/MonthsAhead.vue',
     'components/legal/closing/PartsOfPeople.vue', // who takes which part: a block where a person and a part meet
     'components/legal/crossBorder/EntityColumns.vue',

@@ -65,9 +65,9 @@ async function change(note) {
       <RefusalNote :reasons="refusals" />
     </form>
 
-    <NothingYet v-if="notes.length === 0" :text="t('legal.adviser.note.none')" />
+    <NothingYet stays v-if="notes.length === 0" :text="t('legal.adviser.note.none')" />
     <ol v-else class="notes__all">
-      <li v-for="note in notes" :key="note.id">
+      <li v-for="note in notes" :key="note.id" :class="{ 'is-theirs': note.by_the_adviser }">
         <p class="notes__who">
           <span>{{ isolateFigures(t(note.by_the_adviser ? 'legal.adviser.note.byAdviser' : 'legal.adviser.note.by', { who: asWritten(note.written_by), at: formatDateTime(note.written_at, locale) })) }}</span>
           <StatusChip v-if="note.privileged" tone="info" :label="t('legal.document.privileged.chip')" />
@@ -80,24 +80,24 @@ async function change(note) {
 </template>
 
 <style scoped>
-.notes { display: grid; gap: var(--space-3); }
+.notes { display: grid; gap: var(--space-5); }
 .notes__form { display: grid; gap: var(--space-2); }
 .notes__send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .notes__send .btn { margin-inline-start: auto; }
 .notes__mark { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2); max-width: 40rem; font-size: var(--type-1); line-height: var(--leading-body); }
-.notes__mark input { margin-block-start: var(--space-1); accent-color: var(--brand-600); }
-.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
+.notes__mark input { margin-block-start: var(--space-1); accent-color: var(--bone); }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-2); }
 .notes__all {
+    display: grid;
+    gap: var(--space-4);
     margin: 0;
-    padding: 0 var(--space-4);
+    padding: 0;
     list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
 }
-.notes__all li { padding-block: var(--space-3); }
-.notes__all li + li { border-block-start: 1px solid var(--border); }
-.notes__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.notes__all li { padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--graphite-hue); }
+.notes__all .is-theirs { border-color: var(--orchid-hue); }
+.notes__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .notes__body { margin: var(--space-1) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.notes__change { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--brand-ink); cursor: pointer; }
+.notes__change { padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-weight: var(--weight-name); color: var(--text); cursor: pointer; }
 .notes__change:hover { text-decoration: underline; }
 </style>

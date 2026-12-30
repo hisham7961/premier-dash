@@ -47,16 +47,14 @@ const more = ({ area_label: area, about, why }) => {
 .log {
     container-type: inline-size;
     margin: 0;
-    padding: 0 var(--space-4);
+    padding: 0;
     list-style: none;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
 }
 .log li { padding-block: var(--space-3); }
-.log li + li { border-block-start: 1px solid var(--border); }
+.log li + li { border-block-start: 1px solid var(--line); }
 .log p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.quiet { display: block; font-size: var(--type-1); color: var(--text-muted); }
-.log .log__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); color: var(--text-muted); }
+.quiet { display: block; font-size: var(--type-1); color: var(--text-2); }
+.log .log__who { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 @container (min-width: 40rem) {
     .log li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-5); }
     .log__who { flex: none; }
