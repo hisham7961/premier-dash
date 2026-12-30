@@ -21,7 +21,7 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.presence.${key}`, values);
 const found = useStrategyResource((ask) => ask('/presence/findings', props.site === null ? {} : { place: props.site }), { also: () => props.site });
 const items = computed(() => (found.data.value?.data ?? []).slice(0, 1).map((one) => ({
-    key: one.id, kind: word(`severities.${one.severity}`), to: one.link, title: props.site === null ? one.place.host : null, said: sentenceOf(one.said, locale.value),
+    key: one.id, kind: word(`severities.${one.severity}`), to: one.link, title: props.site === null ? one.place.host : word('home.mendFirst'), said: sentenceOf(one.said, locale.value),
     line: [labelOf(one.nature, locale.value), word('since', { day: dayOf(one.first_seen_on, locale.value) }), one.asks_the_law ? word('asksLaw') : null].filter(Boolean).join('. '),
 })));
 </script>

@@ -101,7 +101,7 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="data && data.finished_at === null ? t('legal.onboarding.stepsBody') : null">
+  <LegalPage :title="title">
     <StateBlock v-if="missing" state="empty" :title="t('legal.onboarding.notHere')" :body="t('legal.onboarding.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="onboarding" :rows="8">
       <div v-if="step" class="entering">
@@ -129,6 +129,8 @@ const missing = computed(() => onboarding.error.value?.status === 404);
           <Tile rank="lead" :title="t('legal.onboarding.thisPart')" :wide="12">
             <h2 class="entering__title">{{ nameOf(step, locale) }}</h2>
             <p class="entering__of">{{ isolateFigures(t('legal.onboarding.partOf', { n: formatNumber(at + 1, { locale }), all: formatNumber(steps.length, { locale }) })) }}</p>
+            <!-- Who is writing here has to know that nothing waits for a button. -->
+            <p v-if="data.finished_at === null" class="entering__of">{{ t('legal.onboarding.stepsBody') }}</p>
             <p v-if="step.state === 'later'" class="entering__later">{{ step.note_masked ? t('legal.record.noteWithheld') : isolateFigures(t('legal.onboarding.putOff', { on: formatDate(step.at, locale), why: nameIn(step.note) })) }}</p>
             <ol class="gone" :aria-label="t('legal.folder.partsDone')"><li v-for="one in steps" :key="one.key" :class="[`is-${one.state}`, { 'is-here': one.key === step.key }]"><span class="sr-only">{{ nameOf(one, locale) }}: {{ t(`legal.onboarding.state.${one.state}`) }}</span></li></ol>
           </Tile>

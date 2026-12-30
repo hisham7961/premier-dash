@@ -48,7 +48,7 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: { 
     </template>
     <RecordState :resource="read" :title="word('gone')" :body="word('goneBody')">
       <div v-if="one" class="parts">
-        <section class="lead" :aria-label="word('what')">
+        <section class="lead">
           <p class="lead__says">{{ isolateFigures(rhythmOf(one, t, locale)) }}</p>
           <p><StateMark of="schedule" :state="stands" :why="whyOf(one, locale)" /></p>
           <WaysOut :ways="one.ways" />

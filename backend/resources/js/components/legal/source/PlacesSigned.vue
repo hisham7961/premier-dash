@@ -17,7 +17,7 @@ import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import { legalSources as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { said } from '../../../lib/legalDuty.js';
 import { theUsual } from '../../../lib/sameForAll.js';
@@ -131,8 +131,8 @@ const form = computed(() => {
       </template>
       <template #cell-acts="{ row }">
         <span class="acts">
-          <UiButton v-if="mayBeSigned(row) && !row.request" variant="ghost" size="sm" :aria-label="t('legal.source.askToSignFor', { place: nameOf(row) })" @click="doing = { act: 'ask', row }">{{ t('legal.source.askToSign') }}</UiButton>
-          <UiButton v-if="mayBeSigned(row)" size="sm" :aria-label="t('legal.source.signFor', { place: nameOf(row) })" @click="doing = { act: 'sign', row }">{{ t('legal.source.sign') }}</UiButton>
+          <UiButton v-if="mayBeSigned(row) && !row.request" variant="ghost" size="sm" :aria-label="calledBy(t('legal.source.askToSign'), t('legal.source.askToSignFor', { place: nameOf(row) }), nameOf(row))" @click="doing = { act: 'ask', row }">{{ t('legal.source.askToSign') }}</UiButton>
+          <UiButton v-if="mayBeSigned(row)" size="sm" :aria-label="calledBy(t('legal.source.sign'), t('legal.source.signFor', { place: nameOf(row) }), nameOf(row))" @click="doing = { act: 'sign', row }">{{ t('legal.source.sign') }}</UiButton>
         </span>
       </template>
     </DataTable>

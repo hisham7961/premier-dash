@@ -152,7 +152,7 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
     </RecordHead>
 
     <Sheet apart :level="inList ? 3 : 2" :notes="[t('purchases.basisNote')]">
-      <SheetPart :title="t('purchases.lines')" :level="inList ? 4 : 3" flush>
+      <SheetPart :title="t('purchases.lines')" :level="inList ? 3 : 2" flush>
         <DataTable :columns="columns" :rows="items" :empty-text="t('table.noResults')">
           <template #cell-description="{ row }"><bdi>{{ row.description || '\u2014' }}</bdi></template>
           <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
@@ -170,11 +170,11 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
       </SheetPart>
 
       <div class="papers">
-      <SheetPart :title="t('purchases.relatedReceipts')" :level="inList ? 4 : 3">
+      <SheetPart :title="t('purchases.relatedReceipts')" :level="inList ? 3 : 2">
         <Related :title="t('purchases.relatedReceipts')" :told="order.receipts" :items="receipts" :nothing="t('purchases.noReceipts')" icon="deliveries" hue="teal" />
       </SheetPart>
 
-      <SheetPart :title="t('purchases.relatedBills')" :level="inList ? 4 : 3">
+      <SheetPart :title="t('purchases.relatedBills')" :level="inList ? 3 : 2">
         <Related :title="t('purchases.relatedBills')" :told="order.bills" :items="bills" :nothing="t('purchases.noBills')" icon="invoices" hue="coral">
           <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="moneyDecimals(item.decimals)" :show-currency="item.currency !== order.currency" /></template>
         </Related>
@@ -182,10 +182,10 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
       </div>
 
       <template #margin>
-        <SheetPart v-if="showsPricing" :title="inCurrency(t('record.money'))" :level="inList ? 4 : 3">
+        <SheetPart v-if="showsPricing" :title="inCurrency(t('record.money'))" :level="inList ? 3 : 2">
           <Sums :lines="money" :parts="[{ key: 'tax', value: order.amount_tax, hue: 'graphite' }]" :whole="order.amount_total" rest-hue="amber" :currency="order.currency" :decimals="places" />
         </SheetPart>
-        <SheetPart :title="t('record.filing')" :level="inList ? 4 : 3"><RecordFacts :facts="facts" /></SheetPart>
+        <SheetPart :title="t('record.filing')" :level="inList ? 3 : 2"><RecordFacts :facts="facts" /></SheetPart>
       </template>
     </Sheet>
   </div>

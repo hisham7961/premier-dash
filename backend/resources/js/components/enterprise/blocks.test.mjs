@@ -208,7 +208,7 @@ test('nothing there, nothing connected, partly there and old are four things', a
     // The state of the data is a word in the command bar, with how many things there are to know; each of them is one press away.
     const page = await open(answerOf('state_partial'));
     assert.match(page.read(), /Partly there[\s\S]*5 things to know/);
-    await page.click('Partly there');
+    await page.click('Partly there, 5 things to know');
     const partial = page.read();
     page.close();
     assert.match(partial, /The bank has sent nothing for 23 days/);

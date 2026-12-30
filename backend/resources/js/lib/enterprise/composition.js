@@ -229,7 +229,7 @@ function drawingOf(lead, tiles, blocks, hint) {
 }
 
 /** A figure that says somebody is needed: a number of things of which fewer is better. */
-const WAITS = /late|wrong|to_do|below|critical|bad|conflict|expired|left_over|failed|without|waiting|^open$/;
+const WAITS = /late|wrong|to_do|below|critical|bad|conflict|expired|left_over|without|waiting|^open$/;
 const isSignal = ({ key, value, is_more_better: isMoreBetter }) => isMoreBetter === false && WAITS.test(key) && unitOf(value) === 'count' && placeOf(value) > 0;
 
 /** The same figures told in several currencies, by currency: never on one scale and never one of them for all. Null where there is one. */
@@ -241,12 +241,28 @@ export function byCurrency(tiles) {
     return all.size > 1 && sizes.size === 1 && [...sizes][0] <= 2 ? [...all].map(([currency, of]) => ({ currency, tiles: of })) : null;
 }
 
+const isNobody = (cell) => cell === null || cell === undefined || (cell.text ?? cell) === '-';
+
 /**
- * @param {object[]} blocks the parts of a view, as the server gives them.
+ * A column of names that names nobody in any row is one nobody knows, and is said so once. Where it is the first, the next words are
+ * what the rows are read by.
+ */
+export function byWhatTellsThemApart(block) {
+    if (block.kind !== 'table' || block.rows.length < 2) return block;
+    const none = block.columns.filter(({ key, type }) => type === 'words' && block.rows.every(({ cells }) => isNobody(cells[key]))).map(({ key }) => key);
+    const name = none.includes(block.columns[0].key) ? block.columns.find(({ key, type }) => type === 'words' && !none.includes(key)) : block.columns[0];
+    if (none.length === 0 || name === undefined) return block;
+
+    return { ...block, columns: [name, ...block.columns.filter((column) => column !== name)], rows: block.rows.map((row) => ({ ...row, cells: { ...row.cells, ...Object.fromEntries(none.map((key) => [key, null])) } })) };
+}
+
+/**
+ * @param {object[]} whole the parts of a view, as the server gives them.
  * @param {string} view its key.
  * @returns {{ opening: object|null, rest: object[] }}
  */
-export function composed(given, view) {
+export function composed(whole, view) {
+    const given = whole.map(byWhatTellsThemApart);
     const hint = OPENINGS[view] ?? {};
     const isLast = (block) => hint.last?.includes(block.key) && (block.kind === 'said' || block.rows?.length === 1);
     const blocks = hint.last ? [...given.filter((block) => !isLast(block)), ...given.filter(isLast)] : given;
@@ -344,7 +360,7 @@ export function composed(given, view) {
     for (const tile of [...left.filter(({ key }) => hint.beside?.includes(key)), ...left.filter(({ key }) => !hint.beside?.includes(key))]) {
         if (beside.length === wanted) break;
         if (!isKnown(tile.value) || placeOf(tile.value) === 0 || hint.quiet?.includes(tile.key)) continue;
-        const hue = hueOfFigure(tile.key, taken);
+        const hue = hint.hues?.[tile.key] ?? hueOfFigure(tile.key, taken);
         taken.push(hue);
         beside.push({ ...tile, hue });
     }

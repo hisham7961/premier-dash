@@ -93,6 +93,26 @@ void main() {
     });
   }
 
+  testWidgets('a course that ends on nought begins at its highest place, and names it', (
+    tester,
+  ) async {
+    final said = <int>[];
+    await _show(
+      tester,
+      Columns(
+        [..._months().take(2), Plot('3', d('0.000'), whole: 'March')],
+        says: 'Profit',
+        measure: _measure,
+        onChoose: said.add,
+      ),
+    );
+
+    expect(find.text('Highest: February'), findsOneWidget);
+    expect(find.textContaining('20.000'), findsOneWidget);
+    expect(find.text('March'), findsNothing);
+    expect(said, isEmpty);
+  });
+
   testWidgets('what is not known is said and not written as nothing', (tester) async {
     await _show(tester, Columns(_months(), says: 'Profit', measure: _measure, chosen: 2));
 

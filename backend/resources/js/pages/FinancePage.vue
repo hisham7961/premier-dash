@@ -21,6 +21,7 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import PageComing from '../components/layout/PageComing.vue';
+import LeadArea from '../components/layout/LeadArea.vue';
 import Gripping from '../components/layout/Gripping.vue';
 import RoundWay from '../components/layout/RoundWay.vue';
 import Piece from '../components/layout/Piece.vue';
@@ -115,6 +116,19 @@ const kinds = computed(() => profit.value?.unclassified_expenses ?? null);
 const unseenMargin = computed(() => (isAvailable(profit.value?.gross_margin_percent) || isRange(profit.value?.gross_margin_percent) ? [] : untoldOf([
     { name: t('finance.gross_margin_percent'), metric: profit.value?.gross_margin_percent }, { name: t('look.gross'), metric: profit.value?.gross_profit },
 ], { t, locale: locale.value, least: 1 }).untold));
+/*
+ * Whoever may see neither the profit, nor the cash, nor what is owed reads what was sold as the figure that leads, and what is withheld by its
+ * names under one reason beside it: eight pieces that each refuse one figure tell nobody anything.
+ */
+const isWithheld = (metric) => metric?.reason === 'not_permitted' && !isAvailable(metric);
+const seesLittle = computed(() => isAvailable(revenue.value?.net_invoiced_sales) && [profit.value?.net_profit, cash.value?.cash_position, capital.value?.receivables].every(isWithheld));
+const withheld = computed(() => untoldOf([
+    ...['net_profit', 'operating_profit', 'gross_profit', 'gross_margin_percent', 'cost_of_sales', 'operating_expenses', 'unclassified_expenses'].map((key) => ({ name: t(`finance.${key}`), metric: profit.value?.[key] })),
+    { name: t('finance.cash_position'), metric: cash.value?.cash_position },
+    ...['receivables', 'payables'].map((key) => ({ name: t(`finance.${key}`), metric: capital.value?.[key] })),
+    ...(ageing.value ? [{ name: t('finance.ageing'), metric: ageing.value.current }] : []),
+    ...(billed.read.state.value === 'forbidden' ? [{ name: t('look.invoicedCollected'), metric: profit.value?.net_profit }] : []),
+], { t, locale: locale.value, least: 1 }).untold);
 const opensKinds = computed(() => hasUnknown.value && auth.can('finance.view_expenses'));
 
 /** What several of these figures are estimates for, said once above them where it is one and the same. */
@@ -158,7 +172,7 @@ const lines = computed(() => {
     const [billed, booked] = [revenue.value?.net_invoiced_sales?.value, revenue.value?.ledger_revenue?.value].map((v) => (v == null ? null : Number(v)));
     const between = billed === null || booked === null ? 0 : billed - booked;
 
-    return [
+    const all = [
         of('revenue', 'net_invoiced_sales', { isTotal: true, parts: [of('revenue', 'credit_notes'), ...(between === 0 ? [of('revenue', 'ledger_revenue')] : [])] }),
         ...(between === 0 ? [] : [
             { key: 'between', name: t('current.gap'), value: String(between), say: t('current.gapSay'), sign: -Math.sign(between), isUnknown: true, hue: 'graphite' },
@@ -171,6 +185,9 @@ const lines = computed(() => {
         ...(hasUnknown.value ? [of('profitability', 'unclassified_expenses', { sign: -1, isUnknown: true, hue: 'orchid' })] : []),
         of('profitability', 'net_profit', { isTotal: true }),
     ];
+
+    // What is withheld stands by its names beside the figure that leads, and not once more on a row each.
+    return seesLittle.value ? all.filter(({ value }) => value !== null) : all;
 });
 
 /** The oldest band is the one that needs somebody, and the drawing says which. */
@@ -360,6 +377,16 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
         <template v-else>
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
+            <LeadArea
+                v-if="seesLittle" :label="t('finance.net_invoiced_sales')" :period="period" :metric="revenue.net_invoiced_sales" :to="opens('/invoices')"
+            >
+                <template v-if="against?.net_invoiced_sales" #change>
+                    <ChangeBadge v-if="isAvailable(against.net_invoiced_sales.percent)" :percent="against.net_invoiced_sales.percent" :direction="against.net_invoiced_sales.direction" :favourable="against.net_invoiced_sales.favourable" />
+                    <span v-if="against.net_invoiced_sales.previous">{{ t('metric.previous') }}: <FigureText :metric="against.net_invoiced_sales.previous" :show-currency="false" /></span>
+                </template>
+                <template #beside><Tile :wide="12" :title="t('finance.withheld')"><Untold :groups="withheld" /></Tile></template>
+            </LeadArea>
+            <template v-else>
             <Gripping form="bay" :wide="4" :reach="falls ? 262 : 114" :rows="falls ? [492, 236] : [286, 250]">
               <template #lead="{ grips }">
               <!-- The end of the way, and the band every booked dinar went along. The balance grips into its corner. -->
@@ -441,7 +468,8 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                   <p v-if="oldestShare !== null" class="owed__old">{{ t('finance.ageingFinding', { share: formatPercent(oldestShare, { locale, decimals: 0 }) }) }}</p>
                 </div>
                 <Ages v-if="ageingBars.some(({ value }) => value !== null)" class="owed__ages" :items="ageingBars" :label="t('finance.ageing')" :height="narrow ? 150 : 190" :named="narrow" />
-                <dl class="bands" :aria-label="t('finance.ageing')">
+                <!-- Where no band may be seen the reason over them says it once, and no row repeats it. -->
+                <dl v-if="ageingBars.some(({ value }) => value !== null)" class="bands" :aria-label="t('finance.ageing')">
                   <div v-for="one in ageingBars" :key="one.key">
                     <dt>{{ one.name }}</dt>
                     <dd class="bands__sum"><FigureText :metric="ageing[one.key]" :show-currency="false" /></dd>
@@ -484,6 +512,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </template>
               </Tile>
             </TileGrid>
+            </template>
 
             <!--
                 The statement. Every figure that was a tile is a line here, with its change against the period before

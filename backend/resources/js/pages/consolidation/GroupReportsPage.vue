@@ -18,6 +18,7 @@ import PageComing from '../../components/layout/PageComing.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { formatDate } from '../../lib/format.js';
 import { useAddressFilters } from '../../composables/useAddressFilters.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useGroup } from '../../composables/useGroup.js';
 import { useReportAsking } from '../../composables/useReportAsking.js';
 import { useResource } from '../../composables/useResource.js';
@@ -27,6 +28,7 @@ const { t, locale } = useI18n();
 const { id, group, may } = useGroup();
 const { dialog: asking, askForReport } = useReportAsking();
 const { asked, filters, set } = useAddressFilters(['kind', 'page']);
+const narrow = useNarrow('row');
 
 const listed = useResource((signal) => api.reports(id.value, asked.value, signal));
 watch(asked, () => listed.load(), { immediate: true });
@@ -49,8 +51,10 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
     <ResourceState :resource="listed">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="whole" @retry="again" /></template>
       <Tile rank="lead" :wide="12" :title="t('consolidation.reports.until')">
-        <template #acts><SegmentedTabs :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" /></template>
+        <template v-if="!narrow" #acts><SegmentedTabs :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" /></template>
         <p v-if="until" class="until big">{{ formatDate(until, locale) }}</p>
+        <!-- In a hand the day stands under its name and the choice under the day. -->
+        <SegmentedTabs v-if="narrow" class="kinds" :model-value="filters.kind" :options="kinds" :aria-label="t('consolidation.reports.kind')" @update:model-value="set({ kind: $event, page: null })" />
         <ReportPeriods v-if="reports.length > 0" :reports="reports" :label="t('consolidation.tabs.reports')" />
         <NothingYet v-else :text="t(filters.kind ? 'consolidation.reports.noneOfKind' : 'consolidation.overview.noReports')">
           <UiButton v-if="asks && !filters.kind" size="sm" @click="askForReport">{{ t('consolidation.ask.title') }}</UiButton>
@@ -63,6 +67,7 @@ const asks = computed(() => !group.value.archived_at && may.value.see_figures &&
 </template>
 
 <style scoped>
+.kinds { margin-block-end: var(--space-4); }
 .until { margin: 0 0 var(--space-6); font-size: var(--type-6); font-weight: var(--weight-lead); }
 @media (max-width: 640px) { .until { margin-block-end: var(--space-4); font-size: var(--type-5); } }
 </style>

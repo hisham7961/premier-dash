@@ -54,6 +54,7 @@ test('closed it is gone, and the way leads back to the others', async () => {
 test('what is kept elsewhere is said to end there', async () => {
     const page = await open('tower/alerts/guard.incident-3', { [at]: alert({ may: { ...nothing, closed_where: '/enterprise/treasury?entity=7' } }) });
     has(page, ['It ends where it is kept']);
+    assert.equal(page.all('a').filter((link) => link.text().trim() === 'Open where it stands').length, 1, 'The way there is the act, once.');
     page.close();
 });
 
@@ -115,7 +116,7 @@ test('a request is read and answered by whoever is asked, at the address of its 
     const sent = [];
     let status = 'pending';
     const page = await open('tower/requests/12', { [where]: () => request({ status, may_decide: status === 'pending' }), [`POST ${where}/approval`]: ({ body }) => { sent.push(body); status = 'approved'; return request({ status }); } });
-    has(page, ['An improvement', 'Nobody uses them']);
+    has(page, ['An improvement', 'Nobody uses them', 'Nothing has changed yet.']);
     await page.click('Read and decide: An improvement');
     await page.click('Approve');
     has(page, ['It no longer waits.', 'All that waits']);

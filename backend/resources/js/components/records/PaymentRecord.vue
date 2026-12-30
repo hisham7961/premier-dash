@@ -125,7 +125,7 @@ const columns = computed(() => [
     </RecordHead>
 
     <Sheet apart :level="inList ? 3 : 2" :notes="notes">
-      <SheetPart :title="t('payments.settles')" :level="inList ? 4 : 3" flush>
+      <SheetPart :title="t('payments.settles')" :level="inList ? 3 : 2" flush>
         <!-- The server's own refusal, in the reader's own language: an empty table would read as "it settled nothing". -->
         <div v-if="unreadable" class="pay__none"><NoteLine :notes="[unreadableWhy ?? t('payments.settlesUnknown')]" /></div>
         <DataTable
@@ -150,7 +150,7 @@ const columns = computed(() => [
         </div>
       </SheetPart>
 
-      <template #margin><SheetPart :title="t('record.filing')" :level="inList ? 4 : 3"><RecordFacts :facts="facts" /></SheetPart></template>
+      <template #margin><SheetPart :title="t('record.filing')" :level="inList ? 3 : 2"><RecordFacts :facts="facts" /></SheetPart></template>
     </Sheet>
   </div>
 </template>

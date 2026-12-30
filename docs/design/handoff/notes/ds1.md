@@ -108,3 +108,12 @@ Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 an
 - Not seen, so not judged: the form that takes a calibration, accepting a model, "the same as" of a find, the tabs of an import, the version chosen to compare with, `ValueBeside`, `TheRest`, `CalibrationRows`: the invented world does not lead there.
 - `strategy.spend` still says "for the 1 days left" in the basis of a figure (written by the server), and the phone says "1 day" with its plural in the budget.
 - Of the proof strategy-a5a41189 the reasons for budget and knowledge are written; the lists of statements were read beside the release before and hold the same (35 waiting; 50 and 29 of all). What it still names is replaced by the proof of this hand.
+
+## The closing hand (30 December)
+
+- What was sent back is settled: the sentence of a change or an outlook leads and reads from the side of its language (`sentenceIn` in `components/figureText.js`);
+  the course of an outlook stands under it (`rivals/EffectRecord`); a single outcome is told large (`board/CameOf`); what speaks against all finds of a group is said
+  at its head (`look/FindsPage`); the lime tile of a site and of the advice carries the name of the matter (`presence/WorstFinding`, `presence/AdviceList`).
+- Every dialog, tab, filter and part of the centre that this piece holds has its words in `done/shared.ds1.json`; the changed ones wait for a judge.
+- The hint for a public list says in words how the place of the words is marked in the address of an open search. The marks round Arabic words are those of the house (`app.css`).
+- Reasons for what the proofs name are in `known/strategy.ds1.json`.

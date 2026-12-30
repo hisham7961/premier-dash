@@ -1,0 +1,24 @@
+{
+  "phonepart:AskAboutButton": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "A question about this very record is one press in its head; where the server does not offer it for this kind the button is not there."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:AskButton": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The assistant is one press from the figures on every main page, and is not there for a reader who may not ask."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  }
+}
