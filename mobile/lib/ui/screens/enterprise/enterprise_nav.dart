@@ -3,8 +3,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../center/center_nav.dart';
+import '../center/purposes.dart';
 import '../named_pages.dart';
 import 'enterprise_links.dart';
 import 'enterprise_modules.dart';
@@ -28,6 +30,7 @@ class EnterpriseNav extends StatelessWidget {
     current: entryOfEnterprise(current),
     auth: auth,
     filters: filters,
+    purpose: purposeOf(Strings.of(context), current, under: entryOfEnterprise(current)),
   );
 }
 
