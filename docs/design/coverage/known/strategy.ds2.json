@@ -959,6 +959,12 @@
       "page": "strategy\\.analysis$",
       "what": "^PATCH /strategy/companies/\\d+/analyses/\\d+\\?.*\"state\":\"ended\"",
       "why": "Ending an analysis stands at the end of the row of the way back, behind a window that names the analysis; a judge pressed it on a phone and the same state was sent."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "\\(مثال\\)|مثال (KWD|Example)|مثال\"",
+      "after": "عرض الكل \\(42\\)",
+      "why": "The forty-two duties of a country still open with 'show all (42)' under its first three; a judge pressed it and found the rules, rates and returns there. The tour spent its presses on the stem before it came to that button."
     }
   ]
 }
