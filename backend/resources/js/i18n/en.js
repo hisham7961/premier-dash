@@ -14543,7 +14543,7 @@ export default {
         suggested: 'Suggested quantity',
         whatItSays: 'What the suggestion rests on',
         limits: 'What this list does not do',
-        askedShort: '{n} products examined',
+        askedShort: { zero: 'No product examined', one: '1 product examined', other: '{n} products examined' },
         nothingHere: 'No suggestion in this class.',
         showAll: 'Show every suggestion',
         risk: {
