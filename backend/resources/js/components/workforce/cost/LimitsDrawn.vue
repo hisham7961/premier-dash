@@ -70,7 +70,7 @@ const left = (one) => writtenLimit(one, one.left, locale.value, tn);
 </template>
 
 <style scoped>
-.limits { display: grid; gap: var(--space-4); }
+.limits { container-type: inline-size; display: grid; min-inline-size: 0; inline-size: 100%; gap: var(--space-4); }
 .limits p { margin: 0; }
 .limits__head { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--type-1); color: var(--text-3); }
 .limits__head b { font-weight: var(--weight-name); color: var(--text-2); }
@@ -80,7 +80,7 @@ const left = (one) => writtenLimit(one, one.left, locale.value, tn);
 .limits__name { display: grid; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .limits__name small, .limits__left small { font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .limits__bar { position: relative; display: grid; align-self: stretch; align-items: center; }
-.limits__track { display: flex; gap: 2px; block-size: 28px; background: var(--up); border-radius: var(--corner-small); overflow: hidden; }
+.limits__track { display: flex; gap: var(--space-1); block-size: 28px; background: var(--up); border-radius: var(--corner-small); overflow: hidden; }
 .limits__track > * { flex: none; block-size: 100%; }
 .limits__now { position: absolute; inset-block: 0; inline-size: 2px; margin-inline-start: -1px; background: var(--text); font-style: normal; }
 .limits__now b { position: absolute; inset-block-end: 100%; inset-inline-end: -1px; padding: 0 var(--space-2); font-size: var(--type-0); line-height: var(--leading-body); font-weight: var(--weight-name); white-space: nowrap; color: var(--page); background: var(--text); border-radius: var(--corner-small); border-end-end-radius: 0; }

@@ -205,6 +205,19 @@
     },
     "with": {}
   },
+  "web:workforce.costs.budgets": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Which budget waits for my yes, and how much is left of those that hold?",
+      "leads": "The budget that waits, on lime with its amount and its acts, beside every budget in force as a bar against the month",
+      "why": "Three long cards of the same nine lines are one drawing now; what each allows, who asked and who decided folded behind its name with Change and End, and what waits stands where it is decided"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "web:workforce.day": {
     "rethought": {
       "by": "dw0",

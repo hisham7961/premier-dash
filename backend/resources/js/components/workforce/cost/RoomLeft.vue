@@ -11,6 +11,7 @@ import { formatPercent } from '../../../lib/money.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     /** A limit with a share. */
@@ -19,6 +20,8 @@ const props = defineProps({
 });
 const { t, tn, locale } = useI18n();
 const say = (key, words) => t(`workforce.cost.limits.${key}`, words);
+const opens = useOpenable();
+const way = computed(() => opens('/workforce/costs/budgets'));
 const hue = computed(() => ({ near: 'amber', used_up: 'coral' }[props.limit.state] ?? 'azure'));
 const name = computed(() => inLocale(props.limit, 'name', locale.value));
 const isMoney = computed(() => (props.limit.unit ?? 'money') === 'money');
@@ -40,7 +43,7 @@ const sure = computed(() => (Number(props.limit.taken) > 0 ? share.value * (1 - 
         <template v-else><FigureText v-if="isMoney" :metric="inDollars(limit.left, digitsOfLimit(limit.limit, limit.taken, limit.left))" /><b v-else>{{ writtenLimit(limit, limit.left, locale, tn) }}</b></template>
         <span>{{ isolateFigures(say(limit.state === 'used_up' ? 'overBy' : 'leftUntil', { day: formatDate(limit.begins_again, locale) })) }}</span>
       </p>
-      <UiButton variant="primary" to="/workforce/costs/budgets">{{ say('change') }}</UiButton>
+      <UiButton v-if="way" variant="primary" :to="way">{{ say('change') }}</UiButton>
     </div>
   </Tile>
 </template>

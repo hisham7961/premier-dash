@@ -61,6 +61,6 @@ const linesOf = (row) => (row.of === null ? null : { path: '/workforce/costs/lin
 
 <style scoped>
 .way { width: 100%; max-width: 240px; }
-.course { display: flex; gap: 2px; inline-size: 100%; min-inline-size: 160px; block-size: 20px; }
+.course { display: flex; gap: var(--space-1); inline-size: 100%; min-inline-size: 160px; block-size: 20px; }
 .course > * { flex: none; }
 </style>
