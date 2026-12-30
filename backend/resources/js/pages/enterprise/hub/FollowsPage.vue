@@ -91,8 +91,8 @@ const columns = computed(() => [
       <Register :label="word('kind')" :noun="word('sets')" opening="line" :notes="forAll">
         <DataTable :columns="columns" :rows="rows" framed>
           <template #cell-kind="{ row }">
-            <span class="name"><i :class="`hue-${HUE[row.usually.code]}`" aria-hidden="true" />{{ say(row.type, locale) }}</span>
-            <span class="quiet">{{ word('usually', { severity: say(row.usually, locale) }) }}<template v-if="row.is_chosen">{{ comma(locale) }}<b>{{ word('chosen') }}</b></template><template v-if="row.follows.length === 0">{{ comma(locale) }}{{ word('nothing') }}</template></span>
+            <span class="kind"><i :class="`hue-${HUE[row.usually.code]}`" aria-hidden="true" /><span class="name">{{ say(row.type, locale) }}</span>
+            <span class="quiet">{{ word('usually', { severity: say(row.usually, locale) }) }}<template v-if="row.is_chosen">{{ comma(locale) }}<b>{{ word('chosen') }}</b></template><template v-if="row.follows.length === 0">{{ comma(locale) }}{{ word('nothing') }}</template></span></span>
           </template>
           <template v-for="one in now.choices" :key="one.code" #[`cell-${one.code}`]="{ row }"><span v-if="row.follows.includes(one.code)" class="tick" :class="`hue-${HUES[one.code] ?? 'azure'}`"><UiIcon name="done" :size="20" /><span class="sr-only">{{ say(one, locale) }}</span></span></template>
           <template #cell-from="{ row }">{{ row.follows.length === 0 ? '' : grave(row.from) }}</template>
@@ -109,9 +109,10 @@ const columns = computed(() => [
 .whose__says { margin: var(--space-2) 0 0; max-inline-size: 24ch; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .whose__kinds { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .whose__kinds li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.name { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-name); }
-.name i { flex: none; inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--hue); }
-.quiet { display: block; padding-inline-start: calc(9px + var(--space-2)); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.kind { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); }
+.name { font-weight: var(--weight-name); }
+.kind i { inline-size: 9px; block-size: 9px; border-radius: var(--corner-pill); background: var(--hue); }
+.quiet { display: block; grid-column: 2; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .quiet b { color: var(--text); font-weight: var(--weight-name); }
 .tick { display: inline-flex; color: var(--hue); }
 </style>

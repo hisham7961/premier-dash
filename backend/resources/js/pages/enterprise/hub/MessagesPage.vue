@@ -34,6 +34,7 @@ import { listOver } from '../../../composables/centerList.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useDoors } from '../../../composables/useDoors.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
@@ -96,6 +97,8 @@ const near = ref(null);
 const point = ({ target }) => { const row = target.closest?.('tbody tr'); near.value = row ? rows.value[[...row.parentElement.querySelectorAll('tr')].indexOf(row)]?.id ?? null : null; };
 const leave = () => { near.value = null; };
 const pointedAt = { pointerover: point, focusin: point, pointerleave: leave, focusout: leave };
+const opens = useOpenable();
+const toCatalogue = computed(() => ({ path: '/enterprise/integrations/catalogue', query: { entity: scope.value?.id } }));
 /** Both have answered, no source can tell and nothing ever came. */
 const isNothing = computed(() => list.isFirst.value && doors.data.value !== null && all.value.length === 0);
 </script>
@@ -104,7 +107,7 @@ const isNothing = computed(() => list.isFirst.value && doors.data.value !== null
   <EnterprisePage :title="t('enterprise.hub.pages.messages')" :subtitle="word('subtitle')">
     <ResourceState :resource="doors" :rows="4" page>
       <ResourceState :resource="list.resource" :rows="8" page>
-        <StateBlock v-if="isNothing" state="empty" shape="links" :title="word('doorsNone')" :body="word('doorsNoneWhy')"><UiButton :to="{ path: '/enterprise/integrations/catalogue', query: { entity: scope?.id } }" variant="secondary">{{ word('toCatalogue') }}</UiButton></StateBlock>
+        <StateBlock v-if="isNothing" state="empty" shape="links" :title="word('doorsNone')" :body="word('doorsNoneWhy')"><UiButton v-if="opens(toCatalogue)" :to="opens(toCatalogue)" variant="secondary">{{ word('toCatalogue') }}</UiButton></StateBlock>
         <template v-else>
           <Gripping form="step" beside-first :wide="8" :rows="[170, 60]">
             <template #lead="{ grips }">
