@@ -126,8 +126,8 @@ const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.o
 .point__scale { position: relative; inline-size: 100%; block-size: 28px; border-radius: var(--corner-mark); background: var(--up); }
 .point__scale i { position: absolute; inset-block: 0; }
 .point__scale .is-range { border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--teal-hue) 0 2px, transparent 2px 6px); }
-.point__scale .is-expected { inline-size: 4px; margin-inline-start: -4px; border-radius: var(--corner-pill); background: var(--text); }
-.point__scale .is-measured { inline-size: 20px; block-size: 20px; margin-block: auto; margin-inline-start: -20px; border-radius: var(--corner-pill); background: linear-gradient(var(--violet-lit), var(--violet-hue)); }
+.point__scale .is-expected { inline-size: 4px; translate: -100%; border-radius: var(--corner-pill); background: var(--text); }
+.point__scale .is-measured { inline-size: 20px; block-size: 20px; margin-block: auto; translate: -100%; border-radius: var(--corner-pill); background: linear-gradient(var(--violet-lit), var(--violet-hue)); }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-2); }
 @media (min-width: 900px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }

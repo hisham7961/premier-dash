@@ -36,7 +36,7 @@ const lines = computed(() => props.sides.map((side) => ({ side, bar: most.value 
 <style scoped>
 .worth { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .worth__one { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.worth__bar { display: flex; gap: 2px; block-size: 28px; }
+.worth__bar { display: flex; gap: var(--space-1); block-size: 28px; }
 .worth__bar i { block-size: 100%; border-radius: var(--corner-mark); background: linear-gradient(var(--hue-lit, var(--hue)), var(--hue)); }
 .worth__bar .is-more { background: repeating-linear-gradient(135deg, var(--hue) 0 2px, transparent 2px 6px); }
 </style>

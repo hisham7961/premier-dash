@@ -81,7 +81,7 @@ const others = computed(() => [...(props.one.joined_to ? [{ id: props.one.joined
 .next__asks h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-name); }
 .next__asks ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .next__asks li { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: start; gap: var(--space-2); font-weight: var(--weight-name); }
-.next__asks i { box-sizing: border-box; inline-size: 16px; block-size: 16px; margin-block-start: 2px; border: 2px dashed currentColor; border-radius: var(--corner-pill); }
+.next__asks i { box-sizing: border-box; inline-size: 16px; block-size: 16px; margin-block-start: var(--space-1); border: 2px dashed currentColor; border-radius: var(--corner-pill); }
 .next__asks .is-met { font-weight: var(--weight-text); }
 .next__asks .is-met i { border: 0; background: currentColor; }
 .next__asks small { display: block; font-size: var(--type-1); }

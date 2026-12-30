@@ -42,7 +42,7 @@ export default {
     worth: { title: 'ما قد تجلبه وما تكلفه' },
     says: {
         usual: 'حيث لا يُذكر غير ذلك: {basis}.', why: 'لماذا نحن', noWhy: 'لا شيء في الملف المعتمد يؤيدها بعد.', offers: 'تتعلق بـ: {names}.', title: 'ما نعرفه عن كل جانب', note: 'كل جانب تقدير مع ما يستند إليه، أو سبب عدم معرفته.',
-        between: 'من {low} إلى {high}', over: { one: 'على مدى شهر واحد', two: 'على مدى شهرين', few: 'على مدى {n} أشهر', many: 'على مدى {n} شهراً', other: 'على مدى {n} شهر' }, from: 'من {day}', until: 'حتى {day}', rests: 'ذُكرت أدلته.', by: '{name}، {day}', on: '{day}', before: 'قبل ذلك، في {day}: {value}.',
+        between: 'من {low} إلى {high}', months: { one: 'على مدى شهر واحد', two: 'على مدى شهرين', few: 'على مدى {n} أشهر', many: 'على مدى {n} شهراً', other: 'على مدى {n} شهر' }, from: 'من {day}', until: 'حتى {day}', rests: 'ذُكرت أدلته.', by: '{name}، {day}', on: '{day}', before: 'قبل ذلك، في {day}: {value}.',
         states: { known: 'معروف', unknown: 'لا يمكن لأحد معرفته بعد', nobody_said: 'لم يُقدَّر بعد', withheld: 'لا يظهر لك' }, risk: { low: 'منخفض', medium: 'متوسط', high: 'مرتفع', none: 'لا يوجد' }, change: 'تغيير', changeOf: 'تغيير: {what}', judge: 'تقدير', judgeOf: 'تقدير: {what}',
     },
     basis: {

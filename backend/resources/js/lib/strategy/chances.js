@@ -74,7 +74,7 @@ export function sidesOf(one, tools) {
     const word = (key, values) => t(`strategy.chances.says.${key}`, values);
     const isJudged = ({ state }) => ['known', 'unknown'].includes(state);
     const read = one.says.map((its) => ({
-        key: its.field, its, name: sentenceOf(its.label, locale), isJudged: isJudged(its), isOpen: its.state === 'nobody_said', value: judgementOf(its, tools), over: its.over_months ? tn('strategy.chances.says.over', its.over_months) : null, quote: its.text ?? null, items: its.items ?? [],
+        key: its.field, its, name: sentenceOf(its.label, locale), isJudged: isJudged(its), isOpen: its.state === 'nobody_said', value: judgementOf(its, tools), over: its.over_months ? tn('strategy.chances.says.months', its.over_months) : null, quote: its.text ?? null, items: its.items ?? [],
         basis: its.state === 'known' ? labelOf(its.basis, locale) : null, state: its.state === 'known' || its.state === 'nobody_said' ? null : word(`states.${its.state}`),
         why: isJudged(its) ? null : sentenceOf(its.why, locale), rests: its.evidence_ids?.length > 0,
         who: isJudged(its) && its.on ? word(its.by ? 'by' : 'on', { name: its.by ? asWritten(its.by) : null, day: formatDate(its.on, locale) }) : null,

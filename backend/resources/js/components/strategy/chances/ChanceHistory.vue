@@ -53,7 +53,7 @@ const rows = computed(() => props.one.moves.map((move) => ({
 <style scoped>
 .steps { margin: 0; padding: 0; list-style: none; }
 .steps li { display: grid; grid-template-columns: 9rem 22px minmax(0, 1fr); gap: var(--space-4); }
-.steps__day { padding-block-start: 2px; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); text-align: end; }
+.steps__day { font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); text-align: end; }
 .steps i { position: relative; justify-self: center; inline-size: 14px; block-size: 14px; margin-block-start: var(--space-1); border-radius: var(--corner-pill); background: var(--body); }
 .steps li { position: relative; }
 .steps li:not(:last-child) i::after { content: ''; position: absolute; inset-block-start: 18px; inset-inline-start: 6px; inline-size: 2px; block-size: 400vh; background: var(--edge); }

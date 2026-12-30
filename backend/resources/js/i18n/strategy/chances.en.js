@@ -42,7 +42,7 @@ export default {
     worth: { title: 'What it may bring and cost' },
     says: {
         usual: 'Where nothing else is said: {basis}.', why: 'Why us', noWhy: 'Nothing in the approved profile speaks for it yet.', offers: 'It is about: {names}.', title: 'What is known of every side', note: 'Each is a judgement with what it stands on, or the reason why nobody knows.',
-        between: '{low} to {high}', over: { one: 'Over {n} month', other: 'Over {n} months' }, from: 'From {day}', until: 'Until {day}', rests: 'It names its evidence.', by: '{name}, {day}', on: '{day}', before: 'Before that, on {day}: {value}.',
+        between: '{low} to {high}', months: { one: 'Over {n} month', other: 'Over {n} months' }, from: 'From {day}', until: 'Until {day}', rests: 'It names its evidence.', by: '{name}, {day}', on: '{day}', before: 'Before that, on {day}: {value}.',
         states: { known: 'Known', unknown: 'Nobody can know it yet', nobody_said: 'Not judged yet', withheld: 'Not open to you' }, risk: { low: 'Low', medium: 'Medium', high: 'High', none: 'None' }, change: 'Change', changeOf: 'Change: {what}', judge: 'Judge', judgeOf: 'Judge: {what}',
     },
     basis: {

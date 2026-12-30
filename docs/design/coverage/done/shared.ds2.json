@@ -21,7 +21,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.form.evidence": {
     "rethought": {
@@ -32,7 +33,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.form.join": {
     "rethought": {
@@ -43,7 +45,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.form.outcome": {
     "rethought": {
@@ -65,7 +68,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.form.sayMoney": {
     "rethought": {
@@ -76,7 +80,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.form.task": {
     "rethought": {
@@ -87,7 +92,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "dialog:strategy.chances.write.first": {
     "rethought": {
@@ -98,7 +104,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "part:strategy/chances/ChanceBasis": {
     "rethought": {
@@ -230,7 +237,8 @@
     "seen": {
       "by": "ds2",
       "on": "2026-12-30"
-    }
+    },
+    "with": {}
   },
   "tabs:PipelinePage.view": {
     "rethought": {
