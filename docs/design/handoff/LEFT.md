@@ -112,6 +112,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - `strategy`: columns of lights carry the day of the month alone (30 November and 30 December both read 30); a new mandate with all its words open says its reason twice; pages narrowed by day, brand or country.
 - `mw1` (at work): of `StepScreen` a step with something missing, a goal without a measure, results for several people, a budget typed in, what somebody else saved, the closed page and a template's step were seen in no picture; `StepsCard`, `RoleStands`, `WhoRow`, `SaysPart` belong with the screens of a version and of a template.
 - `ml2` (at work): the empty state and the first day of `DiscoveryScreen`, a tablet and several countries on `legal/PresenceScreen`; `discovery_screen.dart` has no test of its own.
+- A sheet that holds little is as high as what it holds (`openSheet(…, fits: true)`). These open at half still and are to be looked at: in `customers_screen`, `explorer_screen`, `logistics_screens`, `finance_page`, `dashboards_screen`, `reports_screen`, `academy/led_list`, `studio/{begin_with,compare_screen}`, `strategy/board/{session_lead,decisions_lead,accountability_screen,war_room_screens}`, `office/briefing_screen`, `strategy/parts/listing`, `know/onboarding_screen`.
+- What a session of the board says of the money of its options ("Over the months of its own plan…", `strategy.board.money.subtitle`) stands once where the options stand side by side; no session of the invented world has such figures, so it is held by a test.
+- Drawings of the kit that turn round in Arabic draw no days; `Pillars` shows opening to closing cash (`cash_flow_screen`) and is to run from left to right there.
 - Reasons for the lines of a screen are written over a proof asked for after 30 December, 19:00: from then on the tour opens all that is folded at once.
 
 ## Register
