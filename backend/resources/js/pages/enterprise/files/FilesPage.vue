@@ -150,7 +150,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
     </template>
 
     <ResourceState :resource="files" :rows="6" page>
-      <StateBlock v-if="isFirst" state="empty" shape="days" :title="word('history.none')" :body="word('bring.first')"><UiButton variant="primary" :loading="dialog.opening.value === 'source'" @click="nameOne">{{ word('source.open') }}</UiButton></StateBlock>
+      <StateBlock v-if="isFirst" state="empty" leads shape="days" :title="word('history.none')" :body="word('bring.first')"><UiButton variant="primary" :loading="dialog.opening.value === 'source'" @click="nameOne">{{ word('source.open') }}</UiButton></StateBlock>
       <template v-else>
         <Gripping v-if="now.sources.length > 0" form="step" stacked beside-first :wide="8" :rows="[200, 120]">
           <template #lead="{ grips }">
@@ -187,14 +187,15 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
           </Register>
         </div>
         <StateBlock v-else state="empty" :title="word('history.none')" stays />
-
-        <FoldedLines class="tables" :title="word('tables')" :level="2">
-          <KnownShapes />
-          <FoldedPart :label="word('templates.title')" :says="word('templates.note')">
-            <ul class="empties"><li v-for="one in now.kinds" :key="one.key"><button type="button" :disabled="fetching !== null" :aria-label="calledBy(word('templates.get'), named(one))" @click="fetchTemplate(one.key)"><UiIcon name="collections" :size="16" />{{ named(one) }}</button></li></ul>
-          </FoldedPart>
-        </FoldedLines>
       </template>
+
+      <!-- Also before anything was brought: a table to fill in is how a first file is made. -->
+      <FoldedLines class="tables" :title="word('tables')" :level="2">
+        <KnownShapes />
+        <FoldedPart :label="word('templates.title')" :says="word('templates.note')">
+          <ul class="empties"><li v-for="one in now.kinds" :key="one.key"><button type="button" :disabled="fetching !== null" :aria-label="calledBy(word('templates.get'), named(one))" @click="fetchTemplate(one.key)"><UiIcon name="collections" :size="16" />{{ named(one) }}</button></li></ul>
+        </FoldedPart>
+      </FoldedLines>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
