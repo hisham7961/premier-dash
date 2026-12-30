@@ -49,6 +49,8 @@ const { messages, conversation, opening, sending, goOn, startAgain } = asking;
 const begins = computed(() => messages.value.length === 0 && !opening.value && !sending.value);
 /** The matter a question is about, by the order they are offered in: how it stands, what is owed, what is missing, what presses, what is written. */
 const HUES = ['teal', 'violet', 'amber', 'coral', 'sky', 'orchid', 'azure'];
+/** So many questions are offered about a company. */
+const OFFERS = 5;
 
 const earlier = useEntityResource((asked, signal) => api.history(asked, { kinds: ['consultation'], per_page: 8 }, signal));
 const before = computed(() => (earlier.data.value?.data ?? []).map((entry) => ({
@@ -64,9 +66,11 @@ const isTold = computed(() => earlier.data.value !== null || !['idle', 'loading'
 
 /** Why nothing can be asked at all, in the server's sentences. Null until it has answered. */
 const standing = ref(null);
-/** Whether anything can be asked, and what can be asked at once: both are known, or will not be. The question stands whole then, and nothing under it moves. */
+/** It is known whether anything can be asked, or will not be: the question can be written. What can be asked at once may still come, and its place is kept. */
 const isKnown = ref(false);
-Promise.allSettled([ai.status().then(({ data }) => { standing.value = data; }), loadCapabilities()]).then(() => { isKnown.value = true; });
+ai.status().then(({ data }) => { standing.value = data; }).catch(() => {}).finally(() => { isKnown.value = true; });
+const hasOffers = ref(false);
+loadCapabilities().finally(() => { hasOffers.value = true; });
 const closed = computed(() => standing.value !== null && standing.value.ready !== true);
 
 const named = computed(() => (/^[1-9]\d*$/.test(route.query.conversation ?? '') ? Number(route.query.conversation) : null));
@@ -100,6 +104,12 @@ function another() {
       <!-- Why nothing can be typed is said where one would type. -->
       <AlertBanner v-if="closed" tone="warning" :title="t('assistant.notReady')" :body="standing.blockers.join(' ')" />
       <AskingTalk box-first :asking="asking" :closed="closed" :placeholder="words('placeholder')" :gone="{ title: words('notHere'), body: words('notHereBody') }" @again="goOn(named)">
+        <template v-if="!hasOffers" #start>
+          <div class="offers" :style="{ '--offers': OFFERS }" aria-hidden="true">
+            <QuestionStreams :hues="HUES.slice(0, OFFERS)" still />
+            <ul><li v-for="hue in HUES.slice(0, OFFERS)" :key="hue" :class="`hue-${hue}`"><span class="offer offer--coming" /></li></ul>
+          </div>
+        </template>
         <template #offers="{ offered, shut, ask }">
           <div class="offers" :style="{ '--offers': offered.length }">
             <QuestionStreams :hues="HUES.slice(0, offered.length)" :still="closed" />
@@ -135,9 +145,10 @@ function another() {
 .ask__name { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .ask__foot { margin: 0; }
 .offers ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.offer { inline-size: 100%; block-size: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue) 13%, var(--fill-b)); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
+.offer { display: block; inline-size: 100%; block-size: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; border-inline-start: 3px solid var(--hue); border-radius: var(--corner-small); background: color-mix(in srgb, var(--hue) 13%, var(--fill-b)); color: var(--text); font: inherit; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-body); text-align: start; cursor: pointer; transition: background-color var(--time-quick) var(--spring); }
 .offer:hover:not(:disabled) { background: color-mix(in srgb, var(--hue) 26%, var(--fill-b)); }
 .offer:disabled { color: var(--text-3); cursor: not-allowed; }
+.offer--coming { pointer-events: none; }
 .beneath { padding-inline: var(--space-5); }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: 4px; cursor: pointer; }
 .link:hover { color: var(--text); }
