@@ -27,17 +27,18 @@ const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.talk.messages.${key}`, values);
 /** What a page of a piece of work, a meeting or an employee narrows the list to in its link. */
 const ABOUT = ['order', 'project', 'meeting', 'employee'];
+const BOXES = ['inbox', 'unread', 'mentions', 'sent', 'all'];
+const KINDS = ['request', 'answer', 'evidence', 'clarification', 'review', 'escalation', 'handover', 'note'];
 const list = useWorkforceList(async (ask, { box, page, per_page: size, ...own }) => {
     const { data, meta } = await ask('/messages', { box: box || 'inbox', ...own, ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
 
     return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
-}, ['box', 'kind', ...ABOUT]);
+}, ['box', 'kind', ...ABOUT], { among: { box: BOXES, kind: KINDS } });
 const { filters, rows, meta, set } = list;
 const box = computed(() => filters.value.box || 'inbox');
-const boxes = computed(() => ['inbox', 'unread', 'mentions', 'sent', 'all'].map((value) => ({
+const boxes = computed(() => BOXES.map((value) => ({
     value, label: value === 'unread' && meta.value?.unread > 0 ? isolateFigures(word('unreadCount', { n: formatNumber(meta.value.unread, { locale: locale.value }) })) : word(`box.${value}`),
 })));
-const KINDS = ['request', 'answer', 'evidence', 'clarification', 'review', 'escalation', 'handover', 'note'];
 const kinds = computed(() => [{ value: '', label: word('anyKind') }, ...KINDS.map((value) => ({ value, label: t(`workforce.talk.kinds.${value}`) }))]);
 const narrowed = computed(() => ABOUT.find((name) => filters.value[name] !== '') ?? null);
 const isNarrowed = computed(() => narrowed.value !== null || filters.value.kind !== '');

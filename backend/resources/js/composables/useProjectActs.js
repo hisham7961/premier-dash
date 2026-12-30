@@ -137,7 +137,7 @@ export function useProjectActs(project, after) {
             forget();
             read.asked();
 
-            return dialog.ask(forms[name], name);
+            return dialog.ask(async () => ({ about: own(project.value, 'title'), ...await forms[name]() }), name);
         },
         /** The answer to the question of a plan that cannot be made yet. The form it is written in says what is refused. */
         answer: settles,

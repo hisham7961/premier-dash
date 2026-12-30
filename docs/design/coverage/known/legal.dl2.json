@@ -703,8 +703,8 @@
     },
     {
       "page": "legal.scenario",
-      "what": "^# (مرة|مرات)، آخرها في|/legal/simulator/\\d+\\?run=\\d+|^المعروض الآن$|^(أُعيد احتسابه مما حُفظ حينها|هذا ما قاله في)|^GET /legal/simulations/\\d+/runs\\?|^DELETE /legal/simulations/\\d+\\?",
-      "why": "Workings belong to whoever ran them, and how many there are and what numbers they have come from the presses of the round. On a reader's own working, opened by hand from his list, stand the day it was said, that it came to the same, which one is shown now, how often and by which rules."
+      "what": "^# (مرة|مرات)، آخرها في|^\"(عرض ما قاله|Show what it said)\" to /legal/simulator/\\d+\\?run=\\d+|^المعروض الآن$|^(أُعيد احتسابه مما حُفظ حينها|هذا ما قاله في)|^GET /legal/simulations/\\d+/runs\\?|^DELETE /legal/simulations/\\d+\\?",
+      "why": "Workings belong to whoever ran them, and how many there are and what numbers they have come from the presses of the round. The same working of the owner was opened by hand in the page as it was and as it is, and a reader's own from his list: the day it was said, that it came to the same, which is shown now, how often and by which rules all stand."
     },
     {
       "page": "legal.sources",

@@ -58,7 +58,11 @@ const kept = computed(() => (asked.value.length ? props.saved.filter((entry) => 
       <UiInput id="report-find" v-model="words" class="shelves__find" type="search" autocomplete="off" :placeholder="t('reports.find')" :aria-label="t('reports.find')" />
       <div class="shelves__all" aria-hidden="true">
         <div v-for="category in categories" :key="category.id" class="shelf" :class="`hue-${hueOf(category.id)}`" :style="{ '--of': category.reports.length }">
-          <button v-for="report in category.reports" :key="report.id" type="button" tabindex="-1" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id, 'is-out': asked.length > 0 && !fits(report) }" @pointerenter="near = report" @click="emit('open', report)" />
+          <template v-for="report in category.reports" :key="report.id">
+            <!-- Held in a hand the shelf is a picture of how many there are, and nothing in it is a button. -->
+            <span v-if="narrow" class="volume" :class="{ 'volume--none': !report.available, 'is-out': asked.length > 0 && !fits(report) }" />
+            <button v-else type="button" tabindex="-1" class="volume" :class="{ 'volume--none': !report.available, 'is-near': near?.id === report.id, 'is-out': asked.length > 0 && !fits(report) }" @pointerenter="near = report" @click="emit('open', report)" />
+          </template>
         </div>
       </div>
     </Piece>
