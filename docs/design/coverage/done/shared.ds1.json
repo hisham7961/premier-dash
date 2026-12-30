@@ -96,7 +96,7 @@
     "rethought": {
       "by": "ds1",
       "on": "2026-12-30",
-      "why": "The three things nobody can guess come first; {words} is what an open search has in its address, and the hint shows it as it is typed.",
+      "why": "The three things nobody can guess come first; how an open search marks the place of the words is said in the hint under the address.",
       "question": "Which public list should be searched too?",
       "leads": "What kind of list it is."
     },
