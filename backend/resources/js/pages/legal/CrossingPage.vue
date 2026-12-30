@@ -130,7 +130,7 @@ const summed = (row) => ({
 </script>
 
 <template>
-  <LegalPage :title="title" :purpose="t('legal.crossBorder.supply.oneSubtitle')" whose entity>
+  <LegalPage :title="title" :purpose="t('legal.crossBorder.supply.oneSubtitle')" entity>
     <template v-if="supply && mayWrite" #actions>
       <UiButton v-for="one in others" :key="one.key" size="sm" @click="one.do()">{{ one.label }}</UiButton>
     </template>

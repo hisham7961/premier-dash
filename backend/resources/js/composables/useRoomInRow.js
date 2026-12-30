@@ -18,7 +18,8 @@ const together = (widths) => widths.reduce((sum, one) => sum + one + GAP, -GAP);
 /** Whether acts of these widths stand beside what is asked for in a row this wide. */
 export const fitsBeside = (acts, asked, width) => acts.length > 0 && asked.length < 2 && together(acts) + together(asked) + EDGES <= width;
 
-const widths = (nodes) => nodes.map((node) => node.offsetWidth);
+/** Up to the next whole pixel: a name that lacks half of one loses its last letters. */
+const widths = (nodes) => nodes.map((node) => Math.ceil(node.getBoundingClientRect().width));
 
 export function useRoomInRow(acts) {
     const hasRoom = ref(false);
