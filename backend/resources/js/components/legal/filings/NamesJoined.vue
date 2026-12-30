@@ -1,11 +1,14 @@
 <script setup>
 /* What a figure is called here on the one side, and joined to it what the authority's taxonomy calls it on the other. */
+/** A name of a taxonomy is several words without a space: where it has no room it breaks between two of them. */
+const wordsOf = (name) => String(name).split(/(?<=[a-z])(?=[A-Z])/);
+
 defineProps({ /** `[{ key, figure, name }]` */ pairs: { type: Array, required: true } });
 </script>
 
 <template>
   <ul class="pairs">
-    <li v-for="pair in pairs" :key="pair.key"><span><bdi>{{ pair.figure }}</bdi></span><i aria-hidden="true" /><b><bdi>{{ pair.name }}</bdi></b></li>
+    <li v-for="pair in pairs" :key="pair.key"><span><bdi>{{ pair.figure }}</bdi></span><i aria-hidden="true" /><b><bdi><template v-for="(word, at) in wordsOf(pair.name)" :key="at"><wbr v-if="at > 0">{{ word }}</template></bdi></b></li>
   </ul>
 </template>
 

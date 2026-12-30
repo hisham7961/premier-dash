@@ -17,6 +17,7 @@ import ThePassage from '../../../components/enterprise/terms/ThePassage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhatItSaysInNumbers from '../../../components/enterprise/terms/WhatItSaysInNumbers.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { amount, figure, inLine } from '../../../lib/enterprise/agreed.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -53,7 +54,7 @@ const post = (what, body = {}) => api.post(`${at}/${what}`, body);
 const edit = () => dialog.ask(() => change(one.value, (body) => api.put(at, body)), 'change');
 /** The numbers that are not in the passage, or null where the words are gone and nobody can hold them against it. */
 const unsaid = computed(() => one.value.not_in_passage);
-const ask = () => dialog.ask({ title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: unsaid.value?.join(', ') }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
+const ask = () => dialog.ask({ title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: inOneLine(unsaid.value ?? [], locale.value) }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
 const drop = () => dialog.ask({ title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
 const takeUp = () => dialog.ask({ title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
 const end = () => dialog.ask({ title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
@@ -82,7 +83,7 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
     <AlertBanner v-if="one.approval_id" tone="info">{{ word('waits') }} <ApprovalsLink /></AlertBanner>
     <AlertBanner v-else-if="isDraft" tone="info" :body="one.lacks.length > 0 ? word('lacks', { names: names(one.lacks) }) : word('draftMeans')" />
     <AlertBanner v-if="unsaid === null" tone="warning" :body="word('numbersNotHeld')" />
-    <AlertBanner v-else-if="unsaid.length > 0" tone="warning" :body="word('notInPassage', { numbers: unsaid.join(', ') })" />
+    <AlertBanner v-else-if="unsaid.length > 0" tone="warning" :body="word('notInPassage', { numbers: inOneLine(unsaid, locale) })" />
 
     <div class="side">
       <PageSection :title="word('passage')"><ThePassage :passage="one.passage" :paper="one.paper" /></PageSection>

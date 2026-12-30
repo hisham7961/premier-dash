@@ -5,6 +5,9 @@
  * The server checks what was entered and says what is wrong in sentences. The ones about a field of
  * this form are printed beside it and the rest above the buttons, so no rule is kept a second time
  * here.
+ *
+ * What has to be answered, and what an entry is incomplete without, stands in sight. Of a long form the others wait behind one
+ * line that names them, open from the start where one of them already holds something.
  */
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import ActDialog from '../ActDialog.vue';
@@ -14,8 +17,10 @@ import { loadChoices, optionsFor } from './choices.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useResource } from '../../../composables/useResource.js';
+import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { besideFields, formPayload, formValues, leftEmpty, said } from '../../../lib/compliance.js';
+import { isFilled } from '../../../lib/formFields.js';
 import { formatList } from '../../../lib/format.js';
 
 const props = defineProps({
@@ -49,6 +54,29 @@ const empty = ref([]);
 
 const lists = useResource((signal) => loadChoices(props.entity, props.fields, signal));
 
+const drawn = computed(() => props.fields
+    .filter((field) => field.key in values && (!field.when || field.when(values)))
+    .map((field) => ({ ...field, label: said(field, locale.value), help: said(field, locale.value, 'help') || null })));
+
+/** The fields that decide, and the rest where there are enough of them to be worth a fold. A name in the second language stays with the first. */
+const decides = (field) => field.required || field.completes || field.when || field.key.endsWith('_ar');
+const parts = computed(() => {
+    const rest = drawn.value.filter((field) => !decides(field));
+
+    return drawn.value.length <= 6 || rest.length < 3 || rest.length === drawn.value.length
+        ? [{ key: 'sight', fields: drawn.value }]
+        : [{ key: 'sight', fields: drawn.value.filter(decides) }, { key: 'rest', fields: rest }];
+});
+const opened = ref(false);
+
+const WIDE = new Set(['note', 'words', 'choices', 'records', 'documents', 'places', 'jurisdictions', 'steps', 'file']);
+const beside = computed(() => besideFields(error.value, drawn.value.map((field) => field.key), locale.value));
+const errorOf = (key) => beside.value[key] ?? (empty.value.includes(key) ? t('legal.compliance.form.needed') : null);
+const rest = computed(() => refusals.value.filter((sentence) => !Object.values(beside.value).includes(sentence)));
+
+const isWrong = computed(() => parts.value[1]?.fields.some(({ key }) => errorOf(key)) ?? false);
+watch(isWrong, (wrong) => { if (wrong) opened.value = true; });
+
 watch(() => props.open, (open) => {
     if (!open) return;
 
@@ -57,16 +85,8 @@ watch(() => props.open, (open) => {
     forget();
     empty.value = [];
     lists.load();
+    opened.value = parts.value[1]?.fields.some((field) => isFilled(field, values)) ?? false;
 }, { immediate: true });
-
-const drawn = computed(() => props.fields
-    .filter((field) => Object.hasOwn(values, field.key) && (!field.when || field.when(values)))
-    .map((field) => ({ ...field, label: said(field, locale.value), help: said(field, locale.value, 'help') || null })));
-
-const WIDE = new Set(['note', 'words', 'choices', 'records', 'documents', 'places', 'jurisdictions', 'steps', 'file']);
-const beside = computed(() => besideFields(error.value, drawn.value.map((field) => field.key), locale.value));
-const errorOf = (key) => beside.value[key] ?? (empty.value.includes(key) ? t('legal.compliance.form.needed') : null);
-const rest = computed(() => refusals.value.filter((sentence) => !Object.values(beside.value).includes(sentence)));
 
 /** What an entry can be saved without and is then called incomplete: said once, above the fields. */
 const completes = computed(() => drawn.value.filter((field) => field.completes && !field.required).map((field) => field.label));
@@ -105,16 +125,21 @@ async function submit() {
   >
     <ResourceState v-if="fields.length > 0" :resource="lists">
       <p v-if="completes.length > 0" class="completes">{{ t('legal.compliance.form.completes', { fields: formatList(completes, locale) }) }}</p>
-      <div ref="body" class="declared">
-        <DeclaredField
-          v-for="field in drawn"
-          :key="field.key"
-          v-model="values[field.key]"
-          :class="{ declared__wide: field.wide || WIDE.has(field.type) }"
-          :field="field"
-          :options="optionsFor(field, lists.data.value, locale)"
-          :error="errorOf(field.key)"
-        />
+      <div ref="body">
+        <component :is="part.key === 'rest' ? 'details' : 'div'" v-for="part in parts" :key="part.key" :class="`declared__${part.key}`" :open="part.key === 'rest' ? opened || null : null" @toggle="part.key === 'rest' && (opened = $event.target.open)">
+          <summary v-if="part.key === 'rest'">{{ isolateFigures(t('legal.form.rest', { names: formatList(part.fields.map(({ label }) => label), locale) })) }}</summary>
+          <div class="declared">
+            <DeclaredField
+              v-for="field in part.fields"
+              :key="field.key"
+              v-model="values[field.key]"
+              :class="{ declared__wide: field.wide || WIDE.has(field.type) }"
+              :field="field"
+              :options="optionsFor(field, lists.data.value, locale)"
+              :error="errorOf(field.key)"
+            />
+          </div>
+        </component>
       </div>
     </ResourceState>
   </ActDialog>
@@ -123,6 +148,10 @@ async function submit() {
 <style scoped>
 .completes { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
 .declared { display: grid; gap: var(--space-4) var(--space-4); }
+.declared__rest { margin-block-start: var(--space-4); }
+.declared__rest > summary { min-height: 44px; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.declared__rest > summary:hover { color: var(--text); }
+.declared__rest > .declared { padding-block-start: var(--space-3); }
 .declared__wide { grid-column: 1 / -1; }
 @media (min-width: 700px) { .declared { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 </style>

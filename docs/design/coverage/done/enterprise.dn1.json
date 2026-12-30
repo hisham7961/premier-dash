@@ -4,6 +4,17 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Opened from the report: the name is filled in, format, day and hour stand in pairs, the time zone is said and that the right is checked again at each delivery; on a phone it rises from the foot with a black Save."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What is asked of the view now is what every later file is asked, so the dialog takes no question of its own and says only which view, how often and at what hour",
+      "question": "When should this view come to me by itself, and as what kind of file",
+      "leads": "The name, filled in from the view, over the format, the day and the hour in pairs"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "filter:ViewFile": {
@@ -11,13 +22,30 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The kind of file sits left of its button in a pill and says PDF without being opened; it stands at the foot of all views at the same place."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "One kind of file is what most readers take, so it is chosen beside its button and never asked for in a step before it",
+      "question": "As what kind of file do I take this answer",
+      "leads": "The kind that is chosen now, beside the button that makes it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "filter:ViewFilters": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "Two or three filters are pills with their value in bold and the rest behind one button, which opens a dark sheet over the drawing with currency and tax; on a phone all are behind the days."
+      "why": "Six boxes of choices pushed the first figure out of a phone. The days stand in the row of the views, and beside them in a disc how many other things are chosen, so nothing in that row is cut short",
+      "question": "Which days is this about, against what, and of which part of the business",
+      "leads": "The days in words; how many other choices are set stands beside them"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/AboutView": {
@@ -25,6 +53,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A quiet mark at the end of the row of views opens a small sheet with the question the view answers and what is in it, in two short paragraphs, and lies over the lime without moving the page."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Whoever opens a view every morning knows what it asks. The sentence waits behind one mark at the end of the row, and the first figure stands a line higher"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/AreasOfTheCenter": {
@@ -32,6 +69,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The nine areas stand by name over two columns with a line of what each is about under it, below what leads the front page; before they were a row of equal cards."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Eight chips that said open were the loudest thing at the foot of the page. An open area is a name and a sentence now, and only one that is closed or empty carries a mark"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/CompaniesOfTheCenter": {
@@ -39,6 +85,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Two companies that work stand as rows with their sources and the six that rest are one sentence under them, set in from the edge like the rows; on a phone the names wrap whole."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The companies the center works for stood among seven rows of dashes, wherever the server listed them. They come first, and those that are off are fewer words under them"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/CoverageLine": {
@@ -46,6 +101,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "How far an answer can be relied on is one small mark in the bar, green or amber with its count of notes, where a bordered band over the page used to say it on every view."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "How far an answer can be believed stood as a wall of notes over the figures. It is one word in the head of the page that opens on every source, gap and method"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/PlanAView": {
@@ -53,6 +117,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "File and regular report stand in one low row at the foot: the kind, the button that makes the file, and the way to have it made by itself, on a phone in reach of a thumb."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A file that comes by itself is planned from the view it is made of, a quiet word beside the file, because few plan one and many take one"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/SplitList": {
@@ -60,13 +133,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The seven first matters in a list whose chosen row turns black or white against its piece, each with its severity at the end; a matter that begins with an English shop runs with its Arabic."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The names of what wants a hand are a choice of one and behave as one: the arrows go along it, and the chosen one stands dark"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/SplitView": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "The matter that is read is a headline with five facts and its place on the line of days, ringed there, and its list grips into it; what waits and which systems need a hand stand under it in lime and amber."
+      "why": "What wants a hand was opened row by row in a table. The list stays at the side and the one that is read is written large over the days it has been open, with its weight, since when and until when on the lime"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/ViewContents": {
@@ -74,13 +160,37 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "What the file will hold is seven names in a low grid, one under the other on a phone, with no numbers or marks that would promise more than names."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Up to seventeen views were two rows of tabs. The ones this kind of business lives by stand in one row, the unusual behind one word, and what the view is asked stands at the end of the same row"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/ViewPage": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "All forty-three views keep one order: the views in a row, their filters, the figure that leads, the rest in pairs or alone, and the file at the foot; none broke it at 1440, nor those I opened at 390."
+      "why": "Every state of a view is told apart, and each stands on the piece the answer would have led on. A view of no days never sends its reader to other days: it says what is not there yet and where it is made"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/opening/CurrenciesOpening": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Amounts in several currencies were rows of a table where dirhams looked larger than dinars. Each currency has a length of its own here, and what is late lies inside what is due"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/FactStrip": {
@@ -88,13 +198,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Three to six figures without a picture lie in one low strip under the lead, each with its name over it, in two columns on a phone; none of them is said again above."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Figures that are read and not looked at took a coloured block each. Side by side on one quiet piece they leave the colour to the ones that ask for something"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/FigureTile": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "A block of colour carries one figure and what can be drawn of it, dots of a hundred, pieces counted or a short course; the one with a picture takes the tallest block, and four signs are set as large as it allows."
+      "why": "A lone figure in a tall block left most of its colour empty. One that lies within another is drawn in the block of the whole as the part it is, and a block with nothing to draw is lower than the others"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/LongBars": {
@@ -102,13 +225,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Lengths of six findings or eight articles with the amount at their end; more than five are lower and closer, so that the lead ends with the first window; an estimate is said beside its amount."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Names of branches and of streams were cut under upright columns. Here the name is written whole over a thick bar, and an amount below nothing is hatched, so that it is not read as a gain"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/NoAnswer": {
-    "judged": {
-      "by": "judge-dn1",
+    "rethought": {
+      "by": "dn1",
       "on": "2026-12-30",
-      "words": "Where nothing can be told the piece stays low, with the broken thread beside a headline that names what is missing and one sentence of how it would come."
+      "why": "No connection, no right and a failure were a small line at the head of an empty page. They stand in display size where the answer would, with trying again on the same piece"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/OpeningDrawing": {
@@ -116,6 +252,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Every kind of picture the forty-three views ask for takes the width of its lead; the rose has its names at its side, staves grow with a tall lead, and costs keep one hue from page to page."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "The figure and what makes it up stood in two boxes with a table between them. The picture stands on the piece of its figure and takes its form from what it is: a fall, days, steps, shares"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/OpeningNeeds": {
@@ -123,6 +268,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The one lime block of a window: the first thing larger than the others, what it is about under it, and what is over folded behind a count; names in English and sentences in Arabic each run their own way."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "What waits for somebody was a yellow strip of counts. It is told by name on the one block of lime, the gravest large, and each line is the way to where it is settled"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/PartBands": {
@@ -130,6 +284,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Channels and risks as bands: every part in its hue with its share inside where it fits, what is unknown said under the band and the kept share at its end."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Costs in ten columns could be compared by nobody. Every store is a band of the same hundred and a cost keeps its colour from band to band, its share written in the ink that can be read on it"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/RegisterOpening": {
@@ -137,6 +300,26 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "A list that opens a view leads by its first row in words, with the others along the days or as open lines under it, and counts all fifty-eight risks where only twenty-five were sent."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A register began with its table, and how the rows stand was found by reading them all. How many there are and how they stand comes first, the gravest of them beside it by name"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/opening/TurnBands": {
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Days in goods, days customers take and days suppliers wait were three figures to be added in the head. End over end they show how long money is out, and what reaches beyond is the answer"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/UnknownOpening": {
@@ -144,6 +327,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Views of what may come tell in one line why nothing is forecast yet and lead to the question that can be asked now, in place of a table of eight times unknown."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Six empty tiles gave six times the same reason. What the view would tell is listed once with an empty place each, the reason under it, and the step that would fill them on the lime"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/ViewOpening": {
@@ -151,6 +343,15 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "Lead, lime and one or two colours grip into each other and end on one line; where a figure stands alone it is told on the lead and the page is not a third of one colour."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "A hundred views opened with a row of equal boxes. One figure answers now, what asks for somebody grips into it, one or two others have the colour of their matter, and the rest are read in a strip"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/opening/WaitingOpening": {
@@ -158,30 +359,34 @@
       "by": "judge-dn1",
       "on": "2026-12-30",
       "words": "The leading place in dark, the one beside it with its bent corner and the smaller ones wait in the outline the answer will have, wide and on a phone, so nothing jumps when it comes."
+    },
+    "rethought": {
+      "by": "dn1",
+      "on": "2026-12-30",
+      "why": "Grey lines from edge to edge promised a table that never came. What is waited for has the shape of the answer, so nothing moves when it is there, and a long wait says that it is one"
+    },
+    "seen": {
+      "by": "dn1",
+      "on": "2026-12-30"
     }
   },
   "web:enterprise": {
     "rethought": {
       "by": "dn1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Does anything need me now, and how well is it known",
-      "leads": "today: the gravest matter, read whole over the days it has been open, beside the list it is chosen from; alerts: how many are open, and of them the high, the ones nobody has and the ones put off, each as a part of all; health: the score with its seven sides as a rose, a side nobody knows hatched; targets: how many are on their way, each target a bar to its own goal with the place it should be at by now; risks: every area as a band of its critical, high and medium ones; chances: the opportunity that comes first; areas: what each area brings, now over before; decisions: what waits for a decision, by name; companies: what stands instead of a comparison where there is one company; report: what comes first in it; ahead: that nothing is forecast yet and what would make it so",
-      "why": "What waits was a count beside a chart of the same counts. It stands by name on the lime now, with since when and whose it is, and a number that is drawn on the lead has no coloured block repeating it. The sides, the severities and the goals are drawn as what they are: a rose, bands, bars to a goal."
+      "leads": "today: the gravest matter, read whole over the days it has been open, beside the list it is chosen from; alerts: how many are open, and of them the high, the ones nobody has and the ones put off, each as a part of all; health: the score with its seven sides as a rose, a side nobody knows hatched; targets: how many are on their way, each target a bar to its own goal with the place it should be at by now; risks: every area as a band of its critical, high and medium ones; chances: the opportunity that comes first; areas: what each area brings, now over before; decisions: what waits for a decision, by name; companies: what stands instead of a comparison where there is one company; report: the gravest matter by its name with the days it has been open, and beside it what the file holds and where it is taken; ahead: that nothing is forecast yet and what would make it so",
+      "why": "What waits was a count beside a chart of the same counts. It stands by name on the lime now, with since when and whose it is, and what the lead has told is not told again in the table under it: that one begins with the second. The sides, the severities and the goals are drawn as what they are: a rose, bands, bars to a goal."
     },
     "seen": {
       "by": "dn1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:reports.scheduleTitle@PlanAView": {
         "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
         "looked": "dn1, opened wide and on a phone, in both languages, black and chalk"
       }
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Judged in Arabic and English, light and dark, on a desk and a phone, beside the release before. The first matter stands as a headline with its day on the line of days and its list at its side, where there was a column of tables; the report opens with the gravest by name, the risks as bands of severity by area. A reader of one area sees his four matters, and one without the right a page that says which right it takes."
     }
   },
   "web:enterprise.alert": {
@@ -202,8 +407,8 @@
         "looked": "dn1, opened wide in Arabic and on a phone in English on black"
       },
       "dialog:enterprise.tower.close": {
-        "words": "What it came to and why, and what closing it means",
-        "looked": "dn1, in the test of the page; the matters of the invented business end elsewhere and cannot be closed"
+        "words": "What the matter was and why it is over, and that it opens again if the same is seen again",
+        "looked": "dn1, opened on a matter only the guard had found, wide in Arabic on chalk and on a phone in English on black"
       }
     },
     "judged": {
@@ -215,14 +420,14 @@
   "web:enterprise.commerce": {
     "rethought": {
       "by": "dn1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What do we earn on what we sell, and where does it leak",
-      "leads": "leaks: what was not billed; selling: what was ordered, day by day; orders: what is left, as the way the money falls; channels: what each cost takes of a hundred, a band for every store; marketplaces: what was settled, as the way from the payment through every fee; products: what was sold without tax, by article; prices: how many articles differ in price between stores, among all that have one; returns: the returns, day by day; audit: the open findings by what they are about in money; catalogue: how much of it is complete; customers: the new among all who ordered; agreements: that none is written down, and where one is; order_360, product_360 and customer_360: the ones to choose from, then the one that is read; ahead: what is missing for a forecast",
+      "leads": "leaks: what was not billed; selling: what was ordered, day by day; orders: what is left, as the way the money falls; channels: what each cost takes of a hundred, a band for every store; marketplaces: what was settled, as the way from the payment through every fee; products: what was sold without tax, by article; prices: how many articles differ in price between stores, among all that have one; returns: the returns, day by day; audit: the open findings by what they are about in money; catalogue: how much of it is complete, out of a hundred, with what is missing by kind under it; customers: the new among all who ordered; agreements: how many terms are in force with partners, and that nothing in them has to be asked about; order_360, product_360 and customer_360: the ones to choose from, then the one that is read; ahead: what is missing for a forecast",
       "why": "The audit led with the counts of its own three blocks, and what a finding was about stood behind a row. The findings lead by the money they touch and the two that cannot be meant are named on the lime with what happened. Costs of the stores, once a table of ten columns beside bars of sales, are bands of a hundred that show at a glance which cost makes one store poorer than the other."
     },
     "seen": {
       "by": "dn1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "judged": {
       "by": "judge-dn1",
@@ -233,19 +438,14 @@
   "web:enterprise.data": {
     "rethought": {
       "by": "dn1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Can I believe this figure, and what would make it whole",
-      "leads": "trust: how many kinds of data need attention, as staves among all of them; figures: the figure that is read, whole, beside the list of all; figure_origin: the figures to choose from; report_made: that no report has been made yet, and where one is made",
-      "why": "Four of twenty-seven stood as a number, as a column and as a block. It is one row of staves now, four of them lit, and the lime names the company and the kind of data with the days that are far from the usual. The meanings are a list that stays in the window beside the one that is read, where they were a table of eleven columns."
+      "leads": "trust: how many kinds of data need attention, as staves among all of them; figures: the figure that is read, whole, beside the list of all; figure_origin: the figures to choose from; report_made: that no report has been made yet, and the way to the page of reports, where one is made",
+      "why": "Four of twenty-seven stood as a number, as a column and as a block. It is one row of staves now, four of them lit, and the lime names the company and the kind of data with the days that are far from the usual. The meanings are a list that stays in the window beside the one that is read, where they were a table of eleven columns. Where no report was ever made nobody is sent to choose other days."
     },
     "seen": {
       "by": "dn1",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Whether the data can be believed is four staves in coral among twenty-seven, with the strange days named on the lime; a kind is read beside its list in place of a row of ten cells. What a figure means is read one at a time beside the names. The view of reports made says that nothing happened. Arabic and English, both lights, desk and phone."
+      "on": "2026-12-30"
     }
   },
   "web:enterprise.excellence": {
@@ -253,17 +453,12 @@
       "by": "dn1",
       "on": "2026-12-30",
       "question": "Where does work wait, what hangs on one thing, and what is paid for and not used",
-      "leads": "Improvements how far each has come, beside what was seen and nobody follows; hangs on the share that goes through one, out of a hundred; continuity the plans nobody tried among all plans; procedures in force, waiting and in draft as one whole; today the open cases of each process out of its own; holdups where the time goes; recurring what renews along the days; capacity the seats used among those there are",
-      "why": "What was found and what was not found stood in the same size, a share without its hundred, and a plan never tried as a number alone. What was found comes first now, a part is seen in its whole, and the weak places are named on lime with how much goes through them"
+      "leads": "Improvements how far each has come, beside what was seen and nobody follows; hangs on the share that goes through one, out of a hundred; continuity the plans nobody tried among all plans; procedures in force, waiting and in draft as one whole; today the open cases of each process out of its own; holdups where the time goes, and on the lime the cases that wait longest with what the usual wait is; recurring what renews along the days; capacity the seats used among those there are",
+      "why": "What was found and what was not found stood in the same size, a share without its hundred, and a plan never tried as a number alone. What was found comes first now, a part is seen in its whole, and the weak places are named on lime with how much goes through them. Today and hold ups no longer carry the same three sentences"
     },
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Improvements, what they were worth and where work is held up each lead with a figure of their own, and a gain nobody proved is told as a range. The procedures read as steps on a phone. Three of its views carry the same three sentences on the lime, which the server sends."
     }
   },
   "web:enterprise.integrations": {
@@ -287,19 +482,14 @@
   "web:enterprise.marketing": {
     "rethought": {
       "by": "dn1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What is the advertising worth",
-      "leads": "overview: what is left after advertising, as the way the money falls; campaigns: every campaign by what was spent on it and what it is said to bring; budget: what was spent against an even pace, day by day; claims: what the stores say, over what the platforms claim, on one scale with its uncertain part hatched; funnel: the orders, with the steps at the platforms and on the site; creatives: the spending by format; customers: the new and the returning as parts of all; seasons: the next one, along the days; scaling: where another amount would bring most, or in one large sentence why it cannot be said yet, with the question to ask instead on the lime; experiments: that none has run and how one begins; ahead: what is missing for a forecast",
-      "why": "Campaigns were counted by their state, which nobody asks. They lie on a sheet of cost and return now, so the dear one that brings little is seen at once, and the lime tells the one whose budget was moved sharply, what changed after it and that nothing is proven. Claims that are only a range are drawn as a range from the sure part to the most there can be."
+      "leads": "overview: what is left after advertising, as the way the money falls; campaigns: every campaign by what was spent on it and what it is said to bring; budget: what was spent against an even pace, day by day, beside what is left of the month and the plan with the part of it that is due by now; claims: what the stores say, over what the platforms claim, on one scale with its uncertain part hatched; funnel: the orders, with the steps at the platforms and on the site; creatives: the spending by format; customers: the new and the returning as parts of all; seasons: the next one, along the days; scaling: where another amount would bring most, or in one large sentence why it cannot be said yet, with the question to ask instead on the lime; experiments: that nothing has been tried yet, what the view will tell, and writing the first one on the lime; ahead: what is missing for a forecast",
+      "why": "Campaigns were counted by their state, which nobody asks. They lie on a sheet of cost and return now, so the dear one that brings little is seen at once, and the lime tells the one whose budget was moved sharply, what changed after it and that nothing is proven. Claims that are only a range are drawn as a range from the sure part to the most there can be, and the ways of counting an order are written as words, never as the codes of a platform."
     },
     "seen": {
       "by": "dn1",
-      "on": "2026-12-29"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "What advertising left is a river that loses each cost on its way, where a wall of notes stood under five numbers before. Each view has a form of its own: campaigns as points, the month as two courses, claims as open and closed lengths, formats as columns, seasons on a line of days, new customers as one long split. Sentences beginning with an English campaign run right to left, and it holds on a phone."
+      "on": "2026-12-30"
     }
   },
   "web:enterprise.request": {
@@ -326,17 +516,13 @@
       "on": "2026-12-30",
       "question": "Is the centre on, and for which companies",
       "leads": "On or off in display size with the switch on it, since when and by whom; beside it how many companies it works for, and which",
-      "why": "Company by company was written over the block and again over the table under it, and the block said how many without saying who. The companies it works for are named there, the table under it is read aloud by its title and shows it no second time, and what comes is waited for in its own shape"
+      "why": "Company by company was written over the block and again over the table under it, and the block said how many without saying who. The companies it works for are named there. What is settled elsewhere is one row of three at the foot and no longer repeats the pages that stand in the head"
     },
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
     },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "The state of the center is one word as large as a headline, and the two companies of eight that work are filled among eight rings. Turning it off asks for the reason, says that nothing is deleted, and its red answer is apart from the way out, on a desk as on a phone. Every company keeps its button in its own row."
-    }
+    "with": {}
   },
   "web:enterprise.supply": {
     "rethought": {
@@ -379,17 +565,12 @@
       "by": "dn1",
       "on": "2026-12-30",
       "question": "Is the money that was promised here, and what of it needs me today",
-      "leads": "Each view by its own answer: leaks what was not handed over, beside the cases by name; plan and outlook the budgets as bars with what lies beyond them in coral; committed what is bound by when it falls due; payouts what is on its way, cut by its age; movements the net out of what came and went; fees the costs added up; working capital the amounts it is made of, beside the days it takes to turn; position what may be used in each currency; refunds what was given back, beside the dispute that waits",
+      "leads": "Each view by its own answer: leaks what was not handed over, beside the cases by name; plan and outlook the budgets as bars with what lies beyond them in coral; ahead the money there is, as a line that begins with what is there today and shows the week it falls under nothing; committed what is bound by when it falls due; payouts what is on its way, cut by its age; movements the net out of what came and went; fees the costs added up; working capital the amounts it is made of, beside the days it takes to turn; position what may be used in each currency; refunds what was given back, beside the dispute that waits",
       "why": "Most views were a figure and a list, and what makes the figure up stood in a table two screens lower. The figure is drawn from what the server tells of it, and no picture stands where the parts do not come to it. What waits stands on lime by its name, a budget without the company's name on a page of that company, and a table of one row is read as what it says"
     },
     "seen": {
       "by": "dn1",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "All views in Arabic beside the release before: what is bound lies as ten bands by the time it falls due, late in coral with its amount readable inside, and the oldest of 206 orders named on the lime beside it. Budgets past their plan show the plan as a line inside the bar. Money that is held stands apart from money in the books."
     }
   },
   "web:enterprise.weights": {

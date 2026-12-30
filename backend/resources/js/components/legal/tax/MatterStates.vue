@@ -29,7 +29,8 @@ const LOOKS = { rule_in_force: 'full', on_record: 'full', no_source: 'open' };
 <style scoped>
 .band { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .part { flex: var(--share) 1 84px; display: grid; grid-template-rows: 88px auto auto; gap: var(--space-1); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: opacity var(--time-quick) var(--spring); }
-.part--back { opacity: 0.4; }
+.part--back .part__band { opacity: 0.3; }
+.part--back .name, .part--back b { color: var(--text-3); font-weight: var(--weight-text); }
 .part__band { inline-size: 100%; block-size: 88px; }
 .part__band.is-on_record { opacity: 0.4; }
 .name { align-self: end; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }

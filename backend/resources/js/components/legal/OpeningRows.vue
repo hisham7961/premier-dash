@@ -48,6 +48,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
 
 <style scoped>
 .opening {
+    --way: var(--space-5); /* From the edge of a row to its words, past the mark that opens it. */
     container-type: inline-size;
     margin: 0;
     padding: var(--space-2) 0;
@@ -55,6 +56,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
     background: var(--table-ground, var(--tile));
     border-radius: var(--corner-tile);
 }
+@media (max-width: 640px) { .opening { --way: var(--space-4); } }
 /* A long list of short rows, where a wide window has room for two of them beside each other. */
 .opening--two { display: grid; align-items: start; column-gap: var(--space-6); }
 @media (min-width: 1000px) { .opening--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -67,7 +69,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
     gap: var(--space-1) var(--space-4);
     min-height: 44px;
     padding: var(--space-3) var(--table-inset, var(--space-5));
-    padding-inline-start: calc(var(--table-inset, var(--space-5)) + var(--space-5));
+    padding-inline-start: calc(var(--table-inset, var(--space-5)) + var(--way));
 }
 .opening summary::before { position: absolute; inset-inline-start: var(--table-inset, var(--space-5)); inset-block-start: 18px; }
 .opening summary:hover .opening__name { text-decoration: underline; text-underline-offset: 0.3em; }
@@ -76,7 +78,7 @@ const { isSaid, usual } = useUsualState(() => props.rows);
 .opening__about { display: block; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .opening__aside { grid-column: 1; font-size: var(--type-1); color: var(--text-3); }
 .opening__state { grid-column: 2; grid-row: 1; justify-self: end; }
-.opening__within { padding: var(--space-1) var(--table-inset, var(--space-5)) var(--space-5); padding-inline-start: calc(var(--table-inset, var(--space-5)) + var(--space-5)); }
+.opening__within { padding: var(--space-1) var(--table-inset, var(--space-5)) var(--space-5); padding-inline-start: calc(var(--table-inset, var(--space-5)) + var(--way)); }
 .opening__within > :slotted(*) { --table-inset: 0px; }
 /* In the narrowest column the name keeps its line, and how it stands is said beneath. */
 @container (max-width: 17rem) { .opening summary { grid-template-columns: minmax(0, 1fr); } .opening__state { grid-area: auto / 1; justify-self: start; } }

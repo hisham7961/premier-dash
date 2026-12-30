@@ -72,7 +72,7 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
   <div ref="host">
   <figure v-if="isListed" class="weave weave--listed" :aria-label="label">
     <details v-for="(state, n) in listed" :key="state.key" :open="n === 0" :style="{ '--of': `var(--${state.hue}-hue)`, '--ink-of': `var(--${state.hue}-ink)` }">
-      <summary><b class="num">{{ state.held.length }}</b><span>{{ state.name }}</span><i v-for="one in state.held" :key="one.key" :class="{ 'is-none': state.isUnsure }" aria-hidden="true" /></summary>
+      <summary><b class="num">{{ state.held.length }}</b><span>{{ state.name }}</span><span class="weave__pills" aria-hidden="true"><i v-for="one in state.held" :key="one.key" :class="{ 'is-none': state.isUnsure }" /></span></summary>
       <ul>
         <li v-for="one in state.held" :key="one.key"><component :is="opens(one.to) ? 'router-link' : 'span'" :to="opens(one.to) ?? undefined">{{ one.name }}</component><span v-if="one.held !== null" class="weave__held"><b class="num">{{ one.held }}</b>{{ one.unit ? ` ${one.unit}` : '' }}</span><small>{{ one.asks }}</small></li>
       </ul>
@@ -107,14 +107,13 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 <style scoped>
 .weave { position: relative; margin: 0; }
 .weave--listed { display: grid; gap: var(--space-2); }
-.weave details { border-block-start: 1px solid var(--line); padding-block-start: var(--space-2); }
-.weave details:first-child { border: 0; padding: 0; }
-.weave summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-block-size: 44px; font-size: var(--type-1); cursor: pointer; list-style: none; }
+.weave summary { display: grid; grid-template-columns: 2.6em 5.5em minmax(0, 1fr) auto; align-items: center; gap: var(--space-1); min-block-size: 44px; font-size: var(--type-1); cursor: pointer; list-style: none; }
 .weave summary::before { display: none; }
 .weave summary::after { content: ''; inline-size: 8px; block-size: 8px; margin-inline: auto 6px; border-inline-end: 1.8px solid var(--text-3); border-block-end: 1.8px solid var(--text-3); rotate: 45deg; }
 .weave [open] > summary::after { rotate: 225deg; }
-.weave summary b { min-inline-size: 1.25em; font-size: var(--type-4); line-height: var(--leading-tight); color: var(--ink-of); }
-.weave summary span { min-inline-size: 5.5em; font-weight: var(--weight-name); }
+.weave__pills { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.weave summary b { font-size: var(--type-4); line-height: var(--leading-tight); color: var(--ink-of); }
+.weave summary > span { min-inline-size: 0; font-weight: var(--weight-name); }
 .weave summary i { inline-size: 11px; block-size: 22px; border-radius: var(--corner-mark); background: var(--of); }
 .weave summary i.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 5px); }
 .weave--listed li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) var(--space-4); font-size: var(--type-1); line-height: var(--leading-head); }
@@ -132,12 +131,12 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave ul { margin: 0; padding: 0; list-style: none; }
 .weave__ask { position: absolute; inset-inline-start: 0; margin: 0; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .weave--slim .weave__gate b { font-size: var(--type-4); }
-.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); transition: opacity var(--time-base); }
+.weave__name { position: absolute; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--type-0); line-height: var(--leading-tight); color: var(--text-2); }
 .weave__name > :first-child { padding-block: 2px; color: inherit; text-decoration: none; }
 .weave__name:is(:hover, .is-lit) { color: var(--text); }
 .weave__name.is-lit a { text-decoration: underline; text-underline-offset: 3px; }
 .weave__name b { font-size: var(--type-1); color: var(--text); }
-.weave__name.is-quiet { opacity: 0.4; }
+.weave__name.is-quiet, .weave__name.is-quiet b { color: var(--text-3); }
 .weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-tight); color: var(--text-2); cursor: default; }
 .weave__gate b { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--of); text-align: start; justify-self: start; }
 .weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; translate: 0 -50%; }

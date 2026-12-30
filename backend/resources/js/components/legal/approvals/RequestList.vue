@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import FirstFew from '../../FirstFew.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { historyOf, REQUEST_TONES, standingOf, wordsOf } from '../../../lib/legalRequests.js';
 import { isolateFigures } from '../../figureText.js';
 import { said } from '../../../lib/legalDuty.js';
@@ -35,7 +36,7 @@ const line = (row) => {
         // What the act itself says of this reader. The two general reasons stand above the part.
         why: row.status === 'pending' ? row.why_not_yours?.[locale.value] : null,
         opens: act,
-        opensWhat: t('legal.inbox.stepOn', { step: act, what: [words.act, words.lead].filter(Boolean).join(', ') }),
+        opensWhat: t('legal.inbox.stepOn', { step: act, what: inOneLine([words.act, words.lead], locale.value) }),
         isForYou: row.may_decide,
     };
 };

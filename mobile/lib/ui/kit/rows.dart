@@ -2,7 +2,7 @@
 ///
 /// A matter ([MatterRow]) wants something: what it is, why, until when, and its act. A record ([EntryRow]) is
 /// something that is: its name, a quiet line, its state where that is not the usual one, and its figure. In a
-/// [RowSheet] the points of the figures stand on one line in both directions, because the sheet gives them one
+/// [RowPanel] the points of the figures stand on one line in both directions, because the sheet gives them one
 /// width.
 library;
 
@@ -102,8 +102,8 @@ double widthOfFigure(BuildContext context, String text, {TextStyle? style}) {
 /// product is the Control Room alone (`docs/design/SYSTEM.md`, ground 3): a panel holds a reading of an instrument,
 /// and what tells one row from the next is where it stands, not a line drawn across it. The foot stands clear of the
 /// last row by the room of a row, and not behind a rule either.
-class RowSheet extends StatefulWidget {
-  const RowSheet({
+class RowPanel extends StatefulWidget {
+  const RowPanel({
     super.key,
     required this.children,
     this.title,
@@ -125,10 +125,10 @@ class RowSheet extends StatefulWidget {
   final Rank rank;
 
   @override
-  State<RowSheet> createState() => _RowSheetState();
+  State<RowPanel> createState() => _RowPanelState();
 }
 
-class _RowSheetState extends State<RowSheet> {
+class _RowPanelState extends State<RowPanel> {
   @override
   Widget build(BuildContext context) => Tile(
     title: widget.title,

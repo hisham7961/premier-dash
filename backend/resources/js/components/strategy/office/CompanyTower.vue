@@ -19,6 +19,7 @@ import ResourceState from '../../ResourceState.vue';
 import TowerCard from '../TowerCard.vue';
 import UiButton from '../../UiButton.vue';
 import WaitingList from './WaitingList.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { cardsOf, lineOf } from '../../../lib/strategy/office.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { formatDate, formatDateTime, formatDay, formatNumber } from '../../../lib/format.js';
@@ -97,7 +98,7 @@ const courses = computed(() => (tower.value?.lines ?? []).flatMap((line) => line
     const read_ = lineOf(one.points, line.grain, t, locale.value);
 
     return {
-        key: `${line.id}-${n}`, name: [sentenceOf(line.title, locale.value), one.name].filter(Boolean).join(', '), isKnown: read_.isKnown, currency: read_.currency,
+        key: `${line.id}-${n}`, name: inOneLine([sentenceOf(line.title, locale.value), one.name], locale.value), isKnown: read_.isKnown, currency: read_.currency,
         points: read_.points.map(({ bucket }, at) => ({ key: bucket, name: formatDate(bucket, locale.value), short: at === 0 || at === read_.points.length - 1 || Number(bucket.slice(8, 10)) === 1 ? formatDay(bucket, locale.value) : formatNumber(Number(bucket.slice(8, 10)), { locale: locale.value }), value: read_.points[at].value })),
         gaps: read_.gaps.map(({ count, days, why }) => tn('strategy.office.brief.gap', count, { n: formatNumber(count, { locale: locale.value }), days, why })),
     };
@@ -202,13 +203,14 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .rosy small { font-size: var(--type-0); color: var(--text-3); }
 .rosy__parts, .aims, .steps, .decide { flex: 1 1 150px; display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; font-size: var(--type-0); color: var(--text-2); }
-.rosy__parts li { display: flex; align-items: center; gap: var(--space-2); transition: opacity var(--time-base); }
+.rosy__parts li { display: flex; align-items: center; gap: var(--space-2); }
 .rosy__parts i { flex: none; inline-size: 11px; block-size: 11px; border-radius: var(--corner-mark); background: linear-gradient(180deg, var(--a), var(--b)); }
 .rosy__parts .is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--hatch); }
 .rosy__parts span { min-width: 0; line-height: var(--leading-head); }
 .rosy__parts small { display: block; color: var(--text-3); }
 .rosy__parts b { flex: none; margin-inline-start: auto; color: var(--text); font-size: var(--type-1); }
-.is-quiet { opacity: 0.35; }
+.is-quiet i { opacity: 0.35; }
+.is-quiet, .is-quiet b { color: var(--text-3); }
 .say { margin: calc(-1 * var(--space-2)) 0 var(--space-2); }
 .say strong { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 .pile { display: flex; flex-wrap: wrap; gap: var(--space-1); }

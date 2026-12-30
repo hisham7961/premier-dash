@@ -140,7 +140,7 @@ tbody tr:last-child .is-chosen, .compare__says.is-chosen { border-end-start-radi
     .compare__line { position: static; width: auto; padding: 0 0 var(--space-1); font-size: var(--type-2); font-weight: 500; color: var(--text); background: none; }
     .compare__line .compare__note { margin: 0; }
     /* A short answer stands beside the name of whose it is, all of them under one another. A longer one goes under it. */
-    td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5%; padding: var(--space-2) 0; }
+    td { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; }
     td > * { flex: 999 1 auto; max-width: 100%; min-width: 0; }
     td.is-chosen { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border-radius: var(--corner-inner); }
     .compare__whose { display: block; flex: 1 0 42%; margin: 0; font-size: var(--type-1); color: var(--text-2); }

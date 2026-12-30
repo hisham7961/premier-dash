@@ -65,12 +65,20 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52538089516 | entities, entity, contractText, contractTexts, data-room, onboarding.steps, settings, redacted-copy (after the changes) | see below |
 | 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame |
 | 52635221411 | all 23 after this round, in five parts | read by the judge of the papers for the twelve pages of papers: no fault; the reply of a letter was opened by hand in both releases, where nothing is missing, and has its reasons |
-
 | 52665128572 | entity, onboarding.steps, decision, related-parties, related-party, agreement (forms that name their record) | no fault; one sentence of onboarding.steps was put back on the page since; the rest has its reasons |
 | 52665505649 | documents, document, letter, data-rooms, data-room, entities-compared, contractTexts, entity-access | no fault; the counted acts inside a reply have their reason |
 | 52665756106 | cross-border, supply-kinds, presence, industries, governance (they share the forms) | no fault; three things of supply-kinds and governance are of whoever has them |
+| 52674018766 | onboarding.steps, related-party, agreement, letter, decision (after the changes) | no fault; one act counted less often has its reason since |
 
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
+
+## What holds since the last look at these pages
+
+- A record that is missing or withheld has no head: `RecordState` says so as the page itself, and the note on whose books are read is not shown with it.
+- `RecordHead` and `RecordLead` take `standsHigh`: the corner stands at the top beside the name, and a wide table below it has the whole width (a related party).
+- `FigureStrip` on a piece lies on the ground of the piece. `ParticularsSection` takes `rank`, and is white while a company is being added.
+- The list of data rooms over all companies comes without the day it is; the page then takes the day of the business from `lib/legalRisk.js`.
+- In `known/` the reason for the forms of a company names its boxes one by one. A box that is not named there is a loss.
 
 ## How to work here
 

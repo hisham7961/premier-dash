@@ -2,7 +2,7 @@
 /*
  * Scenarios side by side. It answers: where do they differ, and what is the same whichever is chosen.
  *
- * Only the lines on which they differ lie beside each other, each scenario a column. A line that reads the same under every
+ * Only the lines on which they differ lie beside each other, each scenario a column, and what is counted lies there as beads. A line that reads the same under every
  * one of them is said once, on a block under the table, and so is the day whose rules they were all asked under. Nothing here is
  * ranked: fewer duties may only mean a place with fewer rules on file, which is why a line that is known for one and not for
  * another counts as one on which they differ, and the server's own warning stands under the table.
@@ -38,6 +38,9 @@ const words = (row, key) => inLanguage(locale.value, row[key], row[`${key}_ar`])
 const metricOf = (cell) => (typeof cell === 'number' ? counted(cell) : cell);
 /** A line nobody has an answer to says so once, beneath, and not in every cell. */
 const answered = computed(() => data.value.rows.filter(({ cells }) => cells.some((cell) => metricOf(cell).state !== 'unavailable')));
+
+/** What is counted lies beside its number as beads, so that the columns are weighed before they are read; amounts are not drawn. */
+const beadsOf = (cell) => (typeof cell === 'number' && cell <= 24 ? cell : 0);
 
 /** What a cell shows: two that show the same are the same, whatever stands behind them. */
 const shown = (cell) => { const metric = metricOf(cell); return JSON.stringify([metric.state, metric.value ?? null, metric.currency ?? null]); };
@@ -101,9 +104,10 @@ const under = (scenario) => [
                     </tr>
                     <tr v-for="row in block.rows" :key="row.key">
                       <th scope="row" class="side__line">{{ words(row, 'label') }}</th>
-                      <td v-for="(cell, at) in row.cells" :key="data.scenarios[at].id">
+                      <td v-for="(cell, at) in row.cells" :key="data.scenarios[at].id" :class="row.group ? 'hue-teal' : 'hue-amber'">
                         <span class="side__of" aria-hidden="true">{{ nameIn(data.scenarios[at].name) }}</span>
-                        <span class="side__figure" :class="{ 'side__figure--nought': cell === 0 }"><FigureValue :metric="metricOf(cell)" :kind="row.kind" /></span>
+                        <span class="side__figure" :class="{ 'side__figure--nought': cell === 0, 'side__figure--none': metricOf(cell).state === 'unavailable', 'side__figure--counted': beadsOf(cell) > 0 }"><FigureValue :metric="metricOf(cell)" :kind="row.kind" /></span>
+                        <span v-if="beadsOf(cell) > 0" class="side__beads" aria-hidden="true"><i v-for="one in beadsOf(cell)" :key="one" /></span>
                       </td>
                     </tr>
                   </tbody>
@@ -151,6 +155,10 @@ tbody .side__line { font-size: var(--type-2); line-height: var(--leading-body); 
 .side__of { display: none; }
 .side__figure { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .side__figure--nought { font-weight: var(--weight-text); color: var(--text-3); }
+.side__figure--none { font-size: var(--type-2); font-weight: var(--weight-text); color: var(--text-2); }
+.side__figure--counted { display: inline-block; min-inline-size: 2.4ch; }
+.side__beads { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); max-inline-size: 15rem; vertical-align: middle; }
+.side__beads i { inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--hue); }
 .differ__none { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .differ__note { margin: auto 0 0; max-inline-size: 46rem; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .same { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); margin: 0; }
@@ -173,6 +181,8 @@ tbody .side__line { font-size: var(--type-2); line-height: var(--leading-body); 
     tbody .side__line { padding: var(--space-1) 0; }
     td { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; }
     .side__of { display: block; min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+    .side__beads { display: none; }
     .side__figure { flex: none; max-inline-size: 55%; font-size: var(--type-3); text-align: end; }
+    .side__figure--none { font-size: var(--type-1); }
 }
 </style>

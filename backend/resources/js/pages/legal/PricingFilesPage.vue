@@ -24,7 +24,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { counted } from '../../lib/legalRisk.js';
 import { formatDate, formatDateRange } from '../../lib/format.js';
-import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { asWritten, comma, inLocale } from '../../lib/bilingual.js';
 import { PRICING_TONES, measured } from '../../lib/crossBorder.js';
 
 const { t, tn, locale } = useI18n();
@@ -65,7 +65,7 @@ const columns = computed(() => [
       <LeadArea v-if="rows.length > 0" :label="t('legal.crossBorder.pricing.lead')" :metric="counted(drafts.length)" kind="count" :finding="tn('legal.crossBorder.pricing.outOf', rows.length)">
         <ul class="ranges">
           <li v-for="row in drawn" :key="row.id">
-            <p class="ranges__what"><span><bdi>{{ named(row) }}</bdi>, <bdi>{{ party(row) }}</bdi></span> <b v-if="row.tested_result">{{ isolateFigures(measured(row.tested_result, row.range_unit)) }}</b></p>
+            <p class="ranges__what"><span><bdi>{{ named(row) }}</bdi>{{ comma(locale) }}<bdi>{{ party(row) }}</bdi></span> <b v-if="row.tested_result">{{ isolateFigures(measured(row.tested_result, row.range_unit)) }}</b></p>
             <ResultInRange :file="row" :small="drawn.length > 1" />
           </li>
         </ul>

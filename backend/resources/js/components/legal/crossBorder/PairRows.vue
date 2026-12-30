@@ -71,7 +71,7 @@ const ends = (row) => {
     background: var(--surface);
     border-radius: var(--radius-lg);
 }
-.pairs > li { padding: var(--space-3) var(--space-4); }
+.pairs > li { padding-block: var(--space-3); }
 .pairs > li + li { border-block-start: 1px solid var(--border); }
 h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .pairs__sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }

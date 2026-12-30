@@ -41,7 +41,10 @@ const about = computed(() => [own('title'), own('department')].filter(Boolean));
 .who__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
 .who__name a { color: inherit; text-decoration: none; }
 .who__name a:hover { text-decoration: underline; }
-.who__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+.who__about { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); overflow-wrap: anywhere; }
+/* Title and department are two things, joined by the comma of the language. */
+.who__about > :not(.sr-only, :last-child)::after { content: ','; }
+.who__about:lang(ar) > :not(.sr-only, :last-child)::after { content: '،'; }
 .who__being { font-weight: 500; }
 .who__nobody { font-size: var(--type-1); color: var(--text-muted); }
 </style>

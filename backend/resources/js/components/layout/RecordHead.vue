@@ -53,6 +53,8 @@ const props = defineProps({
     stands: { type: Number, default: 134 },
     /** The colour of that corner where it says something of its own: lime for what wants somebody. */
     standsIn: { type: String, default: null },
+    /** It stands at the top, beside the name: what is drawn under them then has the whole width. */
+    standsHigh: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -74,8 +76,8 @@ const corner = computed(() => [560, props.stands]);
 </script>
 
 <template>
-  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing }" :style="{ '--stands': `${stands - 10}px` }">
-    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { be: corner } : {}">
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing, 'rec--high': $slots.standing && standsHigh }" :style="{ '--stands': `${stands - 10}px` }">
+    <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { [standsHigh ? 'te' : 'be']: corner } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
       </p>
@@ -145,7 +147,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__late { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); padding: 0 var(--space-2); border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); font-size: var(--type-1); white-space: nowrap; }
 /* Where more than a word is said beside the figure, both begin on one line and what is said may run on. */
 .rec__foot--beside { align-items: flex-start; justify-content: flex-start; }
-.rec__beside { flex: 1 1 18rem; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); min-width: 0; color: var(--text); }
+.rec__beside { flex: 1 1 16rem; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); min-width: 0; color: var(--text); }
 .rec__course { min-width: 0; }
 .rec__standing { padding: var(--space-4) var(--space-5); }
 .is-wide .rec__piece { min-block-size: 256px; }
@@ -157,6 +159,9 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .is-wide .rec__value { font-size: var(--figure-lead); }
 .is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; block-size: var(--stands); display: grid; align-content: center; }
 .is-wide.rec--stands :is(.rec__foot, .rec__course) { max-inline-size: calc(100% - 580px); }
+.is-wide.rec--high .rec__standing { inset-block: 0 auto; }
+.is-wide.rec--high .rec__top { max-inline-size: calc(100% - 580px); }
+.is-wide.rec--high .rec__course { max-inline-size: none; }
 @media (max-width: 640px) {
     .rec__piece { gap: var(--space-3); padding: var(--space-4); }
     .rec__top { flex-wrap: wrap; }

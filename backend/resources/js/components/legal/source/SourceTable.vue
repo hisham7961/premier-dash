@@ -15,9 +15,11 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { byUrgency, choicesOf, HEALTH_TONES, placeName } from '../../../lib/legalSources.js';
+import { theUsual } from '../../../lib/sameForAll.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
 import { useI18n } from '../../../i18n/index.js';
 
+const NEVER = 'never';
 const props = defineProps({
     sources: { type: Array, required: true },
     /** What a source can be: `{ kinds, health }`. */
@@ -37,6 +39,26 @@ const states = computed(() => [{ value: '', label: t('legal.source.anyState') },
 
 const rows = computed(() => byUrgency(props.sources.filter((row) => (filters.value.state === '' || row.health.code === filters.value.state)
     && (filters.value.kind === '' || row.kind === filters.value.kind)), locale.value));
+
+/** What nearly every source is stands once under the list, and a row says only where it is something else. */
+const usual = computed(() => ({
+    health: theUsual(rows.value.map((row) => row.health.code)),
+    last_checked_at: theUsual(rows.value.map((row) => row.last_checked_at ?? NEVER)) === NEVER,
+    reader: theUsual(rows.value.map((row) => row.reader?.name ?? NEVER)) === NEVER,
+}));
+const usually = computed(() => {
+    const like = rows.value.find((row) => row.health.code === usual.value.health);
+
+    const says = [
+        like && ['legal.source.state', said(like.worded.health, locale.value)],
+        usual.value.last_checked_at && ['legal.source.lastRead', t('legal.source.never')],
+        usual.value.reader && ['legal.source.reader', t('legal.source.nobody')],
+    ].filter(Boolean);
+    if (says.length === 0) return null;
+    const [[name, value], ...others] = says;
+
+    return t('legal.frame.sameForMost', { name: t(name), value: inOneLine([value, ...others.map(([key, held]) => `${t(key)}: ${held}`)], locale.value) });
+});
 
 const columns = computed(() => [
     { key: 'name', label: t('legal.source.name'), primary: true, prose: true },
@@ -64,20 +86,22 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
       </template>
       <template #cell-health="{ row }">
         <span class="cell">
-          <StatusChip :tone="HEALTH_TONES[row.health.code] ?? 'neutral'" :label="said(row.worded.health, locale)" />
+          <span v-if="row.health.code === usual.health" class="sr-only">{{ said(row.worded.health, locale) }}</span>
+          <StatusChip v-else :tone="HEALTH_TONES[row.health.code] ?? 'neutral'" :label="said(row.worded.health, locale)" />
           <span v-if="row.undecided_changes > 0" class="under">{{ isolateFigures(tn('legal.source.changesWaiting', row.undecided_changes)) }}</span>
         </span>
       </template>
       <template #cell-last_checked_at="{ value }">
         <bdi v-if="value">{{ formatDate(value, locale) }}</bdi>
-        <span v-else class="quiet">{{ t('legal.source.never') }}</span>
+        <span v-else :class="usual.last_checked_at ? 'sr-only' : 'quiet'">{{ t('legal.source.never') }}</span>
       </template>
       <template #cell-reader="{ row }">
         <template v-if="row.reader">{{ asWritten(row.reader.name) }}</template>
-        <span v-else class="quiet">{{ t('legal.source.nobody') }}</span>
+        <span v-else :class="usual.reader ? 'sr-only' : 'quiet'">{{ t('legal.source.nobody') }}</span>
       </template>
     </DataTable>
   </div>
+  <p v-if="usually" class="usually">{{ usually }}</p>
 </template>
 
 <style scoped>
@@ -86,11 +110,14 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
 .name:hover { color: var(--brand-ink); text-decoration: underline; }
 .cell { display: inline-block; }
 .under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
+.usually { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .quiet { color: var(--text-muted); }
 @media (min-width: 641px) {
     .framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
 }
 @media (max-width: 640px) {
     .cell { text-align: end; }
+    /* A label with nothing beside it: the line under the list says it for all of them. */
+    .framed :deep(td:has(> .sr-only:only-child, > .cell > .sr-only:only-child)) { display: none; }
 }
 </style>
