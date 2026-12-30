@@ -74,8 +74,15 @@ export function useLegalList(loader, names, follows = [], { several = false, als
 
     const filters = computed(() => Object.fromEntries(names.map((name) => [name, asked.value[name] ?? ''])));
 
+    const rows = computed(() => resource.data.value?.data ?? []);
+    /** How many filters narrow the list, among these or among all of them. */
+    const narrowed = (among = null) => (among ?? names).filter((name) => asked.value[name]).length + (among === null ? Object.keys(view.value).length : 0);
+    const hidden = computed(() => resource.data.value?.meta?.hidden ?? 0);
+
     return {
         resource,
+        /** There is nothing in it at all, however it is read: no count, no filter and no lens has anything to say, and the page begins here. */
+        isFirst: computed(() => resource.data.value !== null && rows.value.length === 0 && narrowed() === 0 && hidden.value === 0 && !asked.value.page),
         /** It is of every company the reader may open: each row names its own, and nothing is counted for all of them. */
         every,
         /** What the whole center is narrowed to, for what else the page asks. */
@@ -83,11 +90,10 @@ export function useLegalList(loader, names, follows = [], { several = false, als
         viewed,
         meta,
         filters,
-        rows: computed(() => resource.data.value?.data ?? []),
-        /** How many filters narrow the list, among these or among all of them. */
-        narrowed: (among = null) => (among ?? names).filter((name) => asked.value[name]).length + (among === null ? Object.keys(view.value).length : 0),
+        rows,
+        narrowed,
         /** How many the way it opens leaves out, where it finds nothing. */
-        hidden: computed(() => resource.data.value?.meta?.hidden ?? 0),
+        hidden,
         showHidden: () => router.replace(address(opens)),
         address,
         set: (changes) => router.replace(address(changes)),

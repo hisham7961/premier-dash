@@ -25,6 +25,7 @@ import PageHeader from '../PageHeader.vue';
 import RecordHead from '../layout/RecordHead.vue';
 import ScopePill from '../ScopePill.vue';
 import StateBlock from '../StateBlock.vue';
+import UiButton from '../UiButton.vue';
 import WhatItNeeds from './WhatItNeeds.vue';
 import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
 import { scopeSummary } from '../../composables/companyChips.js';
@@ -34,6 +35,7 @@ import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useEveryEntity, useLegalEntity } from '../../composables/useLegalScope.js';
 import { EVERY, followedOver } from '../../lib/everyCompany.js';
 import { keepPageLine } from '../../composables/usePageLine.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { tabShown, useWindowName } from '../../composables/useWindowName.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -121,6 +123,10 @@ const waiting = computed(() => {
     return directory.state === 'idle' ? 'loading' : directory.state;
 });
 
+const opens = useOpenable();
+/** Where the first legal entity is recorded, for whoever may do that. */
+const records = computed(() => (auth.can('legal.manage_entities') ? opens('/legal/onboarding') : null));
+
 /** The part of the center this page is, which can be turned off for one entity and on for the next. */
 const part = legalModuleAt(route.path);
 const isOff = computed(() => props.entity && !ofEvery.value && (directory.entity?.parts_off ?? []).includes(part?.key));
@@ -154,10 +160,12 @@ const narrows = computed(() => followedOver(isFromOutside ? props.follows.filter
       v-if="waiting"
       :state="waiting"
       :title="waiting === 'empty' ? t('legal.frame.noEntity') : null"
-      :body="waiting === 'empty' ? t('legal.frame.noEntityBody') : null"
+      :body="waiting === 'empty' ? t(records ? 'legal.frame.noEntityBody' : 'legal.frame.noEntityAsk') : null"
       :rows="4"
       @retry="directory.load()"
-    />
+    >
+      <UiButton v-if="waiting === 'empty' && records" variant="primary" icon="plus" @click="router.push(records)">{{ t('legal.entities.add') }}</UiButton>
+    </StateBlock>
 
     <template v-else>
       <div v-if="entity || period || narrows.length > 0 || $slots.choices" class="choices">

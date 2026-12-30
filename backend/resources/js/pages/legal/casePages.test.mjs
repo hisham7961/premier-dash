@@ -85,8 +85,9 @@ test('what is chosen in the menus never changes what has to be answered first', 
 test('an entity with no open case says what that rests on', async () => {
     const text = await read('/legal/cases', answers({ '/legal/entities/1/cases': file([], { open: 0, no_deadline: 0 }) }));
 
-    assert.match(text, /No case is open\nOnly what somebody has recorded is here\./);
-    assert.match(text, /No case has been recorded for this entity\./);
+    assert.match(text, /No case has been recorded for this entity\. Only what somebody has recorded is here\./);
+    assert.match(text, /Open a case/);
+    assert.doesNotMatch(text, /No case is open|All cases|Any stage/, 'said once: no lead of nought over it, and nothing to narrow');
 });
 
 test('an objection cannot be sent without what it objects to, and a penalty and a decision are told apart', async () => {
