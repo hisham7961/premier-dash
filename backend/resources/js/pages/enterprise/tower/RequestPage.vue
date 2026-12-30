@@ -63,6 +63,8 @@ const desk = {
           <p v-if="line.note" class="request__note"><bdi>{{ line.note }}</bdi></p>
           <p class="request__by" :class="{ 'request__by--first': !line.note }">{{ isolateFigures(line.asked) }}</p>
           <p v-if="line.why" class="request__by">{{ line.why }}</p>
+          <!-- What deciding it does is said beside the act. -->
+          <p class="request__does">{{ word('changesWhen') }}</p>
           <UiButton class="request__act" :variant="line.isForYou ? 'primary' : 'secondary'" :aria-label="line.actOn" @click="opened = line.id">{{ line.act }}</UiButton>
         </Tile>
       </template>
@@ -79,6 +81,7 @@ const desk = {
 .request__note { margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .request__by { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .request__by--first { max-inline-size: 26ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.request__act { align-self: flex-start; margin-block-start: auto; }
+.request__does { max-inline-size: 44ch; margin: auto 0 0; padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); }
+.request__act { align-self: flex-start; margin-block-start: var(--space-3); }
 .way { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font-weight: var(--weight-name); }
 </style>

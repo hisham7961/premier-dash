@@ -17,7 +17,8 @@ const props = defineProps({
     grips: { type: Object, default: () => ({}) },
 });
 const count = computed(() => (unitOf(props.tile.value) === 'count' && placeOf(props.tile.value) > 0 && placeOf(props.tile.value) <= 400 ? placeOf(props.tile.value) : null));
-const share = computed(() => (unitOf(props.tile.value) === 'percent' ? placeOf(props.tile.value) : null));
+/** Less than half of one in a hundred fills no dot: the figure says it, and a hundred empty dots would say nought. */
+const share = computed(() => (unitOf(props.tile.value) === 'percent' && !(placeOf(props.tile.value) > 0 && placeOf(props.tile.value) < 0.5) ? placeOf(props.tile.value) : null));
 const course = computed(() => (props.tile.course ?? []).map((value) => (value === null ? null : Number(value))));
 </script>
 
@@ -50,6 +51,7 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 @container (min-width: 240px) { .block-of__figure--short { font-size: var(--type-6); line-height: var(--leading-tight); } }
 @container (min-width: 420px) { .block-of__figure--short { font-size: var(--type-7); line-height: var(--leading-tight); } }
 @container (min-width: 300px) { .block-of__figure--few { font-size: var(--type-6); line-height: var(--leading-tight); } }
+@container (min-width: 420px) { .block-of:not(:has(.block-of__mark > *)) .block-of__figure--few { font-size: var(--type-7); } }
 /* From one amount to another: two figures and two currencies on one line where they can. */
 .block-of .block-of__figure--range { font-size: var(--type-3); }
 </style>
