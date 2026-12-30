@@ -11,7 +11,8 @@ const base = server.resolvedUrls.local[0], browser = await chromium.launch(); aw
 for (const width of widths) for (const look of looks) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: Number(process.env.SCALE) || (width < 500 ? 2 : 1), hasTouch: width < 500, reducedMotion: 'reduce' }), faults = new Set();
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && faults.add(m.text().slice(0, 300))); page.on('pageerror', (e) => faults.add(e.message.slice(0, 300)));
-  await page.goto(`${base}#${look}${only.length ? `&${only.join(',')}` : ''}`); await page.waitForSelector('.g > section', { timeout: 60000 }).catch((e) => { console.log([...faults].join('\n')); throw e; }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500);
+  page.setDefaultTimeout(300000); // All sections at once are slow to come while the machine has other work.
+  await page.goto(`${base}#${look}${only.length ? `&${only.join(',')}` : ''}`); await page.waitForSelector('.g > section').catch((e) => { console.log([...faults].join('\n')); throw e; }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500);
   const wide = await page.evaluate(() => { const over = document.documentElement.scrollWidth - innerWidth; return over > 0 ? `${over}px wider than the window: ${[...document.querySelectorAll('.g *')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).slice(0, 4).map((e) => e.className?.baseVal ?? e.className).join(' | ')}` : ''; }); if (wide) faults.add(wide);
   for (const section of await page.$$('.g > section')) await section.screenshot({ path: `${out}/${await section.getAttribute('id')}-${look}-${width}.png` });
   if (faults.size) { wrong = 1; console.log(look, width, [...faults].slice(0, 6).join('\n   ')); } await page.close();
