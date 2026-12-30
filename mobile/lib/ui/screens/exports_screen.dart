@@ -288,7 +288,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
       ),
       body: AsyncView<ExportCatalogue>(
         key: _view,
-        skeleton: const LeadShape(),
+        skeleton: const PageShape(),
         load: widget.auth.exports.catalogue,
         builder: (context, data, state) => _page(context, data),
       ),
