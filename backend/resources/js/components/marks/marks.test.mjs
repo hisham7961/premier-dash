@@ -36,6 +36,7 @@ const MARKS = {
     NearField: { items: ['94.6', null, '0'].map((fit, key) => ({ key, name: key === 1 ? LONG : `Shop ${key}`, fit, hue: 'coral', kind: 'Direct', to: null, moved: key === 0 })), label, us: 'Us', unknown: 'Not worked out' },
     ValueCourse: { steps: [1, 2].map((n) => ({ at: Date.UTC(2026, n, 1), value: 10 - n, says: `${10 - n} KWD` })), until: Date.UTC(2026, 3, 1), label, days: ['Feb 1', 'Apr 1', 'Today'] },
     GateLine: { effect: 'held', solid: false, big: true },
+    Fan: { ends: [{ key: 'orders', name: 'Orders' }, { key: 'raw', name: 'raw_rows', isCode: true }], hue: 'teal' },
     Passing: { kinds: [['in', 'teal', 3, 'whole'], ['late', 'amber', 40, 'late'], ['cut', 'coral', 0, 'cut']].map(([key, hue, count, look]) => ({ key, hue, count, look })) },
     DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };
