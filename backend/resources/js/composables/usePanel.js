@@ -1,6 +1,6 @@
 /*
- * A panel of the statistics as another page draws it: the same address, asked again when the filters move. A reader who may not
- * see it gets nothing, and the page then leaves the drawing out.
+ * A panel of the statistics as another page draws it: the same address, asked again when the filters move. For a reader who may not
+ * see it nothing is asked (`lib/figureRights.js`), and the page then leaves the drawing out.
  *
  * `byDay` is for what is booked on a day and has no hour, payments and invoices: a stretch of a day or two is asked for in
  * days, where the server would take hours of itself.
@@ -12,6 +12,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { intelligence } from '../api/endpoints.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useResource } from './useResource.js';
+import { PANEL_WANTS, askIfOpen } from '../lib/figureRights.js';
 import { formatBucket, formatDate } from '../lib/format.js';
 import { inLocale } from '../lib/bilingual.js';
 import { daysIn } from '../lib/intl.js';
@@ -21,7 +22,9 @@ import { useI18n } from '../i18n/index.js';
 export function usePanel(id, { byDay = false, after = null } = {}) {
     const filters = useFilterStore();
     const { locale } = useI18n();
-    const read = useResource((signal) => intelligence.panel(id, { ...filters.analyticsQuery, ...(byDay && isWithinDays(filters.analyticsQuery, today()) ? { grain: 'day' } : {}) }, signal));
+    const read = useResource((signal) => askIfOpen(PANEL_WANTS[id] ?? [], () => intelligence.panel(id, {
+        ...filters.analyticsQuery, ...(byDay && isWithinDays(filters.analyticsQuery, today()) ? { grain: 'day' } : {}),
+    }, signal)));
     const isItsTurn = ref(after === null || after.value === true);
     onMounted(() => { if (isItsTurn.value) read.load(); });
     if (!isItsTurn.value) {

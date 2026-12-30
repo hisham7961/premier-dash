@@ -27,6 +27,7 @@
 | `marks/Threads` | things on one side, what they rest on on the other, and a thread for each that belong together: `firm`, `usual`, or `open` where it could and does not. A thing is pressed and read beside it (`v-model`); on a hand what counts stands under each name. `rows` `[{ key, name, says, ends: [{ key, look }] }]`, `ends`, `label` | |
 | `marks/Gates` | gates open as far as was allowed, on one measure for a currency; `asked` is hatched, null leaves the least slit. `gates` `[{ key, name, says, open, asked }]`, `label`, `v-model` | |
 | `marks/Fan` | what one thing reaches: a thread to each of its ends, each by its name. `ends` `[{ key, name, isCode }]`, `hue`, `look="waits"` where nothing passes yet (broken threads, open sockets). What they come from stands before it on the page: the connectors of one's own, a version and a writing | |
+| `marks/DayThreads` | A few days of one matter as beads at their places, each with a thread to the column of words that tells it. `days` `[{ day, at, middle, isSeen }]` in percent; the columns stand on the page |
 | `marks/Strokes` | the lines of one paper, a stroke each, by what became of them, with the names and figures of the parts under them. `parts` `[{ key, name, n, figure, hue, look }]` (`full`, `open`, `empty`; `figure` null for what is left over and not counted), `beside` for counts that are no lines of it, `each-says` for a paper with several lines to a stroke; it takes the height its piece leaves | |
 | `marks/Passing` | what passes through one gate: a thread for each thing, whole, late, with gaps, cut or never come. `kinds` `[{ key, hue, count, look }]`; its words stand beside it on the page | |
 | `Story`, `StoryPart` | one paper read from top to foot, its parts hung on a thread | `title note count hue open` |
@@ -54,7 +55,6 @@ A tile `hue` makes the whole piece a block of that matter; `tint` only gives its
 | Part | One thing it is for |
 |---|---|
 | `DayLine` | things that end on a day, along the days: what is past to one side of today, what comes to the other. The days that are gone are whole. What has no room for its name on the line is named under it. `items today height names chosen` (the one read elsewhere: a ring, and the others keep their light), `v-model:near`, `@choose` |
-| `charts/DayThreads` | A few days of one matter as beads at their places, each with a thread to the column of words that tells it. `days` `[{ day, at, middle, isSeen }]` in percent; the columns stand on the page |
 | `marks/Abacus` | which of so many hold for several questions at once: a thing a column, a question a row, its count at the end of the row. The rows are no parts of a whole |
 | `legal/tower/Waits` | what is late, or soon, as a block of its matter: a sentence and its dots for each |
 | `current/River` with `useRiver` | from the countries to what is left. The composable gives nothing where the parts do not come to the whole, and the page leaves the place out |

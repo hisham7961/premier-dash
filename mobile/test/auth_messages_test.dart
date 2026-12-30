@@ -100,6 +100,24 @@ void main() {
       );
     });
 
+    test('what is kept closed says the reasons where the server lists them', () {
+      const words = (
+        en: 'You do not have access to this part of the books.',
+        ar: 'هذا الجزء من الدفاتر ليس ضمن صلاحيتك.',
+      );
+      ApiException closed(String message, {bool listed = true}) => ApiException(
+        status: 403,
+        code: 'forbidden',
+        message: message,
+        details: [if (listed) words],
+        payload: const {'message': 'Reasons are listed.', 'message_ar': 'الأسباب مذكورة أدناه.'},
+      );
+
+      expect(closed('الأسباب مذكورة أدناه.').whyClosed, words.ar);
+      expect(closed('Reasons are listed.').whyClosed, words.en);
+      expect(closed('Reasons are listed.', listed: false).whyClosed, 'Reasons are listed.');
+    });
+
     test('nothing to report reads as nothing, not as a failure', () {
       expect(authErrorText(en.call, null), '');
       expect(authErrorText(en.call, ''), '');
