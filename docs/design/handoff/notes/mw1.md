@@ -41,6 +41,8 @@
 - Meant for their proof: "Another desk" is what a row does, said once over the rows and heard in each; "Find somebody or a room" stood twice; "All versions" is "Earlier versions" with the one in force over it; "Compare with now" stands in the opened version; "made by the office itself" is said once over the list; "Compare two versions" is a fold at the foot; the lists "Clothes" and "Shirt or scarf" are swatches, each heard by its name; "Figure and colours" is heard over the figure on a phone and written on a tablet.
 - `PlanPainter`, `HouseMark`, `PersonTile`, `ChosenCard` and the sheet `CountsCard.SignMark` are of the page of the office and want their words from whoever has it.
 
+**Proof not worked through:** 52836423858 (RoomsScreen, VersionsScreen, MyLookScreen, EmployeeLookScreen). Not seen in these: the sheet "Another desk for …" (a test presses it), the open fold "Compare two versions", an office without rooms, the seats in English, a tablet of the rooms and the versions. A `TAP` on the page of the rooms comes before its answer, and the word "الغرف" opens the pill of the pages.
+
 **Tests:** `workforce_studio_test.dart` passes whole, the three of the StudioScreen too: a proposal is opened by its `FoldRow` first.
 
 **The studio as it is looked at:** versions 76 (ready to be tested), 77 (second version, has something to compare), 66 (approved); `/workforce/studio/versions/66/preview`, `/77/compare`, `/77?step=duties`. A refused reader has no page at all in the app.
