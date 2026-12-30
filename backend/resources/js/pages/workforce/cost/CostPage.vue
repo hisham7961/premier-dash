@@ -1,8 +1,8 @@
 <script setup>
 /*
- * One month of what the office cost, and whether what it may spend will last: the amount leads over the limits of the month, each a bar
- * against how much of the month is over, and the one nearest its end stands beside it. Then what waits for money, what the month may come
- * to, what was done without paying, and where it went.
+ * One month of what the office cost, and whether what it may spend will last: the amount leads over the band of its parts and the limits of
+ * the month, each a bar against how much of the month is over. What the month may come to is hatched against what the office
+ * may spend. Beside it stand on lime the tasks that wait for money; where none does, the limit nearest its end, which the lead then leaves out.
  */
 import { computed } from 'vue';
 import AlertBanner from '../../../components/AlertBanner.vue';
@@ -22,7 +22,8 @@ import RoomLeft from '../../../components/workforce/cost/RoomLeft.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
 import SavingsPart from '../../../components/workforce/cost/SavingsPart.vue';
 import StateBlock from '../../../components/StateBlock.vue';
-import UsedLine from '../../../components/workforce/cost/UsedLine.vue';
+import Tile from '../../../components/layout/Tile.vue';
+import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WaitingForMoney from '../../../components/workforce/cost/WaitingForMoney.vue';
 import WhereItWent from '../../../components/workforce/cost/WhereItWent.vue';
@@ -65,8 +66,11 @@ const asides = computed(() => {
 /** The limit most of which is used: it is the one that stops work first. */
 const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null).sort((one, other) => shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit))[0] ?? null);
 const waits = computed(() => isThisMonth.value && now.value.waits_for_a_budget.length > 0);
+const beside = computed(() => (waits.value || !isThisMonth.value ? null : nearest.value));
+const others = computed(() => now.value.limits.filter((one) => one !== beside.value));
+const ofOffice = computed(() => now.value.limits.find(({ scope, window, unit, provider }) => scope === 'office' && window === 'month' && (unit ?? 'money') === 'money' && !provider)?.limit ?? null);
 const notes = computed(() => [
-    saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'),
+    saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'), say('limits.others'),
     ...now.value.not_measured.map((key) => say(`notes.not_measured.${key}`)), say('notes.digits'),
 ]);
 
@@ -101,34 +105,31 @@ const takeFile = () => {
       <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
         <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
-      </StateBlock><OutlookPart :outlook="now.outlook" /></div>
+      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid></div>
       <div v-else-if="now" class="parts">
         <AlertBanner v-if="!now.pays_for_something" tone="info" :title="say('off.title')" :body="say('off.body')">
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>
         </AlertBanner>
 
-        <WaitingForMoney v-if="waits" :orders="now.waits_for_a_budget" :all="now.waits_for_a_budget_in_all" :may-be-more="now.may_be_more" :may-ask="now.may.includes('ask')" />
-
         <LeadArea :label="lead.label" :metric="lead.metric" :statement="lead.statement" form="step" stacked>
           <template v-if="asides.length > 0" #change><SaidLines :said="asides" /></template>
           <div class="lead">
             <PartsOfCost v-if="Number(now.spent.total) > 0" :spent="now.spent" />
-            <section v-if="isThisMonth" :aria-label="say('limits.title')">
+            <section v-if="isThisMonth && (others.length > 0 || !beside)" :aria-label="say('limits.title')">
               <h2 class="lead__title">{{ say('limits.title') }}</h2>
-              <LimitsDrawn v-if="now.limits.length > 0" :limits="now.limits" />
+              <LimitsDrawn v-if="others.length > 0" :limits="others" />
               <p v-else>{{ say('limits.none') }}</p>
-              <p class="more">{{ say('limits.others') }}</p>
             </section>
-            <UsedLine v-if="now.used.calls > 0" :used="now.used" />
+            <OutlookPart v-if="isThisMonth" :outlook="now.outlook" :limit="ofOffice" />
           </div>
-          <template v-if="isThisMonth && nearest" #beside="{ grips }"><RoomLeft :limit="nearest" :grips="grips" /></template>
-          <template #others>
-            <OutlookPart v-if="isThisMonth" :outlook="now.outlook" />
-            <SavingsPart :savings="now.savings" />
+          <template v-if="waits || beside" #beside="{ grips }">
+            <WaitingForMoney v-if="waits" :orders="now.waits_for_a_budget" :all="now.waits_for_a_budget_in_all" :may-be-more="now.may_be_more" :may-ask="now.may.includes('ask')" :grips="grips" />
+            <RoomLeft v-else :limit="beside" :grips="grips" />
           </template>
+          <template #others><SavingsPart :savings="now.savings" /></template>
         </LeadArea>
 
-        <WhereItWent :month="month" :way="filters.by" @way="(by) => set({ by })" />
+        <WhereItWent :month="month" :way="filters.by" :used="now.used" @way="(by) => set({ by })" />
         <DivisionPart v-if="now.division" :division="now.division" :may-divide="now.may.includes('divide')" @changed="costs.load()" />
         <p v-if="isThisMonth && !waits" class="more">{{ say('waits.none') }}{{ now.may_be_more ? ` ${say('load.more')}` : '' }}</p>
         <FoldedPart :label="say('notes.title')"><SaidLines :said="notes" /></FoldedPart>
@@ -142,7 +143,7 @@ const takeFile = () => {
 .parts { display: grid; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .parts--first { gap: var(--space-2); }
-.lead { display: grid; gap: var(--space-5); }
+.lead { display: grid; gap: var(--space-6); }
 .lead__title { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); }
 .more { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .way { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); }

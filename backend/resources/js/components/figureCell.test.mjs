@@ -36,6 +36,8 @@ test('what follows the point stands apart from what precedes it, and what a row 
     const html = await drawn({ value: '1234.50', currency: 'AED' });
 
     assert.match(html, /1,234<span class="fig__after">\.50<\/span>/);
+    assert.match(await drawn({ value: '0.0846', currency: 'USD', decimals: 4 }), /0<span class="fig__after fig__after--told">\.0846<\/span>/, 'of less than one nothing after the point is quiet');
+    assert.match(await drawn({ value: '0.00', currency: 'USD' }), /0<span class="fig__after">\.00<\/span>/);
     assert.match(html, /class="fig__free" data-free="0" aria-hidden="true"/);
     assert.match(html, /class="fig__code"[^>]*>\s*AED</);
     assert.match(await drawn({ value: '1500', currency: 'JPY', decimals: 0 }), /data-free="\.000"/);

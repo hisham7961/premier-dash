@@ -22,6 +22,7 @@ export default {
         see: 'See the budgets',
     },
     waits: {
+        rest: 'Another {n}',
         title: 'Waits for a budget', none: 'No task waits for money.', task: 'Task', who: 'Who does it', why: 'Why it waits', since: 'Waits since', due: 'Due',
         some: 'The first {shown} of {all} are shown.', nobody: 'Not given to anybody', noTime: 'Not known', noDue: 'No date',
     },
@@ -35,6 +36,7 @@ export default {
     windows: { month: 'a month', day: 'a day', run: 'for one run' },
     windowNames: { month: 'This month', day: 'Today', run: 'One run', whole: 'In all' },
     outlook: {
+        allowed: 'The office may spend {amount}',
         title: 'What this month may come to',
         about: 'If work goes on as before', range: 'Between {low} and {high}, by the quieter and the busier week.', soFar: 'So far', days: 'Days left',
         nDays: { one: '{n} whole day', other: '{n} whole days' }, nCalls: { one: '{n} call', other: '{n} calls' },
@@ -107,6 +109,7 @@ export default {
         until: 'Last day', untilHint: 'Empty: until somebody ends or replaces it.', because: 'Why',
     },
     lines: {
+        days: 'The days of the month', open: 'No bill yet', usualSource: 'Kind of research: {name}, where a row says no other.',
         noun: 'Calls paid for', details: 'Details', proof: 'Proof', usual: 'Where nothing else is said, {name} was paid.', hatched: 'A hatched bar is an amount nobody has billed yet.',
         subtitle: 'Every call to a model or a paid source, once, the latest first.', none: 'Nothing was paid for in this month.', state: 'Kind of amount', anyState: 'All of them',
         states: { charged: 'Charged', estimated: 'Estimated', held: 'Held' },
@@ -118,6 +121,7 @@ export default {
         bill: 'Enter the bill', billTitle: 'What did this call cost?', billBody: 'Enter what the provider billed. It replaces the estimate and counts in the month of the call.', billAmount: 'Amount in US dollars', billReceipt: 'Where the bill can be found', billAct: 'Record the bill', billed: 'The bill was recorded.',
     },
     load: {
+        toEmployee: 'Open the page of this employee',
         subtitle: 'What waits, who has room for it, and what should come first.',
         open: 'Open tasks', nothingOpen: 'No task is open', waiting: 'Wait to begin', overdue: 'Overdue', forMoney: 'Wait for a budget', since: 'The oldest waits since {when}.',
         stages: 'Where the open tasks stand', stage: 'Stage', tasks: 'Tasks',

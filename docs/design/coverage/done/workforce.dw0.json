@@ -19,108 +19,78 @@
   },
   "part:workforce/cost/LimitRows": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "Holds in words only what has no share of a month: one run, a day, a limit that is not shown; those of the month are drawn above it"
+      "why": "What has no share of a month is one line, its name, its amount and what it means, and no longer three lines one under another."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The limit of a single run, which has no share of a month, is told in three short lines under the bars and makes no empty bar of its own."
     }
   },
   "part:workforce/cost/LimitsDrawn": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "The limits of the month share one measure, so that a bar beyond the line of today is seen to run out before the month does; an estimate in it is hatched."
+      "why": "The limits of the month share one measure with one line for today; where a page has more to say of one, its name is pressed and that opens under its own bar, as the budgets do."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "One line for today goes through all bars, so a department that is far ahead of the month is seen without reading; what is left is the bold word beside each."
     }
   },
   "part:workforce/cost/OutlookPart": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "What the month may come to is a sentence beside the lead, and where too little is known it says how many calls are still wanted, in the place of a figure."
+      "why": "What the month may come to is a course: spent whole, ahead hatched, up to its upper bound dashed, with a post at what the office may spend; with too little use the calls still wanted are rings."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "With three calls in twenty days it says that too little is known and what it takes to know, in the place where the forecast will stand; no figure is guessed."
     }
   },
   "part:workforce/cost/PartsOfCost": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "Charged, estimated and held stand under the amount they make up, inside the piece that leads, and no longer as a strip of their own"
+      "why": "The parts are one band over their figures, charged whole, estimated hatched, held an outline, on the page of costs and on a task alike; a part there is none of takes no room."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Charged, estimated and held in one row under the sum, the nought in quiet ink; at 390 they are three lines with their amounts at the end."
     }
   },
   "part:workforce/cost/RoomLeft": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "Of all limits only the one nearest its end stands as a block of its own, amber or coral by the word of the server, because it is the one that stops work first."
+      "why": "The limit nearest its end carries what is taken of how much and the line of today on its own bar, for the lead no longer lists it."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "98.6 per cent over a bar hatched in the ink of the amber block, then the 0.00035 dollars left until January and one press to its budget."
     }
   },
   "part:workforce/cost/SavingsPart": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "Work done without a model is a dot for each finished task, whole where nothing was paid, so that the share is seen without a percentage."
+      "why": "Its discs are as large as the block has room for, since no other block beside it is compared with them."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Twenty discs filled and one open show how many of twenty-one tasks were done without a model, on teal, with the sentence that no cheaper model was measured."
     }
   },
   "part:workforce/cost/UsedLine": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "why": "Calls, tokens, runs and time are one low line at the foot of the lead: they explain the amount and decide nothing"
+      "why": "Calls, tokens, runs and time stand at the foot of where the money went, where each row says its own calls and tokens, and no longer in the lead."
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
     }
   },
@@ -285,82 +255,67 @@
   },
   "web:workforce.costs": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "question": "What did the office cost this month, and will what it may spend last until the end of it?",
-      "leads": "The amount spent on ink, over the limits of the month as bars with one line for today, and beside it the limit nearest its end",
-      "why": "Limits stood as four grey cells under two strips; they are one drawing against the month now, the nearest its end leads beside it, the month moved into the bar, work without cost became dots and the notes fold"
+      "question": "What did the office spend this month, what will it come to by the end, and will what it may spend last?",
+      "leads": "The amount on a band of its parts, charged whole and estimated hatched, over the limits of the month with the line of today; beside it lime for the tasks that wait for money, or else the limit nearest its end",
+      "why": "The table of tasks that wait for money stood over the lead and is the lime block beside it now; the limit told beside is left out of the list; what the month may come to is drawn against what the office may spend, inside the lead and no tile of its own; three columns of noughts under Where it went became one amount with its parts under it, and calls, tokens, runs and time are its foot"
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "The spent dollars of the month lead over three limits on one measure with the line of today through them; the one at 98.6 per cent grips in on amber with its way to the budget. Before it was four grey boxes and nine empty noughts. Held in Arabic dark, English light and at 390, where the amounts stand over their bars."
+    "with": {
+      "dialog:workforce.cost.file.title": {
+        "words": "The window names the month and the way it is told apart as they stand on the page, and asks for nothing but the format.",
+        "looked": "dw2 as owner and as workforce_manager, by Take it as a file at the end of the row of pages"
+      }
     }
   },
   "web:workforce.costs.budgets": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "question": "Which budget waits for my yes, and how much is left of those that hold?",
-      "leads": "The budget that waits, on lime with its amount and its acts, beside every budget in force as a bar against the month",
-      "why": "Three long cards of the same nine lines are one drawing now; what each allows, who asked and who decided folded behind its name with Change and End, and what waits stands where it is decided"
+      "question": "Which budget waits for my yes, and which of those in force runs out before the month?",
+      "leads": "The amount that is asked for, on lime with its share of what the whole office may spend and its three acts, beside every budget in force as a bar against today",
+      "why": "Each budget in force stood twice, as a bar and as a folded card under it; now its name opens what it allows, whom it pays, who decided it and Change and End right under its own bar, so that the whole page is one window; the limits of one run or a day open with it unless they are near their end"
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "What waits for a yes stands on lime with 4.00 USD drawn against the 12.50 the whole office may spend, beside the three in force on their measure; each opens to its terms, Change and End. On a phone the one to decide is read first."
     }
   },
   "web:workforce.costs.lines": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "question": "What did the office pay for this month, call by call, and is every amount billed?",
-      "leads": "The count of the calls on one low black piece with the kind of amount, and at once under it the rows, the amount of each a bar",
-      "why": "The table of eight columns became rows: for what and by whom, and the amount as a bar against the dearest call in view, hatched while nobody has billed it. Whom nearly all were paid to is said once under the list; tokens, receipt and what was expected open in the row. The month moved into the bar."
+      "question": "Which calls were paid for, on which days, and which of them has no bill yet?",
+      "leads": "The days of the month with each call on its day, as high as what it came to and hatched without a bill, and those with no bill on lime in the corner, one press from the list of them",
+      "why": "The bar in each row was the same bar five times; the calls stand on the days of the month over the list now, a day that is pointed at lights its rows and is told under the drawing, and what nearly all rows share, whom they paid and which research, is one line at the foot"
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
     },
     "with": {
       "dialog:workforce.cost.lines.billTitle": {
-        "words": "The window names the piece of work the bill is for, since the row lies under it, and asks the amount before where the bill can be found.",
-        "looked": "dw0 as owner, by Enter the bill in the row of the estimated call"
+        "words": "It names the piece of work the bill is for, says the estimate under the box for the amount, and what the bill replaces beside the button.",
+        "looked": "dw2 as owner, by Enter the bill in the row of the estimated call, Arabic at 1440 and English at 390"
       },
-      "filter:LinesPage": "One choice, the kind of amount, on the black piece beside the count, for the month is chosen in the bar."
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Five calls, each with who asked, its day and a coral bar against the dearest, the one without a bill hatched and with Enter the bill in its row; provider, tokens and receipt are behind Details. Seven columns of small print became one reading line."
+      "filter:LinesPage": "One choice, the kind of amount, on the line over the rows; the block of calls without a bill sets it too, and a month with nothing in it shows no filter."
     }
   },
   "web:workforce.costs.load": {
     "rethought": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30",
-      "question": "How much lies open in the office, where does it stand, and who has room for more?",
-      "leads": "The number of open tasks over a column of discs for each stage they stand in, with the late ones in coral gripping into it",
-      "why": "The table of stages at the foot became the drawing of the lead, a disc a task; the strip of three figures is gone, its overdue figure is the coral piece with the tasks by name. The next tasks are rows with a face, and the table of employees became places, filled, free or waited for, with the skills folded under each name."
+      "question": "How much lies open, what comes next and what holds it up, and who can take one more?",
+      "leads": "The number of open tasks over a column of discs for each stage they stand in, with the late ones by name on coral and those that wait for money on amber under them",
+      "why": "Twenty rows each said that somebody has room for one: the number is said once, large, and the faces that share it stand beside it, with their skills and the way to their page behind a press; what comes next is read in two lists, what stands in the queue and what waits for other work, where every row repeated its state"
     },
     "seen": {
-      "by": "dw0",
+      "by": "dw2",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Thirty-nine discs over their nine stages say at once that seventeen lie in review; the four late ones are discs on coral with the two that wait by name and the two that have begun; faces with a ring for each free place stand below."
     }
   },
   "web:workforce.day": {

@@ -1,10 +1,11 @@
 <script setup>
 /*
  * The reports an adviser was given: those they draw up themselves from the registers of the business, and under them the finished ones that
- * were handed over as a file. Where nothing of the first kind was given the files lead.
+ * were handed over as a file, each with the days it may be read on. Where nothing of the first kind was given the files lead.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import AskedDays from '../../components/legal/portal/AskedDays.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PaperSheets from '../../components/legal/portal/PaperSheets.vue';
 import PortalFrame from '../../components/legal/portal/PortalFrame.vue';
@@ -36,8 +37,6 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
     isShut: !one.copies,
     about: [
         one.purpose,
-        t('legal.portal.papers.given', { date: formatDate(one.given_at, locale.value) }),
-        t('legal.adviser.assign.until', { date: formatDate(one.until, locale.value) }),
         !one.copies && t('legal.adviser.assign.toRead'),
     ],
 })));
@@ -48,7 +47,10 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
     <ReportsPanel v-if="drawsUp" :key="`${mine.entityId.value} ${begins}`" :entity="mine.entityId.value" :actions="actions" :begins="begins" />
     <TileGrid v-if="files.length > 0">
       <Tile :rank="drawsUp ? null : 'lead'" :title="t('legal.portal.reportFiles')" :wide="drawsUp ? 12 : 8">
-        <PaperSheets :rows="files" hue="teal" fills>
+        <PaperSheets class="files" :rows="files" hue="teal" fills>
+          <template #days="{ row: { of: one } }">
+            <AskedDays :from="one.given_at" :begins="t('legal.portal.papers.given', { date: formatDate(one.given_at, locale) })" :until="one.until" :ends="t('legal.adviser.assign.until', { date: formatDate(one.until, locale) })" />
+          </template>
           <template #acts="{ row: { of: one } }">
             <UiButton v-if="one.copies" size="sm" variant="secondary" :loading="fetching === one.id" @click="download(() => api.reportFile(mine.entityId.value, one.subject_id), inLocale(one, 'title', locale), one.id)">{{ t('legal.portal.papers.take') }}</UiButton>
           </template>
@@ -61,5 +63,6 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
 </template>
 
 <style scoped>
-.ask { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); }
+.ask { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); }
+.files :deep(.asked) { --mark: var(--teal-hue); }
 </style>
