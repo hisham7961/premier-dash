@@ -152,14 +152,14 @@
   "web:strategy.find": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "Does it fit us, and what do we answer?",
-      "leads": "its fit as a petal for each part, as wide as it counts, hatched where nothing is known",
-      "why": "State, strength and answer were chips over seven sections. The question the page is opened for has its own place now."
+      "on": "2026-12-30",
+      "question": "How well does this find fit us, why, and what do I answer?",
+      "leads": "the fit as a rose of its parts, each as deep as it counts and hatched where nothing was read, with the answer on the signal",
+      "why": "Looked at anew with a find that waits and with one that was confirmed, in both languages: the rose, the answer and what speaks for and against already stand in the first window, and what it rests on is said once under them. Nothing is said twice, so it stays."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.look.find.sameTitle": "Who it is the same as, and why.",
@@ -169,14 +169,14 @@
   "web:strategy.finds": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What was found outside that is worth an answer?",
-      "leads": "every find as a ball over how well it fits, full where we said yes, a ring where it waits, hatched where we left it out",
-      "why": "Each row carried its fit as a sentence of four parts. How good the whole catch is could only be known by reading all of it."
+      "on": "2026-12-30",
+      "question": "What did the searches find outside, how well does it fit us, and which of it waits for a word?",
+      "leads": "every find as a bead over the scale from no fit to a perfect one, beside the best that waits for an answer",
+      "why": "Seventeen long rows named seven places again and again with the same reasons. Each place stands once now with its fit large and what speaks for it, and beside it every time it was found, in which part, how much was known and what was answered."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:FindsPage.filters.strength": "All, strong, weak and set aside with their numbers, over the search.",
@@ -436,14 +436,14 @@
   "web:strategy.watched": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What is it now, what was it before, and did anybody look lately?",
-      "leads": "every step the figure took from the first change to our last visit, and hatched from there to today; without a figure, what was read of it large",
-      "why": "A table of two columns showed a price that fell among values that had not moved. The step and the days nobody has looked are one drawing."
+      "on": "2026-12-30",
+      "question": "What is it now, did it ever change, and when was it last looked at?",
+      "leads": "the value itself in the largest figure with the days since the last visit as a lane under it, or every step it took where it was measured",
+      "why": "Where nothing had changed the dark piece held two middling words in a wide emptiness, and the ways out had a row to themselves. The values fill it now over the lane that turns amber when a visit is overdue, and the ways stand with the change button."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.look.item.change": "How often, from what change on and only which product; what it is stays."
@@ -452,14 +452,14 @@
   "web:strategy.watchlist": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What is on this list, and when was each thing last seen?",
-      "leads": "each followed thing up to today: a mark on its last visit, calm until the next was due and amber since; what moved, where something did",
-      "why": "State, suggestions, followed, changes and rules were five sections of rows, and that nobody had looked for three weeks was a date in the third line."
+      "on": "2026-12-30",
+      "question": "Is what stands on this list looked at in time, and what moved on it?",
+      "leads": "the step the price or the page took, or the lanes of the last visits where nothing moved",
+      "why": "The one change was drawn, and then written again in a region of its own, and the rules took a whole width for eight short facts. The sentence and its proof fold under the lanes now, the rules stand beside them, and a list where nothing waits has no empty tile to say so."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.look.watch.changeList": "The same fields as when it was made, filled in.",
@@ -469,14 +469,14 @@
   "web:strategy.watchlists": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
-      "question": "What moved outside, and is everything we follow really looked at?",
-      "leads": "what moved last at each followed thing, what it was hollow and what it is full, with how far it went",
-      "why": "Lists came first and the changes last, each list with three lines of counts in words. A list that is badly looked after is seen now before its name is read."
+      "on": "2026-12-30",
+      "question": "What moved at what we follow, and which list needs somebody?",
+      "leads": "the last steps as pairs of bars from what stood before to what stands now, beside what nobody can open",
+      "why": "Suggestions that waited were hidden behind the first thing that could not be opened. The signal names every kind of waiting now, each with its count and its way, and the lists stand as boards with a mark for each thing on them."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "filter:WatchlistsPage": "Period, weight and kind over every change, under the lists.",

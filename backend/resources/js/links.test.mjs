@@ -36,6 +36,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/presence/AdviceField.vue': ['strategy.presenceAdvice', ['strategy.presenceAdvice']],
     'components/strategy/presence/SiteLights.vue': ['strategy.presence', ['strategy.presenceSite']],
     'components/strategy/look/FitField.vue': ['strategy.finds', ['strategy.find']],
+    'components/strategy/look/FoundPlaces.vue': ['strategy.finds', ['strategy.find']],
     'components/strategy/look/ListBoard.vue': ['strategy.watchlists', ['strategy.watchlist']],
     'components/strategy/look/RunColumns.vue': ['strategy.research', ['strategy.run']],
     'components/strategy/look/SeenLanes.vue': ['strategy.watchlist', ['strategy.watched']],
