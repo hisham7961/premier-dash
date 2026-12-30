@@ -34,4 +34,9 @@ export default {
     ofAll: 'of', allTied: { one: 'The one record is tied', other: 'All {n} are tied' }, tiedOf: '{tied} of {all} tied', notYetTied: { one: '1 not tied yet', other: '{n} not tied yet' }, askedTied: { one: '1 waits for an answer', other: '{n} wait for an answer' }, cannotOf: { one: '1 record', other: '{n} records' }, noneIn: 'Nothing in {currency}',
     tiedSay: 'of {all} records are tied to what comes before or after them.', besideTitle: 'Beside the way', nothingAskedMeans: 'Once a connected source tells of orders, payments or movements of an account, this shows how far each is tied to the next.', daysOf: 'From {from} to {to}', chainKey: 'Whole is tied, hatched is not tied yet, an outline has nothing it could be tied to.',
     askedHere: 'is asked', showMore: 'Show {n} more', showFewer: 'Show fewer',
+    lookFirst: 'Look at this first', bothSides: 'The same amount stands on both sides', notClaimed: 'Nothing says that they are one until somebody ties them.', missingSide: 'Expected and not seen', overSide: 'Seen and not expected', today: 'Today',
+    drawnOf: 'The {n} cases of this page are drawn, of {all}.', drawnIn: 'Drawn in {currency}.', pickCurrency: 'Show the cases in {currency}', casesNoun: 'Cases',
+    noneOpen: 'Nothing is open.', noneOpenMeans: 'What came in is compared every ten minutes, and what does not agree appears here.',
+    acceptedBy: 'Accepted by {name}', stepsOf: { one: '1 step, on {day}', other: '{n} steps, since {day}' },
+    askedYourself: 'You asked for it yourself, so somebody else answers.',
 };

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Segments;
 import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
+import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_words.dart';
@@ -129,6 +131,8 @@ void main() {
 
   testWidgets('a goal says first where it stands now, and its beginning last', (tester) async {
     final screen = await _open(tester, 'strategy.objectives');
+    // The one that is farthest behind says it on its own as well, so the row is read by itself.
+    await _unfoldGoals(tester);
     final lines = screen.lines;
     final now = lines.indexOf('Now');
     expect(now, greaterThan(-1));
@@ -189,7 +193,7 @@ void main() {
           },
         },
       );
-      expect(screen.lines, contains('The budget is not shown to you'));
+      expect(screen.says('The budget is not shown to you'), isTrue);
     });
 
     testWidgets('are laid beside one another, two to four', (tester) async {
@@ -207,7 +211,7 @@ void main() {
 
       final asked = screen.asked.lastWhere((one) => one.path == '$_at/plan-comparison');
       expect(asked.query.keys, contains('plans[]'));
-      expect(find.byType(CompareCards), findsOneWidget);
+      expect(find.byType(PlansCompared), findsOneWidget);
       expect(screen.says('Nothing here is ranked.'), isTrue);
       expect(screen.lines, contains('Each currency by itself'));
     });
@@ -224,7 +228,7 @@ void main() {
           },
         },
       );
-      expect(find.byType(CompareCards), findsOneWidget);
+      expect(find.byType(PlansCompared), findsOneWidget);
 
       await screen.tap('First Trading');
       await screen.tap('Second Retail');
@@ -560,6 +564,7 @@ void main() {
       tester,
     ) async {
       final screen = await _open(tester, 'strategy.plan', at: at);
+      await _unfoldGoals(tester);
 
       for (final words in const [
         '9,000 KWD',
@@ -604,6 +609,7 @@ void main() {
           },
         },
       );
+      await _unfoldGoals(tester);
       expect(screen.times('Not known'), greaterThanOrEqualTo(3));
       expect(screen.says('Nothing was sold then.'), isTrue);
       expect(screen.lines, contains('Part of this is not open to you.'));
@@ -614,7 +620,8 @@ void main() {
       final counted = (_of(centerAnswer('plans-one-scorecard')['data'])['lines'] as List)
           .indexWhere((line) => _of(line)['measure'] == 'counted');
       expect(counted, isNonNegative);
-      await _behind(tester, screen, 'Note a count');
+      await _unfoldGoals(tester);
+      await screen.tap('Note a count');
       expect(screen.says('Note a count: '), isTrue);
 
       final reader = await _open(
@@ -623,7 +630,8 @@ void main() {
         at: at,
         permissions: const ['strategy.view'],
       );
-      expect(find.byIcon(Signs.moreDown), findsNothing);
+      await _unfoldGoals(tester);
+      expect(reader.says('Note a count'), isFalse);
       expect(reader.lines, contains('9,000 KWD'));
     });
   });
@@ -948,6 +956,17 @@ Future<void> _more(WidgetTester tester, LegalScreen screen, String words) async 
 }
 
 /// An act of the first row that has any.
+/// What is known of a key result stands under its row.
+Future<void> _unfoldGoals(WidgetTester tester) async {
+  for (final row in find.byType(GoalRow).evaluate().toList().reversed) {
+    final one = find.byElementPredicate((element) => element == row);
+    await tester.ensureVisible(one);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: one, matching: find.byType(InkWell)).first);
+    await tester.pumpAndSettle();
+  }
+}
+
 Future<void> _behind(WidgetTester tester, LegalScreen screen, String words) async {
   await tester.tap(find.byIcon(Signs.moreDown).first);
   await screen.settle();

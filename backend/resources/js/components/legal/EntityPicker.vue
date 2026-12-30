@@ -28,6 +28,8 @@ import { usePageLine } from '../../composables/usePageLine.js';
 const props = defineProps({
     /** The list of this page can be read over every company the reader may open. */
     several: { type: Boolean, default: false },
+    /** The list of the companies is still on its way: the choice has its place. */
+    coming: { type: Boolean, default: false },
 });
 
 const directory = useLegalEntityStore();
@@ -71,7 +73,7 @@ const said = usePageLine('entity', hint, { last: () => !ofEvery.value && instead
 </script>
 
 <template>
-  <BarField :label="t('legal.frame.entity')" :hint="said ? null : hint" :for-id="id">
+  <BarField :label="t('legal.frame.entity')" :hint="said ? null : hint" :for-id="id" :coming="coming">
     <UiSelect :id="id" :model-value="ofEvery ? EVERY : entityId" :options="options" @update:model-value="choose($event)" />
   </BarField>
 </template>

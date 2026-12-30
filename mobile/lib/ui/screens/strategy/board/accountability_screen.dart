@@ -1,5 +1,5 @@
-/// What was decided and foretold beside what came of it: whether it was done, the outcome against what was
-/// agreed, how the other parts of the center did, how useful the recommendations were, what was learned.
+/// What was decided and foretold beside what came of it: each outcome on a line against what was expected, whether what was
+/// decided was carried out, how the other parts of the center did, how useful the recommendations were, what was learned.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -7,155 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../office/brief_points.dart' show LargeSentence, PointLight;
 import '../parts/said.dart';
+import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
 import 'board_forms.dart';
 import 'board_words.dart';
-
-/// What was expected beside what came of it. That a figure moved after a decision is said to prove
-/// nothing, every time.
-class OutcomeFacts extends StatelessWidget {
-  const OutcomeFacts(this.one, {super.key});
-
-  final Json one;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = BoardWords(context);
-    String word(String key, [Json? args]) => words('outcome.$key', args);
-    final measure = mapOf(one['measure']);
-    final before = mapOrNull(one['before']);
-    final after = mapOf(one['after']);
-
-    return BoardParts([
-      Wrap(children: [stateChip('outcome', one['outcome'], words.named(one['outcome_name']))]),
-      BoardFacts([
-        fact(word('measure'), isolated(words.named(measure['name']))),
-        fact(word('days'), words.days(one['from'], one['to'])),
-        if (before != null)
-          fact(
-            word('before'),
-            words.read(before, measure),
-            words.days(before['from'], before['to']),
-          ),
-        fact(word('expected'), words.amount(one['expected'], measure) ?? words.notKnown),
-        fact(word('after'), words.read(after, measure), switch (one['note']) {
-          final String note when note.isNotEmpty => word('told', {
-            'who': words.person(one['told_by']) ?? words('lessons.somebody'),
-            'what': isolated(note),
-          }),
-          _ => null,
-        }),
-        fact(word('apart'), _apart(words, one, withAmount: true)),
-      ]),
-      ..._beside(words, one).map(BoardNote.new),
-      SaidLines([...listOf(one['could_not_say']), one['is_no_proof']], isQuiet: true),
-    ], spacing: 8);
-  }
-}
-
-/// How far it lay from what was expected, as an amount and as a share of it.
-String? _apart(BoardWords words, Json one, {bool withAmount = false}) {
-  final amount = words.amount(one['variance'], mapOf(one['measure']));
-  final share = words.percent(one['off_percent'], signed: true, most: 1);
-
-  return switch ((amount, share)) {
-    (final amount?, final share?) when withAmount => '$amount ($share)',
-    _ => withAmount ? amount ?? share : share ?? amount,
-  };
-}
-
-/// What else of the company fell into the same days: it may have moved the figure as well.
-List<String> _beside(BoardWords words, Json one) => [
-  if (listOf(one['beside']).length case final count when count > 0)
-    words.counted('outcome.beside', count),
-  if (one['beside_withheld'] == true) words('outcome.besideWithheld'),
-];
-
-/// What was learned. A lesson is told to the next question of its kind only once somebody approved it,
-/// and in this company alone.
-class LessonsCard extends StatelessWidget {
-  const LessonsCard({
-    super.key,
-    required this.desk,
-    required this.title,
-    required this.lessons,
-    required this.none,
-    this.note,
-    this.foot,
-    this.leads = false,
-  });
-
-  final BoardDesk desk;
-  final String title;
-  final String? note;
-  final List<Json> lessons;
-  final String none;
-  final Widget? foot;
-
-  /// With the way to the question each came of.
-  final bool leads;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = BoardWords(context);
-    String word(String key, [Json? args]) => words('lessons.$key', args);
-
-    return RowsCard(
-      title: title,
-      note: note,
-      empty: none,
-      most: 8,
-      rows: [
-        for (final one in lessons)
-          RowTile(
-            title: leads ? words('kinds.${one['kind']}') : words.named(one['state_name']),
-            chips: [if (leads) stateChip('lesson', one['state'], words.named(one['state_name']))],
-            lines: [
-              word('writtenBy', {
-                'who': words.person(one['written_by']) ?? word('somebody'),
-                'day': words.day(one['written_at']) ?? '',
-              }),
-              if (words.person(one['reviewed_by']) case final who?)
-                word('reviewedBy', {'who': who, 'day': words.day(one['reviewed_at']) ?? ''}),
-              if (one['review_note'] case final String note when note.isNotEmpty) isolated(note),
-            ],
-            children: [
-              QuoteText('${one['text']}'),
-              if (leads)
-                if (desk.tap(context, '/strategy/decisions/${one['decision_id']}') case final open?)
-                  LinkLine(words('answer.toDecision'), open),
-              if (desk.can('strategy.approve') && one['state'] != 'retired')
-                ActBar(
-                  firm: false,
-                  first: one['state'] == 'proposed'
-                      ? _review(words, one, 'approved')
-                      : _review(words, one, 'retired'),
-                  others: [if (one['state'] == 'proposed') _review(words, one, 'retired')],
-                ),
-            ],
-          ),
-      ],
-      foot: [?foot],
-    );
-  }
-
-  PageAct _review(BoardWords words, Json one, String state) => asksAbout(
-    words('lessons.$state'),
-    body: words('lessons.${state}Note'),
-    said: words('lessons.is_$state'),
-    asks: (_) => [noteAsk(words('form.note'))],
-    send: (sent) async {
-      await desk.repository.reviewLesson(idOf(one['id']), state, sent);
-
-      return null;
-    },
-  );
-}
+import 'outcomes.dart';
 
 class AccountabilityScreen extends StatelessWidget {
   const AccountabilityScreen({super.key, required this.auth, required this.filters});
@@ -172,10 +35,8 @@ class AccountabilityScreen extends StatelessWidget {
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
 
       return [
-        ProseText(BoardWords(context)('account.subtitle')),
         AsyncSection<Json>(
-          rows: 6,
-          panel: true,
+          shape: const LeadShape(),
           load: desk.repository.accountability,
           builder: (context, all) => _whole(context, desk, BoardWords(context), all),
         ),
@@ -188,153 +49,489 @@ class AccountabilityScreen extends StatelessWidget {
     final decisions = mapOf(all['decisions']);
     final outcomes = rowsOf(decisions['outcomes']);
     final waiting = rowsOf(decisions['not_measured_yet']);
-    Widget counted(Object? counts) => BoardFacts([
-      for (final one in rowsOf(counts)) fact(words.named(one['name']), words.count(one['count'])),
-    ]);
+    final asks = _Asks.waitingOf(desk, all);
+    final lessons = [
+      for (final one in rowsOf(all['lessons']))
+        if (!(one['state'] == 'proposed' && desk.can('strategy.approve'))) one,
+    ];
+    final calibrations = [
+      for (final one in rowsOf(all['calibrations']))
+        if (!(one['state'] == 'suggested' && desk.can('strategy.administer'))) one,
+    ];
+    final done = _CarriedOut(decisions, words: words);
+    Widget lead([Cuts? grip]) => _Outcomes(all, desk: desk, grip: grip);
+    Widget beneath([Cuts? grip]) =>
+        asks.isEmpty ? done.on(grip) : _Asks(asks, desk: desk, grip: grip);
 
-    return BoardParts([
-      BoardCard(
-        title: word('done'),
-        note: word('doneNote'),
-        children: [
-          if (decisions['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
-          counted(decisions['carried_out']),
-          counted(decisions['counts']),
-          if (outcomes.isNotEmpty)
-            BoardNote(words.counted('account.alone', decisions['nothing_else_moved'])),
-          SaidLines(all['could_not_say'], isInTheWay: true),
-        ],
-      ),
-      RowsCard(
-        title: word('outcomes'),
-        note: words.said(all['is_no_proof']),
-        empty: word('noOutcomes'),
-        most: 8,
-        rows: [for (final one in outcomes) _outcome(context, desk, words, one)],
-      ),
-      if (waiting.isNotEmpty)
-        RowsCard(
-          title: word('waiting'),
-          most: 8,
-          rows: [
-            for (final one in waiting)
-              RowTile(
-                title: isolated(words.title(one)),
-                onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
-                lines: [
-                  words.said(one['waits_for']) ?? word('waitsForItsDays'),
-                  if (words.person(one['holder']) case final who?)
-                    words('work.forWhom', {'name': who}),
-                ],
-              ),
+    return Sides([
+      if (Gripping.isFor(context))
+        Gripping(above: lead, below: beneath, share: 0.4)
+      else ...[
+        lead(),
+        beneath(),
+      ],
+      if (asks.isNotEmpty) Aside(done),
+      if (outcomes.length > 1)
+        RowPanel(
+          title: word('outcomes'),
+          children: [
+            ShortList([for (final one in outcomes.skip(1)) _outcome(context, desk, words, one)]),
           ],
         ),
-      RowsCard(
-        title: word('others'),
-        note: word('othersNote'),
-        empty: word('noOthers'),
-        rows: [
-          for (final one in rowsOf(all['accounts']))
-            RowTile(
-              title: words.named(one['title']),
-              onTap: desk.tap(context, one['link'] as String?),
-              figure: switch (pointsText(words.strings, one['value'])) {
-                null => null,
-                final value => Text(isolated(value)),
-              },
-              lines: [
-                words.said(one['why_none']),
-                for (final count in rowsOf(one['counts']))
-                  word('count', {
-                    'what': words.named(count['name']),
-                    'n': words.count(count['count']),
-                  }),
-              ],
-            ),
-        ],
-      ),
-      BoardCard(title: word('marks'), note: word('marksNote'), children: [counted(all['marks'])]),
-      for (final one in rowsOf(all['calibrations'])) _calibration(desk, words, one),
-      LessonsCard(
-        desk: desk,
-        leads: true,
-        title: word('lessons'),
-        note: word('lessonsNote'),
-        lessons: rowsOf(all['lessons']),
-        none: words('work.noLessons'),
+      if (waiting.isNotEmpty)
+        RowPanel(
+          title: word('waiting'),
+          children: [
+            ShortList([
+              for (final one in waiting)
+                EntryRow(
+                  name: isolated(words.title(one)),
+                  lead: const PointLight(null),
+                  about: words.line([
+                    words.said(one['waits_for']) ?? word('waitsForItsDays'),
+                    if (words.person(one['holder']) case final who?)
+                      words('work.forWhom', {'name': who}),
+                  ]),
+                  goesOn: true,
+                  onTap: desk.tap(context, '/strategy/decisions/${one['id']}'),
+                ),
+            ]),
+          ],
+        ),
+      Aside(_HeldTrue(rowsOf(all['accounts']), desk: desk)),
+      Aside(_marks(context, words, rowsOf(all['marks']), calibrations, desk)),
+      Aside(
+        RowPanel(
+          title: word('lessons'),
+          about: lessons.isEmpty ? words('work.noLessons') : word('lessonsNote'),
+          children: [if (lessons.isNotEmpty) LessonRows(lessons, desk: desk, leads: true)],
+        ),
       ),
     ]);
   }
 
+  /// One of the outcomes after the first: its line in the row, and how it was measured under it.
   Widget _outcome(BuildContext context, BoardDesk desk, BoardWords words, Json one) {
-    String word(String key, [Json? args]) => words('account.$key', args);
-    final measure = mapOf(one['measure']);
-    final decision = mapOrNull(one['decision']);
+    final open = _toQuestion(context, desk, one);
 
-    return RowTile(
-      title: decision == null ? words('notOpen') : isolated(words.title(decision)),
-      chips: [stateChip('outcome', one['outcome'], words.named(one['outcome_name']))],
-      // What it was decided about may not be theirs to read, while its outcome is.
-      onTap: decision == null
-          ? null
-          : desk.tap(context, '/strategy/decisions/${one['decision_id']}?tab=work'),
-      lines: [
-        word('measured', {
-          'what': isolated(words.named(measure['name'])),
-          'days': words.days(one['from'], one['to']) ?? '',
-        }),
-        ..._beside(words, one),
-      ],
+    return FoldRow(
+      name: _nameOf(words, one),
+      figureText: apartSaid(words, one),
+      about: words.named(one['outcome_name']),
+      beneath: OutcomeLane(one, hue: hueOfOutcome(one['outcome'], context.hues)),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          OutcomeFacts(one),
+          if (open != null) WordLink.on(words('answer.toDecision'), onPressed: open),
+        ],
+      ),
+    );
+  }
+
+  /// What people said of the recommendations, a light each, and what was decided about a kind that was often wrong.
+  Widget _marks(
+    BuildContext context,
+    BoardWords words,
+    List<Json> marks,
+    List<Json> calibrations,
+    BoardDesk desk,
+  ) {
+    final given = [
+      for (final one in marks)
+        if ((shareOf(one['count']) ?? 0) > 0) one,
+    ];
+
+    return RowPanel(
+      title: words('account.marks'),
+      about: words(given.isEmpty ? 'marks.none' : 'account.marksNote'),
       children: [
-        BoardFacts([
-          fact(word('expected'), words.amount(one['expected'], measure) ?? words.notKnown),
-          fact(word('real'), words.read(mapOf(one['after']), measure)),
-          fact(word('apart'), _apart(words, one)),
-        ]),
+        for (final one in given)
+          EntryRow(
+            name: words.named(one['name']),
+            figureText: words.count(one['count']),
+            beneath: _Lights([(one['key'], shareOf(one['count'])?.toInt() ?? 0)]),
+          ),
+        for (final one in calibrations) _calibration(context, desk, words, one),
       ],
     );
   }
 
-  /// A kind of recommendation that was often marked as wrong. A person decides whether it is told as less
-  /// sure, with the password.
-  Widget _calibration(BoardDesk desk, BoardWords words, Json one) {
-    String word(String key, [Json? args]) => words('calibration.$key', args);
-    final state = one['state'];
-
-    PageAct decide(String label, {required bool isTaken}) => asksAbout(
-      word(label),
-      body: words.said(one['does']),
-      said: word(isTaken ? 'taken' : 'left'),
-      asks: (_) => [noteAsk(words('form.note'), required: true)],
-      send: (sent) async {
-        await desk.repository.calibrate(idOf(one['id']), isTaken: isTaken, said: sent);
-
-        return null;
-      },
-    );
-
-    return BoardCard(
-      title: words.named(one['kind_name']),
-      note: words('account.marks'),
+  /// A kind of recommendation that is told as less sure, or was left as it is.
+  Widget _calibration(BuildContext context, BoardDesk desk, BoardWords words, Json one) => FoldRow(
+    name: words.named(one['kind_name']),
+    lead: PointLight(one['state'] == 'in_force' ? context.hues.amber : null),
+    about: words.named(one['state_name']),
+    within: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        Wrap(children: [stateChip('calibration', state, words.named(one['state_name']))]),
-        BoardFacts([
-          for (final MapEntry(:key, :value) in mapOf(one['counts']).entries)
-            if ((shareOf(value) ?? 0) > 0) fact(words('marks.of.$key'), words.count(value)),
-        ]),
+        Pairs(_countsOf(words, one)),
         SaidLines(one['does'], isQuiet: true),
         if (words.person(one['reviewed_by']) case final who?)
-          BoardNote(word('by', {'who': who, 'day': words.day(one['reviewed_at']) ?? ''})),
-        if (one['review_note'] case final String note when note.isNotEmpty) QuoteText(note),
-        if (desk.can('strategy.administer') && const {'suggested', 'in_force'}.contains(state))
-          ActBar(
-            firm: false,
-            first: state == 'suggested'
-                ? decide('take', isTaken: true)
-                : decide('end', isTaken: false),
-            others: [if (state == 'suggested') decide('leave', isTaken: false)],
+          ProseText(
+            words('calibration.by', {'who': who, 'day': words.day(one['reviewed_at']) ?? ''}),
+            style: context.type.bodySmall,
           ),
+        if (one['review_note'] case final String note when note.isNotEmpty) QuoteText(note),
+        if (desk.can('strategy.administer') && one['state'] == 'in_force')
+          ActBar(firm: false, first: _decide(desk, words, one, 'end', isTaken: false)),
+      ],
+    ),
+  );
+}
+
+String _nameOf(BoardWords words, Json outcome) => switch (mapOrNull(outcome['decision'])) {
+  null => words('notOpen'),
+  final decision => isolated(words.title(decision)),
+};
+
+/// What it was decided about may not be theirs to read, while its outcome is.
+VoidCallback? _toQuestion(BuildContext context, BoardDesk desk, Json outcome) =>
+    mapOrNull(outcome['decision']) == null
+    ? null
+    : desk.tap(context, '/strategy/decisions/${outcome['decision_id']}?tab=work');
+
+List<(String, Object)> _countsOf(BoardWords words, Json one) => [
+  for (final MapEntry(:key, :value) in mapOf(one['counts']).entries)
+    if ((shareOf(value) ?? 0) > 0) (words('marks.of.$key'), words.count(value)),
+];
+
+/// Whether a kind of recommendation is told as less sure is decided by a person, with the password.
+PageAct _decide(
+  BoardDesk desk,
+  BoardWords words,
+  Json one,
+  String label, {
+  required bool isTaken,
+}) => asksAbout(
+  words('calibration.$label'),
+  body: words.said(one['does']),
+  said: words('calibration.${isTaken ? 'taken' : 'left'}'),
+  asks: (_) => [noteAsk(words('form.note'), required: true)],
+  send: (sent) async {
+    await desk.repository.calibrate(idOf(one['id']), isTaken: isTaken, said: sent);
+
+    return null;
+  },
+);
+
+/// The latest outcome, large, on the line it lies on against what was expected.
+class _Outcomes extends StatelessWidget {
+  const _Outcomes(this.all, {required this.desk, this.grip});
+
+  final Json all;
+  final BoardDesk desk;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = BoardWords(context);
+    final decisions = mapOf(all['decisions']);
+    final outcomes = rowsOf(decisions['outcomes']);
+    final first = outcomes.firstOrNull;
+    final open = first == null ? null : _toQuestion(context, desk, first);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: words('account.outcomes'),
+      onOpen: open == null ? null : (_) => open(),
+      openSays: words('answer.toDecision'),
+      padding: Tile.room.copyWith(bottom: grip == null ? null : 62 + Space.three),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (first == null)
+              LargeSentence(words('account.noOutcomes'), style: context.type.headlineSmall)
+            else ...[
+              LargeSentence(_nameOf(words, first), style: context.type.titleLarge),
+              OutcomeDrawn(first),
+              Text(words.named(first['outcome_name']), style: context.type.titleMedium),
+            ],
+            if (decisions['some_are_withheld'] == true) const RegionNotes(isWithheld: true),
+            SaidLines(all['could_not_say'], isInTheWay: true),
+            ProseText(
+              words.line([
+                words.said(all['is_no_proof']),
+                if (first != null) ...[
+                  words.counted('account.alone', decisions['nothing_else_moved']),
+                  ...besideSaid(words, first),
+                ],
+              ]),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// How many of the decisions that were approved were carried out, a light each. Those there are none of stand together in
+/// one line.
+class _CarriedOut extends StatelessWidget {
+  const _CarriedOut(this.decisions, {required this.words, this.grip});
+
+  final Json decisions;
+  final BoardWords words;
+  final Cuts? grip;
+
+  Widget on(Cuts? grip) => _CarriedOut(decisions, words: words, grip: grip);
+
+  @override
+  Widget build(BuildContext context) {
+    final counts = rowsOf(decisions['carried_out']);
+    int of(Json one) => shareOf(one['count'])?.toInt() ?? 0;
+    final all = [for (final one in counts) of(one)].fold(0, (sum, one) => sum + one);
+    final done = [
+      for (final one in counts)
+        if (one['key'] == 'done') of(one),
+    ].fold(0, (sum, one) => sum + one);
+    final ways = rowsOf(decisions['counts']);
+
+    return Tile(
+      block: (hues) => hues.teal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(
+                words.strings('strategy.phone.account.done'),
+                style: context.type.titleMedium,
+              ),
+            ),
+            Text(
+              words.strings('strategy.phone.account.ofAll', {
+                'n': words.count(done),
+                'of': words.count(all),
+              }),
+              style: FigureSize.head.style(context),
+            ),
+            if (all > 0 && all <= CountDots.most)
+              ExcludeSemantics(
+                child: Wrap(
+                  spacing: Space.one,
+                  runSpacing: Space.one,
+                  children: [
+                    for (var at = 0; at < all; at++)
+                      Container(
+                        width: Space.four,
+                        height: Space.four,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: at < done ? context.shades.text : null,
+                          border: Border.all(color: context.shades.text, width: 2),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ProseText(
+              words.line([
+                for (final group in [counts, ways])
+                  for (final one in group)
+                    if (of(one) > 0 && one['key'] != 'done')
+                      words('account.count', {
+                        'what': words.named(one['name']),
+                        'n': words.count(of(one)),
+                      }),
+                if ([
+                      for (final group in [counts, ways])
+                        for (final one in group)
+                          if (of(one) == 0) words.named(one['name']),
+                    ]
+                    case final none when none.isNotEmpty)
+                  words.strings('strategy.phone.account.none', {'what': words.list(none)}),
+              ]),
+            ),
+            ProseText(words('account.doneNote'), style: context.type.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kinds of recommendation and lessons that wait for a word of this reader, one at a time, and all of them in a sheet.
+class _Asks extends StatelessWidget {
+  const _Asks(this.waiting, {required this.desk, this.grip});
+
+  /// Each with whether it is a lesson.
+  final List<(Json, bool isLesson)> waiting;
+  final BoardDesk desk;
+  final Cuts? grip;
+
+  static List<(Json, bool isLesson)> waitingOf(BoardDesk desk, Json all) => [
+    if (desk.can('strategy.administer'))
+      for (final one in rowsOf(all['calibrations']))
+        if (one['state'] == 'suggested') (one, false),
+    if (desk.can('strategy.approve'))
+      for (final one in rowsOf(all['lessons']))
+        if (one['state'] == 'proposed') (one, true),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final words = BoardWords(context);
+    final title = words.strings('strategy.phone.account.asks');
+    // The word is given on a sheet, and the page is read again after it.
+    Answer answer(PageAct act, IconData sign) => Answer(act.label, sign, () async {
+      await act.form!(context);
+
+      return false;
+    });
+
+    return Matters(
+      [
+        for (final (one, isLesson) in waiting)
+          if (isLesson)
+            Matter(
+              key: 'lesson/${one['id']}',
+              what: isolated('${one['text']}'),
+              kind: words('kinds.${one['kind']}'),
+              due: words('lessons.writtenBy', {
+                'who': words.person(one['written_by']) ?? words('lessons.somebody'),
+                'day': words.day(one['written_at']) ?? '',
+              }),
+              why: words('lessons.approvedNote'),
+              yes: answer(reviewLesson(desk, words, one, 'approved'), Signs.check),
+              no: answer(reviewLesson(desk, words, one, 'retired'), Signs.close),
+            )
+          else
+            Matter(
+              key: 'kind/${one['id']}',
+              what: words.named(one['kind_name']),
+              kind: words.named(one['state_name']),
+              due: beside(words.strings, [
+                for (final (name, count) in _countsOf(words, one)) '$name $count',
+              ]),
+              why: words.said(one['does']),
+              yes: answer(_decide(desk, words, one, 'take', isTaken: true), Signs.check),
+              no: answer(_decide(desk, words, one, 'leave', isTaken: false), Signs.close),
+            ),
+      ],
+      title: title,
+      emptySays: title,
+      grip: grip,
+      allSays: words.strings('statistics.showAll', {'n': '${waiting.length}'}),
+      onAll: waiting.length < 2
+          ? null
+          : () => openSheet<void>(
+              context,
+              title: title,
+              builder: (_) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (one, isLesson) in waiting)
+                    if (!isLesson)
+                      EntryRow(
+                        name: words.named(one['kind_name']),
+                        about: words.said(one['does']),
+                        lead: PointLight(context.hues.amber),
+                      ),
+                  LessonRows(
+                    [
+                      for (final (one, isLesson) in waiting)
+                        if (isLesson) one,
+                    ],
+                    desk: desk,
+                    leads: true,
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// How each part of the center that foretold something did: a light for each time, teal where it held and coral where it
+/// did not. What all of them lack is said once.
+class _HeldTrue extends StatelessWidget {
+  const _HeldTrue(this.accounts, {required this.desk});
+
+  final List<Json> accounts;
+  final BoardDesk desk;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = BoardWords(context);
+
+    return RowPanel(
+      title: words('account.others'),
+      about: words(accounts.isEmpty ? 'account.noOthers' : 'account.othersNote'),
+      children: [
+        for (final one in accounts)
+          () {
+            final open = desk.tap(context, one['link'] as String?);
+            final counts = [
+              for (final count in rowsOf(one['counts']))
+                if ((shareOf(count['count']) ?? 0) > 0) count,
+            ];
+
+            return EntryRow(
+              name: words.named(one['title']),
+              figureText: switch (pointsText(words.strings, one['value'])) {
+                final value? => isolated(value),
+                null => null,
+              },
+              about: words.line([
+                beside(words.strings, [
+                  for (final count in counts)
+                    words('account.count', {
+                      'what': words.named(count['name']),
+                      'n': words.count(count['count']),
+                    }),
+                ]),
+                words.said(one['why_none']),
+              ]),
+              beneath: counts.isEmpty
+                  ? null
+                  : _Lights([
+                      for (final count in counts)
+                        (count['key'], shareOf(count['count'])?.toInt() ?? 0),
+                    ]),
+              goesOn: open != null,
+              onTap: open,
+            );
+          }(),
       ],
     );
   }
+}
+
+/// A light for each that is counted, in the hue of what it says. More than two lines of them are a figure and no field.
+class _Lights extends StatelessWidget {
+  const _Lights(this.counts);
+
+  final List<(Object?, int)> counts;
+
+  static HueStep? _hueOf(Object? key, Spectrum hues) => switch (key) {
+    'within' || 'useful' || 'right' || 'real' || 'helped' => hues.teal,
+    'outside' || 'wrong' || 'false_alarm' || 'missed' => hues.coral,
+    'incomplete' => hues.amber,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) =>
+      [for (final (_, count) in counts) count].fold(0, (sum, one) => sum + one) > 40
+      ? const SizedBox.shrink()
+      : ExcludeSemantics(
+          child: Wrap(
+            spacing: Space.one,
+            runSpacing: Space.one,
+            children: [
+              for (final (key, count) in counts)
+                for (var at = 0; at < count; at++) PointLight(_hueOf(key, context.hues)),
+            ],
+          ),
+        );
 }

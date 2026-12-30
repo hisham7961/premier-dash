@@ -1,7 +1,8 @@
 <script setup>
 /*
- * The head of every page: its name, large; the search; whose figures and which days, joined in one capsule; the state of the
- * figures in a word; and the assistant, the notices and the person together. Under them the pages that belong with this one
+ * The head of every page: its name, large; whose figures and which days, joined in one capsule; the state of the figures in a
+ * word; the search; and the assistant, the notices and the person together. What the page puts there comes after the bar itself, and
+ * takes its room from beside the name: what is the same on every page keeps its place. Under them the pages that belong with this one
  * (the slot), as pills.
  *
  * The name, the scope and the state are the page's own and are put here by it (`frame/InBar.vue`). In a small window it is
@@ -65,11 +66,11 @@ async function signOut() {
       <p v-if="auth.demoMode" class="bar__under">{{ t('freshness.demo') }}</p>
     </div>
 
-    <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
-    <button v-if="!auth.isFromOutside" type="button" class="bar__find" aria-haspopup="dialog" aria-keyshortcuts="Control+K" @click="look"><UiIcon name="search" :size="18" /><span>{{ t('app.search') }}</span><kbd aria-hidden="true"><bdi dir="ltr">Ctrl K</bdi></kbd></button>
-
     <div id="bar-scope" class="bar__scope" />
     <div id="bar-state" class="bar__state" />
+
+    <!-- It looks through the whole of the business, which nobody from outside is answered for. -->
+    <button v-if="!auth.isFromOutside" type="button" class="bar__find" aria-haspopup="dialog" aria-keyshortcuts="Control+K" @click="look"><UiIcon name="search" :size="18" /><span>{{ t('app.search') }}</span><kbd aria-hidden="true"><bdi dir="ltr">Ctrl K</bdi></kbd></button>
 
     <div class="bar__own">
     <router-link v-if="!narrow && opens('/assistant')" to="/assistant" class="bar__round" :aria-label="t('nav.assistant')" :title="t('nav.assistant')"><UiIcon name="assistant" /></router-link>
@@ -114,8 +115,8 @@ async function signOut() {
     background: linear-gradient(var(--page) calc(100% - 14px), transparent);
 }
 .bar__page { flex: 1 1 200px; display: grid; align-content: center; min-width: 0; margin-inline-start: var(--space-1); container: called / inline-size; }
-/* With a line under the name it is as high from the first moment as it is once the name stands there, large or a size smaller. */
-.bar__page--under { min-block-size: calc((var(--type-5) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
+/* With a line under the name it is as high from the first moment as it is once the name stands there, large or a size smaller, and the line stands at its foot. */
+.bar__page--under { align-content: end; min-block-size: calc((var(--type-5) + var(--type-0)) * var(--leading-head) + var(--space-1)); }
 .bar__name :deep(h1), .bar__called { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; text-wrap: balance; }
 .bar__name:has(h1) + .bar__called { display: none; }
 .bar__under { margin: var(--space-1) 0 0; font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-3); }
