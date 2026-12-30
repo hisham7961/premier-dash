@@ -137,7 +137,7 @@ const answer = (how, said) => api.decide({
         v-for="(act, at) in acts"
         :key="act"
         size="sm"
-        :variant="at === 0 ? 'secondary' : 'ghost'"
+        :variant="at === 0 ? 'primary' : 'ghost'"
         :loading="busy && act === 'approved'"
         :disabled="busy"
         @click="act === 'approved' ? approve() : tell(act)"
