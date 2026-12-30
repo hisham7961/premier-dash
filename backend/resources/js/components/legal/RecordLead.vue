@@ -79,7 +79,5 @@ const isWords = computed(() => props.statement !== null && !props.large);
 .reclead__why { font-size: var(--type-2); }
 .reclead__note { color: var(--text-3); }
 .reclead__corner { display: flow-root; }
-/* On a phone the answer comes before what may be done with the record. */
-@media (max-width: 640px) { .reclead :deep(.rec__top) { display: contents; } .reclead :deep(.rec__acts) { order: 1; justify-content: flex-start; } }
 .reclead__stands { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); }
 </style>
