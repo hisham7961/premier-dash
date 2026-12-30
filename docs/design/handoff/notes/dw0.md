@@ -59,4 +59,16 @@ Of the proof of `work`, `work.item`, `results` (52708330766) only the filters of
 
 Stands: `work/ResultLead` (who, the first known figure with what it was, one drawing of a table's column; beside it whether it counts, lime only for `workforce.review` while it is in review; what is not known, each reason once), `work/ResultPart` (a part: its figures, tables without the columns nobody knows, its sources behind their count). `lib/workforce/resultSays.js` says which line of the answer a figure tells already and which column can be drawn (one unit, one currency, two rows or more). Look at `/workforce/results/51` (draft, cash), `/3` (final, many figures), `/7` (sent back), `/14` (no figures).
 **What moved, for the comparison:** a line of the answer that names a known figure is that figure with its day and what it was before; the notices are behind their count with the first of them in sight, two answers that differ and what is urgent stay open; reasons stand under "What is not known"; sources and tables stand with their part; six rows of a table are open.
-**Left:** `ask` is the build of before; the draft above holds. `GET playbooks` gives `fits` as nothing for all 23 ways and names no matter for them: the groups have to be written by the key of each way.
+
+## `ask` made anew, 30 December, night
+
+Stands: the request on ink (`AskPage`), beside it `plan/WaysAtOnce` (sky, four at most, `atOnce` of `lib/workforce/ways.js`), after asking `plan/PlanAnswer` on lime with `plan/PlanCourse` (faces, an open ring for a part nobody has) and `KeepPart`; under it the limits, what is missing, the parts. `plan/WaysPart` folds all ways into six matters by the key of each way; a key no matter knows stands under Other. `PlanPart` is the plan of a project and unchanged but for `MissingPart` (a reason once for its parts).
+**What moved, for the comparison:** purpose, end, decision and parts of a way are behind its matter; "In your own words" is what the empty box says; the cost stands on the lime; what was understood is under the words (folded on a phone); the title of the cost and limits is Limits on this page; the ways not yet asked for fold under the plan.
+**How to look:** the plan takes about three seconds: `|click:.examples button|click:.no|click:.no` waits for it. `--as=workforce_colleague` may not ask. A question first: the matter of markets, its second way.
+**Proof:** 52722185961 holds `ask` and `results.item` (the older 52719950947, `results.item` alone, was still running). No words of either are worked through.
+
+## The parts, windows, filters and tabs, 30 December, last
+
+Every line of `mine.mjs dw0` that is not of `dw2` (costs, quality, memory, projects, schedules, rules) has its words.
+**Settled:** a list says which values its parts have (`among` of `useWorkforceList`, `composables/centerList.js`); an address that names another opens the first part and asks the server for it. Windows of a meeting, a piece of work, a project, a colleague and an employee name what they are about (`about`), given once in the composable of the acts. `MoveDialog` wants `who` from every page that opens it, for its title stands before the employee is read. A single coming meeting is as high as it says.
+**Open in the comparison** of the six older pages: `work` after a search and "Show all work" (the rows behind it), `employee` (the words of a state in the history, the window of transfer, which now has its name at once), `work.item` ("تمت"), what is sent with a kept view on `results`. The new proof says which of them still stand.

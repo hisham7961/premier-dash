@@ -133,6 +133,12 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
     currency: one.currency,
     decimals: one.currency_decimals,
 })));
+
+const papers = computed(() => [
+    { key: 'receipts', title: t('purchases.relatedReceipts'), told: props.order.receipts, items: receipts.value, nothing: t('purchases.noReceipts'), icon: 'deliveries', hue: 'teal' },
+    { key: 'bills', title: t('purchases.relatedBills'), told: props.order.bills, items: bills.value, nothing: t('purchases.noBills'), icon: 'invoices', hue: 'coral' },
+].map((one) => ({ ...one, isNone: one.items.length === 0 && (one.told?.state ?? 'ok') === 'ok' })));
+const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ nothing }) => nothing));
 </script>
 
 <template>
@@ -169,17 +175,15 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
         <div v-if="!showsPricing" class="po__withheld"><NoteLine :notes="[t('purchases.pricingForbidden')]" /></div>
       </SheetPart>
 
-      <div class="papers">
-      <SheetPart :title="t('purchases.relatedReceipts')" :level="inList ? 3 : 2">
-        <Related :title="t('purchases.relatedReceipts')" :told="order.receipts" :items="receipts" :nothing="t('purchases.noReceipts')" icon="deliveries" hue="teal" />
-      </SheetPart>
-
-      <SheetPart :title="t('purchases.relatedBills')" :level="inList ? 3 : 2">
-        <Related :title="t('purchases.relatedBills')" :told="order.bills" :items="bills" :nothing="t('purchases.noBills')" icon="invoices" hue="coral">
-          <template #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="moneyDecimals(item.decimals)" :show-currency="item.currency !== order.currency" /></template>
-        </Related>
-      </SheetPart>
+      <!-- The goods that came for it and the bills: what there is of them stands as a part of the paper, what there is none of is one line. -->
+      <div v-if="papers.some(({ isNone }) => !isNone)" class="papers">
+        <SheetPart v-for="paper in papers.filter(({ isNone }) => !isNone)" :key="paper.key" :title="paper.title" :level="inList ? 3 : 2">
+          <Related :title="paper.title" :told="paper.told" :items="paper.items" :nothing="paper.nothing" :icon="paper.icon" :hue="paper.hue">
+            <template v-if="paper.key === 'bills'" #figure="{ item }"><FigureText :value="item.amount" :currency="item.currency" :decimals="moneyDecimals(item.decimals)" :show-currency="item.currency !== order.currency" /></template>
+          </Related>
+        </SheetPart>
       </div>
+      <p v-if="none.length" class="po__without">{{ none.join(' ') }}</p>
 
       <template #margin>
         <SheetPart v-if="showsPricing" :title="inCurrency(t('record.money'))" :level="inList ? 3 : 2">
@@ -195,5 +199,6 @@ const bills = computed(() => (props.order.bills?.documents ?? []).map((one) => (
 /* What is noted here is read whole. */
 :deep(.note__lines) { white-space: normal; }
 .po { display: grid; gap: var(--frame-gap); min-width: 0; }
+.po__without { margin: 0; padding-inline: var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .po__withheld { padding: var(--space-4) var(--table-inset); }
 </style>

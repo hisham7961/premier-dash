@@ -19,6 +19,31 @@ export function figureOf(value) {
 /** The figure and its currency, which are read as one and never parted by the end of a line. */
 export const together = (figure) => figure.replace(/^(\S+) ([A-Z]{3})$/, '$1\u00a0$2');
 
+/** The figure as it is read: its whole part first, and its places and its currency quieter beside it. */
+export function readAs(figure) {
+    const parts = /^([-−+]?[\d,]+)((?:\.\d+)?(?:\s.*)?)$/u.exec(together(figure));
+
+    return parts ? { whole: parts[1], rest: parts[2] } : { whole: together(figure), rest: '' };
+}
+
+const MEASURED = /^([\d,]+(?:\.\d+)?)(?: ([A-Z]{3}))?((?: \([^()]*\))*)$/u;
+/**
+ * How long the bar of each row of a table is, against the longest: of its first measured column, where every row was measured in one
+ * unit and none is below nought. Nothing where the rows cannot be laid beside each other so.
+ *
+ * @returns {Array<{share: number, estimate: boolean}>|null}
+ */
+export function barsOf({ columns = [], rows = [] }) {
+    const key = columns.find(({ kind }) => kind === 'metric')?.key;
+    if (key === undefined || columns[0].kind === 'metric' || rows.length < 2) return null;
+    const read = rows.map((row) => MEASURED.exec(String(row[key] ?? '')));
+    if (read.some((one) => one === null) || new Set(read.map((one) => one[2])).size > 1) return null;
+    const worth = read.map((one) => Number(one[1].replaceAll(',', '')));
+    const most = Math.max(...worth);
+
+    return most > 0 ? worth.map((one, i) => ({ share: one / most, estimate: /تقدير|estimate/u.test(read[i][3]) })) : null;
+}
+
 const HUES = [
     [/^\/(sales|orders|quotations|products|brands|subscriptions|targets)\b/, 'violet'], [/^\/(receivables|payables|collections)\b/, 'coral'],
     [/^\/(cash|bank|finance|expenses|profit|budget)/, 'azure'], [/^\/(inventory|stock|purchases|suppliers|shipments)/, 'amber'],

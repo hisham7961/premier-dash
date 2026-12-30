@@ -1,0 +1,118 @@
+{
+  "part:records/DeliveryRecord": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "a movement led by its day"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:records/PurchaseOrderRecord": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "why": "an order to a supplier: value, way, lines, papers"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:deliveries": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What is late, and at whom",
+      "leads": "Every movement as a bead, by the way it goes, the late ones first",
+      "why": "The signal names who has waited longest, and pressed it opens the list in that order"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:DeliveriesPage": "search, state, which date and order; the way it goes is chosen on the beads, and by name where they do not stand"
+    }
+  },
+  "web:delivery": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Did it come in time, and with what in it",
+      "leads": "The day that decides: how late it is, when it was carried out, or when it is booked for",
+      "why": "A movement has no amount; its day is its figure, and the column of what moved comes only when something has moved"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:purchase-order": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What was ordered, how much of it came, and is there a bill",
+      "leads": "The value beside the number, gripped by the way from the order to the bill",
+      "why": "The lines with what came of each are what is worked with; papers there are none of are one line instead of two empty panels"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    }
+  },
+  "web:purchase-orders": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Which orders came only in part, and which have no bill",
+      "leads": "How far the goods have come, one slab for each way they stand, and what is still to bill",
+      "why": "The signal names the supplier who was expected first; under each slab stands how many of them nobody has billed"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:PurchaseOrdersPage": "search, state and order; what has arrived is chosen on the slabs, and by name where they do not stand",
+      "part:records/Slabs": {
+        "words": "blocks as wide as their count, full, hatched and outlined, each with the part of it that lacks a bill",
+        "looked": "owner, 1440 English light, pressed one"
+      }
+    }
+  },
+  "web:supplier": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What do we owe them, how old is it, and what hangs between us",
+      "leads": "The open payable, with from order to payment gripping into it",
+      "why": "The money hangs in three places and each has its own: ordered and not come on the signal with one dot an order, come and not billed as a block of goods, billed and not paid as the ages with the way to what is late"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:SupplierDetailPage.tab": "orders, bills and payments, the word most share said once under them"
+    }
+  },
+  "web:suppliers": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Whom do we owe most, and who is late",
+      "leads": "What we owe in all, and whom, as bodies of the size of it",
+      "why": "The table compares what was ordered, so the head says what the table does not lead with; the signal names who has been late longest"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:SuppliersPage": "search and the columns"
+    }
+  }
+}

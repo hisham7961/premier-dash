@@ -53,13 +53,13 @@ export function usePeopleActs(after) {
     }, 'take-in');
 
     const change = (one) => dialog.ask(async () => ({
-        title: word('change'), body: inLocale(one.person, 'name', locale.value), action: of('change'), said: word('changed'), fields: await placing(one.person.id),
+        title: word('change'), about: inLocale(one.person, 'name', locale.value), action: of('change'), said: word('changed'), fields: await placing(one.person.id),
         held: { part: one.part, title: one.title, title_ar: one.title_ar, department_id: one.department?.id ?? null, manager_user_id: one.manager?.id ?? null },
         send: (body) => office.put(`/people/${one.id}`, { ...sent(body), lock_version: one.lock_version }),
     }), 'change');
 
     const stand = (one) => dialog.ask({
-        title: word('stand'), body: word('standBody'), action: word('say'), said: word('said'), held: { standing: one.standing },
+        title: word('stand'), about: inLocale(one.person, 'name', locale.value), body: word('standBody'), action: word('say'), said: word('said'), held: { standing: one.standing },
         fields: [
             { key: 'standing', type: 'choice', label: word('standField'), required: true, options: Object.keys(STANDING).map((value) => ({ value, label: t(`workforce.people.standing.${value}`) })) },
             { key: 'until', type: 'date', label: word('untilField'), when: ({ standing }) => standing !== 'available' },

@@ -22,6 +22,8 @@ defineEmits(['edit', 'remove']);
 
 const { t, tn, locale } = useI18n();
 const n = (value) => formatNumber(value, { locale: locale.value });
+/** The platform's own roles are described in English alone: an Arabic reader has the parts it opens, and not a sentence in another language. */
+const isRead = computed(() => Boolean(props.role.description) && (locale.value !== 'ar' || !props.role.is_system || /[\u0600-\u06ff]/.test(props.role.description)));
 const holds = ({ key }) => props.role.permissions.includes(key);
 const listed = (items) => formatList(items.map(({ key }) => props.nameOf(key)), locale.value);
 
@@ -46,7 +48,7 @@ const parts = computed(() => props.groups
       </RecordHead>
 
       <p v-if="role.is_owner_role" class="role__quiet">{{ t('admin.roles.immutable') }}</p>
-      <p v-else-if="role.description" class="role__quiet" dir="auto">{{ role.description }}</p>
+      <p v-else-if="isRead" class="role__quiet" dir="auto">{{ role.description }}</p>
 
       <section v-if="sensitive.length > 0" class="role__sensitive">
         <h3>{{ t('admin.roles.sensitive') }}</h3>

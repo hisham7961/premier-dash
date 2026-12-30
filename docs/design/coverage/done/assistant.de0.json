@@ -1,54 +1,114 @@
 {
-  "web:assistant": {
+  "file:AiChat.download": {
     "rethought": {
       "by": "de0",
-      "on": "2026-12-28",
-      "question": "What was answered, on what does it rest, what is not known",
-      "leads": "With nothing open the box to ask in; with one open the answer, its first figure at the size of a page",
-      "why": "The list of conversations stood beside every answer and took a quarter of it: it stands beside the box now, and an open conversation has the page, its address and a way back. The question is quiet, the answer large, and what it rests on stands in its margin, together with a word where nothing was read. The files stand in the box they belong to."
+      "on": "2026-12-30",
+      "why": "The file one gave to a conversation comes back as it was, from the arrow beside its name; it is offered only while its content may still be read.",
+      "question": "Where is the file I gave?",
+      "leads": "Its name, with the arrow beside it"
     },
     "seen": {
       "by": "de0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "The same file under the same name, by the same request as before"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "The rows and the refusals of the page are held by assistantPage.test.mjs; the request itself is untouched"
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "The arrow lies beside the name of the file and gives back what was sent; where the content is withheld from this reader the arrow is not there."
+    }
+  },
+  "web:assistant": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "question": "What was answered, on what does it rest, what is not known",
+      "leads": "With nothing open the box to ask in, into which four questions run; with one open the first figure of the answer on a block in the hue of its matter",
+      "why": "The list of conversations stood beside every answer and took a quarter of it: it stands beside the box now, as high as it, and is one line where nothing was asked yet. An open conversation has the page and an address. The question names it once, the measured rows of an answer are drawn as bars with their figures, a period is a month and not a stamp of time, and a refusal is read in one language."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:assistant.fileRemove": {
-        "words": "A dialog that names the file and says that it is deleted, in place of the question of the browser",
-        "looked": "de0, in the test of the page and in the browser"
+        "words": "The file is named in the sentence that says it is deleted; the red act stands beside the way out",
+        "looked": "de0: pressed at the bin of a file in the box, at 1440 and at 390"
       },
       "dialog:assistant.delete": {
-        "words": "A dialog that says that every turn goes with it and that nothing brings it back",
-        "looked": "de0, in the test of the page and in the browser, in both windows"
+        "words": "The conversation is named by its first question under the title, then that every turn goes with it and nothing brings it back",
+        "looked": "de0: opened from an open conversation at 1440 in English dark and at 390 in Arabic light"
       },
       "form:AssistantPage@AssistantPage": "One box: the files, the words, what is attached or spoken at one side and the one act at the other. It is large where it leads and one line where it follows an answer",
       "panel:AssistantPage": "The conversations are no panel any more but the second tile of the first face",
-      "part:assistant/EarlierTalks": "Rows with the question, its day, its length, and only where it is near when it goes or what keeps it; twelve in sight",
-      "part:assistant/FilesAsked": "The files a question is about and those that want attention are in sight, the rest behind one press"
+      "part:assistant/EarlierTalks": "The questions asked before with their day and length, as high as the piece beside them and going on within themselves; one line under the box where there is none",
+      "part:assistant/FilesAsked": {
+        "words": "Files stand in the box of the question, ticked where it is about them, with what was read of each or why nothing was; the rest behind one press",
+        "looked": "de0: three files were given to a conversation, one of them a scan nothing could be read from"
+      },
+      "part:assistant/QuestionStreams": {
+        "words": "Four streams in the hues of sales, goods, debts and running run from the questions into the box; dotted where the assistant is not switched on",
+        "looked": "de0: looked at with the assistant on and off, at 1440"
+      },
+      "part:assistant/ThinkingStream": {
+        "words": "Threads run together under the question for as long as an answer is made, with the words that the figures are read",
+        "looked": "de0: a question whose answer was held back for some seconds"
+      }
     },
     "exceptions": [
       {
         "what": "a box in a box",
         "why": "The box to ask in is a field, with the files and the acts that belong to one question; it stands on the tile it leads."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Asked in the page itself through a made-up model on this machine: largest customers, one month against another, a year by months, a question the data cannot answer, and a model that is down. The figure leads in the hue of its matter, the rows are drawn, the refusal gives its reason and is not told twice. Switched off it says so where one would type. The four streams into the box are what one would show somebody."
+    }
   },
   "web:notifications": {
     "rethought": {
       "by": "de0",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What was I told, and what needs me",
-      "leads": "How many nobody has read, and one press that shows those alone",
-      "why": "The notices stand under the day they came, so a row needs only its hour. One that waits for somebody has ground of its own and its act at its end. In the rules the ways an alert arrives come before the rules, since a rule reaches nobody by a way that is not connected, and then what is switched off is counted and the rules stand by the side of the business."
+      "leads": "When the notices came, hour by hour over the last days, and beside it on lime how many nobody has read",
+      "why": "The notices were blue cards that each repeated date, kind and name. They stand under their day, the hour alone before them, and where several say the same after one another the name is written once and what differs is the way in. The gravest one is lifted out with what it is about. The rules went behind one press of the head."
     },
     "seen": {
       "by": "de0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:NotificationsPage.tab": "What was told and what is to be told: two tabs under the row of pages, and an adviser has the first alone",
       "form:AlertRule": "The switch, the name, what it tells, and its limit under it; an empty limit says that every case is told",
-      "part:notices/WaitingAlerts": "What is not told yet stands before the notices, because a quiet list would read as a quiet business",
-      "part:notices/WaysToArrive": "Four ways beside each other, each with whether it is there and why not"
+      "part:notices/WaitingAlerts": {
+        "words": "What this person is not told yet stands before the first day, because a quiet list would read as a quiet business",
+        "looked": "de0: with an answer of the server written by hand, Arabic and English, 1440 and 390, both grounds; its sign stands beside its name and the way to the account is underlined"
+      },
+      "part:notices/WaysToArrive": "Four ways beside each other, each with whether it is there and why not",
+      "tabs:NotificationsPage.only": {
+        "words": "All or the unread alone: two words at the head of the list, beside what they narrow",
+        "looked": "de0: at 1440 and 390"
+      },
+      "part:notices/DaysAndHours": {
+        "words": "A stream for each day, midnight to midnight from left to right in both languages, that swells where something came in, with a bead for each notice in the colour of its weight",
+        "looked": "de0: Arabic and English, 1440 and 390, both grounds"
+      }
+    },
+    "judged": {
+      "by": "judge-de0",
+      "on": "2026-12-30",
+      "words": "Before: twenty-five blue cards. Now the hours of seven days, the count on lime and the gravest by name in the first window. The days ran backwards in Arabic and run forward now; seven results that wait for a review are one name with seven lines. A reader without any sees one line and the rules."
     }
   }
 }

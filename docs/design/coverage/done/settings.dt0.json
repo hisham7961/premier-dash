@@ -91,14 +91,27 @@
       "form:ConversationsKept": "A folded line that says how long conversations are kept; opened, the change says what would go before a reason is asked for.",
       "form:AiPage": "The address, the key and the waits of the gateway, folded once they are set and open until then.",
       "part:access/WayThrough": "Four gates and a current that stops at the first one that is shut.",
-      "part:access/WhoAnswers": "Three lists became three columns tied by lines: whole to the model asked first, dotted to those after it; where there is no room the columns stand under each other and the order is said in words."
+      "part:access/WhoAnswers": "Three lists became three columns tied by lines: whole to the model asked first, dotted to those after it; where there is no room the columns stand under each other and the order is said in words.",
+      "dialog:AiPage": {
+        "words": "One window for a provider, a model, a route or a limit: what decides stands first, the names after it, and what saving comes to beside the button.",
+        "looked": "the route Conversation was pressed at 1440 in Arabic and at 390 in English"
+      },
+      "dialog:ai.models.verify": {
+        "words": "The one act that spends money says so in its title, names the model under it, and wants that name typed before its button works.",
+        "looked": "Verify by generating was pressed at 1440 in English and at 390 in Arabic"
+      }
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The answer of this page is a word, whether the assistant answers, and it stands over its drawing; the money spent is second."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "It does not answer yet, in the largest letters, over a current that stops at the third of four gates; the only lime beside it is the free check of the connection. Five uses are tied to one model and on to its provider. The window that costs money now says so in its title and names the model."
+    }
   },
   "web:admin.audit": {
     "rethought": {
@@ -194,7 +207,13 @@
       "by": "judge-dt0",
       "on": "2026-12-30",
       "words": "The Odoo account sends one stream to each company in the colour that company has everywhere else, so the page is also the place where the colour is learnt. Currencies stand on teal beside it, and the form of a company opens from its row and is saved once."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone the companies lead as threads to where they are shown; their count follows in the block under the drawing."
+      }
+    ]
   },
   "web:admin.dataQuality": {
     "rethought": {
@@ -246,7 +265,12 @@
         "what": "old clothes",
         "why": "On a phone what came back stands first, by name and day; the count of the open ones follows it over their drawing."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dt0",
+      "on": "2026-12-30",
+      "words": "Every open fault is a rope over the days it has lasted, coral where several people met it, with a ring for one that somebody took up; two that came back stood by name and both days on lime and opened below. With nothing back the places stand beside the ropes. Seen with six faults, with none, and with the server refusing."
+    }
   },
   "web:admin.files": {
     "rethought": {
@@ -506,8 +530,14 @@
     "judged": {
       "by": "judge-dt0",
       "on": "2026-12-30",
-      "words": "Ten roles against sixteen parts of the platform as one field of beads; the chosen role is a lime column with round ends and its record opens under it. The key says all, some and none, the telephone gets one strip for each role, and a role of the platform offers no way to change it."
-    }
+      "words": "Ten roles across sixteen parts as a field of beads; the pressed column turns lime and its rights are read under it, twenty-eight of them for the manager in twelve lines. A phone has a strip for each role. Changing is offered for every role but that of the owner, and removing for added ones alone."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer is a field of beads, roles across the parts of the house; the only large figure is how many hold the role that is read under it."
+      }
+    ]
   },
   "web:admin.sync": {
     "rethought": {
@@ -596,8 +626,14 @@
     "judged": {
       "by": "judge-dt0",
       "on": "2026-12-30",
-      "words": "Forty-three beads heaped by role on one ground say who has an account, and the ten who belong to no company stand by name on lime with the way to them. The list and the record of the person lie side by side; on a telephone the four choices over the list now move inside their box."
-    }
+      "words": "Forty-three beads heaped by role, and beside them on lime the ten who belong to no company, by name. A pressed person is read beside the list with the companies in their right order in Arabic, and removing says that the sessions close and what they did stays."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "On a phone the beads of the people lead, heaped by role, and the first large figure is the count of those without a company in the block after them."
+      }
+    ]
   },
   "web:settings": {
     "rethought": {
@@ -655,6 +691,12 @@
       "by": "judge-dt0",
       "on": "2026-12-30",
       "words": "The second step stands as a drawing: coloured lines pass the open first gate and find the second one only hatched, and the one lime act turns it on. Profile on violet, password on petrol, the devices and the look of the house below; somebody from outside sees the same page with what is theirs alone."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Whether the account is safe is told by its two gates and in words; the count of the signed-in devices is the first figure and comes after them."
+      }
+    ]
   }
 }

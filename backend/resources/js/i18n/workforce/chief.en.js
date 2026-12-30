@@ -2,6 +2,7 @@
 export default {
     pages: { ask: 'Chief of Staff', projects: 'Projects', project: 'A project' },
     ask: {
+        ready: 'Ready to ask', matter: { day: 'The day and the quarter', money: 'Money', trade: 'Selling and goods', law: 'Law and compliance', market: 'Markets and launches', systems: 'Data and systems', other: 'Other' },
         subtitle: 'Write what you want to know or decide. You see the plan before anything begins.',
         what: 'What do you need?', hint: 'In your own words, in Arabic or English.', send: 'Show the plan', again: 'Show the plan again', missing: 'Write what you need first.',
         examples: 'For example', ways: 'What can be asked for', waysSay: 'Each comes with its steps, who does them and what it ends in.', use: 'Ask for this', takes: 'It needs to know',
@@ -24,6 +25,7 @@ export default {
         parts: { one: '{n} part', other: '{n} parts' }, people: { one: '{n} person or employee', other: '{n} people or employees' },
     },
     missing: {
+        parts: { one: 'Nobody has {n} part. It is settled below.', other: 'Nobody has {n} parts. They are settled below.' },
         title: 'What is missing', none: 'Nothing is missing. Every part has somebody who does it.', needed: 'The plan cannot begin without this part.', goesOn: 'The plan goes on without this part, and the result says so.',
         give: 'Give it to {name}', all: 'Give each to who could do it instead', without: 'Leave it out', nobody: 'Nobody else here could do it.', hire: 'See the employees',
     },
