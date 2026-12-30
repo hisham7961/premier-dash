@@ -52,6 +52,8 @@ const caps = computed(() => piles.value.map((pile) => ['value', 'under'].map((si
 const scale = computed(() => reach(piles.value.flatMap((pile) => pile.flatMap(({ value, to }) => (value === null ? [] : [to])))));
 const marks = computed(() => piles.value.map((pile) => pile.map((one) => ({ ...one, colour: colourOf(props.parts[one.order], one.order), mark: one.value === null || one.value === 0 && props.add ? null : stretch(one.from, one.to, scale.value, 2 / props.height) }))));
 
+/** Many parts beside each other over many periods would be threads: there each is a stroke at its height, as wide as its period. */
+const isTight = (width) => !props.add && width > 0 && width / Math.max(1, props.steps.length * props.parts.length) < 6;
 /** Where a pile ends upwards: over it stands what nobody has a figure for, without a height of its own. */
 const topOf = (index) => down(Math.max(0, ...piles.value[index].map(({ to }) => to ?? 0)), scale.value);
 
@@ -78,9 +80,9 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
     <div ref="host">
       <Plot v-model:at="at" :count="steps.length" :height="height" :scale="scale" :tick="say.tick" :names="steps.map((one) => one.short ?? one.name)" :read="read" :to="(index) => steps[index]?.to ?? null" :label="label || title || ''" :is-time="isTime" band>
         <template #default="{ found, width, asked }">
-          <div class="piles" :class="[add ? 'is-added' : 'is-beside', { 'is-asked': asked }]" :style="{ '--round': `${roundness(steps.length * (add ? 1 : parts.length), width)}px`, '--thick': `${add ? thickness(steps.length, width) : Math.min(120, thickness(steps.length, width))}px` }">
+          <div class="piles" :class="[add ? 'is-added' : 'is-beside', { 'is-tight': isTight(width) }, { 'is-asked': asked }]" :style="{ '--round': `${roundness(steps.length * (add ? 1 : parts.length), width)}px`, '--thick': `${add ? thickness(steps.length, width) : Math.min(120, thickness(steps.length, width))}px` }">
             <span v-for="(pile, index) in marks" :key="index" class="pile" :class="{ 'is-part': steps[index].kind === 'part', 'is-found': index === found && asked }" :style="{ '--n': index }">
-              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" class="mk" :class="[one.value < 0 ? 'mk--down is-foot' : 'mk--up', { 'is-ahead': one.isUnsure || steps[index].kind === 'part', 'is-cap': !add || caps[index].includes(one.order) }]" :style="{ insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length), ...toneOf(one.colour) }" /><i v-else-if="!add && one.value === null" class="mk is-none is-cap pile__gap" /></span>
+              <span v-for="one in pile" :key="one.key" class="pile__place"><i v-if="one.mark" :data-at="`${index} ${one.order}`" class="mk" :class="[one.value < 0 ? 'mk--down is-foot' : 'mk--up', { 'is-ahead': one.isUnsure || steps[index].kind === 'part', 'is-cap': !add || caps[index].includes(one.order) }]" :style="{ ...(isTight(width) ? { insetBlockStart: percent(down(one.to, scale)) } : { insetBlockStart: percent(one.mark.at), blockSize: percent(one.mark.length) }), ...toneOf(one.colour) }" /><i v-else-if="!add && one.value === null" class="mk is-none is-cap pile__gap" /></span>
               <i v-if="add && pile.some(({ value }) => value === null)" class="mk is-none pile__open" :style="{ insetBlockEnd: percent(1 - topOf(index)) }" />
             </span>
           </div>
@@ -101,6 +103,10 @@ watch(() => marks.value.map((pile) => pile.map(({ mark }) => mark)), (now, was) 
 /* A part without a figure: its place is hatched where parts stand beside each other, and where they stand on each other a hatched edge lies over the pile. */
 .pile i.pile__gap { inset-block: 0; }
 .pile i.pile__open { block-size: 12px; }
+.is-tight .pile__place { position: static; flex: none; }
+.is-tight .pile i { block-size: 5px; margin-block-start: -2.5px; border-radius: var(--corner-mark); background: var(--b); box-shadow: 0 0 0 1.5px var(--behind); }
+.is-tight .pile i.is-ahead { background: var(--behind); box-shadow: inset 0 0 0 1.5px var(--b); }
+.is-tight .pile i.pile__gap { display: none; }
 .pile i.is-cap { border-radius: var(--round) var(--round) min(6px, var(--round)) min(6px, var(--round)); }
 .pile i.is-foot.is-cap { border-radius: min(6px, var(--round)) min(6px, var(--round)) var(--round) var(--round); }
 /* A line of the ground between two parts of a pile. */

@@ -125,7 +125,9 @@ const table = computed(() => props.table ?? { head: [t('chart.kit.from'), t('cha
 /* Behind the last column there is room of its own for the names. */
 .flow__node.is-last { max-inline-size: calc(var(--room) + 14px); }
 .is-narrow .flow__node.is-last { inset-inline: auto 0; max-inline-size: none; }
-.is-chosen .flow__node:not(.is-on) { opacity: 0.34; }
+/* The posts of the other ways step back; their names stay to be read. */
+.is-chosen .flow__node:not(.is-on) i { opacity: 0.34; }
+.is-chosen .flow__node:not(.is-on) :is(b, small) { color: var(--text-2); opacity: 1; }
 .flow__node:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--corner-mark); }
 .is-narrow .flow__node { display: block; inline-size: 14px; }
 .is-narrow .flow__node i { position: absolute; inset-block-start: 0; inset-inline-start: 0; }

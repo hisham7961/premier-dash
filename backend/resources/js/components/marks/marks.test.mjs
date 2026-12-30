@@ -143,3 +143,11 @@ test('a white word on the ground of a hue can be read, in the dark and in the li
         }
     }
 });
+
+test('the figure of a capsule is placed by the reading direction of the page, whatever way its digits run', async () => {
+    const page = await show(await part('Capsules'), { rows: [{ key: 'a', name: 'سدرة' }], columns: [{ key: 'x', name: 'Sold', hue: 'amber' }], cells: { a: { x: { share: 48, say: '48%' } } }, label }, { locale: 'ar' });
+    const [say] = page.marks('caps__say');
+    assert.equal(String(say.props.class).split(' ').includes('num'), false, 'digits run from the left, and so would its place');
+    assert.equal(page.marks('num').length, 1);
+    page.close();
+});

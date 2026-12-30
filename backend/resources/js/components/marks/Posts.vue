@@ -24,7 +24,6 @@ const props = defineProps({
     currency: { type: String, default: null },
     decimals: { type: Number, default: 0 },
     height: { type: Number, default: 230 },
-    /** The records of one open where it has a `to`. */
     /** Which stands now; the last one unless it is said. -1 for none. */
     now: { type: Number, default: null },
     axis: { type: Boolean, default: true },
@@ -48,9 +47,12 @@ const high = computed(() => Math.max(0, ...numbers.value.filter((v) => v !== nul
 const low = computed(() => Math.min(0, ...numbers.value.filter((v) => v !== null)));
 /** So many of them come up one after the other that the last is there within half a second. */
 const pace = computed(() => `${Math.min(26, 420 / Math.max(1, props.items.length)).toFixed(1)}ms`);
+/** Nothing but noughts is a floor and one figure: it wants no height, and it says its nought. */
+const isFlat = computed(() => numbers.value.some((v) => v === 0) && [...numbers.value, ...seconds.value].every((v) => !v));
+const height = computed(() => (isFlat.value ? Math.min(props.height, 116) : props.height));
 const steps = computed(() => (high.value === 1 && low.value === 0 && numbers.value.every((v) => !v) ? [0] : stepsOf(low.value, high.value * 1.04, props.height > 230 ? 4 : props.height > 170 ? 3 : 2)));
 const top = computed(() => Math.max(high.value * 1.04, steps.value.at(-1) ?? 0));
-const box = computed(() => ({ left: props.axis ? 46 : 0, right: width.value, top: 34, bottom: props.height - (props.names ? 26 : 4) }));
+const box = computed(() => ({ left: props.axis ? 46 : 0, right: width.value, top: 34, bottom: height.value - (props.names ? 26 : 4) }));
 const y = (v) => box.value.bottom - ((v - low.value) / (top.value - low.value)) * (box.value.bottom - box.value.top);
 const slot = computed(() => (box.value.right - box.value.left) / Math.max(1, props.items.length));
 const thick = computed(() => Math.min(76, Math.max(2, slot.value - (slot.value > 30 ? 10 : slot.value > 14 ? 5 : 2))));
@@ -58,7 +60,7 @@ const short = (v) => (props.kind === 'count' ? formatNumber(v, { locale: locale.
 const full = (v) => (v === null || v === undefined ? '–' : props.kind === 'count' ? formatNumber(v, { locale: locale.value, decimals: 0 }) : `${formatDecimal(String(v), { decimals: props.decimals, locale: locale.value })} ${props.currency ?? ''}`);
 const nowAt = computed(() => props.now ?? props.items.length - 1);
 /** At rest the one that stands now says its figure. A nought says nothing there: beside a tall neighbour it would read as the neighbour's. */
-const at = computed(() => near.value ?? (nowAt.value >= 0 && numbers.value[nowAt.value] !== 0 ? nowAt.value : null));
+const at = computed(() => near.value ?? (nowAt.value >= 0 && (isFlat.value || numbers.value[nowAt.value] !== 0) ? nowAt.value : null));
 const posts = computed(() => props.items.map((one, i) => {
     const v = numbers.value[i], x = box.value.left + slot.value * i + (slot.value - thick.value) / 2;
     const from = v === null ? box.value.top + 20 : Math.min(y(v), y(0)), tall = v === null ? box.value.bottom - from : v === 0 ? 0 : Math.max(3, Math.abs(y(v) - y(0)));

@@ -47,6 +47,8 @@ const props = defineProps({
     area: { type: Boolean, default: false },
     /** Nought is in the picture. Where it is not, the drawing says so. */
     fromNought: { type: Boolean, default: true },
+    /** Its last figure, or the last one that is expected, is written where it ends. */
+    saysEnd: { type: Boolean, default: true },
     height: { type: Number, default: 240 },
     axis: { type: Boolean, default: true },
     zoom: { type: Boolean, default: true },
@@ -127,7 +129,7 @@ const touched = (index) => props.lines.map((line, order) => ({ key: line.key, y:
 const plot = ref(null);
 /** One line says its last figure where it ends, over everything the words stand on or under it, whichever has the room. */
 const ends = computed(() => {
-    if (!isAlone.value) return null;
+    if (!isAlone.value || !props.saysEnd) return null;
     if (props.ahead.length > 0) {
         // Where it may come to is what a forecast is asked for: the middle of its last period is said at its end, in outline.
         const one = pills.value.at(-1);
