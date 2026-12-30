@@ -525,7 +525,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:Start.t` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 183 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 185 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -678,8 +678,8 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 110 pages |  |
-| ····· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 110 pages |  |
+| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 108 pages |  |
+| ····· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 108 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 3 pages |  |
 | ····· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
@@ -688,20 +688,21 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:ViewBar.build` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (89 lines, 81 surfaces within them)
+## AI workforce and virtual office (91 lines, 83 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
 | r···· | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
-| ····· | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart |  |
+| r···· | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
 | ····· | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
 | | `phonepart:CurriculumForm`, `phonepart:PracticeBooks` | part | in it | |
-| ····· | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
+| r···· | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
 | r···· | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
 | | `phonepart:ExerciseRing`*, `phonepart:TrialRow`* | part | in it | |
-| ····· | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart |  |
-| ····· | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty |
+| r···· | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
+| r···· | `phone:LessonsScreen` | screen | screens/workforce/academy/lessons_screen.dart | empty, refused |
+| | `phonepart:LessonForm`* | part | in it | |
 | ····· | `phone:workforce/academy/PaperScreen` | screen | screens/workforce/academy/paper_screen.dart | empty |
 | ····· | `phone:workforce/academy/PapersScreen` | screen | screens/workforce/academy/papers_screen.dart |  |
 | ····· | `phone:TrialScreen` | screen | screens/workforce/academy/trial_screen.dart | empty |
@@ -715,6 +716,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
 | ····· | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
 | | `phonesheet:OfficeApprovalScreen.t` | sheet | in it | |
+| | `phonepart:LessonTold` | part | in it | |
 | ····· | `phone:OfficeApprovalsScreen` | screen | screens/workforce/gov/approvals_screen.dart | empty, waiting |
 | ····· | `phone:EmergencyScreen` | screen | screens/workforce/gov/emergency_screen.dart | empty |
 | | `phonepart:HoldRow` | part | in it | |
@@ -728,7 +730,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:PublicKnowledgeScreen` | screen | screens/workforce/memory/public_screen.dart | refused, waiting |
 | ····· | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
 | ····· | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
-| ····· | `phone:_Sheet` | sheet | screens/workforce/office/office_plan.dart, not reached: its screen was not opened | empty |
+| ····· | `phone:workforce/office/_Sheet` | sheet | screens/workforce/office/office_plan.dart, not reached: its screen was not opened | empty |
 | ····· | `phone:workforce/office/OfficeScreen` | screen | screens/workforce/office/office_screen.dart | empty |
 | | `phonesheet:workforce.parts.stop.stopTitle.work`* | sheet | in it | |
 | | `phonepart:OfficeStage`, `phonepart:FigureCard`*, `phonepart:OfficeList`*, `phonepart:PeopleCard`, `phonepart:MeetingsNow`, `phonepart:RoomCard`*, `phonepart:RoomsHere`, `phonepart:FloorsRow`, `phonepart:HousesCard`*, `phonepart:CountsCard`, `phonepart:OfficePlan`* | part | in it | |
@@ -812,6 +814,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:WorkforcePage` | screen | screens/workforce/workforce_page.dart | refused |
 | | `phonesheet:OfficeBar.setState`, `phonesheet:workforce.shell.saved` | sheet | in it | |
 | | `phonepart:ClosedOffice`*, `phonepart:HeldNote`*, `phonepart:OfficeBar`, `phonepart:WorkforceNav` | part | in it | |
+| ····· | `phonesheet:workforce.academy.state` | sheet | screens/workforce/academy/led_list.dart, on 21 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:CountsCard.SignMark` | sheet | screens/workforce/office/office_pieces.dart, on 5 pages |  |
 | ····· | `phonesheet:workforce.parts.stop.reason` | sheet | screens/workforce/parts/put_to_rest.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:leftOver` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
@@ -820,6 +823,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:title@skills_field` | sheet | screens/workforce/studio/skills_field.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:meeting.parts.write` | sheet | screens/workforce/talk/meeting_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:write_message.writeMessage` | sheet | screens/workforce/talk/write_message.dart, not reached: it is on no screen that is known |  |
+| ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 
 ## Enterprise center (V7) (62 lines, 21 surfaces within them)
 
@@ -956,7 +960,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 482 pages |  |
+| ····· | `phonesheet:hint.index` | sheet | widgets/metric_hint.dart, on 483 pages |  |
 | ····· | `phonesheet:ranking.exportAll` | sheet | widgets/ranking.dart, on 3 pages |  |
 | ····· | `phonetabs:OwnPage.build` | tabs | widgets/own_page.dart, on 24 pages |  |
 | ····· | `phonesheet:RankingPanel._metricName` | gone | widgets/ranking.dart |  |
