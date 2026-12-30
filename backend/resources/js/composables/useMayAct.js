@@ -3,10 +3,11 @@
  *
  * Lime says "this waits for you" (`lib/signal.js`). Whoever may only look at a center has nothing that waits for them there, so a piece
  * that would stand on lime keeps its words and stands on graphite. A step that wants one right among several is still asked for by the
- * page itself, with `onSignal(can(…))`, and a piece that carries an act of its own (`acts`) is left as the page has it.
+ * page itself, with `onSignal(can(…))`.
  *
  *     sayWhoMayAct();                 App.vue, once
- *     const may = useMayAct();        layout/Tile, layout/NeedsYou, and whatever lays lime by itself; true where nobody said anything
+ *     itIsTheirs();                   a page of the reader's own work: what waits there waits for them, whatever rights they hold
+ *     const may = useMayAct();        layout/Tile, NeedsYou and Register, and whatever lays lime by itself; true where nobody said anything
  */
 import { computed, inject, provide, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -39,4 +40,5 @@ export function sayWhoMayAct() {
     provide(MAY_ACT, computed(() => auth.isOwner || auth.isFromOutside || mayActIn(held.value, centerOf(route.path))));
 }
 
+export const itIsTheirs = () => provide(MAY_ACT, ref(true));
 export const useMayAct = () => inject(MAY_ACT, ref(true));

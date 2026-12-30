@@ -23,10 +23,12 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useI18n } from '../../../i18n/index.js';
+import { itIsTheirs } from '../../../composables/useMayAct.js';
 import { useWorkActs } from '../../../composables/useWorkActs.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
 const { t, locale } = useI18n();
+itIsTheirs();
 const word = (key, values) => t(`workforce.people.mine.${key}`, values);
 const [FEW, ALL] = [20, 50];
 /** What asks something of the reader: only then the first row stands on the signal. */

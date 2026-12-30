@@ -12,7 +12,7 @@
  * the owner settled that on 28 December. Nothing waiting is said in one line and takes no lime. `more` is the way
  * to all of them.
  */
-import { computed, useSlots } from 'vue';
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import FigureText from '../ui/FigureText.vue';
 import Piece from './Piece.vue';
@@ -37,9 +37,8 @@ const props = defineProps({
 
 const openable = useOpenable();
 const mayAct = useMayAct();
-const slots = useSlots();
 /** A reader who may only look at this center has nothing to take here: the same words stand on graphite. */
-const ground = computed(() => (props.hue === 'lime' && !mayAct.value && !slots.acts ? 'graphite' : props.hue));
+const ground = computed(() => (props.hue === 'lime' && !mayAct.value ? 'graphite' : props.hue));
 const first = computed(() => props.items[0] ?? null);
 const others = computed(() => props.items.slice(1));
 /** An address breaks after a stroke or a point, and never in the middle of a word. */
