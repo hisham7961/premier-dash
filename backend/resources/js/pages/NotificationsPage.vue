@@ -26,8 +26,9 @@ import TablePager from '../components/TablePager.vue';
 import UiButton from '../components/UiButton.vue';
 import WaitingAlerts from '../components/notices/WaitingAlerts.vue';
 import WaysToArrive from '../components/notices/WaysToArrive.vue';
+import { isolateFigures } from '../components/figureText.js';
 import { notifications as api } from '../api/endpoints.js';
-import { NOTICE_TONES, daysOf, inLanguage, pageOf, sidesOf } from '../lib/notices.js';
+import { NOTICE_TONES, daysOf, inLanguage, pageOf, saysTheSame, sidesOf } from '../lib/notices.js';
 import { formatDateTime, formatNumber } from '../lib/format.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -137,6 +138,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
               <RouterLink v-if="opens(pageOf(gravest, router))" :to="pageOf(gravest, router)" @click="open(gravest, $event)"><bdi>{{ inLanguage(gravest, 'title', locale) }}</bdi></RouterLink>
               <bdi v-else>{{ inLanguage(gravest, 'title', locale) }}</bdi>
             </p>
+            <p v-if="inLanguage(gravest, 'body', locale)" class="gravest__about">{{ isolateFigures(inLanguage(gravest, 'body', locale)) }}</p>
             <p class="gravest__when"><bdi>{{ formatDateTime(gravest.created_at, locale) }}</bdi></p>
           </div>
         </Tile>
@@ -149,9 +151,10 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
           <h3 class="day__name"><bdi>{{ day.name }}</bdi></h3>
           <ul class="day__rows">
             <NoticeRow
-              v-for="item in day.items"
+              v-for="(item, i) in day.items"
               :key="item.id"
               :item="item"
+              :follows="saysTheSame(item, day.items[i - 1])"
               :busy="busyWith(item)"
               :refusals="refusedOn(item)"
               @open="open(item, $event)"
@@ -198,9 +201,10 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
 .unread { display: grid; align-content: space-between; justify-items: start; gap: var(--space-5); block-size: 100%; }
 .unread__many { margin: 0; font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .limits { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
-.gravest { display: grid; align-content: space-between; justify-items: start; gap: var(--space-2); block-size: 100%; }
+.gravest { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); block-size: 100%; }
 .gravest p { margin: 0; }
 .gravest__title { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.gravest__about { margin-block-end: auto; font-size: var(--type-2); line-height: var(--leading-body); }
 .gravest__when { color: var(--text-2); font-size: var(--type-1); }
 .gravest__title a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 4px; }
 /* The day at one side and its notices at the other, so that the eye goes down the days and stops at one. */

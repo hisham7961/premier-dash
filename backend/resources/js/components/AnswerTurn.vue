@@ -34,11 +34,11 @@ import UiButton from './UiButton.vue';
 import UiIcon from './UiIcon.vue';
 import DirectionMark from './ui/DirectionMark.vue';
 import SourcesRead from './assistant/SourcesRead.vue';
-import { figureOf, hueOf, together } from '../lib/answerFigure.js';
+import { barsOf, figureOf, hueOf, readAs } from '../lib/answerFigure.js';
 import { canSpeak, spokenText } from '../lib/voice.js';
 import { exportsApi } from '../api/endpoints.js';
 import { asWritten, inLocale } from '../lib/bilingual.js';
-import { formatDateRange, formatDateTime, formatNumber } from '../lib/format.js';
+import { formatBucket, formatDateRange, formatDateTime, formatNumber } from '../lib/format.js';
 import { isolateFigures } from './figureText.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { useI18n } from '../i18n/index.js';
@@ -118,9 +118,29 @@ function cited(source) {
     return whose ? t('assistant.basis.ofEntity', { what: asWritten(source.label), entity: asWritten(whose) }) : source.label;
 }
 
+/** Why nothing was answered comes in both languages, and is read in the one on screen. */
+const ARABIC = /[\u0600-\u06ff]/u;
+const blocks = computed(() => {
+    const all = props.message.blocks ?? [];
+    const isBoth = props.message.state === 'refused' && all.length === 2 && all.every(({ type }) => type === 'note') && ARABIC.test(all[0].text) !== ARABIC.test(all[1].text);
+
+    return isBoth ? all.filter(({ text }) => ARABIC.test(text) === (locale.value === 'ar')).map((note) => ({ ...note, tone: 'warning' })) : all;
+});
+
+/** A period as this reader writes it: the month where the rows go month by month, and otherwise the day it begins. */
+function periodIn(block, begins) {
+    const at = (value) => Date.parse(String(value ?? '').slice(0, 10));
+    if (Number.isNaN(at(begins))) return String(begins ?? '');
+    const key = block.columns.find(({ kind }) => kind === 'period').key;
+    const [first, second] = block.rows.map((row) => at(row[key]));
+    const isMonths = block.rows.every((row) => String(row[key]).slice(8, 10) === '01') && Math.abs(first - second) < 32 * 86400000;
+
+    return formatBucket(String(begins).slice(0, 10), isMonths ? 'month' : 'day', locale.value, { long: true });
+}
+
 const read = computed(() => (props.message.sources ?? []).map((source) => ({ says: cited(source), to: internal(source.href) ? source.href : null })));
 /** Where the figures are that the sources prove; an answer without any names its sources under its words. */
-const firstFigures = computed(() => (props.message.blocks ?? []).findIndex((block) => block.type === 'figures' && block.items?.length > 0));
+const firstFigures = computed(() => blocks.value.findIndex((block) => block.type === 'figures' && block.items?.length > 0));
 
 const sayable = computed(
     () => props.canReadAloud
@@ -211,7 +231,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                 Drawn by type, never interpreted. A block the client does not recognise is
                 skipped rather than guessed at.
             -->
-            <template v-for="(block, i) in message.blocks" :key="i">
+            <template v-for="(block, i) in blocks" :key="i">
                 <p v-if="block.type === 'paragraph'" class="block-p" dir="auto">{{ block.text }}</p>
 
                 <ul v-else-if="block.type === 'list'" class="block-list" dir="auto">
@@ -222,7 +242,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                     <!-- The first is the one the answer is about. -->
                     <div v-for="(figure, j) in block.items.map((one) => ({ label: one.label, ...figureOf(one.value) }))" :key="j" class="block-figures__pair" :class="j === 0 ? `block-figures__pair--first block block--${hueOf(message.sources)}` : null">
                         <dt>{{ figure.label }}</dt>
-                        <dd dir="ltr"><DirectionMark v-if="figure.sign && !figure.moved" :direction="figure.sign" /> {{ together(figure.figure) }}</dd>
+                        <dd dir="ltr"><DirectionMark v-if="figure.sign && !figure.moved" :direction="figure.sign" /> {{ readAs(figure.figure).whole }}<span class="block-figures__rest">{{ readAs(figure.figure).rest }}</span></dd>
                         <dd v-if="figure.moved" class="block-figures__moved"><b><DirectionMark v-if="figure.sign" :direction="figure.sign" /> <bdi dir="ltr">{{ figure.moved }}</bdi></b> <span dir="auto">{{ figure.against }}</span></dd>
                         <!-- What it was read from, on the figure it proves. -->
                         <dd v-if="j === 0 && i === firstFigures && read.length" class="block-figures__from"><span>{{ t('assistant.restsOn') }}</span><SourcesRead :sources="read" /></dd>
@@ -235,18 +255,19 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                         named. Read by key, never by position: a column the client does not
                         know about is simply not drawn.
                     -->
-                    <table class="block-table">
+                    <!-- One measured column is drawn as well: a bar under the name of each row, against the longest. -->
+                    <table class="block-table" :class="[`hue-${hueOf(message.sources)}`, { 'block-table--drawn': barsOf(block), 'block-table--wide': block.columns.length > 2 }]" role="table">
                         <!-- What the rows are, where an answer holds the tables of several readings. -->
                         <caption v-if="block.title" dir="auto">{{ block.title }}</caption>
-                        <thead>
-                            <tr>
-                                <th v-for="column in block.columns" :key="column.key" scope="col" :class="{ 'block-table__num': column.kind === 'metric' }">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th v-for="column in block.columns" :key="column.key" scope="col" role="columnheader" :class="{ 'block-table__num': column.kind === 'metric' }">
                                     {{ column.label }}
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr v-for="(row, j) in block.rows" :key="j">
+                        <tbody role="rowgroup">
+                            <tr v-for="(row, j) in block.rows" :key="j" role="row">
                                 <!--
                                     A measured column is set left-to-right and aligned to the
                                     end of the cell whichever way the page runs: without the
@@ -254,8 +275,10 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                                     wrong end of an Arabic row.
                                 -->
                                 <td
-                                    v-for="column in block.columns"
+                                    v-for="(column, at) in block.columns"
                                     :key="column.key"
+                                    role="cell"
+                                    :data-label="column.label"
                                     :class="{ 'block-table__num': column.kind === 'metric' }"
                                 >
                                     <!--
@@ -267,7 +290,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
                                     -->
                                     <!-- What kind of statement a line is, which nobody may miss: a suggestion is no decision. -->
                                     <StatusChip v-if="column.kind === 'mark' && row[column.key]" :label="row[column.key]" />
+                                    <span v-else-if="column.kind === 'period'">{{ isolateFigures(periodIn(block, row[column.key])) }}</span>
                                     <span v-else dir="auto">{{ row[column.key] }}</span>
+                                    <i v-if="at === 0 && barsOf(block)" class="block-table__bar" :class="{ hatched: barsOf(block)[j].estimate }" :style="{ '--share': barsOf(block)[j].share }" aria-hidden="true" />
                                 </td>
                             </tr>
                         </tbody>
@@ -399,8 +424,9 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .turn__said { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); min-width: 0; }
 
 .turn__said > .chip { justify-self: start; }
-.block-p, .block-list { max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.block-p, .block-list { justify-self: start; max-width: 68ch; margin: 0; font-size: var(--type-2); line-height: var(--leading-read); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .block-list { display: grid; gap: var(--space-2); padding-inline-start: 1.35em; list-style: disc; }
+.block-list li { text-align: start; }
 .block-list li::marker { color: var(--text-3); }
 
 /* The first figure of the answer with what it was read from, and what stands beside it. */
@@ -408,6 +434,7 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-figures__pair { display: grid; align-content: space-between; gap: var(--space-2); min-width: 0; padding: var(--space-4); border-radius: var(--corner-inner); }
 .block-figures__pair:not(.block) { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .block-figures__pair--first { grid-column: 1 / -1; gap: var(--space-3); padding: var(--space-5); border-radius: var(--corner-tile); }
+.block-figures__pair--first + .block-figures__pair:last-child { grid-column: 1 / -1; }
 .block-figures dt { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .block-figures dd { margin: 0; font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); font-variant-numeric: tabular-nums; }
 .block-figures dd[dir='ltr'] { justify-self: start; text-align: start; unicode-bidi: isolate; }
@@ -428,6 +455,11 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 .block-table tbody tr:hover td { background: var(--up); }
 .block-table .block-table__num { text-align: end; white-space: nowrap; }
 .block-table td.block-table__num span { direction: ltr; unicode-bidi: isolate; }
+.block-table--drawn td:first-child { inline-size: 100%; }
+.block-table--drawn td { vertical-align: top; }
+.block-table__bar { display: block; inline-size: max(6px, calc(var(--share) * 100%)); block-size: 10px; margin-block-start: var(--space-1); border-radius: var(--corner-pill); background-color: var(--hue); }
+.block-table__bar.hatched { --hatch-line: var(--hue); background-color: transparent; }
+.block-figures__rest { opacity: 0.72; font-size: max(var(--type-0), 0.56em); font-weight: var(--weight-word); }
 .block-table__note { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--type-0); }
 
 /* A report the application ran: what it is stands before the figures it gave, and what can be done with it under that. */
@@ -454,12 +486,23 @@ const internal = (href) => typeof href === 'string' && opens(href) !== null;
 @container (max-width: 30rem) {
     .block-table th, .block-table td { padding-inline: var(--space-2); }
     .block-table { font-size: var(--type-1); }
+    /* More than one measure to a row: its name takes the line, and each measure stands under it with its own name. */
+    .block-table--wide thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .block-table--wide :is(tbody, tr, td) { display: block; }
+    .block-table--wide tr { padding-block: var(--space-3); }
+    .block-table--wide tr + tr { border-block-start: 1px solid var(--line); }
+    .block-table--wide td { padding: 0; }
+    .block-table--wide tbody tr:first-child td { padding-block-start: 0; }
+    .block-table--wide td:first-child { margin-block-end: var(--space-2); font-weight: var(--weight-name); }
+    .block-table--wide td:not(:first-child) { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
+    .block-table--wide td:not(:first-child)::before { content: attr(data-label); color: var(--text-3); font-size: var(--type-0); white-space: normal; text-align: start; }
 }
 @container (min-width: 60rem) {
     .turn__asked { font-size: var(--type-4); }
     .block-p, .block-list { font-size: var(--type-3); }
     .block-figures { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
     .block-figures__pair--first { grid-column: 1; grid-row: 1 / span var(--beside); }
+    .block-figures__pair--first + .block-figures__pair:last-child { grid-column: auto; }
     .block-figures__pair--first:only-child { grid-column: 1 / -1; grid-row: auto; }
     .block-figures dd { font-size: var(--type-4); }
 }
