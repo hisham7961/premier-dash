@@ -94,6 +94,8 @@ const most = computed(() => (first.data.value?.data ?? []).filter((row) => isAva
 const money = useResource((signal) => analytics.finance({ ...filters.query, range: 'this_year' }, signal));
 const owed = computed(() => (auth.can('finance.view_payables') ? money.data.value?.data?.working_capital?.payables ?? null : null));
 /** Who it is owed to, the largest first, as bodies of the size of what each is owed: whether it hangs on a few is seen before the table is read. */
+/** Up to so many bubbles stand beside the count; only a crowd of them fills the whole width. */
+const FEW = 12;
 const bodies = computed(() => (owed.value ? (first.data.value?.data ?? []).filter((row) => isAvailable(row.open_payable) && Number(row.open_payable.value) > 0).map((row) => ({ key: row.id, name: row.name, value: row.open_payable.value, to: `/suppliers/${row.id}`, kind: 'rest' })) : []));
 /** Whoever may see it is given the block in the matter of what is owed from the start, so that it does not change its colour as the answer comes. */
 const isOwedTold = computed(() => auth.can('finance.view_payables') && (bodies.value.length > 1 || first.data.value === null || money.data.value === null));
@@ -176,7 +178,7 @@ watch(() => filters.query, () => { load(); askOver(); }, { deep: true });
             :exception="lateIn"
             :coming="isComing"
             :hue="isOwedTold && meta?.total !== 0 ? 'coral' : 'ink'"
-            :opening="isOwedTold ? 'across' : 'corner'"
+            :opening="isOwedTold && bodies.length > FEW ? 'across' : 'corner'"
             :drawn="isOwedTold ? inCurrency(t('suppliers.owedMost')) : (most.length ? inCurrency(t('records.orderedMost')) : null)"
             @lens="router.push(openable(LATE))"
         >
