@@ -12,6 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/form_asks.dart';
@@ -356,12 +357,12 @@ List<FormAsk> asksOf(
     ],
     'costs' => [
       if (!office.withoutMoney) ...[
-        FormAsk.choice(
+        _inSight(
           'pays',
           say('pays'),
           [('no', say('paysNo'), null), ('yes', say('paysYes'), null)],
           hint: say('paysHint'),
-          required: true,
+          areLong: true,
         ),
         if (answers['pays'] == 'yes') ...[
           for (final key in _amounts) FormAsk.words(key, say('budget.$key'), number: true),
@@ -411,13 +412,8 @@ List<FormAsk> asksOf(
       ),
     ],
     'voice' => [
-      FormAsk.choice(
-        'language',
-        say('language'),
-        _among(strings, choices['languages']),
-        required: true,
-      ),
-      FormAsk.choice('tone', say('tone'), _among(strings, choices['tones']), required: true),
+      _inSight('language', say('language'), _among(strings, choices['languages'])),
+      _inSight('tone', say('tone'), _among(strings, choices['tones'])),
       if (!office.keepsInstructions)
         FormAsk.words(
           'instructions',
@@ -440,6 +436,87 @@ List<FormAsk> asksOf(
       ], required: true),
     ],
     _ => const [],
+  };
+}
+
+/// One of a few answers, all of them in sight: side by side, or under each other where [areLong]. One always holds.
+FormAsk _inSight(
+  String name,
+  String label,
+  List<Choice> choices, {
+  String? hint,
+  bool areLong = false,
+}) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, _) => Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(label, style: context.type.labelLarge),
+        if (areLong)
+          Choices<String>(choices: choices, chosen: '${value ?? ''}', onChoose: onChanged)
+        else
+          Segments<String>(
+            choices: [for (final (key, words, _) in choices) (key, words)],
+            chosen: '${value ?? ''}',
+            onChoose: onChanged,
+          ),
+        if (hint != null)
+          ProseText(hint, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+      ],
+    ),
+  ),
+);
+
+/// What a step asks once in a while and folds away: under which name, which questions, and what holds until somebody
+/// opens it. Null where all of a step stands in sight.
+({String name, String? about, Set<String> asks})? foldedOf(
+  BuildContext context,
+  String step,
+  StepOffice office,
+  Json answers,
+) {
+  final strings = Strings.of(context);
+  final choices = office.choices;
+  String say(String key) => studioSay(strings, 'fields.$key');
+  String all(String list, Object? chosen) => formatsOf(context).list([
+    for (final key in picked(chosen)) isolated(_called(_among(strings, choices[list]), key)),
+  ]);
+
+  return switch (step) {
+    'who' => () {
+      final other = strings.isArabic ? '' : '_ar';
+
+      return (
+        name: studioSay(strings, 'lines.in_${strings.isArabic ? 'en' : 'ar'}'),
+        about: switch (_wordsOr(answers['name$other'])) {
+          null => studioSay(strings, 'build.nothingSaid'),
+          final said => isolated(said),
+        },
+        asks: {
+          for (final part in const ['name', 'title', 'about']) '$part$other',
+        },
+      );
+    }(),
+    'where' when !office.termsOnly => (
+      name: strings('workforce.phone.studio.scope'),
+      about: [
+        if (picked(answers['activities']).isEmpty)
+          say('activitiesHint')
+        else
+          all('activities', answers['activities']),
+        if (picked(answers['brands']).isNotEmpty) all('brands', answers['brands']),
+      ].join(strings.isArabic ? '، ' : ', '),
+      asks: const {'activities', 'brands', 'from_on', 'until_on'},
+    ),
+    'level' => (
+      name: strings('workforce.phone.studio.limits'),
+      about: answers['more'] == true ? say('narrower') : null,
+      asks: const {'at_once', 'more', ..._limits},
+    ),
+    _ => null,
   };
 }
 

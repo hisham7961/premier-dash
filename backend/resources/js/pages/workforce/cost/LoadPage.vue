@@ -36,6 +36,8 @@ const next = computed(() => now.value.next.map((row) => ({
 })));
 /** Of what is late only what still waits to begin is named by the answer. */
 const late = computed(() => next.value.filter((row) => row.is_overdue));
+/** The others have begun, which is known where all that wait to begin are there. */
+const begun = computed(() => (next.value.length === now.value.waiting ? now.value.overdue - late.value.length : 0));
 </script>
 
 <template>
@@ -54,9 +56,11 @@ const late = computed(() => next.value.filter((row) => row.is_overdue));
           <template v-if="now.overdue > 0" #beside="{ grips }">
             <Tile hue="coral" :title="say('overdue')" :grips="grips">
               <p class="late__n"><FigureText :metric="counted(now.overdue)" kind="count" /></p>
+              <p class="late__discs" aria-hidden="true"><i v-for="n in Math.min(24, now.overdue)" :key="n" /></p>
               <ul v-if="late.length > 0" class="late">
                 <li v-for="row in late.slice(0, 3)" :key="row.id"><OpenableName :to="row.to"><bdi>{{ row.title }}</bdi></OpenableName> <DueDay :on="row.due" late /></li>
               </ul>
+              <p v-if="begun > 0" class="late__all"><OpenableName to="/workforce/work?as=list">{{ tn('workforce.cost.load.lateBegun', begun, { n: formatNumber(begun, { locale }) }) }}</OpenableName></p>
             </Tile>
           </template>
         </LeadArea>
@@ -83,6 +87,9 @@ const late = computed(() => next.value.filter((row) => row.is_overdue));
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .note--foot { margin-block-start: var(--space-3); }
 .late__n { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.late__discs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); }
+.late__discs i { inline-size: 24px; block-size: 24px; border-radius: var(--corner-pill); background: currentColor; }
+.late__all { margin: var(--space-3) 0 0; font-size: var(--type-2); }
 .late { display: grid; gap: var(--space-3); margin: auto 0 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .late li { display: grid; padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
 </style>

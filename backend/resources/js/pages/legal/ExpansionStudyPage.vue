@@ -221,14 +221,14 @@ const changedIn = (version) => (version.changed.length === 0
           <router-link :to="{ name: 'legal.entities', query: { entity: one.legal_entity_id } }" class="file">{{ t('legal.expansion.openTheFile') }}</router-link>
         </Tile>
 
-        <Tile v-if="compared.length > 0" :title="t('legal.expansion.whatRulesSay')" :wide="8">
+        <Tile v-if="compared.length > 0" :title="t('legal.expansion.whatRulesSay')" :wide="12">
           <p class="quiet">{{ isolateFigures(t('legal.expansion.whatRulesSayNote', { date: formatDate(comparison.rules_as_of, locale) })) }}</p>
           <RulesOnFile :places="compared" />
         </Tile>
 
-        <Tile :title="t('legal.expansion.versions')" :wide="compared.length > 0 ? 4 : 12">
+        <Tile :title="t('legal.expansion.versions')" :wide="12">
           <ol class="versions">
-            <li v-for="version in [...one.versions].reverse()" :key="version.id" :class="{ 'is-this': version.is_this }">
+            <li v-for="version in [...one.versions].reverse()" :key="version.id" :class="{ 'is-this': version.is_this }" :dir="locale === 'ar' ? 'rtl' : 'ltr'">
               <strong v-if="version.is_this">{{ isolateFigures(t('legal.expansion.version', { n: version.version })) }}</strong>
               <router-link v-else :to="{ name: 'legal.expansionStudy', params: { study: version.id } }">{{ isolateFigures(t('legal.expansion.version', { n: version.version })) }}</router-link>
               <p>{{ changedIn(version) }}</p>
@@ -271,7 +271,13 @@ const changedIn = (version) => (version.changed.length === 0
 .versions li { position: relative; padding-inline-start: var(--space-5); padding-block-end: var(--space-4); }
 .versions li::before { content: ''; position: absolute; inset-block-start: var(--space-1); inset-inline-start: 0; width: var(--space-3); height: var(--space-3); border: 2px solid var(--graphite-hue); border-radius: var(--corner-pill); }
 .versions li.is-this::before { background: var(--sky-hue); border-color: var(--sky-hue); }
-.versions li:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--space-5) 0; inset-inline-start: 5px; border-inline-start: 2px solid var(--border); }
+@media (max-width: 899px) { .versions li:not(:last-child)::after { content: ''; position: absolute; inset-block: var(--space-5) 0; inset-inline-start: 5px; border-inline-start: 2px solid var(--border); } }
 .versions p { margin: 0; }
-.versions__who { font-size: var(--type-0); color: var(--text-2); }
+/* Where there is room the thread lies flat and runs as time does, from left to right, in both languages: the last version at its right end. */
+@media (min-width: 900px) {
+    .versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4) 0; direction: rtl; }
+    .versions li { padding-block: var(--space-6) 0; padding-inline: 0 var(--space-5); }
+    .versions li::before { inset-block-start: 0; }
+    .versions li:is([dir='rtl']:not(:last-child), [dir='ltr']:not(:first-child))::after { content: ''; inset-block: 5px auto; inset-inline: var(--space-5) var(--space-1); position: absolute; border-block-start: 2px solid var(--border); }
+}
 </style>

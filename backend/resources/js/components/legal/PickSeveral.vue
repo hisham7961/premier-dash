@@ -110,7 +110,9 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     box-shadow: var(--well-shade);
     color: var(--text);
     font: inherit;
+    font-size: var(--type-1);
 }
+@media (pointer: coarse) { .pick__box { font-size: var(--type-3); } }
 .pick__box:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); box-shadow: var(--halo); }
 .pick__box::placeholder { padding-block: var(--space-1); color: var(--text-3); }
 </style>
