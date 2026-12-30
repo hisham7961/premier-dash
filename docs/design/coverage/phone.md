@@ -548,7 +548,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (120 lines, 63 surfaces within them)
+## Strategy (120 lines, 68 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -636,15 +636,14 @@ Counts of everything are in `web.md`.
 | ····· | `phone:AnalysisScreen` | screen | screens/strategy/plans/analysis_screen.dart | empty |
 | | `phonepart:DrawnAnalysis`* | part | in it | |
 | r···· | `phone:ObjectivesScreen` | screen | screens/strategy/plans/goals_part.dart | empty |
-| | `phonepart:GoalRow`* | part | in it | |
 | ····· | `phone:strategy/plans/HealthScreen` | screen | screens/strategy/plans/health_screen.dart |  |
-| ····· | `phone:strategy/plans/PlanScreen` | screen | screens/strategy/plans/plan_screen.dart | empty, refused, waiting |
-| | `phonepart:StepMatrix`*, `phonepart:GoalCards`, `phonepart:PlanDoubts`*, `phonepart:PlanReviews`*, `phonepart:PlanLinks`*, `phonepart:PlanFrame`, `phonepart:PlanVersions`*, `phonepart:DifferenceCard`* | part | in it | |
+| r···· | `phone:strategy/plans/PlanScreen` | screen | screens/strategy/plans/plan_screen.dart | empty |
+| | `phonepart:StepMatrix`*, `phonepart:KeyOfWay`*, `phonepart:ObjectiveRow`*, `phonepart:PlanReviews`*, `phonepart:PlanLinks`*, `phonepart:PlanAbout`*, `phonepart:PlanHeld`*, `phonepart:PlanGrounds`*, `phonepart:PlanLead`*, `phonepart:ResultsStanding`*, `phonepart:VersionLight`*, `phonepart:PlanVersions`*, `phonepart:DifferenceCard`* | part | in it | |
 | r···· | `phone:strategy/plans/PlansScreen` | screen | screens/strategy/plans/plans_screen.dart | empty, refused |
 | | `phonesheet:PlansScreen.chosen` | sheet | in it | |
 | | `phonepart:PlanSpan`*, `phonepart:ResultsRun`*, `phonepart:PlansLead`*, `phonepart:PlansInTime`*, `phonepart:PlanRow`, `phonepart:PlansCompared`* | part | in it | |
 | ····· | `phone:InitiativesScreen` | screen | screens/strategy/plans/work_part.dart | empty |
-| | `phonepart:PlanHead` | part | in it | |
+| | `phonepart:PlanHead`, `phonepart:WorkSpan`* | part | in it | |
 | ····· | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart |  |
 | ····· | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
 | ····· | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
@@ -689,8 +688,8 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 102 pages |  |
-| ····· | `phonesheet:legal.view.everything@listing` | sheet | screens/strategy/parts/listing.dart, on 102 pages |  |
+| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 99 pages |  |
+| ····· | `phonesheet:legal.view.everything@listing` | sheet | screens/strategy/parts/listing.dart, on 99 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 3 pages |  |
 | ····· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
@@ -699,7 +698,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:ViewBar.build` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (93 lines, 89 surfaces within them)
+## AI workforce and virtual office (93 lines, 88 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -802,16 +801,15 @@ Counts of everything are in `web.md`.
 | | `phonesheet:new.whose`, `phonesheet:roles.department` | sheet | in it | |
 | | `phonepart:BeginWith` | part | in it | |
 | r···· | `phone:PreviewScreen` | screen | screens/workforce/studio/preview_screen.dart, not reached: no address and no press led to it | empty, refused |
-| | `phonepart:ReachField`* | part | in it | |
 | ····· | `phone:workforce/studio/_Sheet` | sheet | screens/workforce/studio/step_drawings.dart, not reached: its screen was not opened |  |
 | r···· | `phone:StepScreen` | screen | screens/workforce/studio/steps.dart | empty |
 | | `phonepart:AnswerDrawn`* | part | in it | |
 | r···· | `phone:StudioScreen` | screen | screens/workforce/studio/studio_screen.dart | empty, refused |
 | | `phonepart:ProposalsPart`, `phonepart:ApproversPart`, `phonepart:StageRoad`* | part | in it | |
-| ····· | `phone:TemplatesScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
-| ····· | `phone:TemplateScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
-| ····· | `phone:workforce/studio/VersionScreen` | screen | screens/workforce/studio/version_screen.dart | empty, refused |
-| | `phonepart:MarkedLineWith`* | part | in it | |
+| r···· | `phone:TemplatesScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
+| r···· | `phone:TemplateScreen` | screen | screens/workforce/studio/templates_screen.dart | empty |
+| r···· | `phone:workforce/studio/VersionScreen` | screen | screens/workforce/studio/version_screen.dart | empty, refused |
+| | `phonepart:WayOfOne`* | part | in it | |
 | ····· | `phone:CallMeetingScreen` | screen | screens/workforce/talk/call_meeting.dart | empty |
 | ····· | `phone:MeetingScreen` | screen | screens/workforce/talk/meeting_screen.dart | empty |
 | | `phonepart:PointOfMinutes`, `phonepart:PointsCard`, `phonepart:RecordCard`, `phonepart:WhoTookPart` | part | in it | |
@@ -831,7 +829,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:WorkforcePage` | screen | screens/workforce/workforce_page.dart | refused |
 | | `phonesheet:OfficeBar.setState`, `phonesheet:workforce.shell.saved` | sheet | in it | |
 | | `phonepart:ClosedOffice`*, `phonepart:HeldNote`*, `phonepart:OfficeBar`, `phonepart:WorkforceNav` | part | in it | |
-| ····· | `phonesheet:legal.view.everything@led_list` | sheet | screens/workforce/academy/led_list.dart, on 31 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:legal.view.everything@led_list` | sheet | screens/workforce/academy/led_list.dart, on 34 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:CountsCard.SignMark` | sheet | screens/workforce/office/office_pieces.dart, on 5 pages |  |
 | ····· | `phonesheet:workforce.parts.stop.reason` | sheet | screens/workforce/parts/put_to_rest.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:leftOver` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |

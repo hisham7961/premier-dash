@@ -89,8 +89,8 @@ const where = (rows) => {
 </template>
 
 <style scoped>
-.where { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.where li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--space-4); transition: opacity var(--time-quick); }
+.where { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.where li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; transition: opacity var(--time-quick); }
 .where li.is-quiet { opacity: 0.55; }
 .where b { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 </style>

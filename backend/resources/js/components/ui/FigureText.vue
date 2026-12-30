@@ -61,7 +61,8 @@ const running = useRunningFigure(() => (available.value ? amount.value : null), 
 const parts = computed(() => {
     const [, whole, after = '', unit] = /^([^.٫]*)([.٫]\d+)?(.*)$/.exec(written(running.value ?? amount.value));
 
-    return { whole, after, unit, free: props.kind === 'money' && !props.compact ? (after === '' ? '.000' : '0'.repeat(Math.max(0, 4 - after.length))) : '' };
+    // Of less than one all that is known stands after the point, and nothing of it is quiet.
+    return { whole, after, unit, isTold: props.compact || (/^\D*0$/.test(whole) && /[1-9]/.test(after)), free: props.kind === 'money' && !props.compact ? (after === '' ? '.000' : '0'.repeat(Math.max(0, 4 - after.length))) : '' };
 });
 
 const span = computed(() => {
@@ -81,7 +82,7 @@ const hue = computed(() => props.tone ?? 'neutral');
 
 <template>
   <span v-if="available" class="fig" :class="`fig--${hue}`">
-    <span class="fig__run num"><span v-if="running !== null" class="sr-only">{{ written(amount) }}</span><span class="fig__digits" :aria-hidden="running === null ? null : 'true'">{{ parts.whole }}<span v-if="parts.after" class="fig__after" :class="{ 'fig__after--told': compact }">{{ parts.after }}</span><span v-if="parts.unit" :class="{ fig__unit: kind === 'percent' }">{{ parts.unit }}</span><span v-if="parts.free" class="fig__free" :data-free="parts.free" aria-hidden="true" /></span><template v-if="code">{{ ' ' }}<span class="fig__code">{{ code }}</span></template></span>
+    <span class="fig__run num"><span v-if="running !== null" class="sr-only">{{ written(amount) }}</span><span class="fig__digits" :aria-hidden="running === null ? null : 'true'">{{ parts.whole }}<span v-if="parts.after" class="fig__after" :class="{ 'fig__after--told': parts.isTold }">{{ parts.after }}</span><span v-if="parts.unit" :class="{ fig__unit: kind === 'percent' }">{{ parts.unit }}</span><span v-if="parts.free" class="fig__free" :data-free="parts.free" aria-hidden="true" /></span><template v-if="code">{{ ' ' }}<span class="fig__code">{{ code }}</span></template></span>
     <EstimateMark :metric="metric" />
   </span>
   <span v-else-if="isRange(metric)" class="figures">{{ span }}</span>

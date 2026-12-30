@@ -301,7 +301,7 @@ async function save() {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('permissions.title')" />
+        <PageHeader :title="t('permissions.title')" :purpose="t('permissions.subtitle')" />
 
         <PageComing v-if="['idle', 'loading'].includes(people.state.value)" state="loading" :rows="[210, 176]" :reach="150" />
         <StateBlock v-else-if="people.state.value !== 'ready'" :state="people.state.value" page @retry="people.load()" />

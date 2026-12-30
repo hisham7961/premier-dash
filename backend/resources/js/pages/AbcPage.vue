@@ -208,7 +208,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 
 <template>
     <PageBody>
-        <PageHeader :title="t('abc.title')" show-range @open-filters="filterOpen = true" />
+        <PageHeader :title="t('abc.title')" :purpose="t('abc.subtitle')" show-range @open-filters="filterOpen = true" />
 
         <!-- What the ranking is of and what it is grouped by change every figure on the page, so they stand in the row
              where whose figures and which days are asked, and not in a card of their own above the answer. -->

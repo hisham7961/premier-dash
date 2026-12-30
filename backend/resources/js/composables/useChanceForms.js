@@ -169,14 +169,15 @@ export function useChanceForms(choices) {
         send: (body) => center.post(at(one, '/readings'), { ...body, measure: measure.key }),
     });
 
+    /** Looking back begins with how it came out, then why, then what was learned; what is done now follows from them. */
     const review = (one, isTheEnd) => ({
-        title: word(isTheEnd ? 'outcome' : 'progress'), body: word(isTheEnd ? 'outcomeNote' : 'progressNote'), size: 'lg', action: t('app.save'),
+        title: word(isTheEnd ? 'outcome' : 'progress'), about: inLocale(one, 'title', locale.value), body: word(isTheEnd ? 'outcomeNote' : 'progressNote'), size: 'lg', action: t('app.save'),
         fields: [
+            ...(isTheEnd ? [{ key: 'outcome', type: 'choice', cards: true, label: word('cameOut'), required: true, options: choices.options('outcomes') }] : []),
             { key: 'reasons', type: 'rows', label: word('reasons'), hint: word('reasonsHint'), add: word('addReason'), required: true, of: [{ key: 'text', type: 'text', label: word('reason'), required: true, wide: true }] },
+            ...(isTheEnd ? [{ key: 'lesson', type: 'long', label: word('lesson'), hint: word('lessonHint'), required: true }] : []),
             { key: 'chosen', type: 'choice', label: word('chosen'), required: true, options: choices.options('ways') },
-            ...(isTheEnd
-                ? [{ key: 'outcome', type: 'choice', label: word('cameOut'), required: true, options: choices.options('outcomes') }, { key: 'lesson', type: 'long', label: word('lesson'), hint: word('lessonHint'), required: true }]
-                : [{ key: 'next_review_on', type: 'date', label: word('nextReviewOn'), required: true }]),
+            ...(isTheEnd ? [] : [{ key: 'next_review_on', type: 'date', label: word('nextReviewOn'), required: true }]),
             evidenceField(one.evidence.rows, { hint: word('reviewEvidence') }),
         ],
         send: ({ reasons, evidence_ids: ids, ...body }) => center.post(at(one, '/reviews'), { ...body, reasons: reasons.map(({ text }) => text), ...(ids ? { evidence_ids: idsOf(ids) } : {}), kind: isTheEnd ? 'outcome' : 'progress', revision: one.revision }),

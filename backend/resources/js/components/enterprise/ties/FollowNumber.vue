@@ -11,7 +11,7 @@ import UiInput from '../../UiInput.vue';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ grips: { type: Object, default: () => ({}) } });
+defineProps({ grips: { type: Object, default: () => ({}) }, /** It leads where the reader sees nothing else of the money. */ rank: { type: String, default: 'signal' } });
 const { t } = useI18n();
 const [route, router] = [useRoute(), useRouter()];
 const word = (key) => t(`enterprise.ties.${key}`);
@@ -23,7 +23,7 @@ const search = () => router.replace({ path: route.path, query: { ...route.query,
 </script>
 
 <template>
-  <Tile rank="signal" :title="word('findTitle')" :wide="12" :grips="grips">
+  <Tile :rank="rank" :title="word('findTitle')" :wide="12" :grips="grips">
     <form class="find" role="search" @submit.prevent="search">
       <UiField :label="word('number')" for-id="money-number" :hint="word('numberHint')"><UiInput id="money-number" v-model="typed" dir="auto" maxlength="120" /></UiField>
       <UiButton type="submit" variant="primary">{{ word('find') }}</UiButton>
@@ -36,7 +36,7 @@ const search = () => router.replace({ path: route.path, query: { ...route.query,
 </template>
 
 <style scoped>
-.find { display: grid; justify-items: start; gap: var(--space-4); margin-block-start: var(--space-3); }
+.find { max-inline-size: 560px; display: grid; justify-items: start; gap: var(--space-4); margin-block-start: var(--space-3); }
 .find > :first-child { inline-size: 100%; }
 @media (max-width: 640px) { .find { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); } .find > :last-child { align-self: start; margin-block-start: calc(var(--type-1) * var(--leading-body) + var(--space-2)); } }
 .find__none { margin: var(--space-5) 0 0; line-height: var(--leading-body); }

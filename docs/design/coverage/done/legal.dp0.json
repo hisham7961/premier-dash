@@ -11,6 +11,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "The audit report of a room taken from a phone and a desk: one sheet with who it was given to, what for and when at its foot in both languages and pale across it. Two copies left were counted down to none; the next was refused by name. The third paper lay cut off on a phone and is whole now."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "May I keep a copy of this paper from the room?",
+      "leads": "The paper, stamped with whose copy it is and when it was taken",
+      "why": "Every sheet carries the name and the moment on one line, so a copy found elsewhere says by itself from whose hands it came."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:AdviserPortal.download": {
@@ -25,6 +36,17 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Pressed by the adviser on the question itself, in English by day and Arabic by night at 390: the very report they are asked about came as paper of two sheets with 24 rows counted large, and as a workbook that runs from the right. A question about a duty has no such file and says it does not exist."
+    },
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What was I asked to look at?",
+      "leads": "The report itself, as it stood when the adviser was asked",
+      "why": "It hands on the very file that was reviewed and not a new one, so that the answer of the adviser and the sheet speak of the same figures."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:BooksAudit.export": {
@@ -60,6 +82,19 @@
       "by": "judge-dp0",
       "on": "2026-12-30",
       "words": "Trial balance and balance sheet of a company that keeps its own books: 12,500.000 KWD leads both, and the remark since which day anything was entered stands under the total."
+    }
+  },
+  "file:FilingDocument.download": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "What would go to the authority in this return?",
+      "leads": "The name and the days of the return, then its parts under their own names",
+      "why": "The paper is told what each column is, so the fields stand under the names of their parts, sums are grouped with their currency beside them, and a count of seven rows no longer stands where a figure is looked for."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
     }
   },
   "file:LegalCorrespondence.evidence": {

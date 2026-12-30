@@ -35,8 +35,8 @@ const dayOf = (one) => (one.due_on ? word(one.hasGone ? 'dayGone' : 'due', { day
     <p>{{ isolateFigures(sentenceOf(first.incident.title, locale)) }}</p>
     <p class="yes__day">{{ isolateFigures(dayOf(first)) }}</p>
     <p v-if="first.asked_by">{{ isolateFigures(word('askedBy', { name: first.asked_by })) }}</p>
-    <ul v-if="remedies.length > 1" :aria-label="word('alsoWait')"><li v-for="one in remedies.slice(1, 1 + NEAR)" :key="one.id"><OpenableName :to="incidentAt(one.incident_id)">{{ isolateFigures(sentenceOf(one.name, locale)) }}</OpenableName><span>{{ isolateFigures(dayOf(one)) }}</span></li></ul>
     <div class="yes__act"><UiButton variant="primary" :to="isYours ? `/strategy/decisions/requests/${first.approval_id}` : incidentAt(first.incident_id)" :aria-label="`${word(isYours ? 'answer' : 'read')}: ${name}`">{{ word(isYours ? 'answer' : 'read') }}</UiButton></div>
+    <ul v-if="remedies.length > 1" :aria-label="word('alsoWait')"><li v-for="one in remedies.slice(1, 1 + NEAR)" :key="one.id"><OpenableName :to="incidentAt(one.incident_id)">{{ isolateFigures(sentenceOf(one.name, locale)) }}</OpenableName><span>{{ isolateFigures(dayOf(one)) }}</span></li></ul>
   </Tile>
 </template>
 
@@ -44,9 +44,9 @@ const dayOf = (one) => (one.due_on ? word(one.hasGone ? 'dayGone' : 'due', { day
 .yes p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .yes .yes__name { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; text-wrap: pretty; }
 .yes .yes__name + p { margin-block-start: var(--space-2); }
-.yes .yes__day { margin-block-start: var(--space-4); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.yes ul { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; padding: var(--space-4) 0 0; border-block-start: 1px solid var(--line); list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
+.yes .yes__day { margin-block-start: var(--space-5); font-size: var(--type-5); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.yes ul { display: grid; gap: var(--space-3); margin: auto 0 0; padding: var(--space-4) 0 0; border-block-start: 1px solid var(--line); list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .yes li span, .yes li a { display: block; }
 .yes li a { font-weight: var(--weight-name); }
-.yes__act { margin-block-start: auto; padding-block-start: var(--space-5); }
+.yes__act { padding-block: var(--space-5); }
 </style>

@@ -21,7 +21,7 @@ final class FilingSheet
 {
     /**
      * @param  ?LegalTaxonomy  $taxonomy  the one this copy is written in, if it is
-     * @return array{title: string, headers: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>}
+     * @return array{title: string, headers: list<string>, columns: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>}
      */
     public static function of(LegalFiling $filing, FilingContent $content, string $locale, ?LegalTaxonomy $taxonomy = null): array
     {
@@ -45,7 +45,7 @@ final class FilingSheet
 
     /**
      * @param  array<string, mixed>  $draft
-     * @return array{title: string, headers: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>}
+     * @return array{title: string, headers: list<string>, columns: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>}
      */
     private static function statement(array $draft, string $locale, bool $mapped): array
     {
@@ -62,6 +62,7 @@ final class FilingSheet
         return [
             'title' => $payload['title'],
             'headers' => $payload['headers'],
+            'columns' => ['field', 'state', 'amount', 'currency'],
             'types' => ['text', 'text', 'money', 'text'],
             'value_column' => 2,
             'rows' => $payload['rows'],
@@ -69,7 +70,7 @@ final class FilingSheet
         ];
     }
 
-    /** @return array{title: string, headers: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>} */
+    /** @return array{title: string, headers: list<string>, columns: list<string>, types: list<string>, value_column: int, rows: list<list<string>>, notes: list<string>} */
     private static function form(LegalFormDefinition $form, FilingContent $content, bool $arabic): array
     {
         $sections = array_filter($content->lines, static fn (FilingLine $line): bool => $line->section !== '') !== [];
@@ -80,6 +81,7 @@ final class FilingSheet
                 ...($sections ? [$arabic ? 'القسم' : 'Section'] : []),
                 ...($arabic ? ['الخانة', 'البيان', 'القيمة', 'العملة', 'ملاحظة'] : ['Field', 'Name', 'Value', 'Currency', 'Note']),
             ],
+            'columns' => [...($sections ? ['section'] : []), 'field', 'label', 'value', 'currency', 'note'],
             // A column of answers: amounts, dates, names. Each amount is still a figure, on its own.
             'types' => [...($sections ? ['text'] : []), 'text', 'text', 'text', 'text', 'text'],
             'value_column' => $sections ? 3 : 2,

@@ -688,7 +688,7 @@ void main() {
         answers: {'POST $studioOffice/studio/templates/4/close': 204},
       );
       expect(screen.says('Name and look'), isFalse);
-      expect(screen.says('1. Made for'), isTrue);
+      expect(screen.says('Made for'), isTrue);
       await screen.act('Close');
       await screen.tap('Close');
       expect(sent(screen, 'POST', '/studio/templates/4/close'), {'lock_version': 1});

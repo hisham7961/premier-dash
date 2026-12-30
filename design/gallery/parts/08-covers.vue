@@ -1,11 +1,9 @@
 <script setup>
 /* What the pages of today draw with, given what they are given today. */
 import AnalysisChart from '../../../backend/resources/js/components/AnalysisChart.vue';
-import BarList from '../../../backend/resources/js/components/BarList.vue';
 import ForecastChart from '../../../backend/resources/js/components/ForecastChart.vue';
 import ProgressBar from '../../../backend/resources/js/components/ProgressBar.vue';
 import Stretch from '../../../backend/resources/js/components/marks/Stretch.vue';
-import Sparkline from '../../../backend/resources/js/components/Sparkline.vue';
 import StepGraph from '../../../backend/resources/js/components/StepGraph.vue';
 import TrendChart from '../../../backend/resources/js/components/TrendChart.vue';
 import WaterfallChart from '../../../backend/resources/js/components/WaterfallChart.vue';
@@ -44,9 +42,7 @@ const graph = { columns: [{ key: 1, title: L('في البداية', 'At once'), 
     <div class="g__tile" data-wide="4"><h3>AnalysisChart groups</h3><AnalysisChart v-bind="base" kind="bar" :rows="groups" /></div>
     <div class="g__tile" data-wide="4"><h3>AnalysisChart whole</h3><AnalysisChart v-bind="base" kind="donut" :rows="groups" /></div>
     <div class="g__tile" data-wide="8"><h3>ForecastChart</h3><ForecastChart :history="history" :points="points" currency="KWD" :currency-decimals="3" :label="base.label" :anomalies="[{ bucket: at(6) }]" /></div>
-    <div class="g__tile" data-wide="4"><h3>BarList</h3><BarList :rows="customers" label-key="name" secondary-key="note" currency="KWD" :decimals="3" /></div>
     <div class="g__tile" data-wide="8"><h3>WaterfallChart</h3><WaterfallChart :steps="fall.map(({ key, name, value, sign }) => ({ id: key, label: name, value, sign }))" currency="KWD" :decimals="3" :label="base.label" /></div>
-    <div class="g__tile" data-wide="4"><h3>Sparkline</h3><p>184,250.750 <Sparkline :values="net.map(({ value }) => value)" :label="base.label" /></p><p>12 <Sparkline :values="[4, 9, null, 7, 7, 3, 8, 12]" /></p><p><Sparkline :values="[]" /></p></div>
     <div class="half"><ChartFigure :title="L('سعر منافس واحد شهرًا بعد شهر', 'The price of one competitor, month by month')" :says="L('ارتفع السعر مرتين منذ مارس، ولم يرتفع سعرنا.', 'The price went up twice since March, and ours did not.')" :days="{ start: '2026-01-01', end: '2026-12-01' }" unit="KWD" :method="[L('رقم واحد لكل شهر: آخر سعر سُجّل فيه.', 'One figure for each month: the last price recorded in it.')]"><TrendChart :points="net.map(({ value }, i) => ({ bucket: at(i), value }))" currency="KWD" :decimals="3" :label="base.label" grain="month" /></ChartFigure></div>
     <div class="g__tile" data-wide="6"><h3>ui/Progression</h3><Progression :label="L('أين وصل', 'Where it stands')" :steps="[{ key: 'a', label: L('الطلب', 'Ordered'), at: 'done' }, { key: 'b', label: L('الفوترة', 'Invoiced'), at: 'part' }, { key: 'c', label: L('التسليم إلى العميل', 'Delivered to the customer'), at: 'none' }, { key: 'd', label: L('التركيب', 'Installed'), at: 'off' }]" /></div>
     <div class="g__tile" data-wide="6"><h3>ProgressBar</h3><p v-for="[percent, tone] in [['64', 'brand'], ['100', 'positive'], ['88', 'warning'], ['140', 'danger'], ['0', 'brand'], ['2', 'brand'], [null, 'brand']]" :key="`${percent}${tone}`" class="far"><span>{{ percent === null ? L('غير متاح', 'Not available') : `${percent}%` }}</span><ProgressBar :percent="percent" :tone="tone" /></p></div>

@@ -41,7 +41,7 @@ export const centerOf = (path) => CENTERS.find(([, , fits]) => fits?.test(path))
 /** The drawings of the web, and what each shows. */
 export const CHARTS = {
     TrendChart: 'line', AnalysisChart: 'line and bars', ForecastChart: 'forecast', WaterfallChart: 'waterfall', CourseChart: 'course against plan',
-    ScatterPlot: 'scatter', CalendarHeatmap: 'calendar heat', Sparkline: 'sparkline', BarList: 'bars', RankingPanel: 'ranking bars', ProgressBar: 'progress',
+    ScatterPlot: 'scatter', CalendarHeatmap: 'calendar heat', RankingPanel: 'ranking bars', ProgressBar: 'progress',
     StepGraph: 'steps', ScoreCard: 'score', StageBar: 'stages', TargetCard: 'target',
 };
 const DRAWN = [[/<canvas|OfficeStage|from 'three'/, '3D model'], [/<svg(?![^>]*icon)/, 'drawn by hand']];
