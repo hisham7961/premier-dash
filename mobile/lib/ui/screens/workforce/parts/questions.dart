@@ -18,7 +18,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -27,12 +27,18 @@ import '../../strategy/parts/words.dart' show countOf;
 import '../studio/studio_parts.dart' show StepFields;
 import '../work/work_words.dart' show isBlank, neededOf;
 import '../workforce_page.dart';
-import 'asking.dart' show QuietLine;
 import 'foot.dart';
 
 /// A few questions that belong together.
 class QuestionStep {
-  const QuestionStep(this.title, this.asks, {this.note, this.missing, this.beneath = const []});
+  const QuestionStep(
+    this.title,
+    this.asks, {
+    this.note,
+    this.missing,
+    this.reads,
+    this.beneath = const [],
+  });
 
   final String title;
   final String? note;
@@ -40,6 +46,10 @@ class QuestionStep {
 
   /// What still has to be said although no single question asks for it, by the box it is said at.
   final Map<String, String> Function(Json answers)? missing;
+
+  /// What an answer of this step already tells of a later one, by its name: a file has a name of its own. It stands
+  /// there until somebody types over it.
+  final Json Function(Json answers)? reads;
 
   /// What helps to answer them.
   final List<Widget> beneath;
@@ -74,6 +84,7 @@ class QuestionsScreen extends StatefulWidget {
     required this.filters,
     required this.load,
     required this.onDone,
+    this.grows,
   });
 
   final String page;
@@ -84,6 +95,9 @@ class QuestionsScreen extends StatefulWidget {
   final AuthController auth;
   final FiltersController filters;
   final Future<Questions> Function(BuildContext context, OfficeSubject office) load;
+
+  /// What is being made, as far as it was answered: it stands on the black piece over the questions of every step.
+  final Widget Function(BuildContext context, Json answers)? grows;
 
   /// Leaves the questions: with the record that was made, or back to where they were asked from.
   final void Function(BuildContext context, Object? answer) onDone;
@@ -110,23 +124,30 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
     foot: FootBar(_foot),
     isAForm: true,
     regions: (context, office) => [
-      if (widget.note case final words?) QuietLine(words),
       AsyncSection<Questions>(
         rows: 6,
         panel: true,
         load: () => widget.load(context, office),
-        builder: (context, questions) => _InSteps(questions, foot: _foot, onDone: widget.onDone),
+        builder: (context, questions) => _InSteps(
+          questions,
+          foot: _foot,
+          note: widget.note,
+          grows: widget.grows,
+          onDone: widget.onDone,
+        ),
       ),
     ],
   );
 }
 
 class _InSteps extends StatefulWidget {
-  const _InSteps(this.questions, {required this.foot, required this.onDone});
+  const _InSteps(this.questions, {required this.foot, required this.onDone, this.note, this.grows});
 
   final Questions questions;
   final FootActs foot;
   final void Function(BuildContext context, Object? answer) onDone;
+  final String? note;
+  final Widget Function(BuildContext context, Json answers)? grows;
 
   @override
   State<_InSteps> createState() => _InStepsState();
@@ -135,12 +156,15 @@ class _InSteps extends StatefulWidget {
 class _InStepsState extends State<_InSteps> {
   final _top = GlobalKey();
   final _typed = <String, dynamic>{};
+
+  /// What an answer told of another question, as long as nobody typed over it.
+  final _read = <String, dynamic>{};
   Map<String, String> _errors = const {};
   int _at = 0;
   bool _wasChanged = false;
   bool _isSent = false;
 
-  Json get _answers => {...widget.questions.held, ..._typed};
+  Json get _answers => {...widget.questions.held, ..._read, ..._typed};
 
   /// The answers as they travel: only those to questions that are asked now, and a figure as the server reads it.
   Json _sent(List<QuestionStep> steps) {
@@ -158,8 +182,9 @@ class _InStepsState extends State<_InSteps> {
     };
   }
 
-  void _say(String name, Object? answer) => setState(() {
+  void _say(QuestionStep step, String name, Object? answer) => setState(() {
     _typed[name] = answer;
+    _read.addAll(step.reads?.call(_answers) ?? const {});
     _errors = {..._errors}..remove(name);
   });
 
@@ -234,14 +259,14 @@ class _InStepsState extends State<_InSteps> {
           children: [
             if (_wasChanged)
               NoteBox(tone: Urgency.warning, lines: [strings('workforce.phone.academy.changed')]),
-            SectionCard(
-              title: step.title,
-              subtitle: steps.length == 1
-                  ? null
-                  : strings('workforce.phone.academy.step.n', {
-                      'n': countOf(context, _at + 1),
-                      'of': countOf(context, steps.length),
-                    }),
+            _Head(
+              step.title,
+              at: _at,
+              of: steps.length,
+              note: widget.note,
+              made: widget.grows?.call(context, _answers),
+            ),
+            Tile(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.two,
@@ -252,7 +277,7 @@ class _InStepsState extends State<_InSteps> {
                     asks: step.asks,
                     answers: _answers,
                     errors: _errors,
-                    onChanged: _say,
+                    onChanged: (name, answer) => _say(step, name, answer),
                   ),
                 ],
               ),
@@ -260,6 +285,80 @@ class _InStepsState extends State<_InSteps> {
             ...step.beneath,
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Where somebody stands among the steps, what this one asks, what has come together so far, and what becomes of it.
+class _Head extends StatelessWidget {
+  const _Head(this.title, {required this.at, required this.of, this.note, this.made});
+
+  final String title;
+  final int at;
+  final int of;
+  final String? note;
+  final Widget? made;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      matter: (hues) => hues.sky,
+      child: Builder(
+        builder: (context) {
+          final own = InHue.of(context).hue;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              if (of > 1)
+                ExcludeSemantics(
+                  child: Row(
+                    spacing: Space.one,
+                    children: [
+                      for (var step = 0; step < of; step++)
+                        Expanded(
+                          child: Container(
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: step <= at ? own : context.hues.track,
+                              borderRadius: BorderRadius.circular(Corner.mark),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    if (of > 1)
+                      Text(
+                        strings('workforce.phone.academy.step.n', {
+                          'n': countOf(context, at + 1),
+                          'of': countOf(context, of),
+                        }),
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                      ),
+                    Text(title, style: context.type.headlineMedium),
+                  ],
+                ),
+              ),
+              ?made,
+              if (note case final words?)
+                ProseText(
+                  words,
+                  style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

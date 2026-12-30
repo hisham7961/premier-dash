@@ -6,15 +6,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice;
+import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, sayDone;
 import '../../legal/choosing.dart' show Choice, pickAsk;
 import '../../legal/form_asks.dart' show rowsAsk;
 import '../parts/questions.dart';
 import '../workforce_links.dart';
 import 'academy_words.dart';
+import 'what_came.dart';
 
 class LessonForm extends StatelessWidget {
   const LessonForm({
@@ -44,6 +48,35 @@ class LessonForm extends StatelessWidget {
       note: academySay(strings, 'lessons.act.addBody'),
       auth: auth,
       filters: filters,
+      // The figures are drawn as they are typed: what was expected against what came.
+      grows: (context, answers) {
+        final unit = '${answers['unit'] ?? ''}'.trim();
+        Json? amount(String key) => switch (figureTyped('${answers[key] ?? ''}')) {
+          final typed when double.tryParse(typed) != null => {'value': typed, 'unit': unit},
+          _ => null,
+        };
+        final measure = '${answers['measure'] ?? ''}'.trim();
+        final title = '${answers['title'] ?? ''}'.trim();
+        final figures = {
+          'measure': measure,
+          for (final key in const ['before', 'forecast', 'observed']) key: ?amount(key),
+        };
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (title.isNotEmpty)
+              Text(
+                title,
+                textDirection: directionOf(title),
+                textAlign: readersEdge(context),
+                style: context.type.titleLarge,
+              ),
+            if (figures.length > 1) WhatCame(figures, isTyped: true),
+          ],
+        );
+      },
       load: (context, office) => _questions(strings, AcademyRepository(office.desk)),
       onDone: (context, id) {
         sayDone(context, academySay(strings, 'lessons.act.saved'));

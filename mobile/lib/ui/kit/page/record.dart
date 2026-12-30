@@ -331,6 +331,7 @@ class Happening {
     this.about,
     this.state,
     this.isNotYet = false,
+    this.saysSo = false,
     this.onOpen,
   });
 
@@ -342,6 +343,9 @@ class Happening {
 
   /// It is planned or expected. Its mark is hatched and the line to it broken.
   final bool isNotYet;
+
+  /// Its own words say that it did not happen yet, so the line over them does not say it as well.
+  final bool saysSo;
   final VoidCallback? onOpen;
 }
 
@@ -376,7 +380,7 @@ class TimeLine extends StatelessWidget {
                       spacing: Space.three,
                       children: [
                         Text(
-                          one.isNotYet
+                          one.isNotYet && !one.saysSo
                               ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
                               : one.day,
                           style: context.type.bodySmall?.copyWith(color: context.shades.text3),
