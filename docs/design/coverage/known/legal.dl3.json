@@ -310,6 +310,86 @@
       "page": "legal.entities",
       "what": "^\"a row\" to /legal/entities/\\d+",
       "why": "The way to a company is the link on its name, on its bar and on its plate, in place of a link over the whole row that had no name of its own."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(سحب هذا الرصيد|يبقى الرصيد والسبب محفوظين\\.)$",
+      "after": "^سحب هذا الرصيد$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(حسم|اذكر ما آل إليه الأمر\\.)$",
+      "after": "^حسم$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(قبول النقص|يمكن عندها اعتماد الشهر من دونه\\. ويبقى اسمك والسبب إلى جانبه\\.)$",
+      "after": "^قبول النقص$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(اعتماد الاكتمال|يمكن للتقارير بعدها أن تعدّ هذا الشهر نهائياً\\. وإن تغيّرت دفاتره لاحقاً سقط اعتمادك\\.)$",
+      "after": "^اعتماد الاكتمال$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^(سحب الاعتماد|يعود الشهر مفتوحاً\\. ويبقى السبب محفوظاً\\.)$",
+      "after": "^سحب الاعتماد$",
+      "why": "One month of the year is open at a time and holds its own acts, where every month repeated them. The act stands in the month it is of, opens the same form and says the same beside the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"إغلاق\", \\d+ times before and \\d+ now$",
+      "why": "It closes a form. The five forms of a month are opened from the month that is open and no longer from every month at once, so the tour met five forms fewer; each has the button."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^\"المكان\", 4 times before and 1 now$",
+      "why": "The place is asked as before for the tax classification, the tax residence, a bank account and a request for one. The adding button that comes first on the page is that of another record now, and the tour opened the first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /legal/entities/\\d+/facts\\?companies\\[\\]=1 with \\{\"effective_from\":\"[\\d-]+\",\"fact_key\":\"tax_classification\"",
+      "why": "The form of the tax classification stands under its heading and sends the same; the adding button that comes first on the page is that of where the books are kept, and the tour filled in the first."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^# of # steps finished, started on #$",
+      "why": "The steps that are finished are the figure that leads the open work of the company, named above it, and the day it was started stands beside."
+    },
+    {
+      "page": "legal.entities",
+      "what": "^(شركة واحدة مخطَّط لها|\\d+ planned compan(y|ies)|1 planned company|# planned compan(y|ies))$",
+      "why": "A company that is only planned stands in its own piece beside those that stand, with its place and the money of its books, and no longer a second time among the plates."
+    },
+    {
+      "page": "legal.entities-compared",
+      "what": "^(التزامات مخالَفة|التزامات فات موعدها|Duties in breach|Duties past their date) #$",
+      "why": "The counts of the company to begin with stand in its row beside this piece, each a way to its rows; the piece names what is late and opens the duties."
+    },
+    {
+      "page": "legal.related-parties",
+      "what": "^(مذكور وغير مؤكَّد|Stated, not confirmed)$",
+      "why": "The parties nobody has checked are named together on the signal beside the register, each with its act, and no longer say it a second time under their names."
+    },
+    {
+      "page": "legal.related-part(y|ies)",
+      "what": "^(تأكيد ما سُجِّل|Confirm what was recorded)$",
+      "why": "The form that confirms a party is headed by the name of that party, so that nobody confirms one for the other."
+    },
+    {
+      "page": "legal.entity-day",
+      "what": "^(من يملكها|Who owns it)$",
+      "why": "The list of the owners on that day says who owned it, as the piece over it does, and no longer who owns it now."
+    },
+    {
+      "page": "legal.entity",
+      "what": "^POST /ai/conversations/ask\\?companies\\[\\]=1 with \\{\"context\":\\{\"id\":\"1\",\"kind\":\"legal_entity\".*\"intent\":\"due\"\\}",
+      "why": "The question what is due stands among the questions the assistant offers about the company, on every part of its record, and asks the same; the tour pressed another of them on this part."
     }
   ]
 }

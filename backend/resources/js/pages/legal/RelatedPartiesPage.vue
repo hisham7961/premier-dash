@@ -121,12 +121,13 @@ const notes = computed(() => [
               <ul class="open">
                 <li v-for="party in open" :key="party.id">
                   <bdi>{{ nameOf(party) }}</bdi>
-                  <UiButton v-if="mayWrite" size="sm" variant="ghost" :aria-label="`${t('legal.shared.confirm')}: ${nameOf(party)}`" @click="acts.confirm(proposal(party))">{{ t('legal.shared.confirm') }}</UiButton>
+                  <UiButton v-if="mayWrite" class="open__act" size="sm" variant="ghost" :aria-label="`${t('legal.shared.confirm')}: ${nameOf(party)}`" @click="acts.confirm(proposal(party))">{{ t('legal.shared.confirm') }}</UiButton>
                 </li>
               </ul>
             </template>
           </Tile>
         </template>
+        <LinkRows :resource="links" :acts="acts" :may-ask="mayWrite" :may-approve="auth.can('legal.approve_actions')" :opening="opening === 'link'" />
       </Gripping>
 
       <NothingYet v-if="parties.length === 0" :text="t('legal.crossBorder.party.none')">
@@ -138,14 +139,7 @@ const notes = computed(() => [
       </Paper>
     </ResourceState>
 
-    <Paper :title="t('legal.crossBorder.link.title')" :subtitle="inLocale(links.data.value?.meta, 'note', locale)">
-      <template #actions>
-        <UiButton v-if="mayWrite && links.data.value?.data.length > 0" size="sm" :loading="opening === 'link'" @click="acts.askLink()">{{ t('legal.crossBorder.link.ask') }}</UiButton>
-      </template>
-      <ResourceState :resource="links" :rows="2">
-        <LinkRows :links="links.data.value.data" :acts="acts" :may-ask="mayWrite" :may-approve="auth.can('legal.approve_actions')" :opening="opening === 'link'" />
-      </ResourceState>
-    </Paper>
+    <LinkRows v-if="parties.length === 0" :resource="links" :acts="acts" :may-ask="mayWrite" :may-approve="auth.can('legal.approve_actions')" :opening="opening === 'link'" />
 
     <Paper v-if="parties.length > 0" :title="t('legal.crossBorder.party.transactions')" :subtitle="bookless ? null : inLocale(done.data.value?.meta, 'note', locale)">
       <NothingYet v-if="bookless" :text="unavailableText(bookless, t, locale)">
@@ -190,7 +184,9 @@ const notes = computed(() => [
 .lead { padding-block: var(--space-2) var(--space-4); }
 .lead__note { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .open { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
-.open li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); overflow-wrap: anywhere; }
+.open li { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--space-3); overflow-wrap: anywhere; }
+.open bdi { min-width: 0; }
+.open__act { flex: none; }
 .filters { margin-block-end: var(--space-3); }
 .record { color: var(--text); font-weight: var(--weight-word); text-decoration: none; }
 a.record:hover { color: var(--brand-ink); text-decoration: underline; }

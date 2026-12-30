@@ -38,7 +38,8 @@ test('companies that exist and companies that are planned are counted apart', as
     const answers = list({ name: 'Example One' }, { name: 'Example Two' }, { name: 'Example Planned', kind: 'planned', source: 'planned', company_links: [] });
     const text = await visit('/legal/entities', answers);
 
-    inOrder(text, 'Companies not formed yet owe nothing', '2 registered companies', '1 planned company', 'Example One', 'Example Two', 'Example Planned', 'Not formed yet');
+    inOrder(text, 'Not formed yet', 'Example Planned', 'Companies not formed yet owe nothing', '2 registered companies', 'Example One', 'Example Two');
+    assert.equal(times(text, 'Example Planned'), 1, 'it stands in its own piece and not among those that exist');
     assert.doesNotMatch(text, /\b3\b/, 'no count adds the two together');
     assert.doesNotMatch(text, /Active/, 'the usual standing needs no word');
 

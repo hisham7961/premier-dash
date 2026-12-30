@@ -258,14 +258,14 @@
   "web:legal.entities": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which companies do I have, and which of them has little on record?",
       "leads": "How many stand, with a bar for what is on record of each; the company somebody began to enter stands on the signal, and the one only planned under it.",
-      "why": "What is planned was a count among the counts of the companies that stand; it is counted with none of them, so it has a place of its own that says so."
+      "why": "What is planned was a count among the counts of the companies that stand; it is counted with none of them, so it has a place of its own and stands nowhere else on the page."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/entity/CompanyPlates": "A plate for each company under the place it is registered in, with what runs out first.",
@@ -275,14 +275,14 @@
   "web:legal.entities-compared": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which of my companies owes what, and with which one do I begin?",
-      "leads": "Each company that has counts, with its four counts as dots; the one to begin with stands on the signal, and how the page is read beside it.",
-      "why": "Companies nothing is known of took a column and a row of missing figures each; they are now named together once, so the table holds only companies with amounts."
+      "leads": "Each company that has counts, with its four counts as dots; the one to begin with stands on the signal with what is late in it and the way to its duties, and how the page is read under it.",
+      "why": "Companies nothing is known of took a column and a row of missing figures each; they are now named together once, so the table holds only companies with amounts. The counts stand once, in the row of their company."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/EntityColumns": "The five amounts, a column for each company that has any.",
@@ -525,14 +525,14 @@
   "web:legal.onboarding.steps": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which part am I at, and what does it still lack?",
       "leads": "The part that is open by its name, with its place among the parts and the marks of how far each came; the next step stands on the signal.",
-      "why": "The parts stand as a rail beside the sheet, and what the part still lacks is a sheet under its records."
+      "why": "The parts stand as a rail beside the sheet. What the part still lacks is read on the signal, right over the button that says the part is done, and is no sheet of its own any more."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:legal.onboarding.done": {
@@ -565,14 +565,14 @@
   "web:legal.related-parties": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Who is related to us, what was done with each, and whom has nobody checked?",
       "leads": "Each party with why it is one and what was sold, bought, received and paid with it as bands on one scale; those nobody checked stand on the signal, each with its act.",
-      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it, and a party is confirmed where it is named as not checked."
+      "why": "The lead was a count over dots with the parties as plates under it; the parties are the answer and now stand in it. A party is confirmed where it is named as not checked, and the links between the companies stand under that in the first window."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
@@ -600,14 +600,14 @@
   "web:legal.settings": {
     "rethought": {
       "by": "dl3",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "Which decisions take two people, how often is each subject looked at, and which parts are on?",
-      "leads": "How many kinds of decision take two people, with a dot for each; the parts that are on stand on teal and how often the subjects are looked at on sky.",
-      "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them."
+      "leads": "How many kinds of decision take two people, and under it those that always do and those that do by the owner's choice, each among its own dots; the parts that are on stand on teal and how often the subjects are looked at on sky.",
+      "why": "The switches, the choices of how often, the parts of the centre and what is needed from outside are sheets under the lead; their rows stand without rules between them. The dots tell what is fixed from what can be chosen."
     },
     "seen": {
       "by": "dl3",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:PartsOfTheCenter": "Before a part of the centre is switched off, the question says what stops and what stays owed; a part that keeps records shows what is still open in it.",

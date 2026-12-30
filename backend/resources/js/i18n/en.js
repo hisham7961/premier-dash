@@ -289,6 +289,8 @@ export default {
             partsOn: 'Parts that are on',
             twoOf: 'Take two people',
             ofParts: 'of {n}',
+            twoAlways: 'Always',
+            twoChosen: 'By your choice',
             partsDone: 'Parts gone through',
             howChanged: 'The earlier record stays for the days it held, and the new one holds from the day it changed.',
             howWrong: 'The earlier record never held. It is kept with the reason, and nothing rests on it.',
