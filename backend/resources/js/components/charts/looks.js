@@ -6,6 +6,7 @@
  * own the hues are an order that never changes, measured for eyes that do not tell red from green. A mark runs through the
  * three steps of its hue. More than eight nobody tells apart; `lib/series.js` puts the rest together before that.
  */
+import { shallowRef, triggerRef } from 'vue';
 import { ORDER } from '../../lib/designTokens.js';
 
 export const HUES = [...ORDER, 'graphite'];
@@ -46,8 +47,28 @@ export function toneOf(colour) {
     return { '--a': `color-mix(in oklab, ${colour} 60%, white)`, '--b': colour, '--c': `color-mix(in oklab, ${colour} 70%, black)` };
 }
 
-/** What a mark of a picture (SVG) is filled with: `hue-` from head to foot, `run-` along the row, `fade-` that thins out, `hatch-`, `wave-`. */
-export const inkOf = (way, colour) => `url(#${way}-${nameOf(colour) ?? 'graphite'})`;
+/*
+ * What a mark of a picture (SVG) is filled with besides its plain hue stands once in the document (`HueDefs.vue`): `hue-` from head to foot,
+ * `run-` along the row, `fade-` that thins out, `hatch-` for what did not happen or is not known, `wave-` for what stands now. Only what a
+ * drawing has asked for is there. All of them for all of the hues would be a tenth of what a page is made of, and styled again with each.
+ */
+const DEFINED = new Set(['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sky', 'petrol', 'graphite', 'lime', 'gold', 'sand', 'ember', 'mute']);
+const definitions = [];
+const named = new Set();
+/** What `HueDefs.vue` writes: `{ id, way, hue }`. */
+export const asked = shallowRef(definitions);
+
+/** The fill of a mark in a hue, by its way: `fillOf('hatch', 'teal')`. */
+export function fillOf(way, hue) {
+    const id = `${way}-${hue}`;
+    if (DEFINED.has(hue) && !named.has(id)) {
+        named.add(id);
+        definitions.push({ id, way, hue });
+        triggerRef(asked);
+    }
+
+    return `url(#${id})`;
+}
 
 /**
  * What a mark is filled with where a small figure lies on it: the hue, and where the ink of that hue would be too faint on it the step beside it

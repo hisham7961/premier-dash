@@ -1,31 +1,32 @@
 <script setup>
 /*
  * The hues of every drawing, once in the document: from the light step at the top to the dark one at the foot (`hue-teal`), the same
- * from the start of the row to its end (`run-teal`), and hatching for what did not happen or is not known (`hatch-teal`).
+ * from the start of the row to its end (`run-teal`), and hatching for what did not happen or is not known (`hatch-teal`). Each is written
+ * when the first drawing asks for it (`fillOf` in looks.js); what a sheet of styles names by itself stands from the start.
  */
-import { groundOf } from './looks.js';
+import { asked, fillOf, groundOf } from './looks.js';
 
-const HUES = ['violet', 'azure', 'coral', 'orchid', 'teal', 'aqua', 'amber', 'sky', 'petrol', 'graphite', 'lime', 'gold', 'sand', 'ember', 'mute'];
+fillOf('wave', 'lime'); // `--now-fill` of the sheet of tokens
 </script>
 
 <template>
   <svg class="hues" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <template v-for="hue in HUES" :key="hue">
-        <linearGradient :id="`hue-${hue}`" x1="0" y1="0" x2="0" y2="1">
+      <template v-for="{ id, way, hue } in asked" :key="id">
+        <linearGradient v-if="way === 'hue'" :id="id" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" :style="{ stopColor: `var(--${hue}-lit)` }" /><stop offset="0.42" :style="{ stopColor: `var(--${hue}-hue)` }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-deep)` }" />
         </linearGradient>
-        <linearGradient :id="`run-${hue}`" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient v-else-if="way === 'run'" :id="id" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" :style="{ stopColor: `var(--${hue}-deep)` }" /><stop offset="0.5" :style="{ stopColor: groundOf(hue) }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-lit)` }" />
         </linearGradient>
-        <linearGradient :id="`fade-${hue}`" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient v-else-if="way === 'fade'" :id="id" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.62 }" /><stop offset="1" :style="{ stopColor: `var(--${hue}-hue)`, stopOpacity: 0.04 }" />
         </linearGradient>
-        <pattern :id="`hatch-${hue}`" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern v-else-if="way === 'hatch'" :id="id" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="2.6" height="7" :style="{ fill: `var(--${hue}-hue)` }" />
         </pattern>
         <!-- Water: what stands now, in the hue it stands in. -->
-        <pattern :id="`wave-${hue}`" width="34" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+        <pattern v-else :id="id" width="34" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
           <rect width="34" height="10" :style="{ fill: `var(--${hue}-hue)` }" /><path d="M-2 5C4 1 11 1 17 5S30 9 36 5" fill="none" :style="{ stroke: `var(--${hue}-deep)` }" stroke-width="2.4" />
         </pattern>
       </template>

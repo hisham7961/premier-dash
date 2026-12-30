@@ -14,6 +14,7 @@ import { usePointer } from '../charts/pointer.js';
 import { known, thinned, wideAs } from '../charts/scale.js';
 import { useWidth } from '../charts/width.js';
 import { useSays } from './says.js';
+import { fillOf } from '../charts/looks.js';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -64,7 +65,7 @@ const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.n
       <path v-for="step in steps.slice(0, -1)" :key="`w${step.key}`" class="climb__way" :d="`M${step.x + thick} ${y(step.to)}H${step.x + slot}`" />
       <path v-if="past" :d="past" class="climb__before" />
       <g v-for="step in steps" :key="step.key" class="climb__step" :class="{ 'is-quiet': at !== null && at !== step.i, 'is-now': step.isLast, 'is-down': step.v < 0, 'is-ahead': step.isOpen || step.v === null }" :style="{ '--i': step.i }">
-        <path v-if="step.v !== 0" :d="step.d" :fill="step.v === null ? 'url(#hatch-plain)' : step.isOpen ? `url(#hatch-${step.v < 0 ? 'coral' : hue})` : null" />
+        <path v-if="step.v !== 0" :d="step.d" :fill="step.v === null ? 'url(#hatch-plain)' : step.isOpen ? fillOf('hatch', step.v < 0 ? 'coral' : hue) : null" />
       </g>
       <g v-if="told" class="climb__says"><path :d="`M${told.mid - 6} ${told.up + 24}l6 7l6 -7z`" /><rect :x="told.left" :y="told.up" :width="told.w" height="25" rx="12.5" /><text :x="told.left + told.w / 2" :y="told.up + 17">{{ told.words }}</text></g>
       <text v-for="step in steps" v-show="written.has(step.i)" :key="`n${step.key}`" class="climb__name" :class="{ 'is-at': step.i === (at ?? steps.length - 1) }" :x="Math.min(width - 16, Math.max(16, step.mid))" :y="height - 5">{{ step.short ?? step.name }}</text>
@@ -79,7 +80,7 @@ svg { display: block; direction: ltr; overflow: visible; font-family: var(--face
 .climb__way { fill: none; stroke: var(--hue); stroke-width: 2; stroke-dasharray: 0.1 5; stroke-linecap: round; }
 .climb__before { fill: none; stroke: var(--text-3); stroke-width: 1.6; stroke-dasharray: 5 5; }
 .climb__step { transition: opacity var(--time-quick); }
-.climb__step path { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * var(--pace)); }
+.climb__step path { transform-box: fill-box; transform-origin: 50% 100%; animation: rise var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * var(--pace)); }
 .climb__step:not(.is-ahead) path { fill: var(--hue); }
 .climb__step.is-down:not(.is-ahead) path { fill: var(--coral-hue); }
 .climb__step.is-now:not(.is-ahead, .is-down) path { fill: var(--now-fill); }
