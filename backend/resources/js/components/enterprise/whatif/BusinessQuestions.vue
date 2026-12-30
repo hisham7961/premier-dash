@@ -67,9 +67,10 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
     <div class="questions">
       <!-- What is asked is a choice of the whole page and stands in the bar, so that the first row belongs to the answer. -->
       <BarField :label="word('question')"><UiSelect :model-value="model?.key ?? ''" :options="questions" @update:model-value="ask" /></BarField>
-      <BarField v-if="model && whose.length > 1" :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></BarField>
       <KeptScenario v-if="scenario" :id="scenario" :companies="companies" :known="known" @back="address.set({ scenario: null })" @another="another" @gone="gone" />
-      <AskTheBusiness v-else-if="model" :key="`${model.key} ${companies} ${follows?.id ?? ''}`" :model="model.key" :companies="companies" :scenarios="scenarios" :follows="follows" @kept="kept" />
+      <AskTheBusiness v-else-if="model" :key="`${model.key} ${companies} ${follows?.id ?? ''}`" :model="model.key" :companies="companies" :scenarios="scenarios" :follows="follows" @kept="kept">
+        <template v-if="whose.length > 1" #whose><UiField :label="word('company')"><UiSelect :model-value="companies" :options="whose" @update:model-value="(value) => address.set({ companies: value })" /></UiField></template>
+      </AskTheBusiness>
       <KeptScenarios v-if="!scenario && (model || scenarios.length > 0)" :scenarios="scenarios" :companies="companies" @open="open" />
     </div>
   </ResourceState>
@@ -78,6 +79,4 @@ defineExpose({ isAsking: computed(() => model.value !== null || scenario.value !
 <style scoped>
 .questions:empty { display: none; }
 .questions { display: grid; gap: var(--space-4); }
-/* A company is chosen by its whole name. */
-.questions :deep(.field > .select) { max-width: none; }
 </style>
