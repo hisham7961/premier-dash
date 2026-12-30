@@ -93,6 +93,6 @@ Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude
 
 ## Judged a second time (the ones that went back, and what had no judge)
 - Mended: `legal.scenarioCompare` says why a figure is missing under the name of its scenario; `source/ReadWords` begins at the side its language begins on.
-- Every dialog the reasons speak of was opened in both releases by a script (33 presses, words and number of fields held against each other): nothing is lost.
+- 36 of the dialogs the reasons speak of were opened in both releases by a script, words and number of fields held against each other: nothing is lost. `كم يكلّف` on `legal.change` was found by the script in neither release and still wants a hand. Not opened so: those of `legal.rule.write`, `legal.guardrail-policy` and the search in `legal.sources`.
 - Not judged: `legal/LeftOut`, `compliance/ReadInItsPaper` (no invented record shows them), and `legal.products`, which wears its old order and is another piece's.
 - `?entity=1` in an address opens a page for the trading company; without it the holding is shown, which has next to nothing.
