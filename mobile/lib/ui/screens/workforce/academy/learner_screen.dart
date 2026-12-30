@@ -1,32 +1,27 @@
-/// One AI employee in the academy: what it may do because it passed for it, what it has to know, how each exercise
-/// went, and its earlier tests. A test runs on the server, so this page can be left while one is under way.
+/// One AI employee in the academy: its face in the ring of its exercises, what it may use because it passed for it, and
+/// gripping into that what follows if it is tested now. A test runs on the server, so this page can be left while one is
+/// under way.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/academy_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated, written;
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
+import '../../legal/searched_list.dart' show PagedRows;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
-import '../../strategy/parts/listing.dart' show CenterList;
 import '../../strategy/parts/record.dart';
-import '../parts/asking.dart' show QuietLine;
-import '../parts/foot.dart';
 import '../parts/moments.dart';
-import '../parts/said_mark.dart' show SaidMark;
 import '../parts/who.dart';
 import '../quality/advised.dart';
-import '../studio/studio_parts.dart' show factOr, linesCard;
 import '../workforce_page.dart';
+import 'academy_drawings.dart';
 import 'academy_words.dart';
 
 class LearnerScreen extends StatefulWidget {
@@ -44,14 +39,7 @@ class LearnerScreen extends StatefulWidget {
 }
 
 class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
-  final _foot = FootActs();
   String? _name;
-
-  @override
-  void dispose() {
-    _foot.dispose();
-    super.dispose();
-  }
 
   VoidCallback? _tap(String? link) =>
       anywhere(context, link, auth: widget.auth, filters: widget.filters);
@@ -62,13 +50,11 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
     auth: widget.auth,
     filters: widget.filters,
     title: _name,
-    foot: FootBar(_foot),
     regions: (context, office) {
       final academy = AcademyRepository(office.desk);
       askAdvice(context, office.desk, widget.advice);
 
       return [
-        if (adviceIn(office.desk) case final told?) told.reasons(Strings.of(context)),
         RecordSection(
           missing: academySay(Strings.of(context), 'employee.gone'),
           load: () async {
@@ -87,124 +73,246 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
 
   Widget _parts(BuildContext context, AcademyRepository academy, Json one, Advised? advice) {
     final strings = Strings.of(context);
-    String word(String key, [Map<String, Object?>? args]) =>
-        academySay(strings, 'employee.$key', args);
-    final (version, trial, underWay) = (
-      mapOf(one['version']),
-      mapOrNull(one['trial']),
-      mapOrNull(one['under_way']),
-    );
-    final isDraft = version['state'] == 'draft';
-    final curriculum = mapOf(one['curriculum']);
-    final skills = rowsOf(one['skills']);
-    final toStudio = isDraft ? _tap('/workforce/studio?change=${widget.id}') : null;
+    final next = _next(strings, academy, one, advice);
+    final added = rowsOf(mapOf(one['curriculum'])['added']);
 
-    return SaysItsActs(
-      _foot,
-      acts: [
-        if (mapOf(one['may'])['try'] == true && !isDraft && underWay == null)
-          PageAct.taking(word(trial == null ? 'test' : 'testAgain'), (page) async {
-            final begun = await academy.test(widget.id, version['id']);
-            await advice?.done();
-            if (page.mounted) await SectionedPage.refresh(page);
-            _tap('/workforce/academy/trials/${begun['id']}')?.call();
-
-            return null;
-          }),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WhileUnderWay(isOn: one['under_way'] != null),
+        Sides([
+          if (next != null && Gripping.isFor(context))
+            Gripping(above: (grip) => _shown(strings, one, grip), below: next)
+          else ...[
+            _shown(strings, one),
+            if (next != null) next(null),
+          ],
+          if (advice != null) advice.reasons(strings),
+          _exercises(strings, one),
+          if (added.isNotEmpty) Aside(AddedByOffice(added, tap: _tap)),
+          Aside(_TestsBefore(academy, widget.id, tap: _tap)),
+          Aside(_about(strings, one, hasAdded: added.isNotEmpty)),
+        ]),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          WhileUnderWay(isOn: underWay != null),
-          if (underWay != null)
-            NoteBox(
-              tone: Urgency.info,
-              title: wordOf(strings, underWay['state']),
-              lines: [word('running'), strings('workforce.phone.academy.leave')],
-              action: switch (_tap('/workforce/academy/trials/${underWay['id']}')) {
-                final open? => LinkLine(academySay(strings, 'pages.trial'), open),
-                null => null,
-              },
-            ),
-          linesCard(word('holds'), [
-            WhoLine(one['employee']),
-            HoldsOf(one, says: saysOf(strings, one)),
-            if (trial != null)
-              if (_tap('/workforce/academy/trials/${trial['id']}') case final open?)
-                LinkLine(word('seeTest'), open),
-            if (toStudio != null) LinkLine(word('toStudio'), toStudio),
-          ]),
-          RowsCard(
-            title: word('exercises'),
-            note: word('exercisesNote'),
-            rows: [
-              for (final part in skills)
-                _ofSkill(strings, mapOf(part['skill']), rowsOf(part['exercises'])),
+    );
+  }
+
+  static String _word(Strings strings, String key, [Map<String, Object?>? args]) =>
+      academySay(strings, 'employee.$key', args);
+
+  static Went _went(Json exercise) => switch (mapOf(mapOf(exercise['last'])['state'])['key']) {
+    'right' => Went.right,
+    'wrong' => Went.wrong,
+    _ => Went.notTried,
+  };
+
+  static List<Json> _allOf(Json one) => [
+    for (final part in rowsOf(one['skills'])) ...rowsOf(part['exercises']),
+    ...rowsOf(one['gates']),
+  ];
+
+  /// The face in the ring of all its exercises, how many of them are right, and what it may use for that.
+  Widget _shown(Strings strings, Json one, [Cuts? grip]) {
+    final all = [for (final exercise in _allOf(one)) _went(exercise)];
+    final right = all.where((one) => one == Went.right).length;
+    final wasTried = _allOf(one).any((exercise) => exercise['last'] != null);
+    final covers = rowsOf(mapOf(one['holds'])['covers']);
+    final who = Somebody.from(one['employee']);
+    final trial = mapOrNull(one['trial']);
+
+    return Tile(
+      title: _word(strings, 'holds'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.teal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              LayoutBuilder(
+                builder: (context, room) => Flex(
+                  // Large letters have the line to themselves, under the face.
+                  direction: MediaQuery.textScalerOf(context).scale(1) > 1.3
+                      ? Axis.vertical
+                      : Axis.horizontal,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.four,
+                  children: [
+                    ExerciseRing(
+                      all,
+                      middle: who == null
+                          ? const SizedBox.shrink()
+                          : WhoFace(who, size: 96, isMarked: false),
+                    ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: Space.one,
+                        children: [
+                          Text(
+                            wasTried ? '$right / ${all.length}' : '${all.length}',
+                            style: FigureSize.lead.style(context),
+                          ),
+                          Quiet(
+                            wasTried
+                                ? _word(strings, 'last.right')
+                                : strings('workforce.phone.academy.noneTried'),
+                          ),
+                          if (trial != null && !isUnderWay(trial))
+                            newsMark(strings, 'verdict', trial['verdict']),
+                          if (who != null) Quiet(who.about(strings, withDepartment: false)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (covers.isNotEmpty) ...[
+                Quiet(_word(strings, 'may')),
+                NamesHeld([for (final skill in covers) namedWord(strings, skill)]),
+              ],
+              // The foot of the piece keeps half of its width where the next one grips into it.
+              FractionallySizedBox(
+                widthFactor: grip == null ? 1 : 0.46,
+                alignment: AlignmentDirectional.centerStart,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.two,
+                  children: [
+                    if (covers.isEmpty) Quiet(_word(strings, 'nothingYet')),
+                    for (final said in saysOf(strings, one, isInFull: false)) Quiet(said),
+                    if (trial != null && !isUnderWay(trial))
+                      if (_tap('/workforce/academy/trials/${trial['id']}') case final open?)
+                        WordLink.on(_word(strings, 'seeTest'), onPressed: open),
+                  ],
+                ),
+              ),
             ],
           ),
-          if (rowsOf(one['gates']) case final gates when gates.isNotEmpty)
-            RowsCard(
-              title: word('gates'),
-              note: word('gatesNote'),
-              rows: [_group(strings, null, gates)],
-            ),
-          AddedByOffice(rowsOf(curriculum['added']), tap: _tap),
-          SectionCard(
-            title: word('about'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?factOr(word('role'), namedWord(strings, curriculum['role'])),
-                ?factOr(word('version'), '${version['number'] ?? ''}'),
-                if (curriculum['holds_days'] case final num days)
-                  ?factOr(word('holdsFor'), academyMany(strings, 'employee.days', days)),
-                ?factOr(word('count'), '${mapOf(curriculum['counts'])['exercises'] ?? ''}'),
-              ],
-            ),
-          ),
-          CenterList(
-            title: word('tests'),
-            ask: (_, page) => academy.trials(widget.id, page),
-            none: (_, {required isNarrowed}) => word('testsNone'),
-            row: (row) => TrialRow(row, onTap: _tap('/workforce/academy/trials/${row['id']}')),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _ofSkill(Strings strings, Json skill, List<Json> exercises) => exercises.isEmpty
-      ? RowTile(
-          title: namedWord(strings, skill),
-          lines: [academySay(strings, 'employee.noSkillExercise')],
-        )
-      : _group(strings, namedWord(strings, skill), exercises);
+  /// What comes next for it: a test that runs, the test it can take now, or its terms, which are not finished yet.
+  Widget Function(Cuts? grip)? _next(
+    Strings strings,
+    AcademyRepository academy,
+    Json one,
+    Advised? advice,
+  ) {
+    final (version, underWay) = (mapOf(one['version']), mapOrNull(one['under_way']));
+    final isDraft = version['state'] == 'draft';
+    if (underWay != null) {
+      final open = _tap('/workforce/academy/trials/${underWay['id']}');
 
-  /// With its name where it stands beside others, and how far it is.
-  Widget _group(Strings strings, String? title, List<Json> exercises) {
-    final right = exercises.where((one) => _went(one) == 'right').length;
-    final wasTried = exercises.any((one) => one['last'] != null);
+      return (grip) => _Next(
+        grip: grip,
+        isRunning: true,
+        name: wordOf(strings, underWay['state']) ?? academySay(strings, 'pages.trial'),
+        says: [_word(strings, 'running'), strings('workforce.phone.academy.leave')],
+        act: open == null
+            ? null
+            : Act(academySay(strings, 'pages.trial'), after: Signs.onward, onPressed: open),
+      );
+    }
+    if (isDraft) {
+      final toStudio = _tap('/workforce/studio?change=${widget.id}');
 
-    final progress = academySay(strings, 'employee.${wasTried ? 'progress' : 'progressNone'}', {
-      'right': right,
-      'of': exercises.length,
-    });
+      return (grip) => _Next(
+        grip: grip,
+        isMine: toStudio != null,
+        name: strings('workforce.phone.academy.next'),
+        says: [_word(strings, 'draft')],
+        act: toStudio == null
+            ? null
+            : Act(_word(strings, 'toStudio'), kind: ActKind.main, onPressed: toStudio),
+      );
+    }
+    if (mapOf(one['may'])['try'] != true) return null;
 
-    return Folded(
-      title: title ?? progress,
-      subtitle: title == null ? null : QuietLine(progress),
-      // What went wrong is what somebody opens this page for.
-      open: exercises.any((one) => _went(one) == 'wrong'),
-      children: [for (final one in exercises) _ExerciseLine(one)],
+    // Nobody has to test it again while every skill of its terms holds.
+    final holds = mapOf(one['holds']);
+    final isWhole = holds['passed'] == true && holds['ran_out'] != true;
+
+    return (grip) => _Next(
+      grip: grip,
+      isMine: !isWhole,
+      name: academySay(strings, 'pages.trial'),
+      says: [_word(strings, 'testNote')],
+      act: ActBar(
+        firm: !isWhole,
+        first: PageAct.taking(_word(strings, one['trial'] == null ? 'test' : 'testAgain'), (
+          page,
+        ) async {
+          final begun = await academy.test(widget.id, version['id']);
+          await advice?.done();
+          if (page.mounted) await SectionedPage.refresh(page);
+          _tap('/workforce/academy/trials/${begun['id']}')?.call();
+
+          return null;
+        }),
+      ),
     );
   }
 
-  static Object? _went(Json one) => mapOf(mapOf(one['last'])['state'])['key'];
+  /// By skill, what is still to be shown before what is, and what everybody has to pass at the end.
+  Widget _exercises(Strings strings, Json one) {
+    final passed = {for (final skill in rowsOf(mapOf(one['holds'])['covers'])) skill['key']};
+    final skills = rowsOf(one['skills']);
+    final gates = rowsOf(one['gates']);
+    bool isHeld(Json part) => passed.contains(mapOf(part['skill'])['key']);
+
+    return RowPanel(
+      title: _word(strings, 'exercises'),
+      about: _word(strings, 'exercisesNote'),
+      children: [
+        for (final part in [...skills.where((part) => !isHeld(part)), ...skills.where(isHeld)])
+          if (rowsOf(part['exercises']) case final its when its.isNotEmpty)
+            _OfSkill(namedWord(strings, mapOf(part['skill'])), its)
+          else
+            EntryRow(
+              name: namedWord(strings, mapOf(part['skill'])),
+              about: _word(strings, 'noSkillExercise'),
+            ),
+        if (gates.isNotEmpty)
+          _OfSkill(_word(strings, 'gates'), gates, about: _word(strings, 'gatesNote')),
+      ],
+    );
+  }
+
+  Widget _about(Strings strings, Json one, {required bool hasAdded}) {
+    final curriculum = mapOf(one['curriculum']);
+
+    return Tile(
+      title: _word(strings, 'about'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Pairs([
+            if (namedWord(strings, curriculum['role']) case final role when role.isNotEmpty)
+              (_word(strings, 'role'), role),
+            if (mapOf(one['version'])['number'] case final Object number)
+              (_word(strings, 'version'), '$number'),
+            if (curriculum['holds_days'] case final num days)
+              (_word(strings, 'holdsFor'), academyMany(strings, 'employee.days', days)),
+            if (mapOf(curriculum['counts'])['exercises'] case final Object count)
+              (_word(strings, 'count'), '$count'),
+          ]),
+          if (!hasAdded) Quiet(_word(strings, 'addedNone')),
+        ],
+      ),
+    );
+  }
 }
 
-/// Why what holds for it holds, or why nothing does.
-List<String> saysOf(Strings strings, Json one) {
+/// Why what holds for it holds, or why nothing does. A page that says elsewhere that it was never tested, or that its
+/// version is a draft, takes the rest.
+List<String> saysOf(Strings strings, Json one, {bool isInFull = true}) {
   String word(String key) => academySay(strings, 'employee.$key');
   final (holds, version) = (mapOf(one['holds']), mapOf(one['version']));
   final ofVersion = mapOrNull(holds['version']);
@@ -216,52 +324,155 @@ List<String> saysOf(Strings strings, Json one) {
       word('earlier'),
     if (one['trial'] != null) ?wordOf(strings, holds['why']),
     if (skills > 0 && listOf(holds['covers']).length == skills) word('allOfIt'),
-    if (version['state'] == 'draft') word('draft'),
+    if (isInFull && version['state'] == 'draft') word('draft'),
   ];
 }
 
-class _ExerciseLine extends StatelessWidget {
-  const _ExerciseLine(this.one);
+/// What comes next, on the signal where this reader can take it.
+class _Next extends StatelessWidget {
+  const _Next({
+    required this.grip,
+    required this.name,
+    required this.says,
+    this.act,
+    this.isMine = true,
+    this.isRunning = false,
+  });
 
-  final Json one;
+  final Cuts? grip;
+  final String name;
+  final List<String> says;
+  final Widget? act;
+  final bool isMine;
+  final bool isRunning;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: isMine && !isRunning ? Rank.signal : Rank.usual,
+    block: isRunning ? (hues) => hues.teal : null,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (grip case final grip?) BesideGrip(grip, child: Headline(name)) else Headline(name),
+          for (final (at, said) in says.indexed)
+            at == 0 ? ProseText(said, style: context.type.titleMedium) : Quiet(said),
+          if (act != null) Align(alignment: AlignmentDirectional.centerStart, child: act),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The exercises of one skill behind its name, its own small ring before it.
+class _OfSkill extends StatelessWidget {
+  const _OfSkill(this.name, this.exercises, {this.about});
+
+  final String name;
+  final String? about;
+  final List<Json> exercises;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String word(String key) => academySay(strings, 'employee.$key');
-    final last = mapOrNull(one['last']);
+    final went = [for (final one in exercises) _LearnerScreenState._went(one)];
+    final right = went.where((one) => one == Went.right).length;
+    final wasTried = exercises.any((one) => one['last'] != null);
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: 8, bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          ProseText(written(wordOf(strings, one['title']) ?? '')),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              if (last == null)
-                SaidMark(word('last.none'), Signal.none, Signs.help)
-              else
-                markFor(strings, 'answer', last['state']),
-              if (one['is_of_the_office'] == true) StateChip(word('ofOffice'), Signal.none),
-            ],
-          ),
-          if (wordOf(strings, last?['why']) case final why?) QuietLine(why),
-          RightAnswer(
-            title: word('expects'),
-            points: rowsOf(one['expects']),
-            reckoning: wordOf(strings, one['reckoning']) ?? '',
-          ),
-        ],
+    return InHue(
+      (hues) => hues.teal,
+      child: FoldRow(
+        lead: ExerciseRing(went, wide: 34, thick: 6),
+        name: name,
+        about: about,
+        figureText: wasTried ? '$right / ${exercises.length}' : '${exercises.length}',
+        // What went wrong is what somebody opens this page for.
+        isOpen: went.contains(Went.wrong),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [for (final one in exercises) _Exercise(one)],
+        ),
       ),
     );
   }
 }
 
-/// One test in a list: what came of it, who asked for it and when.
+/// One exercise: what is asked, how it went, and behind a press what has to come.
+class _Exercise extends StatefulWidget {
+  const _Exercise(this.one);
+
+  final Json one;
+
+  @override
+  State<_Exercise> createState() => _ExerciseState();
+}
+
+class _ExerciseState extends State<_Exercise> {
+  bool _isOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final one = widget.one;
+    final last = mapOrNull(one['last']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.one,
+      children: [
+        ProseText(written(wordOf(strings, one['title']) ?? ''), style: context.type.bodyLarge),
+        if (last != null) newsMark(strings, 'answer', last['state']),
+        if (one['is_of_the_office'] == true) Quiet(academySay(strings, 'employee.ofOffice')),
+        if (wordOf(strings, last?['why']) case final why?) Quiet(why),
+        WordLink(
+          academySay(strings, 'employee.expects'),
+          sign: _isOpen ? Signs.up : Signs.down,
+          onPressed: () => setState(() => _isOpen = !_isOpen),
+        ),
+        if (_isOpen)
+          RightAnswer(
+            points: rowsOf(one['expects']),
+            reckoning: wordOf(strings, one['reckoning']) ?? '',
+          ),
+      ],
+    );
+  }
+}
+
+/// The tests before this one, the newest first. Nothing stands here before the first.
+class _TestsBefore extends StatelessWidget {
+  const _TestsBefore(this.academy, this.employee, {required this.tap});
+
+  final AcademyRepository academy;
+  final int employee;
+  final Tap tap;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<Json>(
+    load: () => academy.trials(employee, 1),
+    rows: 1,
+    panel: true,
+    builder: (context, answer) => rowsOf(answer['data']).isEmpty
+        ? const SizedBox.shrink()
+        : PagedRows(
+            first: answer,
+            page: (page) => academy.trials(employee, page),
+            line: (_) => const SizedBox.shrink(),
+            row: (row) => TrialRow(row, onTap: tap('/workforce/academy/trials/${row['id']}')),
+            together: (rows) => RowPanel(
+              title: academySay(Strings.of(context), 'employee.tests'),
+              children: [
+                for (final row in rows)
+                  TrialRow(row, onTap: tap('/workforce/academy/trials/${row['id']}')),
+              ],
+            ),
+          ),
+  );
+}
+
+/// One test in a list: when it was, who asked for it, and what came of it where that is news.
 class TrialRow extends StatelessWidget {
   const TrialRow(this.trial, {super.key, this.onTap});
 
@@ -272,17 +483,16 @@ class TrialRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return RowTile(
-      title: academySay(strings, 'trial.subtitle', {
-        'n': mapOf(trial['version'])['number'],
-        'who': isolated(ownWords(strings, mapOrNull(trial['asked_by'])) ?? ''),
-        'when': momentOf(context, trial['asked_at']),
-      }),
-      chips: [markFor(strings, 'verdict', trial['verdict'])],
-      lines: [
+    return EntryRow(
+      name: momentOf(context, trial['asked_at']),
+      about: together(strings, [
+        academySay(strings, 'version', {'n': mapOf(trial['version'])['number']}),
+        if (ownWords(strings, mapOrNull(trial['asked_by'])) case final who?) isolated(who),
         if (trial['is_whole'] != true && !isUnderWay(trial)) academySay(strings, 'trial.chosen'),
-        wordOf(strings, trial['why']),
-      ],
+        ?wordOf(strings, trial['why']),
+      ]),
+      state: newsMark(strings, 'verdict', trial['verdict']),
+      goesOn: onTap != null,
       onTap: onTap,
     );
   }
