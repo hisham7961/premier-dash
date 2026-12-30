@@ -56,6 +56,8 @@ const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'n
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];
 const optionsOf = ({ options }) => (typeof options === 'function' ? options(values.value) : options);
+/** A list whose own first line is for none or for all shows that line, and no word that asks to choose. */
+const hasNone = (field) => field.type === 'choice' && (optionsOf(field) ?? []).some(({ value }) => value === '' || value === null);
 /** More than this is a list to choose from, not one to tick through. */
 const TICKED = 12;
 const isTicked = (field) => field.type === 'several' && optionsOf(field).length <= TICKED;
@@ -136,7 +138,7 @@ function tick(field, value, on) {
             :id="idOf(field)"
             v-model="values[field.key]"
             :options="field.type === 'yes_no' ? yesNo : optionsOf(field)"
-            :placeholder="field.placeholder ?? t('legal.frame.choose')"
+            :placeholder="field.placeholder ?? (hasNone(field) ? null : t('legal.frame.choose'))"
           />
           <MoneyInput v-else-if="field.type === 'money'" :id="idOf(field)" v-model="values[field.key]" v-model:currency="values[field.currency]" :says="`${field.label}: ${t('legal.frame.currency')}`" :invalid="Boolean(errors[field.key])" />
           <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">

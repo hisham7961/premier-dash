@@ -60,10 +60,18 @@ test('somebody who is pressed is told beside the plan: what they do, the steps, 
 
 test('steps nobody knows the number of are never a share', async () => {
     const unknown = figure('d1', 'Layla', { state: 'working', mark: 'busy', doing: { ...FIGURES[0].doing, steps_done: 2, steps_known: null, steps_said: null } });
-    const page = await open('/workforce/office?office=21&at=f1&picked=d1', { [`${O}/now`]: now({ figures: [unknown] }) });
+    const address = '/workforce/office?office=21&at=f1&picked=d1';
+    const page = await open(address, { [`${O}/now`]: now({ figures: [unknown] }), [`${O}/figures/d1`]: panel('d1', { steps: [] }) });
     assert.match(clean(page.text()), /Steps not known yet/);
     assert.ok(!/\d+ ?%/.test(clean(page.text())));
     page.close();
+
+    // Where the answer has the steps themselves, their list tells it and nothing says that they are not known.
+    const told = await open(address, { [`${O}/now`]: now({ figures: [unknown] }) });
+    assert.match(clean(told.text()), /\d steps/);
+    assert.doesNotMatch(clean(told.text()), /Steps not known yet/);
+    assert.ok(!/\d+ ?%/.test(clean(told.text())));
+    told.close();
 });
 
 test('whoever may not act is offered nothing, and what is closed to them is said to be closed', async () => {

@@ -11,13 +11,17 @@ import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
-const props = defineProps({ one: { type: Object, required: true } });
+const props = defineProps({
+    one: { type: Object, required: true },
+    /** What was asked already, where the page asked for it. */
+    resource: { type: Object, default: null },
+});
 
 const FEW = 5;
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.people.employee.${key}`);
 const who = `d${props.one.id}`;
-const read = useWorkforceResource((ask) => ask('/results', { who, per_page: FEW }));
+const read = props.resource ?? useWorkforceResource((ask) => ask('/results', { who, per_page: FEW }));
 const rows = computed(() => read.data.value?.data ?? []);
 const total = computed(() => read.data.value?.meta?.total ?? 0);
 </script>

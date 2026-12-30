@@ -104,7 +104,7 @@ function act(what) {
             <RequestSummary :lines="request.asked" />
             <p v-if="request.note" class="note"><bdi>{{ request.note }}</bdi></p>
           </template>
-          <div class="asked__who"><WhoLine :who="whoOf(request.asked_by)" /><template v-if="about?.employee"><span class="for">{{ word('about') }}</span><WhoLine :who="whoOf(about.employee)" /></template></div>
+          <div class="asked__who"><WhoLine :who="whoOf(request.asked_by)" /><span v-if="about?.employee" class="asked__of"><span class="for">{{ word('about') }}</span><WhoLine :who="whoOf(about.employee)" /></span></div>
         </Tile>
       </template>
       <template #beside="{ grips }">
@@ -142,6 +142,8 @@ function act(what) {
 .for { margin: var(--space-3) 0 var(--space-2); font-size: var(--type-1); color: var(--text-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--text); }
 .asked :deep(.tile__body) { gap: var(--space-5); }
+.asked__of { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.asked__of .for { flex: none; margin: 0; }
 .asked__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-block-start: auto; }
 .says :deep(.tile__body) { gap: var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); }
 .says p, .says ul { margin: 0; padding: 0; list-style: none; }
