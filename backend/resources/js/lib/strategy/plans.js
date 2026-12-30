@@ -70,6 +70,25 @@ export function figureOf(metric, line, locale) {
     return amountOf(value, { ...line, currency: metric.currency ?? null }, locale);
 }
 
+/** Where a key result stands between where it began (0) and what is wanted (1), and where it should stand today. Null where no way can be drawn. */
+export function wayOf(line) {
+    const plain = (metric) => (isAvailable(metric) ? Number(metric.value) : null);
+    const [from, to] = [plain(line.baseline), line.target === null || line.target === undefined ? null : Number(line.target)];
+    if (from === null || to === null || from === to) return null;
+    const part = (value) => (value === null ? null : (value - from) / (to - from));
+
+    return { now: part(plain(line.actual)), due: part(plain(line.expected_now)) };
+}
+
+export const isLate = ({ state }) => ['behind', 'missed'].includes(state.value);
+
+/** The late one that is farthest from where it should be today, with the figures of both. Null where nothing late can be placed. */
+export function farthestBehind(lines) {
+    const late = lines.filter(isLate).map((line) => ({ line, way: wayOf(line) })).filter(({ way }) => way?.now != null && way?.due != null);
+
+    return late.sort((one, other) => (one.way.now - one.way.due) - (other.way.now - other.way.due))[0]?.line ?? null;
+}
+
 /** Sums in several currencies beside one another, never added. */
 export const sumsOf = (sums, locale) => (sums ?? []).map(({ amount, currency, decimals }) => `${formatDecimal(amount, { decimals, locale })} ${currency}`);
 

@@ -31,6 +31,9 @@ const has = (text, words) => words.forEach((one) => assert.ok(text.includes(one)
 const TABS = ['', '?tab=goals', '?tab=work', '?tab=doubts', '?tab=reviews', '?tab=links', '?tab=versions'];
 const PAGES = ['health', 'plans', 'plans?compare=1,2', ...TABS.map((tab) => `plans/1${tab}`), ...TABS.map((tab) => `plans/2${tab}`), 'plans/3', 'objectives', 'initiatives', 'analyses', ...[1, 2, 3, 4, 5, 6, 7].map((id) => `analyses/${id}`)];
 
+/** The first key result, opened under its line. */
+const moreAbout = (page) => page.all('button').map((one) => one.props['aria-label']).find((said) => said?.startsWith('More about: '));
+
 test('every page is whole in both languages, and no figure drifts in an Arabic sentence', async () => {
     assert.ok(existsSync(file('plans-one-waiting')));
     for (const locale of ['en', 'ar']) {
@@ -44,7 +47,10 @@ test('every page is whole in both languages, and no figure drifts in an Arabic s
 });
 
 test('where a goal began, what is wanted and where it is heading are three things, and sums of two currencies stay apart', async () => {
-    has((await open('plans/1?tab=goals')).text(), ['Where it began', 'Target', 'Where it is heading', '12,000 KWD', 'by Jun 30, 2027']);
+    const goals = await open('plans/1?tab=goals');
+    has(goals.text(), ['Now', 'Target', 'Still to go', '12,000 KWD']);
+    await goals.click(moreAbout(goals));
+    has(goals.text(), ['Where it began', 'Target', 'Where it is heading', '12,000 KWD', 'by Jun 30, 2027']);
     const list = (await open('plans')).text();
     has(list, ['12,000.000 BHD', '4,500.000 KWD', 'Version 2 waits for approval']);
     assert.ok(!list.includes('16,500'));
@@ -100,7 +106,9 @@ test('a goal whose day has passed shows how it stood then and what came later, a
     const line = told.data.lines[0];
     line.later = { metric: { ...line.actual, value: '8200.000' }, days: { start: '2026-11-01', end: '2026-11-30' } };
     line.why_not_known = { key: 'x', text: 'Last looked at on Jul 14, 2026.', text_ar: 'x' };
-    has((await open('plans/1?tab=goals', { answers: { '/plans/1/scorecard': told } })).text(), ['After its day: 8,200 KWD', 'Last looked at on Jul 14, 2026.']);
+    const goals = await open('plans/1?tab=goals', { answers: { '/plans/1/scorecard': told } });
+    await goals.click(moreAbout(goals));
+    has(goals.text(), ['After its day: 8,200 KWD', 'Last looked at on Jul 14, 2026.']);
     const work = structuredClone(fixture('plans-one-roadmap'));
     work.data.lines[0].milestones[0].even_way = { of: 'Sales in a month', value: { state: 'estimated', value: '9100.000', currency: 'KWD', decimals: 3, basis: 'x', basis_ar: 'x' } };
     has((await open('plans/1?tab=work', { answers: { '/plans/1/roadmap': work } })).text(), ['On an even way: 9,100 KWD (Sales in a month)']);

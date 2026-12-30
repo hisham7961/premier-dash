@@ -1,22 +1,24 @@
 <script setup>
 /*
- * Where a decision stands and what can be done with it now. What was chosen leads, or while nothing is chosen the question
- * why it matters; the way it has come runs under it, and who holds it and by when stands beside. What still lacks before
- * it can be sent for approval is said beforehand, and what changed under it stands above everything else.
+ * Where a decision stands and what can be done with it now. What was chosen and why leads on black, or while nothing is chosen why it matters,
+ * with what was measured where the days are over and the way it has come. Beside it stands what waits: what changed under it, what still lacks
+ * before it can be sent for approval, and the acts; under that who holds it and by when.
  */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
 import DecisionBar from '../DecisionBar.vue';
 import FactList from '../../legal/FactList.vue';
+import GravityMark from '../office/GravityMark.vue';
+import Gripping from '../../layout/Gripping.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import SaidLines from '../SaidLines.vue';
-import SeverityChip from '../SeverityChip.vue';
 import StageBar from '../StageBar.vue';
-import StatusChip from '../../StatusChip.vue';
-import { asWritten } from '../../../lib/bilingual.js';
-import { DECISION_TONES, isUnderWay, LIFE, mayBeWritten, optionName, placeInLife } from '../../../lib/strategy/board.js';
+import Tile from '../../layout/Tile.vue';
+import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { amountOf, isSettled, isUnderWay, LIFE, mayBeWritten, optionName, placeInLife, titleOf } from '../../../lib/strategy/board.js';
 import { formatDate } from '../../../lib/format.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
+import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
+import { isolateFigures } from '../../figureText.js';
+import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -37,7 +39,19 @@ const sits = computed(() => props.one.sessions.some(isUnderWay));
 const lacks = computed(() => (mayBeWritten(props.one) ? props.one.version?.lacks_for_approval ?? [] : []));
 /** What was chosen, once it was sent for approval, and what came of it stand before why it was asked. */
 const chosen = computed(() => (['open', 'draft', 'under_review', 'reopened'].includes(props.one.state) ? null : optionName(props.one.version, props.one.version?.chosen)));
-const cameOut = computed(() => props.one.outcomes?.[0]?.outcome_name ?? null);
+/** What was measured beside what was agreed, on one scale from nought; where one of the two has no figure it is said in words alone. */
+const came = computed(() => {
+    const one = props.one.outcomes?.[0];
+    if (!one) return null;
+    const both = [['expected', one.expected], ['after', one.after?.value]].filter(([, value]) => value !== null && value !== undefined);
+    const most = Math.max(...both.map(([, value]) => Number(value)));
+    const isDrawn = both.length === 2 && most > 0 && both.every(([, value]) => Number(value) >= 0);
+
+    return {
+        ...one, what: `\u2068${saidIn(one.measure.name, locale.value)}\u2069. ${daysOf({ start: one.from, end: one.to }, locale.value)}`,
+        bars: isDrawn ? both.map(([key, value]) => ({ key, label: word(`came.${key}`), says: amountOf(value, one.measure, locale.value), share: `${(Number(value) / most) * 70}%` })) : null,
+    };
+});
 const facts = computed(() => [
     { key: 'why', label: word('why'), value: chosen.value ? props.one.why : null },
     { key: 'holder', label: word('holder'), value: props.one.holder?.name ?? word('nobody') },
@@ -49,7 +63,7 @@ const facts = computed(() => [
 ]);
 
 /** What the reader came for: what was chosen, or why the question is asked at all. */
-const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : null));
+const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && !props.one.version ? word('writeFirst') : sentenceOf(props.one.state_name, locale.value) }));
 
 const approval = computed(() => (props.one.state === 'awaiting_approval' && props.one.version?.approval_id ? { id: props.one.version.approval_id, status: 'pending' } : null));
 const acts = computed(() => {
@@ -74,54 +88,72 @@ const acts = computed(() => {
         leads('reopened') && one.state !== 'awaiting_approval' && one.state !== 'deferred' ? { key: 'reopen', label: word('reopen'), body: word('reopenNote'), fields: note('reopenWhy'), said: word('reopened') } : null,
     ].filter(Boolean);
 });
+/** What waits for a yes is for whoever may give it; everything else for whoever can move it on. */
+const auth = useAuthStore();
+const isYours = computed(() => !isSettled(props.one) && (props.one.state === 'awaiting_approval' ? auth.can('strategy.approve') : acts.value.length > 0 || (props.mayPrepare && !props.one.version)));
 const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/${key}`, key === 'submit' ? { ...body, revision: props.one.version.revision } : body);
 </script>
 
 <template>
-  <CenterRegion :title="word('standing')" quiet>
-    <div class="stands">
-      <div class="stands__is">
-        <SaidLines v-if="one.look_again.said.length > 0" tone="danger" :title="word('lookAgain')" :said="one.look_again.said" />
-        <p v-if="one.look_again.withheld" class="note">{{ word('lookAgainWithheld') }}</p>
-        <div class="stands__words"><StatusChip :tone="DECISION_TONES[one.state]" :label="sentenceOf(one.state_name, locale)" /><SeverityChip :severity="one.severity" /></div>
-        <div v-if="lead" class="stands__lead">
-          <p>{{ lead.label }}</p>
-          <p :class="chosen ? 'stands__chosen' : 'stands__why'"><bdi>{{ lead.says }}</bdi></p>
-          <p v-if="cameOut">{{ word('cameOut') }}: <strong>{{ sentenceOf(cameOut, locale) }}</strong></p>
+  <Gripping form="step" :rows="[240, 170]">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="lead.label" :wide="8" :grips="grips">
+        <p :class="chosen ? 'stands__chosen' : 'stands__why'"><bdi>{{ lead.says }}</bdi></p>
+        <p v-if="chosen && one.version?.because" class="stands__because"><bdi>{{ one.version.because }}</bdi></p>
+        <div v-if="came" class="came">
+          <p class="came__is">{{ word('cameOut') }}: <strong>{{ sentenceOf(came.outcome_name, locale) }}</strong></p>
+          <dl v-if="came.bars"><div v-for="bar in came.bars" :key="bar.key"><dt>{{ bar.label }}</dt><dd><i aria-hidden="true" :class="`is-${bar.key}`" :style="{ 'inline-size': bar.share }" /><strong>{{ bar.says }}</strong></dd></div></dl>
+          <p>{{ isolateFigures(came.what) }}</p>
         </div>
-        <StageBar v-if="place" :steps="steps" :at="place.at" :stopped="place.stopped" />
+        <blockquote v-if="one.version?.decided_note" class="stands__said"><p>{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }}</p><bdi>{{ one.version.decided_note }}</bdi></blockquote>
+        <StageBar v-if="place" class="stands__way" :steps="steps" :at="place.at" :stopped="place.stopped" />
+      </Tile>
+    </template>
+    <template #beside="{ grips }">
+      <Tile :rank="isYours ? 'signal' : null" :hue="isYours || isSettled(one) ? null : 'amber'" :title="sentenceOf(one.state_name, locale)" :wide="4" :grips="grips">
+        <p class="stands__grave"><GravityMark :severity="one.severity" aria-hidden="true" />{{ t(`strategy.parts.severity.${one.severity}`) }}</p>
+        <SaidLines v-if="one.look_again.said.length > 0" :title="word('lookAgain')" :said="one.look_again.said" />
+        <p v-if="one.look_again.withheld">{{ word('lookAgainWithheld') }}</p>
         <SaidLines :said="one.waits_for" />
         <SaidLines v-if="mayPrepare && one.version" :title="word('lacks')" :said="lacks" />
-        <p v-if="mayPrepare && mayBeWritten(one) && !one.version" class="note">{{ word('writeFirst') }}</p>
-        <p v-if="sits" class="note">{{ word('sits') }}</p>
-        <DecisionBar :acts="acts" :act="act" :approval="approval" @done="emit('done', $event)" />
-        <blockquote v-if="one.version?.decided_note" class="stands__said"><p>{{ word('decidedNote', { who: asWritten(one.version.decided_by?.name ?? '') }) }}</p><bdi>{{ one.version.decided_note }}</bdi></blockquote>
+        <p v-if="mayPrepare && mayBeWritten(one) && !one.version && one.why">{{ word('writeFirst') }}</p>
+        <p v-if="sits">{{ word('sits') }}</p>
+        <DecisionBar class="stands__acts" :acts="acts" :act="act" :approval="approval" :about="titleOf(one, locale)" @done="emit('done', $event)" />
+      </Tile>
+    </template>
+    <Tile :title="word('who')" :wide="4">
+      <FactList :facts="facts" />
+      <div class="stands__ways">
+        <button v-if="mayPrepare && !['closed', 'outcome_measured'].includes(one.state)" type="button" class="way" @click="emit('ask', 'change')">{{ word('change') }}</button>
+        <OpenableLink v-if="one.origin?.link" class="way" :to="one.origin.link">{{ word('toOrigin') }}</OpenableLink>
+        <OpenableLink v-if="one.conversation?.link" class="way" :to="one.conversation.link">{{ word('toConversation') }}</OpenableLink>
+        <p v-else-if="one.conversation?.gone_at">{{ word('conversationGone', { day: day(one.conversation.gone_at) }) }}</p>
       </div>
-      <div class="stands__facts">
-        <FactList :facts="facts" />
-        <div class="stands__ways">
-          <button v-if="mayPrepare && !['closed', 'outcome_measured'].includes(one.state)" type="button" class="way" @click="emit('ask', 'change')">{{ word('change') }}</button>
-          <OpenableLink v-if="one.origin?.link" class="way" :to="one.origin.link">{{ word('toOrigin') }}</OpenableLink>
-          <OpenableLink v-if="one.conversation?.link" class="way" :to="one.conversation.link">{{ word('toConversation') }}</OpenableLink>
-          <p v-else-if="one.conversation?.gone_at" class="note">{{ word('conversationGone', { day: day(one.conversation.gone_at) }) }}</p>
-        </div>
-      </div>
-    </div>
-  </CenterRegion>
+    </Tile>
+  </Gripping>
 </template>
 
 <style scoped>
-.stands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-7); }
-.stands__is { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
-.stands__words { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.stands__lead p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.stands__lead strong { font-weight: 500; color: var(--text); }
-.stands__lead .stands__chosen { font-size: var(--type-5); line-height: var(--leading-head); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.stands__lead .stands__why { max-width: 46rem; font-size: var(--type-3); color: var(--text); overflow-wrap: anywhere; }
-.stands__said { margin: 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }
-.stands__said p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.stands__ways { display: grid; justify-items: start; margin-block-start: var(--space-3); }
-.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: 500; text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; color: var(--text); background: none; border: 0; cursor: pointer; }
-@media (min-width: 1000px) { .stands { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.stands__chosen { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); overflow-wrap: anywhere; }
+.stands__why { max-width: 46rem; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-word); overflow-wrap: anywhere; }
+.stands__because { margin-block-start: var(--space-2); max-width: 46rem; font-size: var(--type-3); color: var(--text-2); overflow-wrap: anywhere; }
+.stands__said { margin: var(--space-3) 0 0; max-width: 46rem; font-size: var(--type-2); line-height: var(--leading-body); }
+.stands__said p { color: var(--text-3); }
+.stands__way { margin-block-start: auto; padding-block-start: var(--space-5); }
+.stands__grave { display: flex; align-items: center; gap: var(--space-2); margin-block-end: var(--space-2); }
+.stands__acts { margin-block-start: auto; padding-block-start: var(--space-4); }
+.stands__ways { display: grid; justify-items: start; margin-block-start: auto; }
+.came { display: grid; gap: var(--space-2); margin-block-start: var(--space-4); }
+.came p { color: var(--text-3); }
+.came .came__is { font-size: var(--type-2); color: var(--text); }
+.came strong { font-weight: var(--weight-lead); color: var(--text); }
+.came dl { display: grid; gap: var(--space-2); margin: 0; }
+.came dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.came dt { font-size: var(--type-1); color: var(--text-2); }
+.came dd { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
+.came i { flex: 0 1 auto; min-inline-size: 4px; block-size: 24px; border-radius: var(--corner-mark); background: var(--teal-hue); }
+.came i.is-expected { background: var(--hatch); }
+.came dd strong { flex: none; font-size: var(--type-3); }
+.way { display: inline-flex; align-items: center; min-height: 40px; padding: 0; font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-align: start; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 0.3em; color: var(--text); background: none; border: 0; cursor: pointer; }
 </style>
