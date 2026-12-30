@@ -121,7 +121,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/RisksPage.vue:211`: "Only one of these can be charged" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
-- finding, `pages/legal/ScenarioPage.vue:225`: "This scenario cannot be worked out as it stands" (1 lines)
+- finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
 - finding, `pages/legal/TaxMattersPage.vue:104`: "A record is missing" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:157`: "Tax on purchases, by what it was declared to be" (1 lines)
@@ -367,7 +367,7 @@ Built of the new parts, and not finished:
 - `web:legal.jurisdiction`: paper ×1; first components/legal/law/RuleLines.vue:61
 - `web:legal.source`: finding ×1, paper ×2; first pages/legal/SourcePage.vue:128
 - `web:legal.taxLedger.register`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenario`: finding ×1; first pages/legal/ScenarioPage.vue:225
+- `web:legal.scenario`: finding ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.controls.record`: paper ×2; first components/legal/compliance/NoticeList.vue:123
 - `web:legal.controls.requirement`: paper ×2; first pages/legal/ComplianceRequirementPage.vue:245
@@ -395,7 +395,7 @@ Built of the new parts, and not finished:
 - `web:legal.filings`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.overview`: paper ×2; first components/legal/tower/Waits.vue:57
 - `panel:ChangesPanel`: finding ×1, paper ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:227
+- `panel:ControlsPanel`: paper ×1; first components/legal/compliance/panels/ControlsPanel.vue:252
 - `panel:WorkflowsPanel`: paper ×2; first components/legal/compliance/panels/WorkflowsPanel.vue:171
 - `filter:ComplianceModulePage`: finding ×1, paper ×5; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `part:legal/compliance/NoticeList`: paper ×1; first components/legal/compliance/NoticeList.vue:123
