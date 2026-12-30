@@ -118,6 +118,7 @@ export default {
     },
     schedule: { times: 'Its last times', noTimes: 'It has not come yet.', when: 'Time', came: 'What came of it', why: 'Why', work: 'Work', what: 'What it does', who: 'Who does it', for: 'Done for', forNote: 'With their rights at each time.', kind: 'Kind of work', question: 'In words', purpose: 'Purpose', priority: 'Priority', from: 'Not before', by_terms: 'It stands in the terms of the employee.', gone: 'This schedule is not here', goneBody: 'It belongs to another office, or its number is another one.' },
     health: {
+        noughts: 'Nothing under: {names}.',
         subtitle: 'Whether the work of this office gets done, over the last {hours} hours.', which: 'Whose health', office: 'This office', installation: 'The whole installation', installationNote: 'Numbers over all offices. No company is named.',
         good: 'Everything runs.', bad: { one: '{n} thing needs a look.', other: '{n} things need a look.' }, alarms: 'What needs a look',
         look: { late: 'The clock of the server has not looked at schedules or work since {when}. Nothing begins by itself until it runs.', never: 'The clock of the server has never looked at schedules or work. Nothing begins by itself until it runs.', 'premier:workforce-turns': 'Schedules and turns', 'premier:workforce-orders': 'Late and waiting work' },

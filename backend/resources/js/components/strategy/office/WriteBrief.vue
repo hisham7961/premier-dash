@@ -14,7 +14,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyView } from '../../../composables/useStrategyView.js';
 
-const props = defineProps({ every: { type: Number, default: 2500 } });
+const props = defineProps({ every: { type: Number, default: 2500 }, /** It is what the page begins with. */ leads: { type: Boolean, default: false } });
 /** It is there: the page asks for its list again. */
 const emit = defineEmits(['written']);
 
@@ -76,7 +76,7 @@ const tone = computed(() => ({ failed: 'danger', ready: 'success' }[state.value]
 
 <template>
   <div v-if="auth.can('strategy.prepare')" class="write">
-    <UiButton size="sm" :disabled="state === 'waiting'" @click="ask">{{ word('open') }}</UiButton>
+    <UiButton :size="leads ? 'md' : 'sm'" :variant="leads ? 'primary' : 'secondary'" :disabled="state === 'waiting'" @click="ask">{{ word('open') }}</UiButton>
     <div v-if="state" class="write__state" role="status">
       <AlertBanner :tone="tone" :body="word(state)" />
       <OpenableLink v-if="made" class="write__way" :to="briefAt(made.id)">{{ word('openIt') }}</OpenableLink>
