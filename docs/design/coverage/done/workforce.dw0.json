@@ -1,4 +1,59 @@
 {
+  "part:workforce/plan/ProjectFirst": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Made to say why one project comes before the others: the first reason is the largest word, under it the others, and the way into it."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/plan/ProjectRow": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Kept for the projects that are over: no road is left to draw, so the name, who answered for it and how it ended stand in one line."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/plan/ProjectsOnTheirWay": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Made for the open projects: a line each with its road, full parts done, hatched parts left out, the mark in the colour of its state at the stop where it is."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/MeasuresOfAll": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Made in place of a block of figures for each employee: rows by department, columns by measure, and on a phone a line that names only what is not whole and opens to the rest."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:workforce/quality/OnTheirTables": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "Taken out from under the names because it is no measure: a piece for each open task, full where late, hatched where a review holds it."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "web:workforce": {
     "rethought": {
       "by": "dw0",
@@ -300,6 +355,20 @@
       "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
     }
   },
+  "web:workforce.performance": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Whose work did not come out as it should have, and in what?",
+      "leads": "One table on ink of everybody by every measure they share, each cell as full as its share, so that what is not whole is the bright one",
+      "why": "Twenty-three blocks of eight figures each became one table with a column a measure; the tasks that lie with each left it for a piece of their own, those of whom nothing was counted are faces in one row, what cannot be said is folded by name, and the days are chosen in the bar."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": []
+  },
   "web:workforce.performance.item": {
     "rethought": {
       "by": "dw0",
@@ -342,6 +411,25 @@
       "on": "2026-12-30",
       "words": "What goes through his hands leads: 1 to do, 4 to review, 21 to answer for as discs. The forty he works with have a wide piece of their own by what binds them, so the first window is closed and nothing stands hollow."
     }
+  },
+  "web:workforce.projects": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "question": "Which of the things I asked for is on its way, and which of them stands still for a word?",
+      "leads": "Every open project on one road from planning to decision, its mark where it stands now and its parts drawn between approval and decision",
+      "why": "The list of rows with a chip became the road of all open projects, with how many stand at each stop at its head; the first in the order stands beside it with its reason large; tabs, search and filters share one row; what is over stays a list."
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a drawing of where each project stands and not by a figure; on a phone the counts of the stops are the filter of the states."
+      }
+    ]
   },
   "web:workforce.projects.item": {
     "rethought": {
