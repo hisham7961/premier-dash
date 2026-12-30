@@ -616,9 +616,9 @@ class DayOf {
   final String? about;
 }
 
-/// What runs out, each under its own name on one scale of days: to one side of today what is over, to the other what is
-/// still to come. Today is one line through all of them and says so. How far it is stands in words beside the name, so
-/// that no figure is without its unit.
+/// What runs out, each under its own name on one scale of days: left of today what is over, right of it what is still
+/// to come, in both languages. Today is one line through all of them and says so. How far it is stands in words beside
+/// the name, so that no figure is without its unit.
 class DaysAround extends StatelessWidget {
   const DaysAround(this.each, {super.key, required this.says, required this.today});
 
@@ -712,23 +712,17 @@ class DaysAround extends StatelessWidget {
 
 /// The name of today's line, over it.
 class _TodaySays extends Painted {
-  _TodaySays(super.context, this.name, this.at)
-    : isRight = Directionality.of(context) == TextDirection.rtl;
+  _TodaySays(super.context, this.name, this.at);
 
   final String name;
   final double at;
-  final bool isRight;
 
   @override
-  List<Object?> get drawn => [name, at, isRight];
+  List<Object?> get drawn => [name, at];
 
   @override
-  void paint(Canvas canvas, Size size) => bubble(
-    canvas,
-    name,
-    Offset(isRight ? size.width * (1 - at) : size.width * at, size.height),
-    widest: size.width,
-  );
+  void paint(Canvas canvas, Size size) =>
+      bubble(canvas, name, Offset(size.width * at, size.height), widest: size.width);
 }
 
 /// The lane of one of them, and the piece of today's line that runs through it.
@@ -740,7 +734,7 @@ class _Lane extends Painted {
     required this.past,
     required this.ahead,
     required this.done,
-  }) : isRight = Directionality.of(context) == TextDirection.rtl;
+  });
 
   final DayOf of;
 
@@ -749,10 +743,9 @@ class _Lane extends Painted {
   final int past;
   final int ahead;
   final double done;
-  final bool isRight;
 
   @override
-  List<Object?> get drawn => [of.days, at, past, ahead, done, isRight];
+  List<Object?> get drawn => [of.days, at, past, ahead, done];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -761,7 +754,6 @@ class _Lane extends Painted {
     final before = past == 0 ? 0.0 : (today - bead - 1) / past;
     final after = ahead == 0 ? 0.0 : (size.width - today - bead - 1) / ahead;
     final reach = of.days * (of.days < 0 ? before : after) * done;
-    double x(double value) => isRight ? size.width - value : value;
     final isOver = of.days < 0;
     final hue = isOver ? hues.coral : hues.amber;
     canvas.drawRRect(
@@ -771,7 +763,7 @@ class _Lane extends Painted {
       ),
       Paint()..color = hues.track,
     );
-    final (from, to) = (x(today), x(today + reach));
+    final (from, to) = (today, today + reach);
     final area = Rect.fromLTRB(math.min(from, to), y - 4.5, math.max(from, to), y + 4.5);
     // The ink of the hue and not its light: the bar has to be seen on white.
     if (!area.isEmpty) {
