@@ -1,7 +1,10 @@
 <script setup>
 /*
- * The way from a name to an account that is read, one step after the other. The server says at every step what is done,
- * what that proves and what it does not; so the way can be left anywhere, and stands where it stood when somebody comes back.
+ * What do I do now, and how far is it until it reads by itself?
+ *
+ * The step in hand leads, alone and whole; the way stands beside it, each step with what the server says is done there and
+ * what that proves. A step that was done is opened again from the way and corrected in the same place. The way can be left
+ * anywhere, and stands where it stood when somebody comes back.
  */
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -13,11 +16,13 @@ import PreviewResult from '../../../components/enterprise/builder/PreviewResult.
 import ResourceState from '../../../components/ResourceState.vue';
 import SourcesFound from '../../../components/enterprise/connect/SourcesFound.vue';
 import StatusChip from '../../../components/StatusChip.vue';
+import Tile from '../../../components/layout/Tile.vue';
 import StreamList from '../../../components/enterprise/connect/StreamList.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import WhatItAsks from '../../../components/enterprise/connect/WhatItAsks.vue';
 import { STEP, rightBody, rightFields, settingFields } from '../../../lib/enterprise/connecting.js';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { asWritten, calledBy, inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -52,14 +57,17 @@ const given = computed(() => (account.value?.sources ?? []).filter(({ state }) =
 
 /** One that was done can be opened again and corrected. */
 const opened = ref(null);
-const isOpen = (one) => one.state === 'now' || one.state === 'waits' || opened.value === one.key;
-const bodies = ref({});
+const body = ref(null);
+const inHand = computed(() => steps.value.find(({ key }) => key === opened.value) ?? steps.value.find(({ state }) => state === 'now') ?? steps.value.find(({ state }) => state === 'waits') ?? steps.value.at(-1) ?? null);
+const nthOf = (one) => formatNumber(steps.value.indexOf(one) + 1, { locale: locale.value });
+const canChange = (one) => one.state === 'done' && one.key !== 'on' && one.key !== 'server';
+const toHand = async () => { await nextTick(); body.value?.querySelector?.('input, select, textarea, button, a')?.focus(); };
+const change = (one) => { opened.value = opened.value === one.key ? null : one.key; toHand(); };
 /* Whoever goes the way with the keyboard or by ear is taken to what the next step asks for, under its name, and not back to the head of the page. */
 watch(next, async (key, before) => {
     if (before === undefined || before === null || key === before) return;
     opened.value = null;
-    await nextTick();
-    bodies.value[key]?.querySelector?.('input, select, textarea, button, a')?.focus();
+    await toHand();
 });
 
 const reread = () => told.load();
@@ -111,82 +119,107 @@ const reach = computed(() => (account.value.secrets.flatMap(({ scopes }) => scop
 <template>
   <ResourceState :resource="told" :rows="8" page>
     <EnterprisePage :title="account.name" :subtitle="word('subtitle', { provider: named(connector), company: asWritten(inLocale(store.company, 'name', locale)) })" :within="{ label: word('openAccount') }">
-      <p class="quiet">{{ word('leave') }}</p>
-      <ol class="steps" :aria-label="word('list')">
-        <li v-for="(one, nth) in steps" :key="one.key" class="step" :class="`step--${one.state}`" :aria-current="one.state === 'now' ? 'step' : undefined">
-          <div class="step__head">
-            <span class="step__nth" aria-hidden="true">{{ formatNumber(nth + 1, { locale }) }}</span>
-            <h2 :id="`step-${one.key}`">{{ say(one.title, locale) }}</h2>
-            <StatusChip v-if="one.state !== 'later'" :tone="STEP[one.state]" :label="word(one.state)" />
-            <UiButton v-if="one.state === 'done' && one.key !== 'on' && one.key !== 'server'" size="sm" variant="ghost" :aria-expanded="opened === one.key" @click="opened = opened === one.key ? null : one.key">{{ t('enterprise.center.account.act.change') }}</UiButton>
-          </div>
-          <p class="step__says">{{ isolateFigures(say(one.says, locale)) }}</p>
-          <div v-if="isOpen(one)" :ref="(it) => { bodies[one.key] = it; }" class="step__body" role="group" :aria-labelledby="`step-${one.key}`">
-            <PlainForm v-if="one.key === 'described'" :action="word('save')" :fields="nameFields" :held="{ name: account.name, ...account.settings }" :send="describe" :about="account.lock_version" @done="opened = null; reread()" />
-            <p v-else-if="one.key === 'server'">{{ word('serverWaits') }} <OpenableLink to="/enterprise/integrations/hosts">{{ word('servers') }}</OpenableLink></p>
-            <template v-else-if="one.key === 'right'">
-              <WhatItAsks :connector="connector" />
-              <template v-if="isTyped && (!connector.has_consent || !isWhole || one.state === 'done')">
-                <p>{{ word('rightOnce') }}</p>
-                <PlainForm :action="word('right')" :fields="rightFields(connector, (key) => t(`enterprise.center.${key}`), named)" :send="giveRight" :about="account.lock_version" @done="opened = null; reread()" />
-              </template>
-              <template v-if="connector.has_consent && isWhole">
-                <p>{{ word('consentSays') }}</p>
-                <div><UiButton variant="primary" :loading="busy === 'right'" @click="consent">{{ word('consent', { provider: named(connector) }) }}</UiButton></div>
-              </template>
+      <div class="bench">
+        <div class="bench__hand">
+          <Tile v-if="inHand" rank="lead" :title="say(inHand.title, locale)" :period="t('enterprise.center.steps.nth', { n: nthOf(inHand), all: formatNumber(steps.length, { locale }) })" :wide="12">
+            <span class="far" aria-hidden="true"><i v-for="one in steps" :key="one.key" :class="[`far--${one.state}`, { 'far--hand': one === inHand }]" /></span>
+            <p class="says">{{ isolateFigures(say(inHand.says, locale)) }}</p>
+            <div ref="body" class="hand" role="group" :aria-labelledby="`step-${inHand.key}`">
+          <PlainForm v-if="inHand.key === 'described'" :action="word('save')" :fields="nameFields" :held="{ name: account.name, ...account.settings }" :send="describe" :about="account.lock_version" @done="opened = null; reread()" />
+          <p v-else-if="inHand.key === 'server'">{{ word('serverWaits') }} <OpenableLink to="/enterprise/integrations/hosts">{{ word('servers') }}</OpenableLink></p>
+          <template v-else-if="inHand.key === 'right'">
+            <WhatItAsks :connector="connector" />
+            <template v-if="isTyped && (!connector.has_consent || !isWhole || inHand.state === 'done')">
+              <p>{{ word('rightOnce') }}</p>
+              <PlainForm :action="word('right')" :fields="rightFields(connector, (key) => t(`enterprise.center.${key}`), named)" :send="giveRight" :about="account.lock_version" @done="opened = null; reread()" />
             </template>
-            <template v-else-if="one.key === 'looked'">
-              <p>{{ word('looking') }}</p>
-              <div><UiButton :variant="one.state === 'now' ? 'primary' : 'secondary'" :loading="busy === 'looked'" @click="look">{{ word(one.state === 'now' ? 'look' : 'lookAgain') }}</UiButton></div>
+            <template v-if="connector.has_consent && isWhole">
+              <p>{{ word('consentSays') }}</p>
+              <div><UiButton variant="primary" :loading="busy === 'right'" @click="consent">{{ word('consent', { provider: named(connector) }) }}</UiButton></div>
             </template>
-            <template v-else-if="one.key === 'whose'">
-              <p v-if="reach.length > 0">{{ word('reach') }}: <bdi class="mono">{{ reach.join(', ') }}</bdi></p>
-              <p v-else-if="!connector.connect.reach_can_be_told">{{ word('reachNot') }}</p>
-              <SourcesFound :sources="account.sources" @changed="reread" />
-            </template>
-            <template v-else-if="one.key === 'tried'">
-              <p>{{ word('trying') }}</p>
-              <PlainForm :action="word(seen ? 'tryAgain' : 'tryIt')" :fields="tryFields" :held="{ dataset: connector.datasets[0]?.key, source_id: String(given[0]?.id ?? '') }" :send="readOne" @done="opened = 'tried'; reread()" />
-            </template>
-            <template v-else-if="one.key === 'chosen'"><section v-for="source in given" :key="source.id" class="source"><h3 v-if="given.length > 1"><bdi>{{ source.name }}</bdi></h3><StreamList :source="source" on-the-way @changed="reread" /></section></template>
-            <template v-else-if="one.key === 'on'">
-              <div><UiButton variant="primary" :loading="busy === 'on'" @click="turnOn">{{ word('on') }}</UiButton></div>
-            </template>
-            <div v-if="refused.of === one.key" role="alert" class="refused"><p v-for="line in refused.lines" :key="line">{{ line }}</p></div>
-          </div>
-          <div v-if="one.key === 'tried' && seen" class="step__body">
-            <p v-if="seen.page.rows_not_shown">{{ word('closedRows') }}</p>
-            <PreviewResult :seen="{ ...seen.page, asked: true }" />
-            <div v-if="!seen.isConfirmed && seen.page.taken > 0" class="acts"><UiButton size="sm" variant="secondary" :loading="busy === 'proof'" @click="confirm(false)">{{ word('rightPage') }}</UiButton><UiButton size="sm" variant="ghost" @click="confirm(true)">{{ word('trialPage') }}</UiButton></div>
-            <div v-if="refused.of === 'proof'" role="alert" class="refused"><p v-for="line in refused.lines" :key="line">{{ line }}</p></div>
-          </div>
-        </li>
-      </ol>
+          </template>
+          <template v-else-if="inHand.key === 'looked'">
+            <p>{{ word('looking') }}</p>
+            <div><UiButton :variant="inHand.state === 'now' ? 'primary' : 'secondary'" :loading="busy === 'looked'" @click="look">{{ word(inHand.state === 'now' ? 'look' : 'lookAgain') }}</UiButton></div>
+          </template>
+          <template v-else-if="inHand.key === 'whose'">
+            <p v-if="reach.length > 0">{{ word('reach') }}: <bdi class="mono">{{ reach.join(', ') }}</bdi></p>
+            <p v-else-if="!connector.connect.reach_can_be_told">{{ word('reachNot') }}</p>
+            <SourcesFound :sources="account.sources" @changed="reread" />
+          </template>
+          <template v-else-if="inHand.key === 'tried'">
+            <p>{{ word('trying') }}</p>
+            <PlainForm :action="word(seen ? 'tryAgain' : 'tryIt')" :fields="tryFields" :held="{ dataset: connector.datasets[0]?.key, source_id: String(given[0]?.id ?? '') }" :send="readOne" @done="opened = 'tried'; reread()" />
+          </template>
+          <template v-else-if="inHand.key === 'chosen'"><section v-for="source in given" :key="source.id" class="source"><h3 v-if="given.length > 1"><bdi>{{ source.name }}</bdi></h3><StreamList :source="source" on-the-way @changed="reread" /></section></template>
+          <template v-else-if="inHand.key === 'on'">
+            <div v-if="inHand.state === 'done'"><UiButton variant="primary" :to="`/enterprise/integrations/accounts/${account.id}`">{{ word('openAccount') }}</UiButton></div>
+              <div v-else><UiButton variant="primary" :loading="busy === 'on'" @click="turnOn">{{ word('on') }}</UiButton></div>
+          </template>
+              <div v-if="refused.of === inHand.key" role="alert" class="refused"><p v-for="line in refused.lines" :key="line">{{ line }}</p></div>
+            </div>
+          </Tile>
+          <Tile v-if="seen" :title="word('cameTitle')" :wide="12">
+            <div class="hand">
+              <p v-if="seen.page.rows_not_shown">{{ word('closedRows') }}</p>
+              <PreviewResult :seen="{ ...seen.page, asked: true }" />
+              <div v-if="!seen.isConfirmed && seen.page.taken > 0" class="acts"><UiButton size="sm" variant="secondary" :loading="busy === 'proof'" @click="confirm(false)">{{ word('rightPage') }}</UiButton><UiButton size="sm" variant="ghost" @click="confirm(true)">{{ word('trialPage') }}</UiButton></div>
+              <div v-if="refused.of === 'proof'" role="alert" class="refused"><p v-for="line in refused.lines" :key="line">{{ line }}</p></div>
+            </div>
+          </Tile>
+        </div>
+        <div class="bench__way"><Tile :title="word('list')" :wide="12">
+          <ol class="steps">
+            <li v-for="one in steps" :key="one.key" class="step" :class="[`step--${one.state}`, { 'step--hand': one === inHand }]" :aria-current="one.state === 'now' ? 'step' : undefined">
+              <span class="step__nth" aria-hidden="true"><UiIcon v-if="one.state === 'done'" name="check" :size="14" /><template v-else>{{ nthOf(one) }}</template></span>
+              <div class="step__head">
+                <h3 :id="`step-${one.key}`">{{ say(one.title, locale) }}</h3>
+                <StatusChip v-if="one.state === 'waits'" :tone="STEP.waits" :label="word('waits')" /><span v-else class="asUsual">{{ word(one.state) }}</span>
+                <UiButton v-if="canChange(one)" size="sm" variant="ghost" :aria-expanded="opened === one.key" :aria-label="calledBy(t('enterprise.center.account.act.change'), say(one.title, locale), locale)" @click="change(one)">{{ t('enterprise.center.account.act.change') }}</UiButton>
+              </div>
+              <p v-if="one !== inHand">{{ isolateFigures(say(one.says, locale)) }}</p>
+              <p v-if="one.key === 'server' && one.state === 'waits' && one !== inHand">{{ word('serverWaits') }} <OpenableLink to="/enterprise/integrations/hosts">{{ word('servers') }}</OpenableLink></p>
+            </li>
+          </ol>
+          <template #foot><p class="says">{{ word('leave') }}</p></template>
+        </Tile></div>
+      </div>
       <LegalDialog :dialog="dialog" />
     </EnterprisePage>
   </ResourceState>
 </template>
 
 <style scoped>
-.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
-.steps { display: grid; margin: 0; padding: 0; list-style: none; max-width: 60rem; }
-.step { position: relative; padding: 0 0 var(--space-5); padding-inline-start: var(--space-7); }
-/* The line that holds the steps together, and stops at the last. */
-.step:not(:last-child)::before { content: ''; position: absolute; inset-block: 32px 4px; inset-inline-start: 14px; width: 1px; background: var(--border-control); }
-.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 30px; }
-.step__nth { position: absolute; inset-inline-start: 0; display: grid; place-items: center; width: 29px; height: 29px; font-size: var(--type-1); font-weight: 500; color: var(--text-muted); border: 1.5px solid var(--border-control); border-radius: var(--corner-pill); }
-.step--now .step__nth { color: var(--surface); background: var(--brand-ink); border-color: var(--brand-ink); }
-.step--done .step__nth { color: var(--positive-text); border-color: var(--positive-text); }
-h2 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.step--later h2 { color: var(--text-muted); font-weight: 500; }
-h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); }
-.step__says { margin: var(--space-1) 0 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.step__body { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.step__body > p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
-.step__body a { font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
+.bench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+.bench__hand { display: grid; gap: var(--space-2); min-inline-size: 0; }
+.says { margin: 0; max-width: 72ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
+.far { display: flex; gap: var(--space-1); margin-block: var(--space-2) var(--space-4); }
+.far i { flex: 1; block-size: 12px; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px var(--border-control); }
+.far .far--done { background: var(--teal-hue); box-shadow: none; }
+.far .far--now { background: var(--lime-to); box-shadow: none; }
+.far .far--hand { flex: 2; }
+.hand { display: grid; gap: var(--space-4); margin-block-start: var(--space-4); }
+.hand > p { margin: 0; max-width: 72ch; font-size: var(--type-1); line-height: var(--leading-body); }
+.hand > p a, .step a { font-weight: var(--weight-name); color: inherit; text-decoration-line: underline; }
+.steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.step { position: relative; display: grid; gap: var(--space-1); padding-block-end: var(--space-4); padding-inline-start: var(--space-7); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.step p { margin: 0; }
+/* The line that holds the steps together, and stops at the last. What lies ahead has not happened. */
+.step:not(:last-child)::before { content: ''; position: absolute; inset-block: 32px 0; inset-inline-start: 13px; inline-size: 2px; background: var(--border-control); }
+.step--done:not(:last-child)::before { background: var(--teal-hue); }
+.step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-block-size: 28px; }
+.step__head h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
+.step--later h3 { color: var(--text-muted); }
+.step__nth { position: absolute; inset-inline-start: 0; display: grid; place-items: center; inline-size: 28px; block-size: 28px; font-size: var(--type-1); font-weight: var(--weight-name); border: 2px solid var(--border-control); border-radius: var(--corner-pill); }
+.step--done .step__nth { color: var(--teal-on); background: var(--teal-hue); border-color: var(--teal-hue); }
+.step--now .step__nth { color: var(--lime-on); background: var(--lime-to); border-color: var(--lime-to); }
+.step--waits .step__nth { border-style: dashed; }
+.step--hand:not(.step--now) .step__nth { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .refused p { margin: 0; font-size: var(--type-1); color: var(--danger-text); }
 .mono { font-size: var(--type-1); overflow-wrap: anywhere; }
+.source h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); }
 .source + .source { padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
-@media (max-width: 560px) { .step { padding-inline-start: 0; } .step__nth { position: static; } .step:not(:last-child)::before { content: none; } .step__body { padding: var(--space-4) var(--space-3); } }
+.asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+@media (max-width: 1000px) { .bench { grid-template-columns: minmax(0, 1fr); } }
 </style>

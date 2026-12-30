@@ -1,0 +1,69 @@
+{
+  "web:enterprise.catalogue": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Can the system I work with be connected, and what would it tell me?",
+      "leads": "How many can be connected now, over a board of sockets: every known provider in its area, read here, ready, or not yet.",
+      "why": "The seven tables of 68 rows became names in three columns under their area; an area pressed on the board narrows them; how far one is proven is said once and only where it differs; file and written connectors moved from the foot to the first window."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:CataloguePage": "The search and the area stand in one row between the board and the names, and the board itself sets the area too."
+    }
+  },
+  "web:enterprise.connect": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What do I do now, and how far is it until it reads by itself?",
+      "leads": "The step in hand, alone and whole, under a band of all steps: done, now, ahead.",
+      "why": "Seven or eight steps with their forms stood open under each other; now one is in hand and the way stands beside it with what is done and proven at each, a done step opens again in the same place, and what came of a trial has a piece of its own."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "steps:ConnectPage": {
+        "words": "The way is one list beside the step in hand; its first step was opened again from it and corrected in the same place.",
+        "looked": "dn2, by the button Change of the first step of account 30, Arabic, dark, 1440"
+      }
+    }
+  },
+  "web:enterprise.consent": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Did my yes at the provider arrive, and what now?",
+      "leads": "What came of it in one short sentence, with the one way on: back to the account.",
+      "why": "One long sentence held what happened, what it means and what to do; they are three now: the sentence, what stayed as it was, and the button that goes on. What the server refuses is told under it in its own words."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer of this page is a word and has no figure to lift."
+      }
+    ]
+  },
+  "web:enterprise.provider": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What would this one tell me, and what do I need before I connect it?",
+      "leads": "Each kind of data it tells with a bar as long as it goes back, and beside it on lime the name that begins the account.",
+      "why": "The form stood last under four parts and stands beside what it is for; the table of kinds became bars on one measure; one that cannot be connected leads with its reason and the way by file in place of an empty count."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  }
+}
