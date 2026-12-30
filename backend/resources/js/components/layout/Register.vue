@@ -56,7 +56,7 @@ const props = defineProps({
     notes: { type: Array, default: () => [] },
     /**
      * The rows that are not ordinary: `{ key, label, held, lens, hue }`. `held` is the server's own count and is left out
-     * where there is none. A block of the signal while it holds anything, or of its `hue` where the
+     * where there is none. `first: { name, note }` is the one of them that has waited longest, by name, with how long. A block of the signal while it holds anything, or of its `hue` where the
      * matter has one of its own: what is owed is coral.
      */
     exception: { type: Object, default: null },
@@ -157,6 +157,7 @@ const BUTTON = [64, 64];
         <Piece :hue="leads ? exception.hue ?? 'lime' : null" class="reg__block" :cuts="presses && isTurned() ? { te: BUTTON } : {}">
           <span class="reg__noun">{{ exception.label }}</span>
           <span class="reg__count reg__count--wait"><FigureText :value="exception.held" kind="count" /></span>
+          <span v-if="leads && exception.first" class="reg__first"><b dir="auto">{{ exception.first.name }}</b><span v-if="exception.first.note">{{ exception.first.note }}</span></span>
           <span v-if="presses && !isTurned()" class="reg__on reg__on--in" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span>
           <template v-if="presses && isTurned()" #cut><span class="reg__on" aria-hidden="true"><UiIcon name="opens" class="mirror" :size="20" /></span></template>
         </Piece>
@@ -197,6 +198,16 @@ const BUTTON = [64, 64];
 .reg__wait--press { cursor: pointer; }
 .reg__block { display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-4) var(--space-5); }
 .is-wide .reg__block .reg__noun { padding-inline-end: var(--space-7); font-weight: var(--weight-name); color: inherit; }
+/* The one that has waited longest stands by name beside the count of all of them. */
+.reg__block:has(> .reg__first) { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); align-items: end; gap: 0 var(--space-4); }
+.reg__block:has(> .reg__first) > .reg__noun { grid-column: 1 / -1; }
+.reg__first { display: grid; min-width: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.reg__first b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: var(--weight-name); overflow-wrap: anywhere; text-align: -webkit-match-parent; text-align: match-parent; }
+.reg__head:not(.is-wide) .reg__block:has(> .reg__first) { grid-template: 'count noun on' auto 'count first on' auto / auto minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
+.reg__head:not(.is-wide) .reg__block:has(> .reg__first) > .reg__noun { grid-area: noun; align-self: end; }
+.reg__head:not(.is-wide) .reg__first { grid-area: first; align-self: start; }
+.reg__head:not(.is-wide) .reg__block:has(> .reg__first) > .reg__count { grid-area: count; }
+.reg__head:not(.is-wide) .reg__block:has(> .reg__first) > .reg__on { grid-area: on; }
 .reg__on { display: grid; place-items: center; border-radius: var(--corner-pill); background: var(--bone); color: var(--on-bone); transition: transform var(--time-quick) var(--spring); }
 .reg__on--in { inline-size: 44px; block-size: 44px; margin-inline-start: auto; }
 /* On black ground a black button has no edge: there it is of the block it belongs to. */

@@ -699,7 +699,8 @@ onMounted(async () => {
         <!-- The one dialog in this application that spends money. -->
         <ActDialog
             :open="verifying !== null"
-            :title="verifying?.gateway_name ?? ''"
+            :title="verifying?.mock ? t('ai.models.verify') : t('ai.models.verifyTitle')"
+            :about="verifying?.gateway_name"
             :body="verifying?.mock ? t('ai.models.verifyMock') : t('ai.models.verifyBody', { provider: verifying?.provider ?? '' })"
             :action="t('ai.models.verify')"
             :busy="verifyBusy"
@@ -707,8 +708,7 @@ onMounted(async () => {
             @close="verifying = null"
             @done="verify"
         >
-            <p v-if="verifying?.mock">{{ t('ai.models.verifyTitle') }}</p>
-            <UiField v-else :label="t('ai.models.verifyConfirm')" for-id="ai-confirm" required>
+            <UiField v-if="verifying && !verifying.mock" :label="t('ai.models.verifyConfirm')" for-id="ai-confirm" required>
                 <UiInput id="ai-confirm" v-model="confirmName" dir="ltr" autocomplete="off" />
             </UiField>
         </ActDialog>

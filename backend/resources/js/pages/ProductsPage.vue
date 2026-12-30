@@ -24,6 +24,7 @@ import UiInput from '../components/UiInput.vue';
 import Register from '../components/layout/Register.vue';
 import HeadFigure from '../components/records/HeadFigure.vue';
 import Lanes from '../components/records/Lanes.vue';
+import DotCount from '../components/layout/DotCount.vue';
 import Party from '../components/records/Party.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
@@ -44,6 +45,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
+import { isAvailable } from '../lib/metric.js';
 import { sharedCurrency } from '../lib/columns.js';
 
 const { t, locale } = useI18n();
@@ -82,7 +84,9 @@ const shelf = useResource((signal) => analytics.inventory({ ...filters.query, ra
 const soldIn = computed(() => sold.data.value?.meta?.reporting_currency ?? sold.data.value?.data?.meta?.reporting_currency ?? '');
 const best = computed(() => (sold.data.value?.data?.top_products ?? []).filter((one) => one.state === 'ok' && one.kind === 'product').slice(0, 5).map((one) => ({ key: one.key, name: one.name, value: one.value, to: `/products/${one.key}` })));
 const inStock = computed(() => shelf.data.value?.data?.position?.products_in_stock ?? null);
-const { counts, load: count } = useCounts(records.products, { unbranded: { unbranded: 1 } });
+const { counts, load: count } = useCounts(records.products, { all: {}, unbranded: { unbranded: 1 } });
+/** Some without a brand among others that have one are worth finding. Where no product has one, the line under the count says it for all. */
+const unbranded = computed(() => (counts.value.unbranded !== null && counts.value.unbranded === counts.value.all ? null : { key: 'unbranded', label: t('products.lenses.unbranded'), held: counts.value.unbranded, lens: 'unbranded' }));
 const short = (value) => formatDecimal(String(value), { compact: true, decimals: 0, locale: locale.value });
 const isComing = useComing(sold, shelf);
 const ask = () => {
@@ -103,6 +107,17 @@ const inCurrency = (label) => (pageCurrency.value
  * column says so rather than printing 0.000, which reads as a real price.
  */
 const hasCost = (row) => row.cost != null && Number(row.cost) > 0;
+
+/*
+ * The price as one bar and the cost as its beginning, equally long in every row: which product leaves much over its cost and which leaves
+ * nothing is seen down the column. No share is written, because none was sent. Without a cost, or in two currencies, the bar is open.
+ */
+function within(row) {
+    const [price, cost] = [Number(row.list_price), Number(row.cost)];
+    if (!hasCost(row) || !(price > 0) || (row.cost_currency ?? row.currency) !== row.currency) return null;
+
+    return Math.min(1, cost / price);
+}
 
 /*
  * Note 6's company label, beside the name rather than in a column of its own — the one list
@@ -126,10 +141,11 @@ const allColumns = computed(() => {
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
         { key: 'brand', label: t('products.brand') },
         { key: 'unit', label: t('products.uom') },
-        { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true, share: priced.value, hue: 'amber' },
+        { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true, ...(costVisible.value ? {} : { share: priced.value, hue: 'amber' }) },
     ];
     if (costVisible.value) {
         list.push({ key: 'cost', label: inCurrency(t('products.cost')), sortable: true, align: 'end', numeric: true });
+        list.push({ key: 'within', label: t('products.within'), width: '24%', beside: true });
     }
     /*
      * Whether a product is in use is a column only while the archived ones are in the list. Without that narrowing the
@@ -197,12 +213,12 @@ watch(() => filters.query, ask, { deep: true });
             :on="on"
             hue="amber"
             :coming="isComing"
-            :exception="{ key: 'unbranded', label: t('products.lenses.unbranded'), held: counts.unbranded, lens: 'unbranded' }"
+            :exception="unbranded"
             :drawn="best.length ? t('records.soldMost', { currency: soldIn }) : null"
             @lens="choose"
         >
             <template v-if="best.length" #drawing><Lanes class="best" :label="t('records.soldMost', { currency: soldIn })" :items="best" :say="short" hue="amber" /></template>
-            <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /></template>
+            <template v-if="best.length && inStock" #second><HeadFigure :label="t('records.onTheShelf')" :metric="inStock" kind="count" /><DotCount v-if="isAvailable(inStock) && on === 'all' && counts.all >= Number(inStock.value)" class="shelf" :count="Number(inStock.value)" :of="counts.all" :lines="6" /></template>
             <template #bar>
                 <FilterBar>
                     <UiField :label="t('app.search')">
@@ -232,7 +248,7 @@ watch(() => filters.query, ask, { deep: true });
                 <template #nothing><NothingFound :narrowed="isNarrowed" :nothing="t('products.empty')" @all="letAll" /></template>
                 <template #cell-name="{ row }">
                     <span class="product">
-                        <Party :name="row.name ?? '—'" hue="amber" icon="products" />
+                        <Party :name="row.name ?? '—'" plain />
                         <!-- `labelled` left on: unlike the other lists this chip has no column
                              heading above it, so it has to name itself to a screen reader. -->
                         <CompanyChip v-if="showCompanyChips && row.company_id" :company-id="row.company_id" size="sm" />
@@ -251,6 +267,9 @@ watch(() => filters.query, ask, { deep: true });
                         :decimals="moneyDecimals(row.cost_currency_decimals, row.currency_decimals)"
                         :show-currency="!pageCurrency || row.cost_currency !== row.currency"
                     />
+                </template>
+                <template #cell-within="{ row }">
+                    <span class="within" :class="{ hatched: within(row) === null, 'within--over': within(row) === 1 }"><i v-if="within(row) !== null" :style="{ inlineSize: `${within(row) * 100}%` }" /><span class="sr-only">{{ within(row) === null ? t('products.costNotRecorded') : t(within(row) === 1 ? 'products.withinOver' : 'products.withinUnder') }}</span></span>
                 </template>
                 <template #cell-active="{ row }">
                     <StatusChip :tone="row.active ? 'positive' : 'neutral'" :label="row.active ? t('app.yes') : t('app.no')" />
@@ -272,9 +291,16 @@ watch(() => filters.query, ask, { deep: true });
     flex-wrap: wrap;
     gap: var(--space-2);
 }
+.shelf { margin-block-start: var(--space-4); }
+@media (max-width: 640px) { .shelf { display: none; } }
 /* On the block of goods the lanes are of the ink that stands on it. */
 .best :deep([class*='hue-']) { --hue: var(--on); --hue-lit: var(--on); --hue-deep: var(--on); }
 .best :deep(.lanes__mark)::after { border-color: var(--on); background: var(--fill-a); }
+/* Goods cost amber, what the price leaves over them violet; a price nobody knows the cost of is hatched. */
+.within { display: block; overflow: hidden; block-size: 14px; min-inline-size: 96px; border-radius: var(--corner-pill); }
+.within:not(.hatched) { background: var(--violet-hue); }
+.within i { display: block; block-size: 100%; border-inline-end: 3px solid var(--tile); background: var(--amber-hue); }
+.within--over i { border: 0; background: var(--coral-hue); }
 .no-cost {
     color: var(--text-muted);
 }

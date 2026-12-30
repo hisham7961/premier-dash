@@ -23,6 +23,8 @@ const props = defineProps({
     entry: { type: Object, required: true },
     label: { type: String, required: true },
     decimals: { type: Number, default: 3 },
+    /** What the page has to say of this plan, in the same line as what the server said of its periods. */
+    more: { type: Array, default: () => [] },
 });
 const { t, locale } = useI18n();
 const opens = useOpenable();
@@ -53,7 +55,7 @@ const versionAt = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budget
 /** The sentence is its own key: two periods approved in the same version say the same and lead to the same place. */
 const versions = computed(() => new Map(props.entry.periods.filter(({ version }) => version && versionAt(version)).map(({ version }) => [versionSaid(version), versionAt(version)])));
 const basis = (metric) => (locale.value === 'ar' ? (metric?.basis_ar ?? metric?.basis) : metric?.basis);
-const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [one.note, one.version ? versionSaid(one.version) : null, basis(one.actual), basis(one.expected_to_date)]).filter(Boolean))]);
+const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [one.note, one.version ? versionSaid(one.version) : null, basis(one.actual), basis(one.expected_to_date)]).concat(props.more).filter(Boolean))]);
 </script>
 
 <template>

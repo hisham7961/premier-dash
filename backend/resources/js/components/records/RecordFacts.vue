@@ -29,7 +29,7 @@ const said = computed(() => props.facts.filter((fact) => fact && ((fact.value !=
 </template>
 
 <style scoped>
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
 .facts > div { min-width: 0; }
 .facts dt { font-size: var(--type-0); color: var(--text-3); }
 .facts dd { margin: 0; font-size: var(--type-1); color: var(--text); overflow-wrap: anywhere; text-align: start; }
