@@ -9,6 +9,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import ChartFrame from './ChartFrame.vue';
 import { isolateFigures } from '../figureText.js';
+import { runs } from '../../lib/bilingual.js';
 import { hueOf, toneOf } from './looks.js';
 import { TIME, move } from '../../lib/motion.js';
 import { usePointer } from './pointer.js';
@@ -19,7 +20,7 @@ import { useWidth } from './width.js';
 const props = defineProps({
     ...frameProps,
     ...figureProps,
-    /** `[{ key, name, across, up, size?, group?, number?, colour?, to? }]` */
+    /** `[{ key, name, across, up, size?, group?, number?, colour?, wide?, to? }]`. `wide` is the width of a body where no figure gives it. */
     items: { type: Array, required: true },
     /** `{ name, kind?, currency?, decimals?, low?, high?, line?, lineName?, write?, tick? }` */
     across: { type: Object, required: true },
@@ -36,7 +37,7 @@ const props = defineProps({
 });
 const at = defineModel('at', { type: Number, default: null });
 const say = useSay(props);
-const { t, tn } = say;
+const { t, tn, locale } = say;
 const [saysAcross, saysUp, saysSize] = ['across', 'up', 'size'].map((side) => useSay(new Proxy({}, { get: (_, key) => props[side]?.[key] ?? ({ decimals: 2, kind: null, currency: null, write: null })[key] })));
 const field = ref(null);
 const width = useWidth(field, 640);
@@ -49,7 +50,7 @@ const SHAPES = ['round', 'square', 'corner'];
 const marks = computed(() => placed.value.map((one, index) => ({ one, index, x: 1 - down(one.across, wide.value), y: down(one.up, tall.value), look: SHAPES[orderOf(one.group) % 3], colour: one.colour ?? (props.groups.length > 1 ? hueOf(orderOf(one.group)) : null), wide: reachOf(one) })));
 const largest = computed(() => Math.max(0, ...props.items.map((one) => known(one.size) ?? 0)));
 /** How wide a body is: its area is its figure, and none is too small to be found. */
-const reachOf = (one) => (one.number ? 26 : !props.size ? 16 : Math.max(9, Math.sqrt((known(one.size) ?? 0) / (largest.value || 1)) * Math.min(76, width.value / 8, props.height / 4)));
+const reachOf = (one) => (one.wide ?? (one.number ? 26 : !props.size ? 16 : Math.max(9, Math.sqrt((known(one.size) ?? 0) / (largest.value || 1)) * Math.min(76, width.value / 8, props.height / 4))));
 /** Names beside the bodies, the largest first, each only where it covers no other name and no other body. */
 const named = computed(() => {
     /* A line across the field runs through no name. */
@@ -76,7 +77,9 @@ const named = computed(() => {
 });
 /** The height the field has, without the axes around it. */
 const field2 = computed(() => Math.max(60, props.height - 92));
-const lines = computed(() => [known(props.across.line) === null ? null : { key: 'x', x: 1 - down(props.across.line, wide.value), name: props.across.lineName }, known(props.up.line) === null ? null : { key: 'y', y: down(props.up.line, tall.value), name: props.up.lineName }].filter(Boolean));
+/** The name of the upright line stands at its head, and at its foot where a body lies on it there. */
+const isCovered = (from, words) => { const wide = wideAs(words ?? '', 6.9) + 12, start = from > 0.7 ? from * width.value - wide : from * width.value; return marks.value.some((mark) => mark.y * field2.value < 24 + mark.wide / 2 && mark.x * width.value + mark.wide / 2 > start && mark.x * width.value - mark.wide / 2 < start + wide); };
+const lines = computed(() => [known(props.across.line) === null ? null : { key: 'x', x: 1 - down(props.across.line, wide.value), name: props.across.lineName, isLow: isCovered(1 - down(props.across.line, wide.value), props.across.lineName) }, known(props.up.line) === null ? null : { key: 'y', y: down(props.up.line, tall.value), name: props.up.lineName }].filter(Boolean));
 const tickOf = (side, value) => (props[side].tick ?? (side === 'up' ? saysUp : saysAcross).tick)(value);
 const written = computed(() => thinned(wide.value.ticks.map((tick) => tickOf('across', tick)), width.value));
 const { at: found, on } = usePointer({
@@ -103,12 +106,12 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
   <ChartFrame v-bind="frameOf(props)" :bare="bare" :legend="legend" :notes="said" :table="table" :height="height" :state="state === 'ready' && marks.length === 0 ? 'empty' : state">
     <!-- The axes of a picture run the same way in every language, and so does it. -->
     <div class="cloud" dir="ltr" :style="{ blockSize: `${height}px`, ...toneOf(hue) }">
-      <p class="cloud__up" aria-hidden="true">{{ isolateFigures(up.name) }}</p>
+      <p class="cloud__up" aria-hidden="true"><bdi :dir="runs(up.name, locale)">{{ isolateFigures(up.name) }}</bdi></p>
       <div class="cloud__axis" aria-hidden="true"><span v-for="tick in tall.ticks" :key="tick"><b :style="{ insetBlockStart: percent(down(tick, tall)) }">{{ tickOf('up', tick) }}</b><i>{{ tickOf('up', tick) }}</i></span></div>
       <div ref="field" class="cloud__field">
         <div aria-hidden="true">
           <i v-for="tick in tall.ticks" :key="`y${tick}`" class="cloud__rule" :style="{ insetBlockStart: percent(down(tick, tall)) }" />
-          <i v-for="line in lines" :key="line.key" :class="`cloud__line is-${line.key}`" :style="line.key === 'x' ? { insetInlineStart: percent(line.x) } : { insetBlockStart: percent(line.y) }"><b v-if="line.name" :class="{ 'is-back': line.key === 'x' && line.x > 0.7 }">{{ isolateFigures(line.name) }}</b></i>
+          <i v-for="line in lines" :key="line.key" :class="`cloud__line is-${line.key}`" :style="line.key === 'x' ? { insetInlineStart: percent(line.x) } : { insetBlockStart: percent(line.y) }"><b v-if="line.name" :class="{ 'is-back': line.key === 'x' && line.x > 0.7, 'is-foot': line.isLow }">{{ isolateFigures(line.name) }}</b></i>
           <i v-for="mark in marks" :key="mark.one.key" class="cloud__mark mk--grow" :data-body="mark.one.key" :class="[`is-${mark.look}`, { 'is-at': mark.index === found, 'is-away': found !== null && mark.index !== found, 'is-plain': !size && !mark.one.number }]" :style="{ '--n': mark.index / 3, insetInlineStart: percent(mark.x), insetBlockStart: percent(mark.y), '--wide': `${mark.wide}px`, ...toneOf(mark.colour) }"><b v-if="mark.one.number">{{ mark.one.number }}</b><span v-else-if="named.has(mark.index)" class="cloud__name" :class="`is-${named.get(mark.index)}`"><bdi>{{ mark.one.name }}</bdi></span></i>
         </div>
         <div v-if="reading" class="cloud__reading mk-says" :class="{ 'is-back': reading.x > 0.5, 'is-low': reading.y > 0.5 }" :style="{ '--x': reading.x, '--y': reading.y }" aria-hidden="true">
@@ -118,7 +121,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
         <div class="cloud__hold" tabindex="0" role="slider" :aria-label="label || title || ''" aria-valuemin="0" :aria-valuemax="marks.length" :aria-valuenow="found === null ? 0 : found + 1" :aria-valuetext="spoken" @pointermove="on.pointermove" @pointerleave="on.pointerleave" @pointerdown="on.pointerdown" @click="on.click" @keydown="on.keydown" />
       </div>
       <p class="cloud__ticks" aria-hidden="true"><template v-for="(tick, index) in wide.ticks" :key="tick"><span v-if="written.has(index)" :style="{ '--x': 1 - down(tick, wide) }">{{ tickOf('across', tick) }}</span></template></p>
-      <p class="cloud__across" aria-hidden="true">{{ isolateFigures(across.name) }}</p>
+      <p class="cloud__across" aria-hidden="true"><bdi :dir="runs(across.name, locale)">{{ isolateFigures(across.name) }}</bdi></p>
     </div>
   </ChartFrame>
 </template>
@@ -139,6 +142,7 @@ const table = computed(() => (props.bare ? null : props.table ?? { head: [t('cha
 .cloud__line b { position: absolute; font-weight: var(--weight-word); color: var(--text-2); white-space: nowrap; }
 .cloud__line.is-x b { inset-block-start: -4px; inset-inline-start: 6px; }
 .cloud__line.is-x b.is-back { inset-inline: auto 6px; }
+.cloud__line.is-x b.is-foot { inset-block: auto 6px; }
 .cloud__line.is-y b { inset-block-end: 3px; inset-inline-end: 0; }
 .cloud__mark { position: absolute; inline-size: var(--wide); block-size: var(--wide); margin: calc(var(--wide) / -2) 0 0 calc(var(--wide) / -2); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 34% 26%, var(--a), var(--b) 62%, var(--c)); box-shadow: 0 0 0 2px var(--behind); font-style: normal; color: var(--ink-b); transition: opacity var(--time-base) var(--spring); }
 .cloud__mark.is-plain { background: var(--b); }

@@ -5,14 +5,15 @@
  * can tell in its place, which is no share of any market.
  */
 import { computed } from 'vue';
-import ChartFigure from '../ChartFigure.vue';
 import DataTable from '../../DataTable.vue';
+import ExplainNotes from '../../ExplainNotes.vue';
 import FigureValue from '../../FigureValue.vue';
 import Tile from '../../layout/Tile.vue';
 import SaidLines from '../SaidLines.vue';
 import ScatterPlot from '../ScatterPlot.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -21,8 +22,11 @@ const props = defineProps({
     part: { type: String, default: 'lead' },
 });
 const { t, locale } = useI18n();
+const narrow = useNarrow('bar');
 const word = (key, values) => t(`strategy.plans.fields.${key}`, values);
 
+/** As many as have room for a name each on the picture, where the window is wide. In a hand each has its number. */
+const MOST_NAMED = 8;
 const points = computed(() => props.drawn.drawn.map((one) => ({ key: one.item_id, name: `${one.name} (${sentenceOf(one.field.label, locale.value)})`, across: one.relative_share, up: one.growth, group: one.is_a_proxy ? 'proxy' : 'published' })));
 const groups = computed(() => ['published', 'proxy'].filter((key) => points.value.some(({ group }) => group === key)).map((key) => ({ key, label: word(key) })));
 const columns = computed(() => [
@@ -46,19 +50,25 @@ const rows = computed(() => props.drawn.instead.rows.map((one, index) => ({
     </DataTable>
   </Tile>
   <div v-else class="fields">
-    <ChartFigure v-if="points.length > 0" :title="word('title')" :says="word('says')" :method="[...sentencesOf(drawn.notes, locale), drawn.lines_are_usual ? word('usualLines') : null].filter(Boolean)">
+    <template v-if="points.length > 0">
+      <p class="fields__none">{{ word('says') }}</p>
       <ScatterPlot
-        :points="points" :groups="groups"
+        :points="points" :groups="groups" :named="!narrow && points.length <= MOST_NAMED" :height="400"
         :across="{ label: word('across'), kind: 'number', min: 0, line: drawn.lines.share, lineLabel: word('shareLine') }"
         :up="{ label: word('up'), kind: 'percent', line: drawn.lines.growth, lineLabel: word('growthLine') }"
       />
-    </ChartFigure>
-    <SaidLines v-if="drawn.refusal" :said="[drawn.refusal, ...drawn.missing]" :title="word('notDrawn')" />
+      <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[...sentencesOf(drawn.notes, locale), drawn.lines_are_usual ? word('usualLines') : null].filter(Boolean)" />
+    </template>
+    <template v-if="drawn.refusal">
+      <p class="fields__first">{{ sentenceOf(drawn.refusal, locale) }}</p>
+      <SaidLines v-if="drawn.missing.length > 0" :said="drawn.missing" />
+    </template>
     <SaidLines v-else-if="drawn.missing.length > 0" :said="drawn.missing" :title="word('missing')" />
   </div>
 </template>
 
 <style scoped>
-.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.fields__first { margin: 0; max-width: 24ch; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
 .fields__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>
