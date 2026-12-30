@@ -63,7 +63,7 @@ const known = computed(() => (Number(props.fact?.coverage ?? 100) < 100 ? shareO
 <style scoped>
 .fact { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
 .fact__value { max-width: 100%; font-size: var(--type-2); line-height: var(--leading-body); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.fact__words, .fact__value :deep(.said) { font-size: var(--type-2); font-weight: 400; color: var(--text); overflow-wrap: anywhere; }
+.fact__words, .fact__value :deep(.said-lines) { font-size: var(--type-2); font-weight: 400; color: var(--text); overflow-wrap: anywhere; }
 .fact__none { font-weight: 400; color: var(--text-3); }
 .fact__why, .fact__known { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

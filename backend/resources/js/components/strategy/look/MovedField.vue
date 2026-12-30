@@ -37,12 +37,12 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
 .moves__name small { display: block; font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-3); }
 .moves strong { font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .moves--one strong { font-size: var(--type-5); }
-.moves__step { grid-column: 1 / -1; display: grid; gap: 5px; }
+.moves__step { grid-column: 1 / -1; display: grid; gap: var(--space-1); }
 /* The figure stands at the end of its own bar, and the longest bar leaves it its room. */
 .moves__step p { display: flex; align-items: center; gap: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .moves__step b { font-size: var(--type-2); font-weight: var(--weight-figure); color: var(--text); }
-.moves__step i { flex: none; inline-size: calc((100% - 8rem) * var(--share)); block-size: 26px; border-radius: 9px; }
-.moves--one .moves__step i { block-size: 44px; border-radius: 14px; }
+.moves__step i { flex: none; inline-size: calc((100% - 8rem) * var(--share)); block-size: 26px; border-radius: var(--corner-mark); }
+.moves--one .moves__step i { block-size: 44px; border-radius: var(--corner-small); }
 .moves .was { box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .moves .is { background: linear-gradient(90deg, var(--sky-deep), var(--sky-lit)); }
 .moves .is-major .is { background: linear-gradient(90deg, var(--coral-deep), var(--coral-lit)); }

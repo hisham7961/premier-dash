@@ -100,6 +100,15 @@ const fields = computed(() => {
     ];
 });
 
+/** What a piece is called where it is acted on: its own words, or the entry or the paper it names. */
+function nameOf(row) {
+    const { transaction: entry, document } = row;
+    const named = row.reference_is_a_number ? (entry && !entry.withheld && entryName(entry)) || (document && !document.withheld && titleOf(document, locale.value)) : null;
+
+    return asWritten(named || row.reference);
+}
+const kindOf = (row) => inOneLine([t(`legal.duty.evidenceKind.${row.kind}`), `${t('legal.duty.evidence.shows')}: ${t(`legal.duty.evidenceShows.${row.shows}`)}`], locale.value);
+
 const recording = ref(false);
 
 /** What the form opens with. A name nobody typed is not offered as one: another paper would keep it. */
@@ -180,7 +189,7 @@ function decide(act, row) {
         </div>
         <p v-if="row.occurred_on" class="piece__on"><span class="quiet">{{ t('legal.duty.evidence.on') }}</span><bdi>{{ formatDate(row.occurred_on, locale) }}</bdi></p>
         <div v-if="mayWrite && actsOn(row).length > 0" class="piece__acts">
-          <UiButton v-for="act in actsOn(row)" :key="act" :variant="act === 'accept' ? 'primary' : 'ghost'" size="sm" @click="decide(act, row)">{{ t(`legal.duty.evidence.${act}`) }}</UiButton>
+          <UiButton v-for="act in actsOn(row)" :key="act" :variant="act === 'accept' ? 'primary' : 'ghost'" size="sm" :aria-label="t('legal.inbox.stepOn', { step: t(`legal.duty.evidence.${act}`), what: nameOf(row) })" @click="decide(act, row)">{{ t(`legal.duty.evidence.${act}`) }}</UiButton>
         </div>
       </li>
     </ul>
@@ -188,6 +197,7 @@ function decide(act, row) {
     <ActForm
       :open="recording"
       :title="t(replacing ? 'legal.duty.evidence.replace' : 'legal.duty.evidence.add')"
+      :about="replacing ? nameOf(replacing) : null"
       :action="t('legal.duty.evidence.save')"
       :body="replacing ? [t('legal.duty.evidence.replaceBody'), loses && t('legal.duty.evidence.replaceLoses')].filter(Boolean).join(' ') : null"
       :fields="fields"
@@ -200,6 +210,8 @@ function decide(act, row) {
       v-if="decision"
       open
       :title="decision.title"
+      :about="nameOf(deciding.row)"
+      :note="kindOf(deciding.row)"
       :action="decision.title"
       :body="decision.body"
       :danger="decision.danger"

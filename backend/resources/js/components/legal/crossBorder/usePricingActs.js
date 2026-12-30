@@ -8,7 +8,7 @@ import { useChoices } from '../../../composables/useChoices.js';
 import { choices as listed } from '../../../lib/legalRisk.js';
 import { PRICING_METHODS } from '../../../lib/crossBorder.js';
 import { agreementName } from '../../../lib/agreements.js';
-import { formatList } from '../../../lib/format.js';
+import { formatDateRange, formatList } from '../../../lib/format.js';
 import { periodText } from '../../../lib/records.js';
 import { saveResponse, tokenOf } from '../../../lib/download.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -30,6 +30,9 @@ export function usePricingActs(dialog, entity) {
 
     /** Which file it is done to, under the name of the act: what was priced and with whom. */
     const its = (paper) => word('titled', { what: word(`category.${paper.category}`), who: asWritten(paper.party?.name ?? t('legal.crossBorder.party.withheld')) });
+
+    /** Over which days, under it: one party has a file for each period. */
+    const over = (paper) => formatDateRange(paper.period_from, paper.period_to, locale.value);
 
     return {
         draft: (period) => dialog.ask(async () => {
@@ -88,6 +91,7 @@ export function usePricingActs(dialog, entity) {
         ask: (paper) => dialog.ask({
             title: t('legal.shared.askApproval'),
             about: its(paper),
+            note: over(paper),
             body: word('askIntro'),
             action: t('legal.shared.ask'),
             send: () => api.workpaperStep(entity.value, paper.id, 'approval-request'),
@@ -96,6 +100,7 @@ export function usePricingActs(dialog, entity) {
         approve: (paper) => dialog.ask({
             title: word('approve'),
             about: its(paper),
+            note: over(paper),
             body: word('approveIntro'),
             action: word('approve'),
             send: () => api.workpaperStep(entity.value, paper.id, 'approval', { approval_id: paper.approval.id }),

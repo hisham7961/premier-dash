@@ -839,6 +839,7 @@ export default {
             addWord: 'Type one and press Enter',
             addAnother: 'Add another',
             change: 'Change',
+            held: 'Written already: {names}.',
             rest: 'Can be added: {names}',
             typeToSearch: 'Type a name or a code',
             needed: 'Still needed: {fields}.',
@@ -5318,6 +5319,7 @@ export default {
                 refused: 'Turned down',
                 taken_back: 'Taken back',
             },
+            waited: { title: 'How long they have waited', day: 'Less than a day', week: '1 to 7 days', month: '8 to 30 days', older: 'More than 30 days' },
             // What the list of requests says of each one.
             forYou: 'For you to decide',
             forOthers: 'For somebody else to decide',
@@ -7494,6 +7496,7 @@ export default {
             duty: 'Duty',
             due: 'Due',
             statusLabel: 'Status',
+            periodBegins: 'Its period begins',
             restsOn: 'Rests on',
             heldBy: 'Held by',
             givenBy: 'Given by {name} on {date}',
@@ -8860,6 +8863,7 @@ export default {
         everybody: {
             title: 'Everybody’s work',
             subtitle: 'Who has each piece of work and by when, and what nobody has yet.',
+            eachBox: { one: 'Each box is one piece of work', other: 'Each box stands for {n} pieces of work' },
             stillToDo: 'Still to do',
             count: {
                 unassigned: { one: '1 is with nobody', other: '{n} are with nobody' },

@@ -51,10 +51,15 @@ const empty = (field) => (LISTS.includes(field.type) ? [] : '');
 const twoOf = (field) => [field.key, `${field.key}_ar`];
 const unsaid = (value) => value === '' || value === null || value === undefined;
 
+/** A stored figure without the noughts behind its last place that nobody would write: `18.000000` is 18 and `22.500000` is 22.5. */
+const written = (value) => (/^[+-]?\d+\.\d+$/.test(String(value).trim()) ? String(value).trim().replace(/\.?0+$/, '') : value);
+
 /** A stored value as its box shows it. */
 const boxed = {
     yes_no: (value) => (value ? 'yes' : 'no'),
     share: (value) => String(Math.round(Number(value) * 1e6) / 1e4),
+    number: written,
+    percent: written,
 };
 
 /** What the boxes hold when the form opens. `held` is what is already known, by key. */
@@ -117,9 +122,8 @@ export const stillNeeded = (fields, values, inEnglish = null) => shownFields(fie
 /** One value as it is compared: `1000`, `"1000.000"` and `1000.0` are one amount. */
 function plainly(value) {
     if (Array.isArray(value)) return [...value].map(String).sort().join();
-    const said = String(value ?? '').trim();
 
-    return /^[+-]?\d+\.\d+$/.test(said) ? said.replace(/\.?0+$/, '') : said;
+    return String(written(value ?? '')).trim();
 }
 
 /** What of a body differs from what the form opened with, for a request that leaves the rest as it is. */
@@ -143,7 +147,8 @@ export function sendable(fields, values, held = {}) {
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
         else if (field.type === 'password' || field.type === 'kept') put(field.key, value);
         else if (field.type === 'code') put(field.key, plainNumber(value));
-        else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
+        // One that nobody touched goes back as it came, with every place the server keeps of it.
+        else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(!unsaid(held[field.key]) && value === written(held[field.key]) ? held[field.key] : value));
         else if (field.type === 'share') put(field.key, partOfOne(plainNumber(value)));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
         else if (LISTS.includes(field.type)) {

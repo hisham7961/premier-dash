@@ -21,7 +21,7 @@ const all = computed(() => Array.from({ length: count.value }, (_, i) => Math.mi
 
 <style scoped>
 .units { display: flex; gap: var(--space-2); block-size: var(--units, 72px); }
-.unit { flex: 1; min-width: 0; border-radius: 15px; overflow: hidden; animation: up var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
+.unit { flex: 1; min-width: 0; border-radius: var(--corner-small); overflow: hidden; animation: up var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
 @keyframes up { from { opacity: 0; transform: translateY(12px); } }
 .unit__rest { opacity: 0.5; }
 .unit__full { fill: var(--hue); }

@@ -64,7 +64,7 @@ const says = computed(() => (company.value === null ? null : [
 
 <template>
   <LegalPage :title="title" :whose="says ?? false">
-    <div v-if="company" class="company__state">
+    <template v-if="company" #way>
       <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
       <AskButton kind="legal_entity" :id="company.id" :label="title" />
@@ -72,7 +72,7 @@ const says = computed(() => (company.value === null ? null : [
         <OpenableLink v-if="!auth.isFromOutside && company.kind !== 'planned'" :to="{ name: 'legal.entity-day', params: { entity: company.id } }">{{ t('legal.onADay.link') }}</OpenableLink>
         <OpenableLink v-for="[name, words] in WAYS" :key="name" :to="{ name, ...(name.startsWith('legal.entity-') ? { params: { entity: company.id } } : { query: { entity: company.id } }) }">{{ t(words) }}</OpenableLink>
       </span>
-    </div>
+    </template>
     <CompanyHere>
       <ModuleTabs :tabs="tabs" :label="title" />
       <ResourceState v-if="isOnRecord" :resource="held" :rows="8"><component :is="PARTS[part]" :key="entityId" /></ResourceState>
@@ -83,7 +83,6 @@ const says = computed(() => (company.value === null ? null : [
 </template>
 
 <style scoped>
-.company__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .company__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-inline-start: auto; font-size: var(--type-1); font-weight: var(--weight-word); }
 .company__links a { min-block-size: 32px; align-content: center; color: var(--text-2); text-decoration: none; }
 .company__links a:hover { color: var(--text); text-decoration: underline; }

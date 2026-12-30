@@ -51,18 +51,18 @@ const ends = computed(() => (props.days.length > 0 ? [formatNumber(1, { locale: 
 
 <style scoped>
 .room { display: grid; gap: var(--space-3); margin: auto 0 0; padding-block-start: var(--space-4); min-width: 0; direction: ltr; }
-.room__whole { display: flex; gap: 3px; block-size: clamp(56px, 7vw, 88px); }
-.room__whole i { flex: none; min-inline-size: 5px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--rest-lit); }
+.room__whole { display: flex; gap: var(--space-1); block-size: clamp(56px, 7vw, 88px); }
+.room__whole i { flex: none; min-inline-size: 5px; border-radius: var(--corner-mark); box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .room__whole .is-due { background: repeating-linear-gradient(135deg, var(--azure-hue) 0 2px, transparent 2px 6px); box-shadow: none; }
-.room__whole .is-left { flex: 1 1 0; min-inline-size: 0; border-radius: 6px 22px 22px 6px; background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); box-shadow: none; }
-.room__whole.is-shut { border-radius: 22px; background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
-.room__whole.is-open { border-radius: 22px; background: linear-gradient(90deg, var(--azure-deep), transparent); }
+.room__whole .is-left { flex: 1 1 0; min-inline-size: 0; border-radius: var(--corner-mark) var(--corner-inner) var(--corner-inner) var(--corner-mark); background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); box-shadow: none; }
+.room__whole.is-shut { border-radius: var(--corner-inner); background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
+.room__whole.is-open { border-radius: var(--corner-inner); background: linear-gradient(90deg, var(--azure-deep), transparent); }
 .room__title { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-2); text-align: start; }
 [dir='rtl'] .room__title { direction: rtl; }
 .room ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .room li { flex: 1 1 0; min-inline-size: 0; }
 .room__column { display: flex; align-items: flex-end; block-size: 56px; border-block-end: 2px solid var(--rest-lit); }
-.room__column i { display: block; inline-size: 100%; max-inline-size: 16px; margin-inline: auto; border-radius: 4px 4px 0 0; background: var(--azure-hue); }
+.room__column i { display: block; inline-size: 100%; max-inline-size: 16px; margin-inline: auto; border-radius: var(--corner-mark) var(--corner-mark) 0 0; background: var(--azure-hue); }
 .room li b { display: grid; place-items: center; block-size: 26px; }
 .room li b i { display: block; border-radius: 50%; background: var(--sky-hue); }
 .room ol:not(.has-cost) li b { border-block-end: 2px solid var(--rest-lit); }

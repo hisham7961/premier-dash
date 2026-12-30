@@ -17,11 +17,12 @@
  * something about, with the press that turns the register into them. A lens is a narrowing the server itself knows; one
  * whose count nobody can state honestly carries none rather than a guess.
  *
- * A list opens in one of four ways (`opening`), by what it is asked for:
+ * A list opens in one of five ways (`opening`), by what it is asked for:
  *
  *     corner   the count, the drawing beside it, a `second` figure at the end and the exception gripping into the corner under it
  *     across   the figures in one line with the exception in the corner above, and under them one drawing over the whole width
  *     blocks   no great drawing: the `second` figure is a block of its matter, beside it the count and what it is made of, then the exception
+ *     band     nothing to draw: the count and what narrows the list stand on one low piece, and the rows begin under it
  *     line     no piece at all: another piece of the page leads already, so the name and the count stand in one line over the bar
  *
  * The drawing is made of the list's own figures (`records/Horizon`, `records/PartsBand`, `records/Shelves`): pressed, they narrow the register
@@ -39,6 +40,7 @@ import { computed, ref, useId, useSlots } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
+import RegisterNarrow from './RegisterNarrow.vue';
 import UiIcon from '../UiIcon.vue';
 import { useGripping } from '../../composables/useGripping.js';
 import { useI18n } from '../../i18n/index.js';
@@ -60,7 +62,7 @@ const props = defineProps({
     exception: { type: Object, default: null },
     /** The matter of the leading piece: black, unless a page has one block of colour lead (customers: orchid). */
     hue: { type: String, default: 'ink' },
-    /** `corner`, `across`, `blocks` or `line`: how the head is laid out. */
+    /** `corner`, `across`, `blocks`, `band` or `line`: how the head is laid out. */
     opening: { type: String, default: 'corner' },
     /** The matter of the second figure where it is a block of its own. */
     secondHue: { type: String, default: 'azure' },
@@ -89,8 +91,10 @@ const slots = useSlots();
 /** Narrowed to nothing: the drawing would speak of rows that are not here. */
 const isNone = computed(() => props.held === 0);
 const isBlocks = computed(() => props.opening === 'blocks');
+const isBand = computed(() => props.opening === 'band');
+const narrows = () => props.lenses.length > 0 || Boolean(slots.bar || slots.views);
 /* Asked while drawing: what stands in the slots of a page may come and go with its answers. */
-const isTall = () => !isNone.value && !isBlocks.value && Boolean(slots.drawing || props.coming);
+const isTall = () => !isNone.value && !isBlocks.value && !isBand.value && Boolean(slots.drawing || props.coming);
 const isCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
 /** The place of the exception, kept while its count is on its way. */
 const isAwaited = computed(() => props.exception !== null && !isCounted.value && props.coming);
@@ -118,7 +122,7 @@ const BUTTON = [64, 64];
       <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
       <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
-    <header v-else ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
+    <header v-else ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited }]">
       <Piece v-if="isBlocks && hasSecond()" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
       <Piece :hue="hue" class="reg__lead" :grips="grips() ? { [opening === 'across' ? 'te' : 'be']: CORNER } : {}">
         <div class="reg__held">
@@ -134,6 +138,10 @@ const BUTTON = [64, 64];
           <p v-if="drawn" class="reg__drawn">{{ drawn }}</p>
           <slot name="drawing"><span class="reg__bed" aria-hidden="true" /></slot>
         </div>
+        <RegisterNarrow v-if="isBand && narrows()" class="reg__narrow" :label="label" :lenses="lenses" :on="on" @lens="emit('lens', $event)">
+          <template v-if="$slots.views" #views><slot name="views" /></template>
+          <template v-if="$slots.bar" #bar><slot name="bar" /></template>
+        </RegisterNarrow>
         <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
         <button v-if="folds()" type="button" class="reg__show" :aria-expanded="isDrawn" :aria-controls="`${id}drawing`" :aria-label="t('records.drawing')" @click="isDrawn = !isDrawn"><UiIcon name="statistics" :size="20" /></button>
       </Piece>
@@ -156,17 +164,10 @@ const BUTTON = [64, 64];
       <div v-else-if="isAwaited && !isNone" class="reg__wait" aria-hidden="true"><Piece class="reg__block"><span class="reg__noun">{{ exception.label }}</span><span class="reg__coming" /></Piece></div>
     </header>
 
-    <div v-if="lenses.length > 0 || $slots.bar || $slots.views" class="reg__narrow">
-      <slot name="views" />
-      <div v-if="lenses.length > 0" class="reg__lenses" role="group" :aria-label="label">
-        <button
-          v-for="lens in lenses" :key="lens.key" type="button" class="reg__lens"
-          :class="{ 'reg__lens--on': lens.key === on }" :aria-pressed="lens.key === on"
-          @click="emit('lens', lens.key)"
-        >{{ lens.label }}{{ ' ' }}<span v-if="lens.held !== null && lens.held !== undefined" class="reg__many"><FigureText :value="lens.held" kind="count" /></span></button>
-      </div>
-      <div v-if="$slots.bar" class="reg__bar"><slot name="bar" /></div>
-    </div>
+    <RegisterNarrow v-if="!isBand && narrows()" :label="label" :lenses="lenses" :on="on" @lens="emit('lens', $event)">
+      <template v-if="$slots.views" #views><slot name="views" /></template>
+      <template v-if="$slots.bar" #bar><slot name="bar" /></template>
+    </RegisterNarrow>
 
     <div class="reg__rows"><slot /></div>
     <footer v-if="$slots.foot" class="reg__foot"><slot name="foot" /></footer>
@@ -266,13 +267,12 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__head--blocks:not(.is-wide) .reg__notes { margin-block: var(--space-2) var(--space-3); }
 .reg__head--blocks:not(.is-wide) .reg__wait { flex: 1 1 100%; }
 
-.reg__narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.reg__lenses { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; padding: var(--space-1); border-radius: var(--corner-tile); background: var(--tile); }
-.reg__lens { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); font-weight: var(--weight-word); cursor: pointer; transition: background-color var(--time-quick) var(--spring), color var(--time-quick) var(--spring); }
-.reg__lens:hover { background: var(--up); color: var(--text); }
-.reg__lens--on, .reg__lens--on:hover { background: var(--bone); color: var(--on-bone); font-weight: var(--weight-name); }
-.reg__many { font-size: var(--type-0); opacity: 0.8; }
-.reg__bar { flex: 1 1 var(--bar-least, 26rem); min-width: 0; }
+/* What narrows the list stands on the head itself, over the list it opens its fields upon. */
+.reg__head--band { z-index: 2; }
+.reg__head--band .reg__lead { --control-ground: var(--control); align-items: center; padding-block: var(--space-4); }
+.reg__head--band .reg__held { flex: 0 1 auto; min-inline-size: min(100%, 11rem); }
+.reg__narrow { flex: 1 1 30rem; min-width: 0; }
+.reg__head--band .reg__acts { margin-inline-start: 0; }
 
 /* A table, or anything else that is not a list beside its record, lies on one panel. */
 .reg__rows { min-width: 0; overflow: clip; border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
@@ -307,7 +307,5 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
     .reg__head .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-4); min-block-size: 56px; padding: var(--space-1) var(--space-4); }
     .reg__count--wait { order: -1; font-size: var(--type-5); }
     .reg__on--in { inline-size: 40px; block-size: 40px; }
-    .reg__lenses { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-inline-size: 100%; }
-    .reg__lens { flex: none; }
 }
 </style>

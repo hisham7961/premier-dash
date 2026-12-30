@@ -11,3 +11,5 @@ What to watch:
 - What has been blacked out stays so wherever it is drawn; what somebody may not see is not named.
 - The room of papers says who may see what until when, and who did. An act that cannot be taken back (a paper sent out, an access given, a company closed) says what follows beside its button and asks once.
 - No right, no wall between companies, no reading and no step of approval changes.
+
+Half empty at 1440 or 1920 (`look/room` over the whole release, how much of the piece holds nothing): `legal.documents` "All documents" 62% of 1680×292 ink; `legal.settings` "وتيرة الفحص" 59% of 545×257 sky. A piece is as large as what it says, or it says more: a drawing of its own rows, or it stands beside another.

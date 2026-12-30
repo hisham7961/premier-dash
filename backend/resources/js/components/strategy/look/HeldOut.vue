@@ -34,7 +34,7 @@ defineProps({ kinds: { type: Array, required: true } });
 .left ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .left li { display: grid; justify-items: start; gap: var(--space-3); }
 .left__says { min-inline-size: 0; }
-.left strong { display: inline-block; max-inline-size: 100%; padding: 3px 14px; border-radius: 10px; background: repeating-linear-gradient(135deg, var(--ring-rest) 0 4px, transparent 4px 10px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.left strong { display: inline-block; max-inline-size: 100%; padding: var(--space-1) var(--space-3); border-radius: var(--corner-small); background: repeating-linear-gradient(135deg, var(--ring-rest) 0 4px, transparent 4px 10px); box-shadow: inset 0 0 0 1.5px var(--rest-lit); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .left p { margin: var(--space-2) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .left small { font-size: var(--type-1); color: var(--text-3); }
 </style>
