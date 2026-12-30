@@ -260,6 +260,38 @@ export function formsOf(records) {
     return forms;
 }
 
+const companiesIn = (to) => [...to.matchAll(/companies\[\]=(\d+)/g)].map(([, id]) => id).join();
+
+/**
+ * A record as if nobody had switched the companies on the way through it. Which of them a walk chose, and after which press, is its own
+ * matter and not the page's: the requests after the switch carry those that were chosen, and here those the page was opened with.
+ * One that carries any others stays as it was sent. In the release that is held against the other (`isHeld`) what the switch itself
+ * brings for the companies from before it is told apart, so that a page that does not follow the switch is found.
+ */
+export function asFirstScoped(record, { isHeld = false } = {}) {
+    const isSwitch = (one) => one.method === 'PUT' && one.to.split('?')[0] === '/companies/selection';
+    if (!(record.presses ?? []).some(({ asks = [] }) => asks.some(isSwitch))) return record;
+    const first = (record.asks ?? []).map(({ to }) => companiesIn(to)).find(Boolean) ?? null;
+    const own = (first ?? '').split(',').map((id) => `companies[]=${id}`).join('&');
+    let chosen = null;
+
+    return { ...record, presses: record.presses.map((press) => {
+        let isSwitched = false;
+
+        return { ...press, asks: (press.asks ?? []).map((one) => {
+            if (isSwitch(one)) {
+                [chosen, isSwitched] = [[...(one.sent ?? '').matchAll(/\d+/g)].join(), true];
+                return { ...one, sent: 'the companies that were pressed' };
+            }
+            if (!first || !chosen || chosen === first) return one;
+            const asked = companiesIn(one.to);
+            if (asked === chosen) return { ...one, to: one.to.replace(/companies\[\]=\d+(?:&companies\[\]=\d+)*/, own) };
+
+            return isHeld && isSwitched && asked === first ? { ...one, to: `${one.to} (of the companies from before the switch)` } : one;
+        }) };
+    }) };
+}
+
 const isRead = (one) => one.method === 'GET' || /\/query$/.test(one.to.split('?')[0]);
 
 /** The requests: how often each is made as a page opens, and which are made at all by what is pressed in it. */
