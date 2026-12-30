@@ -19,6 +19,7 @@ import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWriting } from '../../../composables/useTalk.js';
 
@@ -43,6 +44,7 @@ const isNarrowed = computed(() => narrowed.value !== null || filters.value.kind 
 /* The open one has an address of its own, `/workforce/messages/8`, and the list stands beside it there as well. */
 const route = useRoute();
 const router = useRouter();
+const opens = useOpenable();
 const word2 = (key) => t(`workforce.talk.message.${key}`);
 const open = computed(() => (route.params.message ? Number(route.params.message) : null));
 /** What is not read yet or asks for a decision comes first; one that is opened by its address and is in no box of this page stands over them. */
@@ -52,7 +54,7 @@ const shown = computed(() => {
 
     return open.value === null || all.some(({ id }) => id === open.value) ? all : [{ id: open.value, isElsewhere: true, words: null }, ...all];
 });
-const choose = (id) => router.push({ path: id === null ? '/workforce/messages' : `/workforce/messages/${id}`, query: route.query });
+const choose = (id) => { const to = opens(id === null ? '/workforce/messages' : `/workforce/messages/${id}`); if (to) router.push({ path: to, query: route.query }); };
 const dialog = useDialog(() => list.resource.load());
 const write = useWriting();
 </script>
