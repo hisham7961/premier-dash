@@ -97,12 +97,11 @@ const show = (day) => document.getElementById(`day-${day}`)?.scrollIntoView({ bl
 <style scoped>
 .lead { container-type: inline-size; display: grid; gap: var(--space-4) var(--space-6); }
 .lead p, .kept, .line p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
-.last .last__side { font-weight: var(--weight-name); color: var(--hue-ink); }
+.last .last__side { margin-block-end: var(--space-1); font-weight: var(--weight-name); color: var(--hue-ink); }
 .last .last__says { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .kept { margin-block-start: var(--space-4); }
 .days { container-type: inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
 .days__one { display: grid; gap: var(--space-3) var(--space-6); padding-block: var(--space-4); scroll-margin-block-start: var(--frame-bar); }
-.days__one + .days__one { border-block-start: 1px solid var(--line); }
 .days h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .side { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
 .side:empty { display: none; }

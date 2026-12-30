@@ -30,7 +30,7 @@ const parts = computed(() => [
 </script>
 
 <template>
-  <Story>
+  <Story within>
     <StoryPart v-for="part in parts" :key="part.key" :title="part.name" :hue="part.remarks.length > 0 ? 'sky' : 'teal'" :open="part.remarks.length === 0">
       <UiButton v-if="part.writable" size="sm" class="record" :aria-label="t('legal.expansion.next.recordFor', { place: part.name })" @click="emit('record', part.key)">{{ t('legal.expansion.record') }}</UiButton>
       <NextSteps v-if="part.remarks.length > 0" :remarks="part.remarks" :company="company" />
