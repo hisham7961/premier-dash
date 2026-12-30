@@ -94,5 +94,7 @@ const axisOf = (axis, side) => ({ name: axis.label, kind: axis.kind, low: startO
 .scatter__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 /* The number of the mark hangs before the name, on every line of it; one that is not drawn keeps the place empty. */
 .scatter__name { display: inline-grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
+/* A name of the other script begins at the edge every other name begins at. */
+.scatter__name bdi { text-align: -webkit-match-parent; text-align: match-parent; }
 .scatter__number { font-weight: var(--weight-name); color: var(--text-3); }
 </style>

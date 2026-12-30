@@ -45,13 +45,16 @@ const groups = computed(() => {
         all.set(key, { key, state: one.state, why, lines: [...(all.get(key)?.lines ?? []), line] });
     });
 
-    return [...all.values()];
+    // What is missing or old comes before what is all there: it is why somebody looks here.
+    const weight = ({ state }) => ['act', 'watch', 'unknown', 'good'].indexOf(CARRIES[state] ?? 'unknown');
+
+    return [...all.values()].sort((one, other) => weight(one) - weight(other));
 });
 </script>
 
 <template>
   <ul class="sources">
-    <li v-for="group in groups" :key="group.key" class="source">
+    <li v-for="group in groups" :key="group.key" class="source" :class="{ 'source--many': group.lines.length > 2 }">
       <p class="source__head"><StatusChip :tone="chipOf(CARRIES[group.state])" :label="t(`enterprise.ground.covered.${group.state}`)" /><b v-if="group.lines.length > 1" class="num">{{ formatNumber(group.lines.length, { locale }) }}</b><span v-if="group.why">{{ isolateFigures(group.why) }}</span></p>
       <ul class="source__names">
         <li v-for="one in group.lines" :key="one.id">
@@ -65,8 +68,10 @@ const groups = computed(() => {
 
 <style scoped>
 .sources, .source__names { margin: 0; padding: 0; list-style: none; }
-.source { padding-block: var(--space-5) 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.source:first-child { padding-block-start: 0; }
+/* Where there is room the kinds of standing stand beside each other; one that holds many has the width. */
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-5); }
+.source--many { grid-column: 1 / -1; }
+.source { font-size: var(--type-1); line-height: var(--leading-body); }
 .source p { margin: 0; }
 .source__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--text-2); }
 .source__head b { font-weight: var(--weight-figure); color: var(--text); }
