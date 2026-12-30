@@ -50,7 +50,7 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
 
 <template>
   <div class="list">
-    <SearchField id="office-people" v-model="term" class="list__search" :label="word('search')" />
+    <div class="list__head"><SearchField id="office-people" v-model="term" class="list__search" :label="word('search')" /><slot /></div>
     <template v-if="isNarrow">
       <FirstFew v-if="found.length > 0" v-slot="{ rows: some }" :rows="found" :most="15">
         <ul class="each" :aria-label="t('workforce.office.list.name')">
@@ -96,7 +96,8 @@ const columns = computed(() => ['who', 'state', 'doing', 'place', 'since'].map((
 
 <style scoped>
 .list { display: grid; gap: var(--space-3); min-width: 0; }
-.list__search { max-width: 420px; }
+.list__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-3); }
+.list__search { flex: 1 1 260px; max-width: 420px; }
 .list__who { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-1) var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); font: inherit; text-align: start; color: inherit; background: none; border: 0; border-radius: var(--corner-inner); cursor: pointer; }
 .list__who:hover, .list__who--chosen { background: var(--hq-tint); }
 .list__who:focus-visible { outline: 2px solid var(--hq-lead); outline-offset: 0; }

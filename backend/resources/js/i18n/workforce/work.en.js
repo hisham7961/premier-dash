@@ -37,7 +37,7 @@ export default {
     order: {
         notThere: 'This work is not here', notThereBody: 'It belongs to another office, or it is not open to you.', closed: 'This work is about a record that is not open to you. How it stands is shown, and what it says is not.',
         stands: 'Where it stands', steps: 'What was done and what comes', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
-        around: 'Work it belongs with', aim: 'What was asked', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
+        around: 'Work it belongs with', aim: 'What was asked', stated: 'How it was given', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
         stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
     },
     hold: { by: '{name} stopped it on {when}', since: 'Held since {when}', reaches: 'What is held: {what}', why: 'Why:', there: 'See the hold and lift it' },

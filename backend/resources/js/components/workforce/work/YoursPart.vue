@@ -1,57 +1,52 @@
 <script setup>
 /*
- * What waits for the reader in this office, by what is asked of them: how many of each, the first on the signal with
- * the way to do it, and beside it every one of them behind the name of what it asks. Nothing waiting is one line.
+ * What waits for the reader's word in this office, all of it on the one lime of the page: by what is asked, how many of each and every one of
+ * them with its act; the first act is the button. Where nothing waits that is one line and no lime.
  */
 import { computed } from 'vue';
-import FoldedPart from '../../legal/FoldedPart.vue';
 import LineRows from '../shared/LineRows.vue';
-import NeedsYou from '../../layout/NeedsYou.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
+import Tile from '../../layout/Tile.vue';
 import WayTo from '../shared/WayTo.vue';
 import WorkRow from './WorkRow.vue';
-import { inLocale } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
-import { rowOf } from '../../../lib/workforce/work.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({
-    /** `[{ what, label, label_ar, total, rows }]`, the most pressing first. */
+defineProps({
+    /** Those of `yours` that ask something, `[{ what, label, label_ar, total, rows }]`, the most pressing first. */
     groups: { type: Array, required: true },
+    grips: { type: Object, default: () => ({}) },
 });
 
-const { t, tn, locale } = useI18n();
-const waiting = computed(() => props.groups.filter(({ total }) => total > 0));
-/** What the reader does already is no question to them: it stands beside what waits. */
-const ASKS = ['asks_you', 'to_approve', 'to_review'];
-const items = computed(() => waiting.value.filter(({ what }) => ASKS.includes(what)).map((group) => {
-    const order = group.rows[0] ? rowOf(group.rows[0], (key) => t(`workforce.work.${key}`)) : null;
-
-    return { key: group.what, kind: inLocale(group, 'label', locale.value), figure: { metric: { value: group.total, state: 'ok' }, kind: 'count' }, title: order && inLocale(order, 'title', locale.value), to: order?.to ?? null };
-}));
+const { t, locale } = useI18n();
 const act = (what) => t(`workforce.work.yours.act.${what}`);
+/** Its heading says how all of them stand and why they wait. */
+const SAID = { stage: true, why: true };
+const none = computed(() => t('workforce.work.yours.none'));
 </script>
 
 <template>
-  <div class="yours" :class="{ 'yours--two': waiting.length > 0 }">
-    <NeedsYou :title="t('workforce.work.yours.title')" :items="items" :nothing="t('workforce.work.yours.none')">
-      <template #acts="{ item }"><WayTo v-if="item.to" :aria-label="`${act(item.key)}: ${item.title}`" :to="item.to">{{ act(item.key) }}</WayTo></template>
-    </NeedsYou>
-    <div v-if="waiting.length > 0" class="yours__all">
-      <FoldedPart v-for="(group, at) in waiting" :key="group.what" :label="inLocale(group, 'label', locale)" :says="formatNumber(group.total, { locale })" :open="at === 0">
-        <LineRows :label="inLocale(group, 'label', locale)">
-          <WorkRow v-for="row in group.rows" :key="row.id" v-slot="{ order }" :row="row" :own="group.what === 'yours'">
-            <OpenableLink v-if="order.to && ASKS.includes(group.what)" class="yours__act" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</OpenableLink>
-          </WorkRow>
-        </LineRows>
-        <OpenableLink v-if="group.what === 'yours' && group.total > group.rows.length" class="yours__act" to="/workforce/work?as=list&who=me">{{ tn('workforce.work.yours.all', group.total) }}</OpenableLink>
-      </FoldedPart>
+  <Tile class="yours" :title="t('workforce.work.yours.title')" :rank="groups.length > 0 ? 'signal' : null" :grips="grips">
+    <p v-if="groups.length === 0" class="yours__none">{{ none }}</p>
+    <div v-for="(group, at) in groups" :key="group.what" class="yours__of">
+      <h3><strong class="num">{{ formatNumber(group.total, { locale }) }}</strong>{{ ' ' }}<span>{{ inLocale(group, 'label', locale) }}</span></h3>
+      <LineRows :label="inLocale(group, 'label', locale)">
+        <WorkRow v-for="(row, n) in group.rows" :key="row.id" :row="row" :usual="SAID">
+          <template #acts="{ order }">
+            <WayTo v-if="order.to && at + n === 0" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</WayTo>
+            <OpenableLink v-else-if="order.to" class="yours__act" :to="order.to" :aria-label="`${act(group.what)}: ${order.title}`">{{ act(group.what) }}</OpenableLink>
+          </template>
+        </WorkRow>
+      </LineRows>
     </div>
-  </div>
+  </Tile>
 </template>
 
 <style scoped>
-.yours, .yours__all { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; }
-.yours__act { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font-size: var(--type-1); font-weight: 500; text-decoration-line: underline; }
-@media (min-width: 1000px) { .yours--two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.yours__none { margin: 0; color: var(--text-2); }
+.yours__of + .yours__of { margin-block-start: var(--space-3); }
+.yours__of h3 { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.yours__of h3 strong { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.yours__act { display: inline-flex; align-items: center; min-height: 32px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-name); text-decoration-line: underline; }
 </style>

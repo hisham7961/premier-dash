@@ -93,7 +93,7 @@ const agrees = computed(() => word(props.session.do_they_disagree === null ? 'ca
 .sides dt { font-size: var(--type-2); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .sides dt.is-for { font-size: var(--type-3); font-weight: var(--weight-lead); }
 .sides dd { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0 0; }
-.sides dd span { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: color-mix(in srgb, currentColor 14%, transparent); font-size: var(--type-1); }
+.sides dd span { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); font-size: var(--type-1); }
 .voices { display: grid; grid-template-columns: minmax(0, 1fr); }
 .voice { padding-block: var(--space-1); border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .voice:first-child { border: 0; }

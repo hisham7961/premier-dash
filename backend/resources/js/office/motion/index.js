@@ -124,7 +124,12 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
         }
     };
 
-    const tellBusy = () => stage.busy('motion', Boolean(world) && (crowd.busy || errands.busy || (motion === 'full' && drawn.size > 0)));
+    /** `walks` beside `motion` tells that it is more than breathing: the picture may rest between two of those that only breathe. */
+    const tellBusy = () => {
+        const walks = Boolean(world) && Boolean(crowd.busy || errands.busy);
+        stage.busy('walks', walks);
+        stage.busy('motion', walks || (Boolean(world) && motion === 'full' && drawn.size > 0));
+    };
 
     const load = async (one, figure) => {
         const puppet = await cast.puppet(figure.look, figure.being, figure.id);
@@ -292,6 +297,7 @@ export function createMotion({ stage, cast, motion = 'full', onReady, onLoading 
             light('work', new Set());
             light('meeting', new Set());
             stage.busy('motion', false);
+            stage.busy('walks', false);
             stage.busy('voice', false);
             for (const id of [...people.keys()]) remove(id);
         },

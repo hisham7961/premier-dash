@@ -9,7 +9,9 @@ import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import WorkRow from './WorkRow.vue';
-import WorkforceRegion from '../WorkforceRegion.vue';
+import NothingYet from '../../legal/NothingYet.vue';
+import Register from '../../layout/Register.vue';
+import ResourceState from '../../ResourceState.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { FROM, PARTS } from '../../../lib/workforce/work.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -38,18 +40,22 @@ const showAll = () => set({ part: null, from: null, who: null, q: null });
 </script>
 
 <template>
-  <FilterBar :hidden="['from', 'sort'].filter((name) => filters[name] !== '').length">
-    <SearchField id="work-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
-    <UiField :label="word('part')" for-id="work-part"><UiSelect id="work-part" :model-value="filters.part" :options="parts" @update:model-value="set({ part: $event })" /></UiField>
-    <UiField :label="word('who')" for-id="work-who"><UiSelect id="work-who" :model-value="filters.who" :options="who" @update:model-value="set({ who: $event })" /></UiField>
-    <template #more>
-      <UiField :label="word('from')" for-id="work-from"><UiSelect id="work-from" :model-value="filters.from" :options="from" @update:model-value="set({ from: $event })" /></UiField>
-      <UiField :label="word('sort')" for-id="work-sort"><UiSelect id="work-sort" :model-value="filters.sort" :options="sorts" @update:model-value="set({ sort: $event })" /></UiField>
+  <Register opening="band" :label="word('title')" :noun="word('title')" :held="meta?.total ?? null">
+    <template #bar>
+      <FilterBar :hidden="['from', 'sort'].filter((name) => filters[name] !== '').length">
+        <SearchField id="work-q" :model-value="filters.q" :label="word('find')" @update:model-value="set({ q: $event })" />
+        <UiField :label="word('part')" for-id="work-part"><UiSelect id="work-part" :model-value="filters.part" :options="parts" @update:model-value="set({ part: $event })" /></UiField>
+        <UiField :label="word('who')" for-id="work-who"><UiSelect id="work-who" :model-value="filters.who" :options="who" @update:model-value="set({ who: $event })" /></UiField>
+        <template #more>
+          <UiField :label="word('from')" for-id="work-from"><UiSelect id="work-from" :model-value="filters.from" :options="from" @update:model-value="set({ from: $event })" /></UiField>
+          <UiField :label="word('sort')" for-id="work-sort"><UiSelect id="work-sort" :model-value="filters.sort" :options="sorts" @update:model-value="set({ sort: $event })" /></UiField>
+        </template>
+      </FilterBar>
     </template>
-  </FilterBar>
-  <WorkforceRegion quiet :title="word('title')" :resource="resource" :rows="8" :is-empty="(answer) => answer.data.length === 0" :empty="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')">
-    <LineRows><WorkRow v-for="row in rows" :key="row.id" :row="row" /></LineRows>
-    <TablePager v-if="meta && meta.total > 25" :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
-    <template #empty><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></template>
-  </WorkforceRegion>
+    <ResourceState :resource="resource" :rows="8">
+      <NothingYet v-if="rows.length === 0" :text="isNarrowed ? word('none') : t('workforce.work.board.nothingSays')"><UiButton v-if="isNarrowed" size="sm" @click="showAll">{{ word('showAll') }}</UiButton></NothingYet>
+      <LineRows v-else :label="word('title')"><WorkRow v-for="row in rows" :key="row.id" :row="row" /></LineRows>
+    </ResourceState>
+    <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>
+  </Register>
 </template>
