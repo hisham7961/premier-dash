@@ -24,6 +24,8 @@ import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { oftenText } from '../../lib/measuredOver.js';
 import { pageOfMatter } from '../../lib/taxMatters.js';
+import { onSignal } from '../../lib/signal.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
 const GROUPS = ['taxes', 'levels', 'reliefs', 'standing', 'afterwards'];
@@ -31,6 +33,7 @@ const GROUPS = ['taxes', 'levels', 'reliefs', 'standing', 'afterwards'];
 const STATES = ['rule_in_force', 'on_record', 'no_source', 'not_covered', 'nothing_recorded'];
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
 const opens = useOpenable();
 const { entityId } = useLegalEntity();
 const { view, viewed } = useLegalView(['day']);
@@ -98,7 +101,7 @@ const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.
       <LeadArea :label="word('lead')" :period="formatDate(meta.as_of, locale)" :statement="word('some', { n: count(covered), all: count(found.domains.length) })" :finding="inLocale(meta, 'coverage_note', locale)">
         <MatterStates v-model="kept" :states="states" :label="word('lead')" />
         <template v-if="lacking.length > 0 || meta.asks_us_classification" #beside>
-          <Tile v-if="lacking.length > 0" class="fills" rank="signal" :title="word('state.no_source')">
+          <Tile v-if="lacking.length > 0" class="fills" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('state.no_source')">
             <p class="large">{{ inLocale(lacking[0], 'label', locale) }}</p>
             <p v-if="lacking[0].why" class="says">{{ inLocale(lacking[0], 'why', locale) }}</p>
             <p v-if="lacking.length > 1" class="also">{{ formatList(lacking.slice(1).map((matter) => inLocale(matter, 'label', locale)), locale) }}</p>
