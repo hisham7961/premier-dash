@@ -63,7 +63,7 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
 .room__bar { position: relative; display: block; }
 .room__bar--timed { padding-block-start: var(--space-5); }
 .room__now { position: absolute; inset-block: 0; inline-size: 2px; background: currentColor; }
-.room__now b { position: absolute; inset-block-start: 0; inset-inline-end: var(--space-2); font-size: var(--type-1); line-height: 1; font-weight: var(--weight-name); white-space: nowrap; }
+.room__now b { position: absolute; inset-block-start: 0; inset-inline-end: var(--space-2); font-size: var(--type-1); line-height: var(--leading-tight); font-weight: var(--weight-name); white-space: nowrap; }
 .room__track > * { flex: none; block-size: 100%; }
 .room__track i { background: currentColor; }
 .room__left { display: grid; font-size: var(--type-2); }

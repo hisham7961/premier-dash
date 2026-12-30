@@ -66,10 +66,10 @@ const point = (day) => { near.value = day.calls.map(({ id }) => id); };
 .calls { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .calls__days { direction: ltr; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .calls__days li { position: relative; display: grid; grid-template-rows: 116px auto 20px; align-items: end; justify-items: stretch; min-inline-size: 0; }
-.calls button { grid-row: 1; display: flex; flex-direction: column; justify-content: end; gap: 2px; block-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.calls button { grid-row: 1; display: flex; flex-direction: column; justify-content: end; gap: calc(var(--space-1) / 2); block-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .calls button > * { flex: none; min-block-size: 4px; }
 .calls__foot { grid-row: 2; display: block; block-size: var(--space-2); padding-block-start: var(--space-1); }
-.calls__foot i { display: block; block-size: 4px; border-radius: var(--corner-pill); background: var(--line-strong, var(--up)); }
+.calls__foot i { display: block; block-size: 4px; border-radius: var(--corner-pill); background: var(--up); }
 .is-ahead .calls__foot i { opacity: 0.4; }
 .is-now .calls__foot i { background: var(--text); }
 .calls small { position: absolute; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0; direction: inherit; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
@@ -77,5 +77,5 @@ const point = (day) => { near.value = day.calls.map(({ id }) => id); };
 .calls li:first-child small { inset-inline-start: 0; translate: none; }
 .is-pointed li:not(.is-on) button { opacity: 0.35; }
 .calls__told { min-block-size: 1.6em; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
-@media (max-width: 640px) { .calls__days { gap: 2px; } .calls__days li { grid-template-rows: 112px auto 20px; } }
+@media (max-width: 640px) { .calls__days { gap: calc(var(--space-1) / 2); } .calls__days li { grid-template-rows: 112px auto 20px; } }
 </style>

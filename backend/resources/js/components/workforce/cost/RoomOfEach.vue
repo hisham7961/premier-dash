@@ -69,7 +69,7 @@ const isMarked = computed(() => ({ queue: rows.value.some(({ waiting }) => waiti
 .room p { margin: 0; }
 .room__group { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--space-2) var(--space-5); align-items: start; }
 .room__head { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
-.room__head b { font-size: var(--type-6); line-height: 1; font-weight: var(--weight-lead); color: var(--text); }
+.room__head b { font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .room__ones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .room button { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; block-size: 100%; min-block-size: 56px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); font: inherit; text-align: start; color: inherit; background: none; cursor: pointer; }
 .room button:hover { background: var(--up); }
