@@ -357,6 +357,7 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     const { createMemoryHistory, createRouter } = await import('vue-router');
     const { i18nPlugin, setLocale } = await import('../i18n/index.js');
     const { permissionGuard, routes } = await import('../router.js');
+    const { default: LeaveSheet } = await import('../components/LeaveSheet.vue');
     const { holdWayBack } = await import('../lib/legalTrail.js');
     const { useOwnRights } = await import('../composables/useOwnRights.js');
     const { useFilterStore } = await import('../stores/filters.js');
@@ -369,9 +370,9 @@ export async function openPage(path, { answers = {}, otherwise, locale = 'en', p
     for (const place of Object.values(bar)) surface.insert(place, root);
     const router = createRouter({ history: createMemoryHistory(), routes });
     const app = createRenderer(surface).createApp({
-        // The shell listens for its reader's rights; what else it draws is no part of a page.
+        // The shell listens for its reader's rights and asks before something written is lost; what else it draws is no part of a page.
         setup() { if (!outside) useOwnRights(); },
-        render: () => [h(outside ?? resolveComponent('router-view')), ...(beside ? [h(beside)] : [])],
+        render: () => [h(outside ?? resolveComponent('router-view')), ...(beside ? [h(beside)] : []), h(LeaveSheet)],
     });
     // Named wherever a store is read from outside the page: a page closed long ago can still have a
     // timer, and whatever ran last is the one a store without a name belongs to.

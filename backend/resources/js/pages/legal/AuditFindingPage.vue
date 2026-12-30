@@ -227,7 +227,7 @@ function finished() {
         :action="t('legal.audit.finding.explain')"
         :busy="act.busy.value"
         :refusals="act.refusals.value"
-        :disabled="explanation.trim() === ''"
+        :missing="explanation.trim() === ''"
         @close="dialog = null"
         @done="explain"
       >

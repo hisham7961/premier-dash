@@ -58,7 +58,7 @@ async function send() {
     :action="t('legal.audit.finding.ask')"
     :busy="busy"
     :refusals="refusals"
-    :disabled="asked.note.trim() === ''"
+    :missing="asked.note.trim() === ''"
     @close="emit('close')"
     @done="send"
   >

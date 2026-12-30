@@ -334,7 +334,6 @@ const savedAs = (page, at, words) => {
 };
 
 test('saving adds a version to the one that was read, and what was typed outlives somebody else\'s save', async () => {
-    globalThis.confirm = () => true;
     const offered = { [`${OURS}/sources`]: { data: { letter: true, documents: [], rules: [] }, meta: { more_documents: false } } };
 
     await ours(ourLetter(), {}, async (page) => {
@@ -354,7 +353,6 @@ test('saving adds a version to the one that was read, and what was typed outlive
 });
 
 test('a statement is given a source out of the papers of this file', async () => {
-    globalThis.confirm = () => true;
     await ours(ourLetter(), {}, async (page) => {
         await page.click('Write');
         await page.click('Say what it rests on');
