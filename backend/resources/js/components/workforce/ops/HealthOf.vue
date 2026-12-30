@@ -45,7 +45,8 @@ const lines = computed(() => {
 /** Where nothing wants a look these say it beside the way, and nowhere else. */
 const WELL = ['models', 'most'];
 const told = computed(() => lines.value.filter(([key, value]) => value !== 0 && (trouble.value.length > 0 || !WELL.includes(key))));
-const noughts = computed(() => lines.value.filter(([, value]) => value === 0));
+/** What is told elsewhere on the page only where there is some of it is among these as well. */
+const noughts = computed(() => [['failed', props.now.runs.failed], ['money', props.now.work.waits_for_a_budget], ...lines.value].filter(([, value]) => value === 0));
 const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done', label: word('does'), prose: true }, { key: 'asks', label: word('asked') }]);
 </script>
 

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow, Segments;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
@@ -10,7 +10,6 @@ import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/work_part.dart' show WorkRows;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
-import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -731,7 +730,8 @@ void main() {
     testWidgets('of all plans is narrowed to what is late', (tester) async {
       final screen = await _open(tester, 'strategy.initiatives');
       expect(screen.lines, contains('Autumn campaign'));
-      final late = find.descendant(of: find.byType(Segments<String>), matching: find.text('Late'));
+      // The numbers on the leading piece stand before the rows.
+      final late = find.text('Late').first;
       await tester.ensureVisible(late);
       await tester.pump();
       await tester.tap(late);
@@ -914,7 +914,7 @@ void main() {
     testWidgets('says why there is no score, and draws none', (tester) async {
       final screen = await _open(tester, 'strategy.health');
       expect(screen.says('Only 35% of what counts is known'), isTrue);
-      expect(find.byType(TrendChart), findsNothing);
+      expect(find.byType(Columns), findsNothing);
     });
 
     testWidgets('leaves a day without a score out of the line', (tester) async {
@@ -939,7 +939,7 @@ void main() {
           }),
         },
       );
-      expect(tester.widget<TrendChart>(find.byType(TrendChart)).points, hasLength(2));
+      expect(tester.widget<Columns>(find.byType(Columns)).plots, hasLength(2));
       expect(screen.lines, contains('It fell by 5 points since 15 Aug 2026.'));
     });
 

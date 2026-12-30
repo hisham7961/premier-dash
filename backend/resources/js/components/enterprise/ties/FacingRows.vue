@@ -51,7 +51,7 @@ h3, header p { margin: 0; }
 h3 { font-size: var(--type-2); font-weight: var(--weight-name); }
 header p { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 ul { margin: 0; padding: 0; list-style: none; }
-li { display: grid; grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr); grid-template-areas: 'expected sum seen'; align-items: center; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); border-block-start: 1px solid var(--line); font-size: var(--type-1); line-height: var(--leading-body); }
+li { display: grid; grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr); grid-template-areas: 'expected sum seen'; align-items: center; gap: var(--space-1) var(--space-5); padding-block: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .is-expected { grid-area: expected; }
 .is-seen { grid-area: seen; }
 .is-expected, .is-seen { display: grid; justify-items: start; color: var(--text-2); overflow-wrap: anywhere; }

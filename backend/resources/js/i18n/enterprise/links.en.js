@@ -10,7 +10,7 @@ export default {
     kind: 'What', everyKind: 'Everything', sure: 'How sure', anySureness: 'Any', currency: 'Currency', anyCurrency: 'Any',
     none: 'No question is open', noneMeans: 'What is certain is linked by itself, and new questions appear here every hour.', noneFits: 'No open question fits this choice.', showAll: 'Show all',
     order: 'Those with the most money come first. Amounts stand in their own currency and are not converted.',
-    isItOne: 'Is {one} the same as {other}?', choose: 'Choose: {what}', doesNotFit: 'It rests on another rule or other evidence, or something speaks against it. Answer it by itself.',
+    isItOne: 'Is {one} the same as {other}?', isItOneIn: 'Is {name} the same in {one} and in {other}?', choose: 'Choose: {what}', doesNotFit: 'It rests on another rule or other evidence, or something speaks against it. Answer it by itself.',
     chosen: { one: '1 question chosen', other: '{n} questions chosen' }, chooseNone: 'Choose none',
     yes: 'Yes, they are one', no: 'No, they are two', another: 'It is another one', linkThat: 'Link that one', answered: 'Your answer is kept.',
     yesTo: { one: 'They are one', other: 'Yes to {n} questions' }, noTo: { one: 'They are two', other: 'No to {n} questions' },

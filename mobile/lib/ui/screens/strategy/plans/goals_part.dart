@@ -611,23 +611,6 @@ class _Farthest extends StatelessWidget {
   }
 }
 
-/// The name of a plan over what belongs to it, with the way to it.
-class PlanHead extends StatelessWidget {
-  const PlanHead(this.plan, {super.key, required this.tab, required this.desk});
-
-  /// `{id, name, version}`.
-  final Json plan;
-  final String tab;
-  final PlansDesk desk;
-
-  @override
-  Widget build(BuildContext context) => EntryRow(
-    name: asSaid(plan['name']) ?? '',
-    about: say(context, 'toPlan'),
-    onTap: desk.tap(context, '/strategy/plans/${plan['id']}?tab=$tab'),
-  );
-}
-
 /// No plan is in force, so there is nothing to follow, and where the plans are.
 class NoPlans extends StatelessWidget {
   const NoPlans(this.words, {super.key, required this.desk});
