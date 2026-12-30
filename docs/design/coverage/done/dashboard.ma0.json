@@ -317,32 +317,6 @@
       "words": "Eleven shelves with their counts fit under the search and open in place, on a tablet in two columns; a report opens on its own paper with picks and figures. The endless list is gone."
     }
   },
-  "phone:RowSheet": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-30",
-      "question": "Which few rows belong to this piece",
-      "leads": "the name of the piece, then its rows, and beneath the last one what is not shown and why",
-      "why": "It is no sheet that opens over the page: it is the ground on which a few rows lie, apart by air alone, and it is there with its page. Who pays slowest and the way to the tax lie on it in the finance place."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-30"
-    }
-  },
-  "phone:RowsSheet": {
-    "rethought": {
-      "by": "ma0",
-      "on": "2026-12-30",
-      "question": "Which of all these rows is the one I am after",
-      "leads": "the order and the count in the corner that grips into the black piece, then the rows",
-      "why": "It is no sheet that opens over the page: it is the one ground of a register, from its first row to its last, and it is there as soon as the list is. Invoices, payments and deliveries lie on it, and it grows as the thumb goes on."
-    },
-    "seen": {
-      "by": "ma0",
-      "on": "2026-12-30"
-    }
-  },
   "phone:SearchScreen": {
     "rethought": {
       "by": "ma0",
@@ -1590,6 +1564,17 @@
       "on": "2026-12-29"
     }
   },
+  "phonepart:RowPanel": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The ground on which a few rows lie, apart by air alone, under a name and over what is not shown and why. It was called a sheet and is none: it is there with its page and nothing opens it."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:RowTouch": {
     "rethought": {
       "by": "ma0",
@@ -1599,6 +1584,17 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    }
+  },
+  "phonepart:RowsGround": {
+    "rethought": {
+      "by": "ma0",
+      "on": "2026-12-30",
+      "why": "The one ground of a register from its first row to its last, with the order and the count in the corner that grips into the black piece. It is there with its list and grows as the thumb goes on."
+    },
+    "seen": {
+      "by": "ma0",
+      "on": "2026-12-30"
     }
   },
   "phonepart:ScopeLine": {

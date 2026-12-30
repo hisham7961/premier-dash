@@ -53,9 +53,9 @@
       "why": "Each company of the structure is a row of its name and what the group holds of it, and how it is taken in stands under the name."
     },
     {
-      "page": "GroupEntriesScreen|GroupReportsScreen|InvoicesScreen",
-      "what": "^/(?:GroupEntries|GroupReports|Invoices)Screen$",
-      "why": "The page is reached as before, the entries and the reports from their group and the invoices from the menu and from what is owed on the finance page, in every window alike."
+      "page": "GroupEntriesScreen|GroupReportsScreen",
+      "what": "^/(?:GroupEntries|GroupReports)Screen$",
+      "why": "The page is reached as before, the entries and the reports from their group, in every window alike."
     },
     {
       "page": "GroupEntriesScreen",
@@ -187,6 +187,42 @@
       "page": "^consolidation/VersionsScreen$",
       "what": "أعدّه |بتّ فيه|^شركات المجموعة وطريقة|هيكل المجموعة الإصدار|\"سارٍ من\"",
       "why": "The version in force leads with its number, the day it holds from and who decided it. Who prepared it and the days of both stand on the page of that version, which a press on the lead opens; the list below names them for the versions before it."
+    },
+    {
+      "page": "^AccountKindsScreen$",
+      "what": "اختيار التاريخ|^\"(?:الإلغاء|حسنًا)\"",
+      "why": "The calendar says what is asked and its button says that the chosen day is taken, in place of the words of the system."
+    },
+    {
+      "page": "^InvoicesScreen$",
+      "what": "\"المستحق\"$|^\"R?INV/|^the link to /RecordDetailScreen was called \"R?INV/",
+      "why": "Whom it is owed by leads the row. What is still open stands under the amount where a part was paid; where nothing was paid the amount says it once, and one that is settled says that it is. How many days late, or a credit note, is the one mark of the row, for what is late is not paid."
+    },
+    {
+      "page": "^InvoicesScreen$",
+      "what": "\"نتيجة\"|^# نتيجة$",
+      "why": "How many there are is said in the head of the rows, with how many of them are read: 25 of 561 invoices."
+    },
+    {
+      "page": "^InvoicesScreen$",
+      "what": "^POST /analytics/query$|^GET /(?:customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
+      "why": "Asked by the places of the bar that stand built behind the page; they ask now once the reader comes to them."
+    },
+    {
+      "page": "^InvoicesScreen$",
+      "what": "^\"(?:(?:غير )?شامل الضريبة|1 ديسمبر \\d{4} – )|^الفترة$",
+      "after": "الشركات المعروضة",
+      "why": "The sheet of company, days and tax is one shape on every page, each question under its name."
+    },
+    {
+      "page": "^(?:InvoicesScreen|FinanceScreen)$",
+      "what": "^الشركات المعروضة|^\"(?:الشركات المعروضة|المساعد|الرئيسية|المبيعات|المالية|المخزون|المزيد)",
+      "why": "On a tablet the places, the company on show and the assistant stand in the rail beside the page, and the head keeps the days alone."
+    },
+    {
+      "page": "^InvoicesScreen$",
+      "what": "^GET /(?:dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
+      "why": "The places behind an opened page wait with their questions until the reader comes back to them."
     }
   ]
 }

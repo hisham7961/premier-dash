@@ -32,11 +32,6 @@
       "why": "Asked by the places of the bar, which stand built behind every page opened from the menu: the slowest payers of the finance place and the ranking of the sales place ask once the reader comes to them, and no longer while another page is read. This page never asked them itself."
     },
     {
-      "page": "SearchScreen",
-      "what": "^/SearchScreen$",
-      "why": "The search stands behind the round button of every head and in the menu, and the page is the same in every window."
-    },
-    {
       "page": "DashboardScreen|DashboardsScreen|ReportsScreen|DefinitionsScreen|InsightsScreen|ExportsScreen|SubscriptionsScreen",
       "what": "الشركات المعروضة|Companies shown",
       "why": "On a tablet the company on show stands in the rail with its mark, where it is changed; the head keeps the days alone."

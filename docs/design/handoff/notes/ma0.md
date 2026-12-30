@@ -58,7 +58,7 @@ Tests: `flutter test` over 18 files of the touched screens and `test/left_test.d
 
 ## Left
 
-- Lines not written in `done/dashboard.ma0.json`: the sheets of the kit (`LongSheet`, `RowsSheet`, `RowSheet`, `phonesheet:sheet`, `SheetFoot.Act`), `ReauthSheet` with its form, the parts of sign-in (`access_pieces.dart`), of the accounts (`account_pieces.dart`), of the centres' frame (`CenterFrame`, `KeptViews`, `center_nav._choose`), `WaitingRequest`, and the drawings not met on these screens (`Bodies`, `BrandWater`, `WasNow`, `DaysAround`, `WeekShares`, `FlowDown`, `Gauge`, `Dots`), `Skinned`, `Once`, `MoreAside`, `Moved`, `Basis`, `Unfold`, `Panes`, `SignMark`, `AreaSwitch`.
+- Lines not written in `done/dashboard.ma0.json`: the sheets of the kit (`LongSheet`, `RowsGround`, `RowPanel`, `phonesheet:sheet`, `SheetFoot.Act`), `ReauthSheet` with its form, the parts of sign-in (`access_pieces.dart`), of the accounts (`account_pieces.dart`), of the centres' frame (`CenterFrame`, `KeptViews`, `center_nav._choose`), `WaitingRequest`, and the drawings not met on these screens (`Bodies`, `BrandWater`, `WasNow`, `DaysAround`, `WeekShares`, `FlowDown`, `Gauge`, `Dots`), `Skinned`, `Once`, `MoreAside`, `Moved`, `Basis`, `Unfold`, `Panes`, `SignMark`, `AreaSwitch`.
 - `known/` reasons for what `whole.md` of the proof names as gone and was meant.
 - Weak: a supplier's bill says "customer" for its counterparty; the registers of invoices and payments put their pick over the black piece; the sheets that ask a regular sending and a kind of account hold more than two questions on one sheet; decisions, subscriptions and the owner's dashboards were seen only empty.
 
@@ -79,7 +79,7 @@ Finance, invoices, account kinds, cash plan, payments and all pages of the group
 
 - A panel leads with the whole of its first figure, or with its first row by name where the whole cannot be added up (`AnalysisLead.of`); the pick names the figure of the order (`StatisticsPanelInfo.orderedBy`), a course is "latest first". What the server is asked is what it was.
 - Subscriptions were seen filled: `docs/design/handoff/set/subscriptions.sql` invents eighteen of them for a demo database, some due, two late, two lost. The seed of the demo itself has none.
-- `SheetFrame` and `pickDay` are the two new pieces of the kit; `LongSheet`, `LongPiece` and the public `FigureColumn` are gone, for nothing used them. `RowSheet` and `RowsSheet` are grounds of rows and not sheets over the page.
+- `SheetFrame` and `pickDay` are the two new pieces of the kit; `LongSheet`, `LongPiece` and the public `FigureColumn` are gone, for nothing used them. `RowPanel` and `RowsGround` are the grounds of rows; their old names ended like those of a sheet that opens, and the walk took the registers that wear them for other pages and compared nothing of them.
 - A drawing begins at its last known place; where that is nought it names its highest instead and chooses none.
 - A refusal the server gives no words for is said in words of the app, never by its number.
 - A day in a row of the invoices and payments leaves out the year that runs (`Formats.dayInList`).
