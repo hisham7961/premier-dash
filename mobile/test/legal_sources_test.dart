@@ -222,6 +222,7 @@ void main() {
     final page = await _list(tester);
 
     expect(page.reads(['Read on time', '1']), isTrue);
+    expect(page.reads(['Changed texts waiting for a decision', '1']), isTrue);
     expect(page.says('1 source was not read in time'), isTrue);
     expect(
       page.reads([
@@ -1548,6 +1549,7 @@ void main() {
 
     final list = await _list(tester, permissions: _everything, locale: 'ar');
     expect(list.reads(['قُرئت في موعدها', '1']), isTrue);
+    expect(list.reads(['نصوص تغيّرت وتنتظر قراراً', '1']), isTrue);
     sound(list);
 
     final one = await _one(tester, permissions: _everything, locale: 'ar');

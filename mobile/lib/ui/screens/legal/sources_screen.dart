@@ -222,8 +222,14 @@ class _Registry extends StatelessWidget {
     );
   }
 
-  Widget _waits(List<Json> known, [Cuts? grip]) =>
-      _Waits(desk: desk, view: view, places: known, answer: open, grip: grip);
+  Widget _waits(List<Json> known, [Cuts? grip]) => _Waits(
+    desk: desk,
+    view: view,
+    places: known,
+    answer: open,
+    waiting: waitingIn(sources),
+    grip: grip,
+  );
 
   /// How many were read in time, and the lanes of those that hold it back.
   Widget _lead(Strings strings, [Cuts? grip]) {
@@ -639,6 +645,7 @@ class _Waits extends StatelessWidget {
     required this.view,
     required this.places,
     required this.answer,
+    required this.waiting,
     this.grip,
   });
 
@@ -646,6 +653,9 @@ class _Waits extends StatelessWidget {
   final Map<String, String> view;
   final List<Json> places;
   final Json? answer;
+
+  /// How many of them the sources say wait, which stands even where the texts did not come.
+  final int waiting;
   final Cuts? grip;
 
   void _read(BuildContext context, Json change) =>
@@ -669,6 +679,18 @@ class _Waits extends StatelessWidget {
               grip,
               child: Semantics(header: true, child: Headline(strings('legal.change.title'))),
             ),
+            if (waiting > 0)
+              MergeSemantics(
+                child: Row(
+                  spacing: Space.three,
+                  children: [
+                    Expanded(
+                      child: Text(strings('legal.source.waiting'), style: context.type.bodyMedium),
+                    ),
+                    Figure(counted(waiting), kind: MetricKind.count, size: FigureSize.head),
+                  ],
+                ),
+              ),
             if (answer == null)
               _Feed(desk: desk, view: view, places: places, which: 'open')
             else if (rows.isEmpty)
