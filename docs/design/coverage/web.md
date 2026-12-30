@@ -11,7 +11,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forms in a page | 57 | 22 | 37 | 4 |
 | Filters and searches | 141 | 45 | 104 | 0 |
 | Side panels | 39 | 0 | 33 | 0 |
-| Steps and wizards | 34 | 0 | 18 | 0 |
+| Steps and wizards | 33 | 0 | 17 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
 | Files made by an act | 35 | 0 | 35 | 3 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 246 | 130 | 0 |
 | Phone pickers | 0 | 7 | 5 | 0 |
-| Parts | 1676 | 960 | 1810 | 5 |
+| Parts | 1669 | 960 | 1803 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3448 | 1784 | 3618 | 41 |
+| All | 3440 | 1784 | 3610 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 114 | 169 | 268 |
 | Enterprise center (V7) (`enterprise`) | 219 | 72 | 158 | 241 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 461 | 3 | 982 | 1447 |
+| Between the centers (`shared`) | 460 | 3 | 975 | 1439 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -1258,7 +1258,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (461 lines, 0 surfaces within them)
+## Between the centers (460 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1599,7 +1599,6 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····j | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
 | ····j | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····j | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
-| ·s··j | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
 | ·s··j | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
 | ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
