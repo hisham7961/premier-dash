@@ -1,6 +1,7 @@
 <script setup>
 /*
- * A policy being written: a new one, or the next words of one there is.
+ * A policy being written: a new one, or the next words of one there is. Beside the form stands the gate as these words would have
+ * it, and it changes with every choice; what is written about is asked in the order one thinks of it, and the rest is folded.
  *
  * Nothing here takes effect. What is sent is a proposal that somebody else agrees to, so the page
  * lets the writer see what the words would have done before they propose them.
@@ -8,18 +9,21 @@
 import { computed, reactive, ref, watch } from 'vue';
 import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
 import FactList from '../../components/legal/FactList.vue';
+import GateLine from '../../components/legal/guardrails/GateLine.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
-import PageSection from '../../components/PageSection.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import ResourceState from '../../components/ResourceState.vue';
+import Sheet from '../../components/layout/Sheet.vue';
+import SheetPart from '../../components/layout/SheetPart.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import Tile from '../../components/layout/Tile.vue';
 import TryPolicy from '../../components/legal/guardrails/TryPolicy.vue';
 import TwoLanguages from '../../components/legal/TwoLanguages.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
-import { POSTURES, SITUATIONS, proposalOf, stops, wordsOf } from '../../lib/guardrails.js';
+import { EFFECT_OF, POSTURES, SITUATIONS, proposalOf, stops, wordsOf } from '../../lib/guardrails.js';
 import { guardrails as api } from '../../api/endpoints.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -35,7 +39,7 @@ const route = useRoute();
 const router = useRouter();
 const { t, tn, locale } = useI18n();
 const vocabulary = useGuardrailWords();
-const { behaviours, operations, options, pick, withWords, word } = vocabulary;
+const { behaviours, operation, operations, options, pick, withWords, word } = vocabulary;
 const ui = useUiStore();
 
 /** `new`, or the policy whose next words these are. Kept while the page is being left. */
@@ -76,6 +80,12 @@ const whose = computed(() => [
 const about = computed(() => policy.value?.about ?? {});
 const covers = computed(() => policyIsAbout(about.value, { t, ...vocabulary, locale }));
 const operationChosen = computed(() => (existing.value ? about.value.operation : words.operation) ?? '');
+
+/** What the gate says it is about, as soon as it is chosen. */
+const aboutNow = computed(() => (existing.value ? covers.value.filter(({ value }) => value) : [
+    { key: 'whose', label: t('legal.guardrail.whose'), value: whose.value.find(({ value }) => value === words.whose)?.label },
+    { key: 'operation', label: t('legal.guardrail.operation'), value: words.operation ? operation(words.operation) : t('legal.guardrail.everyOperation') },
+].filter(({ value }) => value)));
 
 /** Stopping an operation is a decision about that operation, so it has to be named first. */
 const postures = computed(() => Object.keys(POSTURES).map((posture) => {
@@ -156,9 +166,15 @@ const title = computed(() => (existing.value && policy.value
 
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.guardrail.notHere')" :body="t('legal.guardrail.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="8">
-      <form class="form" @submit.prevent>
-        <section class="card">
-          <h2>{{ t('legal.guardrail.about') }}</h2>
+      <div class="write">
+      <Tile rank="lead" class="write__gate" :title="t('legal.guardrail.whatItDoes')" :wide="12">
+        <p class="does" aria-live="polite">{{ word('posture', words.posture) }}</p>
+        <GateLine :key="words.posture" :effect="EFFECT_OF[words.posture]" big :solid="false" />
+        <dl class="now"><div v-for="fact in aboutNow" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div></dl>
+      </Tile>
+
+      <Sheet class="write__form">
+        <SheetPart :title="t('legal.guardrail.about')">
           <FactList v-if="existing" :facts="covers" />
           <div v-else class="pair">
             <UiField :label="t('legal.guardrail.whose')" for-id="policy-whose" required>
@@ -168,9 +184,9 @@ const title = computed(() => (existing.value && policy.value
               <UiSelect id="policy-operation" v-model="words.operation" :options="[any(t('legal.guardrail.everyOperation')), ...operations()]" />
             </UiField>
           </div>
-        </section>
+        </SheetPart>
 
-        <section class="card">
+        <SheetPart>
           <ChoiceList v-model="words.posture" :legend="t('legal.guardrail.whatItDoes')" :options="postures" />
           <UiField v-if="!existing && words.posture === 'block'" :label="t('legal.guardrail.ruleItRestsOn')" for-id="policy-rule" required :hint="rulesLeftOut.length > 0 ? t('legal.guardrail.rulesLeftOut', { why: rulesLeftOut.join(' ') }) : null">
             <UiSelect id="policy-rule" v-model="words.legal_rule_version_id" :options="rules" :placeholder="t('legal.guardrail.choose')" />
@@ -182,7 +198,7 @@ const title = computed(() => (existing.value && policy.value
             <UiSelect id="policy-escalates" v-model="words.escalate_after_hours" :options="lengths" />
           </UiField>
 
-          <details v-if="!existing">
+          <details v-if="!existing" class="more">
             <summary>{{ t('legal.guardrail.narrower') }}</summary>
             <div class="pair">
               <template v-if="words.trigger !== 'every_time'">
@@ -204,7 +220,7 @@ const title = computed(() => (existing.value && policy.value
               </UiField>
             </div>
           </details>
-          <details>
+          <details class="more">
             <summary>{{ t('legal.guardrail.situations') }}</summary>
             <p class="hint">{{ t('legal.guardrail.situationsBody') }}</p>
             <div class="pair">
@@ -213,44 +229,49 @@ const title = computed(() => (existing.value && policy.value
               </UiField>
             </div>
           </details>
-        </section>
+        </SheetPart>
 
-        <section class="card">
-          <h2>{{ t('legal.guardrail.namedAndWhy') }}</h2>
+        <SheetPart :title="t('legal.guardrail.namedAndWhy')">
           <TwoLanguages v-model:english="words.title" v-model:arabic="words.title_ar" :label="t('legal.guardrail.says.title')" />
           <UiField :label="t('legal.guardrail.says.rationale')" for-id="policy-rationale" required :hint="t('legal.guardrail.rationaleHint')">
             <UiTextArea id="policy-rationale" v-model="words.rationale" />
           </UiField>
-        </section>
-      </form>
+        </SheetPart>
+        <SheetPart v-if="complete" :title="t('legal.guardrail.tryTitle')" :note="t('legal.guardrail.tryTyped')">
+          <TryPolicy :ask="attempt" :about="tried" />
+        </SheetPart>
+      </Sheet>
 
-      <PageSection v-if="complete" :title="t('legal.guardrail.tryTitle')" :subtitle="t('legal.guardrail.tryTyped')">
-        <TryPolicy :ask="attempt" :about="tried" />
-      </PageSection>
-
-      <section class="card send">
-        <p>{{ isolateFigures(t(words.posture === 'block' ? 'legal.guardrail.thenOwner' : 'legal.guardrail.thenSomebody')) }}</p>
+      <Tile rank="signal" class="write__send" :title="t('legal.guardrail.propose')" :wide="12">
+        <p class="then">{{ isolateFigures(t(words.posture === 'block' ? 'legal.guardrail.thenOwner' : 'legal.guardrail.thenSomebody')) }}</p>
         <RefusalNote :reasons="refusals" />
-        <UiButton variant="primary" :loading="busy" :disabled="!complete" @click="propose">{{ t('legal.guardrail.propose') }}</UiButton>
-      </section>
+        <div class="send"><UiButton variant="primary" :loading="busy" :disabled="!complete" @click="propose">{{ t('legal.guardrail.propose') }}</UiButton></div>
+      </Tile>
+      </div>
     </ResourceState>
   </LegalPage>
 </template>
 
 <style scoped>
-.link { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.form { display: grid; gap: var(--space-4); min-width: 0; }
-.card { display: grid; gap: var(--space-4); min-width: 0; padding: var(--space-4) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); }
-.card h2 { margin: 0; font-size: var(--type-2); font-weight: 500; color: var(--text); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: end; gap: var(--space-3); }
-.card details { font-size: var(--type-1); }
-.card summary { width: fit-content; padding-block: var(--space-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
-.card summary:hover { color: var(--text); }
-.card details > :not(summary) { margin-block-start: var(--space-2); }
-.hint, .send p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.send { justify-items: start; }
-@media (max-width: 640px) {
-    .card { padding: var(--space-4); }
-    .send { justify-items: stretch; }
+:deep(.tile__body > .gate) { flex: 1 1 auto; }
+.link { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
+/* The gate and the last step stay in sight at the end while the form runs past them; on a phone they stand before and after it. */
+.write { display: grid; gap: var(--space-2); min-width: 0; }
+.does { margin: 0; font-size: var(--type-6); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
+.now { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.now dt { color: var(--text-2); }
+.now dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.write__form :deep(.part__body) { display: grid; gap: var(--space-4); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: end; gap: var(--space-3); }
+.more summary { width: fit-content; min-height: 44px; padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); cursor: pointer; }
+.more summary:hover { color: var(--text); }
+.hint { margin: 0 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.then { margin: 0; max-width: 44ch; font-size: var(--type-2); line-height: var(--leading-body); }
+.send { padding-block-start: var(--space-3); }
+@media (min-width: 1080px) {
+    .write { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; align-items: start; }
+    .write__form { grid-column: 1; grid-row: 1 / 3; }
+    .write__gate { grid-column: 2; grid-row: 1; min-block-size: 380px; }
+    .write__send { position: sticky; inset-block-start: var(--space-4); grid-column: 2; grid-row: 2; }
 }
 </style>

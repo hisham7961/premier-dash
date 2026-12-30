@@ -9,10 +9,12 @@
 import { computed, ref, watch } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
+import GateLanes from './GateLanes.vue';
 import OutcomeChip from './OutcomeChip.vue';
 import RefusalNote from '../RefusalNote.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import StateBlock from '../../StateBlock.vue';
+import Stretch from '../../marks/Stretch.vue';
 import UiButton from '../../UiButton.vue';
 import { counted } from '../../../lib/guardrails.js';
 import { formatDateRange, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
@@ -80,10 +82,8 @@ const said = computed(() => {
     return `${lookedAt} ${different === 0 ? t('legal.guardrail.noneDifferent') : tn('legal.guardrail.different', different, { n: number(different) })}`;
 });
 
-const nowColumns = computed(() => [
-    { key: 'operation', label: t('legal.guardrail.operation'), primary: true, prose: true },
-    { key: 'effect', label: t('legal.guardrail.ifNow') },
-]);
+const lanes = computed(() => now.value.map((answer, id) => ({ id, name: operation(answer.operation), says: [whose(answer)].filter(Boolean), effect: answer.effect })));
+const HUES = { blocked: 'coral', held: 'orchid', warned: 'amber', proceeded: 'teal', released: 'teal' };
 const pastColumns = computed(() => [
     { key: 'operation', label: t('legal.guardrail.operation'), primary: true, prose: true },
     { key: 'looked_at', label: t('legal.guardrail.howMany'), numeric: true },
@@ -110,32 +110,27 @@ const notes = computed(() => ['dry_run_changes_nothing', 'dry_run_reads_today', 
     <StateBlock v-else-if="result.blocked.value" :state="result.state.value" @retry="result.load()" />
 
     <template v-else-if="past">
-      <div class="try__framed"><DataTable :columns="nowColumns" :rows="now.map((answer, id) => ({ ...answer, id }))" :empty-text="t('legal.guardrail.reachesNobody')">
-        <template #cell-operation="{ row }">
-          <span class="try__name">{{ operation(row.operation) }}</span>
-          <span class="try__under"><bdi>{{ whose(row) }}</bdi></span>
-        </template>
-        <template #cell-effect="{ row }"><OutcomeChip kind="would" :code="row.effect" /></template>
-      </DataTable></div>
+      <p v-if="lanes.length === 0" class="try__sum">{{ t('legal.guardrail.reachesNobody') }}</p>
+      <GateLanes v-else :lanes="lanes" />
 
-      <p class="try__sum">{{ isolateFigures(said) }}</p>
+      <p class="try__said">{{ isolateFigures(said) }}</p>
       <template v-if="past.looked_at > 0">
-        <div class="try__framed"><DataTable :columns="pastColumns" :rows="byOperation">
+        <DataTable :columns="pastColumns" :rows="byOperation">
           <template #cell-operation="{ row }">{{ operation(row.operation) }}</template>
           <template #cell-looked_at="{ row }">{{ formatNumber(row.looked_at, { locale }) }}</template>
-          <template #cell-now="{ row }">{{ isolateFigures(inWords(row.now)) }}</template>
-          <template #cell-tried="{ row }">{{ isolateFigures(inWords(row.tried)) }}</template>
-        </DataTable></div>
+          <template #cell-now="{ row }">{{ isolateFigures(inWords(row.now)) }}<span class="mix" aria-hidden="true"><Stretch v-for="{ code, count } in counted(row.now)" :key="code" :hue="HUES[code]" :look="'full'" :round="5" :style="{ flexGrow: count }" /></span></template>
+          <template #cell-tried="{ row }">{{ isolateFigures(inWords(row.tried)) }}<span class="mix" aria-hidden="true"><Stretch v-for="{ code, count } in counted(row.tried)" :key="code" :hue="HUES[code]" :look="'open'" :round="5" :style="{ flexGrow: count }" /></span></template>
+        </DataTable>
         <details v-if="listed.length + unlisted > 0">
           <summary>{{ t(inForce ? 'legal.guardrail.whichStopped' : 'legal.guardrail.whichDifferent') }}</summary>
-          <div v-if="listed.length > 0" class="try__framed"><DataTable :columns="listedColumns" :rows="listed">
+          <DataTable v-if="listed.length > 0" :columns="listedColumns" :rows="listed">
             <template #cell-what="{ row }">
               <span class="try__name">{{ pick(row.what) || operation(row.operation) }}</span>
               <span class="try__under">{{ isolateFigures(formatDateTime(row.at, locale)) }}</span>
             </template>
             <template #cell-before="{ row }">{{ word('would', row.before) }}</template>
             <template #cell-effect="{ row }"><OutcomeChip kind="would" :code="row.effect" /></template>
-          </DataTable></div>
+          </DataTable>
           <p v-if="unlisted > 0" class="try__sum">{{ tn('legal.guardrail.notListed', unlisted) }}</p>
         </details>
         <p v-if="past.left_out > 0" class="try__sum">{{ tn('legal.guardrail.leftOut', past.left_out) }}</p>
@@ -146,14 +141,15 @@ const notes = computed(() => ['dry_run_changes_nothing', 'dry_run_reads_today', 
 </template>
 
 <style scoped>
-.try { display: grid; gap: var(--space-3); min-width: 0; }
+.try { display: grid; gap: var(--space-5); min-width: 0; }
 .try__ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.try__name { display: block; }
-.try__under { display: block; font-size: var(--type-0); line-height: var(--leading-body); font-weight: 400; color: var(--text-muted); }
-.try__sum { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
-.try summary { padding-block: var(--space-1); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); cursor: pointer; }
+.try__name { display: block; font-weight: var(--weight-name); }
+.try__under { display: block; font-size: var(--type-1); line-height: var(--leading-body); font-weight: var(--weight-text); color: var(--text-2); }
+.try__said { margin: 0; max-width: 46rem; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.try__sum { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.try summary { width: fit-content; min-height: 44px; padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); cursor: pointer; }
 .try summary:hover { color: var(--text); }
-@media (min-width: 641px) {
-    .try__framed { overflow: hidden; background: var(--surface); border-radius: var(--radius-lg); }
-}
+/* What came of them as one bar: solid as it was, hatched as it would have been. */
+.mix { display: flex; gap: 3px; block-size: 10px; min-inline-size: 8rem; margin-block-start: var(--space-2); }
+.mix > * { flex: 1 1 0; }
 </style>

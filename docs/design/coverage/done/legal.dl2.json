@@ -1,4 +1,17 @@
 {
+  "dialog:legal.guardrail.answerTitle": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What should happen to this operation?",
+      "leads": "What waits and whose it is, then the four or five answers as cards that each say what they lead to.",
+      "why": "The name of what waits is larger than the reason under it now, and the reason and the end are asked for only once an answer that needs them is chosen."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:legal.scenario.form.which": {
     "rethought": {
       "by": "dl2",
@@ -6,6 +19,83 @@
       "why": "The twelve kinds stood in one long list that had to be scrolled; they are now three columns, one a thread in the hue it has on the page, so that all of them are in sight at once.",
       "question": "What kind of decision do I want to weigh?",
       "leads": "Three columns in the hues of the page's threads, what is sold, the company itself and its people, with every kind in sight."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/AnswerDialog": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What waits stands first and large, the choices say their consequence before they are chosen, and fields come only with a choice that needs them."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/ChoiceList": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "Choices unlike one another, two beside each other where there is room, and one that cannot be chosen yet says what it waits for. Looked at in the answer and in the form, and it holds."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/GateLanes": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The gate for several operations: name, line and outcome in one row, on a phone under each other; it serves the page of the guardrails and what a policy would do when it is tried."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/GateLine": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "One line at one gate in four ways, hatched where nothing holds yet; the sign that all four pages of the guardrails share."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/HowReached": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "The policy, what it asks against what was there, those that do not speak and the records read, without a box in the box; the four gravest records are in sight."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/OutcomeChip": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "A word that keeps its colour in the tables of policies and decisions only, for in the leading pieces the drawing says it."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/guardrails/TryPolicy": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "why": "What each operation would meet is drawn at the gate, and what was really done is one bar for each operation, split by what would have become of it, hatched because it did not happen."
     },
     "seen": {
       "by": "dl2",
@@ -321,6 +411,79 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-29"
+    }
+  },
+  "web:legal.guardrail-decision": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "How far did this operation come, why, and what can still be done about it?",
+      "leads": "The gate with this one operation on it, past it or stopped before it, under the reason as it was given that day; beside it on lime the answer it waits for, or what was tried.",
+      "why": "A chip and two paragraphs said it, with an empty box about what happened since beside a table of facts. How far it came is drawn, the answer stands where it is needed and no longer in the head of the page, what was tried is a block of its own, and that nothing happened since is one line under the reason."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.guardrail.takeBack": "Taking a release back says that the policy applies again at once and that what was done stays done, and asks for the reason.",
+      "part:legal/guardrails/SinceThen": {
+        "words": "Who was asked, who let it through, until when and why, with taking it back at the one it belongs to.",
+        "looked": "dl2, on a held operation of the invented world; a release that stands and is taken back in the page tests"
+      }
+    }
+  },
+  "web:legal.guardrail-policy": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this policy do at the gate, does it hold today, and what is still missing before it does?",
+      "leads": "What it does in one large word over the gate as it has it, whole where the policy is in force and hatched where it is not; beside it the way from written to agreed to in force, or on lime the step this reader may take.",
+      "why": "Two chips and a list of facts began the page, and the way into force ran down beside them like a log. The word and the drawing now answer first, a proposal that waits takes the signal, what the policy is about is a block of its own, and its words are facts beside each other in place of nine ruled rows."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:legal.guardrail.acts.*.act": {
+        "words": "Agreeing, refusing, withdrawing, putting in force, going back and ending ask in one form that says beforehand what follows.",
+        "looked": "dl2, ending opened on policy 2 of the invented world; agreeing, putting in force and going back pressed in the page tests"
+      },
+      "part:legal/guardrails/PolicyWords": "With one version every word is a fact under its name; with two they stand side by side, and only what would change is lit and marked."
+    }
+  },
+  "web:legal.guardrail-policy-write": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What do I want to happen at which operation, and what would that have done until now?",
+      "leads": "The gate as the words now typed would have it, hatched because nothing of it holds yet; it changes with every choice and stays beside the form, with proposing it on lime under it.",
+      "why": "Four white cards followed each other and what the choice means was a line under each radio button. The writer now sees the effect while choosing; the form is one sheet in the order of thinking, about what, what it does, its name and why, trying it out; what narrows it and what happens when something is missing stay folded."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:GuardrailPolicyForm": "How many days back the words are tried on is chosen beside the button that tries them."
+    }
+  },
+  "web:legal.guardrails": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What does this platform hold back, which policy says so, and who stands waiting before it?",
+      "leads": "A gate: each operation is a line that runs at it and passes, passes with a mark, stops for a person or ends there, with whoever waits as beads in the queue; beside it on lime the one that has waited longest and that this reader may answer.",
+      "why": "What would happen was a table of six chips that mostly said the same, and who waits stood apart from the operation that holds them. The drawing says both at once, and its words, its reason and its policy stand at the end of each line, so the count of each outcome is not a list of its own any more. Of what was decided, the usual outcome and the usual policy are one line under the rows."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:GuardrailsPage": "Why an operation meets this: what to do about it first, then the policy, what it asks against what was there, and the records read.",
+      "part:legal/guardrails/WaitingList": "The others that wait stand under the first in short rows, each with its own answer, and a reason that is said beside them is not said again."
     }
   },
   "web:legal.jurisdiction": {
