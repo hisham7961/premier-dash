@@ -107,6 +107,7 @@ export default {
         until: 'Last day', untilHint: 'Empty: until somebody ends or replaces it.', because: 'Why',
     },
     lines: {
+        noun: 'Calls paid for', details: 'Details', proof: 'Proof', usual: 'Where nothing else is said, {name} was paid.', hatched: 'A hatched bar is an amount nobody has billed yet.',
         subtitle: 'Every call to a model or a paid source, once, the latest first.', none: 'Nothing was paid for in this month.', state: 'Kind of amount', anyState: 'All of them',
         states: { charged: 'Charged', estimated: 'Estimated', held: 'Held' },
         only: 'Only {what}: {name}', all: 'Show all calls',
@@ -121,7 +122,7 @@ export default {
         open: 'Open tasks', nothingOpen: 'No task is open', waiting: 'Wait to begin', overdue: 'Overdue', forMoney: 'Wait for a budget', since: 'The oldest waits since {when}.',
         stages: 'Where the open tasks stand', stage: 'Stage', tasks: 'Tasks',
         next: 'Next, the most pressing first', noNext: 'Nothing waits to begin.', order: 'Urgent tasks come before others, then those that are due first.',
-        employees: 'Who has room', noEmployees: 'No AI employee is at work in this office yet.', name: 'AI employee', standing: 'Standing', running: 'Under way', queue: 'Wait', free: 'Room for', skills: 'Skills', full: 'No room', noSkills: 'No skill given',
+        employees: 'Who has room', noEmployees: 'No AI employee is at work in this office yet.', name: 'AI employee', standing: 'Standing', running: 'Under way', queue: 'Wait', free: 'Room for', skills: 'Skills', nWaiting: { one: '{n} waits to begin', other: '{n} wait to begin' }, freePlace: 'A free place', full: 'No room', noSkills: 'No skill given',
         more: 'Tasks that need a permission you do not hold are not counted here.',
         priority: 'Priority', priorities: { low: 'Low', normal: 'Normal', high: 'High', urgent: 'Urgent' },
     },
