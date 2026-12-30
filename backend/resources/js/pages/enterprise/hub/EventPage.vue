@@ -103,7 +103,7 @@ useWhileUnderWay(() => event.value?.turns.some(({ state }) => ['waiting', 'worki
 .says h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .says p { margin: 0; }
 .says__what { display: grid; gap: var(--space-3); }
-.says__sum { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: 1; }
+.says__sum { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .says__held { max-inline-size: 30ch; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .says__of { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-1); }
 .says__facts { flex: 0 1 20rem; }

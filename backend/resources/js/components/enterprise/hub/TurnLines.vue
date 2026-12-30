@@ -33,7 +33,7 @@ const more = (turn) => inOneLine([turn.tries > 0 ? tn('enterprise.hub.trace.trie
 <style scoped>
 .turns { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .turns li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-3); }
-.turns i { inline-size: 18px; block-size: 18px; margin: 2px; border: 2px solid currentcolor; border-radius: var(--corner-pill); }
+.turns i { place-self: start center; inline-size: 18px; block-size: 18px; border: 2px solid currentcolor; border-radius: var(--corner-pill); }
 .turns i.is-open { border-style: dashed; }
 .turns h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .turns h3 span { font-weight: var(--weight-text); }

@@ -111,9 +111,11 @@ const key = computed(() => (meta.value?.severities ?? []).filter((one) => drawn.
 const narrow = ({ lane, ...rest }) => set({ ...rest, ...(lane === undefined ? {} : { source: String(lane) }) });
 /** What wants a hand is read before the drawing, and stands over a list with nothing in it yet. */
 const isTold = computed(() => meta.value !== null && !['fine', 'nothing_yet'].includes(meta.value.health.state));
-/** The table under it tells which of its rows is pointed at by its place. */
+/** The table under it tells which of its rows is pointed at, or reached with the keys, by its place. */
 const near = ref(null);
 const point = ({ target }) => { const row = target.closest?.('tbody tr'); near.value = row ? rows.value[[...row.parentElement.querySelectorAll('tr')].indexOf(row)]?.id ?? null : null; };
+const leave = () => { near.value = null; };
+const pointedAt = { pointerover: point, focusin: point, pointerleave: leave, focusout: leave };
 const there = (path) => ({ path, query: { entity: scope.value?.id } });
 </script>
 
@@ -143,7 +145,7 @@ const there = (path) => ({ path, query: { entity: scope.value?.id } });
           <template v-if="meta" #beside="{ grips }"><HubHealth :health="meta.health" :everywhere="everywhere.data.value?.data ?? null" :may-again="mayAgain" :messages="there('/enterprise/messages')" :grips="grips" @show="set({ turn: $event })" /></template>
           <WhoHeard v-if="meta" :events="rows.length > 0 ? rows : drawn" :hearers="meta.hearers" :to="there('/enterprise/events/follows')" />
         </Gripping>
-        <div @pointerover="point" @pointerleave="near = null">
+        <div v-on="pointedAt">
           <Register :label="word('pages.events')" :noun="word('pages.events')" :held="meta?.total ?? null" opening="line" :notes="forAll">
             <template #bar>
               <FilterBar :hidden="asideSet">
@@ -195,7 +197,7 @@ const there = (path) => ({ path, query: { entity: scope.value?.id } });
 .name { font-weight: var(--weight-name); color: var(--text); }
 .quiet { display: block; color: var(--text-muted); font-size: var(--type-1); line-height: var(--leading-body); }
 .told { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-5); margin-block-end: var(--space-4); }
-.told__n { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: 1; }
+.told__n { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .told__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .told__key button, .told__open { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding-inline: var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: var(--text-2); font: inherit; }
 .told__key button { cursor: pointer; }

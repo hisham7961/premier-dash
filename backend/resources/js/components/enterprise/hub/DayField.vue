@@ -38,8 +38,6 @@ const cols = computed(() => {
         // The month is said once, over the first of its days.
         short: !isMonths.value && at > 0 && key.slice(0, 7) === keys[at - 1].slice(0, 7) ? formatNumber(Number(key.slice(8)), { locale: locale.value }) : null,
         name: isMonths.value ? formatBucket(`${key}-01`, 'month', locale.value) : formatDay(key, locale.value),
-        // Days nobody heard anything on lie between this one and the one before.
-        isAfterGap: at > 0 && !isMonths.value && Date.parse(key) - Date.parse(keys[at - 1]) > 864e5,
     }));
 });
 const lanes = computed(() => {
@@ -53,6 +51,7 @@ const template = computed(() => cols.value.map((_, at) => `minmax(0, ${Math.min(
 const isLane = (lane) => String(props.chosen.lane ?? '') === String(lane.key) && props.chosen.lane !== '';
 const isDay = (col) => props.chosen.from === col.from && props.chosen.to === col.to;
 const isAway = (dot) => props.held !== null && !props.held.includes(dot.id);
+const told = (lane, col, dots) => inOneLine([lane.name, col.name, props.say(dots.length)], locale.value);
 /** The same press again lets go of it. */
 const press = (lane, col) => {
     const isOn = (lane === null || isLane(lane)) && (col === null || isDay(col));
@@ -67,16 +66,16 @@ const press = (lane, col) => {
       <span v-else class="lane__name"><bdi>{{ lane.name }}</bdi><b class="num">{{ lane.all.length }}</b></span>
       <div class="lane__days">
         <template v-for="{ col, dots } in lane.cells" :key="col.key">
-          <component
-            :is="lane.key === '' ? 'span' : 'button'" v-if="dots.length > 0" class="cell" :class="{ 'cell--gap': col.isAfterGap }" :title="inOneLine([lane.name, col.name, say(dots.length)], locale)"
-            v-bind="lane.key === '' ? {} : { type: 'button', 'aria-pressed': isLane(lane) && isDay(col), 'aria-label': inOneLine([lane.name, col.name, say(dots.length)], locale) }" @click="lane.key === '' ? null : press(lane, col)"
-          ><i v-for="dot in dots" :key="dot.id" :class="[`hue-${dot.hue}`, { 'is-open': dot.isOpen, 'is-away': isAway(dot), 'is-near': near === dot.id }]" aria-hidden="true" /></component>
-          <span v-else class="cell cell--none" :class="{ 'cell--gap': col.isAfterGap }" />
+          <span v-if="dots.length > 0 && lane.key === ''" class="cell" :title="told(lane, col, dots)"><i v-for="dot in dots" :key="dot.id" :class="[`hue-${dot.hue}`, { 'is-open': dot.isOpen, 'is-away': isAway(dot), 'is-near': near === dot.id }]" aria-hidden="true" /></span>
+          <button
+            v-else-if="dots.length > 0" type="button" class="cell" :title="told(lane, col, dots)" :aria-label="told(lane, col, dots)" :aria-pressed="isLane(lane) && isDay(col)" @click="press(lane, col)"
+          ><i v-for="dot in dots" :key="dot.id" :class="[`hue-${dot.hue}`, { 'is-open': dot.isOpen, 'is-away': isAway(dot), 'is-near': near === dot.id }]" aria-hidden="true" /></button>
+          <span v-else class="cell cell--none" />
         </template>
       </div>
     </div>
     <div class="lane lane--foot">
-      <div class="lane__days"><button v-for="col in cols" :key="col.key" type="button" class="day" :class="{ 'cell--gap': col.isAfterGap }" :aria-pressed="isDay(col)" :aria-label="col.name" @click="press(null, col)"><bdi>{{ col.short ?? col.name }}</bdi></button></div>
+      <div class="lane__days"><button v-for="col in cols" :key="col.key" type="button" class="day" :aria-pressed="isDay(col)" :aria-label="col.name" @click="press(null, col)"><bdi>{{ col.short ?? col.name }}</bdi></button></div>
     </div>
   </div>
 </template>
