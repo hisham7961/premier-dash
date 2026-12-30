@@ -81,14 +81,14 @@
   "web:strategy.budget": {
     "rethought": {
       "by": "ds1",
-      "on": "2026-12-29",
+      "on": "2026-12-30",
       "question": "What may we still spend to know more, and what did it cost so far?",
-      "leads": "the money of the month as one room, full where it is left, over the days with what each cost and read",
-      "why": "One figure, a strip of five and a chart at the very end said the same thing three times, and four folded parts hid what it was spent on."
+      "leads": "the money of the month as one room over its days, with the answer it waits for and every limit as a thin scale beside it",
+      "why": "The nearest limit stood in the first window and again as one of five wide scales with four sentences each. All five are one block now, the day and the single run are folded, and what may be paid stands beside whom it is paid to, which takes a quarter off the page."
     },
     "seen": {
       "by": "ds1",
-      "on": "2026-12-29"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.spend.still.pauseTitle": "What stands still and why; opened from the head of the page.",
