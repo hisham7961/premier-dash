@@ -140,7 +140,7 @@ const expect = () => dialog.ask({
           <div v-if="mayExpect" class="acts"><UiButton size="sm" variant="secondary" @click="expect">{{ word('expect') }}</UiButton></div>
         </Tile>
       </Gripping>
-      <Tile v-if="looked && looked.asked.fact === chosen" class="looked" :title="word('wouldChange')" :period="word('inMonth', { month: looked.compared.month })" :wide="12" role="status">
+      <Tile v-if="looked && looked.asked.fact === chosen" :title="word('wouldChange')" :period="word('inMonth', { month: looked.compared.month })" :wide="12" role="status">
         <BeforeAfter :compared="looked.compared" />
         <div class="acts"><UiButton size="sm" @click="propose">{{ word('askApproval') }}</UiButton><UiButton size="sm" variant="ghost" @click="looked = null">{{ word('drop') }}</UiButton></div>
       </Tile>
@@ -168,7 +168,6 @@ const expect = () => dialog.ask({
 .key .is-open { border-block-start: 2px dashed var(--text-3); }
 .expected { margin: var(--space-3) 0 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .expected__n { margin: var(--space-3) 0 0; font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
-.looked { margin-block-start: var(--gap-tile, var(--space-2)); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-4); }
 @media (max-width: 640px) { .key { display: none; } .sums { margin-block-end: var(--space-5); } }
 </style>

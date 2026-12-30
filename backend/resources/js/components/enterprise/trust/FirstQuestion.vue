@@ -97,9 +97,9 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
 .question p.question__sum { margin-block-start: var(--space-3); font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .question p.question__what { margin-block: var(--space-3) var(--space-1); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .question__bars { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); font-size: var(--type-1); }
-.question__bars div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-2); }
+.question__bars div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-2); }
 .question__bars dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.question__bars i { box-sizing: border-box; flex: none; block-size: 14px; border-radius: 7px; background: var(--amber); }
+.question__bars i { box-sizing: border-box; flex: none; block-size: 14px; border-radius: var(--corner-mark); background: var(--amber); }
 .question__bars .is-usual { background: var(--text-3); }
 .question--leads .question__bars i { background: currentcolor; }
 .question--leads .question__bars .is-usual { border: 2px solid currentcolor; background: none; }
@@ -110,5 +110,5 @@ const look = computed(() => (props.leads ? onSignal(props.mayDecide) : {}));
 .question p.question__mend { margin-block-start: var(--space-3); font-weight: var(--weight-name); }
 .question__acts { margin-block-start: var(--space-4); }
 .question .question__rest { margin: auto 0 0; padding-block-start: var(--space-4); }
-.question__rest ul { display: grid; gap: 2px; margin: var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
+.question__rest ul { display: grid; gap: var(--space-1); margin: var(--space-1) 0; padding: 0; list-style: none; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
 </style>

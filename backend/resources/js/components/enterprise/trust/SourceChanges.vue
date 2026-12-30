@@ -76,7 +76,7 @@ const columns = (group) => [
 
 <style scoped>
 .changes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.what { display: grid; gap: 2px; min-width: 0; line-height: var(--leading-body); }
+.what { display: grid; gap: var(--space-1); min-width: 0; line-height: var(--leading-body); }
 .what > :not(:first-child) { font-size: var(--type-1); color: var(--text-2); font-weight: var(--weight-text); }
 .what__why { overflow-wrap: anywhere; }
 .rest { display: grid; gap: var(--space-3); margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
