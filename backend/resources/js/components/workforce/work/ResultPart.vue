@@ -1,0 +1,73 @@
+<script setup>
+/* One part of a result: its known figures large, each beside what it was before, its tables without the columns nobody knows, and at its foot what it was read from. */
+import { computed } from 'vue';
+import DataTable from '../../DataTable.vue';
+import FoldedPart from '../../legal/FoldedPart.vue';
+import Pair from '../../marks/Pair.vue';
+import ResultValue from './ResultValue.vue';
+import Tile from '../../layout/Tile.vue';
+import Untold from '../../ui/Untold.vue';
+import { formatDate } from '../../../lib/format.js';
+import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { isolateFigures } from '../../figureText.js';
+import { tableOf } from '../../../lib/workforce/resultSays.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    title: { type: String, required: true },
+    figures: { type: Array, required: true },
+    tables: { type: Array, required: true },
+    sources: { type: Array, required: true },
+    /** `result.unknown`: the words for each reason. */
+    reasons: { type: Array, required: true },
+});
+
+const { t, tn, locale } = useI18n();
+const word = (key) => t(`workforce.work.result.${key}`);
+const kindOf = (kind) => t(`workforce.work.result.sourceKind.${kind}`, {}, '') || word('sourceKind.other');
+const drawn = computed(() => props.tables.map((table) => tableOf(table, locale.value, props.reasons)));
+const day = (value) => formatDate(value, locale.value);
+/** The day most of them hold for is said once; one of another day keeps its own. */
+const usual = computed(() => { const days = props.figures.map(({ as_of: at }) => at); return days.length > 1 && days.every((one) => one && one === days[0]) ? days[0] : null; });
+</script>
+
+<template>
+  <Tile :title="title" :period="usual ? isolateFigures(`${word('asOf')} ${day(usual)}`) : null" :wide="12">
+    <div class="part">
+      <ul v-if="figures.length > 0" class="part__figures">
+        <li v-for="one in figures" :key="one.id">
+          <span class="part__name">{{ isolateFigures(saidIn(one.label, locale)) }}</span>
+          <span class="part__value big"><ResultValue :value="one" /></span>
+          <Pair v-if="one.was" :now="one.value" :before="one.was.value" :hue="one.hue" :open="one.estimated" />
+          <small v-if="one.was">{{ word('before') }} <ResultValue :value="one.was" /></small>
+          <small v-if="one.as_of && !usual">{{ isolateFigures(`${word('asOf')} ${day(one.as_of)}`) }}</small>
+          <small v-if="one.said">{{ isolateFigures(inLocale(one.said, 'text', locale)) }}</small>
+        </li>
+      </ul>
+      <section v-for="table in drawn" :key="table.id" class="part__table">
+        <h3>{{ isolateFigures(table.title) }}</h3>
+        <Untold :groups="table.gone" />
+        <DataTable :columns="table.columns" :rows="table.rows" row-key="__row" :most="6">
+          <template v-for="column in table.columns" :key="column.key" #[`cell-${column.key}`]="{ row }"><ResultValue :value="row[column.key]" :kind="column.kind" /></template>
+        </DataTable>
+      </section>
+      <FoldedPart v-if="sources.length > 0" :label="isolateFigures(`${word('sources')} (${sources.length})`)">
+        <ul class="part__sources"><li v-for="(one, at) in sources" :key="at"><bdi>{{ inLocale(one, 'title', locale) ?? kindOf(one.kind) }}</bdi><small><span v-if="one.title">{{ kindOf(one.kind) }}</span>{{ ' ' }}<span v-if="one.as_of">{{ isolateFigures(`${word('asOf')} ${day(one.as_of)}`) }}</span></small></li></ul>
+      </FoldedPart>
+    </div>
+  </Tile>
+</template>
+
+<style scoped>
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.part__figures, .part__sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
+.part__figures li { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
+.part__name { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.part__value { font-size: var(--type-4); font-weight: var(--weight-figure); overflow-wrap: anywhere; }
+.part small { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.part small :deep(.value__how) { display: inline; }
+.part__table { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+.part__table h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
+.part__sources { gap: var(--space-3) var(--space-5); font-size: var(--type-1); }
+.part__sources li { display: grid; min-width: 0; overflow-wrap: anywhere; }
+</style>

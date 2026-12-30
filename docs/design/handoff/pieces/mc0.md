@@ -9,3 +9,4 @@ What to watch:
 - The rights of a person: what they may do in words first, what is refused, and only then the list by centre; what was changed is seen before it is saved.
 - A month that is being closed is a line of steps with who holds each; what keeps it open leads; the last act says what follows beside its button and asks once.
 - No rule of who may what, no second person and no step of approval changes.
+- **ErrorsScreen**: the server calls a fault that came back `has_regressed` and files it as resolved. `mobile/lib/models/platform_errors.dart` reads another name, so the app has no such fault to show; the page of the web takes the server's name, asks for them once more with `state=resolved` where `regressed_total` is above nought, and says them by name on lime. The invented answer in `mobile/test/errors_screen_test.dart` gets the server's name with it; what the test holds stays.

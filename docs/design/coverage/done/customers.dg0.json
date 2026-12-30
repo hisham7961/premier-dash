@@ -1,0 +1,48 @@
+{
+  "web:customer": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "What does this customer owe, how old is it, and do they still buy?",
+      "leads": "The open balance in orchid with the share older than ninety days, and gripping into it the way from order to money of the period",
+      "why": "The age of the debt was the fourth card and is the first drawing; the oldest late amount stands beside it on lime, with a hundred dots for how much of the whole balance it is and the way to those invoices as the one act; how they pay and where they stand are a drawing each; who they are went to the margin of their papers"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:CustomerDetailPage.tab": "Orders, invoices, payments and products are one place under the head and no longer four panels under each other",
+      "filter:CustomerProductsPanel": "Which invoices are counted is asked over the products, beside the words that say what the list is made of",
+      "panel:CustomerProductsPanel": "What they buy, as one of the four papers of the customer, opened when it is asked for",
+      "part:CustomerStanding": "How they pay, in days from the due date, and the three measures of their segment, each a bar with its step said"
+    }
+  },
+  "web:customers": {
+    "rethought": {
+      "by": "dg0",
+      "on": "2026-12-30",
+      "question": "Who are our customers, which of them carry the business, and who owes?",
+      "leads": "A field of circles, one for each customer who bought within a year and as large as what they brought, with those who owe in coral beside it",
+      "why": "The count alone over a table became the field, which shows how much hangs on few; the seven narrowings came out of a select and are words in a row; value and balance carry a bar each so that a column is compared at sight; the segments are a second reading of the same people and name whom not to lose"
+    },
+    "seen": {
+      "by": "dg0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "tabs:CustomersPage.view@CustomersPage": "The list and the segments are two readings of the same people, chosen at the start of the row that narrows them",
+      "tabs:CustomersPage.view@CustomersPage~2": "All, active, with orders, with invoices, with an open one, dormant, also suppliers: the narrowings as words, dormant with its count",
+      "filter:CustomersPage": "One search over name, mail, phone and tax number; which columns are shown is a quiet button at its end",
+      "part:CustomerSegments": "Ten segments as bars; the first that wants somebody is on lime with its longest quiet customers named and the days since they ordered, where only a count and a sentence stood",
+      "part:current/Shoal": {
+        "words": "Each customer by what is owed and how late they pay, so that the large and slow ones swim apart from the rest",
+        "looked": "dg0 pressed Segments on /customers and read down to it, 1440 Arabic light"
+      },
+      "part:marks/Bubbles": {
+        "words": "Who bought within a year, a circle as large as what they brought: filled the best, white the rest, a ring who went quiet",
+        "looked": "dg0 opened /customers at 1440 in both languages; at 390 it lies behind the mark of the head"
+      }
+    }
+  }
+}

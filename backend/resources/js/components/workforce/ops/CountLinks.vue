@@ -2,7 +2,7 @@
 /* Numbers that each lead to exactly the list they were counted from: the number large, its words beside it. */
 import UiIcon from '../../UiIcon.vue';
 import { formatNumber } from '../../../lib/format.js';
-import { listOf } from '../../../lib/workforce/ops.js';
+import { BENDS, listOf } from '../../../lib/workforce/ops.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
@@ -19,10 +19,8 @@ defineProps({
 });
 
 const { t, tn, locale } = useI18n();
-/** What is a thing that is counted, and not only how some of them stand. */
 /** More than this are no longer told apart; the number says how many. */
 const MOST = 30;
-const BENDS = new Set(['work.needs_answer', 'work.needs_approval', 'projects.stuck', 'projects.to_decide', 'projects.late', 'schedules.missed', 'schedules.due_and_waiting', 'schedules.proposed', 'schedules.stopped', 'quality.for_you', 'quality.waiting_long', 'approvals.for_you']);
 </script>
 
 <template>

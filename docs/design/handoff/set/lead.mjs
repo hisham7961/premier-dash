@@ -17,7 +17,7 @@ const look = () => {
     const outer = (all) => all.filter((el) => !all.some((other) => other !== el && other.contains(el)));
     const share = (all) => Math.round((outer(all).reduce((sum, el) => sum + part(el), 0) / (1440 * 900)) * 1000) / 10;
     const words = [...main.querySelectorAll('*')].filter((el) => el.checkVisibility() && part(el) > 0 && [...el.childNodes].some((one) => one.nodeType === 3 && one.data.trim()));
-    const largest = words.map((el) => [parseFloat(getComputedStyle(el).fontSize), el.innerText.trim()]).sort((a, b) => b[0] - a[0])[0] ?? [0, ''];
+    const largest = words.map((el) => [parseFloat(getComputedStyle(el).fontSize), (el.innerText ?? el.textContent ?? '').trim()]).sort((a, b) => b[0] - a[0])[0] ?? [0, ''];
     return [share(seen('.ink')), share(seen('.block, .on-signal')), seen('.piece, .sheet').length, share(seen('svg, canvas', 6000)), `${Math.round(largest[0])}px "${largest[1].replace(/\s+/g, ' ').slice(0, 40)}"`];
 };
 console.log('address\tink%\tcolour%\tpieces\tdrawn%\tthe largest');

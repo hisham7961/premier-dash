@@ -1,0 +1,79 @@
+{
+  "dialog:AskOnce": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "The window of a question asked once: title, what follows from it and one named act beside the way out, coral where the act removes or ends something."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:access/InSheet": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "A list with its record inside a named sheet stood in two margins. The list now lies near the edge its own ground asks for and only the record keeps the margin of the sheet."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:layout/FoldedLines": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "Settings looked up once a year stood each in a box of its own. They are lines under one heading with the value that holds now beside the name, and open in their place."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:legal/AskOnce": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "A question asked before an act says in its title what will happen and carries the act on its button; it keeps its words while it closes, so nothing empties in front of the reader."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:odoo/AccountHealth": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "What an account of Odoo last met with stands as the reason in words, what to do about it under it, and until when it is left alone; an account that is well shows nothing here, so the word beside its name is enough."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:recovery/AskedOfYou": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "What a recovery asks of the reader stands in one box with its title: a single matter is a sentence, several are a list, and it is read aloud as soon as it appears."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:recovery/RecoveryLink": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "why": "The link is shown a single time, so for whom it is, when it begins to work and what has to be told by voice stand together with it; where no message reached the person, it asks for a call."
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    }
+  }
+}

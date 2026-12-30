@@ -133,7 +133,7 @@
     },
     {
       "page": "^abc$",
-      "what": "(^\\d+\\.\\d{3,}% \"(الفئة|Class) |^\\d+ figures called \"(الحصة|Share|التراكمي|Cumulative)\")",
+      "what": "(^\\d+(\\.\\d+)?% \"(الفئة|Class|الحصة|Share|التراكمي|Cumulative)|^\\d+ figures called \"(الحصة|Share|التراكمي|Cumulative)\"|^the table \"(منحنى التركّز|Concentration curve)\" had \\d+ rows)",
       "why": "A share is said to two places. The share of each and what it adds up to with those before it stand in the table of the ranking, which a button on it opens."
     },
     {
@@ -235,6 +235,11 @@
       "page": "^explorer$",
       "what": "^\"اسمح للزملاء بتنفيذه تشارك السؤال",
       "why": "The switch says what it allows and the sentence about what is shared stands under it, no longer inside its name."
+    },
+    {
+      "page": "^abc$",
+      "what": "^(الفئة أ|الفئة ب|الفئة ج|بلا مساهمة|مساهمة سالبة|غير مقاس|Class A|Class B|Class C|No contribution|Negative contribution|Not measured)\\s?[\\u0600-\\u06FFA-Z]",
+      "why": "What each class means opens by its question beside the ranking, \"What each class means\", in the same words, a line for each."
     }
   ]
 }

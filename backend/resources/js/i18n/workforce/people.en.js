@@ -20,7 +20,7 @@ export default {
     },
     department: {
         title: 'Departments', add: 'Add a department', change: 'Change', close: 'Close', reopen: 'Open again', none: 'This office has no departments. Everybody stands under a manager or the owner.',
-        addTitle: 'Add a department', known: 'Usual departments', knownHint: 'They come with the roles that belong to them. For another one, choose none and write its name.', changeTitle: 'Change {name}', name: 'Name', under: 'Part of', lead: 'Led by', manager: 'Managed by', managerHint: 'A colleague who stands over it.', save: 'Save', saved: 'Saved',
+        addTitle: 'Add a department', known: 'Usual departments', knownHint: 'They come with the roles that belong to them. For another one, choose none and write its name.', changeTitle: 'Change {name}', fillTitle: 'Who leads {name}', name: 'Name', under: 'Part of', lead: 'Led by', manager: 'Managed by', managerHint: 'A colleague who stands over it.', save: 'Save', saved: 'Saved',
         closeTitle: 'Close {name}?', closeBody: 'Whoever still works in it goes to the department you name.', closeAct: 'Close', closed: 'Closed', successor: 'Who works in it goes to', reopened: 'Opened again',
         counts: '{employees}, {people}', employees: { one: '{n} AI employee', other: '{n} AI employees' }, people: { one: '{n} colleague', other: '{n} colleagues' }, isClosed: 'Closed since {day}', noLead: 'Nobody leads it',
     },
