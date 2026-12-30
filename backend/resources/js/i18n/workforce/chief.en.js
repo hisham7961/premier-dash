@@ -41,7 +41,7 @@ export default {
     list: {
         subtitle: 'What was asked of the Chief of Staff, and how far it is. What comes first stands first.', ask: 'Ask for something', find: 'Find a project', which: 'Which projects', open: 'Open', over: 'Over', all: 'All', state: 'How it stands', anyState: 'However it stands',
         mine: 'Only mine', none: 'Nothing was asked of the Chief of Staff yet.', noneSays: 'Write what you want to know or decide, and it becomes a plan with people, limits and a result.', nothing: 'No project fits what is chosen here.', showAll: 'Show all projects',
-        because: 'Why here:', due: 'Needed by {day}', without: { one: '{n} part left out', other: '{n} parts left out' }, noPlan: 'No plan is in force yet', title: 'Projects',
+        because: 'Why here:', due: 'Needed by {day}', without: { one: '{n} part left out', other: '{n} parts left out' }, noPlan: 'No plan is in force yet', title: 'Projects', onTheirWay: 'On their way', first: 'Comes first', openIt: 'Open it', stops: { planning: 'planned', proposed: 'to approve', running: 'under way', to_decide: 'to decide' },
     },
     project: {
         behind: 'What stands behind the result', notices: { one: '{n} notice', other: '{n} notices' }, sources: { one: '{n} source', other: '{n} sources' },

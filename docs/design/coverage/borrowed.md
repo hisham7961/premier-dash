@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 191 | 823 | 356 |
-| A flow in bands (`flow`) | 43 | 1339 | 643 |
-| A heading that states the finding (`finding`) | 68 | 121 | 75 |
-| Any of the three | 302 | 1605 of 3508 | 700 |
+| Ruled paper (`paper`) | 194 | 830 | 363 |
+| A flow in bands (`flow`) | 43 | 1339 | 648 |
+| A heading that states the finding (`finding`) | 69 | 123 | 77 |
+| Any of the three | 306 | 1607 of 3511 | 707 |
 
 ## Where mending reaches furthest
 
@@ -38,6 +38,8 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/plan/PlanCourse.vue:31`: .course__wave + .course__wave::before has a line of its own (24 lines)
 - paper, `screens/legal/audit_pieces.dart:323`: a line over each row (24 lines)
 - paper, `components/strategy/look/SeenLanes.vue:68`: .lanes__track .is-late lies on ruled paper (23 lines)
+- paper, `components/workforce/plan/ProjectsOnTheirWay.vue:100`: .ways__stop::before has a line of its own (23 lines)
+- paper, `components/workforce/plan/ProjectsOnTheirWay.vue:84`: .ways li + li has a line of its own (23 lines)
 - paper, `components/workforce/plan/WaysAtOnce.vue:35`: li + li > .ready__one has a line of its own (23 lines)
 - paper, `components/strategy/chances/PaperList.vue:78`: .paper has a line of its own (22 lines)
 - paper, `components/strategy/know/VersionLine.vue:27`: .versions .is-now::before lies on ruled paper (22 lines)
@@ -47,12 +49,10 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/people/FellShort.vue:38`: .short li + li has a line of its own (22 lines)
 - paper, `components/workforce/people/GapsPart.vue:39`: .kind li + li has a line of its own (22 lines)
 - paper, `components/workforce/quality/ChecksByWeight.vue:46`: .weight ul + .weight__aside has a line of its own (22 lines)
+- paper, `components/workforce/quality/MeasuresOfAll.vue:130`: .all details + details has a line of its own (22 lines)
 - paper, `components/workforce/studio/ActReach.vue:70`: .reach__run--yes::after lies on ruled paper (22 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - paper, `components/strategy/board/DecisionContent.vue:128`: .open li has a line of its own (21 lines)
-- paper, `components/strategy/plans/GoalLines.vue:149`: .goals__lines li has a line of its own (21 lines)
-- paper, `components/workforce/ops/DayAhead.vue:45`: .ahead__part + .ahead__part has a line of its own (21 lines)
-- paper, `components/workforce/people/StandingNow.vue:39`: .stand ul li + li has a line of its own (21 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -147,6 +147,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:71`: "It is at work on them" (20 lines)
+- finding, `pages/workforce/quality/PerformancePage.vue:72`: "Nothing was counted yet" (21 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:64`: "Skills nobody has yet" (22 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
@@ -665,16 +666,18 @@ Built of the new parts, and not finished:
 - `web:workforce.academy`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:workforce.lessons`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.ask`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
+- `web:workforce.projects`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `web:workforce.rooms`: paper ×2, flow ×1; first components/workforce/arrange/ModesPart.vue:64
 - `web:workforce.approvals`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `web:workforce.trail`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
 - `phone:AcademyScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phone:ExercisesScreen`: paper ×2; first screens/legal/searched_list.dart:678
 - `phone:LearnerScreen`: paper ×2, flow ×2; first kit/rows.dart:147
 - `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:147
 - `phonepart:BooksCard`: paper ×1; first kit/rows.dart:147
 
-And 85 that wait for their redesign.
+And 83 that wait for their redesign.
 
 ## Enterprise center (V7) (107 of 232 lines)
 
@@ -751,7 +754,7 @@ Built of the new parts, and not finished:
 
 And 8 that wait for their redesign.
 
-## Between the centers (602 of 1410 lines)
+## Between the centers (604 of 1413 lines)
 
 Built of the new parts, and not finished:
 
@@ -762,6 +765,7 @@ Built of the new parts, and not finished:
 - `tabs:BrandScorePage.days`: paper ×2, flow ×2; first components/layout/NeedsYou.vue:105
 - `tabs:ComparisonsPage.view`: paper ×3, flow ×1; first components/layout/NeedsYou.vue:105
 - `tabs:ComparisonsPage.asked.price`: paper ×3, flow ×1; first components/layout/NeedsYou.vue:105
+- `tabs:ProjectsPage.isOver`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `tabs:OrganisationPage.way`: paper ×1, flow ×1; first components/workforce/people/GapsPart.vue:39
 - `tabs:SkillsPage.filters.stands`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `tabs:TemplatesPage.which`: flow ×1; first components/ui/FirstShape.vue:43
@@ -841,11 +845,13 @@ Built of the new parts, and not finished:
 - `form:OfficePage~2`: flow ×1, paper ×2; first components/ui/FirstShape.vue:43
 - `filter:InitiativesPage`: flow ×1; first components/ui/FirstShape.vue:43
 - `form:AskPage`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
+- `filter:ProjectsPage`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `filter:ApprovalsPage`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:105
 - `filter:TrailPage`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `panel:OfficePage`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:EmployeesPage`: paper ×3, flow ×2; first components/workforce/people/FellShort.vue:38
 - `filter:EmployeePage`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `filter:PerformancePage`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:72
 - `filter:SkillsPage`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:64
 - `filter:ComparePage@ComparePage~2`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:NewEmployeePage`: flow ×1; first components/ui/FirstShape.vue:43
@@ -953,7 +959,9 @@ Built of the new parts, and not finished:
 - `part:workforce/people/StandingNow`: paper ×1; first components/workforce/people/StandingNow.vue:39
 - `part:workforce/plan/PlanAnswer`: paper ×1; first components/workforce/plan/PlanCourse.vue:31
 - `part:workforce/plan/PlanPart`: paper ×1, flow ×1; first components/workforce/plan/MissingPart.vue:74
+- `part:workforce/plan/ProjectsOnTheirWay`: paper ×2; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `part:workforce/plan/WaysAtOnce`: paper ×1; first components/workforce/plan/WaysAtOnce.vue:35
+- `part:workforce/quality/MeasuresOfAll`: paper ×1; first components/workforce/quality/MeasuresOfAll.vue:130
 - `part:workforce/skills/SkillRead`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/studio/BeginWith`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/studio/ProposalsPart`: flow ×1; first components/ui/FirstShape.vue:43
@@ -979,4 +987,4 @@ Built of the new parts, and not finished:
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:519
 
-And 379 that wait for their redesign.
+And 376 that wait for their redesign.
