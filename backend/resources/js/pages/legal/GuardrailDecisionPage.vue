@@ -177,7 +177,7 @@ async function takeBack() {
       :body="t('legal.guardrail.takeBackBody')"
       :action="t('legal.guardrail.takeBack')"
       danger
-      :disabled="!isAReason(why)"
+      :missing="!isAReason(why)"
       :busy="busy"
       :refusals="refusals"
       @close="ending = null"

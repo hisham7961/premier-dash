@@ -5,5 +5,18 @@
       "on": "2026-12-30",
       "words": "A study of a night cream, 115 lines: about it, summary, outcome, ways, amounts, what they rest on, each under its own black head, where the word of the part stood bold before every line."
     }
+  },
+  "file:Portfolio.export": {
+    "rethought": {
+      "by": "dp0",
+      "on": "2026-12-30",
+      "question": "How do my companies stand beside one another?",
+      "leads": "The days of the report with a row for each figure and a column for each company",
+      "why": "On paper the companies stood under one another in fifty-eight rows; now one row is one figure, each company has its column in its own currency, the days before stand under these days, and a company that did not answer says so once. csv and xlsx keep a line for each figure of each company; more than six companies stand under one another on paper too."
+    },
+    "seen": {
+      "by": "dp0",
+      "on": "2026-12-30"
+    }
   }
 }

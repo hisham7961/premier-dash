@@ -25,6 +25,13 @@ const layers = computed(() => layersOf(named.value, props.block.ways));
 const columns = computed(() => layers.value.columns.map((nodes, at) => ({ key: String(at), title: t('enterprise.ground.stepNumber', { n: at + 1 }), nodes })));
 const ways = computed(() => [...props.block.ways].sort((one, other) => other.number - one.number)
     .map((way) => ({ ...way, id: `${way.from}>${way.to}`, start: nameOf(way.from), end: nameOf(way.to) })));
+/** What nobody planned is what is looked for here, so it alone wears a word; that all others went as planned is said once, beneath. */
+const unplanned = computed(() => ways.value.filter(({ is_planned: planned }) => planned !== true));
+const usual = computed(() => {
+    if (ways.value.length === 0 || unplanned.value.length === ways.value.length) return null;
+
+    return unplanned.value.length === 0 ? t('enterprise.ground.allAsPlanned') : t('enterprise.ground.othersAsPlanned');
+});
 </script>
 
 <template>
@@ -42,21 +49,20 @@ const ways = computed(() => [...props.block.ways].sort((one, other) => other.num
       { key: 'start', label: t('enterprise.ground.way'), primary: true },
       { key: 'number', label: t('enterprise.ground.howOften'), numeric: true },
       { key: 'waits', label: t('enterprise.ground.waits'), numeric: true, sentence: true },
-      { key: 'is_planned', label: t('enterprise.ground.planned') },
-    ]" :rows="ways" :most="8">
-      <template #cell-start="{ row }">{{ t('enterprise.ground.fromTo', { from: row.start, to: row.end }) }}</template>
+    ]" :rows="[...unplanned, ...ways.filter((one) => !unplanned.includes(one))]" :most="8">
+      <template #cell-start="{ row }"><span class="way"><span>{{ t('enterprise.ground.fromTo', { from: row.start, to: row.end }) }}</span>
+        <StatusChip v-if="row.is_planned !== true" :tone="row.is_planned === null ? 'neutral' : 'warning'" :label="t(row.is_planned === null ? 'enterprise.ground.planNotKnown' : 'enterprise.ground.notPlanned')" /></span></template>
       <template #cell-number="{ value }">{{ count(value) }}</template>
       <template #cell-waits="{ value }"><ViewFigure :metric="value" /></template>
-      <template #cell-is_planned="{ value }">
-        <span v-if="value === null">{{ t('enterprise.ground.notKnown') }}</span>
-        <StatusChip v-else :tone="value ? 'neutral' : 'warning'" :label="t(value ? 'enterprise.ground.asPlanned' : 'enterprise.ground.notPlanned')" />
-      </template>
     </DataTable>
+    <p v-if="usual" class="usual">{{ usual }}</p>
     <WhyMissing :figures="[...named.filter(({ takes }) => takes).map(({ name, takes }) => ({ label: name, metric: takes })), ...ways.filter(({ waits }) => waits).map(({ start, end, waits }) => ({ label: t('enterprise.ground.fromTo', { from: start, to: end }), metric: waits }))]" />
   </div>
 </template>
 
 <style scoped>
+.way { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.usual { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .paths { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .activity { display: grid; gap: 0; padding: var(--space-3) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); background: var(--up); border-radius: var(--corner-inner); }
 .activity__name { font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
