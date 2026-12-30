@@ -72,6 +72,8 @@ function weight({ metric, tone }) {
     background: var(--tile);
     border-radius: var(--corner-tile);
 }
+/* On a piece that has a ground of its own it brings none, and its first figure stands under the name of the piece. */
+:is(.tile, .on-paper) .strip { margin-inline: calc(-1 * var(--space-4)); background: none; border-radius: 0; }
 .strip__figures {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -32,7 +32,7 @@ const current = computed(() => props.document.state === 'active');
 const TONES = { lapsed: 'danger', lapsing: 'warning' };
 
 const lead = computed(() => {
-    if (!expiry.value.expires_on) return { label: t('legal.document.field.ends'), statement: t('legal.document.ends.none') };
+    if (!expiry.value.expires_on) return { label: null, statement: t('legal.document.ends.why.none') };
     if (days.value === null) return { label: t('legal.document.field.ends'), statement: day.value };
     if (days.value === 0) return { label: t('legal.document.ends.left'), statement: t('legal.document.ends.today') };
 
@@ -58,7 +58,6 @@ async function record(on) {
         <div>{{ t(`legal.document.provenance.${expiry.provenance}`) }}</div>
       </div>
       <p v-else-if="expiry.expires_on" class="line">{{ t('legal.document.ends.why.unconfirmed') }}</p>
-      <p v-else class="line">{{ t('legal.document.ends.why.none') }}</p>
 
       <div v-if="current" class="acts">
         <UiButton v-if="expiry.proposed && mayFile" variant="primary" :loading="busy" @click="act('expiry-verification', { expires_on: expiry.expires_on })">

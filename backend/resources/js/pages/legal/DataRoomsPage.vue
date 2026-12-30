@@ -23,6 +23,7 @@ import TablePager from '../../components/TablePager.vue';
 import UiButton from '../../components/UiButton.vue';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { ROOM_TONES } from '../../lib/dataRoom.js';
+import { today } from '../../lib/legalRisk.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { legalRooms as api } from '../../api/endpoints.js';
 import { roomFields } from '../../components/legal/rooms/roomFields.js';
@@ -81,7 +82,7 @@ const make = () => ({
       <NothingYet v-if="rows.length === 0" :text="t(filters.document ? 'legal.room.noneWithPaper' : 'legal.room.none')" />
       <Gripping v-else form="step" :rows="[110, 200]" :wide="8">
         <template #lead="{ grips }">
-          <AnswerLead :label="t('legal.folder.roomDays')" :grips="grips"><RoomSpans :rooms="rows" :today="meta.today" :open="open" :says="(row) => standing(row).label" :several="every" /></AnswerLead>
+          <AnswerLead :label="t('legal.folder.roomDays')" :grips="grips"><RoomSpans :rooms="rows" :today="meta.today ?? today()" :open="open" :says="(row) => standing(row).label" :several="every" /></AnswerLead>
         </template>
         <template #beside="{ grips }">
           <Tile v-if="waiting.length > 0" rank="signal" :title="t('legal.folder.roomsWait')" :to="waiting.length === 1 ? open(waiting[0]) : null" :wide="12" :grips="grips">

@@ -82,6 +82,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Seen over the proof of an agreement: it says what the paper was to prove and that the file itself remains, and the button is rightly not red."
     }
   },
   "dialog:legal.crossBorder.agreement.enter": {
@@ -131,6 +136,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Of several drawings the right one is told by its day and amount under the title; the red button fits, for the interest is worked out anew."
     }
   },
   "dialog:legal.crossBorder.ledger.pairTitle": {
@@ -144,6 +154,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Opened with an entry that had no match: number, day and amount stand over the one choice, which offers only entries of the other side."
     }
   },
   "dialog:legal.crossBorder.ledger.unpair": {
@@ -157,6 +172,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a dark phone the invoice and the bill stand a step apart, each whole with its amount, so the two that are parted are not read as one."
     }
   },
   "dialog:legal.crossBorder.link.approve": {
@@ -170,6 +190,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two company names and the purpose are all there is to weigh, with one sentence under them on what the link does not open; nothing to fill in."
     }
   },
   "dialog:legal.crossBorder.link.ask": {
@@ -201,6 +226,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The pair and what it was for are read before the reason is written, and the red button says that the comparison ends with it."
     }
   },
   "dialog:legal.crossBorder.party.addFact": {
@@ -268,6 +298,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One name, one optional line to the colleague, and the warning that they read the version of this moment; short enough to be read whole."
     }
   },
   "dialog:legal.decision.back.proof": {
@@ -281,6 +316,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Which answer goes back is plain from the authority, its result and its day; the button promises a request and no more than that."
     }
   },
   "dialog:legal.decision.back.title": {
@@ -294,6 +334,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The kind stands quiet under the title of the decision, the reason has room, and it is clear that a colleague must agree before anything moves."
     }
   },
   "dialog:legal.decision.discard": {
@@ -307,6 +352,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two lines and a button: the draft by name and that only its words go. Lighter than taking back a decision, as it ought to be."
     }
   },
   "dialog:legal.decision.led.title": {
@@ -320,6 +370,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a phone one list holds plans, places and registrations together, so nobody has to know first in which register the outcome was written."
     }
   },
   "dialog:legal.decision.proof.title": {
@@ -333,6 +388,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The boxes follow the certificate downward and fold what is seldom known; the longest form of a decision still fits one window at 1440."
     }
   },
   "dialog:legal.decision.recordTitle": {
@@ -346,6 +406,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "That there is no way back but replacing or withdrawing is said beside the button at the moment it counts, under the name of what is recorded."
     }
   },
   "dialog:legal.decision.replaced.title": {
@@ -359,6 +424,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "In the dark at 1440 the decision that yields is the one named, not the newer one behind the window, which is where one could go wrong."
     }
   },
   "dialog:legal.decision.request.*": {
@@ -372,6 +442,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What was approved is done in one press: the decision by name and the consequence, without asking again for a reason that was already given."
     }
   },
   "dialog:legal.decision.write": {
@@ -439,6 +514,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a phone the company and its connection are read first, then that its figures will be read from here on; opened with one that waited for it."
     }
   },
   "dialog:legal.record.companies.link": {
@@ -470,6 +550,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "It names the company that leaves and reassures that Odoo stays untouched, which is the question anybody has before pressing it."
     }
   },
   "dialog:legal.record.end.title": {
@@ -483,6 +568,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A last day and where it is known from, under the entry and its kind; that the past stays readable is said next to the button."
     }
   },
   "dialog:legal.record.never.title@useRecordActs": {
@@ -496,6 +586,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The title says this was never true, and the foot sends whoever means ended to the other act; the only red of a row, light and dark."
     }
   },
   "dialog:legal.record.particulars.change": {
@@ -545,6 +640,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The warehouse is named and the day is already today's, so closing a place is one glance and one press, with the paper to be added if there is one."
     }
   },
   "dialog:legal.record.place.title": {
@@ -623,13 +723,18 @@
     "rethought": {
       "by": "dl3",
       "on": "2026-12-30",
-      "why": "The record that is refused is named over the reason, because a refusal is read later by whoever recorded it; the reason is asked and not offered.",
-      "question": "Why is this record not right?",
+      "why": "The suggestion that is left out is named, and the foot says that it stays on file and that no rule ever reads it; nothing is asked, because a suggestion nobody accepted needs no reason.",
+      "question": "Which suggestion is left out?",
       "leads": "The record that is refused, in its own words"
     },
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The suggestion is named and the foot says it stays on file unread by any rule; there is no box to fill, which suits a suggestion."
     }
   },
   "dialog:useDecisionActs.noticed": {
@@ -643,6 +748,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "After the act the window turns into plain sentences on what did not follow, under the same title, with Close as its only button."
     }
   },
   "dialog:useRecordActs.addFact": {
@@ -798,6 +908,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Carries rooms, accesses and a day in the past with the same calm: label, figure and drawing on black, and the neighbour set into its corner."
     }
   },
   "part:legal/ApprovalStep": {
@@ -809,6 +924,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On lime for Kuwait and on amber for Dubai the same words ask for the approval, one button for the one step that is next."
     }
   },
   "part:legal/ApprovalsLink": {
@@ -820,6 +940,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The number of the request in the sentence is the way to it, so no extra button stands beside a decision that somebody else has to take."
     }
   },
   "part:legal/BoxedRegion": {
@@ -831,6 +956,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Now only where facts lie on the bare page; taken from the inside of papers and leads, where it had put a box into a box."
     }
   },
   "part:legal/CountList": {
@@ -842,6 +972,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Names to the start and numbers to the end in one column; a nought is pale and still there, so the list keeps its shape from day to day."
     }
   },
   "part:legal/DatedRecords": {
@@ -869,6 +1004,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "January 25 reads as large as any amount and 26 days stand small below it, which is the order in which a deadline is asked about."
     }
   },
   "part:legal/Desk": {
@@ -880,22 +1020,27 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The two columns of a company keep their own heights: opening a licence moved nothing in the other one, and at 390 they simply follow each other."
     }
   },
   "part:legal/EachCompany": {
     "rethought": {
       "by": "dl3",
       "on": "2026-12-30",
-      "why": "A row a company with its own counts, each a way to what it counted, and a line under each count beside the longest of its column. No sum, for each answers for itself."
+      "why": "A row a company with its own counts, each a way to what it counted, and a line under each count beside the longest of its column where there are several to compare. No sum, for each answers for itself."
     },
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dl2",
+      "by": "judge-dl3",
       "on": "2026-12-30",
-      "words": "Companies in rows, counts as bars on one scale for each column, and the companies with none named together in a last line. Black where it is the piece that leads, plain where it follows."
+      "words": "Four companies with their documents compare by the lines under the counts; for one company alone the lines are left out and the numbers do."
     }
   },
   "part:legal/FindingRows": {
@@ -907,6 +1052,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "What the tax page asks for reads as question, state and finding from the side, and on a narrow screen the finding drops under its question."
     }
   },
   "part:legal/LifeSpan": {
@@ -950,6 +1100,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "White, a name and at most one act in the head; tables and rows reach its edges on both sides, which keeps long company pages calm."
     }
   },
   "part:legal/QuoteText": {
@@ -977,6 +1132,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The clause and the words quoted from the paper stand in one row at a measure that can be read, under each other on a phone."
     }
   },
   "part:legal/ReadRow": {
@@ -1020,6 +1180,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One line in small type at the foot of the registrations that names the report; it does not compete with the acts above it."
     }
   },
   "part:legal/WaitingChanges": {
@@ -1031,6 +1196,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Opened with one change in waiting: it says first that nothing has changed yet, then who asked, and the black button is there only for who may decide."
     }
   },
   "part:legal/compliance/DeclaredForm": {
@@ -1069,11 +1239,16 @@
     "rethought": {
       "by": "dl3",
       "on": "2026-12-30",
-      "why": "That a party was confirmed to be on a sanctions list stands wherever its name stands, with who confirmed it and as whom, and leads to the open risk."
+      "why": "That a party was confirmed to be on a sanctions list stands wherever its name stands, with who confirmed it and as whom, and leads to the open risk. A line that says already that somebody is listed opens on the rest of it."
     },
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On a director the row turns red once; opened, it goes straight to under which name, in which list and who confirmed it, and on to the risk."
     }
   },
   "part:legal/crossBorder/AnswerBlock": {
@@ -1085,6 +1260,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Dubai answers in one large sentence on amber that a rule points to exposure, with whose decision it is under it and the rules folded away."
     }
   },
   "part:legal/crossBorder/CrossBorderTabs": {
@@ -1096,6 +1276,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "All pages in one row at 1440; at 390 the first three stand with the word More beside them and the one that is open is underlined."
     }
   },
   "part:legal/documents/DayDialog": {
@@ -1155,6 +1340,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "One waiting for confirmation is open from the start with its button in black, one confirmed is folded and quiet: the work shows itself."
     }
   },
   "part:legal/entity/CompanyHere": {
@@ -1166,6 +1356,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Asked for a company that is not the reader's it draws one short answer in place of the page, with the way back over it, and no empty piece around it."
     }
   },
   "part:legal/entity/FactSection": {
@@ -1177,6 +1372,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "With the directors named on orchid above, the rows below keep to dates and checks, so a name is read twice only to open it."
     }
   },
   "part:legal/entity/FormOfCompany": {
@@ -1188,6 +1388,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Set under a thin line in the lead of the identity, it admits that no rule here describes the form, in the size of a remark and not of an alarm."
     }
   },
   "part:legal/entity/LackList": {
@@ -1199,6 +1404,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "On the lime of a part that is being filled in, what is missing for the same reason shares a line, so the reader counts reasons and not boxes."
     }
   },
   "part:legal/entity/OnboardingList": {
@@ -1210,6 +1420,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Two of nine marks are filled for the company that was left half way, the next part is called by name, and Continue goes straight to it."
     }
   },
   "part:legal/entity/OwnersBand": {
@@ -1221,6 +1436,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "60, 25 and a hatched 15 per cent make the unknown owner as visible as the known ones, and the sentence below says it in words."
     }
   },
   "part:legal/entity/ParticularsSection": {
@@ -1232,6 +1452,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "EXAMPLE-1001 is the largest thing on the black, then both names; while a company is being added it stays white and as wide as its neighbours."
     }
   },
   "part:legal/entity/PlaceSection": {
@@ -1243,6 +1468,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Three places, each a name with its kind and town under it; the acts come with opening, so nobody closes the wrong warehouse from the list."
     }
   },
   "part:legal/entity/RecordRows": {
@@ -1254,6 +1484,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The present is a list of names with a date, the past one grey line that counts itself; opening either keeps the eye in the same column."
     }
   },
   "part:legal/entity/RegistrationSection": {
@@ -1265,6 +1500,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Number and standing are at the end of the line where they can be compared down the list, and Active, not checked admits both halves."
     }
   },
   "part:legal/officer/OfficerMark": {
@@ -1276,6 +1516,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A pale line under a letter with the day, the step and the word Draft, and a way to the run: noticed when looked for, not before."
     }
   },
   "steps:StepsInput": {
@@ -1301,7 +1546,7 @@
       "by": "dl3",
       "on": "2026-12-30",
       "question": "What did this agreement come to, and does its file hold?",
-      "leads": "One head: the agreement and what it came to in the period, or how its file stands where nothing can be worked out; what it lacks on its corner.",
+      "leads": "One head: the agreement and what it came to in the period, or how its file stands where nothing can be worked out; what it lacks stands once, on its corner, with the act that mends it.",
       "why": "What a reader opens an agreement for is the amount, so it is said first, and the terms are a paper at the side. An entry or a proof that is taken off is named in the form that asks, and whose books are read stands at the foot."
     },
     "seen": {
@@ -1312,6 +1557,11 @@
       "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
       "part:legal/crossBorder/ReliefHere": "Whether a treaty lowers the tax here.",
       "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The amount or the state of the file leads; what is lacking stands once on lime over the button that attaches the proof, and the terms read as a paper beside the evidence."
     }
   },
   "web:legal.agreements": {
@@ -1508,7 +1758,7 @@
     "judged": {
       "by": "judge-dl3",
       "on": "2026-12-30",
-      "words": "Rooms lie on one line of days, so the one that closes first is found at a glance; the room that waits for release stands on lime and opens from there."
+      "words": "Rooms lie on one line of days, of one company and of all of them alike, so the one that closes first is found at a glance; the room that waits for release stands on lime."
     }
   },
   "web:legal.decision": {
@@ -1517,7 +1767,7 @@
       "on": "2026-12-30",
       "question": "What was decided, from when, and is it proven?",
       "leads": "One head: the decision with its kind, the day it takes effect and how it stands; the papers and the decisions near it in the row under it.",
-      "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once. Each act names the decision, or the answer of the authority, that it is done to."
+      "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once. Where the authority has not entered it, its answer is written down where that is said. Each act names the decision, or the answer of the authority, that it is done to."
     },
     "seen": {
       "by": "dl3",
@@ -1532,6 +1782,11 @@
       "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
       "part:legal/governance/MeetingSection": "The meeting it was decided at.",
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "A day in large figures says from when, under the name of the decision; a draft says what it would decide, and an authority that has not answered is asked for on the lime."
     }
   },
   "web:legal.document": {
@@ -1732,6 +1987,11 @@
       "part:legal/entity/TimelineSection": "Everything that happened, on one line down the sheet.",
       "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The licence that ends first stands over a line of days, six missing things sit on lime with their act, and each of the seven parts opens on an answer and not on a form."
     }
   },
   "web:legal.entity-access": {
@@ -1902,6 +2162,11 @@
       "dialog:legal.onboarding.later": "A part is put off, with what it waits for.",
       "dialog:legal.onboarding.finish": "The adding of the company is finished; the question says what is still missing and that it can be filled in later in its record.",
       "steps:OnboardingStepsPage": "The parts as a rail beside the sheet, each with how far it came."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "The part in hand is the one black piece, the rail beside it marks how far each other part came, and what is missing is read right above the button that calls it done."
     }
   },
   "web:legal.redacted-copy": {
@@ -1942,6 +2207,11 @@
     "with": {
       "part:legal/crossBorder/LinkRows": "The links between our own entities, a row for each with its purpose.",
       "part:legal/crossBorder/PartyPlates": "The parties in the lead, a line each with the bands of what was done with it."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Bands on one scale show at a glance with whom the business is really done; the two nobody checked wait on lime with a button each, and links between books stand apart."
     }
   },
   "web:legal.related-party": {
@@ -1949,7 +2219,7 @@
       "by": "dl3",
       "on": "2026-12-30",
       "question": "Do our books and theirs agree about this party?",
-      "leads": "One head: the party, how many entries do not agree, and the two accounts against each other; who declared the relationship on its corner with the act.",
+      "leads": "One head as wide as the page: the party, how many entries do not agree, and the two accounts against each other; who declared the relationship stands in its upper corner with the act.",
       "why": "The party was named in a sentence over the page; its name now heads the piece that compares the books. Pairing names our entry before the other is chosen, taking a pair apart names both, and whose books are read stands at the foot."
     },
     "seen": {
@@ -1960,6 +2230,11 @@
       "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
       "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
+    },
+    "judged": {
+      "by": "judge-dl3",
+      "on": "2026-12-30",
+      "words": "Our entries and theirs fill the width of the lead as one table, so the gap between the two is seen in the row it belongs to; who declared the party sits on the corner."
     }
   },
   "web:legal.settings": {

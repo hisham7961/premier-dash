@@ -118,6 +118,7 @@ const notes = computed(() => [
         :notes="said"
         :standing-title="party || !register.isReady.value ? t('legal.crossBorder.party.declaration') : null"
         :stands-in="party && !party.is_confirmed ? 'lime' : null"
+        :stands-high="flows.length > 0"
       >
         <template v-if="flows.length > 0" #default>
           <h2 class="sr-only">{{ t(open ? 'legal.crossBorder.ledger.sideBySide' : 'legal.crossBorder.ledger.oneSide') }}</h2>
