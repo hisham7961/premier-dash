@@ -90,7 +90,10 @@ onBeforeUnmount(() => stopSessionWatch?.());
                 </div>
             </TopBar>
             <!-- In a small window: whose figures and over which days. One row, in the same place on every page. -->
-            <section v-if="!bare" class="shell__scope" :aria-label="t('app.scopeRow')"><div id="row-scope" /><div id="row-kept" /></section>
+            <div v-if="!bare" class="shell__asked">
+                <section class="shell__scope" :aria-label="t('app.scopeRow')"><div id="row-scope" /><div id="row-kept" /></section>
+                <div id="row-acts" class="shell__acts" />
+            </div>
 
             <AlertBanner
                 v-if="!ui.online"
@@ -177,6 +180,12 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__scope:has(> :first-child > :nth-child(3)) :deep(:is(.choice, .scope > .pill)) { max-inline-size: 60vw; }
 .shell__scope:not(:has(> * > *)) { display: none; }
 .shell__scope > * { display: contents; }
+/* What can be done stands at the end of that row where it has the room, so that the page begins a row higher. */
+.shell__asked { display: flex; align-items: center; }
+.shell__scope { flex: 1 1 auto; min-inline-size: 0; }
+.shell__scope:has(+ .shell__acts *) { padding-inline-end: var(--space-2); }
+.shell__asked > .shell__acts { flex: none; padding-inline-end: var(--space-3); }
+.shell__scope:not(:has(> * > *)) + .shell__acts { padding: var(--space-1) var(--space-3) var(--space-2); }
 .shell__skip {
     position: fixed;
     inset-block-start: var(--space-2);

@@ -27,9 +27,19 @@ Every section but the first is one piece of the last round; its designer reads t
 - A form that only reads, tries or compares gives `said: null`: nothing was kept, and nothing says so (`LegalDialog`).
 - A form that stands in a page or has steps says at each box what it still needs (`composables/useNeeded.js`); so do all windows (`useForm`).
 - A `NeedsYou` that grips shows its first matter alone: a page that hands it several says the others itself (`#first`, a tile beside it, or `more`). All pages were read for it on 30 December; new ones look for themselves.
+- A count that leads a page stands large on a phone too (`layout/LeadArea`). Pages that lead with a count show a large 0 over an empty block in a company that has nothing yet: look with `XDB=pd_second`. Users of `LeadFigure` and `FigureStrip` to be looked over once more: quality, load and costs of the workforce, `CostOf`, `OutlookPart`, `CostOfChange`.
+- A second line under the name in the first column of a `DataTable` (`.td--primary`, `--weight-name`) takes the weight of the name: one shared class for that line.
+- A word that stands in every cell of a column ("Estimate" in the tables of `PaperPage`) is said once in its head. A chart or a strip inside a tile lays no ground of its own.
+- A sentence that ends in the name of a company says its stop once ("W.L.L." and never "W.L.L.."): `StoppedWork` does; the app's `enterprise_page.dart` and every other sentence that ends in a name are looked at (`formatList` or `asWritten` could do it for all).
+- What each reader finds is held against the release before with `pages=look/rights` (`tools/screens/rights.mjs`): what a page no longer says or lets do for somebody with a part of the rights is brought back, or its reason is written down.
+- `SourceTable` and the lists of a guardian say what is as usual once and list only what is behind.
 - A `ViewBlock` in a grid of one column makes twelve of its own and leaves its neighbours a letter: the box round it is a flex column.
 - A page with much under its first window lays that window out first (`layout/Later`), and the first question it asks the server is the one its lead waits for (`useResource(…, { immediate: true })`, `after` of `usePanel`, `useQuestion`, `useRiver`). So do `/` and `/finance`; the front rooms of the other centres follow.
 - Nothing moves while a page opens (`SYSTEM.md`, "What a page costs"): `node set/shift.mjs PORT ar-dark-1440 PATH` names what moved, `node set/fills.mjs PORT ar-dark-1440 PATH` shows the page fill, `node set/sweep.mjs PORT ar-dark-1440 OUT FILE` walks a list of addresses. On 30 December, of 270 pages at 1440 and at 390, `/legal/workspace` alone moves more than 0.05 (its ready questions come after the box). What will stand in the bar has its place while it is on its way, as wide as it will be (`InBar`, `BarField`, `ViewBar`, `OfficeBar` with `coming`); a whole walk in both widths ends the round.
+- What the text begins at: a `bdi` that fills a line of its own takes the side of its own script. `text-align: match-parent` (with `-webkit-match-parent`) belongs into the shared rules of a table and of a field; `<q>` inside a `bdi` and not round it (`SaidRecord`, `LessonRows`, `SaidOnPage`, `BrandLands`, `HeldOut`, `FindPage`, `ResearchPage`, `ReputationPage`, `RoomsPage`; `match-parent` alone in `LifeSpan`).
+- A folded part whose heading draws an icon of its own stands with two: `summary` in `app.css` brings the chevron.
+- On a phone what can be done on a page stands at the end of the row of what it is asked for, where that row holds one choice at most and both have room (`composables/useRoomInRow.js`, `#row-acts`): seen on seven pages, and every other page with an act is looked at once at 390.
+- A page that is closed to its reader says the reasons the server lists (`whyClosed` in `lib/refusals.js` and in the app's `ApiException`).
 
 ## Home, finance, trade and settings (`rh0`)
 
@@ -56,6 +66,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `legal.risks`: its act ("register a risk") is reached late; its proof is the longest of all (`coverage/minutes.json`).
 - A record whose address carries no `?entity` can stand under the name of the entity in view: a duty says whose it is, others with `:whose="true"` are looked at. The dialogs and answers of the full assistant, a data room, an agreement, letters and documents once more since `LifeSpan`, `Register` and `AskingTalk` changed.
 - Heads that give the band (`RegisterNarrow`) still to take: `legal/ApprovalsPage`, `EverybodysWorkPage`, `InboxPage`. Space of 120 px inside a tile on the pages of `legal.audit` and the closing. Boxes in a box on `legal.officer`.
+- `/legal/entities` at 390: a search box and an act stand before the first figure. `PaperSheets` with `fills` beside a tall neighbour is more than half empty (the papers of `/legal/portal`).
 
 ## The strategy (`rs0`)
 
@@ -63,6 +74,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`, `/strategy/decisions`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - Boxes in a box in `strategy/know/ConflictPairs` and `notices/NoticeRow`; a look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
+- `ds2` (at work): not begun or not looked at again are `analyses` (what leads it is thought out in `notes/ds2.md`), the lead of `analysis` beside five suggestions and its empty places, `remedies` (no lime for the approval that waits longest; a due day that has passed is told apart), `opportunities` (`ChanceList` repeats the known share in nearly every row), `forecasts`, `portfolioCompare` and `capitalOption` (figures their proofs call gone), `portfolioCapital` (a tie, a kept comparison, its dialogs), and the lines without a reason of `market`, `entry`, `partners`, `partner`, `papers`, `paper`, `initiatives`, `opportunity`. Of `incident`, `guard`, `guardian` and `site` the failing, coming and first-day states, a late, done or measured way, a page that is paused or left out, and 1920 were not seen; the piece of what an incident led to is large where there is nothing yet.
+- `/strategy/expansion` at 390 has a row of acts and a row with the button of the filter before its first figure.
 
 ## The workforce (`rw0`)
 
@@ -71,6 +84,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - The building of `/workforce` with its rooms lit on the first day. `workforce.quality.item` is 4,920 px long at 1440. `MonthsPart`: a chart in a box with its table under it.
 - `workforce/people/PeoplePage` for the band (`RegisterNarrow`).
+- `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
+- `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); the maker's words for `BudgetCard`, `CostLine`, `CostTabs`, `RoomOfEach`, `StagesDrawn`, `HoldRow`, `PutToRest`, `SwitchList`, `MonthPicker` and the windows of budgets, bill, file and lift; not judged are `DivisionPart`, `WaitingForMoney`, `UsedLine`, `TwoResults`, `ResultInWhole`, `WayOfResult`, `MonthsPart`, the dialogs `change`, `ask_for_yes`, `older`, `quality.review.*` and the window that turns a switch on.
 
 ## The connected companies (`rn0`)
 
@@ -78,6 +93,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dn2`, `dn3` (at work): the values of a map stand as raw JSON; `RefusedList` is an old table; shared lines without words (EnterprisePage, StoppedWork, EvidenceLines, CaseTable, RequestCard, SideLine, TieList, the windows of `useMoneyActs`, `usePlayAgain`, `useThingActs`).
 - Heads that could take the band (`RegisterNarrow`): `commerce/PriceRulesPage`, `marketing/{Experiments,Themes}Page`, `supply/SupplyRulesPage`.
 - `enterprise/blocks/TableBlock.vue` with codes of the sources; half the window of `enterprise/excellence` on the first day.
+- The black leads of `/enterprise/technology` and `/enterprise/treasury` are more than half empty at 1440.
+- `conflict` brings its first figure late (426 of 900 px, 569 of 844), and the invented world has no contradiction: it is seen in the pictures of `dn2` and in the tests.
+- The app's `enterprise_page.dart` ends a sentence in the name of a company with two stops.
 
 ## The app (`rp0`)
 
@@ -87,6 +105,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - `SubscriptionsScreen` was seen empty (`set/subscriptions.sql` fills it); `InvoicesScreen` breaks the name of a company into three lines at large letters; `ExplorerScreen` is half empty before a question; an `EntryRow` that opens does not show it.
 - The papers of the centres' frames (`mobile/lib/ui/screens/*/README.md`, the table "Drawing what it says") name the parts of before.
 - `strategy`: columns of lights carry the day of the month alone (30 November and 30 December both read 30); a new mandate with all its words open says its reason twice; pages narrowed by day, brand or country.
+- `mw1` (at work): of `StepScreen` a step with something missing, a goal without a measure, results for several people, a budget typed in, what somebody else saved, the closed page and a template's step were seen in no picture; `StepsCard`, `RoleStands`, `WhoRow`, `SaysPart` belong with the screens of a version and of a template.
+- `ml2` (at work): the empty state and the first day of `DiscoveryScreen`, a tablet and several countries on `legal/PresenceScreen`; `discovery_screen.dart` has no test of its own.
+- Reasons for the lines of a screen are written over a proof asked for after 30 December, 19:00: from then on the tour opens all that is folded at once.
 
 ## Register
 
