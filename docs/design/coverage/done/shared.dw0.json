@@ -62,6 +62,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Names the project, asks for nothing that must be filled, and says beside the button that next steps become work on the board."
     }
   },
   "dialog:workforce.chief.acts.cancel": {
@@ -73,6 +78,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Says at the button that open work ends and what was done is kept, asks for the reason, names the project."
     }
   },
   "dialog:workforce.chief.acts.decide_no": {
@@ -97,6 +107,17 @@
       "on": "2026-12-30"
     }
   },
+  "dialog:workforce.chief.acts.outcome": {
+    "rethought": {
+      "by": "dw0",
+      "on": "2026-12-30",
+      "why": "What was expected stands under the name of the project before the question whether it came true, for the answer is held against it; it had stood at the foot of the window without a word of what it is"
+    },
+    "seen": {
+      "by": "dw0",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:workforce.chief.acts.refuse": {
     "rethought": {
       "by": "dw0",
@@ -106,6 +127,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The project under the title, one question, what is wrong with it, and the red act beside it."
     }
   },
   "dialog:workforce.chief.acts.without": {
@@ -117,6 +143,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Which part and why; that the others go on and the result says what it lacks stands right over the two buttons."
     }
   },
   "dialog:workforce.chief.project.older": {
@@ -789,6 +820,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Days, version and whom to lay beside are three capsules on the line of the way back and one round button at 390; they had filled a panel of their own over the page."
     }
   },
   "filter:EmployeesPage": {
@@ -818,6 +854,13 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    }
+  },
+  "filter:ProjectsPage": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Search, state and whose projects share the row of Open and Over; at 390 the last two are one round button beside the search."
     }
   },
   "filter:ResultsPage": {
@@ -1027,6 +1070,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The lines between the faces of a plan end at whoever waits, dotted while a part is not done and whole once it is; they follow the reading in Arabic and are gone at 390, where the string takes over."
     }
   },
   "part:charts/Dots": {
@@ -1934,6 +1982,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seen while both answers come for Khalid: two lists of rows in their place, and for an employee without either it closes to one line."
     }
   },
   "part:workforce/people/OfficerPart": {
@@ -2169,6 +2222,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seen on project 5: the six parts are drawn as faces and open rings instead of listed, what is missing stands beside them once by its reason with Give it to Layan at the part itself."
     }
   },
   "part:workforce/plan/ProjectAbout": {
@@ -2180,6 +2238,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Leads in the asker's own words, large, where nothing else is known yet (project 8), and is a quiet list of facts at the foot everywhere else."
     }
   },
   "part:workforce/plan/ProjectStands": {
@@ -2191,6 +2254,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Lime for a decision and an approval, sky while it runs, teal when finished; the act that carries on is black, the ones that end it are outlines."
     }
   },
   "part:workforce/plan/QuestionPart": {
@@ -2266,6 +2334,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One line for the version in force with who approved it and when; reading it opens a window and no page."
     }
   },
   "part:workforce/plan/WaysAtOnce": {
@@ -2309,6 +2382,18 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Version 2 in teal over version 1 in orchid under each of nine measures, on one scale, with not known written at the empty one instead of a nought."
+    }
+  },
+  "part:workforce/quality/ChecksPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Twelve dots, and only the check that wants a word is written out; those that hold and those that do not apply are two folded counts."
     }
   },
   "part:workforce/quality/MeasureTable": {
@@ -2331,6 +2416,18 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Up to ten results are beads one can count, 76 of 76 a whole bar; the measure that matters most is drawn three times as high."
+    }
+  },
+  "part:workforce/quality/VerdictPart": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One choice, one note and the act on lime while it is asked for; once given, the verdict with its finder and the finding on amber where the result went back."
     }
   },
   "part:workforce/quality/VersionLines": {
@@ -2342,6 +2439,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two lines on one scale say that version 2 made five results and version 1 one; which was replaced stands beside its number."
     }
   },
   "part:workforce/shared/ApprovalRow": {
@@ -3185,6 +3287,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The same opening stands on the result, the project and the review: first figure, what it was before as a thin line under it, one drawing. At 390 the figure comes before its maker."
     }
   },
   "part:workforce/work/ResultPart": {
@@ -3201,6 +3308,13 @@
       "by": "judge-dw0",
       "on": "2026-12-30",
       "words": "Figures large with now over before, hatched where estimated; a column that only said KWD beside KWD amounts left the table."
+    }
+  },
+  "part:workforce/work/ResultRest": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The parts of a result stand under it with their figures large and six rows open; on the review of who owes what 24 customers are behind Show all."
     }
   },
   "part:workforce/work/ResultRow": {
@@ -3577,6 +3691,13 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    }
+  },
+  "tabs:ProjectsPage.isOver": {
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Open and Over with their counts are one capsule beside the search, and Over changes the road for a plain list."
     }
   },
   "tabs:StageTools.drawing": {
