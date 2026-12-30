@@ -10,6 +10,7 @@ import OfficerPart from './OfficerPart.vue';
 import Piece from '../../layout/Piece.vue';
 import ResultsPart from './ResultsPart.vue';
 import SkillsPart from './SkillsPart.vue';
+import StateBlock from '../../StateBlock.vue';
 import UiButton from '../../UiButton.vue';
 import WorkPart from './WorkPart.vue';
 import { useI18n } from '../../../i18n/index.js';
@@ -38,7 +39,7 @@ const isFull = computed(() => noResult.value || isAsking.value || props.one.offi
 
 <template>
   <div class="now">
-    <Piece v-if="isAsking" class="now__none" aria-busy="true" />
+    <Piece v-if="isAsking" class="now__none"><StateBlock state="loading" :rows="1" /></Piece>
     <Piece v-else-if="noWork && noResult" as="section" class="now__none" :aria-label="word('work')">
       <p>{{ word('nothingYet') }}</p>
       <UiButton v-if="give && one.state !== 'draft'" size="sm" @click="give">{{ word('give') }}</UiButton>
