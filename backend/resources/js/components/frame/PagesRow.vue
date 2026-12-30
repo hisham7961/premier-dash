@@ -166,8 +166,8 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 /* In a small window both say their names in full, in two lines where one has no room. */
 .pages--one .pages__more { flex: 0 1 auto; min-width: min-content; }
 .pages--one .pages__more :deep(.drop) { max-width: 100%; }
-.pages--one .pages__more :deep(.drop__opener) { min-width: min-content; padding-inline: var(--space-3); white-space: normal; text-align: start; }
-.pages--one .pages__name { padding-block: 0; line-height: var(--leading-head); overflow-wrap: break-word; text-wrap: balance; }
+.pages--one .pages__more :deep(.drop__opener) { min-width: min-content; padding: var(--space-1) var(--space-3); white-space: normal; text-align: start; }
+.pages--one .pages__name { overflow: visible; padding-block: 0; line-height: var(--leading-head); overflow-wrap: break-word; text-wrap: balance; }
 .pages__apart { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--type-0); color: var(--text-3); }
 .pages__rests { font-size: var(--type-0); color: var(--text-3); }
 
