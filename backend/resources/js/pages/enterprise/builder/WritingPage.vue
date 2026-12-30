@@ -28,7 +28,7 @@ import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
-import { motionAllowed } from '../../../lib/motion.js';
+import { glide } from '../../../lib/motion.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -71,7 +71,7 @@ async function take(key) {
     taken.value = key;
     await nextTick();
     const place = hand.value?.getBoundingClientRect?.();
-    if (place && place.top > window.innerHeight * 0.7) hand.value.scrollIntoView({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'auto' });
+    if (place && place.top > window.innerHeight * 0.7) hand.value.scrollIntoView({ block: 'start', behavior: glide() });
 }
 /** The one next step. Nothing written yet begins with what is written elsewhere. */
 const next = computed(() => {

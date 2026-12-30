@@ -25,6 +25,7 @@ import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { named } from '../../../lib/enterprise/named.js';
+import { glide } from '../../../lib/motion.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -73,7 +74,7 @@ const chosen = computed({ get: () => (facts.value.some(({ fact }) => fact === pi
 /** On a hand the piece of the chosen one lies under all of them: a press leads to it. */
 const beside = ref(null);
 function showBeside() {
-    if (globalThis.matchMedia?.('(max-width: 640px)').matches) beside.value?.$el?.scrollIntoView?.({ block: 'start', behavior: globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (globalThis.matchMedia?.('(max-width: 640px)').matches) beside.value?.$el?.scrollIntoView?.({ block: 'start', behavior: glide() });
 }
 const fact = computed(() => facts.value.find((one) => one.fact === chosen.value) ?? null);
 const earlier = (fact) => fact.history.map((one) => ({

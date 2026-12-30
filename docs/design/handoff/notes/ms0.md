@@ -65,7 +65,21 @@
 - `CenterSwitch` is shared with the settings of the connected companies: the word On or Off leads, `Switch.adaptive` in each row asks first and stands where it stood until the answer is there.
 - A question of the onboarding is found by `_idOf`, never by `indexOf`: `rowsOf` makes new maps each time.
 
-**Proofs nobody has read yet:** 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+**Stands as well:** AnalysesScreen, AnalysisScreen (`plans/analysis_drawn.dart` holds the drawings of the four methods with figures) and the BudgetScreen of the strategy (`spend/budget_screen.dart`, `budget_use.dart`, `budgets_part.dart`, `pauses_part.dart`, `every_company.dart`).
+
+- `KindShape` is the shape of a method of analysis, whole where one is in use; `MarkField` (both in `parts/charts.dart`) draws names between two axes, a ring where the place is not certain.
+- What waits on lime is answered one after another: one suggestion, both answers with the same width, "1 of 5" and the next. It stands only for who may answer; everybody else finds it in the lists.
+- `RoomLeft` is money that is left of a month as a room that empties. `SaidFigure` of `spend/spend_words.dart` writes "51 of 6,000" the way of the language; `figureText` of a row turns it round in Arabic.
+- `_unfoldAll(tester)` of `strategy_plans_test.dart` opens every `FoldRow`, also those within others.
+- `pd_ms0` holds the SWOT and the PESTLE alone. The other five methods were looked at with rows written into it, which are gone again.
+
+**Not thought anew yet:** PapersScreen, PaperScreen, PipelineScreen, OpportunityScreen. What they are to lead with, as on the web: the papers with the oldest without an answer beside all on one scale of days; the paper with its outcome over the money it needs within its budget, and the cases beside the base; the pipeline with the way of its stages; the opportunity with that way, and its next step on lime.
+
+**The server answers 500** to `POST analyses/{id}/look` of a forces analysis, and to any `bcg` analysis, as soon as the company has sales: `Planning/AnalysisLook.php` and `Planning/AnalysisDrawn.php` read a `ResultRow` as an array.
+
+**Proofs nobody has read yet:** 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen), 52794309837, 52781535638, 52784941540, 52767387546, 52756711580, 52751638655.
+
+**Not looked at in a picture yet:** StrategySettingsScreen at 360 with large text and on a tablet; the sheets of turning, of the purpose and of an answer; HealthScreen withheld or without a score; InitiativesScreen narrowed, or with no plan; all four for a reader who may do nothing.
 
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
 

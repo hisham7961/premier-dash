@@ -262,11 +262,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
             icon: Signs.pause,
             title: strings('enterprise.base.tower.stopped'),
             body: strings.plural('enterprise.base.area.stopped', stopped.length, {
-              // A name that ends in a stop ("W.L.L.") closes the sentence it stands at the end of.
-              'companies': together(
-                strings,
-                stopped,
-              ).replaceFirst(RegExp(r'\.(?=[\u2066-\u2069\u200e\u200f]*$)'), ''),
+              'companies': together(strings, stopped),
             }),
           ),
         ...widget.regions(context, subject),

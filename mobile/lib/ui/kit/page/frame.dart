@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart' show ScreenTitle;
 import '../../widgets/states.dart' show SectionedPage, StateBlock;
+import '../glide.dart';
 import '../head.dart';
 import '../panes.dart';
 import '../said.dart';
@@ -192,12 +193,7 @@ class _PageBodyState extends State<PageBody> {
   Future<void> _go(String name) async {
     final to = _offsetOf(name);
     if (to == null) return;
-    final end = to.clamp(0.0, _scroll.position.maxScrollExtent);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _scroll.jumpTo(end);
-    } else {
-      await _scroll.animateTo(end, duration: Time.slow, curve: spring);
-    }
+    await _scroll.glideTo(context, to.clamp(0.0, _scroll.position.maxScrollExtent));
   }
 
   @override
