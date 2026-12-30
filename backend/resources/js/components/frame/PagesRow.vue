@@ -163,6 +163,8 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 .pages__mark { position: absolute; z-index: 0; border-radius: var(--corner-pill); background: var(--bone); transform-origin: 0 0; }
 .pages__more { flex: none; }
 .pages--one .pages__row { position: absolute; inset-inline: 0; visibility: hidden; }
+/* The button is what is chosen here: the mark of the row it stands for is not drawn at all. */
+.pages--one .pages__mark { display: none; }
 /* In a small window both say their names in full, in two lines where one has no room. */
 .pages--one .pages__more { flex: 0 1 auto; min-width: min-content; }
 .pages--one .pages__more :deep(.drop) { max-width: 100%; }
