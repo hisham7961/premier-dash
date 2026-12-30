@@ -4,7 +4,8 @@
  * small window), and the rest once somebody asks. A sentence is never cut, and whoever hears the page hears every one of them.
  * A note that is longer than its place by itself is taken sentence by sentence (`lib/sentences.js`), so that it ends at a stop too;
  * a note that is an object and goes on from the one before it says so with `goesOn`. After one that ends at no stop, a count or a
- * name, the next begins at some distance, so that the two are never read as one sentence.
+ * name, the next begins at some distance, so that the two are never read as one sentence. One that somebody wrote in the other language
+ * runs its own way within the line.
  *
  *     <NoteLine :notes="[t('...')]" />            under a heading, or under a figure
  *     <NoteLine :notes="reasons" marked>          with the mark of a note before it
@@ -14,6 +15,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import UiIcon from '../UiIcon.vue';
 import { isolateFigures } from '../figureText.js';
+import { runs } from '../../lib/bilingual.js';
 import { sentencesIn } from '../../lib/sentences.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -26,7 +28,7 @@ const props = defineProps({
 });
 defineSlots();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const said = computed(() => [...new Set(props.notes.filter(Boolean))].flatMap((note) => (typeof note === 'string'
     ? sentencesIn(note).map((sentence, at) => ({ note: sentence, goesOn: at > 0 }))
     : [{ note, goesOn: note.goesOn === true }])));
@@ -63,7 +65,7 @@ watch(said, measure, { flush: 'post' });
   <div v-if="said.length > 0" class="note-line" :class="{ 'note-line--open': isOpen }">
     <UiIcon v-if="marked" name="info" :size="16" class="note__mark" />
     <div ref="lines" class="note__lines">
-      <p v-for="({ note, goesOn }, at) in said" :key="at" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn, 'note__apart': !goesOn && isBare(said[at - 1]) }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
+      <p v-for="({ note, goesOn }, at) in said" :key="at" :dir="typeof note === 'string' ? runs(note, locale) : null" :class="{ 'note__later': !isOpen && at >= room, 'note__goesOn': goesOn, 'note__apart': !goesOn && isBare(said[at - 1]) }"><template v-if="goesOn">{{ ' ' }}</template><slot :note="note">{{ isolateFigures(String(note)) }}</slot></p>
       <button v-if="isCut || isOpen" type="button" class="note__more" :aria-expanded="isOpen ? 'true' : 'false'" @click="isOpen = !isOpen">
         {{ t(isOpen ? 'app.less' : 'app.more') }}
       </button>

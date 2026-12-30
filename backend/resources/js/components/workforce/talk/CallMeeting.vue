@@ -17,6 +17,7 @@ import { momentFrom } from '../../../lib/compliance.js';
 import { openWith, sendable, stillNeeded } from '../../../lib/formFields.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNeeded } from '../../../composables/useNeeded.js';
 import { useRecords } from '../../../composables/useTalk.js';
 import { useWorkforceApi } from '../../../composables/useWorkforceView.js';
 
@@ -57,6 +58,7 @@ const more = [
 ];
 const fields = [...first, ...more];
 const values = ref(openWith(fields));
+const { errors, ask } = useNeeded(() => fields, values);
 const untouched = JSON.stringify(values.value);
 /** Whether closing it would lose something. */
 const isBegun = computed(() => step.value === 'who' || JSON.stringify(values.value) !== untouched);
@@ -76,6 +78,7 @@ onMounted(open);
 async function onwards() {
     if (step.value === 'what') {
         const lacks = stillNeeded(fields, values.value);
+        ask();
         refusals.value = lacks.length > 0 ? [t('legal.form.needed', { fields: formatList(lacks, locale.value) })] : [];
         if (lacks.length === 0) step.value = 'who';
 
@@ -99,7 +102,7 @@ function back() {
     <StateBlock v-if="state !== 'ready'" :state="state" :rows="4" @retry="open" />
     <template v-else-if="step === 'what'">
       <p v-if="about?.name" class="call__about">{{ word('isAbout', { name: asWritten(inLocale(about, 'name', locale)) }) }}</p>
-      <FormFields v-model="values" :fields="first" />
+      <FormFields v-model="values" :fields="first" :errors="errors" />
       <FoldedPart :label="word('more')"><FormFields v-model="values" :fields="more" /></FoldedPart>
     </template>
     <AskWho v-else v-model="who" v-model:asked="asked" :people="people" />
