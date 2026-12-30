@@ -35,7 +35,7 @@ these four and in this order.
 | `admin.companies` | Which companies are read into the reports? | The accounts of Odoo and the companies that come from each |
 | `admin.odoo` | What is connected, does it answer, what waits for me? | The accounts, and on the signal the keys that end or were refused |
 | `admin.sync` | Does everything arrive on time, and what stops the rest? | How many data sets are on time, and the one cause that stops the others |
-| `admin.integrations` | What leaves for somebody else's service, and was it proven? | The services in use; one never tried is on the signal |
+| `admin.integrations` | What leaves for somebody else's service, and was it proven? | How far each service has come: set up, turned on, proven; the next step of the one that needs somebody is on the signal |
 | `admin.ai` | Can the assistant answer, what does it cost, what may leave? | Whether it answers, what is in the way, what was spent of the limit |
 | `admin.benchmarks` | Which model answers how well? | What is asked, by kind; then the runs, with the scores of one beside them |
 | `admin.dataQuality` | What is wrong in the data, and which figures does it spoil? | The conditions that need somebody, on the signal |
@@ -60,7 +60,8 @@ A page of the centre leads with one drawing of its own, on the piece that stays 
 | `admin.roles` | Roles across, parts of the product down, and how much of each part a role opens; in a narrow window a line of marks for each role | `access/RoleMatrix.vue`, `access/RoleStrip.vue` |
 | `admin.permissions` | A bead for every right there is: held, held for some companies, held in vain, not held, sensitive | `access/PermissionDots.vue` |
 | `admin.companies` | A stream from each account of Odoo to its companies, each in its own colour | `access/Outlets.vue` |
-| `admin.odoo`, `admin.integrations` | A stream to every account or service, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
+| `admin.integrations` | A track for each service through three steps, whole as far as it has come; on a phone a row that says what it is for, how it stands and since when, and opens | `access/ServiceTracks.vue` |
+| `admin.odoo` | A stream to every account, which is chosen by pressing its end: whole, held back, torn, or hatched where nothing is known | `access/Outlets.vue` |
 | `admin.sync` | A broad band for each of five matters, as wide as it has data sets, with a bead for each of them | `access/DataLoom.vue` |
 | `admin.brands` | A shelf for each brand with a point for each product, and an open shelf for those of none | `access/WhatBelongs.vue` |
 | `admin.thresholds` | The levels in the order they are asked in, the narrowest on top, hatched where none is set | `access/WhoIsAsked.vue` |

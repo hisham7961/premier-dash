@@ -98,6 +98,37 @@
       }
     }
   },
+  "web:admin.integrations": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What leaves for somebody else's service, does that service answer, and since when?",
+      "leads": "How many are in use, over one track for each service through set up, turned on and proven, whole as far as it has come",
+      "why": "The streams that all ended in the same open air became three tracks with their days, so the next step is seen; the pieces that repeated each service became one reading of the pressed one; on a phone each service is one row that opens in its place"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:IntegrationsPage.label": {
+        "words": "The address and the key of one service; the note about keys stands beside its button and only here",
+        "looked": "dt0: pressed Edit on Sentry at 1440 with an invented address and closed it again"
+      },
+      "steps:ServiceTracks": {
+        "words": "Set up, turned on, proven to answer: what is done is whole, what is ahead is hatched",
+        "looked": "dt0: seen in four states of the invented database: none, one untried, one refused, two well"
+      },
+      "part:access/ServiceHeld": {
+        "words": "Address, key, last check, and folded what may leave with a fault; before the setup it lists what will be asked for",
+        "looked": "dt0: opened the fold at 1440 in both languages and the row of Apple at 390"
+      },
+      "part:access/ServiceNext": {
+        "words": "The one step that comes next with what it sends said beside it; on lime only where a service is untried or refused",
+        "looked": "dt0: seen as set up, send a test, refused, and proven"
+      }
+    }
+  },
   "web:admin.permissions": {
     "rethought": {
       "by": "dt0",

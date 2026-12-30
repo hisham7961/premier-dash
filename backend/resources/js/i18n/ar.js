@@ -16758,6 +16758,11 @@ export default {
             },
         },
         integrations: {
+            for: { reports: 'تقارير الأعطال', signIn: 'لمن له حساب هنا' },
+            since: 'منذ {day}',
+            steps: { stored: 'الإعداد', on: 'التشغيل', proven: 'ثبت أنها تجيب', yes: 'نعم', next: 'الخطوة التالية', notYet: 'ليس بعد', bySigningIn: 'لا يثبتها إلا دخول حقيقي' },
+            held: 'ما هو محفوظ',
+            asks: 'ما تطلبه عند الإعداد',
             howItGoes: 'قبل أن تعدّ إحداها',
             nothing: 'لا شيء',
             leaving: 'ما قد يخرج مع العطل',

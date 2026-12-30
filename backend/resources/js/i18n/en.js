@@ -16082,6 +16082,11 @@ export default {
             },
         },
         integrations: {
+            for: { reports: 'Error reports', signIn: 'For whoever has an account here' },
+            since: 'since {day}',
+            steps: { stored: 'Set up', on: 'Turned on', proven: 'Proven to answer', yes: 'Yes', next: 'Comes next', notYet: 'Not yet', bySigningIn: 'Only a real sign-in proves it' },
+            held: 'What is stored',
+            asks: 'What it asks for',
             howItGoes: 'Before you set one up',
             nothing: 'Nothing',
             leaving: 'What may leave with a fault',
