@@ -435,3 +435,96 @@ class _Between extends Painted {
     }
   }
 }
+
+/// One thing that is somewhere since a day: what it is, the day it began, the day it ended where it has, and whether
+/// somebody has confirmed it.
+typedef Stay = ({String name, DateTime? from, DateTime? until, bool isKnown});
+
+/// Who or what is somewhere and since when, a lane each on the same days up to today: whole where it is confirmed, hatched
+/// where it was only stated. [starts] and [ends] are the first day and the last, in words.
+class Stays extends StatelessWidget {
+  const Stays(this.stays, {super.key, required this.starts, required this.ends});
+
+  final List<Stay> stays;
+  final String starts;
+  final String ends;
+
+  /// The first day any of them is there. Null where nobody recorded one.
+  static DateTime? firstOf(Iterable<Stay> stays) => stays
+      .map((one) => one.from)
+      .nonNulls
+      .fold<DateTime?>(null, (first, day) => first == null || day.isBefore(first) ? day : first);
+
+  @override
+  Widget build(BuildContext context) {
+    final first = firstOf(stays);
+    final now = DateTime.now();
+    final days = first == null ? 1 : math.max(1, now.difference(first).inDays);
+    double at(DateTime day) =>
+        first == null ? 0 : (day.difference(first).inDays / days).clamp(0, 1);
+    final small = context.type.bodySmall!.copyWith(color: context.shades.text2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final one in stays) ...[
+          Text(one.name, style: small),
+          const SizedBox(height: Space.one),
+          CustomPaint(
+            painter: _Stay(
+              context,
+              one.from == null ? null : at(one.from!),
+              one.until == null ? 1 : at(one.until!),
+              isKnown: one.isKnown,
+            ),
+            size: const Size(double.infinity, 16),
+          ),
+          const SizedBox(height: Space.three),
+        ],
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: [
+              Expanded(child: Text(starts, style: small)),
+              Text(ends, style: small),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Stay extends Painted {
+  _Stay(super.context, this.from, this.until, {required this.isKnown});
+
+  /// As shares of the days drawn. Null where nobody recorded when it began: then the lane is bare.
+  final double? from;
+  final double until;
+  final bool isKnown;
+
+  @override
+  List<Object?> get drawn => [from, until, isKnown];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const corner = Radius.circular(Corner.mark);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, corner),
+      Paint()..color = shades.text.withValues(alpha: 0.08),
+    );
+    if (from case final from?) {
+      final start = math.min(from * size.width, size.width - 8);
+      final area = RRect.fromLTRBR(
+        start,
+        0,
+        math.max(start + 8, until * size.width),
+        size.height,
+        corner,
+      );
+      isKnown
+          ? canvas.drawRRect(area, Paint()..color = own.hue)
+          : notYet(canvas, area, color: own.hue);
+    }
+  }
+}
