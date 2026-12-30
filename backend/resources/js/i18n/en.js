@@ -1701,7 +1701,7 @@ export default {
             // the business.
             noneRecorded: 'Nothing has been recorded for this entity yet. That is not the same as nothing being wrong.',
             noneMatch: 'No recorded risk matches these filters.',
-            onlyOne: 'Only one of these can be charged',
+            onlyOne: 'Penalties that exclude each other',
             undecided: 'Nobody has decided which one applies, so the total above runs from the lower to the higher. They are never added together.',
             governed: 'It has been decided which one applies, and only that one is in the total above.',
             governs: 'Applies',

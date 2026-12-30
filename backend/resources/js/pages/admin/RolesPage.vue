@@ -273,7 +273,7 @@ onMounted(load);
 .key { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-2); font-size: var(--type-1); }
 .key + .key:not(.keys *) { margin-inline-start: var(--space-3); }
 .key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-pill); background: var(--teal-hue); }
-.key .key__some { box-sizing: border-box; border: 3px solid var(--ring-rest); border-block-start-color: var(--teal-hue); background: none; }
+.key .key__some { box-sizing: border-box; border: 3px solid color-mix(in srgb, currentColor 24%, transparent); border-block-start-color: var(--teal-hue); border-inline-start-color: var(--teal-hue); background: none; }
 .key .key__grave { background: var(--coral-hue); }
 .form { display: grid; gap: var(--space-5); }
 .form__row { display: grid; gap: var(--space-4); align-items: start; }
