@@ -60,6 +60,7 @@ import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
+import { useMayAct } from '../composables/useMayAct.js';
 import { useNarrow } from '../composables/useNarrow.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { usePanel } from '../composables/usePanel.js';
@@ -72,6 +73,7 @@ import DirectionMark from '../components/ui/DirectionMark.vue';
 const filters = useFilterStore();
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+const mayAct = useMayAct();
 
 // A figure told elsewhere leads here with its books and its days. Before the first question is asked.
 const follow = ({ query }) => filters.follow(query, auth.companies, auth.mayCombine);
@@ -488,7 +490,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
               </Piece>
 
               <!-- What waits for a decision of somebody here. -->
-              <Piece as="section" :hue="hasUnknown ? 'lime' : null" class="waits" :aria-label="t('finance.needsYou')">
+              <Piece as="section" :hue="hasUnknown ? (mayAct ? 'lime' : 'graphite') : null" class="waits" :aria-label="t('finance.needsYou')">
                 <template v-if="hasUnknown">
                   <p class="waits__kind"><UiIcon name="alert" :size="16" />{{ t('finance.needsYou') }}</p>
                   <h2 class="waits__name">{{ t('finance.unclassified_expenses') }}</h2>

@@ -526,7 +526,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:Start.t` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 185 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 184 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -548,7 +548,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (114 lines, 51 surfaces within them)
+## Strategy (116 lines, 52 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -621,10 +621,11 @@ Counts of everything are in `web.md`.
 | ····· | `phone:MarketScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
 | ····· | `phone:PartnersScreen` | screen | screens/strategy/markets/partners_screens.dart |  |
 | ····· | `phone:PartnerScreen` | screen | screens/strategy/markets/partners_screens.dart | empty |
-| ····· | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, waiting |
+| r···· | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, refused, waiting |
+| | `phonesheet:briefing.grave` | sheet | in it | |
 | | `phonepart:HowToldPart`* | part | in it | |
-| ····· | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | empty |
-| ····· | `phone:BriefScreen` | screen | screens/strategy/office/briefings_screens.dart |  |
+| r···· | `phone:BriefingsScreen` | screen | screens/strategy/office/briefings_screens.dart | refused |
+| r···· | `phone:BriefScreen` | screen | screens/strategy/office/briefings_screens.dart |  |
 | r···· | `phone:strategy/office/OfficeScreen` | screen | screens/strategy/office/meeting_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:Reports._add` | sheet | in it | |
 | | `phonepart:QuestionsAhead`*, `phonepart:MeetingAnswers`* | part | in it | |
@@ -675,12 +676,14 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
-| ····· | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
+| ·s··· | `phonesheet:BriefActs.RoundAct` | sheet | screens/strategy/office/brief_head.dart, on 3 pages |  |
+| ·s··· | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
+| ·s··· | `phonesheet:write.on` | picker | screens/strategy/office/write_brief.dart, on 4 pages |  |
 | ····· | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 108 pages |  |
-| ····· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 108 pages |  |
+| ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 107 pages |  |
+| ····· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 107 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 3 pages |  |
 | ····· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |

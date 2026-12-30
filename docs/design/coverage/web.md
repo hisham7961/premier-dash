@@ -10,7 +10,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Questions before an act | 153 | 9 | 82 | 0 |
 | Forms in a page | 57 | 22 | 36 | 4 |
 | Filters and searches | 141 | 46 | 105 | 0 |
-| Side panels | 40 | 0 | 33 | 0 |
+| Side panels | 39 | 0 | 32 | 0 |
 | Steps and wizards | 33 | 0 | 17 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 234 | 123 | 0 |
-| Phone pickers | 0 | 6 | 4 | 0 |
-| Parts | 1616 | 886 | 1728 | 5 |
-| Tables | 34 | 0 | 22 | 0 |
-| Drawings | 16 | 10 | 24 | 0 |
-| All | 3394 | 1698 | 3535 | 41 |
+| Phone sheets | 0 | 236 | 124 | 0 |
+| Phone pickers | 0 | 7 | 5 | 0 |
+| Parts | 1614 | 895 | 1735 | 5 |
+| Tables | 33 | 0 | 21 | 0 |
+| Drawings | 15 | 10 | 23 | 0 |
+| All | 3389 | 1710 | 3541 | 41 |
 
 7 that the release before had and this one has not.
 
@@ -41,11 +41,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 43 | 32 | 81 | 83 |
 | Legal and compliance (`legal`) | 579 | 293 | 763 | 812 |
-| Strategy (`strategy`) | 77 | 126 | 138 | 291 |
+| Strategy (`strategy`) | 77 | 129 | 147 | 302 |
 | AI workforce and virtual office (`workforce`) | 73 | 110 | 158 | 259 |
 | Enterprise center (V7) (`enterprise`) | 217 | 72 | 129 | 235 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 463 | 3 | 955 | 1422 |
+| Between the centers (`shared`) | 462 | 3 | 951 | 1417 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -1248,11 +1248,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | ····· | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (463 lines, 0 surfaces within them)
+## Between the centers (462 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `tabs:DateFilterSheet.taxBasis` | tabs | components/DateFilterSheet.vue, on 423 pages |  |
+| ····j | `tabs:DateFilterSheet.taxBasis` | tabs | components/DateFilterSheet.vue, on 423 pages |  |
 | ···k· | `tabs:ProofFields.modelValue.from` | tabs | components/legal/letters/ProofFields.vue, on 5 pages |  |
 | rs··· | `tabs:PaperMoney.way.key` | tabs | components/strategy/chances/PaperMoney.vue, on 2 pages |  |
 | rs··· | `tabs:LaidOptions.by` | tabs | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
@@ -1307,11 +1307,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
 | ····· | `dialog:CenterNavSheet` | dialog | components/center/CenterNavSheet.vue |  |
 | rs·kj | `dialog:CenterSwitch` | dialog | components/center/CenterSwitch.vue, on 3 pages |  |
-| ····· | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue |  |
+| ····j | `dialog:strategy.web.several.title` | dialog | components/center/SeveralCompanies.vue |  |
 | ····· | `dialog:strategy.web.view.shownFor` | dialog | components/center/ViewSheet.vue |  |
 | ····· | `dialog:Stacks.read@Stacks` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `dialog:Stacks.read@Stacks~2` | question | components/charts/Stacks.vue, on 7 pages, not reached: its page has more to press than one visit presses |  |
-| ·s··· | `dialog:nav.map` | dialog | components/frame/PageMap.vue |  |
+| ·s··j | `dialog:nav.map` | dialog | components/frame/PageMap.vue |  |
 | ····· | `dialog:legal.letter.approval.title` | dialog | components/legal/ApprovalDialog.vue, on 47 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `dialog:legal.books.rights.close` | dialog | components/legal/entity/ClosedAccounts.vue, on 2 pages |  |
 | rs··j | `dialog:legal.books.rights.open` | question | components/legal/entity/ClosedAccounts.vue, on 2 pages, not reached: its page has more to press than one visit presses |  |
@@ -1581,32 +1581,31 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | ····· | `question:legal.letter.write.leave@UiModal` | question | components/UiModal.vue, on 424 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `question:legal.letter.write.leave@useUnsaved` | question | composables/useUnsaved.js, on 15 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `panel:AnswerTurn` | panel | components/AnswerTurn.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `form:AskPanel` | form | components/AskPanel.vue |  |
-| ····· | `panel:AskPanel` | panel | components/AskPanel.vue |  |
+| ····j | `form:AskPanel` | form | components/AskPanel.vue |  |
+| ····j | `panel:AskPanel` | panel | components/AskPanel.vue |  |
 | ···k· | `form:AskingTalk` | form | components/AskingTalk.vue, on 7 pages |  |
-| ····· | `panel:HeroPanel` | panel | components/HeroPanel.vue |  |
 | ····· | `form:ReauthDialog` | form | components/ReauthDialog.vue |  |
 | rs··j | `filter:ScheduleFields` | filter | components/ScheduleFields.vue, on 10 pages |  |
-| ····· | `filter:SearchBox` | filter | components/SearchBox.vue |  |
+| ····j | `filter:SearchBox` | filter | components/SearchBox.vue |  |
 | rs··j | `filter:SortField` | filter | components/SortField.vue, on 8 pages |  |
-| ····· | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
-| ····· | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
+| ····j | `filter:TablePager` | filter | components/TablePager.vue, on 145 pages |  |
+| ····j | `filter:ViewBar` | filter | components/center/ViewBar.vue |  |
 | ····· | `form:ViewSheet` | form | components/center/ViewSheet.vue |  |
 | ····· | `steps:Funnel` | steps | components/charts/Funnel.vue, not reached: it is no part of a page |  |
 | ····· | `steps:Waterfall` | steps | components/charts/Waterfall.vue, on 20 pages |  |
 | rs··j | `filter:RowsAndReading` | filter | components/enterprise/blocks/RowsAndReading.vue, on 12 pages |  |
-| ····· | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
-| ·s··· | `panel:Sheet` | panel | components/layout/Sheet.vue, on 250 pages |  |
+| ····j | `filter:TableBlock` | filter | components/enterprise/blocks/TableBlock.vue, on 12 pages |  |
+| ·s··j | `panel:Sheet` | panel | components/layout/Sheet.vue, on 250 pages |  |
 | rs··j | `form:ActDialog` | form | components/legal/ActDialog.vue, on 288 pages |  |
 | rs··j | `panel:ActForm` | panel | components/legal/ActForm.vue, on 254 pages |  |
-| ····· | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
-| ····· | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
+| ····j | `filter:EntityPicker` | filter | components/legal/EntityPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
+| ····j | `filter:PeriodPicker` | filter | components/legal/PeriodPicker.vue, on 137 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:PickField` | filter | components/legal/PickField.vue, on 266 pages |  |
 | ····· | `filter:PickSeveral` | filter | components/legal/PickSeveral.vue, on 272 pages |  |
-| ····· | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
-| ····· | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
+| ····j | `form:PlainForm` | form | components/legal/PlainForm.vue, on 20 pages |  |
+| ····j | `filter:SearchField` | filter | components/legal/SearchField.vue, on 62 pages, not reached: its page has more to press than one visit presses |  |
 | ····· | `filter:ViewChoices` | filter | components/legal/ViewChoices.vue, on 423 pages |  |
-| ····· | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
+| ····j | `filter:ViewPicker` | filter | components/legal/ViewPicker.vue, on 137 pages |  |
 | ···k· | `filter:DocumentChoice` | filter | components/legal/documents/DocumentChoice.vue, on 5 pages |  |
 | rs·k· | `filter:FilePicker` | filter | components/legal/documents/FilePicker.vue, on 7 pages |  |
 | ····· | `steps:Stations` | steps | components/marks/Stations.vue, on 20 pages |  |

@@ -39,6 +39,7 @@ export default {
         title: 'Which companies side by side',
         body: 'Each company keeps its own figures. A total over them comes only from an approved report of the group.',
         legend: 'Companies',
+        off: 'The center is off for: {companies}',
         show: 'Show them',
         least: 'Choose two or more.',
         chooseTitle: 'Choose the companies to compare',

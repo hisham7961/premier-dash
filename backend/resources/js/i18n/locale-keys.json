@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36494,
-    "web_count": 33620,
+    "count": 36496,
+    "web_count": 33622,
     "handset_count": 22751,
     "keys": [
         "abc.bandCount",
@@ -9421,6 +9421,7 @@
         "legal.adviser.vouch.none",
         "legal.adviser.vouch.open",
         "legal.adviser.vouch.said",
+        "legal.adviser.vouch.signature",
         "legal.adviser.vouch.takeBack",
         "legal.adviser.vouch.takeBackBody",
         "legal.adviser.vouch.takenBack",
@@ -30637,6 +30638,7 @@
         "strategy.web.several.chooseTitle",
         "strategy.web.several.least",
         "strategy.web.several.legend",
+        "strategy.web.several.off",
         "strategy.web.several.show",
         "strategy.web.several.title",
         "strategy.web.title",

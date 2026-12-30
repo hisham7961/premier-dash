@@ -108,6 +108,6 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 
 <style scoped>
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.first__amount { font-size: var(--type-5); font-weight: 300; line-height: var(--leading-tight); }
+.first__amount { font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .none { background: none; }
 </style>
