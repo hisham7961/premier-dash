@@ -84,6 +84,56 @@
       "page": "^workforce\\.schedules\\.item$",
       "what": "^2026-12-31 \"|^اختر$|^\"(إلغاء|حفظ|نوع العمل|بكلماتك|التكرار \\*|الساعة \\*)\"",
       "why": "The next hour is the figure of the block beside the sentence, under the word Next. The window of Change holds the same fields; on the page of a paused schedule the tour had no time left to press it, and it was opened there by hand."
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "of the table \"(Where it went|أين ذهب المال)\"|\"(Estimated \\(USD\\)|Together \\(USD\\)|Results used again|تقديري \\(USD\\)|المجموع \\(USD\\)|نتائج أُعيد استخدامها)\"",
+      "why": "Each row says one amount beside its bar, hatched and named where a part of it is an estimate; its calls and tokens stand under its name, and what there is none of is not written as a nought in every row."
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "\"(Decided by Owner on|بتّ فيها Owner في)\"|^\"(End|Change|إنهاء|تغيير)\"|/costs/budgets/(now|\\d+/end)",
+      "why": "The terms of a budget, who decided it, Change and End open under its own bar by its name, one budget at a time, where three cards stood under the bars; the tour presses what it finds open."
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^(# in total|Page # of #|# إجمالاً|صفحة # من #)$|^\"(Previous|Next|السابق|التالي)\" \\(button\\)|\"صفحة من\"|\"Page of\"",
+      "why": "The number of calls is the figure over the days of the month, and the way through pages comes where there is more than one."
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "of the table \"(What was paid for|ما دُفع مقابله)\"|\"(الوقت|When)\"",
+      "why": "Each call is a row that is read as a sentence, what it was for, who did it and when, with its amount at the end, so there are no heads of columns; the day it was made stands in the drawing over the list as well."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "\"(تنتظر ميزانية|جارية|تنتظر|Wait for a budget|Under way|Wait|Waiting for a budget)\"|^(تنتظر ميزانية|Wait for a budget|عاجلة|عادية|بلا موعد|Urgent|Normal|No due date|أين تقف المهام المفتوحة|Where the open tasks stand)$",
+      "why": "What there is none of takes no figure: tasks that wait for a budget have a block of their own as soon as there is one, and a task under way or waiting is a mark beside the face. Of the priority only an urgent one is said, and a date only where there is one."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "عرض الكل|Show all|، .*، |, .*, ",
+      "why": "All employees stand at once under how many tasks more they take, so nothing is left to show; what each can do opens with a press on the face, beside the way to their page."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "of the table \"(التالي، والأكثر|Next, the most)",
+      "why": "What comes next stands in one list for each state it waits in, the state said once over the list; each row says the task, who does it and when it is due without heads of columns."
+    },
+    {
+      "page": "^workforce\\.costs\\.load$",
+      "what": "of the table \"(من لديه متسع|Who has room|أين تقف المهام المفتوحة|Where the open tasks stand)\"|^(No date|Active)$|عرض أقل|Show fewer|\"(يتسع لـ|Room for)\"|، |مقارنة نماذج الذكاء الاصطناعي وإشعار",
+      "why": "The room of the employees and the stages of the open tasks are drawn and have no heads of columns: a number of room is said once over the faces that share it, a standing only where it is not the usual one, and a column of discs stands on its stage."
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "^1 \"(الطلبات|Calls)\"",
+      "why": "The calls of a row stand in words under its name, as 1 call, 1,100 tokens."
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^ميزانية جديدة: القسم|^\"أيها \\*\"|^0\\.025 \"",
+      "why": "Change stands with the terms of a budget that is opened by its name, and the tour pressed it for another budget than before; the amount of each stands at its bar and once more in its terms when they are open."
     }
   ],
   "faults": [
