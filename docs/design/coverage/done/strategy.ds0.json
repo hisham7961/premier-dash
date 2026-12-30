@@ -1,49 +1,1617 @@
 {
-  "web:strategy.boardSession": {
+  "dialog:BoardInbox.doIt": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What do the voices say, and where do they part?",
-      "leads": "what the hearing came to",
-      "why": "The options stand beside each other with what tells them apart and nothing else, their cases on one scale, and the recommended one on its own ground."
+      "on": "2026-12-30",
+      "why": "The act that is asked back is the one that was pressed, under its own word, with the matter named beside it.",
+      "question": "Do I mean to do this with that matter?",
+      "leads": "the act that was pressed"
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Take it under an incident of /strategy/decisions?severity=high"
     },
-    "with": {
-      "tabs:SessionPage.tab": "The answer, the voices, the facts, what is open and the question: five words over the content. The voices are read by the option they speak for.",
-      "part:strategy/board/BoardMatrix": "A grid of points: one mark for every criterion, in figures, with the reason under it only where the options differ in it."
+    "with": {}
+  },
+  "dialog:LessonRows.review": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Approving or retiring a lesson says beforehand what follows for the next question of its kind, and takes a note.",
+      "question": "Shall the next question of this kind be told of it?",
+      "leads": "whether it is approved or retired"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Retire under the lesson of /strategy/decisions/2"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.assumptions": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What the question takes for granted, a line each, with whoever watches it.",
+      "question": "What is taken for granted here?",
+      "leads": "the first assumption"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the assumptions of /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.change": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Who has the question and by when, in two fields, apart from its words, because they change on other days.",
+      "question": "Who has this question, and by when?",
+      "leads": "the person who has it"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.choice": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The options as they are called on the page, with why, by which figure it will be judged and over which days: what is agreed before anything is begun.",
+      "question": "Which option is it, and by what will it be judged?",
+      "leads": "the options by name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Choose on /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.drop": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Taking an option out names it, and stands apart in red because what was written of it goes along.",
+      "question": "Is this option to go, with all that was written of it?",
+      "leads": "the option by its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.lesson": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One lesson in one's own words and what it holds for, because that sentence is what the next question of its kind is told.",
+      "question": "What should the next question of this kind know?",
+      "leads": "the lesson in one's own words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.money": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Lines of money a month, each with what it is for, when it begins and how long it runs. They are the lines the page draws as bars.",
+      "question": "What does it bring and cost a month?",
+      "leads": "the first line of money"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the money of an option of /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.optionChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The name first; what is already written and what can still be added is told in one line before the longer fields, so that an option can be begun with a word and filled later.",
+      "question": "What would be done, and what is known of it?",
+      "leads": "the name of the option"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an option of /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.outcome@useBoardForms": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it came to, where the agreed figure is one the books know: only the words are asked for, the number is read.",
+      "question": "What came of it, now that its days are over?",
+      "leads": "the figure it was agreed to be judged by"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.outcome@useBoardForms~2": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it came to, where no book tells it: the number is asked for with its days, beside what was expected.",
+      "question": "What came of it, where no book tells it?",
+      "leads": "the number it came to"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.task": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What is to be done, for whom and until when. Without a name whoever may can take it, and it says so.",
+      "question": "Who does what, and until when?",
+      "leads": "what is to be done"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.form.weights": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Seven numbers in two columns, the usual ones filled in, and the reason asked for only because they differ here. It says that the proportions count.",
+      "question": "What counts for more in this question?",
+      "leads": "the seven criteria with their weights"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside what counts for how much on /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.form.wording": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The words of the question alone, with the sentence that a version already handed in keeps the old ones.",
+      "question": "What exactly is asked?",
+      "leads": "the question in its words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.board.inbox.acts.*": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What a matter can be answered with stands in its opened line; the question before it is sent holds the name of the matter and the act, and nothing else.",
+      "question": "Do I mean to do this with that matter?",
+      "leads": "the act and the matter by its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Take it under an incident of /strategy/decisions?severity=high"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.inbox.bring": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One choice, the kind of question, and the sentence that the thing itself keeps waiting where it is.",
+      "question": "What kind of question is this?",
+      "leads": "the kind of question"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Make it a question under an opened matter of /strategy/decisions"
+    },
+    "with": {}
+  },
+  "dialog:strategy.board.inbox.putOff": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A day and a note, and one sentence that says what it does: it comes back then or sooner if it grows graver, and in nobody else's list.",
+      "question": "Until when do I not want to see this?",
+      "leads": "the day it comes back"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Put off under an opened matter of /strategy/decisions"
+    },
+    "with": {}
+  },
+  "dialog:strategy.cso.officer.mandate.write": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The new mandate is written from the one that holds, so only what is to change is touched, and it says that somebody else has to approve it.",
+      "question": "What may the adviser do from now on?",
+      "leads": "the mandate that holds, filled in"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.office.acts.followUpTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A task out of a point of the brief: its words come along, and only who and until when are asked for.",
+      "question": "Who looks after this point?",
+      "leads": "the point in its own words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.office.office.addReport": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The finished reports of the reader to choose from; what is laid beside the meeting stays theirs.",
+      "question": "Which finished report belongs beside this meeting?",
+      "leads": "the reports by their names"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the act of the reports beside the meeting of /strategy/office"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.assumptionChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The sentence, how it is known and the figure that watches it, so that a review can tell when it no longer holds.",
+      "question": "What must stay true for the plan to hold?",
+      "leads": "the assumption in words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an assumption of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.beginTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A name, what it is for and its days begin a plan; which plan it takes the place of is folded, because most begin anew.",
+      "question": "What is the plan called, and what is it for?",
+      "leads": "its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.countTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A count for what no book tells, with the day it was so, in the line of the key result it belongs to.",
+      "question": "How many are there now?",
+      "leads": "the number, with its day"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.dropTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Taking a part out of a draft names the part it takes, in red, and touches no version that holds.",
+      "question": "Is this part to go from the draft?",
+      "leads": "the part by its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.frameTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What the plan is for, what is given up for it and where it reaches: the three things that are led with on its page, in that order.",
+      "question": "What is the plan for, and what is given up for it?",
+      "leads": "what it is for"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change on /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.linkTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What kind of thing, which one, and where on the plan it belongs, so that it appears under that objective or work and in no loose list.",
+      "question": "What belongs to this plan, and where in it?",
+      "leads": "the kind of thing"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.objectiveChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What is to be reached in words; it says that the figures come with the key results, so no number is written into a sentence.",
+      "question": "What is to be reached?",
+      "leads": "the objective in words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside an objective of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.projectTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What a work brings and costs is worked out before it is written on it, and the form says that nothing is ordered by it.",
+      "question": "What does this work bring and cost?",
+      "leads": "the lines it is worked out from"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Calculate beside a work of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.questionTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A plan drawn up from a decided question asks only which, and says what is carried over from it.",
+      "question": "Which decided question does the plan carry out?",
+      "leads": "the question"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.resultChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How it is known decides what else is asked: a figure of the books is followed by itself, anything else is counted by somebody. Target and day stand beside where it began.",
+      "question": "By which figure is it known, and what is wanted?",
+      "leads": "the name of the key result and how it is known"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change in the opened line of a key result of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.riskChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What could happen, how likely and how grave in the same three steps as the grid behind it, and what is done then, which is written now so that nobody has to think of it on the day.",
+      "question": "What could go wrong, and what is done then?",
+      "leads": "what could happen"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside a risk of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.stepTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How far a work has come: how it stands, a part of a hundred and a note, asked for in the line of that work.",
+      "question": "How far is this work?",
+      "leads": "how it stands"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.taskTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A task out of a work: its name comes along, and who and until when are asked for.",
+      "question": "Who begins with this work?",
+      "leads": "the work by its name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.plans.form.themesTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The themes as lines that are written, added and taken away in one place, because they are weighed against each other.",
+      "question": "What matters most in these months?",
+      "leads": "the themes as they are written"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change the themes on /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.form.workChange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Who, from when until when, and what it waits for: the three things that are drawn on the months. Its cost and its milestones follow.",
+      "question": "Who does it, and from when until when?",
+      "leads": "the work in words"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Change beside a work of /strategy/plans/1?version=6"
+    },
+    "with": {}
+  },
+  "dialog:strategy.plans.list.compareTitle": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Two to four plans are ticked by name, and one sentence says which version of each is shown.",
+      "question": "Which plans shall lie side by side?",
+      "leads": "the plans by name"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:BriefRhythms": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Every rhythm is a sentence whose day and hour are set in it, so there is no form apart from what it says.",
+      "question": "When is each brief told to me?",
+      "leads": "the rhythm and whether it is on"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:DecisionList": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How it stands and of which kind it is, in one bar over the questions; what presses most needs neither, because it leads the page.",
+      "question": "Which of the questions do I mean?",
+      "leads": "how it stands"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:DecisionVersions": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Two versions are chosen beside each other, and what differs is told under them; nothing is compared until both are there.",
+      "question": "What did one version say that another does not?",
+      "leads": "the two versions"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:OnboardingPage": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The part of the profile is chosen where the question it asks stands, and what is answered goes to the end of the list.",
+      "question": "Of which part of the company do I want to tell?",
+      "leads": "the part that comes next"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:RequestList": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What waits, was approved, refused, taken back or no longer holds are five words with what waits first, and beside them what the request was for.",
+      "question": "Which requests still wait?",
+      "leads": "those that wait"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "form:OfficePage": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Asking on is one field at the side of the answer it is asked about, typed or spoken; it says before anything is sent where the conversation is kept.",
+      "question": "What else do I want to know of this answer?",
+      "leads": "the field the question is written in"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:charts/Range": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What may come is hatched, from the lowest to the highest, and what came is a full dot, so that a guess is never taken for a figure."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:motion/OpensUnder": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A row opens under itself and the rows after it make room. The list stays where it was, which a window beside it or over it does not leave."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed rows of /strategy/decisions, /strategy/plans/1 and /strategy/plans"
+    },
+    "with": {}
+  },
+  "part:strategy/CasesRange": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The bad, the likely and the good case of all options lie on one scale, so that how far they reach is compared by eye; the figures in full stand in the table under it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/war-room/3"
+    },
+    "with": {}
+  },
+  "part:strategy/CenterRegister": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A list says how many it holds, then what is out of the ordinary, then one bar for the rest. Where the page already leads with what presses, it begins with its line alone."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ModelWords": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Words by a model are asked for by a person and are said to be by one, over the text and not in small print under it. They are kept nowhere."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw where it is asked for on /strategy/war-room/3 and /strategy/plans/4"
+    },
+    "with": {}
+  },
+  "part:strategy/SeverityChip": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How much a thing presses has a mark whose shape says it as well as its colour, with the word beside it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions/8 and /strategy/briefings/82"
+    },
+    "with": {}
+  },
+  "part:strategy/StepMatrix": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How likely against how grave, with how many stand in each cell; a cell pressed holds the list to its own, and the numbers say what the shade repeats."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/AlongDays": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What waits is a line along its days up to one line that is today, so that what is late is seen by where it stands and in no column of dates."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions, in the questions and in the requests"
+    },
+    "with": {}
+  },
+  "part:strategy/board/BoardAnswer": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Which option leads, or that none can be recommended, over the options on one scale with leaving things as they are across it. The voices stand beside it by the option they speak for, because where they part is the second question."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardFacts": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What lay before the board as it was that day, each fact with how far it can be relied on; the kind is said once, at the first of its kind."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardInbox": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How many matters of each gravity stand on black and hold the list to one when pressed; the first past its day stands beside it; a matter opens in its own line with everything that can be done."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardMarks": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One mark a person, and what follows from many of them is said where it is given."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardMatrix": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A line for each criterion that tells the options apart, drawn from the fifty that leaving things as they are has: better goes one way, worse the other. What is the same for all of them is named once and folded."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardOpenPoints": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What nobody could say, what the audit found and who was asked to find out are three parts of one list, because they are settled one after the other."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardTurns": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Which option would lead if one criterion counted for nothing, half or double, each told by the name that leads; where it is another one, that is said beside it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardVoices": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The voices stand under the option they speak for, and those without one after them. A voice opens its own words; nobody reads eight texts to see that they part."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/BoardWords": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The result in the words of a model, asked for with one press, with the sentence that its numbers are checked and that it decides nothing."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/DecisionContent": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The options come first and are drawn before they are told; what nobody has written yet is one short list with the way to write it, where there were as many empty blocks."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/DecisionHearings": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The meetings about the question with what the last one came to, so that nobody opens a meeting to learn its answer."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the board of /strategy/decisions/2"
+    },
+    "with": {}
+  },
+  "part:strategy/board/DecisionHistory": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What happened, the latest first, with who and their words. Nothing in it is boxed, because it is read down."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the history of /strategy/decisions/2"
+    },
+    "with": {}
+  },
+  "part:strategy/board/DecisionStanding": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What was chosen and why leads on black with the way the decision has come; what it lacks and what can be done stands beside it, on lime where it waits for this reader and on amber where it waits for somebody else."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/DecisionWork": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The work, what came of it and what was learned, in the order they happen, each with its own act and only while it can be done."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/FirstToAnswer": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The one matter to look at first, with its day and the way to it, and how many are past their day. Lime is kept for whoever can answer it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on the three lists of /strategy/decisions, as the owner and as an onlooker"
+    },
+    "with": {}
+  },
+  "part:strategy/board/HearingInShort": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The recommendation, how sure it is and what each option may bring, on the page of the decision itself, with the way to the whole meeting."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/LessonRows": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A lesson is read in its own words, large; where it comes from and who read it over stand under it, small."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the work of /strategy/decisions/2"
+    },
+    "with": {}
+  },
+  "part:strategy/board/MoneyOfOptions": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "From the bad case to the good one on one scale with the likely one marked, and the figures in full under it. It is never drawn into one number."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/OptionsBeside": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The options are columns, and leaving things as they are is one of them. A line stands only where the options differ or somebody said something; what nobody said of any is named in one sentence."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/OptionsDrawn": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What was written of the options as money a month and as risks on a grid, seen before the words are read. Each currency has its own scale, and what the board worked out stays with the board."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/decisions/5 and /strategy/decisions/8"
+    },
+    "with": {}
+  },
+  "part:strategy/board/OptionsScale": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The points of an option are a mark in a hatched bar that shows how far they could move with what is not known; one line across all is leaving things as they are."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/war-room/3 and 4"
+    },
+    "with": {}
+  },
+  "part:strategy/board/OutcomeFacts": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it came to, large, beside what was expected; that a figure moved after a decision proves nothing is said every time."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/VersionDifferences": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Only what is said otherwise, the older words beside the newer ones, under the name of what they are about."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/board/WorkRows": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A line for each work with for whom, until when and whether it is done, and no block for each."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the work of /strategy/decisions/2"
+    },
+    "with": {}
+  },
+  "part:strategy/guard/SourceTable": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What a guardian looked at, whether it was read and when, as a plain table, because it is looked up and not read."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/BriefBody": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How many points there are of each gravity leads and narrows them; then the points in two columns that are read one after the other, and the lines over time beyond the first."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/BriefHead": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The gravest finding leads at the size of a head, or the figures of the days where nothing presses, over the course they ran. When it was written and why stand under it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/BriefLines": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What is not known is a gap in the line and a sentence under its name, and never a nought."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/BriefPoints": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A point is one line: its mark, what was found, its day. What it rests on and what can be done open under it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/BriefingSettings": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What this reader wants to be told and how; the three fields hardly anybody fills are folded under a line that names them."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/GraveEvents": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What was critical in the last two days is one block of its matter. The first that nobody has taken is open with its act, and what somebody took stands under it with the name."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/GravityField": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A dot for each point and a row for each gravity: how many there are is seen before the number is read, and a row pressed holds the list below to its own."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/briefings/82 and pressed its rows on /strategy/decisions"
+    },
+    "with": {}
+  },
+  "part:strategy/office/GravityMark": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A full, a half and an empty ring say how grave a point is without its colour, and the word is there for whoever cannot see it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/office and /strategy/decisions"
+    },
+    "with": {}
+  },
+  "part:strategy/office/GroupTower": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Every company is a lane and every matter a piece of it in the colour of how it stands, so that the companies are compared by question; the matters where they part come next."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy with all companies chosen"
+    },
+    "with": {}
+  },
+  "part:strategy/office/MeetingAnswers": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The six questions are the way through the meeting, and the answer of the open one leads beside them. A point is told under the first question it answers and named under the others."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/MeetingReports": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The reports lie beside the meeting by their names, and both acts stand at their end so that the names keep their width."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/MeetingRoom": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The answer leads, what waits and asking on stand beside it, and what ends the meeting comes last."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/MeetingTalk": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A question is asked where its answer is read, and one line says which conversation it goes into."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/NotKnown": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What the brief could say nothing of, with why, as one block at the end and never as silence."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/office/StandMark": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Full, half, ring and hatched say how a matter stands without its colour."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440, saw it on /strategy"
+    },
+    "with": {}
+  },
+  "part:strategy/office/TodaysBrief": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The last finished day leads with its figures and their course; what is critical now and what waits for this reader stand beside it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/AsksFirst": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Each piece of work that waits for a yes is a line with its day and its two answers, on lime because nothing goes on without them."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/officer"
+    },
+    "with": {}
+  },
+  "part:strategy/officer/DayLights": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "A column for each day and a light for each piece of work by how it ended: a day that went wrong is seen in the row of days, and pressed it opens below."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/officer"
+    },
+    "with": {}
+  },
+  "part:strategy/officer/MandateWaiting": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Only what a new mandate changes stands open, the old struck through beside the new; the whole of it opens word for word before it is approved."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/OfficerDay": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it did on the day that was pressed, what asks first before the rest, and under which mandate."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/OfficerDays": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The table of all days is folded under their drawing, because it is looked up; it opens with the way to the days before."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed Every day it worked on /strategy/officer"
+    },
+    "with": {}
+  },
+  "part:strategy/officer/OfficerLists": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it does alone, what it prepares and what it never does stand beside each other with their counts; what it asks for first is named with what that means behind its name."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/OfficerMandate": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it may do in a day is three figures, then who answers for it and until when; the rest and the earlier mandates are folded."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/OfficerStands": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Whether it works leads on black over its last days, with pausing and stopping beside the word they change."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/officer/WorkLines": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How a piece of work ended is said before what came of it, and what could not be done says why in its own line."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/DifferenceLines": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What it was and what it is now, a line each, and whether the change needs a yes, so that nobody compares two texts."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1?tab=versions&version=7"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/FarthestBehind": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The key result that is farthest from where it should be today leads the objectives, with where it stands, where it should and what is wanted."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/objectives"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/GoalLines": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Where it stands, what is wanted and how far it still is, a line for each key result; how it came there opens under it. The table of eight columns is gone, none of its figures is."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/GoalWay": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Reached is solid, where the past leads is hatched, and a dashed mark is where it should be by now: a wish and an expectation are never the same line."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanAsks": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The version that waits stands beside the plan it would change, with what it does to the targets before the yes: lime for whoever answers it, amber for whoever sees that somebody has to."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1, its version 7 and /strategy/plans/4, as the owner and as an onlooker"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/PlanDoubts": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What is taken for granted says how it is known and what watches it; the risks lie on their grid, and one without an answer says so in red."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanFacts": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The days, who looks after it and what it costs, with what can be done where nothing waits: looked up, and so not in the lead."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1 and 4"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/PlanFrame": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What stands in the way comes first, then why the plan is made and what is given up for it, beside what is still open. The law of each place is folded under its name."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanGoals": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The objectives as lines with what is written on a draft and what is counted by hand in the line it belongs to."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanLinks": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What hangs on the plan stands under the theme, objective or work it belongs to, and where nothing does, one line says so."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanReviews": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The last look stands open and is led by what moved; those before it are folded with what they found in one line."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanTop": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What the plan is for leads on black with all its key results on one way; what waits for an answer stands beside it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanVersions": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Every version is a line with who wrote it and why, and what the open one changes is told under it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlanWork": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The months first, then the work in the order it can be done; what is written on a draft and what is noted later stand at the same place of a line."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlansCompared": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "What each plan wants, costs, risks and gives up, side by side. Nothing is ranked, and two currencies are never one sum."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/PlansInTime": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "All plans lie along the same time with a line that is today: which holds, which is only written and which is over is seen before a word is read."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/plans and opened its lines"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/ResultsBar": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "One bar with a piece for each key result by how it stands, and the same in words under it."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/ResultsRun": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "All key results run along one way from where each began to what is wanted, with a mark where they should be today, so that the late ones are seen together."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440 and 390, saw it on /strategy/plans/1 and /strategy/objectives"
+    },
+    "with": {}
+  },
+  "part:strategy/plans/RoadmapBars": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The work on its months: solid up to today, hatched ahead, with its milestones; the list beneath says the same in words."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/plans/WorkLines": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Who does it and by when, what it waits for and what it costs, in the order it can be done. Late and held up are words and no colour alone."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:BriefingPage.show": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Today and how I am told are two words in the bar over the page; today is the one that opens.",
+      "question": "What is today's, and how am I told of it?",
+      "leads": "the brief of today"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed How I am told on /strategy/briefing"
+    },
+    "with": {}
+  },
+  "tabs:DecisionPage.tab": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Five words over the content, after where the decision stands: the options and the choice, the board, the work and what came of it, the versions, the history. Who comes to answer reads the first alone.",
+      "question": "Which part of this decision do I need?",
+      "leads": "the options and the choice"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:DecisionsPage.view": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Three lists that wait in different ways, told by three words: what waits, the questions, the requests for a yes. Each keeps its own address, and each opens with what presses in it.",
+      "question": "Is it something that waits, a question or a request?",
+      "leads": "what waits"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:PlanPage.tab": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "Seven words under how the plan stands. On what it is about and on the goals the results lead on black, on the others the days and who looks after it, so that no part begins with what is not its own.",
+      "question": "Which part of the plan do I want to see?",
+      "leads": "what the plan is about"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, in a window of 1000, pressed the words of /strategy/plans/1 one after the other"
+    },
+    "with": {}
+  },
+  "tabs:SessionPage.tab": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "The answer first, then the voices, the facts and what is open. What the board came to is on the first, so that the others are read only by who doubts it.",
+      "question": "Do I want the answer, or what it rests on?",
+      "leads": "the answer of the board"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
+    }
+  },
+  "tabs:TowerPage.days@TowerPage~2": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "why": "How many days the figures of the companies run over, as words beside the heading they belong to and not in a bar of their own.",
+      "question": "Over how many days are the companies compared?",
+      "leads": "the days that are chosen"
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "words": "2026-12-30, ds0, at 1440, saw it on /strategy with all companies chosen"
+    },
+    "with": {}
+  },
+  "web:strategy.boardSession": {
+    "rethought": {
+      "by": "ds0",
+      "on": "2026-12-30",
+      "question": "What did the board come to, and how sure is it?",
+      "leads": "the option that leads or that none can be recommended, over the options on one scale",
+      "why": "The voices stand beside it by the option they speak for. Under them only the criteria that part the options, what would turn the order, and what each may bring from the bad case to the good."
+    },
+    "seen": {
+      "by": "ds0",
+      "on": "2026-12-30"
     }
   },
   "web:strategy.brief": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
+      "on": "2026-12-30",
       "question": "What did this brief find?",
-      "leads": "what it came to, at the size of a head",
-      "why": "A long column of equal parts became a head, a chart and two reading columns; what is not known and what did not change stand at the end."
+      "leads": "its gravest finding at the size of a head, or the figures of its days",
+      "why": "How many points there are of each gravity is a field of dots that narrows them, and what could not be said has a block of its own at the end."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     }
   },
   "web:strategy.briefing": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What came of yesterday?",
-      "leads": "what the brief came to, with what is critical now beside it",
-      "why": "The first screen was a table of contents. What it came to and what is critical now are read side by side, then the figures over time, then the points in two columns."
+      "on": "2026-12-30",
+      "question": "What came of yesterday, and what is critical now?",
+      "leads": "the figures of the last finished day over their course",
+      "why": "What was critical and what waits for this reader stand beside it; the points come next, a line each, and open under themselves."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
-    },
-    "with": {
-      "tabs:BriefingPage.show": "Today, what was sent to me and the settings are three words over the content.",
-      "filter:BriefRhythms": "Each rhythm is a line whose day and hour are set in it."
+      "on": "2026-12-30"
     }
   },
   "web:strategy.briefings": {
@@ -70,14 +1638,14 @@
   "web:strategy.decision": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What was chosen, and on what?",
-      "leads": "the option that was chosen, or why it is asked",
-      "why": "The paper of a decision began with its number and its dates. It begins with the choice, then the options side by side, then what it reaches, what it takes for granted and its weights."
+      "on": "2026-12-30",
+      "question": "What was chosen, why, and what is left to do?",
+      "leads": "the choice and why, with the way the decision has come",
+      "why": "What it lacks and what can be done stand beside it. The options are drawn by money and by risk before they are told, and what nobody has written is one short list."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:DecisionPage.tab": "The question, its sittings, the work that came of it and its versions: words over the content.",
@@ -87,14 +1655,14 @@
   "web:strategy.decisions": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What waits for a yes, and what was decided?",
-      "leads": "what waits, with what is past its day at its head",
-      "why": "Six acts on every row made a wall of buttons. A matter is read beside its list and answered there, and the narrowings worth a press are presses."
+      "on": "2026-12-30",
+      "question": "What waits for me, and what is past its day?",
+      "leads": "how many matters wait of each gravity, as a field that narrows the list",
+      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:DecisionsPage.view": "What waits, the questions and the requests: three words over one register.",
@@ -109,40 +1677,40 @@
   "web:strategy.health": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "How healthy is the company, and which way does it go?",
-      "leads": "the score, large, with its course beside it",
-      "why": "The score stood among the parts it is made of. It leads, its course says which way it goes, and the parts stand under both in the order in which they pull it down."
+      "on": "2026-12-30",
+      "question": "How does the company stand as a whole, and out of what?",
+      "leads": "the score with a petal for each part it is made of",
+      "why": "What each part counts for and adds stands beside its petal, how the score moved lies next to it, and how a part is worked out opens under its name."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     }
   },
   "web:strategy.objectives": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Where do the goals of the company stand?",
-      "leads": "how each key result stands now",
-      "why": "The goals were a table of seven columns. Each key result is a line with its figure large and its way beside it, the same as in the plan it belongs to."
+      "on": "2026-12-30",
+      "question": "Which objective is farthest behind?",
+      "leads": "the key result that is farthest from where it should be today",
+      "why": "All key results run on one way under it; each is a line that opens where it began, where it should be and where it is heading."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     }
   },
   "web:strategy.office": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What do I ask this morning?",
-      "leads": "the six answers, each larger than its question",
-      "why": "Six cards showed the question large and its answer small. The answer leads now, and asking on and the reports stand beside."
+      "on": "2026-12-30",
+      "question": "What does the week come to, and what do I have to answer?",
+      "leads": "the answer to the open one of six questions",
+      "why": "The six questions are the way through the meeting. What waits stands on lime with its number and its first matters, asking on stands under it, and the reports lie at the end."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
@@ -152,14 +1720,14 @@
   "web:strategy.officer": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "What is the adviser doing, and on whose authority?",
-      "leads": "how it stands, large, with the mandate in force beside it",
-      "why": "What it does was told in rows under one another, a state on each. Now a heading over the steps says how they stand, and what it does alone, prepares and never does are three tiles side by side."
+      "on": "2026-12-30",
+      "question": "Is the adviser at work, and what does it want of me?",
+      "leads": "that it works, over its last days with a light for each piece of work",
+      "why": "What asks first stands on lime beside it with its two answers. Its mandate is three figures, a new one only what it changes, and the table of days is folded under their drawing."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.cso.officer.mandate.write": "The limits are asked in the order in which they are read on the page; the note comes last."
@@ -196,14 +1764,14 @@
   "web:strategy.plan": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Does the plan get there?",
-      "leads": "what the plan is for, with its days, owner and money beside it",
-      "why": "Each key result shows its own way from where it began to its target, solid as far as it came. The work says who has it and what holds it up, and what it serves and costs stands beside its steps."
+      "on": "2026-12-30",
+      "question": "Do we get where we wanted to be?",
+      "leads": "what the plan is for, with all its key results on one way",
+      "why": "The version that waits stands beside it with what it does to the targets. The key results are lines that open their way, and the last look at the plan is led by what moved."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "tabs:PlanPage.tab": "What it is about, its goals, its work, its doubts, its reviews and what it is tied to: words over the content.",
@@ -213,14 +1781,14 @@
   "web:strategy.plans": {
     "rethought": {
       "by": "ds0",
-      "on": "2026-12-28",
-      "question": "Which plans are off their way?",
-      "leads": "how many plans there are, and those that are late",
-      "why": "A plan had two chips and a row of dates. It has one bar with a piece for each of its key results, solid where it is on its way and hatched where nobody knows."
+      "on": "2026-12-30",
+      "question": "Which plan holds, and does one wait for an answer?",
+      "leads": "the plan in force with how its key results stand",
+      "why": "What waits stands beside it. All plans lie along the same time with a line that is today, and open under their line."
     },
     "seen": {
       "by": "ds0",
-      "on": "2026-12-28"
+      "on": "2026-12-30"
     },
     "with": {
       "dialog:strategy.plans.list.compareTitle": "Two to four plans are ticked by name; what stands beside each other afterwards is only what differs."
@@ -272,9 +1840,9 @@
     "rethought": {
       "by": "ds0",
       "on": "2026-12-30",
-      "question": "What wants me today, and how does each company stand?",
-      "leads": "every matter as a thread from its question to how it stands, with what waits beside it",
-      "why": "Twenty-four equal cards became one drawing: a thread for each, gathered by how it stands. What calls for action stands in one line under it, the figures of the other parts are drawn, and what is merely watched or in order ends the page."
+      "question": "What is happening in and around the company, and what comes next?",
+      "leads": "the matter that presses most, or with several companies the lanes of all of them",
+      "why": "One company is read by its questions with the net sales of its days beside them; several are lanes over each other, so that where they part is seen first and no company is ranked."
     },
     "seen": {
       "by": "ds0",
@@ -282,11 +1850,6 @@
     },
     "with": {
       "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change."
-    },
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "With one company in view: twenty-four threads run from four questions to act, watch, as it is and well, and 128 matters wait on the lime beside them. Read as onlooker the block turns amber and says that somebody else is waited for. On a phone the threads become counted strips that open. Several companies side by side are GroupTower's own line and are not passed with this."
     }
   },
   "web:strategy.warRoom": {
