@@ -11,6 +11,7 @@ import FactGrid from '../../../components/legal/FactGrid.vue';
 import GapsNote from '../../../components/strategy/GapsNote.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import ReadPlaces from '../../../components/strategy/look/ReadPlaces.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RunFlow from '../../../components/strategy/look/RunFlow.vue';
 import SentWords from '../../../components/strategy/look/SentWords.vue';
@@ -140,7 +141,7 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
       <div class="steps">
         <CenterRegion v-if="sent.length > 0" :title="t('strategy.look.searches.title')"><SentWords :groups="sent" /></CenterRegion>
         <CenterRegion v-if="read.length > 0" :title="word('readTitle')">
-          <ul class="read"><li v-for="some in read" :key="some.key"><h3><i :class="`is-${some.code}`" aria-hidden="true" />{{ isolateFigures(some.says) }}</h3><p v-if="some.more">{{ isolateFigures(some.more) }}</p><bdi v-for="page in some.pages" :key="page.key">{{ page.name }}</bdi></li></ul>
+          <ReadPlaces :places="read" />
         </CenterRegion>
       </div>
       <CenterRegion :title="word('about')"><FactGrid :facts="facts" /></CenterRegion>
@@ -162,11 +163,4 @@ const title = computed(() => t('strategy.look.research.one', { kind: said(one.va
 .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .steps > :deep(*) { min-inline-size: 0; margin: 0; }
 @media (min-width: 1240px) { .steps:has(> :nth-child(2)) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); } }
-.read { display: grid; gap: var(--space-5); margin: 0; padding: 0; list-style: none; }
-.read li { display: grid; justify-items: start; gap: var(--space-1); font-size: var(--type-2); line-height: var(--leading-read); }
-.read h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.read p { margin: 0; font-size: var(--type-1); color: var(--text-3); }
-.read bdi { overflow-wrap: anywhere; }
-.read i { inline-size: 14px; block-size: 14px; border-radius: var(--corner-mark); background: repeating-linear-gradient(135deg, var(--amber-hue) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--amber-hue); }
-.read .is-done { background: linear-gradient(var(--sky-lit), var(--sky-deep)); box-shadow: none; }
 </style>
