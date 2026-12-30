@@ -1,18 +1,18 @@
 <script setup>
 /*
- * Who an employee is at a glance: its face, how it stands in one word, what it is and why it is held back, how good its
- * work was as a drawing, what it has in hand, and the three it works with. The page names it above.
+ * Who an employee is at a glance: its portrait, how it stands in one word, why it is held back, what it has in hand, and what its work has
+ * held so far as a line for each measure. The three it works with grip into it on orchid. The page names it above.
  */
 import { computed } from 'vue';
-import FigureText from '../../ui/FigureText.vue';
-import HowGood from '../shared/HowGood.vue';
-import LeadTile from '../shared/LeadTile.vue';
+import LeadArea from '../../layout/LeadArea.vue';
 import LevelNote from '../shared/LevelNote.vue';
-import StateMark from '../shared/StateMark.vue';
-import UiIcon from '../../UiIcon.vue';
+import RecordOf from './RecordOf.vue';
+import Tile from '../../layout/Tile.vue';
+import WhoFace from '../shared/WhoFace.vue';
 import WhoLine from '../shared/WhoLine.vue';
+import { STATES } from '../../../lib/workforce/states.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -34,39 +34,45 @@ const notes = computed(() => [
 ].filter(Boolean));
 /** How it fared is told to whoever may know it, and where it is closed nothing is said about it. */
 const fared = useWorkforceResource((ask) => ask(`/performance/${props.one.id}`));
-const load = computed(() => { const it = fared.data.value?.data.load; return it ? ['open', 'late', 'in_review', 'stuck'].filter((key) => key === 'open' || it[key] > 0).map((key) => ({ key, count: it[key] })) : []; });
+const facts = computed(() => { const it = fared.data.value?.data.load; return it ? ['open', 'late', 'in_review', 'stuck'].filter((key) => key === 'open' || it[key] > 0).map((key) => ({ key, label: t(`workforce.people.load.${key}`), tone: ['late', 'stuck'].includes(key) ? 'danger' : undefined, metric: { value: it[key], state: 'ok' }, kind: 'count' })) : []; });
 </script>
 
 <template>
-  <div class="head">
-    <LeadTile :who="whoOf({ ...one, kind: 'employee' })" :size="96" :over="[inLocale(one, 'title', locale), inLocale(one.department, 'name', locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')">
-      <template #state><StateMark of="deployment" :state="one.state" /></template>
-      <LevelNote :level="one.level" short />
-      <p v-if="about" class="head__about"><bdi>{{ about }}</bdi></p>
-      <p v-for="line in notes" :key="line">{{ isolateFigures(line) }}</p>
-      <template v-if="$slots.acts" #acts><slot name="acts" /></template>
-      <template v-if="fared.data.value" #figure>
-        <dl class="head__load"><div v-for="part in load" :key="part.key" :class="{ 'is-late': ['late', 'stuck'].includes(part.key) }"><dt><UiIcon v-if="['late', 'stuck'].includes(part.key)" name="alert" :size="14" />{{ t(`workforce.people.load.${part.key}`) }}</dt><dd><FigureText :value="part.count" kind="count" /></dd></div></dl>
-        <HowGood :measures="fared.data.value.data.measures" />
-      </template>
-    </LeadTile>
-    <dl class="head__lines">
-      <div v-for="line in lines" :key="line.key"><dt>{{ word(line.key) }}</dt><dd><WhoLine :who="line.who" :size="36" /></dd></div>
-    </dl>
-  </div>
+  <LeadArea class="head" :class="`head--${STATES.deployment[one.state]?.[0] ?? 'neutral'}`" form="step" :rows="[170, 170]" :label="inOneLine([inLocale(one, 'title', locale), inLocale(one.department, 'name', locale)], locale)" :statement="t(`workforce.parts.states.deployment.${one.state}`)" :facts="facts">
+    <template #acts><span class="head__level"><LevelNote :level="one.level" short /></span></template>
+    <div class="head__who">
+      <WhoFace :who="whoOf({ ...one, kind: 'employee' })" :size="200" />
+      <div class="head__says">
+        <p v-if="about" class="head__about"><bdi>{{ about }}</bdi></p>
+        <p v-for="line in notes" :key="line" class="head__note">{{ isolateFigures(line) }}</p>
+        <RecordOf v-if="fared.data.value" :measures="fared.data.value.data.measures" />
+      </div>
+    </div>
+    <template #beside="{ grips }">
+      <Tile :title="word('withWhom')" hue="orchid" :grips="grips">
+        <dl class="head__lines">
+          <div v-for="line in lines" :key="line.key"><dt>{{ word(line.key) }}</dt><dd><WhoLine :who="line.who" :size="44" /></dd></div>
+        </dl>
+      </Tile>
+    </template>
+    <template v-if="$slots.acts" #others><Tile :title="word('more')"><slot name="acts" /></Tile></template>
+  </LeadArea>
 </template>
 
 <style scoped>
-.head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.head__about { white-space: pre-line; color: var(--text); }
-.head__load { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); }
-.head__load dt, .head__lines dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.head__load dd { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; }
-.head__load dt { display: flex; align-items: center; gap: var(--space-1); }
-.head__load .is-late :is(dt, dd) { color: var(--watch); }
-.head__lines { display: grid; align-content: start; gap: var(--space-4); margin: 0; padding: var(--space-5); border-radius: var(--corner-tile); background: var(--tile); }
-.head__lines dt { margin-block-end: var(--space-1); }
+.head--warning :deep(.area__figure) { color: var(--watch); }
+.head--danger :deep(.area__figure) { color: var(--critical); }
+.head__level { font-size: var(--type-1); color: var(--text-2); }
+.head__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+.head__says { display: grid; flex: 1 1 260px; gap: var(--space-3); min-width: 0; }
+.head__about { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); white-space: pre-line; }
+.head__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.head__says .record { margin-block-start: var(--space-3); }
+.head__lines { display: grid; margin: 0; }
+.head__lines > div { padding-block: var(--space-3); }
+.head__lines > div:first-child { padding-block-start: 0; }
+.head__lines > div + div { border-block-start: 1px solid var(--line); }
+.head__lines dt { margin-block-end: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__lines dd { margin: 0; }
-@media (min-width: 640px) and (max-width: 1099px) { .head__lines { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .head { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); } }
+@media (max-width: 640px) { .head__who { gap: var(--space-4); } .head__who > :deep(.face) { inline-size: 144px !important; block-size: 144px !important; } }
 </style>
