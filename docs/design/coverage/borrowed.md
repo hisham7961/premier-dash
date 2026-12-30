@@ -4,16 +4,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 801 | 317 |
-| A flow in bands (`flow`) | 40 | 1337 | 577 |
-| A heading that states the finding (`finding`) | 59 | 115 | 66 |
-| Any of the three | 287 | 1602 of 3455 | 632 |
+| Ruled paper (`paper`) | 189 | 802 | 318 |
+| A flow in bands (`flow`) | 42 | 1335 | 577 |
+| A heading that states the finding (`finding`) | 60 | 115 | 66 |
+| Any of the three | 291 | 1600 of 3455 | 632 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (260 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (260 lines)
 - paper, `screens/legal/searched_list.dart:678`: a line over each row (200 lines)
@@ -72,11 +72,14 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - finding, `components/enterprise/builder/PreviewResult.vue:38`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/builder/ProposedLines.vue:48`: "Filled in by themselves: {n}. Look at them." (1 lines)
+- finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/closing/ClosingStanding.vue:199`: "{n} things are holding it." (1 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
 - finding, `components/legal/law/TriedOut.vue:50`: "{n} cases came out wrong" (1 lines)
+- flow, `components/marks/Passing.vue:34`: a shape with edges that curve (1 lines)
+- flow, `components/marks/Passing.vue:35`: a shape with edges that curve (1 lines)
 - flow, `components/marks/Ranks.vue:31`: a shape with edges that curve (1 lines)
 - finding, `components/strategy/know/AssetList.vue:110`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
@@ -84,7 +87,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1059 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1057 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - finding, `components/workforce/work/ResultNow.vue:32`: "Result {n}" (22 lines)
 - flow, `kit/draw/brand.dart:65`: a shape with edges that curve (4 lines)
@@ -623,13 +626,13 @@ Built of the new parts, and not finished:
 
 And 89 that wait for their redesign.
 
-## Enterprise center (V7) (109 of 230 lines)
+## Enterprise center (V7) (107 of 230 lines)
 
 Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×1, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.account`: finding ×1, flow ×1; first components/enterprise/builder/PreviewResult.vue:38
+- `web:enterprise.account`: finding ×2, paper ×1, flow ×3; first components/enterprise/builder/PreviewResult.vue:38
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
@@ -662,7 +665,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 75 that wait for their redesign.
+And 73 that wait for their redesign.
 
 ## Settings and administration (28 of 54 lines)
 
