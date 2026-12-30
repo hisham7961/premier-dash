@@ -149,7 +149,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     .bar__pill { flex-wrap: wrap; padding: var(--space-2) 0 0 0; border-radius: var(--corner-tile); }
     .bar__pill label { flex-basis: 100%; padding-inline: var(--space-4); font-size: var(--type-0); line-height: var(--leading-body); }
     .bar__pill { align-content: start; }
-    .bar__pill :deep(select), .bar__open { min-height: 40px; padding-block: 0 var(--space-1); padding-inline: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); white-space: normal; }
+    .bar__pill :deep(select), .bar__open { min-height: 40px; padding-block: 0 var(--space-2); padding-inline: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); white-space: normal; }
     .bar__pill :deep(select) { padding-inline-end: var(--space-6); background-image: none; }
     .bar__pill :deep(select::picker-icon) { display: none; }
     .bar__pill:has(.bar__caret--over) { position: relative; }

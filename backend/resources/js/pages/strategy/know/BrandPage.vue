@@ -59,17 +59,6 @@ const facts = computed(() => [
     { key: 'note', label: t('strategy.know.form.note'), value: one.value.note },
 ]);
 
-const roles = computed(() => one.value.rights.map((role) => ({
-    key: role.id, role, name: formatFacts([know.nameOf('roles', role.role), role.country ? countryName(role.country, locale.value) : word('everywhere')], locale.value),
-    about: [
-        role.from || role.to ? word(role.from && role.to ? 'fromTo' : role.from ? 'from' : 'to', { from: formatDate(role.from, locale.value), to: formatDate(role.to, locale.value) }) : null,
-        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : word(role.is_proven ? 'proofNotOpen' : role.has_lapsed ? 'proofLapsed' : 'noProof'),
-        role.stated_by ? word('saidBy', { name: asWritten(role.stated_by.name) }) : null,
-        role.withdrawn_at ? word('withdrawn', { day: formatDateTime(role.withdrawn_at, locale.value) }) : null,
-    ],
-    quote: role.note, state: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'), tone: role.withdrawn_at ? 'neutral' : role.is_proven ? 'positive' : 'warning',
-})));
-
 const assets = computed(() => one.value.assets.map((asset) => ({
     key: asset.id, to: `/strategy/assets?asset=${asset.id}`, name: asset.address ? shortAddress(asset.address) : inLocale(asset, 'name', locale.value),
     about: [formatFacts([know.nameOf('asset_kinds', asset.kind), ['alias', 'keyword'].includes(asset.kind) ? null : know.nameOf('asset_roles', asset.role), asset.country ? countryName(asset.country, locale.value) : null], locale.value)],
@@ -79,9 +68,17 @@ const alive = computed(() => one.value.rights.filter((role) => !role.withdrawn_a
 /** The first role that stands without a document: what this brand asks for. */
 const unproven = computed(() => alive.value.find((role) => !role.is_proven) ?? null);
 const TONES = { proposed: 'warning', confirmed: 'positive' };
-const lands = computed(() => alive.value.map((role) => ({
-    id: role.id, isProven: role.is_proven, place: role.country ? countryName(role.country, locale.value) : word('everywhere'),
-    role: know.nameOf('roles', role.role), says: word(role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'),
+/** Every place the role was said for, those withdrawn last. What the head says already is not said again in its fields. */
+const lands = computed(() => [...one.value.rights].sort((first, second) => Boolean(first.withdrawn_at) - Boolean(second.withdrawn_at)).map((role) => ({
+    id: role.id, held: role, isProven: role.is_proven, isWithdrawn: Boolean(role.withdrawn_at), place: role.country ? countryName(role.country, locale.value) : word('everywhere'),
+    name: know.nameOf('roles', role.role), role: role.role === one.value.role ? null : know.nameOf('roles', role.role), says: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'),
+    about: [
+        role.from || role.to ? word(role.from && role.to ? 'fromTo' : role.from ? 'from' : 'to', { from: formatDate(role.from, locale.value), to: formatDate(role.to, locale.value) }) : null,
+        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : role.is_proven ? word('proofNotOpen') : null,
+        role.stated_by ? word('saidBy', { name: asWritten(role.stated_by.name) }) : null,
+        role.withdrawn_at ? word('withdrawn', { day: formatDateTime(role.withdrawn_at, locale.value) }) : null,
+    ].filter(Boolean),
+    quote: role.note,
 })));
 </script>
 
@@ -91,27 +88,25 @@ const lands = computed(() => alive.value.map((role) => ({
       <ResourceState :resource="know.choices">
         <RecordSides v-if="one" :evidence="one.evidence" :history="one.history">
           <RecordHead :name="one.role ? know.nameOf('roles', one.role) : word('noRole')" :about="word('roleIs')" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
-            <template v-if="alive.length > 0" #draw>
-              <BrandLands :lands="lands" />
+            <template #draw>
+              <BrandLands v-if="lands.length > 0" :lands="lands">
+                <template #acts="{ land }">
+                  <OpenableLink v-if="land.held.proof?.link" class="way" :to="land.held.proof.link">{{ word('openProof') }}</OpenableLink>
+                  <template v-if="may && !land.isWithdrawn">
+                    <UiButton size="sm" variant="ghost" :aria-label="`${t('strategy.know.form.changeRole')}: ${land.name}, ${land.place}`" @click="dialog.ask(forms.changeRole(one, land.held))">{{ t('strategy.know.form.changeRole') }}</UiButton>
+                    <UiButton size="sm" variant="ghost" :aria-label="`${t('strategy.know.form.endRole')}: ${land.name}, ${land.place}`" @click="dialog.ask(forms.endRole(one, land.held))">{{ t('strategy.know.form.endRole') }}</UiButton>
+                  </template>
+                </template>
+              </BrandLands>
+              <p v-if="alive.length === 0" class="quiet">{{ word('noRoles') }}</p>
+              <p class="quiet">{{ word('rolesNote') }}</p>
             </template>
             <div class="acts">
-              <UiButton v-if="may" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
+              <UiButton v-if="may && one.state === 'confirmed'" size="sm" class="acts__first" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.giveRole(one))">{{ t('strategy.know.form.giveRole') }}</UiButton>
+              <UiButton v-if="may" size="sm" class="acts__first" @click="dialog.ask(forms.changeBrand(one))">{{ t('strategy.know.record.change') }}</UiButton>
               <DecisionBar :acts="acts" :act="act" @done="brand.load()" />
             </div>
           </RecordHead>
-          <PageSection :title="word('roles')" :subtitle="word('rolesNote')">
-            <template v-if="may && one.state === 'confirmed'" #actions><UiButton size="sm" :loading="dialog.opening.value !== null" @click="dialog.ask(forms.giveRole(one))">{{ t('strategy.know.form.giveRole') }}</UiButton></template>
-            <RowList v-if="roles.length > 0" :rows="roles">
-              <template #within="{ row }"><OpenableLink v-if="row.role.proof?.link" class="way" :to="row.role.proof.link">{{ word('openProof') }}</OpenableLink></template>
-              <template v-if="may" #acts="{ row }">
-                <template v-if="!row.role.withdrawn_at">
-                  <UiButton size="sm" variant="ghost" :aria-label="`${t('strategy.know.form.changeRole')}: ${row.name}`" @click="dialog.ask(forms.changeRole(one, row.role))">{{ t('strategy.know.form.changeRole') }}</UiButton>
-                  <UiButton size="sm" variant="ghost" :aria-label="`${t('strategy.know.form.endRole')}: ${row.name}`" @click="dialog.ask(forms.endRole(one, row.role))">{{ t('strategy.know.form.endRole') }}</UiButton>
-                </template>
-              </template>
-            </RowList>
-            <NothingYet v-else :text="word('noRoles')" />
-          </PageSection>
           <PageSection :title="word('offers')">
             <template v-if="may && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addOffer({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addOffer') }}</UiButton></template>
             <FirstFew v-if="one.offers.length > 0" v-slot="{ rows }" :rows="one.offers" :most="12">
@@ -119,9 +114,10 @@ const lands = computed(() => alive.value.map((role) => ({
             </FirstFew>
             <NothingYet v-else :text="word('noOffers')" />
           </PageSection>
+          <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           <template #beside>
             <Tile v-if="unproven" rank="signal" :title="word(unproven.has_lapsed ? 'hasLapsed' : 'notProven')" :wide="12">
-              <p class="prove"><b>{{ word(unproven.has_lapsed ? 'proofLapsed' : 'noProof') }}</b><span>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</span></p>
+              <p class="prove"><b>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</b><span v-if="unproven.has_lapsed">{{ word('proofLapsed') }}</span></p>
               <template v-if="may" #foot><UiButton size="sm" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
             </Tile>
             <PageSection :title="word('assets')">
@@ -129,7 +125,6 @@ const lands = computed(() => alive.value.map((role) => ({
               <RowList v-if="assets.length > 0" :rows="assets" />
               <NothingYet v-else :text="word('noAssets')" />
             </PageSection>
-            <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           </template>
         </RecordSides>
       </ResourceState>
@@ -142,6 +137,7 @@ const lands = computed(() => alive.value.map((role) => ({
 .acts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--text); }
+.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .goods li { display: grid; align-content: space-between; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--tile); }
 .goods a { display: grid; gap: var(--space-1); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }

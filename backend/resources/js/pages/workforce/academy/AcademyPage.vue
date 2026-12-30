@@ -11,6 +11,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NeverTested from '../../../components/workforce/academy/NeverTested.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import SkillTowers from '../../../components/workforce/academy/SkillTowers.vue';
 import StandingRow from '../../../components/workforce/academy/StandingRow.vue';
 import Tile from '../../../components/layout/Tile.vue';
@@ -52,6 +53,7 @@ const goTo = (id) => document.getElementById(id.slice(1))?.scrollIntoView({ bloc
   <WorkforcePage :title="t('workforce.academy.pages.academy')" :subtitle="word('subtitle')">
     <AcademyTabs />
     <WorkforceRegion :title="t('workforce.academy.tabs.staff')" plain quiet :resource="read" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')" :rows="6">
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" :wide="8" :rows="[190, 210]" @retry="again" /></template>
       <template #empty><OpenableLink class="way" to="/workforce/studio/new">{{ word('bring') }}</OpenableLink></template>
       <div v-if="counts" class="academy">
         <Gripping :form="waits.length > 0 ? 'step' : 'plain'" :wide="8" :rows="[190, 210]">

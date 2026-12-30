@@ -13,7 +13,7 @@ import ListNotes from '../../../components/legal/ListNotes.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResearchAsk from '../../../components/strategy/look/ResearchAsk.vue';
 import ResearchReport from '../../../components/strategy/board/ResearchReport.vue';
-import RowList from '../../../components/legal/RowList.vue';
+import RunsByKind from '../../../components/strategy/look/RunsByKind.vue';
 import RunColumns from '../../../components/strategy/look/RunColumns.vue';
 import SearchesThatLeft from '../../../components/strategy/look/SearchesThatLeft.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -71,13 +71,13 @@ const any = computed(() => ({ value: '', label: t('strategy.look.any') }));
 const kinds = computed(() => [any.value, ...optionsFrom(runs.meta.value?.kinds, locale.value)]);
 const states = computed(() => [any.value, ...optionsFrom(runs.meta.value?.states, locale.value)]);
 const rows = computed(() => runs.rows.value.map((run) => ({
-    key: run.id, aside: tn('strategy.look.finds.count', run.finds, { n: count(run.finds) }), name: word('one', { kind: said(run.kind, locale.value), day: formatDate(run.asked_on, locale.value) }), to: `/strategy/research/runs/${run.id}`,
+    id: run.id, finds: tn('strategy.look.finds.count', run.finds, { n: count(run.finds) }), isNone: run.finds === 0, kind: said(run.kind, locale.value), day: formatDate(run.asked_on, locale.value), to: `/strategy/research/runs/${run.id}`,
     state: said(run.state, locale.value), tone: RUN_TONES[run.state.code],
     about: [
         [run.asked_by ? word('askedBy', { name: run.asked_by.name }) : word('askedByItself'), run.steps_over < run.steps ? word('steps', { over: count(run.steps_over), all: count(run.steps) }) : null].filter(Boolean).join('. '),
         said(run.reason, locale.value),
         run.is_exploratory ? t('strategy.look.exploratory') : null,
-    ],
+    ].filter(Boolean),
 })));
 const { isSaid, usual } = useUsualState(() => rows.value);
 </script>
@@ -103,31 +103,36 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 
     <ResearchAsk v-if="mayAsk && known.data.value" :open="isOpen" :known="known.data.value.data" @begun="(id) => router.push(`/strategy/research/runs/${id}`)" />
 
-    <CenterRegion :title="word('runs')" :subtitle="word('runsSubtitle')" :resource="runs.resource">
-      <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
-        <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
-        <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
-      </FilterBar>
-      <template v-if="rows.length > 0"><RowList :rows="rows.map((row) => (isSaid(row) ? row : { ...row, state: null }))"><template #aside="{ row }"><span class="found">{{ isolateFigures(row.aside) }}</span></template></RowList><ListNotes v-if="usual.length > 0" :notes="usual" /></template>
-      <p v-else class="note">{{ runs.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noRuns') }}</p>
-      <TablePager v-if="runs.meta.value?.last_page > 1" :meta="runs.meta.value" :per-page-options="[runs.meta.value.per_page]" @page="runs.set({ page: $event })" />
-    </CenterRegion>
+    <div class="papers">
+      <CenterRegion :title="word('runs')" :subtitle="word('runsSubtitle')" :resource="runs.resource">
+        <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
+          <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
+          <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
+        </FilterBar>
+        <template v-if="rows.length > 0"><RunsByKind :runs="rows.map((row) => (isSaid(row) ? row : { ...row, state: null }))" /><ListNotes v-if="usual.length > 0" :notes="usual" /></template>
+        <p v-else class="note">{{ runs.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noRuns') }}</p>
+        <TablePager v-if="runs.meta.value?.last_page > 1" :meta="runs.meta.value" :per-page-options="[runs.meta.value.per_page]" @page="runs.set({ page: $event })" />
+      </CenterRegion>
 
-    <CenterRegion :title="word('ready')" :subtitle="word('readySubtitle')" :resource="known">
-      <template #default="{ answer }">
-        <p v-if="answer.data.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
-        <GapsNote v-if="answer.data.readiness.gaps.length > 0" :gaps="answer.data.readiness.gaps" />
-        <h3 v-if="words.length > 0" class="words__title">{{ word('mayUse') }}</h3>
-        <dl v-if="words.length > 0" class="words"><div v-for="one in words" :key="one.section"><dt>{{ one.name }}</dt><dd><q v-for="text in one.list" :key="text"><bdi>{{ text }}</bdi></q></dd></div></dl>
-        <WaysOut :ways="answer.data.ways" />
-      </template>
-    </CenterRegion>
+      <CenterRegion :title="word('ready')" :subtitle="word('readySubtitle')" :resource="known">
+        <template #default="{ answer }">
+          <p v-if="answer.data.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p>
+          <GapsNote v-if="answer.data.readiness.gaps.length > 0" :gaps="answer.data.readiness.gaps" />
+          <h3 v-if="words.length > 0" class="words__title">{{ word('mayUse') }}</h3>
+          <dl v-if="words.length > 0" class="words"><div v-for="one in words" :key="one.section"><dt>{{ one.name }}</dt><dd><q v-for="text in one.list" :key="text"><bdi>{{ text }}</bdi></q></dd></div></dl>
+          <WaysOut :ways="answer.data.ways" />
+        </template>
+      </CenterRegion>
+    </div>
 
     <SearchesThatLeft />
   </StrategyPage>
 </template>
 
 <style scoped>
+.papers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.papers > :deep(*) { min-inline-size: 0; margin: 0; }
+@media (min-width: 1240px) { .papers { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .filters { margin-block-end: var(--space-3); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
@@ -136,10 +141,8 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 .ask__cost { margin: var(--space-2) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
 .ways { display: flex; align-items: baseline; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-2); }
 .ways b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-/* What a search brought stands before its name, in a column of its own: the eye runs down the counts and reads the name beside each. */
-.found { order: -1; flex: none; inline-size: 7rem; font-size: var(--type-2); font-weight: var(--weight-figure); white-space: nowrap; }
 .words__title { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
-.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); }
 .words dt { font-size: var(--type-1); color: var(--text-3); }
 .words dd { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-read); }
 </style>
