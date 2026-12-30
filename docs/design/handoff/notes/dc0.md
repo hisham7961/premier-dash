@@ -111,3 +111,6 @@ All twenty pages were built anew before this turn; none had its line. Each was l
   it was in the page and never seen.
 - What contributed nothing has no place in the order of the concentration: a dash, and no number beside its bar.
 - A reason in `coverage/known` is held against the bare words of a line: neither its kind before it nor the part it stands in after it.
+- A cell of a report whose name the books have in one language stands in both (`cellWords` in `lib/reportShape.js`): the name of a tax was
+  an empty cell in Arabic, wherever it led to its document.
+- On a phone the shelf of the reports is a picture, and its volumes are no buttons.
