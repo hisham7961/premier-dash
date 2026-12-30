@@ -65,7 +65,7 @@ export default {
         made: 'Made from it', madeNone: 'Nothing was made from it.', madeClosed: 'Its text was removed',
         use: 'Who was told', useNone: 'Nobody has been told it for work yet.', times: { one: 'Told {n} time', other: 'Told {n} times' }, through: '{name} for {person}', allReads: 'See the whole log',
         forgotten: 'Text removed {when}: {why}', forgottenWhy: { private: 'private', wrong: 'wrong', not_needed: 'no longer needed', asked_for: 'somebody asked for it', by_term: 'the agreed time was over', its_source: 'what it came from was removed' },
-        ended: 'Ended {when}', holdOn: 'Under legal hold since {when}. Its text cannot be removed until the hold is released.', replacedBy: 'A correction took its place.', readNow: 'Read the one in use', waitsFor: 'It is told to nobody until a person approves it.',
+        ended: 'Ended {when}', holdOn: 'Under legal hold since {when}. Its text cannot be removed until the hold is released.', replacedBy: 'A correction took its place.', readNow: 'Read the one in use', endedOn: 'Ended on', readFirst: 'Read this first', waitsFor: 'It is told to nobody until a person approves it.',
     },
 
     act: {

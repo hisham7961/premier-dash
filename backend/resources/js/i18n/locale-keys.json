@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36878,
-    "web_count": 33950,
+    "count": 36880,
+    "web_count": 33952,
     "handset_count": 22808,
     "keys": [
         "abc.bandCount",
@@ -33252,6 +33252,7 @@
         "workforce.memory.item.decidedBy",
         "workforce.memory.item.decision",
         "workforce.memory.item.ended",
+        "workforce.memory.item.endedOn",
         "workforce.memory.item.for",
         "workforce.memory.item.forgotten",
         "workforce.memory.item.forgottenWhy.asked_for",
@@ -33281,6 +33282,7 @@
         "workforce.memory.item.onlyOne",
         "workforce.memory.item.openSource",
         "workforce.memory.item.order",
+        "workforce.memory.item.readFirst",
         "workforce.memory.item.readNow",
         "workforce.memory.item.replacedBy",
         "workforce.memory.item.said",

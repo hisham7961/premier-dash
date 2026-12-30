@@ -67,7 +67,7 @@ export default {
         made: 'ما بُني عليه', madeNone: 'لم يُبنَ عليه شيء.', madeClosed: 'أُزيل نصه',
         use: 'من اطّلع عليه', useNone: 'لم يُستخدم في أي عمل بعد.', times: { one: 'قيل مرة واحدة', two: 'قيل مرتين', few: 'قيل {n} مرات', many: 'قيل {n} مرة', other: 'قيل {n} مرة' }, through: '{name} لصالح {person}', allReads: 'فتح السجل كاملاً',
         forgotten: 'أُزيل النص في {when}. السبب: {why}', forgottenWhy: { private: 'خاص', wrong: 'خاطئ', not_needed: 'لم يعد لازماً', asked_for: 'طُلبت إزالته', by_term: 'انقضت المدة المتفق عليها', its_source: 'أُزيل ما استند إليه' },
-        ended: 'أُنهي في {when}', holdOn: 'محفوظ لأمر قانوني منذ {when}. لا يمكن إزالة نصه حتى يُرفع الحفظ.', replacedBy: 'حلّ محله تصحيح.', readNow: 'قراءة المعتمد حالياً', waitsFor: 'لا يُقال لأحد حتى يعتمده شخص.',
+        ended: 'أُنهي في {when}', holdOn: 'محفوظ لأمر قانوني منذ {when}. لا يمكن إزالة نصه حتى يُرفع الحفظ.', replacedBy: 'حلّ محله تصحيح.', readNow: 'قراءة المعتمد حالياً', endedOn: 'انتهى في', readFirst: 'اقرأ قبل الاعتماد عليه', waitsFor: 'لا يُقال لأحد حتى يعتمده شخص.',
     },
 
     act: {
