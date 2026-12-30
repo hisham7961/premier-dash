@@ -36,8 +36,8 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
           <Tile v-else rank="lead" :title="t('strategy.office.pages.briefing')" :wide="7" :grips="grips"><NothingYet :text="word('briefing.none')"><WriteBrief @written="read.load()" /></NothingYet></Tile>
         </template>
         <template #beside="{ grips }"><GraveEvents :events="today.grave" :looked="today.looked" :grips="grips" @done="read.load()" /></template>
-        <WaitingList :waiting="today.waiting" />
       </Gripping>
+      <WaitingList class="today__waits" :waiting="today.waiting" />
       <BriefBody v-if="today.brief" :brief="today.brief" :work="work" :told="told" />
     </div>
   </ResourceState>
@@ -46,4 +46,6 @@ const told = computed(() => (gravestOf(today.value.brief.sections) ? [] : figure
 <style scoped>
 .today { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .today > :nth-child(n) { grid-column: 1 / -1; }
+/* Over the whole row the first matter and those after it stand beside each other. */
+@media (min-width: 1100px) { .today__waits :deep(.needs) { flex-direction: row; } .today__waits :deep(.needs > *) { flex: 1 1 0; } }
 </style>

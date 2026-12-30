@@ -40,7 +40,7 @@ const figures = computed(() => (gravestOf(brief.value.sections) ? figuresOf(brie
   <ResourceState v-else page :resource="read" :rows="8">
     <StrategyPage v-if="brief" :title="sentenceOf(brief.title, locale)">
       <div class="brief">
-        <Gripping form="step" :rows="[230, 190]">
+        <Gripping form="step" :rows="[230, 190]" stacked>
           <template #lead="{ grips }"><BriefHead :brief="brief" :work="work" :grips="grips" @done="read.load()" /></template>
           <template v-if="facts.length > 1" #beside="{ grips }">
             <Tile :title="t('strategy.office.brief.gravity')" :wide="5" :grips="grips"><GravityField v-model="gravity" :facts="facts" /></Tile>

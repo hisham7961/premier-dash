@@ -95,7 +95,7 @@ const act = (key, body) => props.forms.center.post(`/decisions/${props.one.id}/$
 </script>
 
 <template>
-  <Gripping form="step" :rows="[240, 170]">
+  <Gripping form="step" :rows="[180, 170]">
     <template #lead="{ grips }">
       <Tile rank="lead" :title="lead.label" :wide="8" :grips="grips">
         <p :class="chosen ? 'stands__chosen' : 'stands__why'"><bdi>{{ lead.says }}</bdi></p>

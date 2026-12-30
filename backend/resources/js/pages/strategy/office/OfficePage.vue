@@ -51,7 +51,7 @@ const open = () => run(async () => {
   <StrategyPage :title="t('strategy.office.pages.office')" :subtitle="word('subtitle')">
     <ResourceState :resource="read" :rows="6">
       <div class="office">
-        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="4"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
+        <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="5"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
         <CenterRegion v-if="running === null" :title="word('start')" :subtitle="word('startBody')">
           <form class="start" @submit.prevent="open">
             <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>

@@ -37,7 +37,7 @@ const lines = computed(() => props.items.map((one) => {
     <ul>
       <li v-for="one in lines" :key="one.key">
         <OpenableName class="days__name" :to="one.to"><bdi>{{ isolateFigures(one.name) }}</bdi></OpenableName>
-        <span class="days__track" aria-hidden="true"><i class="days__bar" :class="`is-${one.look}`" :style="one.bar" /><i class="days__today" :style="today" /></span>
+        <span class="days__track" dir="ltr" aria-hidden="true"><i class="days__bar" :class="`is-${one.look}`" :style="one.bar" /><i class="days__today" :style="today" /></span>
         <span class="days__says">{{ isolateFigures(one.says) }}</span>
       </li>
     </ul>
@@ -58,6 +58,8 @@ const lines = computed(() => props.items.map((one) => {
 .days__today { inset-block: -5px; inline-size: 2px; background: var(--text); }
 .days__says { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .days__feet { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; font-size: var(--type-0); color: var(--text-3); }
+/* Time runs from left to right, whichever way the words do. */
+[dir='rtl'] .days__feet { flex-direction: row-reverse; }
 .days__key { display: inline-flex; align-items: center; gap: var(--space-2); }
 .days__key i { inline-size: 2px; block-size: 12px; background: var(--text); }
 @container (min-width: 38rem) {
