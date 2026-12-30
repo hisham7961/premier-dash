@@ -3,6 +3,7 @@
  * of it stays with each event. Where nothing would happen, that is told and nothing is asked.
  */
 import { aboutOf, say } from '../lib/enterprise/hub.js';
+import { inOneLine } from '../lib/bilingual.js';
 import { useDialog } from './useDialog.js';
 import { useEnterpriseApi } from './useEnterpriseView.js';
 import { useI18n } from '../i18n/index.js';
@@ -21,7 +22,7 @@ export function usePlayAgain(after) {
             const { data } = await api.post('/events/foresee', { events: ids });
             const title = tn('enterprise.hub.againTitle', ids.length);
             // One event is named under the title; of several the list says which are chosen.
-            const about = events.length === 1 && events[0].type ? [say(events[0].type, locale.value), aboutOf(events[0], locale.value)].filter(Boolean) : null;
+            const about = events.length === 1 && events[0].type ? inOneLine([say(events[0].type, locale.value), aboutOf(events[0], locale.value)], locale.value) : null;
             // Each effect that would come of it by who has it, and only those are offered.
             const can = hearers.filter(({ code }) => data.each.some(({ hearer, what }) => hearer.code === code && ['heard_again', 'heard_first'].includes(what.code)));
             if (data.happens === 0) return { title, about, tells: [word('foreseenNone')] };

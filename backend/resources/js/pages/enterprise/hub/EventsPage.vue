@@ -105,7 +105,9 @@ watch(rows, (now) => {
 watch(() => scope.value?.id, () => { before.value = []; });
 const drawn = computed(() => (list.isNarrowed.value && rows.value.some(({ id }) => before.value.every((one) => one.id !== id)) ? rows.value : before.value.length > 0 ? before.value : rows.value));
 const dots = computed(() => drawn.value.map((one) => ({ id: one.id, at: one.occurred_at, lane: one.source === null ? { key: '', name: word('field.noSource') } : { key: one.source.id, name: one.source.name }, hue: HUE[one.severity.code], weight: Object.keys(HUE).indexOf(one.severity.code), isOpen: one.turns.some(({ state }) => isUnsettled(state)) })));
-const key = computed(() => (meta.value?.severities ?? []).map((one) => ({ ...one, n: drawn.value.filter(({ severity }) => severity.code === one.code).length })).filter(({ n }) => n > 0).reverse());
+/** Those there are in the drawing, each with how many the list holds now. */
+const isOf = (one) => ({ severity }) => severity.code === one.code;
+const key = computed(() => (meta.value?.severities ?? []).filter((one) => drawn.value.some(isOf(one))).map((one) => ({ ...one, n: rows.value.filter(isOf(one)).length })).reverse());
 const narrow = ({ lane, ...rest }) => set({ ...rest, ...(lane === undefined ? {} : { source: String(lane) }) });
 /** What wants a hand is read before the drawing, and stands over a list with nothing in it yet. */
 const isTold = computed(() => meta.value !== null && !['fine', 'nothing_yet'].includes(meta.value.health.state));
@@ -139,7 +141,7 @@ const there = (path) => ({ path, query: { entity: scope.value?.id } });
             </Tile>
           </template>
           <template v-if="meta" #beside="{ grips }"><HubHealth :health="meta.health" :everywhere="everywhere.data.value?.data ?? null" :may-again="mayAgain" :messages="there('/enterprise/messages')" :grips="grips" @show="set({ turn: $event })" /></template>
-          <WhoHeard v-if="meta" :events="drawn" :hearers="meta.hearers" :to="there('/enterprise/events/follows')" />
+          <WhoHeard v-if="meta" :events="rows.length > 0 ? rows : drawn" :hearers="meta.hearers" :to="there('/enterprise/events/follows')" />
         </Gripping>
         <div @pointerover="point" @pointerleave="near = null">
           <Register :label="word('pages.events')" :noun="word('pages.events')" :held="meta?.total ?? null" opening="line" :notes="forAll">

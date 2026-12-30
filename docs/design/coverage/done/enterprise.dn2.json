@@ -195,7 +195,10 @@
   "dialog:usePlayAgain.play": {
     "rethought": {
       "by": "dn2",
-      "on": "2026-12-30"
+      "on": "2026-12-30",
+      "question": "What would come of telling these events once more, and to whom?",
+      "leads": "How many effects would come of it, said beside the button before anything is asked",
+      "why": "For a single event its kind and number now stand under the title, because the row it was opened from lies under the window; who hears it is asked only where several can."
     },
     "seen": {
       "by": "dn2",
