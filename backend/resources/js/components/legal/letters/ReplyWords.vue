@@ -53,7 +53,7 @@ const why = (reason) => t(`legal.letter.reply.why.${reason.why}`, { figures: for
     background: var(--surface);
     border-radius: var(--radius-lg);
 }
-.words > * + * { margin-block-start: var(--space-1); }
+.words > :not(:first-child) { margin-block-start: var(--space-1); }
 .para, .gap { padding: var(--space-4) var(--space-4); }
 .para { display: grid; gap: var(--space-2) var(--space-5); }
 .para__text { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
