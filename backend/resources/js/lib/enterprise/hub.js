@@ -8,9 +8,11 @@ export const say = (one, locale) => (one ? inLanguage(locale, one.en, one.ar) : 
 export const SEVERITY = { info: 'neutral', notice: 'info', warning: 'warning', critical: 'danger' };
 /** Of a turn and of a message alike: only what waits for a person is loud. */
 export const STATE = { waiting: 'neutral', working: 'info', done: 'positive', not_for_us: 'neutral', held_back: 'warning', set_aside: 'danger', dropped: 'neutral' };
-export const DOOR = { waits: 'warning', open: 'positive', paused: 'neutral', closed: 'neutral' };
 /** How grave, as the hue of a dot. */
 export const HUE = { info: 'graphite', notice: 'sky', warning: 'amber', critical: 'coral' };
+/** How an address stands, and what became of a message, as the hue of its mark. */
+export const DOOR_HUE = { waits: 'amber', open: 'teal', paused: 'graphite', closed: 'graphite', none: 'graphite' };
+export const MESSAGE_HUE = { waiting: 'sky', working: 'sky', done: 'teal', not_for_us: 'graphite', held_back: 'amber', set_aside: 'coral', dropped: 'graphite' };
 /** Nothing came of it yet, or a person has to help. */
 export const isUnsettled = (state) => ['waiting', 'working', 'held_back', 'set_aside'].includes(state.code);
 
