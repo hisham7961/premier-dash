@@ -24,7 +24,7 @@ A place in a shared part goes from every surface at once.
 - flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
-- paper, `components/AnswerTurn.vue:493`: .block-table--wide tr + tr has a line of its own (37 lines)
+- paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (37 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
@@ -404,7 +404,7 @@ Built of the new parts, and not finished:
 - `web:legal.entities`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.workspace`: paper ×1; first components/AnswerTurn.vue:493
+- `web:legal.workspace`: paper ×1; first components/AnswerTurn.vue:498
 - `web:legal.officer`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
@@ -619,7 +619,7 @@ Built of the new parts, and not finished:
 - `part:strategy/office/GraveEvents`: paper ×1; first components/strategy/office/GraveEvents.vue:111
 - `part:strategy/office/GroupTower`: paper ×1; first components/strategy/office/GroupTower.vue:153
 - `part:strategy/office/MeetingRoom`: paper ×2; first components/layout/NeedsYou.vue:105
-- `part:strategy/office/MeetingTalk`: paper ×1; first components/AnswerTurn.vue:493
+- `part:strategy/office/MeetingTalk`: paper ×1; first components/AnswerTurn.vue:498
 - `part:strategy/office/TodaysBrief`: paper ×3; first components/strategy/office/GraveEvents.vue:111
 - `part:strategy/office/WaitingList`: paper ×1; first components/layout/NeedsYou.vue:105
 - `part:strategy/plans/PlanFacts`: finding ×1; first components/strategy/plans/PlanFacts.vue:49
