@@ -2,6 +2,7 @@
 import { productFiles as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { heldBy, holderOf } from '../../../lib/holders.js';
+import { inLocale } from '../../../lib/bilingual.js';
 import { plainDecimal } from '../../../lib/legalProducts.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -12,7 +13,7 @@ export const ROLES = ['importer', 'manufacturer', 'distributor', 'authorised_rep
  * @param {import('vue').Ref<object|null>} product the answer of `/legal/products/{id}`
  */
 export function useProductActs(dialog, product) {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const choices = useChoices();
     const id = () => product.value.id;
 
@@ -69,6 +70,7 @@ export function useProductActs(dialog, product) {
 
     const retireClaim = (claim) => dialog.ask({
         title: t('legal.products.one.retire'),
+        about: inLocale(claim, 'text', locale.value),
         body: t('legal.products.one.retireIntro'),
         action: t('legal.products.one.retireDo'),
         send: () => api.retireClaim(claim.id),

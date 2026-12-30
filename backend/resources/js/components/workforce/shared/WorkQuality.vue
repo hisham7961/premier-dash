@@ -3,8 +3,8 @@
  * How one piece of work stood its checks and who looked at it: every result it had, why one was sent back and what
  * came after. A page places it and nothing more:
  *
- *     <WorkQuality :order="4" />                 the whole way of a piece of work
- *     <WorkQuality :order="4" :result="9" />     one of its results alone
+ *     <WorkQuality :order="4" :called="title" />                 the whole way of a piece of work
+ *     <WorkQuality :order="4" :called="title" :result="9" />     one of its results alone
  *
  * It asks by itself, is a region of the page with all its states, and holds the two acts that belong to it:
  * asking for a second look, and saying what came of the work.
@@ -28,6 +28,8 @@ const props = defineProps({
     order: { type: [Number, String], required: true },
     /** The number of one of its results, where the page is about that one. */
     result: { type: [Number, String], default: null },
+    /** The name of the work, for the windows of the two acts. */
+    called: { type: String, default: null },
 });
 /** Something was asked for or said: the page may read its record again. */
 const emit = defineEmits(['changed']);
@@ -47,11 +49,11 @@ const lookOn = computed(() => (told.value?.order.look_on ? word('lookOn', { day:
 
 const dialog = useDialog(() => { way.load(); emit('changed'); });
 const askForALook = (one) => dialog.ask({
-    title: word('lookTitle'), body: word('lookBody'), action: word('look'), said: word('lookAsked'), fields: [],
+    title: word('lookTitle'), about: props.called, body: word('lookBody'), action: word('look'), said: word('lookAsked'), fields: [],
     send: () => api.post(`/quality/results/${one.id}/look`, {}),
 });
 const sayOutcome = () => dialog.ask({
-    title: word('outcomeTitle'), body: word('outcomeBody'), action: word('outcome'), said: word('outcomeSaid'),
+    title: word('outcomeTitle'), about: props.called, note: told.value.order.expected_outcome ?? null, body: word('outcomeBody'), action: word('outcome'), said: word('outcomeSaid'),
     fields: [
         { key: 'verdict', type: 'choice', label: word('outcomeWhich'), options: told.value.outcomes.map((one) => ({ value: one.code, label: saidIn(one, locale.value) })), required: true },
         { key: 'note', type: 'long', label: word('outcomeNote'), hint: word('outcomeHint'), required: true },

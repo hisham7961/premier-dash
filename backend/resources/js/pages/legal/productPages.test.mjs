@@ -441,9 +441,9 @@ const openProduct = (answers = {}, options, look) => visit('/legal/products/39',
 test('one product shows its markets, what it is made of now and before, and where each batch is', async () => {
     const text = await openProduct();
 
-    inOrder(text, 'Example Hand Gel 50ml', 'Markets', 'Kuwait', 'Importer', 'Registered', '20 days ago', 'Safety data sheet');
-    inOrder(text, 'Version 2', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1');
-    inOrder(text, 'Gentle on the skin', 'Kuwait', 'Not decided here', 'How a batch moved is not copied here.', 'LOT-1', '1,719');
+    inOrder(text, 'Example Hand Gel 50ml', 'Files in force', 'Kuwait', 'Importer', 'Registered', 'Next to run out', 'Safety data sheet', 'Kuwait', '20 days ago');
+    inOrder(text, 'Composition', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1', 'Version 2');
+    inOrder(text, 'Gentle on the skin', 'Not decided here', 'Kuwait', 'LOT-1', '1,719', 'How a batch moved is not copied here.');
     assert.match(text, /Sales and stock/);
 });
 

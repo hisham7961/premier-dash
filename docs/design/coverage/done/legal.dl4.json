@@ -1,4 +1,61 @@
 {
+  "dialog:legal.products.one.openFile": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "Entity, market and role, in that order; opened from a country without a file it has the country and, where one company sells there, its entity filled in already."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.recordClaim": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "One text in either language after the entity: the words a buyer reads come first and nothing about a verdict is asked, because each market decides later."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.recordVersion": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "The ingredients of the version before stand in it to be changed, since most changes touch one line; why it changed is asked only where there is a version before."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:legal.products.one.retire": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "why": "It names the words of the claim under its title now, for the claim it was opened from lies under the window, and says that every verdict stays on record."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
+  "web:legal.product": {
+    "rethought": {
+      "by": "dl4",
+      "on": "2026-12-30",
+      "question": "Where is this product sold, and is anything in force on file for it there?",
+      "leads": "how many countries it is sold to with no file in force, over a bar for each place: teal under a file in force, coral without one",
+      "why": "The banner of countries without a file and the table of markets were two tellings of one thing and are now one drawing: a place a line with its state, its quantity and the way to its file. A country with no file at all waits on lime, where the file is opened with the country chosen. What is open against the product, the papers that run out along their days and the stock (one figure that every row repeated) stand beside it. The row of the four product pages gave way to the way back, the entity of all files is said once, and what holds nothing is a line each in one quiet piece at the foot."
+    },
+    "seen": {
+      "by": "dl4",
+      "on": "2026-12-30"
+    }
+  },
   "web:legal.products": {
     "rethought": {
       "by": "dl4",

@@ -39,13 +39,18 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Every step of a meeting asks only what it needs, and names the meeting under its title since the page lies beneath",
+      "why": "A window over a point shows that point under its title and the meeting quietly; one over the meeting names the meeting, since the page lies beneath",
       "question": "What does this step of the meeting need from me?",
-      "leads": "the name of the meeting"
+      "leads": "the point or the meeting it is about"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Opened six of them: turn down, call off, move, approve, end and answer. Each names its meeting or point and asks one thing; only calling off is red."
     }
   },
   "dialog:workforce.chief.understood.correct": {
@@ -59,6 +64,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The five things it took from the request stand filled in, kind first, and what is put right makes the plan again; the button says so."
     }
   },
   "dialog:workforce.office.legend.title": {
@@ -85,19 +95,29 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Stop on an order and Pause on Khalid ask the same way: a reason, what changes from what to what, and red only where work is lost."
     }
   },
   "dialog:workforce.people.act.answerTitle": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The question stands over the box for its answer, so that nobody closes the window to read it again",
+      "why": "The question stands over the box in the language of the reader; it stood beside the button in two languages at once",
       "question": "What does it want to know from me?",
       "leads": "the question itself"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The question in Arabic for an Arabic reader directly over the box, on a phone too, and nothing left beside the button but the act."
     }
   },
   "dialog:workforce.people.act.askTitle": {
@@ -111,6 +131,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The work in the title, one box for the question, and the line at the foot says that it waits until there is an answer."
     }
   },
   "dialog:workforce.people.act.attachTitle": {
@@ -135,13 +160,18 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The title of the work and one act, for what is closed here was looked at already",
+      "why": "The title of the work, one act and that its results stay, for what is closed here was looked at already",
       "question": "Is this piece of work over for me?",
       "leads": "the title of the work"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seen with a right set for the picture: name of the work, that its results stay, one act."
     }
   },
   "dialog:workforce.people.act.declineTitle": {
@@ -155,6 +185,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The work in the title, one required box for why not, and beside the button that whoever gave it is told."
     }
   },
   "dialog:workforce.people.act.finishTitle": {
@@ -168,6 +203,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The work in the title, one box for what came out, and at the foot that a reviewer sees it first where there is one."
     }
   },
   "dialog:workforce.people.act.outsideTitle": {
@@ -181,6 +221,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was done, on which day and what shows it, with the plain word that one says this with one's own name."
     }
   },
   "dialog:workforce.people.act.reassignTitle": {
@@ -434,6 +479,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Invite others with the subject under it and the call at the foot; the list scrolls inside and the button stays in reach at 390."
     }
   },
   "dialog:workforce.talk.write.title": {
@@ -483,6 +533,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 13: the lease is named under the question, what happens next beside the button, no box to fill."
     }
   },
   "dialog:workforce.work.acts.needsTitle": {
@@ -568,6 +623,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seen with a state set for the picture: the work is named, it says that it goes back to whoever has it and stays open."
     }
   },
   "dialog:workforce.work.result.file.title": {
@@ -648,19 +708,29 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Kind, made from and made until open in a dark panel under the bar without moving the list; the search has most of the width."
     }
   },
   "filter:WorkList": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "How it stands and who has it are in sight, where it comes from and the order wait behind More filters",
+      "why": "The large count is named by the state it counts, and what nearly all rows agree on is said once under them; where it comes from and the order wait behind More filters",
       "question": "Which work am I looking for?",
-      "leads": "the search, then how it stands"
+      "leads": "how many stand so, then the search"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Not finished 71 large at the start, search and two choices in one line, the others in the same panel as at Results; one button opens a sheet at 390."
     }
   },
   "form:AnswerForm": {
@@ -674,6 +744,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 64 asks for its details field by field on a desk and on a phone, with the sentence that needs them above and one act below."
     }
   },
   "form:AskPage": {
@@ -741,6 +816,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One box, the records under it and Add to the minutes, which stays pale until something is written; tried with a task on a phone in the dark."
     }
   },
   "panel:FigurePanel": {
@@ -1922,28 +2002,43 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 17: the check with a remark stands open with its reason, nine that hold are one folded line and four that do not apply another."
     }
   },
   "part:workforce/shared/ChooseWho": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "One field finds by name, title or department; whoever cannot be chosen now stays with the reason why"
+      "why": "One field finds by name, title or department; a standing is seen only where it is not the usual one, and whoever cannot be chosen stays with the reason"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Twenty employees with face and title in one scrolling list of a window, at 390 as well; the chosen row is filled and one who is held has the reason where the title was."
     }
   },
   "part:workforce/shared/CostOf": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "What was used against its limit, and unknown in words; a sum over parts that are not known is not made"
+      "why": "The sum large and its parts only where something is still estimated or held; limits nobody has touched are folded, and an unknown amount is a word"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 43 says Nothing was paid for it in one large line where the release before listed bar after bar at nought; the limits wait under one press."
     }
   },
   "part:workforce/shared/DueDay": {
@@ -1955,6 +2050,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Due Jan 1 stays grey in the row and Overdue since Dec 21 is the only red word in a list of eight."
     }
   },
   "part:workforce/shared/EventLine": {
@@ -1966,6 +2066,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Hour on one side, who and what on the other; Yousef: Work was given reads as a sentence in both languages."
     }
   },
   "part:workforce/shared/HowGood": {
@@ -1999,6 +2104,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Opened under Limits in force: 0 of 40 pages, whose limit it is before it, and no bar drawn as a warning while nothing is used."
     }
   },
   "part:workforce/shared/LineRows": {
@@ -2010,6 +2120,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "How it was given: eleven pairs in two quiet columns of equal pitch, which fold into one column at 390 without a cut word."
     }
   },
   "part:workforce/shared/MessagesAbout": {
@@ -2021,6 +2136,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "At the foot of a meeting and of an order the letter stands with kind, from whom to whom and hour; when there is none it takes one line beside Write a message."
     }
   },
   "part:workforce/shared/MoveChanges": {
@@ -2070,11 +2190,16 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Whose face, what, until when; the state stands at the end and only where it says more than the list it is in"
+      "why": "Whose face, what, until when; the state stands at the end where it says more than the list does, and nobody is said only of work that has nobody"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Work it belongs with, order 43: face, title, day at the start and four empty beads with the state at the end, three groups that are told apart at a glance."
     }
   },
   "part:workforce/shared/RestDialog": {
@@ -2086,6 +2211,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The office paused as a whole lists what stops, what cannot be had back and what goes on before the reason is asked."
     }
   },
   "part:workforce/shared/ReviewSaid": {
@@ -2097,6 +2227,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Review 5: sent back and essential are the two marks, then who read it and the one point that was missed, before the dry facts of kind and date."
     }
   },
   "part:workforce/shared/SinceWhen": {
@@ -2108,6 +2243,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Since Dec 27 at the far end of a row, grey and in one column, so the eye can run down it for the oldest."
     }
   },
   "part:workforce/shared/StepsDone": {
@@ -2119,6 +2259,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four open beads and 0 of 4 steps beside work that waits for other work, and no per cent made out of them."
     }
   },
   "part:workforce/shared/StopDialog": {
@@ -2146,6 +2291,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Open the work, Open the decision council: underlined words at the end of what they belong to, never a second button beside the act."
     }
   },
   "part:workforce/shared/WaysOut": {
@@ -2157,6 +2307,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Seven acts under the state of an order in one row of quiet pills with Stop alone in red, two to a row on a phone."
     }
   },
   "part:workforce/shared/WorkQuality": {
@@ -2184,6 +2339,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "One box for each AI employee who was chosen, called by the name of whoever it is for; with nobody of them chosen there is nothing at all."
     }
   },
   "part:workforce/talk/CallMeeting": {
@@ -2222,11 +2382,16 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The lines of a result inside a message or a meeting, with where two sources differ, so that nobody opens it to know"
+      "why": "The lines of a result where one reads or meets, with where two sources differ; beside a talk only the first of them, so that the talk leads"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Beside the talk with Khalid each of five results is a title, one line and the way to it; the column went from nearly two screens to one."
     }
   },
   "part:workforce/talk/InShort": {
@@ -2249,11 +2414,16 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "The choice of the first call taken again without those who were asked before"
+      "why": "The choice of the first call taken again without those who were asked before, under the name of the meeting they are called to"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Opened from meeting 5 in Arabic dark on a phone: whoever is in the room already is not offered, and the name of the meeting stands over the list."
     }
   },
   "part:workforce/talk/MeetingRow": {
@@ -2313,6 +2483,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The day large, then the name, what sort of meeting, who called it and how many come; one without an hour stands on the other colour as Asked for."
     }
   },
   "part:workforce/talk/MessageHead": {
@@ -2324,6 +2499,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Kind, from whom, to whom and the hour in one line over the words, names strong and the rest grey."
     }
   },
   "part:workforce/talk/MessageReading": {
@@ -2367,6 +2547,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The words are the largest thing on the black, over them what they are about and who wrote, under them Answer as the one act."
     }
   },
   "part:workforce/talk/PointItem": {
@@ -2378,6 +2563,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Meeting 1: the decision in black, approved by whom and on what terms behind a thin rule; a point taken back is struck through and stays."
     }
   },
   "part:workforce/talk/PointList": {
@@ -2432,6 +2622,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Two plain lines under the box: nothing is recorded, what is typed is what is read. Quiet enough to be passed over the second time."
     }
   },
   "part:workforce/talk/WhoWasThere": {
@@ -2443,6 +2638,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Meeting 1 lists three people and two employees with what each really did; one invited who did not come has an empty ring and no tick."
     }
   },
   "part:workforce/work/AimPart": {
@@ -2454,6 +2654,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What was asked beside where it stands: the words of whoever gave it are the largest there, what is expected under them, and an empty outcome said in one line."
     }
   },
   "part:workforce/work/AroundPart": {
@@ -2465,17 +2670,27 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Part of, it waits for, waits for this work: three small headings over the same rows, and a heading without rows is left out."
     }
   },
   "part:workforce/work/GiveWork": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Who first, then what, then only the fields this kind of work needs, with what will happen said at the button"
+      "why": "Who first, then what, then only the fields this kind of work needs; a part of other work keeps the name of the whole over both steps"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "From order 43: choose Khalid, then Give a part of it with the whole named, one required box, four more in sight and the rest folded behind More about it."
     }
   },
   "part:workforce/work/InHand": {
@@ -2519,6 +2734,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Beside the quality of a result and not under it; where nothing was named it is one sentence, No source is named, and the card stays that small."
     }
   },
   "part:workforce/work/ResultFigures": {
@@ -2530,6 +2750,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Review 20: name, amount and day in one table, decimals grey and aligned, Estimated under the amount it belongs to and Not known with its reason."
     }
   },
   "part:workforce/work/ResultLead": {
@@ -2589,6 +2814,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Title and its first finding at the start, whose it is and when across, and only the one that is final carries a word."
     }
   },
   "part:workforce/work/ResultValue": {
@@ -2616,6 +2846,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Last column of the earlier attempts: one that called nobody costs 0 USD and not six noughts after a point."
     }
   },
   "part:workforce/work/RunsBefore": {
@@ -2627,17 +2862,27 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 16 folds its earlier attempt to one line; opened, a row with begin, how it ended in words, steps and cost."
     }
   },
   "part:workforce/work/SaidPart": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "What was asked and answered in the words of whoever said it, the latest last, as a talk is read"
+      "why": "Face, name and what kind of saying in one line with the words under it, as a talk is read; a question that stands at the top of the page already is not said again"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Orders 8 and 16 read as a talk: face, name, asked or answered, day, and the words under them each in its own direction."
     }
   },
   "part:workforce/work/StandsNow": {
@@ -2681,6 +2926,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Now, next, held up and done as four lists in two columns; each says its usual state once at the foot and marks only what departs from it."
     }
   },
   "part:workforce/work/WorkIsHeld": {
@@ -2692,6 +2942,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 17: who stopped it and when, what is held and why in one box of the black card, with the way to lift it as its last line."
     }
   },
   "part:workforce/work/WorkLanes": {
@@ -2719,13 +2974,18 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Title in black over face, title of the person and day; High priority is a mark in the second line and never pushes the title."
     }
   },
   "part:workforce/work/YoursPart": {
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "All that waits for this reader on one lime, by what is asked; it had been told in a band and again in boxes"
+      "why": "The first two of each kind on one lime with their act, the others one press away; all of them in full had pushed the work itself down by two screens"
     },
     "seen": {
       "by": "dw0",
@@ -2734,7 +2994,7 @@
     "judged": {
       "by": "judge-dw0",
       "on": "2026-12-30",
-      "words": "Two approvals and two reviews on lime with face, since when and the act of each."
+      "words": "Three acts of two kinds in sight on the lime and 7 more, See all beneath them; the board below it now begins in the first screen of a desk."
     }
   },
   "steps:PlanSteps": {
@@ -2759,13 +3019,18 @@
     "rethought": {
       "by": "dw0",
       "on": "2026-12-30",
-      "why": "Each step with what it took and what it said, under the string of beads that only tells how far it is",
+      "why": "Each step in one line with its hour across from it and what it said under it, since the string of beads above only tells how far it is",
       "question": "What did it do, one after another?",
       "leads": "the step it is at"
     },
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Order 17: five steps in five lines, the hour across from each, what it gave in grey under the two that gave something."
     }
   },
   "steps:StepsOf@StepsOf~2": {
@@ -2792,6 +3057,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "All, AI employees, Colleagues beside the search on a desk and under it on a phone; one press shortens the list and keeps who was chosen."
     }
   },
   "tabs:EmployeePage.tab": {
@@ -2949,6 +3219,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Said, question, evidence, option, disagreement, decision and task as seven pills that wrap to three rows at 390; To do brings its two further fields."
     }
   }
 }

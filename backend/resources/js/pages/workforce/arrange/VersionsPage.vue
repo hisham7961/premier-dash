@@ -3,6 +3,8 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import NothingYet from '../../../components/legal/NothingYet.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
@@ -37,6 +39,8 @@ const inForce = computed(() => list.rows.value.find(({ holds }) => holds) ?? hou
 const newest = computed(() => inForce.value?.number ?? null);
 const numbers = computed(() => [...new Set([...list.rows.value.map(({ number }) => number), ...[list.filters.value.older, list.filters.value.newer].map(Number)])].filter(Boolean).sort((a, b) => b - a).map((n) => ({ value: String(n), label: isolateFigures(word('one', { n: formatNumber(n) })) })));
 
+/** The first is the only one: nothing stands beside it yet. */
+const isOnlyOne = computed(() => list.meta.value !== null && numbers.value.length === 1 && (list.meta.value.total ?? 1) <= 1);
 const dialog = useDialog(() => { list.set({ page: 1 }); list.resource.load(); });
 /** Somebody published meanwhile: the list tells theirs, and the next question names it. */
 function outrun(error) {
@@ -83,7 +87,8 @@ function go(line) { floor.value = line.floor; asked.value = line.room ?? null; }
 
 <template>
   <WorkforcePage :title="t('workforce.arrange.pages.versions')" :subtitle="word('subtitle')">
-    <WorkforceRegion ref="shown" class="shown" :title="word('compare')" :subtitle="word('compareHow')">
+    <NothingYet v-if="isOnlyOne" leads :text="word('onlyOne')" :means="word('onlyOneMeans')"><OpenableLink to="/workforce/rooms/arrange">{{ t('workforce.arrange.pages.arrange') }}</OpenableLink></NothingYet>
+    <WorkforceRegion v-else ref="shown" class="shown" :title="word('compare')" :subtitle="word('compareHow')">
       <div class="compare" :class="{ 'compare--both': both }">
         <div class="compare__side">
           <div class="pick">

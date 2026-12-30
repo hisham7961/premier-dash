@@ -10190,6 +10190,12 @@ export default {
                 missing: 'This product is not here',
                 missingWhy: 'It is not in the books of the companies selected above, or it no longer exists.',
                 titled: '{name}',
+                soldIn: 'Countries it is sold to',
+                filesOpen: 'Files opened',
+                inForce: 'Files in force',
+                notYet: 'Not recorded yet',
+                closed: 'Closed before',
+                entityOfAll: 'Every file is in the name of {name}.',
             },
             file: {
                 title: '{product} in {market}',

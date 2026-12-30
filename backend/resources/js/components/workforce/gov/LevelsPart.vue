@@ -17,6 +17,8 @@ const { t, locale } = useI18n();
 const word = (key) => t(`workforce.gov.levels.${key}`);
 const listed = (many) => formatList(namesOf(many, locale.value), locale.value);
 const rows = computed(() => props.levels.map((one) => ({ ...one, ...byLevel(props.acts, one.level) })));
+/** That nobody works at any level is said once, under all of them. */
+const hasAnybody = computed(() => rows.value.some(({ employees }) => employees.length > 0));
 const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from === null));
 </script>
 
@@ -31,13 +33,14 @@ const onlyAsked = computed(() => props.acts.filter((one) => one.by_itself_from =
         <dl>
           <div v-if="one.asked.length > 0"><dt>{{ word('asked') }}</dt><dd>{{ listed(one.asked) }}</dd></div>
           <div v-if="one.itself.length > 0"><dt>{{ word('itself') }}</dt><dd>{{ listed(one.itself) }}</dd></div>
-          <div><dt>{{ word('who') }}</dt><dd>
+          <div v-if="hasAnybody"><dt>{{ word('who') }}</dt><dd>
             <ul v-if="one.employees.length > 0"><li v-for="who in one.employees" :key="who.id"><OpenableName :to="`/workforce/employees/${who.id}`"><bdi>{{ nameOf(who, locale) }}</bdi></OpenableName></li></ul>
             <span v-else class="levels__none">{{ word('nobody') }}</span>
           </dd></div>
         </dl>
       </li>
     </ol>
+    <p v-if="!hasAnybody" class="levels__asked">{{ t('workforce.people.organisation.empty') }}</p>
     <p v-if="onlyAsked.length > 0" class="levels__asked">{{ t('workforce.gov.levels.onlyAsked', { acts: listed(onlyAsked) }) }}</p>
     <div class="never">
       <h3>{{ word('never') }}</h3>
