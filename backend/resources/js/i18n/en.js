@@ -14398,6 +14398,7 @@ export default {
         title: 'What if',
         subtitle: 'Move one lever and see the effect on the last closed period. An estimate, not a forecast.',
         leversTitle: 'Levers',
+        boardHow: 'Press a step to see what it does, or the name of a lever to type another figure or combine several.',
         leversSubtitle: 'Up to {limit} assumptions at once.',
         addedForYou: 'Added for you',
         changePercent: 'Change, per cent',

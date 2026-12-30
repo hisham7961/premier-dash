@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35691,
-    "web_count": 32880,
+    "count": 35692,
+    "web_count": 32881,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -30227,6 +30227,7 @@
         "weekday.short.5",
         "weekday.short.6",
         "whatIf.addedForYou",
+        "whatIf.boardHow",
         "whatIf.breakEvenDistance",
         "whatIf.breakEvenRevenue",
         "whatIf.breakEvenTitle",
