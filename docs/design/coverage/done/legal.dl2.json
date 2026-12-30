@@ -878,6 +878,20 @@
       "on": "2026-12-30"
     }
   },
+  "part:legal/source/SourceFacts": {
+    "rethought": {
+      "by": "dl2",
+      "on": "2026-12-30",
+      "question": "What is this source, and where does it stand on the web?",
+      "leads": "the facts, each by its name, in two columns",
+      "why": "The facts of a source and of a found page stand on the ground they are given, blue, ink or the sheet, in place of a white box of their own."
+    },
+    "seen": {
+      "by": "dl2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "part:legal/source/TextComparison": {
     "rethought": {
       "by": "dl2",
@@ -1632,7 +1646,11 @@
       "part:legal/monitoring/NextLooks": "the days to come with whose turn each is, in place of a column that said the same day nine times",
       "part:legal/monitoring/LastLook": "the first window of one subject: findings large, the way of the notice beside them, what was missed on amber",
       "part:legal/monitoring/LookFacts": "when, why, how it ended and whose books, as four short columns at the foot of a look",
-      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet"
+      "part:legal/monitoring/LookFindings": "the findings of a look, large where it leads and small where it is opened from the sheet",
+      "part:marks/OpenRing": {
+        "words": "a thin ring that opens at its top for the name that stands in it",
+        "looked": "dl2 at 1440 and 1920, both grounds"
+      }
     }
   },
   "web:legal.presence": {
