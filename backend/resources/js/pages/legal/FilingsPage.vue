@@ -203,8 +203,9 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 .says { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .act { margin: auto 0 0; padding-block-start: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); }
 .act :deep(a) { color: inherit; }
-.counts { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
+.counts { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-3) var(--space-5); margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .counts dd { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.counts > :first-child { grid-row: 1 / span 2; align-self: start; }
 .counts .total { font-size: var(--figure-large); }
 .stage { flex: 0 1 15rem; }
 .what { font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
@@ -221,5 +222,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     .cell { text-align: end; }
     .stands { justify-content: flex-end; }
     .stage { flex-basis: 100%; }
+    .counts { grid-template-columns: auto repeat(2, minmax(0, 1fr)); }
+    .counts > :first-child { grid-row-end: span 3; }
 }
 </style>

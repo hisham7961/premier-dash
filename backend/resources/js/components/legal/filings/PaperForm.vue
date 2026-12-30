@@ -19,7 +19,7 @@ import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({
     /**
-     * `{ title, action, said, body?, fields, paper: { label, needed?(values) }, without?, send(body, paper, without) }`,
+     * `{ title, about?, action, said, body?, fields, paper: { label, needed?(values) }, without?, send(body, paper, without) }`,
      * or null while nothing is asked. `paper` in `send` is the id of the document, or null.
      * `without` is `{ label, when(values) }`: what has to be said in as many words where no paper is
      * named and `when` says that nothing else stands for one. `send` is told whether it was.
@@ -83,7 +83,7 @@ async function send() {
 </script>
 
 <template>
-  <ActDialog :open="spec !== null" :title="spec?.title ?? ''" :action="spec?.action ?? ''" :body="spec?.body" :disabled="(needed && !has) || (bare && !conceded)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
+  <ActDialog :open="spec !== null" :title="spec?.title ?? ''" :about="spec?.about" :action="spec?.action ?? ''" :body="spec?.body" :disabled="(needed && !has) || (bare && !conceded)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="send">
     <template v-if="spec">
       <FormFields v-if="spec.fields.length > 0" v-model="values" :fields="spec.fields" />
       <template v-if="asked">

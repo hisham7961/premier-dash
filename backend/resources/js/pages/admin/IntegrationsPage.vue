@@ -256,9 +256,6 @@ const nextOf = (service) => ({
     busy: isBusyWith(service),
     refused: problemSaid.value && problemAt.value === service.key && !writing.value ? problemSaid.value : null,
     tried: verified.value[service.key] ? { ok: verified.value[service.key].ok, says: (locale.value === 'ar' ? verified.value[service.key].detail_ar : verified.value[service.key].detail) ?? '' } : null,
-    onWrite: () => write(service.provider),
-    onToggle: (next) => toggleEnabled(service.provider, next),
-    onVerify: () => verify(service.provider),
 });
 const heldOf = (service) => ({
     service,
@@ -295,13 +292,13 @@ const problemSaid = computed(() => {
                         <template #first><span class="count"><bdi>{{ formatNumber(on.length, { locale }) }}</bdi><small>{{ t('admin.sync.ofAll', { total: formatNumber(providers.length, { locale }) }) }}</small></span></template>
                         <template #open="{ service }">
                             <div class="opened">
-                                <ServiceNext v-bind="nextOf(service)" in-row />
+                                <ServiceNext v-bind="nextOf(service)" in-row @write="write(service.provider)" @toggle="toggleEnabled(service.provider, $event)" @verify="verify(service.provider)" />
                                 <ServiceHeld :key="drawn" v-bind="heldOf(service)" />
                             </div>
                         </template>
                     </ServiceTracks>
                 </Tile>
-                <Tile v-if="beside" class="beside" v-bind="isWrong(beside.provider) ? { rank: 'signal' } : { hue: 'sky' }" :title="beside.name" :wide="5"><ServiceNext v-bind="nextOf(beside)" /></Tile>
+                <Tile v-if="beside" class="beside" v-bind="isWrong(beside.provider) ? { rank: 'signal' } : { hue: 'sky' }" :title="beside.name" :wide="5"><ServiceNext v-bind="nextOf(beside)" @write="write(beside.provider)" @toggle="toggleEnabled(beside.provider, $event)" @verify="verify(beside.provider)" /></Tile>
                 <Tile v-if="chosen && !narrow" :title="t(chosen.isSetUp ? 'admin.integrations.held' : 'admin.integrations.asks')" :wide="7"><ServiceHeld :key="`${chosen.key}:${drawn}`" v-bind="heldOf(chosen)" /></Tile>
             </TileGrid>
         </template>

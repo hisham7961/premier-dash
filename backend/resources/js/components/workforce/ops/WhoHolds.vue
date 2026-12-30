@@ -42,6 +42,7 @@ const most = computed(() => Math.max(...props.held.map(({ count }) => count)));
 .held__faces--many { flex-wrap: wrap; gap: var(--space-2); }
 /* On a phone the faces of a department stand in the list alone. */
 @media (max-width: 640px) { .held__faces--many { display: none; } .held__one:has(> .held__faces--many) { min-inline-size: 0; padding: var(--space-2) var(--space-3); min-block-size: 44px; align-content: center; } }
+@media (max-width: 640px) { .held__one { padding-inline: var(--space-2); } }
 .held__nobody { inline-size: 44px; block-size: 44px; border: 1px dashed var(--edge); border-radius: var(--corner-pill); }
 .held__words { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); }
 .held__words strong { font-size: var(--type-3); font-weight: var(--weight-figure); }

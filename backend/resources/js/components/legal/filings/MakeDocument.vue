@@ -11,7 +11,7 @@ import UiSelect from '../../UiSelect.vue';
 import { filings as api, taxonomies } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { formatName, versionName } from '../../../lib/filings.js';
+import { filingName, formatName, versionName } from '../../../lib/filings.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useUiStore } from '../../../stores/ui.js';
 
@@ -70,7 +70,7 @@ async function make() {
 </script>
 
 <template>
-  <ActDialog :open="open" :title="t('legal.filing.documents.make')" :action="t('legal.filing.documents.make')" :body="t(inLayout ? 'legal.filing.documents.inLayoutBody' : 'legal.filing.documents.makeBody')" :disabled="(inTaxonomy && !taxonomy) || (inLayout && !layout)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="make">
+  <ActDialog :open="open" :title="t('legal.filing.documents.make')" :about="filingName(one, locale)" :action="t('legal.filing.documents.make')" :body="t(inLayout ? 'legal.filing.documents.inLayoutBody' : 'legal.filing.documents.makeBody')" :disabled="(inTaxonomy && !taxonomy) || (inLayout && !layout)" :busy="busy" :refusals="refusals" @close="emit('close')" @done="make">
     <UiField :label="t('legal.filing.documents.format')" for-id="filing-format"><UiSelect id="filing-format" v-model="format" :options="formats" /></UiField>
     <template v-if="inTaxonomy && known !== null">
       <UiField v-if="versions.length > 0" :label="t('legal.filing.documents.taxonomy')" for-id="filing-taxonomy" required>
