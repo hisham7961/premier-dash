@@ -64,6 +64,8 @@ const told = () => props.body ?? (props.state === 'missing' ? t('legal.decision.
 
 if (props.page) useWindowName(() => [titled()]);
 
+/** Under a head that names the page already it says what is the matter and is no second name of it. */
+const names = props.page && !inject('page.named', false);
 const host = ref(null);
 /** While it is on its way, what stands under it in the page waits. */
 const coming = ref(null);
@@ -86,7 +88,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 
 <template>
     <div v-if="state === 'loading'" ref="coming" class="stateblock state--loading" aria-busy="true" :aria-label="t('states.loading')">
-        <h1 v-if="page" class="sr-only">{{ titled() }}</h1>
+        <h1 v-if="names" class="sr-only">{{ titled() }}</h1>
         <div v-for="n in rows" :key="n" class="state__row" :style="{ '--n': n }"><span class="skeleton state__part" /><span class="skeleton state__part" /></div>
     </div>
 
@@ -97,7 +99,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
         <UiIcon v-if="isLine && !isWhole" :name="MARKS[state] ?? 'info'" :size="16" class="state__sign" />
         <div v-else class="state__icon" :class="`state__icon--${state}`" aria-hidden="true"><StateScene :state="state" :wide="isWhole" /></div>
         <p v-if="over && !isLine" class="state__over">{{ over }}</p>
-        <component :is="page ? 'h1' : 'p'" v-if="says[0]" class="t-h3 state__title" :class="{ 'state__title--long': isLong }">
+        <component :is="names ? 'h1' : 'p'" v-if="says[0]" class="t-h3 state__title" :class="{ 'state__title--long': isLong }">
             {{ says[0] }}
         </component>
         <p v-if="says[1]" class="state__body" :class="{ 't-body-sm': !isLine }">

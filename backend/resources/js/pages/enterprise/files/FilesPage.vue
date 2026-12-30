@@ -212,7 +212,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
 .told__key i.is-back { background: none; border: 2px dashed var(--text-3); }
 .told__key i.is-stroke { inline-size: 5px; block-size: 18px; background: var(--text-2); }
 .name { font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }
-.under { display: grid; justify-items: start; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
+.under { display: grid; justify-items: start; font-weight: var(--weight-text); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .said { display: block; font-variant-numeric: tabular-nums; }
 .tables { margin-block-start: var(--space-5); }
 .empties { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

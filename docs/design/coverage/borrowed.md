@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 191 | 854 | 408 |
+| Ruled paper (`paper`) | 188 | 853 | 407 |
 | A flow in bands (`flow`) | 44 | 1369 | 703 |
 | A heading that states the finding (`finding`) | 70 | 126 | 80 |
-| Any of the three | 305 | 1647 of 3564 | 782 |
+| Any of the three | 302 | 1647 of 3564 | 782 |
 
 ## Where mending reaches furthest
 
@@ -777,11 +777,11 @@ Built of the new parts, and not finished:
 - `web:enterprise.money.way`: paper ×2, flow ×1; first components/enterprise/ties/WayStations.vue:68
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
-- `web:enterprise.thing`: paper ×3, flow ×1; first pages/enterprise/links/ThingPage.vue:103
+- `web:enterprise.thing`: paper ×1, flow ×1; first components/enterprise/links/DecisionsMade.vue:37
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.matches`: paper ×1, flow ×1; first components/enterprise/links/QuestionLanes.vue:61
+- `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
