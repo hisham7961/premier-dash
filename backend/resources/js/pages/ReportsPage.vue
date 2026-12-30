@@ -73,7 +73,7 @@ import { useOpenable } from '../composables/useOpenable.js';
 import { isOfAView, planFrom, planned } from '../lib/reportSchedule.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatDateRange, formatFacts } from '../lib/format.js';
-import { isLack, LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf } from '../lib/reportShape.js';
+import { isLack, LEDGER, RECORDS, STATEMENT, passageOf, shapeOf, sidesOf, cellWords } from '../lib/reportShape.js';
 import { groupsOf } from '../lib/reportShelf.js';
 import { agesOf } from '../lib/owedByAge.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
@@ -138,6 +138,8 @@ const meta = computed(() => answer.data.value?.meta ?? null);
 
 /** The server writes each sentence in both languages; show the reader's own. */
 const inLocale = (object, key) => (object ? (locale.value === 'ar' ? object[`${key}_ar`] : object[key]) : null);
+
+const wordsIn = (row, column) => cellWords(row, column, locale.value);
 
 const label = (entry) => inLocale(entry, 'label') ?? entry?.id ?? '';
 const unavailableReason = computed(() => inLocale(meta.value, 'unavailable_reason'));
@@ -981,7 +983,7 @@ watch(() => filters.analyticsQuery, () => {
                             <template v-for="column in columns" :key="column.id" #[`cell-${column.id}`]="{ row }">
                                 <!-- What a total does not add up is not missing from it. -->
                                 <span v-if="row.level === 'total' && row[column.id] == null" />
-                                <router-link v-else-if="(column.id === 'document' || column.leads) && documentOf(row)" :to="documentOf(row)" class="opens"><bdi>{{ column.localised ? inLocale(row, column.id) : row[column.id] }}</bdi></router-link>
+                                <router-link v-else-if="(column.id === 'document' || column.leads) && documentOf(row)" :to="documentOf(row)" class="opens"><bdi>{{ wordsIn(row, column) }}</bdi></router-link>
                                 <MoneyText
                                     v-else-if="column.type === 'money'"
                                     :value="row[column.id]"
@@ -995,8 +997,8 @@ watch(() => filters.analyticsQuery, () => {
                                     :label="t(`status.${column.status_set}.${row[column.id]}`, {}, row[column.id])"
                                 />
                                 <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
-                                <NoteLine v-else-if="String((column.localised ? inLocale(row, column.id) : null) ?? row[column.id] ?? '').length > LONG" class="told" :notes="[(column.localised ? inLocale(row, column.id) : null) ?? row[column.id]]" />
-                                <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
+                                <NoteLine v-else-if="String(wordsIn(row, column) ?? '').length > LONG" class="told" :notes="[wordsIn(row, column)]" />
+                                <bdi v-else-if="column.localised">{{ wordsIn(row, column) ?? '—' }}</bdi>
                                 <Party v-else-if="WHO[column.id] && row[column.id]" :name="String(row[column.id])" :hue="WHO[column.id]" :icon="column.id === 'product' ? 'products' : null" />
                                 <bdi v-else :title="SHARE.test(row[column.id] ?? '') ? row[column.id] : undefined">{{ wordsOf(row[column.id], column) ?? '—' }}</bdi>
                             </template>

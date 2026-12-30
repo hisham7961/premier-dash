@@ -43,7 +43,7 @@ const ways = computed(() => ['lines', 'departments'].map((value) => ({ value, la
 
 const moving = ref(null);
 const departments = ref(null);
-const move = (id) => { moving.value = { deployment: numberOf(id) }; };
+const move = (id) => { moving.value = { deployment: numberOf(id), who: everybody.value[id] ?? null }; };
 /** What fills the place, where there is an act for it: a department gets its lead, an employee its lines. */
 const fills = (one) => {
     if (!staffs.value) return null;
@@ -84,7 +84,7 @@ function moved() {
         <FormerPart :former="office.former" />
       </div>
     </ResourceState>
-    <MoveDialog v-if="moving" :deployment="moving.deployment" to="place" @close="moving = null" @done="moved" />
+    <MoveDialog v-if="moving" :deployment="moving.deployment" to="place" :who="moving.who" @close="moving = null" @done="moved" />
   </WorkforcePage>
 </template>
 

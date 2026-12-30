@@ -27,14 +27,15 @@ const { t, tn } = useI18n();
 const word = (key) => t(`workforce.talk.meetings.${key}`);
 const router = useRouter();
 const opens = useOpenable();
+const PARTS = ['coming', 'past'];
 const list = useWorkforceList(async (ask, { part, q, page, per_page: size }) => {
     const { data, meta } = await ask('/meetings', { state: part || 'coming', ...(q ? { words: q } : {}), ...(page ? { page } : {}), ...(size ? { per_page: size } : {}) });
 
     return { data, meta: { ...meta, last_page: meta.pages, per_page: Number(size ?? 25) } };
-}, ['part', 'q']);
+}, ['part', 'q'], { among: { part: PARTS } });
 const { filters, rows, meta, set } = list;
 const part = computed(() => filters.value.part || 'coming');
-const parts = computed(() => ['coming', 'past'].map((value) => ({ value, label: word(value) })));
+const parts = computed(() => PARTS.map((value) => ({ value, label: word(value) })));
 const mayCall = computed(() => meta.value?.may?.includes('call') === true);
 
 /** Which run in this moment, those that are not the reader's with no more than that they run. */

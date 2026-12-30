@@ -11,3 +11,7 @@
 **Periods in an answer** are months where the rows go month by month and days otherwise, on the web (`periodIn` of `AnswerTurn.vue`) and in the app (`_said` of `assistant_screen.dart`) alike.
 
 **The room of papers at 390.** Who shares the papers and the word before opening stand over them, so the first paper lies under the first window. It was judged so.
+
+**The order of an answer.** A block of the kind `report` is drawn after every other block (`blocks` of `AnswerTurn.vue`), wherever the server set it: what was asked is answered first. The app draws them in the order of the server (`assistant_screen.dart`), which is for whoever judges the phone.
+
+**What the proof says of the door with a session.** `/login`, `/password` and `/unreached` lead a signed-in reader to the first page, so the marks of old clothes named there (`River`, `Ring`, `LeadArea`, `DotField`) are those of the dashboard.

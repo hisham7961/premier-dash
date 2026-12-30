@@ -117,6 +117,7 @@ const { dialog: form, opening, ask } = useReportForm(() => ran.load());
 const dialog = useDialog();
 const remove = () => dialog.ask({
     title: t('legal.filing.reports.remove'),
+    about: one.value.name,
     action: t('legal.filing.reports.remove'),
     body: t('legal.filing.reports.removeBody'),
     danger: true,

@@ -22,9 +22,9 @@ A place in a shared part goes from every surface at once.
 - paper, `screens/legal/paper_pieces.dart:632`: a line between one row and the next (62 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (47 lines)
-- flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
-- flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
-- paper, `components/AnswerTurn.vue:493`: .block-table--wide tr + tr has a line of its own (37 lines)
+- flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
+- flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
+- paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (37 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (37 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (35 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
@@ -63,8 +63,8 @@ A place in a shared part goes from every surface at once.
 - flow, `components/access/WayThrough.vue:25`: a shape with edges that curve (1 lines)
 - flow, `components/access/WhoAnswers.vue:41`: a shape with edges that curve (1 lines)
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
-- flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
-- flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
+- flow, `components/charts/Network.vue:111`: a shape with edges that curve (44 lines)
+- flow, `components/charts/Network.vue:121`: a shape with edges that curve (44 lines)
 - flow, `components/current/river.js:47`: a shape with edges that curve (1 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (47 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
@@ -173,7 +173,7 @@ Built of the new parts, and not finished:
 - `web:explorer`: paper ×2; first components/AnalysisView.vue:389
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
-- `web:reports`: paper ×4; first pages/ReportsPage.vue:1146
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1148
 - `web:dashboards`: paper ×3, flow ×2; first components/AnalysisView.vue:389
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:519
@@ -350,9 +350,9 @@ Built of the new parts, and not finished:
 - `web:legal.rule.write`: finding ×1; first pages/legal/WriteRulePage.vue:233
 - `web:legal.guardrail-policy-write`: finding ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.rule`: finding ×2; first pages/legal/RuleVersionPage.vue:160
-- `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:72
+- `web:legal.change`: paper ×1; first components/legal/source/ReadWords.vue:74
 - `web:legal.taxWorking`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:177
+- `web:legal.scenarioCompare`: paper ×1; first pages/legal/ScenarioComparePage.vue:194
 - `web:legal.review`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.officerRun`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.guardrail-policy`: paper ×1; first components/legal/guardrails/PolicyWords.vue:83
@@ -404,7 +404,7 @@ Built of the new parts, and not finished:
 - `web:legal.entities`: paper ×2; first components/layout/LeadArea.vue:143
 - `web:legal.onboarding`: paper ×1; first components/legal/entity/AlikeCompanies.vue:48
 - `web:legal.risks`: paper ×2; first components/layout/LeadArea.vue:143
-- `web:legal.workspace`: paper ×1; first components/AnswerTurn.vue:493
+- `web:legal.workspace`: paper ×1; first components/AnswerTurn.vue:498
 - `web:legal.officer`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.thresholds`: paper ×1; first components/layout/LeadArea.vue:143
 - `web:legal.guardrails`: paper ×1; first components/legal/guardrails/WaitingList.vue:78
@@ -591,7 +591,7 @@ Built of the new parts, and not finished:
 - `part:charts/Dots`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Flow`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Gauge`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:131
-- `part:charts/Network`: flow ×2, paper ×1; first components/charts/Network.vue:109
+- `part:charts/Network`: flow ×2, paper ×1; first components/charts/Network.vue:111
 - `part:charts/Points`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Radar`: paper ×1; first components/charts/ChartFrame.vue:131
 - `part:charts/Range`: paper ×1; first components/charts/ChartFrame.vue:131
@@ -619,7 +619,7 @@ Built of the new parts, and not finished:
 - `part:strategy/office/GraveEvents`: paper ×1; first components/strategy/office/GraveEvents.vue:111
 - `part:strategy/office/GroupTower`: paper ×1; first components/strategy/office/GroupTower.vue:153
 - `part:strategy/office/MeetingRoom`: paper ×2; first components/layout/NeedsYou.vue:105
-- `part:strategy/office/MeetingTalk`: paper ×1; first components/AnswerTurn.vue:493
+- `part:strategy/office/MeetingTalk`: paper ×1; first components/AnswerTurn.vue:498
 - `part:strategy/office/TodaysBrief`: paper ×3; first components/strategy/office/GraveEvents.vue:111
 - `part:strategy/office/WaitingList`: paper ×1; first components/layout/NeedsYou.vue:105
 - `part:strategy/plans/PlanFacts`: finding ×1; first components/strategy/plans/PlanFacts.vue:49

@@ -10,6 +10,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Five articles of an English law begin at the left on an Arabic page as well, with room between them; it opens from the register of texts, wide and as a sheet at 390."
     }
   },
   "dialog:legal.guardrail.answerTitle": {
@@ -818,6 +823,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 opened it on the forecast of costs, wide in Arabic and at 390 in the dark, with answers written into the browser by hand, for the invented world holds none"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Opened under a forecast given by hand: the method that was used stands first and says so, the errors stand in one column, and the one that could not be tried says why under its name."
     }
   },
   "part:legal/contracts/ItsDraft": {
@@ -846,6 +856,11 @@
       "by": "dl2",
       "on": "2026-12-30",
       "words": "dl2 looked at three duties of one country in both languages, wide and at 390, with answers written into the browser by hand, for the invented world holds none"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The one ten days past its day stands first in red, the one in 42 days after it, the one without a day last; seen on a presence with duties written into the answer, wide in Arabic and narrow in English."
     }
   },
   "part:legal/duty/AnswerBar": {
@@ -1113,6 +1128,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Two forms of company in Wyoming compared on seven questions, unsaid ones quiet, the texts behind them at the end and one line for what no rule speaks of; at 390 each form is a row that opens."
     }
   },
   "part:legal/law/PlaceWord": {
@@ -1140,6 +1160,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "The product with 6.62 % of the sales has the longest violet lane and stands first; at the end of its line Kuwait is suspended and the Emirates has no file. At 390 the lacks fall under the name."
     }
   },
   "part:legal/scenario/FigureTable": {
@@ -1334,6 +1359,11 @@
     "seen": {
       "by": "dl2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Thirty, ninety or 365 days as one pill beside the button that tries the policy, under the sentence that says it is tried on what was really done."
     }
   },
   "web:legal.by-country": {
@@ -1658,7 +1688,12 @@
         "what": "the fifteen kinds of panel and the registers of an area",
         "why": "They were not laid out anew: none is ranked by what fails and none is folded. Only the first window and what is asked were rethought."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "Six areas and two of technology opened: one failed of two tests in coral beside teal, the fault with its remedy on lime; privacy and licences lead with the word and its line of days; three likenesses wait each with its button. An area with nothing in it is three low pieces."
+    }
   },
   "web:legal.controls.record": {
     "rethought": {
@@ -2160,6 +2195,11 @@
         "words": "what was counted large, the time it has run as a lane",
         "looked": "dl2 opened the correction from it"
       }
+    },
+    "judged": {
+      "by": "judge-dl2",
+      "on": "2026-12-30",
+      "words": "One country, its answer large on amber, and beside it four people, a hundred and ninety days and who signs, over a hatched lane because nobody confirmed it. With nothing abroad the page is one black band that says this is no finding."
     }
   },
   "web:legal.rule": {
@@ -2352,7 +2392,7 @@
     "judged": {
       "by": "judge-dl2",
       "on": "2026-12-30",
-      "words": "Four scenarios stand beside each other in English on black, each count with its beads, so the one with fourteen other duties is found without reading. What is the same in all is one sky strip under the table. On a phone each line becomes a small group with the scenarios by name and nothing runs out of the window."
+      "words": "Beads weigh the columns before they are read, the block beneath holds what does not differ, and why a figure is missing stands under the name of its scenario, each reason once. Two and three side by side, and at 390."
     }
   },
   "web:legal.simulator": {
