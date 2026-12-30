@@ -7,6 +7,7 @@ export default {
         subtitle: 'What waits for a review, how results were judged and which checks fail.',
         waiting: 'Results that wait for a review', nothingWaits: 'Nothing waits', oldest: 'The oldest since {when}.',
         mine: 'Waiting for you', due: 'Before they count', sample: 'Finished, drawn for a second look', thirdLook: 'Contradictions',
+        nobodyAsked: 'Nobody was asked',
         next: 'To be reviewed next', nextOrder: 'Yours first, then the longest waiting.', oldestFirst: 'The longest waiting first.', more: { one: '{n} more waits', other: '{n} more wait' },
         take: 'Review it', held: 'Checks that held', allOf: 'All of these: {words}.', given: 'What reviews said', inDays: 'In the last {n} days.', noneGiven: 'No result was reviewed in these days.',
         accepted: 'Accepted', returned: 'Sent back', refused: 'Refused', cannotSay: 'Could not decide', byWhom: 'By people: {people}. By AI: {ai}.',
@@ -15,6 +16,7 @@ export default {
         noPromise: 'The checks and reviews find faults. They do not promise that every result is right.',
     },
     list: {
+        drawn: 'Each review on its day', drawnLast: 'The last {n}, each on its day', lens: { all: 'All', waiting: 'Waiting', given: 'Reviewed', withdrawn: 'No longer needed' },
         subtitle: 'Every review of this office, those that wait first.',
         by: { state: 'State', kind: 'Kind', verdict: 'Verdict', reviewer: 'Reviewer' },
         any: { state: 'Any state', kind: 'Any kind', verdict: 'Any verdict', reviewer: 'Anybody' },
