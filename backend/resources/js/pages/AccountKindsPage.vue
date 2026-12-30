@@ -139,7 +139,7 @@ function propose(account) {
 
 <template>
   <PageBody>
-    <PageHeader :title="t('accountKinds.title')" :subtitle="inLocale(sheet.data.value?.meta?.note, 'text', locale) ?? t('accountKinds.subtitle')" />
+    <PageHeader :title="t('accountKinds.title')" :purpose="inLocale(sheet.data.value?.meta?.note, 'text', locale) ?? t('accountKinds.subtitle')" />
 
     <ResourceState :resource="sheet">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
