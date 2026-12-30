@@ -4,7 +4,6 @@
  * one scale, so that the line that weighs is seen before it is read. A picture only: the amount stands beside it in words.
  */
 import { computed } from 'vue';
-import { fillOf } from '../../charts/looks.js';
 import { known } from '../../charts/scale.js';
 
 const props = defineProps({
@@ -15,19 +14,18 @@ const props = defineProps({
     top: { type: Number, required: true },
     hue: { type: String, default: 'coral' },
 });
-const HIGH = 34;
 const columns = computed(() => Object.entries(props.amounts).map(([month, amount]) => ({ month: Number(month), value: known(amount) })).filter(({ value }) => value !== null && value !== 0)
-    .map(({ month, value }) => ({ key: month, x: `${(month / props.months) * 100}%`, high: Math.max(2, (Math.abs(value) / props.top) * HIGH) })));
+    .map(({ month, value }) => ({ key: month, style: { insetInlineStart: `${(month / props.months) * 100}%`, inlineSize: `${72 / props.months}%`, blockSize: `${Math.max(6, (Math.abs(value) / props.top) * 100)}%` } })));
 </script>
 
 <template>
-  <svg class="months" :class="`hue-${hue}`" :height="HIGH + 2" aria-hidden="true">
-    <rect v-for="one in columns" :key="one.key" :x="one.x" :y="HIGH - one.high" :width="`${72 / months}%`" :height="one.high" rx="2" :fill="fillOf('hatch', hue)" />
-    <rect class="months__foot" x="0" :y="HIGH" width="100%" height="2" />
-  </svg>
+  <span class="months" :class="`months--${hue}`" aria-hidden="true"><span v-for="one in columns" :key="one.key" class="months__one" :style="one.style" /></span>
 </template>
 
 <style scoped>
-.months { display: block; inline-size: 100%; min-inline-size: 7rem; }
-.months__foot { fill: var(--ring-rest); }
+/* The months run as they do in the drawing at the head, in either language. */
+.months { direction: ltr; position: relative; display: block; inline-size: 100%; min-inline-size: 7rem; block-size: calc(var(--space-6) + var(--space-3)); border-block-end: 2px solid var(--ring-rest); }
+.months--coral { --lit: var(--coral-hue); }
+.months--violet { --lit: var(--violet-hue); }
+.months__one { position: absolute; inset-block-end: 0; border-start-start-radius: 2px; border-start-end-radius: 2px; background: repeating-linear-gradient(135deg, var(--lit) 0 2px, transparent 2px 5px); }
 </style>

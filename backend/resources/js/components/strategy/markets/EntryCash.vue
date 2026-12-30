@@ -8,6 +8,7 @@ import Course from '../../charts/Course.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
 import FigureText from '../../ui/FigureText.vue';
 import { formatBucket } from '../../../lib/format.js';
+import { decimalsOf } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -39,7 +40,7 @@ const facts = computed(() => [['net_cash', 'money'], ['payback_months', 'decimal
     <p class="cash__figure"><FigureText :metric="depth" tone="neutral" /></p>
     <p class="cash__note"><span>{{ line('lowest_cashNote') }}</span><bdi v-if="depth?.meta?.month">{{ formatBucket(depth.meta.month, 'month', locale, { long: true }) }}</bdi></p>
     <dl class="cash__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText :metric="fact.metric" :kind="fact.kind" tone="neutral" /></dd></div></dl>
-    <Course v-if="steps.length > 1" class="cash__course" :steps="steps" :lines="lines" :band="band" :band-name="band ? word('cashBand') : null" :currency="figures.currency" :decimals="0" :height="250" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
+    <Course v-if="steps.length > 1" class="cash__course" :steps="steps" :lines="lines" :band="band" :band-name="band ? word('cashBand') : null" :currency="figures.currency" :decimals="decimalsOf(depth?.value)" :height="250" :label="word('cashTitle')" :unsure-name="t('outlook.estimate')" />
     <ExplainNotes :title="t('strategy.parts.chart.method')" :notes="[word('cashHow'), word(band ? 'cashEstimateBand' : 'cashEstimate')]" />
   </div>
 </template>

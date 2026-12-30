@@ -43,6 +43,7 @@ const NO_MORE_THAN_ITSELF = {
     'components/strategy/look/RunsByKind.vue': ['strategy.research', ['strategy.run']],
     'components/strategy/look/SeenLanes.vue': ['strategy.watchlist', ['strategy.watched']],
     'components/strategy/markets/GapShelves.vue': ['strategy.gaps', ['strategy.gaps']],
+    'pages/strategy/markets/MarketPage.vue': ['strategy.market', ['strategy.entry']],
     'pages/strategy/markets/GapsPage.vue': ['strategy.gaps', ['strategy.gaps']],
     'components/strategy/know/BrandList.vue': ['strategy.brands', ['strategy.brand']],
     'components/strategy/know/OfferRecord.vue': ['strategy.brands', ['strategy.brand', 'strategy.knowledge']],
