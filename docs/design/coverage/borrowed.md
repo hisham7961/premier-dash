@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 188 | 873 | 430 |
-| A flow in bands (`flow`) | 44 | 1375 | 736 |
+| Ruled paper (`paper`) | 187 | 873 | 431 |
+| A flow in bands (`flow`) | 44 | 1375 | 738 |
 | A heading that states the finding (`finding`) | 71 | 127 | 82 |
-| Any of the three | 303 | 1657 of 3581 | 818 |
+| Any of the three | 302 | 1657 of 3581 | 820 |
 
 ## Where mending reaches furthest
 
@@ -20,7 +20,7 @@ A place in a shared part goes from every surface at once.
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (165 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (115 lines)
 - paper, `components/layout/NeedsYou.vue:109`: .needs__others li + li has a line of its own (96 lines)
-- paper, `kit/rows.dart:147`: a line between one row and the next (75 lines)
+- paper, `kit/rows.dart:147`: a line between one row and the next (76 lines)
 - paper, `screens/legal/paper_pieces.dart:638`: a line between one row and the next (61 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
@@ -562,6 +562,7 @@ Built of the new parts, and not finished:
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:ChangeScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:147
 - `phone:ControlTowerScreen`: paper ×3, flow ×2; first screens/legal/duty_pieces.dart:108
+- `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:519
 - `phone:IndustriesScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:IndustryCoverageScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:678
 - `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:224
@@ -569,6 +570,7 @@ Built of the new parts, and not finished:
 - `phone:MonitoringScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:SubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:RecordPage`: paper ×1; first screens/legal/paper_pieces.dart:638
+- `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:147
 - `phone:RisksScreen`: paper ×6, flow ×2; first screens/legal/risks_screen.dart:455
 - `phone:RuleVersionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rule_version_screen.dart:624
 - `phone:RulesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rules_screen.dart:238
@@ -587,7 +589,7 @@ Built of the new parts, and not finished:
 - `phonepart:PagedRows`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:Ruled`: paper ×1; first screens/legal/source_pieces.dart:68
 
-And 175 that wait for their redesign.
+And 173 that wait for their redesign.
 
 ## Strategy (208 of 321 lines)
 

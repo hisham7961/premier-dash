@@ -377,8 +377,7 @@ class _CutByState extends State<_CutBy> {
 
   /// Those with the most duties first, and last those no approved rule speaks about.
   Widget _places(BuildContext context, Strings strings) {
-    int order(Json row) =>
-        _of(row, 'subjects_spoken_for') == 0 ? -1 : _all(mapOf(row['counts']));
+    int order(Json row) => _of(row, 'subjects_spoken_for') == 0 ? -1 : _all(mapOf(row['counts']));
     final places = [...rowsOf(widget.data['places'])]..sort((a, b) => order(b) - order(a));
     final most = _most(places.map((row) => mapOf(row['counts'])));
 
