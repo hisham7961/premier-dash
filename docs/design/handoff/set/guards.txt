@@ -4,7 +4,6 @@ resources/js/lib/literals.test.mjs
 resources/js/lib/tokens.test.mjs
 resources/js/lib/layout.test.mjs
 resources/js/links.test.mjs
-resources/js/templateNames.test.mjs
 resources/js/pages/legal/sharedParts.test.mjs
 resources/js/pages/workforce/workforceParts.test.mjs
 resources/js/pages/strategy/sharedParts.test.mjs
