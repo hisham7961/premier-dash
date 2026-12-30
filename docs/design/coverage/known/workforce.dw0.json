@@ -9,6 +9,12 @@
             "page": "^workforce\\.work$",
             "what": "^\"?(مصدره|الترتيب حسب|Where it comes from|In the order of)\"? \\((choice|date)",
             "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+        },
+        {
+            "page": "^workforce\\.organisation$",
+            "what": "^\"?(الاسم \\((بالعربية|بالإنجليزية)\\)|جزء من|Name \\((In English|In Arabic)\\)|Part of)( \\*)?\"? \\((text|choice)",
+            "after": "(تعيين|Fill)",
+            "why": "Fill asks for the lead and who stands over the department alone; its names and what it is part of are changed behind Change at the same department, on the same page"
         }
     ]
 }

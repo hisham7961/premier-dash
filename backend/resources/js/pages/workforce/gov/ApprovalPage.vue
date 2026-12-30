@@ -76,7 +76,7 @@ function act(what) {
     const seen = request.value;
     const isWithdrawn = what === 'withdraw';
     dialog.ask({
-        title: word(`${what}Title`), body: word(`${what}Body`), action: word(what), said: word(`${what}Done`), danger: what === 'refuse',
+        title: word(`${what}Title`), about: title.value, body: word(`${what}Body`), action: word(what), said: word(`${what}Done`), danger: what === 'refuse',
         fields: [{ key: 'note', type: 'long', label: word(isWithdrawn ? 'why' : 'note'), hint: word('noteHint'), required: what === 'refuse', wide: true }],
         send: async ({ note = null }) => {
             try {
