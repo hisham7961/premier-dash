@@ -15,7 +15,7 @@
  * `under` stands beneath the list, on a piece of its own. `--both-columns` on the part gives the two sides other widths, where the
  * list is drawn and the record is short; `--both-row` gives a list of names alone rows that are closer.
  *
- * In a wide window the first row is open until one is chosen, and the arrows go through the rows. In a small one the row opens
+ * In a wide window the first row is open until one is chosen, or the first that a lead above has not told already (`told`, its keys), and the arrows go through the rows. In a small one the row opens
  * in the place of the list, with the way back above it. Enter goes into the record, Escape back to its row. The head of the record
  * is given the way to its neighbours (`useTurns`), and the page of a record the order of the list it was opened from.
  */
@@ -32,6 +32,8 @@ const props = defineProps({
     label: { type: String, required: true },
     keyOf: { type: Function, default: (item) => item.id },
     nameOf: { type: Function, required: true },
+    /** The rows a lead or a signal over the list has already told: the list opens on the first of the others. */
+    told: { type: Array, default: () => [] },
 });
 const emit = defineEmits(['update:chosen', 'reading']);
 
@@ -43,7 +45,7 @@ const backWay = ref(null);
 
 const same = (item, key) => String(props.keyOf(item)) === String(key);
 const named = computed(() => (props.chosen === null ? null : props.items.find((item) => same(item, props.chosen)) ?? null));
-const shown = computed(() => named.value ?? (narrow.value ? null : props.items[0] ?? null));
+const shown = computed(() => named.value ?? (narrow.value ? null : props.items.find((item) => !props.told.some((key) => same(item, key))) ?? props.items[0] ?? null));
 const isOver = computed(() => narrow.value && shown.value !== null);
 
 /*

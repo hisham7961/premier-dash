@@ -119,7 +119,7 @@ const below = computed(() => [
             <p class="large">{{ word(`state.${paper.state}`) }}</p>
             <p class="says">{{ isolateFigures(signed) }}</p>
             <p v-for="note in stops" :key="note" class="says strong">{{ note }}</p>
-            <div v-if="paper.state === 'draft'" class="step">
+            <div v-if="paper.state === 'draft'" class="onward">
               <ApprovalStep :approval="paper.approval" :may="paper.approval ? auth.can('tax.review_calculations') : mayWrite" :action="word('approve')" @ask="acts.ask(paper)" @carry-out="acts.approve(paper)" />
             </div>
           </Tile>
@@ -185,7 +185,7 @@ const below = computed(() => [
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .strong { font-weight: var(--weight-name); }
 .concluded { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.step { margin-block-start: auto; padding-block-start: var(--space-3); }
+.onward { margin-block-start: auto; padding-block-start: var(--space-3); }
 .name { color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .name:hover { text-decoration: underline; }
 .under { display: block; font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
