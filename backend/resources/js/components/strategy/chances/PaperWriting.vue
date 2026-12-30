@@ -88,7 +88,6 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
 .writing__head h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .writing__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 .parts { margin: 0; padding: 0; list-style: none; }
-.parts li + li { border-block-start: 1px solid var(--line); }
 .parts button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-3); inline-size: 100%; min-block-size: 48px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; text-align: start; color: var(--text); cursor: pointer; }
 .parts strong { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .parts small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

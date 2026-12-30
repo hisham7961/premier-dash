@@ -29,7 +29,7 @@ const day = (value) => (value ? formatDate(value, locale.value) : null);
 
 const list = useStrategyList((ask, params) => ask('/opportunities', params), ['stage', 'type', 'whose', 'words', 'sort'], { opens: { stage: 'all' } });
 const { resource, meta, set } = list;
-const columns = computed(() => [['name', { primary: true, prose: true }], ['stage', { beside: true }], ['priority', { figure: true, nothing: isUsual }], ['next', { prose: true, nothing: (row) => row.next === null }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
+const columns = computed(() => [['name', { primary: true, prose: true }], ['stage', { beside: true, nothing: (row) => !isSaid(row) }], ['priority', { figure: true, nothing: isUsual }], ['next', { prose: true, nothing: (row) => row.next === null }]].map(([key, more]) => ({ key, label: word(`columns.${key}`), ...more })));
 const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'title', locale.value), state: labelOf(one.stage, locale.value), tone: STAGE_TONES[one.stage.value] ?? 'neutral',
     value: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),

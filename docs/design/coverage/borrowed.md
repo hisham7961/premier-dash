@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 203 | 895 | 460 |
+| Ruled paper (`paper`) | 202 | 894 | 459 |
 | A flow in bands (`flow`) | 44 | 1377 | 771 |
 | A heading that states the finding (`finding`) | 72 | 129 | 84 |
-| Any of the three | 319 | 1667 of 3606 | 863 |
+| Any of the three | 318 | 1667 of 3606 | 863 |
 
 ## Where mending reaches furthest
 
@@ -816,7 +816,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.hosts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.stops`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.keeping`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:176
+- `web:enterprise.holders`: paper ×1, flow ×1; first pages/enterprise/connect/HoldersPage.vue:177
 - `web:enterprise.price_rules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.files`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.follows`: flow ×1; first components/ui/FirstShape.vue:43
@@ -835,7 +835,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.cases`: paper ×1, flow ×1; first components/enterprise/ties/FacingRows.vue:54
+- `web:enterprise.cases`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43

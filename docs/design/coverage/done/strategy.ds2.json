@@ -1776,7 +1776,13 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "85 found ones are a field of dots at the start of the way, and the one that waits for an answer is amber on it and in full on lime with 85.7 and its next step. In a hand that one comes before the way; what was turned down is folded."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the opportunity that comes first leads by its name, and its score stands under that; the row that narrows them comes before both"
+      }
+    ]
   },
   "web:strategy.opportunity": {
     "rethought": {
@@ -1795,7 +1801,13 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "The rose of 88.2 shows its two unknown sides hatched, the stage nine of twelve over it, the next step on lime and value against cost beside it. One only found leads with its sign in large words, one that waits with the sum and approve or reject."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by where the opportunity stands on its way and by the shape of its judged sides; its score stands in that shape and in a hand under the stages"
+      }
+    ]
   },
   "web:strategy.paper": {
     "rethought": {
@@ -1817,7 +1829,13 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "It says first that what was asked for is met, then draws 9,000 within the budget of 12,000 and today's value between the cases with the least that was asked. The answer is on lime; the amount of each line is now read in a hand without opening it."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Its answer is a sentence in large, whether what was asked comes true; the money that is needed stands right under it"
+      }
+    ]
   },
   "web:strategy.papers": {
     "rethought": {
