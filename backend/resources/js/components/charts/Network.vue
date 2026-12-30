@@ -177,7 +177,7 @@ watch(() => [stands.value, props.links], () => nextTick(measure), { deep: true }
 .net__line { fill: none; stroke: color-mix(in oklab, var(--b) 62%, var(--behind)); stroke-linecap: round; }
 .net__count { position: absolute; z-index: 1; left: 0; padding: 0 5px; border-radius: var(--corner-mark); background: var(--behind); color: var(--text-2); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); pointer-events: none; transform: translate(calc(var(--x) - 50%), -50%); }
 .net__count.is-on { color: var(--text); font-weight: var(--weight-name); }
-.net.is-near .net__count:not(.is-on) { opacity: 0.35; }
+.net.is-near .net__count:not(.is-on) { color: var(--text-3); }
 .net__head { fill: color-mix(in oklab, var(--b) 62%, var(--behind)); }
 .net g { transition: opacity var(--time-quick); }
 .net.is-near g:not(.is-on) { opacity: 0.25; }
