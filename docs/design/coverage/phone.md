@@ -228,7 +228,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (210 lines, 186 surfaces within them)
+## Legal and compliance (209 lines, 185 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -301,7 +301,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ComplianceEntryScreen` | screen | screens/legal/compliance_record_screen.dart | empty, waiting |
 | | `phonepart:NoticesCard`, `phonepart:ReadInItsPaper`, `phonepart:ItsDraft`, `phonepart:ReadRow` | part | in it | |
 | ····· | `phone:ComplianceRequirementScreen` | screen | screens/legal/compliance_requirement_screen.dart | empty |
-| ····· | `phone:ComplianceScreen` | screen | screens/legal/compliance_screen.dart | empty |
+| r···· | `phone:ComplianceScreen` | screen | screens/legal/compliance_screen.dart | empty |
 | ····· | `phone:ComplianceRunScreen` | screen | screens/legal/compliance_workflows.dart, not reached: no address and no press led to it | empty, waiting |
 | ····· | `phone:ContractTextScreen` | screen | screens/legal/contract_text_screen.dart | empty, refused, waiting |
 | | `phonesheet:Clause._askModel` | sheet | in it | |
@@ -327,7 +327,6 @@ Counts of everything are in `web.md`.
 | ····· | `phone:legal/DecisionScreen` | screen | screens/legal/decision_screen.dart | empty, refused |
 | | `phonepart:DividendOwners`*, `phonepart:DividendPayments`* | part | in it | |
 | r···· | `phone:DiscoveryScreen` | screen | screens/legal/discovery_screen.dart | empty |
-| | `phonepart:AnswerBand`* | part | in it | |
 | ····· | `phone:LinkSheet` | sheet | screens/legal/document_acts.dart, not reached: its screen was not opened | empty, refused |
 | | `phonesheet:PaperField.PressField`* | sheet | in it | |
 | | `phonepart:PaperChooser`* | part | in it | |
@@ -536,7 +535,6 @@ Counts of everything are in `web.md`.
 | ····· | `phoneform:choosing` | form | screens/legal/choosing.dart, on 3 pages, not reached: its screen was not opened |  |
 | ····· | `phonetabs:MonthsPanel.listOf` | filter | screens/legal/company_months.dart, on 2 pages |  |
 | ····· | `phonetabs:CostBudget._read` | filter | screens/legal/compliance_budget.dart, on 4 pages, not reached: no press led to it |  |
-| ····· | `phonetabs:DueCard.standingMenu` | filter | screens/legal/compliance_lists.dart, on 3 pages |  |
 | ····· | `phonetabs:Dealings.said` | filter | screens/legal/dealings_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:DealingRecordsScreen.said` | tabs | screens/legal/dealings_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:BookChoice.build` | filter | screens/legal/filing_pieces.dart, on 18 pages |  |
