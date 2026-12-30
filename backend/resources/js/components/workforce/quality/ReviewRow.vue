@@ -6,7 +6,7 @@ import StateMark from '../shared/StateMark.vue';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { markOf } from '../../../lib/workforce/quality.js';
-import { inLocale, saidIn } from '../../../lib/bilingual.js';
+import { amidLine, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -14,7 +14,7 @@ const props = defineProps({
     review: { type: Object, required: true },
     /** It waits for whoever reads this. */
     mine: { type: Boolean, default: false },
-    /** What the list says once for all of them: `kind`, `why`, `state`. */
+    /** What the list says once for all it is true of: `kind`, `why`, `state`, `verdict`. */
     without: { type: Array, default: () => [] },
 });
 
@@ -24,6 +24,11 @@ const told = computed(() => (props.review.verdict ? markOf('verdict', props.revi
 const when = computed(() => (props.review.given_at
     ? word('review.givenAt', { when: formatDateTime(props.review.given_at, locale.value) })
     : word('review.askedAt', { when: formatDateTime(props.review.asked_at, locale.value) })));
+/** Who did it, what of its kind the list has not said, when, and what was found. */
+const line = computed(() => isolateFigures(inOneLine([
+    `${word('review.madeBy')} ${props.review.made_by ? inLocale(props.review.made_by, 'name', locale.value) : t('workforce.parts.nobody')}`,
+    ...['kind', 'why'].filter((key) => !props.without.includes(key)).map((key) => amidLine(saidIn(props.review[key], locale.value))), amidLine(when.value),
+], locale.value)));
 /** That an AI looked and who asked for the work themselves stands beside every such review. */
 const remarks = computed(() => props.review.remarks.map((one) => saidIn(one, locale.value)));
 const issues = computed(() => [...new Set(props.review.findings.map(({ issue }) => saidIn(issue, locale.value)))]);
@@ -32,15 +37,15 @@ const issues = computed(() => [...new Set(props.review.findings.map(({ issue }) 
 <template>
   <OneLine :who="review.made_by" :name="review.order.title ?? word('review.noTitle')" :to="review.to">
     <template #under>
-      <span>{{ word('review.madeBy') }} <bdi>{{ review.made_by ? inLocale(review.made_by, 'name', locale) : t('workforce.parts.nobody') }}</bdi></span>
-      <span v-if="!without.includes('kind')">{{ saidIn(review.kind, locale) }}</span><span v-if="!without.includes('why')">{{ saidIn(review.why, locale) }}</span><span>{{ isolateFigures(when) }}</span>
+      <span>{{ line }}</span>
       <strong v-for="one in issues" :key="one">{{ one }}</strong>
       <p v-for="one in remarks" :key="one" class="whole">{{ one }}</p>
     </template>
     <template #end>
-      <span>{{ word(review.given_at ? 'review.lookedBy' : 'review.waitsFor') }} <bdi>{{ review.reviewer ? inLocale(review.reviewer, 'name', locale) : t('workforce.parts.nobody') }}</bdi></span>
       <strong v-if="mine">{{ word('review.yours') }}</strong>
-      <StateMark v-if="!without.includes('state')" :told="told" />
+      <span v-else-if="review.reviewer">{{ word(review.given_at ? 'review.lookedBy' : 'review.waitsFor') }} <bdi>{{ inLocale(review.reviewer, 'name', locale) }}</bdi></span>
+      <span v-else>{{ word('overview.nobodyAsked') }}</span>
+      <StateMark v-if="!without.includes(review.verdict ? 'verdict' : 'state')" :told="told" />
     </template>
   </OneLine>
 </template>
