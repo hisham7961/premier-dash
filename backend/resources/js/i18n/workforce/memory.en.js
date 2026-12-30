@@ -110,7 +110,7 @@ export default {
 
     preferences: {
         subtitle: 'What the employees should keep to when they work for you. It is read for you alone, gives no access and is never taken for a fact.',
-        add: 'Add a preference', everywhere: 'In every office', of: 'In {office}', none: 'You have not said anything yet. Without it employees use the language of the application and their own form.', more: 'Here it goes before the same one for every office.', closed: 'In an office that is not open to you now',
+        keptTo: 'What whoever works for you keeps to', notSaid: 'Not said yet', sayMore: 'Say more', languageHint: 'What is written for you, whatever the language of the application.', add: 'Add a preference', everywhere: 'In every office', of: 'In {office}', none: 'You have not said anything yet. Without it employees use the language of the application and their own form.', more: 'Here it goes before the same one for every office.', closed: 'In an office that is not open to you now',
         kinds: { language: 'Language', format: 'Form of reports', briefing: 'Time of the briefing', priority: 'Priority', working_rule: 'Way of working', decision: 'A decision I made' },
         hints: { format: 'For example: the figure first, then one page at most.', briefing: 'For example: on Sundays before nine.', priority: 'For example: cash before growth this quarter.', working_rule: 'For example: ask before anything goes to a supplier.', decision: 'For example: we do not open a shop abroad this year.' },
         kind: 'What it is about', text: 'What you wish', language: 'Language', where: 'Where it holds', one: 'There is one of these for each place. A new one takes the place of the former.',
