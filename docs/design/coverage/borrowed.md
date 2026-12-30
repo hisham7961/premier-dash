@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 189 | 873 | 429 |
-| A flow in bands (`flow`) | 44 | 1375 | 733 |
-| A heading that states the finding (`finding`) | 70 | 126 | 81 |
-| Any of the three | 303 | 1657 of 3578 | 815 |
+| Ruled paper (`paper`) | 188 | 873 | 430 |
+| A flow in bands (`flow`) | 44 | 1375 | 736 |
+| A heading that states the finding (`finding`) | 71 | 127 | 82 |
+| Any of the three | 303 | 1657 of 3581 | 818 |
 
 ## Where mending reaches furthest
 
@@ -125,6 +125,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
+- finding, `pages/enterprise/ties/CasePage.vue:79`: "It could be one of these" (1 lines)
 - finding, `pages/legal/DiscoveryPage.vue:105`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
@@ -769,7 +770,7 @@ Built of the new parts, and not finished:
 
 And 72 that wait for their redesign.
 
-## Enterprise center (V7) (106 of 235 lines)
+## Enterprise center (V7) (106 of 238 lines)
 
 Built of the new parts, and not finished:
 
@@ -782,6 +783,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.conflict`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.catalogue`: flow ×1; first components/ui/FirstShape.vue:43
@@ -802,10 +804,12 @@ Built of the new parts, and not finished:
 - `web:enterprise.event`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.match`: paper ×1, flow ×1; first components/enterprise/links/BothSides.vue:73
 - `web:enterprise.thing`: paper ×1, flow ×1; first components/enterprise/links/DecisionsMade.vue:37
+- `web:enterprise.case`: finding ×1, flow ×1; first pages/enterprise/ties/CasePage.vue:79
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.cases`: paper ×1, flow ×1; first components/enterprise/ties/FacingRows.vue:54
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:enterprise.authority`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -818,7 +822,7 @@ Built of the new parts, and not finished:
 - `phone:AccountsScreen`: finding ×1, paper ×1; first screens/enterprise/treasury/accounts_screen.dart:215
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:519
 
-And 62 that wait for their redesign.
+And 59 that wait for their redesign.
 
 ## Settings and administration (28 of 53 lines)
 

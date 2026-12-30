@@ -38,12 +38,6 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - AI workforce and virtual office: `phone:PaperSheet`, `phone:workforce/office/_Sheet`, `phone:MoveSheet`, `phonesheet:compare.beside`
 - Enterprise center (V7): `phonesheet:undoTitle`, `phonesheet:given`, `phonesheet:KeptScenarioScreen._board`, `phonesheet:KeptScenarioScreen._forget`, `phoneform:file_screen`
 
-## Its page was not opened (43)
-
-- Enterprise center (V7): `tabs:StepForm.shownSet`, `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.files.file.letGoTitle`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `dialog:enterprise.trust.answerTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `steps:StepPins`, `form:FileDecision`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `form:FormAndEffect`, `panel:FormAndEffect`, `steps:ConnectPage`
-- Legal and compliance: `tabs:ConditionEditor.node.op`, `dialog:legal.law.caseOf`, `dialog:legal.law.lookAt`, `form:WriteRulePage`
-- Entrance: `form:ForcePasswordPage`, `form:LoginPage`, `form:LoginPage~2`
-
 ## No address and no press led to it (43)
 
 - Finance: `phone:GroupLineScreen`, `phone:GroupPartScreen`
@@ -56,10 +50,16 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Entrance: `phone:WayBackScreen`, `phone:StopRecoveryScreen`
 - AI workforce and virtual office: `phone:PlanVersionScreen`, `phone:workforce/studio/CompareScreen`, `phone:PreviewScreen`
 
-## It is called by a name the source does not say (30)
+## Its page was not opened (42)
+
+- Enterprise center (V7): `tabs:StepForm.shownSet`, `dialog:enterprise.assure.acts.*`, `dialog:enterprise.builder.try.askTitle`, `dialog:enterprise.assure.acceptDo`, `dialog:VersionPage.sure`, `dialog:enterprise.builder.writing.describe`, `dialog:enterprise.builder.writing.pages`, `dialog:enterprise.files.file.letGoTitle`, `dialog:enterprise.keep.trialTitle`, `dialog:enterprise.keep.decideTitle`, `dialog:enterprise.keep.handTitle`, `dialog:enterprise.keep.endTitle`, `dialog:enterprise.keep.aboutTitle`, `dialog:enterprise.keep.endProcedureTitle`, `dialog:BudgetPage.askTitle`, `dialog:BudgetPage.throwTitle`, `dialog:WhereItGoes.keepTitle`, `dialog:PlanPage.endTitle`, `dialog:PlanPage.seenTitle`, `dialog:AgreementPage.askTitle`, `dialog:AgreementPage.dropTitle`, `dialog:AgreementPage.takeUp`, `dialog:AgreementPage.endTitle`, `dialog:AgreementPage.creditTitle@AgreementPage`, `dialog:AgreementPage.creditTitle@AgreementPage~2`, `dialog:AgreementPage.takeBackTitle`, `filter:FieldRows`, `form:StepForm@StepForm`, `steps:StepPins`, `form:FileDecision`, `filter:FileShape`, `steps:StepsOf@StepsOf`, `form:FormAndEffect`, `panel:FormAndEffect`, `steps:ConnectPage`
+- Legal and compliance: `tabs:ConditionEditor.node.op`, `dialog:legal.law.caseOf`, `dialog:legal.law.lookAt`, `form:WriteRulePage`
+- Entrance: `form:ForcePasswordPage`, `form:LoginPage`, `form:LoginPage~2`
+
+## It is called by a name the source does not say (31)
 
 - Sales: `dialog:HeatCalendar.told`
-- Enterprise center (V7): `dialog:StorageOfAnAccount.decide`, `dialog:useDoors.move`, `dialog:useExperimentActs.step`, `dialog:useMoneyActs.ask`, `dialog:useMoneyActs.answer`, `dialog:useMoneyActs.propose@useMoneyActs`, `dialog:useMoneyActs.propose@useMoneyActs~2`, `dialog:usePlayAgain.play`, `dialog:useThingActs.ask`, `dialog:PriceRulesPage.propose`, `dialog:useBudgetForms.amounts`, `dialog:useBudgetForms.after`, `dialog:CostRulesPage.propose`
+- Enterprise center (V7): `dialog:StorageOfAnAccount.decide`, `dialog:useDoors.move`, `dialog:useExperimentActs.step`, `dialog:useMoneyActs.ask`, `dialog:useMoneyActs.answer@useMoneyActs`, `dialog:useMoneyActs.answer@useMoneyActs~2`, `dialog:useMoneyActs.propose@useMoneyActs`, `dialog:useMoneyActs.propose@useMoneyActs~2`, `dialog:usePlayAgain.play`, `dialog:useThingActs.ask`, `dialog:PriceRulesPage.propose`, `dialog:useBudgetForms.amounts`, `dialog:useBudgetForms.after`, `dialog:CostRulesPage.propose`
 - Settings and administration: `dialog:AskOnce`, `dialog:RecoveryPage.agree@RecoveryPage`, `dialog:RecoveryPage.agree@RecoveryPage~2`
 - Legal: audit and closing: `dialog:ClosingAdvice.untie`, `dialog:ClosingStanding.ask`, `dialog:ClosingWork.complete`, `dialog:useClosingActs.sign`, `dialog:useClosingActs.turnDown`
 - Legal and compliance: `dialog:SettledEarlier.versions`, `dialog:useEntryActs.because`, `dialog:useEntryActs.carryOut`, `dialog:DataRoomPage.release`, `dialog:EngagementPage.answer`
