@@ -8,6 +8,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The sparkle at the end of the head of an invoice, a round button like the way back across from it, and it is not there on the registers."
     }
   },
   "phonepart:AskButton": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The teal round button beside the bar of places is the one mark of the assistant on home, finance and stock; on a tablet it stands at the foot of the rail over the company."
     }
   }
 }

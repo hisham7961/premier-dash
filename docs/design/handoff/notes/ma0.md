@@ -85,3 +85,11 @@ Finance, invoices, account kinds, cash plan, payments and all pages of the group
 - A day in a row of the invoices and payments leaves out the year that runs (`Formats.dayInList`).
 
 Left: `/dashboard` and `/dashboards/{id}/render` choose the period before by different rules, so the same revenue of 487,329.958 stands at -10.73% on home and at +14.43% on a dashboard of one's own; that is the server's to settle. `LeadWords` and `AmountRow` are parts that the register has no line for.
+
+
+## Judged again (30 December, `judge-ma0`)
+
+- Mended while judging: a row says the way of counting only where it differs from the line over the rows; a panel counts the rows it shows; what all rows come to stands under "All together"; an entry of the group is called by whom it was with; a finding writes its amounts with currency and separators and prints no code; account pick, account health, keys, codes and passwords stand on the kit; leaving a form in steps asks in the sheet of the kit (`askSure`).
+- Two lines went with that, `legal.letter.write.leave@steps` and `AccountChoice.build`: the register counts only the dialogs and tabs of the framework, not `askSure` nor `NamedPick`. Both are drawn and tested all the same (`kit_page_test`, `form_kept_test`).
+- Not seen and only read: the foot of a sheet over a real keyboard, the run of a filling drawing, and "Copied" after the press.
+- Without a judgement: `Gauge`, `Dots`, `Spark`, `FlowDown`, `Reach`, `MatterRow` (no page uses them) and `MarketRow` (old clothes, on pages of the legal centre).

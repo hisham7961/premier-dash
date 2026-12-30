@@ -8,8 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Json;
 import '../../platform/authenticator_app.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 
 /// A code as it is sent: the digits, without the spaces somebody reads them with.
@@ -48,24 +47,26 @@ class _SecretFieldState extends State<SecretField> {
   bool _covered = true;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: widget.controller,
-    obscureText: _covered,
-    autofillHints: [widget.fills],
-    autocorrect: false,
-    enableSuggestions: false,
-    onChanged: widget.onChanged,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      floatingLabelBehavior: nameGoes(context),
-      helperText: widget.hint,
-      helperMaxLines: 4,
-      errorText: widget.error,
-      errorMaxLines: 3,
-      suffixIcon: IconButton(
-        tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
-        onPressed: () => setState(() => _covered = !_covered),
-        icon: UprightIcon(_covered ? Signs.eye : Signs.eyeOff),
+  Widget build(BuildContext context) => NamedField(
+    widget.label,
+    help: widget.hint,
+    wrong: widget.error,
+    child: Semantics(
+      label: widget.label,
+      child: TextField(
+        controller: widget.controller,
+        obscureText: _covered,
+        autofillHints: [widget.fills],
+        autocorrect: false,
+        enableSuggestions: false,
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          suffixIcon: IconButton(
+            tooltip: Strings.of(context)(_covered ? 'auth.showPassword' : 'auth.hidePassword'),
+            onPressed: () => setState(() => _covered = !_covered),
+            icon: UprightIcon(_covered ? Signs.eye : Signs.eyeOff),
+          ),
+        ),
       ),
     ),
   );
@@ -91,21 +92,23 @@ class CodeField extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    keyboardType: TextInputType.number,
-    autofillHints: const [AutofillHints.oneTimeCode],
-    autocorrect: false,
-    textDirection: TextDirection.ltr,
-    onChanged: onChanged,
-    onSubmitted: (_) => onDone?.call(),
-    decoration: InputDecoration(
-      labelText: label,
-      floatingLabelBehavior: nameGoes(context),
-      helperText: hint,
-      helperMaxLines: 2,
-      errorText: error,
-      errorMaxLines: 3,
+  Widget build(BuildContext context) => NamedField(
+    label,
+    help: hint,
+    wrong: error,
+    child: Semantics(
+      label: label,
+      child: TextField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        autocorrect: false,
+        textDirection: TextDirection.ltr,
+        textAlign: readersEdge(context),
+        style: const TextStyle(fontFeatures: tabular),
+        onChanged: onChanged,
+        onSubmitted: (_) => onDone?.call(),
+      ),
     ),
   );
 }
@@ -142,11 +145,7 @@ class _AuthenticatorKeyState extends State<AuthenticatorKey> {
       note: strings('recover.keyHint'),
       copied: key,
       copy: strings('recover.copyKey'),
-      also: OutlinedButton.icon(
-        onPressed: _open,
-        icon: const UprightIcon(Signs.openOut, size: 18),
-        label: Text(strings('recover.openApp')),
-      ),
+      also: Act(strings('recover.openApp'), sign: Signs.openOut, onPressed: _open),
       after: _nobodyTookIt ? strings('recover.noApp') : null,
       // In fours, which is how somebody reads it over to another screen.
       child: Letters([for (final four in RegExp('.{1,4}').allMatches(key)) four[0]!].join(' ')),
@@ -175,7 +174,11 @@ class RecoveryCodes extends StatelessWidget {
       child: Wrap(
         spacing: 24,
         runSpacing: 6,
+        // The codes run left to right and stand where the reader begins.
         textDirection: TextDirection.ltr,
+        alignment: Directionality.of(context) == TextDirection.rtl
+            ? WrapAlignment.end
+            : WrapAlignment.start,
         children: [for (final one in codes) Letters(one)],
       ),
     );
@@ -229,29 +232,26 @@ class _CarryOverState extends State<CarryOver> {
     final strings = Strings.of(context);
     final text = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: context.shades.up,
-        borderRadius: BorderRadius.circular(Corner.inner),
-      ),
+    return Tile(
+      rank: Rank.quiet,
+      title: widget.title,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          Text(widget.title, style: text.titleMedium),
-          ProseText(widget.note, style: text.bodySmall),
           widget.child,
+          ProseText(widget.note, style: text.bodySmall?.copyWith(color: context.shades.text2)),
           Wrap(
-            spacing: 10,
-            runSpacing: 8,
+            spacing: Space.two,
+            runSpacing: Space.two,
             children: [
-              OutlinedButton.icon(
-                onPressed: _copy,
-                icon: UprightIcon(_copied ? Signs.check : Signs.copy, size: 18),
-                label: Semantics(
-                  liveRegion: _copied,
-                  child: Text(_copied ? strings('app.copied') : widget.copy),
+              Semantics(
+                liveRegion: _copied,
+                child: Act(
+                  _copied ? strings('app.copied') : widget.copy,
+                  kind: ActKind.bone,
+                  sign: _copied ? Signs.check : Signs.copy,
+                  onPressed: _copy,
                 ),
               ),
               ?widget.also,
@@ -275,6 +275,7 @@ class Letters extends StatelessWidget {
   Widget build(BuildContext context) => SelectableText(
     letters,
     textDirection: TextDirection.ltr,
+    textAlign: readersEdge(context),
     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
       height: 1.5,
       fontFeatures: const [FontFeature.tabularFigures(), FontFeature.slashedZero()],

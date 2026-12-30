@@ -383,7 +383,19 @@ const _notForTheCard = {
   'ceiling_basis',
   'beyond_forecast',
   'affected_figures',
+  // Which of the rates or movements was the greatest: the title and the sentence say it in words.
+  'leading_rate',
+  'largest_component',
+  // Stands behind each amount.
+  'currency',
 };
+
+/// Figures the server sends bare: these are of a hundred, and those that end in `recurring` are money.
+const _ofAHundred = {
+  'revenue_churn', 'revenue_churn_before', 'customer_churn', 'customer_churn_before', //
+  'net_revenue_retention', 'gross_revenue_retention', 'recurring_change_percent', 'share_of_window',
+};
+final _isMoney = RegExp(r'(^|_)recurring(_change|_monthly)?$');
 
 /// A value that is a name of the code and no word or figure: `beyond_horizon`, `None`, `True`.
 final _isACode = RegExp(r'^(None|True|False|null|[a-z]+(_[a-z0-9]+)+)$');
@@ -455,6 +467,19 @@ class _FindingState extends State<_Finding> {
       ? strings('quality.severity.$value')
       : null;
 
+  /// A figure as the sentence over it writes one: its thousands apart, with its currency or its sign.
+  String _written(Strings strings, String key, String value) {
+    if (_inWords(strings, value) case final said?) return said;
+    final bare = RegExp(r'^-?\d+(\.(\d+))?$').firstMatch(value);
+    final currency = widget.insight.figures.where((one) => one.key == 'currency').firstOrNull;
+    if (bare == null) return value;
+    if (_ofAHundred.contains(key)) return '$value%';
+    if (!_isMoney.hasMatch(key) || currency == null) return value;
+
+    final places = bare.group(2)?.length ?? 0;
+    return '${const MoneyFormat().format(Decimal.tryParse(value)!, decimals: places)} ${currency.value}';
+  }
+
   /// Whether [text] says it already: the same words, the same digits, or the same day written out. What a sentence says
   /// is not said again under it.
   static bool _says(String text, String value) {
@@ -495,7 +520,7 @@ class _FindingState extends State<_Finding> {
         if (!_notForTheCard.contains(one.key) &&
             !_isACode.hasMatch(one.value) &&
             !(drawn != null && _drawn.contains(one.key)) &&
-            !_says(told, _inWords(strings, one.value) ?? one.value))
+            !_says(told, _written(strings, one.key, one.value)))
           one,
     ];
     // The one that leads says three of them; the others come with how it was decided.
@@ -570,7 +595,7 @@ class _FindingState extends State<_Finding> {
                             ? TextDirection.ltr
                             : Directionality.of(context),
                         child: Text(
-                          _inWords(strings, figure.value) ?? figure.value,
+                          _written(strings, figure.key, figure.value),
                           style: context.type.titleSmall,
                         ),
                       ),
