@@ -60,7 +60,7 @@ function look(key) {
 </script>
 
 <template>
-  <Register :label="noun" :noun="noun" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
+  <Register opening="band" :label="noun" :noun="noun" :held="held" :notes="notes" :exception="waits" :lenses="lenses" :on="on" @lens="look">
     <template v-if="$slots.acts" #acts><slot name="acts" /></template>
     <template v-if="$slots.bar" #bar><slot name="bar" /></template>
     <ResourceState :resource="list.resource">

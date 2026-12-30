@@ -59,7 +59,7 @@ const alone = () => router.replace({ path: route.path, query: { ...route.query, 
       <PlansCompared :compared="compared.data.value.data" />
     </CenterRegion>
 
-    <CenterRegister :label="word('title')" :list="plans" :lenses="lenses" :on="plans.filters.value.state || 'all'" :per-page="[plans.meta.value?.per_page ?? 25]" @lens="plans.set({ state: $event === 'all' ? '' : $event })">
+    <CenterRegister opening="band" :label="word('title')" :list="plans" :lenses="lenses" :on="plans.filters.value.state || 'all'" :per-page="[plans.meta.value?.per_page ?? 25]" @lens="plans.set({ state: $event === 'all' ? '' : $event })">
       <template v-if="plans.rows.value.length > 1" #acts><UiButton size="sm" @click="beside">{{ word('compare') }}</UiButton></template>
       <template #bar><FilterBar><SearchField id="plans-words" :label="word('search')" :model-value="plans.filters.value.words" @update:model-value="plans.set({ words: $event })" /></FilterBar></template>
       <PlanRows v-if="plans.rows.value.length > 0" :plans="plans.rows.value" />
