@@ -2,6 +2,7 @@
 // mine.mjs — whose is every line of the register. Run it in your tree's root.
 //   node mine.mjs                 one row for each piece: its lines, and how many of them still want words, a look, a judge
 //   node mine.mjs KEY             the lines of KEY that still want something, by file; * where no press of the tour reached it
+//                                 (rh0 rl0 rs0 rw0 rn0 rp0: what is left of the closed pieces of the house, the law, the strategy, the workforce, the companies, the app)
 //   node mine.mjs KEY --words     the same as a sheet to be filled in: JSON for `line.mjs CENTER KEY` (one block a centre)
 // A page belongs to the piece that wrote its line, else to the one whose sheet in handoff/pieces names it. What stands on pages of up to
 // three pieces belongs to the one that has most of them; what a whole centre shares belongs to one piece of it; what the house shares, to
@@ -54,7 +55,11 @@ export const whose = (one) => {
     if (house && (some.length === 0 || some.every(([piece]) => CENTRES[piece[1]] === house || phone))) return HOUSE[house][phone ? 1 : 0];
     return phone ? 'mb0' : some.length === 0 && one.center !== 'shared' ? REST[`${one.center} web`] ?? 'dp0' : 'dp0';
 };
-const wants = (one, what) => one.open.some((said) => said.startsWith(what));
+// What is left of the pieces that are closed belongs to one piece a centre in the last round.
+const LAST = { rh0: ['dc0', 'df0', 'dt0', 'de0', 'dg0'], rl0: ['dl0', 'dl1', 'dl2', 'dl3', 'dl4'], rs0: ['ds0', 'ds1', 'ds2'], rw0: ['dw0', 'dw1', 'dw2'], rn0: ['dn1', 'dn2', 'dn3'], rp0: ORDER.filter((one) => one[0] === 'm') };
+const isOf = (one, piece) => whose(one) === piece || (LAST[piece]?.includes(whose(one)) ?? false);
+// Pictures that are not there are brought by the proof and not by a look.
+const wants = (one, what) => one.open.some((said) => said.startsWith(what) && !said.startsWith('seen: no pictures'));
 if (key === '--map') { console.log(JSON.stringify(Object.fromEntries(lines.map((one) => [one.id, whose(one)])))); process.exit(0); } // for other tools
 if (!key) {
     const rows = new Map();
@@ -68,7 +73,7 @@ if (!key) {
     if (without.length) console.log(`pages that no sheet names: ${without.join('  ')}`);
     process.exit(0);
 }
-const own = lines.filter((one) => whose(one) === key && (wants(one, 'rethought') || wants(one, 'seen') || wants(one, 'judged') || flags.includes('--all')));
+const own = lines.filter((one) => isOf(one, key) && (wants(one, 'rethought') || wants(one, 'seen') || wants(one, 'judged') || flags.includes('--all')));
 if (flags.includes('--words')) {
     const some = own.filter((one) => wants(one, 'rethought')), by = {};
     for (const one of some) (by[one.center] ??= {})[one.id] = isPage(one) ? { question: '', leads: '', why: '', with: Object.fromEntries(one.holds.map(({ id, met }) => [id, met === false ? ['', 'who opened it and how'] : ''])) } : '';

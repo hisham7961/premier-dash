@@ -183,3 +183,38 @@ def more(piece_):
         ('BeginImprovementScreen, ImprovementScreen, LeakScreen, PriceRulesScreen, HangsOnScreen, keep/PlanScreen, keep/PlansScreen, ProcedureScreen, WriteProcedureScreen, ExperimentScreen, ExperimentsScreen, ThemesScreen, ProcessesScreen', ''),
         ('BudgetScreen, BudgetsOfCompanyScreen, SupplyRulesScreen, CostRulesScreen, tech/PlanScreen, tech/PlansScreen, AgreementScreen, AgreementsScreen, CaseScreen, CasesScreen, MoneyScreen, TolerancesScreen, WayScreen, AccountsScreen', ''),
     ])
+    # The last round: what is left of a centre once its pieces are closed (docs/design/handoff/LEFT.md).
+    R = lambda key: f'Read docs/design/handoff/pieces/_rest.md, docs/design/handoff/pieces/{key}.md and the two sections of docs/design/handoff/LEFT.md they name; the list there is the piece. '
+    piece('rh0', 'dashboard', 8551, 'what is left of home, finance, trade, settings, the way in and the notices (centres `dashboard`, `closing`, `finance`, `treasury`, `sales`, `customers`, `stock`, `supply`, `forecasts`, `settings`, `entrance`, `assistant`, each with its own files)', say=R('rh0'), parts=[
+        ('`what-if` (centre `forecasts`), and the files of `what-if`, `budgets` and `reorder`', 'The page went back twice: what its judge asked for stands in LEFT.md. What a lever decides leads, the try and its answer are the page, the rest of the levers is folded with its usual value said.'),
+        ('the pages under /admin (centre `settings`): `dataQuality`, `sync`, `odoo`, `ai`, `accounts`, `thresholds`, `errors`, `benchmarks`, `audit`, `integrations`, `brands`', 'They stand and are judged. What the proofs still name is held against the page as it is now: back on it, or a narrow reason.'),
+        ('everything else in your section of LEFT.md, and every line `mine.mjs rh0` names as wanting words or a look', ''),
+    ], judge=[
+        ('`what-if`; the pages under /admin that were changed; and every line `mine.mjs rh0` names as wanting a judge', ''),
+    ])
+    piece('rl0', 'legal', 8552, 'what is left of the law', say=R('rl0'), parts=[
+        ('`workspace` (it goes back), `risks` and `officer`', 'The room of questions leads with what the reader would ask about, not with an empty box.'),
+        ('everything else in your section of LEFT.md, and every line `mine.mjs rl0` names as wanting words or a look', ''),
+    ], judge=[
+        ('`workspace`; the pages that were changed; and every line `mine.mjs rl0` names as wanting a judge', ''),
+    ])
+    piece('rs0', 'strategy', 8553, 'what is left of the strategy', say=R('rs0'), parts=[
+        ('everything in your section of LEFT.md, `onboarding` first, and every line `mine.mjs rs0` names as wanting words or a look', ''),
+    ], judge=[
+        ('the pages that were changed; and every line `mine.mjs rs0` names as wanting a judge', ''),
+    ])
+    piece('rw0', 'workforce', 8554, 'what is left of the workforce', say=R('rw0'), parts=[
+        ('`rooms.versions` (the arrangement in force leads, drawn), then everything else in your section of LEFT.md, and every line `mine.mjs rw0` names as wanting words or a look', ''),
+    ], judge=[
+        ('`rooms.versions`; the pages that were changed; and every line `mine.mjs rw0` names as wanting a judge', ''),
+    ])
+    piece('rn0', 'enterprise', 8555, 'what is left of the connected companies', say=R('rn0'), parts=[
+        ('everything in your section of LEFT.md, and every line `mine.mjs rn0` names as wanting words or a look', ''),
+    ], judge=[
+        ('the pages that were changed; and every line `mine.mjs rn0` names as wanting a judge', ''),
+    ])
+    piece('rp0', 'dashboard', 8556, 'what is left of the app (every centre, each with its own files)', phone=True, say=R('rp0') + 'Read docs/design/handoff/pieces/_phone.md first. ', parts=[
+        ('everything in your section of LEFT.md, and every line `mine.mjs rp0` names as wanting words or a look', ''),
+    ], judge=[
+        ('the screens that were changed; and every line `mine.mjs rp0` names as wanting a judge', ''),
+    ])

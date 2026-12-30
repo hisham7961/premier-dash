@@ -42,6 +42,7 @@ import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
 import RegisterNarrow from './RegisterNarrow.vue';
 import UiIcon from '../UiIcon.vue';
+import { isInAHand, useFillsDown } from '../../composables/useFillsDown.js';
 import { useGripping } from '../../composables/useGripping.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -68,6 +69,8 @@ const props = defineProps({
     secondHue: { type: String, default: 'azure' },
     /** Whether the figures of the head are still on their way: their places are kept until they come. */
     coming: { type: Boolean, default: false },
+    /** Whether anything of the head is still to come. In a hand, where nobody knows how high it will stand, the rows wait for it. */
+    awaits: { type: Boolean, default: false },
     /** How high the head stands at a desk once all of it is there: so high is its place while it is coming. */
     stands: { type: Number, default: null },
     /** What the drawing in the head is of: one line above it. */
@@ -117,6 +120,9 @@ const head = ref(null);
 const isRoomy = useGripping(head, 620);
 const isWide = useGripping(head);
 const isDrawn = ref(false);
+/** In a hand the blocks of the head stand under one another as well, and wait for the first of them. */
+const matter = ref(null);
+useFillsDown(computed(() => ((props.coming || props.awaits) && isInAHand() ? matter.value?.$el ?? head.value : null)));
 const CORNER = [320, 138];
 const BUTTON = [64, 64];
 </script>
@@ -129,7 +135,7 @@ const BUTTON = [64, 64];
       <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
     <header v-else v-show="!isBare() || (isBand && narrows()) || $slots.acts" ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited, 'reg__head--kept': coming && stands }]" :style="coming && stands ? { '--stands': `${stands}px` } : null">
-      <Piece v-if="isBlocks && hasSecond()" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
+      <Piece v-if="isBlocks && hasSecond()" ref="matter" :hue="secondHue" class="reg__matter"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></Piece>
       <Piece :hue="hue" class="reg__lead" :grips="grips() ? { [opening === 'across' ? 'te' : 'be']: CORNER } : {}">
         <div v-show="!isBare()" class="reg__held">
           <p class="reg__noun">{{ noun }}</p>

@@ -34,7 +34,7 @@ const as = (row, value) => ({ value, currency: row.currency, unit: row.unit, unk
     <p v-else-if="review.beside" class="two__note">{{ word('noDifference') }}</p>
     <template v-if="review.beside">
       <div class="two__other"><OpenableName :to="review.beside.order.to"><bdi>{{ review.beside.order.title ?? t('workforce.quality.review.noTitle') }}</bdi></OpenableName><WhoLine :who="review.beside.made_by" :size="28" /></div>
-      <FoldedPart :label="word('whole')"><ResultInWhole :result="review.beside.content" /></FoldedPart>
+      <FoldedPart :label="word('whole')"><ResultInWhole :result="{ ...review.beside.content, who: review.beside.made_by, at: review.beside.made_at ?? null }" /></FoldedPart>
     </template>
   </div>
 </template>

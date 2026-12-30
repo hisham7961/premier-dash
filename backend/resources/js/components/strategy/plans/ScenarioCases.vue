@@ -3,16 +3,22 @@
 import { computed } from 'vue';
 import CompareTable from '../CompareTable.vue';
 import FigureValue from '../../FigureValue.vue';
+import LaidAmounts from './LaidAmounts.vue';
 import ListNotes from '../../legal/ListNotes.vue';
 import SaidLines from '../SaidLines.vue';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { isolateFigures } from '../../figureText.js';
 import { formatList } from '../../../lib/format.js';
+import Tile from '../../layout/Tile.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isAvailable, unavailableText } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ drawn: { type: Object, required: true } });
+const props = defineProps({
+    drawn: { type: Object, required: true },
+    /** What leads the page, or what stands under it (`rest`). */
+    part: { type: String, default: 'lead' },
+});
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.plans.scenarios.${key}`, values);
 const LINES = [['revenue', 'money'], ['cost_of_sales', 'money'], ['gross_profit', 'money'], ['gross_margin_percent', 'percent'], ['operating_expenses', 'money'], ['net_profit', 'money']];
@@ -29,6 +35,10 @@ function cellOf(thing, line) {
 
     return line.key === 'break_even' ? { figure: one.break_even?.revenue } : { figure: one.scenario[line.key], change: one.impact[line.key]?.change };
 }
+/** What was left of the year, and what would have been under each case: the last one is supposed. */
+const left = computed(() => things.value.map((thing) => { const { figure, change } = cellOf(thing, { key: 'net_profit' });
+
+    return { key: thing.key, name: thing.name, metric: figure, change: isAvailable(change) ? change : null, look: thing.key === 'now' ? 'full' : 'open', hue: 'violet' }; }));
 /** Why something is not known and what the model leaves out, each once. */
 const notes = computed(() => [...new Set([
     unknown.value.length > 0 ? word('unknown', { names: formatList(unknown.value, locale.value) }) : null,
@@ -39,19 +49,22 @@ const notes = computed(() => [...new Set([
 </script>
 
 <template>
-  <div class="cases">
+  <Tile v-if="part === 'rest'" :title="word('caption')" :wide="12">
+    <CompareTable :things="things" :lines="lines" :caption="word('caption')">
+      <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ thing }">
+        <span class="cases__cell">
+          <FigureValue v-if="cellOf(thing, line).figure" :metric="cellOf(thing, line).figure" :kind="line.kind" /><span v-else aria-hidden="true">–</span>
+          <small v-if="isAvailable(cellOf(thing, line).change)"><FigureValue :metric="cellOf(thing, line).change" :kind="line.kind === 'percent' ? 'decimal' : 'money'" signed /></small>
+        </span>
+      </template>
+    </CompareTable>
+    <ListNotes :notes="notes" />
+  </Tile>
+  <div v-else class="cases">
     <SaidLines v-if="drawn.why_none" :said="[drawn.why_none]" :title="word('none')" />
     <template v-else-if="drawn.cases.length > 0">
       <p>{{ isolateFigures(`${sentenceOf(drawn.note, locale)} ${daysOf(drawn.days, locale)}`) }}</p>
-      <CompareTable :things="things" :lines="lines" :caption="word('caption')">
-        <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ thing }">
-          <span class="cases__cell">
-            <FigureValue v-if="cellOf(thing, line).figure" :metric="cellOf(thing, line).figure" :kind="line.kind" /><span v-else aria-hidden="true">–</span>
-            <small v-if="isAvailable(cellOf(thing, line).change)"><FigureValue :metric="cellOf(thing, line).change" :kind="line.kind === 'percent' ? 'decimal' : 'money'" signed /></small>
-          </span>
-        </template>
-      </CompareTable>
-      <ListNotes :notes="notes" />
+      <LaidAmounts :rows="left" />
     </template>
   </div>
 </template>
