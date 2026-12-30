@@ -78,6 +78,29 @@
       "dialog:app.edit@CompaniesPage": "Only what is ours to change: names, colour, order and whether it is shown"
     }
   },
+  "web:admin.dataQuality": {
+    "rethought": {
+      "by": "dt0",
+      "on": "2026-12-30",
+      "question": "What is wrong in the data, which figures does it spoil, and what comes first?",
+      "leads": "How many conditions need somebody, over every figure they spoil with a bead for each cause",
+      "why": "The count of checks led and said nothing; now the spoiled figures lead and one that is pressed narrows the list to its causes. The gravest fault stands on lime with what to do, the refusal of a score went behind the mark in the head, and the heaps became the choice over the list"
+    },
+    "seen": {
+      "by": "dt0",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:access/FiguresTouched": {
+        "words": "Nineteen figures with their causes as beads, coral for grave and amber for medium",
+        "looked": "dt0: pressed Cost of sales and saw the list fall to its two causes"
+      },
+      "part:access/FoundHeaps": {
+        "words": "The four outcomes of the checks as heaps over the list, pressed to change what is listed",
+        "looked": "dt0: seen at both widths; pressing it is held by dataQualityPage.test.mjs"
+      }
+    }
+  },
   "web:admin.files": {
     "rethought": {
       "by": "dt0",

@@ -18077,6 +18077,12 @@ export default {
     },
 
     quality: {
+        readIt: 'Read it in full',
+        touches: {
+            one: 'spoil one figure',
+            other: 'spoil {n} figures',
+        },
+        touchesNone: 'and no figure rests on them',
         together: {
             stale_records: { one: '1 set of data', other: '{n} sets of data' },
             missing_optional_fields: { one: '1 model does not expose every optional field', other: '{n} models do not expose every optional field' },

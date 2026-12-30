@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35622,
-    "web_count": 32811,
+    "count": 35626,
+    "web_count": 32815,
     "handset_count": 22680,
     "keys": [
         "abc.bandCount",
@@ -21564,6 +21564,7 @@
         "quality.noReportTitle",
         "quality.ofConditions",
         "quality.open",
+        "quality.readIt",
         "quality.refreshedAt",
         "quality.remediation",
         "quality.scopeCompanies",
@@ -21593,6 +21594,9 @@
         "quality.together.stale_records.one",
         "quality.together.stale_records.other",
         "quality.together.which",
+        "quality.touches.one",
+        "quality.touches.other",
+        "quality.touchesNone",
         "quality.whyNoScore",
         "quality.workedOutAt",
         "range.all_time",
