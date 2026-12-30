@@ -15,6 +15,73 @@
             "what": "^\"?(الاسم \\((بالعربية|بالإنجليزية)\\)|جزء من|Name \\((In English|In Arabic)\\)|Part of)( \\*)?\"? \\((text|choice)",
             "after": "(تعيين|Fill)",
             "why": "Fill asks for the lead and who stands over the department alone; its names and what it is part of are changed behind Change at the same department, on the same page"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^(ينتظر شخصاً ما|Waits for somebody)$",
+            "why": "The heading of a box that is gone: whatever waits for an answer or an approval stands at its own station on the way of the open work, with its figure and its faces"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "\"(ينتظر شخصاً ما|Waits for somebody)\" stands under another name",
+            "why": "The same figure stands at its station on the way of the open work, or in \"Beside this, now\" at the projects and the schedules"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "^(لم يُنجز شيء اليوم حتى الآن\\.|Nothing was finished yet today\\.)$",
+            "why": "\"Finished today\" is the last station of the way of the work and says 0"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "the link to /workforce/tower/(work\\.needs_answer|work\\.needs_approval) was called",
+            "why": "It is the station of that work now and carries its name, \"Waits for an answer\" and \"Waits for approval\", with the same figure"
+        },
+        {
+            "page": "^workforce\\.tower$",
+            "what": "the link to /workforce/schedules\\?show=coming was called",
+            "why": "The whole piece of the coming times leads there now, and is called by its name"
+        },
+        {
+            "page": "^workforce\\.people$",
+            "what": "^\"?(المسمى \\((بالعربية|بالإنجليزية)\\)|من|حتى)\"? \\((text|date)",
+            "after": "(إضافة زميل)",
+            "why": "The person and the part are asked first; title, department, manager and the days stand folded under them in the same window, named in the line that opens them"
+        },
+        {
+            "page": "^workforce\\.people$",
+            "what": "^لم يُضف أي زميل بعد\\.$",
+            "after": "(عرض من غادر)",
+            "why": "The folded list of former colleagues says that nobody has left, which is what it is asked for"
+        },
+        {
+            "page": "^workforce\\.people$",
+            "what": "the column \"الزميل\" of the table \"الزملاء\"",
+            "why": "The colleagues are a wall of faces with their names large, and no table whose first column wants a heading"
+        },
+        {
+            "page": "^workforce\\.results$",
+            "what": "^(موظف ذكاء اصطناعي|AI employee)$",
+            "why": "The square portrait with its mark says it to the eye, and it is read aloud beside the name; the result itself says it as well"
+        },
+        {
+            "page": "^workforce\\.results$",
+            "what": "^(المنتجات والمشتريات|البيانات والذكاء الاصطناعي|Products and procurement|Data and AI)$",
+            "why": "A row names who made it and their title; the department stands at the face of the maker on the page of the result, which the row opens"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^(Products and procurement)$",
+            "why": "A row names the employee and the title; the department stands at the face on the piece of work, which the row opens"
+        },
+        {
+            "page": "^workforce\\.mine$",
+            "what": "^(لا عمل بين يديك\\.|لم يُعتذر عن أي عمل\\.|لا شيء متوقف\\.)$",
+            "why": "A kind with nothing in it says 0 beside its name in the ink piece and opens no empty list"
+        },
+        {
+            "page": "^workforce\\.work$",
+            "what": "^(موظف ذكاء اصطناعي|زميل|Colleague)$",
+            "why": "A square portrait with its mark is an AI employee and a round one a colleague, and both are read aloud beside the name"
         }
     ]
 }
