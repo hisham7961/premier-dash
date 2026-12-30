@@ -78,7 +78,7 @@ const falls = computed(() => ({
     goal: { name: words(block.value.to.title), say: amount(block.value.to.value), share: block.value.to.share ? formatPercent(block.value.to.share, { locale: locale.value, decimals: 1 }) : null, hue: 'azure' },
     total: block.value.from.value.value,
 }));
-const parts = computed(() => [{ ...block.value.from, key: ' from' }, ...knownSteps.value].filter(({ value }) => placeOf(value) > 0).map((one, at) => ({ key: one.key, name: words(one.title), value: one.value.value, hue: at === 0 ? 'azure' : COSTS[at] })));
+const parts = computed(() => [{ ...block.value.from, key: ' from' }, ...knownSteps.value].filter(({ value }) => placeOf(value) > 0).map((one, at) => ({ key: one.key, name: words(one.title), value: one.value.value, hue: at === 0 ? /goods$/.test(block.value.from.title?.key ?? '') ? 'amber' : 'azure' : COSTS[at] })));
 const bridge = computed(() => [{ key: ' from', ...block.value.from, isTotal: true }, ...knownSteps.value, { key: ' to', ...block.value.to, isTotal: true }].map(({ key, title: name, value, isTotal }) => (isTotal
     ? { id: key, label: words(name), value: value.value, sign: 0 }
     : { id: key, label: words(name), value: withoutSign(value.value), sign: placeOf(value) < 0 ? -1 : 1 })));

@@ -65,10 +65,12 @@ const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((
 const first = computed(() => all.value[0] ?? null);
 const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + props.most));
 const hidden = computed(() => all.value.length - 1 - props.most);
+/** Two or three that are said shortly have the room to be read from afar: they are as large as what is decided on. */
+const areFew = computed(() => all.value.length > 1 && all.value.length <= 3 && facts.value.length === 0 && all.value.every(({ said }) => said.length <= 180));
 </script>
 
 <template>
-  <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
+  <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole, 'needs-of--few': areFew }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
     <p v-if="figure" class="needs-of__figure big"><BigFigure :metric="figure.value" /></p>
     <p v-if="figure?.note" class="needs-of__more">{{ isolateFigures(figure.note) }}</p>
     <template v-if="first">
@@ -106,6 +108,15 @@ const hidden = computed(() => all.value.length - 1 - props.most);
 .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
+/* Few of them beside a tall drawing: larger, and each with its share of the height. */
+@media (min-width: 1080px) {
+    .needs-of--few .needs-of__first:not(.needs-of__first--long) { font-size: var(--type-4); }
+    .needs-of--few .needs-of__first--long { font-size: var(--type-3); line-height: var(--leading-head); }
+    .needs-of--few .needs-of__more, .needs-of--few .needs-of__under { font-size: var(--type-2); }
+    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 128px); margin-block-start: var(--space-5); font-size: var(--type-2); }
+    .needs-of--few .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
+    .needs-of--few .needs-of__under { font-weight: var(--weight-text); }
+}
 /* Beside a tall drawing its rows part the height among them. */
 .needs-of__others { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 72px); display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .needs-of__others li { padding-block-start: var(--space-2); overflow-wrap: anywhere; }
