@@ -8,6 +8,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The same order beside its list and on its own page, and it reads as one thing in both: head, way, lines, sums, papers. Beside the list it is narrower and nothing in it is cut."
     }
   },
   "web:order": {
@@ -21,6 +26,11 @@
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "One order fills its page: number, customer and value in violet, the three stations drawn under it with the last one hatched where goods went out in part, then the lines and their sums. A paper that does not exist is one line and no longer an empty table. In a hand the amount stays on one line and each product says its quantity by name."
     }
   },
   "web:orders": {
@@ -44,6 +54,11 @@
         "words": "The confirmed orders of each month of this year as posts over the list they are of, the month that runs in the wave",
         "looked": "dg0 saw it over the list at 1440 and behind its mark at 390"
       }
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "Twelve columns tell the year before a single order is read, and this month is hatched because it is not over. A row says who, how much and how far, and the order opens beside it in violet, so going through twenty of them never leaves the page. The lens, the state and the order of the rows were each pressed and ask what they asked. A phone shows the rows alone and opens the order by itself."
     }
   },
   "web:sales": {
@@ -72,6 +87,11 @@
         "looked": "dg0 opened /sales at 1440 and 390 in both languages; it stands in the page without a press"
       },
       "part:charts/HeatCalendar": "A square for each day in the violet of what is sold, stronger where more was sold; half a year of them takes a row of its own"
+    },
+    "judged": {
+      "by": "judge-dg0",
+      "on": "2026-12-30",
+      "words": "The value of the orders is what the eye meets first, and the one day that carried a third of it stands out of the columns at once. What waits to be invoiced is lime under the three figures beside it, a dot for each order; late goods and open quotations keep their own colours and their own ways out. The days of the week are read as shares beside them. On a phone the figure and its columns come before anything else."
     }
   }
 }
