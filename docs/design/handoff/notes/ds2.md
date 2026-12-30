@@ -68,3 +68,4 @@ RUN 52747068502 (opportunity) was handed over. All three runs from 52737530329 o
 - Weak: beside the long list of parts while writing, the lower half of the lead is empty.
 - Meant to be gone: the columns of the list and of the conditions, the tabs of the state, the page's lines for an older version and for one out of date (both in `PaperStanding`), the files at the head of the versions (now `PaperTake` in the row of acts), the versions (folded).
 - **Next: `analyses`, `analysis`, then `guard`, `guardian`.** The proofs named above are still to be worked through.
+- RUN 52767277251 holds `papers` and `paper`; its words are still to be read. The corners of the sheets and the mark of a condition got their tokens after the last picture: look at both once.
