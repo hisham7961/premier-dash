@@ -192,6 +192,17 @@
     },
     "with": {}
   },
+  "dialog:usePlayAgain.play": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {}
+  },
   "part:enterprise/connect/DaysLine": {
     "rethought": {
       "by": "dn2",
@@ -523,6 +534,50 @@
         "why": "The answer of this page is a word and has no figure to lift."
       }
     ]
+  },
+  "web:enterprise.event": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What is this one, how did we learn of it, and what came of it?",
+      "leads": "What it is about with its amount, and under it its way from the day it happened to the moment it was told",
+      "why": "Four lists under each other became one piece: the facts, then a thread through three stations with their times. Whoever heard moved beside it with the act to play it again, on lime where one was set aside and teal where all is done."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/hub/HowItCame": {
+        "words": "The stations of one event on a thread, across on a desk and down on a phone",
+        "looked": "seen by a message, by a reading and with neither"
+      },
+      "part:enterprise/hub/TurnLines": "Done is a tick and a sentence; only what waits or was set aside says its state, why, and when it is tried again"
+    }
+  },
+  "web:enterprise.events": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What happened at our sources, when, and is any of it unattended?",
+      "leads": "Every event as a dot on the lane of its source and the day it happened on; beside it whether what comes in is worked off, on lime where a person has to help",
+      "why": "Two chips and a bare table became a field of sources against days whose cells narrow the list. What waits and who heard stand beside it, the way to the rules lies in the corner of who heard, and an event's facts moved under its name while its amount became a figure of its own."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/hub/DayField": {
+        "words": "Dots by source and day, open while nothing came of them; a cell, a lane or a day narrows the rows below",
+        "looked": "pressed: a source, a day and a cell, each lets go again on the second press"
+      },
+      "part:enterprise/hub/HubHealth": "One block instead of two chips: teal while all is worked off, lime, amber or coral with the way to what waits",
+      "part:enterprise/hub/WhoHeard": {
+        "words": "How many of the events reached the guardians, the employees or nobody, as bars",
+        "looked": "it stands under the block of health on every filled list"
+      }
+    }
   },
   "web:enterprise.holders": {
     "rethought": {
