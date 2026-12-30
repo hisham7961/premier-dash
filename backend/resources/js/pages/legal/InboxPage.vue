@@ -194,6 +194,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
     <ActForm
       :open="asking('stop')"
       :title="t('legal.inbox.stopTitle')"
+      :about="asWritten(said(doing?.item.title, locale) ?? t('legal.calendar.withheld'))"
       :action="t('legal.inbox.step.stop')"
       :body="t('legal.inbox.stopBody')"
       :fields="[{ key: 'reason', type: 'long', label: t('legal.inbox.reason'), required: true }]"
