@@ -47,5 +47,5 @@ const offices = computed(() => new Set(found.value.map(({ office }) => office.id
 .works li { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 0 var(--space-2); min-height: 40px; }
 .works li a { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 /* Whose office it is stands under the name it belongs to. */
-.works small { grid-column: 1; grid-row: 2; padding-inline-start: calc(32px + var(--space-3)); font-size: var(--type-0); color: var(--text-muted); }
+.works small { grid-column: 1; grid-row: 2; padding-inline-start: calc(var(--space-6) + var(--space-3)); font-size: var(--type-0); color: var(--text-muted); }
 </style>
