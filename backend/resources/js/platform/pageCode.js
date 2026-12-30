@@ -41,3 +41,25 @@ export function openAnewWhereCodeIsGone(router, open = assign) {
         if (!failure && sessionStorage.getItem(TRIED) === to.fullPath) sessionStorage.removeItem(TRIED);
     });
 }
+
+/**
+ * The code of the page a window opens on, fetched while the server still says who reads it: once that is known the page waits for its
+ * figures alone. What does not arrive here is asked for again when the page opens, and is told there.
+ *
+ * @param {import('vue-router').RouteLocationResolved} address
+ */
+export function codeComes({ matched }) {
+    for (const { components } of matched) {
+        for (const fetched of Object.values(components ?? {})) {
+            if (typeof fetched === 'function') Promise.resolve().then(fetched).catch(() => {});
+        }
+    }
+}
+
+/** From the press on a link until it is let go is time enough to ask for the code of the page it leads to. */
+export function codeComesWithThePress(router, page = document) {
+    page.addEventListener('pointerdown', ({ target }) => {
+        const way = target?.closest?.('a[href^="/"]')?.getAttribute('href');
+        if (way) codeComes(router.resolve(way));
+    }, { passive: true });
+}
