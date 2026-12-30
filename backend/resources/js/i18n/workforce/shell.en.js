@@ -116,6 +116,8 @@ export default {
         groupCompanies: 'Companies of the group',
         groupHint: 'Choose two or more. You hold all of their books.',
         toEmergency: 'Go on in emergency control',
+        without: 'No office yet',
+        eachHas: 'Every company has its office. A group of them can have one of its own.',
         elsewhere: 'Set elsewhere',
         links: { users: 'People and their permissions', companies: 'Companies and their books', ai: 'AI providers and their budget' },
     },
