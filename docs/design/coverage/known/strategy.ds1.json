@@ -333,6 +333,224 @@
       "after": "إدخال عرض لهم",
       "what": "field: \"الفئة|كما على العبوة|أدق طريقة|مستخدم واحد",
       "why": "The form of an offer of theirs keeps its fields and hints (useRivalForms); the act stands in the head of the list it adds to and the tour opened it on another rival."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "(يضيف|Adds)",
+      "why": "What a part adds to the whole stands after its weight, under the name of the part (\"Weight 19%. Adds 25\"), so that no column of its own is needed; a part nobody knows adds nothing and says why."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "(ممَّ تتكون النتيجة|What the score is made of|ما لم يُعرف بعد|What is not known yet)|\"(الجزء|Part)\"|^غير معروف$|(الملاءمة|Fit)\" ?|\"(الوزن|Weight)|^(الملاءمة|Fit)$",
+      "why": "The parts of the score are its petals and stand open beside it, each with its weight and its points; those nobody read of stand together, hatched, with the one reason under them."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "(حين تختلف المصادر|Where sources disagree)",
+      "why": "This line explains two values beside each other; where the public pages said nothing that can be compared there are none, and the page says that in one line instead."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "^(النوع|Kind|مصدره)$|\"?(آخر مشاهدة|Last seen on|حتى|As of)",
+      "why": "The kind of a find stands under its name at the head of the page; the day it was last seen is said beside the day it was found where the two differ, and once where they are the same day."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "استبعاد|رفض|تصحيح|لن يفتح البحث|يُحفظ مع القرار|\"إلغاء\"|\"السبب|ليس ما جرى البحث|تبقى القيمة القديمة|اتركها فارغة|القيمة الصحيحة|finds/\\d+/(confirm|watch)",
+      "after": "استبعاد|رفض|تصحيح|تأكيد|متابعة",
+      "why": "Confirm, follow, leave out, refuse and correct are offered as before (DecisionBar on the answer, the button at what was read), with the same questions and the same bodies; the tour opened a find that was answered already and met only the acts that are left there."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(أفضل من وسط|Better than the middle)|^(نحن|We)$|had 10 rows and has 9",
+      "why": "Every measure that differs is a scale with a ball for each site and says how ours stands; the measures in which all are alike, and those not known of any, are one line each under the scales."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "^(صفحات مهيأة للهاتف|صور لها وصف|السياسات التي وُجدت|صفحات أصناف|البحث في الصفحة الأولى|صفحات موصوفة)|100% \"(تيرازيل كير|Halvenda Stores|قنديلة للعناية|Tirazel Care|We|نحن)\"|100% \"",
+      "why": "A measure in which all are alike is said once under the scales, with its figure, and a measure not known of anybody is named there once."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "\"(اليوم|Day)\"",
+      "why": "The days of the visits are the axis of the drawing, and every day stands in words under \"Day by day\" with how many visits were answered on it."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "the column \"(ما لم نجده فيها|Not found on it)\"",
+      "why": "What a page does not say of itself stands at that page, and what most of them lack is said once under them."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "(أول ظهور|آخر ظهور|First seen|Last seen)",
+      "why": "The first and the last day of a finding are one sentence, \"Seen from … to …\", over the record as in the row of the list."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "قياس مخبري من قارئنا",
+      "why": "Said in the block of the speed as before, wherever a time was measured; SiteSpeed says it under the figures."
+    },
+    {
+      "page": "strategy\\.presence",
+      "what": "\"(الاستجابة|النتائج المفتوحة)\"|\"a row\" to /strategy/presence/",
+      "why": "A site is a piece with its lights, its share of answered visits and its open findings; the name of the site is the link to the same address that the row carried."
+    },
+    {
+      "page": "strategy\\.presence",
+      "what": "^مستبعدة$",
+      "why": "A state of the findings in the choice \"State\" of that list; it is offered there as before and said beside a finding that was set aside."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "\"(النوع|Kind)\" \\(choice\\)",
+      "why": "The kind of a page stands under \"More filters\" of the same list, where the less used choices are, and the count beside it says when it is set."
+    },
+    {
+      "page": "strategy\\.reputation",
+      "what": "^ما لوحظ$",
+      "why": "The heading stands in the record of a mention over what was noticed in it, where anything was."
+    },
+    {
+      "page": "strategy\\.coverage",
+      "what": "\"?(آخر نجاح|قُرئ ولم يتغير|جرى البحث|Last success|Read and unchanged|Searched)|^(حين يأتي دوره|When it is its turn)|\"a row\" to /strategy/watched/|rows and has",
+      "why": "Each followed thing is a lane: the ball stands on the day it was last seen, its line says that day and hour, the kind and what came of the last try, and the name is the link the row carried. The table with a column for each of them is gone."
+    },
+    {
+      "page": "strategy\\.coverage",
+      "what": "(شوهد في موعده #|# of # followed items were seen)",
+      "why": "The same sentence leads the page: the count large, and beside it out of how many followed things."
+    },
+    {
+      "page": "strategy\\.sources",
+      "what": "(التغطية والسعر وآخر الردود|Coverage, price and last answers)",
+      "why": "The button that opens a way to the web says \"Coverage\" as its visible word; price and last answers stand in the same part it opens."
+    },
+    {
+      "page": "strategy\\.sources",
+      "what": "sources/adapters/service",
+      "why": "The form of a paid search service sends the same address and the same fields (WaysToTheWeb); the tour opened the way that is not ready first and did not come to this one."
+    },
+    {
+      "page": "strategy\\.rivalsCompare",
+      "what": "(صندوق الشهر|عروضنا)|0 \"(الأسعار القابلة|Prices that compare)|3\\.25 KWD",
+      "why": "Which of our offers are compared is chosen under \"More filters\", where a chosen one is taken off again by its own button; the price and the count of comparable prices stand once beside the name of each offer."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "\"(شوهد من|شوهد إلى|Seen from|Seen to)\" \\(date\\)",
+      "why": "The two days stand under \"More filters\" of the same list and narrow it as before."
+    },
+    {
+      "page": "strategy\\.coverage",
+      "what": "\"(العنصر|الزيارة القادمة|Item|Next visit)\" of the table|\"(الوضع|How it stands)\" \\(choice\\)|^(الكل|لا موعد لها|لم تجر محاولة بعد|No day set|Not tried yet)$|: Read, and unchanged",
+      "why": "The columns of the drawing are pressed to choose how it stands, and a pressed one is taken off by its own button; the next visit is where the line of a lane turns amber, and what has no day rests by name under the lanes."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": ".",
+      "after": "كل الأصول الرقمية|All digital assets",
+      "why": "This press leads from a record back to the list, which stands at its own address with the same places, names, kinds, days, filters, groups and the form \"Add an address or a name\"; there it is compared with the list of before."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "\"(العنوان أو الاسم|لمن هو|القراءة|Address or name|Whose it is|How it is read)\" of the table|had 8 rows and has 6|\"a row\"|(إلى الصفحة)\"",
+      "why": "Each place and name is a tile in the field of its family, with its kind, its country, its last reading and whose it is under the name, and the name is the link the row carried; places nobody can read lead the page."
+    },
+    {
+      "page": "strategy\\.presenceSite",
+      "what": "^(بحث في الصفحة الأولى|Halvenda Stores)$",
+      "why": "A measure is a scale with a line for each site that was read, by its name; what was read of nobody is named once under the scales."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "times before and \\d now",
+      "why": "The hundred the points are of is said once in the middle of the rose and not at every part; an act and the day of the find stand once, where they belong."
+    },
+    {
+      "page": "strategy\\.find",
+      "what": "finds/\\d+/(confirm|watch)",
+      "why": "Confirm and follow send the same address with the same empty body (FindPage, DecisionBar); the tour met a find that was answered before it came to these two."
+    },
+    {
+      "page": "strategy\\.(coverage|reputation|rivals|brands|budget)",
+      "what": "^\"(العروض المحفوظة|Saved views)\" \\(button\\)|^\"(الشركة|Company)\" \\(choice\\)",
+      "why": "The company in view and the saved views stand in the bar over every page of the centre, at the same place on this one as on the page they were found on."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": ".",
+      "after": "^a row$|^أرشفة$|^Archive$",
+      "why": "A row of the table opened the record of a place; the name of its tile opens the same record at the same address (AssetRecord), with whose it is, what it rests on, its history, \"Change\" and \"Archive\" with the reason it asks for."
+    },
+    {
+      "page": "strategy\\.assets",
+      "what": "\"(أرشفة|إلغاء)\", \\d times before",
+      "why": "Archive stands once in the record of a place, and the form that asks for the reason has the one button that leaves it."
+    },
+    {
+      "page": "strategy\\.coverage",
+      "what": "the column \"(Last try|آخر محاولة)\"",
+      "why": "The last try is said in the line of the lane wherever it is not the day the thing was seen."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": ".",
+      "after": "^التغييرات$|^Changes$",
+      "why": "This press leads back to the list of changes, which stands at its own address: every change under its day with its sentence, its weight and why, what it rests on behind the magnifier, and the same filters; there it is compared with the list of before."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": ".",
+      "after": "^ما قد يلي$|^What may come next$|^تحويله إلى مهمة$",
+      "why": "The tab stands as before and opens the same list at its own address (OutlookList): what may come by its kind, each with why, \"Make it a task\" with its form, and the choices of kind and state; it was looked at there on 30 December."
+    },
+    {
+      "page": "strategy\\.rivalsChanges",
+      "what": "تغيّر السعر|(خفّض|رفع|راقب) سعر|يقدّم عرضاً|يعرض الآن|One of the two prices|لا يوجد ما يطابق",
+      "why": "A change is said in one sentence under its day, with its weight and why under it, and its percent stands once more at its stem in the drawing where it is a price; it is not said a second time in a table."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": ".",
+      "after": "^a row$",
+      "why": "A row of the table opened an offer of theirs; its name opens the same record at the same address (RivalItem): size, features, the days it was seen, the prices over time with \"Enter a price\" and its form, every reading with what it rests on, and our offer beside it with the three verdicts."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "\"(العلامة|الفئة|الحجم والعبوة|الرمز الشريطي|الميزات التي يذكرونها|الحدود)\" \\(text\\)",
+      "after": "إدخال عرض لهم",
+      "why": "The form that enters an offer of theirs keeps all its fields (useRivalForms, item): the less used ones stand in the same form."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "(أول مشاهدة|First seen)|كما سُجّلت في آخر يوم",
+      "why": "The first day an offer was seen stands in its record as \"from … to …\"; that a price is as it stood on the last day it was seen is said under the range of the prices."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": ".",
+      "after": "^شروط أسعارهم$|^متابعة صفحة$",
+      "why": "The two forms (how their prices are given, a page to follow) stand in the overview of the competitor with the same fields and hints (useRivalForms: terms, page); the tour pressed them on another competitor."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "^(لا توجد نتيجة بعد\\.|There is no score yet\\.|غير معروف)$|100 \"(من|Out of)\"",
+      "why": "Where no score can be worked out, \"Not known\" stands in the middle of the rose, and each part that is not known says why beside its name."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "المعروف مما يُحتسب|of what counts is known",
+      "why": "How much of what counts is known is said under the rose, with a score and without one."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "\"(الأسعار|Prices)\" \\(tab\\)",
+      "why": "What they offer and at what price is one part now (\"Range\"): each offer stands on the scale of prices; the old address of the prices opens it."
+    },
+    {
+      "page": "strategy\\.rival",
+      "what": "^Bahrain$|شوهد # ، وقبله في",
+      "why": "The country stands under the name at the head of the page with the kind and the standing; the changes stand under the day they were seen on, with the reading before beside each."
     }
   ]
 }

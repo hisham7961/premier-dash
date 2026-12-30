@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35437,
-    "web_count": 32652,
+    "count": 35438,
+    "web_count": 32653,
     "handset_count": 22613,
     "keys": [
         "abc.bandCount",
@@ -27402,6 +27402,7 @@
         "strategy.parts.rest.next",
         "strategy.parts.rest.says",
         "strategy.parts.says",
+        "strategy.parts.score.adds",
         "strategy.parts.score.blockers",
         "strategy.parts.score.counts",
         "strategy.parts.score.gives",
