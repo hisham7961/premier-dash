@@ -66,6 +66,10 @@ Kept by whoever works in `wt/dl3`. Latest first under each heading.
 | 52625026097 | all 23 before this round, in five parts | three parts read (cd25b681, 1f5d9ad5, 1bacf92e): no fault; the row links and the folded bar of documents and entities have their reasons since (written, not held against the proof again); left without one: two tabs and one act of agreement, which was built anew since, one line at the foot of documents told 2 times in place of 3, and the frame |
 | 52635221411 | all 23 after this round, in five parts | read by the judge of the papers for the twelve pages of papers: no fault; the reply of a letter was opened by hand in both releases, where nothing is missing, and has its reasons |
 
+| 52665128572 | entity, onboarding.steps, decision, related-parties, related-party, agreement (forms that name their record) | no fault; one sentence of onboarding.steps was put back on the page since; the rest has its reasons |
+| 52665505649 | documents, document, letter, data-rooms, data-room, entities-compared, contractTexts, entity-access | no fault; the counted acts inside a reply have their reason |
+| 52665756106 | cross-border, supply-kinds, presence, industries, governance (they share the forms) | no fault; three things of supply-kinds and governance are of whoever has them |
+
 What is not whole in each run is the frame: its buttons, its menu and the counts in it.
 
 ## How to work here
