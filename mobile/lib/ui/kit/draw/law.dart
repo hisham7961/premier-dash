@@ -116,6 +116,99 @@ class _Seal extends Painted {
   }
 }
 
+/// What the rules answered, as one band: what applies is whole, what nobody can decide is hatched, what was let go is whole
+/// in its own hue, what does not apply is the groove. Bands under each other are measured by the longest of them ([most])
+/// and carry their counts; the one under a figure ([isLead]) is as wide as its piece and carries none.
+class AnswerBand extends StatelessWidget {
+  const AnswerBand({
+    super.key,
+    required this.applies,
+    required this.unknown,
+    this.letGo = 0,
+    this.not = 0,
+    this.most,
+    this.isLead = false,
+  });
+
+  final int applies;
+  final int unknown;
+  final int letGo;
+  final int not;
+  final int? most;
+  final bool isLead;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _Answers(context, [applies, unknown, letGo, not], most, isLead: isLead),
+    size: Size(
+      double.infinity,
+      isLead
+          ? 64
+          : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(TypeStep.zero) + 12,
+    ),
+  );
+}
+
+class _Answers extends Painted {
+  _Answers(super.context, this.counts, this.most, {required this.isLead})
+    : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final List<int> counts;
+  final int? most;
+  final bool isLead;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...counts, most, isLead, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const gap = 3.0;
+    final corner = Radius.circular(isLead ? Corner.inner : Corner.mark);
+    final all = counts.fold(0, (sum, one) => sum + one);
+    final parts = counts.where((one) => one > 0).length;
+    if (all == 0) return;
+    // Wide enough for its count, however small its share is.
+    final least = isLead ? 10.0 : scaler.scale(TypeStep.zero) + 10;
+    final room = size.width * all / (most ?? all) - gap * (parts - 1);
+    final spare = math.max(0.0, room - least * parts);
+
+    var from = 0.0;
+    for (final (at, count) in counts.indexed) {
+      if (count == 0) continue;
+      final wide = least + spare * count / all;
+      final area = RRect.fromRectAndRadius(
+        Rect.fromLTWH(isRight ? size.width - from - wide : from, 0, wide, size.height),
+        corner,
+      );
+      final step = switch (at) {
+        0 => hues.sky,
+        1 => hues.amber,
+        _ => hues.teal,
+      };
+      if (at == 1) {
+        notYet(canvas, area, color: step.hue);
+      } else {
+        canvas.drawRRect(
+          area,
+          Paint()..color = at == 3 ? shades.text.withValues(alpha: 0.10) : step.hue,
+        );
+      }
+      if (!isLead) {
+        words(
+          canvas,
+          '$count',
+          area.center - Offset(0, line / 2),
+          color: at == 1 || at == 3 ? shades.text : step.on,
+          isStrong: true,
+          hasPlate: at == 1,
+        );
+      }
+      from += wide + gap;
+    }
+  }
+}
+
 /// What a rule says, as one clause: on whom it falls, a stem that leads on from there, and what it lays down.
 class Clause extends StatelessWidget {
   const Clause({super.key, required this.falls, required this.gives});
