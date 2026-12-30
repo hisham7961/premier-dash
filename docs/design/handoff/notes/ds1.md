@@ -88,3 +88,13 @@ page in `frame/PagesRow` cut on a phone (shared). The word "us" of the field of 
 - `ScoreRose` says what each part adds, and how much is known also where there is no score.
 
 Proof RUN 52636972454 (ten pages of the third hand) is worked through; its reasons stand in the known file. Proofs not read yet: RUN 52646936644 (the 18 pages above) and RUN 52648727519 (rival, rivalsCompare, rivalsChanges, assets, coverage, brandScore, after `ScoreRose`).
+
+## Judged (30 December, judge-ds1: rivals, rival, rivalsCompare, rivalsChanges, presence, presenceSite, presenceAdvice, brandScore, channels, reputation, brands, brand, assets, gaps)
+
+- The fourteen pass and have their words. Their dialogs, filters and tabs that stand on the phone as well are not closed here: they wait for the phone pieces.
+- Built anew while judging, so somebody else looks once more: the record of a change and of an outlook (`EffectRecord`, `ResponseChoices`) and of an answer (`ResponseRecord`), all on `SaidRecord`.
+- `BesideLanes` names once whom nothing is known of and says in one line what is the same for all. `LawCard` stands in two columns where it has 760 pixels. `ChannelPosts` has no column nobody fills.
+- Shared: `figureText` keeps the size in a name ("Serum 30 ml") and an address whole; `UiField` runs its hint through it; placeholders in `UiInput`, `SearchBox` and `PickSeveral` have room for the dots under the line.
+- The phone's own `isolateFigures` (Dart) does not know the size in a name nor an address yet.
+
+Proofs RUN 52646936644 and RUN 52648727519 have come (parts strategy-a5a41189 and strategy-c67498a1). On brand, brands and rivalsChanges what they call gone was opened by hand and stands; the rest is replaced by the proof of this hand.

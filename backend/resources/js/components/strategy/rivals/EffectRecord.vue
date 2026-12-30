@@ -15,7 +15,7 @@ import PlainForm from '../../legal/PlainForm.vue';
 import RecordState from '../../legal/RecordState.vue';
 import ResponseChoices from './ResponseChoices.vue';
 import SaidLines from '../SaidLines.vue';
-import StatusChip from '../../StatusChip.vue';
+import SaidRecord from '../SaidRecord.vue';
 import WatchOutlook from './WatchOutlook.vue';
 import { countryName } from '../../../lib/countries.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
@@ -23,7 +23,7 @@ import { decimalsOf, formatPercent } from '../../../lib/money.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
-import { hasCases, labelOf, NATURE_TONES, WEIGHT_TONES } from '../../../lib/strategy/rivals.js';
+import { hasCases, labelOf, wayOf } from '../../../lib/strategy/rivals.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
@@ -51,6 +51,13 @@ const became = computed(() => {
 });
 const nature = computed(() => (props.of === 'change' ? about.value.nature : about.value.kind));
 
+/** Theirs that went down presses on us, and theirs that went up gives room. What is no price keeps the hue of what is only seen. */
+const hue = computed(() => {
+    if (props.of === 'outlook') return nature.value.value === 'to_watch' ? 'amber' : 'violet';
+    const way = about.value.percent ? wayOf(about.value.percent) : null;
+
+    return way === 'below' ? 'coral' : way === 'above' ? 'teal' : 'sky';
+});
 const facts = computed(() => (props.of === 'change'
     ? [{ key: 'seen', label: word('seen'), value: day(about.value.seen_on) }, { key: 'before', label: word('before'), value: day(about.value.was_seen_on) }]
     : [
@@ -81,47 +88,46 @@ const suppose = [
 <template>
   <RecordState :resource="effect" :title="word('missing')" :body="word('missingBody')">
     <template v-if="one">
-      <div class="pair">
-      <CenterRegion :title="isolateFigures(sentenceOf(about.said, locale))">
-        <div class="head">
-          <StatusChip :tone="NATURE_TONES[nature.value]" :dot="nature.value === 'to_watch'" :label="labelOf(nature, locale)" />
-          <StatusChip v-if="about.weight" :tone="WEIGHT_TONES[about.weight.value]" :label="labelOf(about.weight, locale)" />
-          <OpenableLink class="way" :to="`/strategy/competitors/${about.party.id}`"><bdi>{{ inLocale(about.party, 'name', locale) }}</bdi></OpenableLink>
-          <OpenableLink v-if="about.item" class="way" :to="`/strategy/competitors/${about.party.id}?tab=items&item=${about.item.id}`"><bdi>{{ about.item.name }}</bdi></OpenableLink>
-        </div>
+      <SaidRecord :kind="labelOf(nature, locale)" :hue="hue" :open="nature.value === 'to_watch'" :said="sentenceOf(about.said, locale)" :line="[about.weight ? labelOf(about.weight, locale) : null, became]">
         <p v-if="about.out_of_date" class="note" role="status">{{ sentenceOf(about.out_of_date, locale) }}</p>
-        <p v-if="became" class="note">{{ became }}</p>
-        <p class="note">{{ of === 'change' ? word('asSeen') : t(`strategy.rivals.ahead.means.${nature.value}`) }}</p>
         <PriceMove v-if="about.is?.amount" class="moved" :was="about.was" :is="about.is" :percent="about.percent" bars />
-        <FactList :facts="facts" />
+        <FactList class="facts" :facts="facts" />
         <SaidLines :said="about.because ?? about.limits" :title="word(of === 'change' ? 'why' : 'limitsOfIt')" />
         <SaidLines v-if="about.instead" :said="about.instead" :title="word('instead')" />
+        <p class="note">{{ of === 'change' ? word('asSeen') : t(`strategy.rivals.ahead.means.${nature.value}`) }}</p>
         <ConfidenceNote v-if="about.confidence && nature.value !== 'to_watch'" :confidence="about.confidence" />
-        <WatchOutlook v-if="of === 'outlook' && nature.value === 'to_watch'" :outlook="about" />
-        <ChartFigure v-if="forecast" class="chart" :title="word('chart')" :days="forecast.days" :unit="forecast.currency" :method="forecast.how">
+        <template #acts>
+          <span class="ways">
+            <OpenableLink class="way" :to="`/strategy/competitors/${about.party.id}`"><bdi>{{ inLocale(about.party, 'name', locale) }}</bdi></OpenableLink>
+            <OpenableLink v-if="about.item" class="way" :to="`/strategy/competitors/${about.party.id}?tab=items&item=${about.item.id}`"><bdi>{{ about.item.name }}</bdi></OpenableLink>
+          </span>
+          <WatchOutlook v-if="of === 'outlook' && nature.value === 'to_watch'" :outlook="about" />
+        </template>
+        <template #beside>
+          <CenterRegion :title="word('title')" :subtitle="word('note')">
+            <NothingYet v-if="effect.data.value.meta.withheld" :text="word('withheld')" />
+            <EffectFigures :effect="one" />
+            <PlainForm v-if="hasCases(one)" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
+          </CenterRegion>
+        </template>
+      </SaidRecord>
+
+      <CenterRegion v-if="forecast" :title="word('chart')">
+        <ChartFigure :title="word('chart')" :days="forecast.days" :unit="forecast.currency" :method="forecast.how">
           <ForecastChart :history="forecast.history" :points="forecast.points" :currency="forecast.currency" :currency-decimals="forecast.decimals" :grain="forecast.grain" :label="word('chart')" />
         </ChartFigure>
       </CenterRegion>
-
-      <CenterRegion :title="word('title')" :subtitle="word('note')">
-        <NothingYet v-if="effect.data.value.meta.withheld" :text="word('withheld')" />
-        <EffectFigures :effect="one" />
-        <PlainForm v-if="hasCases(one)" class="suppose" :fields="suppose" :action="word('suppose.act')" :send="(body) => { supposed = body; }" />
-      </CenterRegion>
-      </div>
-
-      <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
       <ResponseChoices :about="{ [of]: about.id }" :responses="one.responses" :suppose="supposed" @chosen="$emit('chosen', $event)" />
+      <LawCard v-if="one.law" :standing="one.law.standing" :title="word('law', { country: countryName(one.law.country, locale) })" />
     </template>
   </RecordState>
 </template>
 
 <style scoped>
-.pair { display: grid; align-items: start; gap: var(--space-2); }
-@media (min-width: 1180px) { .pair { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-.moved { margin-block: var(--space-3); max-inline-size: 30rem; color: var(--violet-ink); }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.way { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--type-1); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
-.note { margin: var(--space-2) 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.chart, .suppose { margin-block-start: var(--space-4); }
+.moved { justify-self: stretch; max-inline-size: 34rem; color: var(--hue); }
+.facts { justify-self: stretch; max-inline-size: 34rem; }
+.ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.suppose { margin-block-start: var(--space-4); }
 </style>

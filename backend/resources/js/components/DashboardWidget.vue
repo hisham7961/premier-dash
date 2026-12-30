@@ -195,7 +195,7 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
             </div>
         </div>
 
-        <AnalysisView v-else-if="isChart(kind)" class="widget__chart" :result="result" :meta="widget.meta" :view="viewFor(kind)" :conditions="false" :chart-height="CHART_HEIGHTS[Math.min(3, widget.height ?? 1)]" />
+        <AnalysisView v-else-if="isChart(kind)" :under="title" class="widget__chart" :result="result" :meta="widget.meta" :view="viewFor(kind)" :conditions="false" :chart-height="CHART_HEIGHTS[Math.min(3, widget.height ?? 1)]" />
     </Tile>
 </template>
 

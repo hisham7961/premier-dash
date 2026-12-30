@@ -82,7 +82,7 @@ export default {
         },
     },
     tower: { good: 'In order', watch: 'Watch', act: 'Act', unknown: 'Not known' },
-    compare: { line: 'What is compared', same: 'The same for all of them', unknown: 'Not known of any of them: {what}' },
+    compare: { line: 'What is compared', same: 'The same for all of them', unknown: 'Not known of any of them: {what}', agreed: 'The same for everybody it is known of', silent: 'None of these measures is known of: {who}' },
     usual: 'Where nothing else is said: {what}.',
     former: { title: 'Answered before', note: 'The question was asked again after this. An earlier answer does not cover it now.', by: '{state} by {name} on {day}', byNobodyNamed: '{state} on {day}' },
     decision: {

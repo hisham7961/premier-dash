@@ -1,8 +1,8 @@
 <script setup>
 /*
  * How far each act of an employee reaches: when it is asked of them, at a set time, and from themselves. The bar runs as far as they
- * may, is hatched where somebody has to say yes each time, and ends where they may not. Acts that reach equally far share one bar, as high
- * as they are many, and those that reach furthest stand first.
+ * may, is hatched where somebody has to say yes each time, and ends where they may not. Acts that reach equally far stand together, a
+ * strip for each beside its name, and those that reach furthest stand first.
  */
 import { computed } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
@@ -43,7 +43,7 @@ const counts = computed(() => props.when.map((when) => ({ when, n: props.acts.fi
       <li v-for="row in rows" :key="row.key">
         <ul class="reach__acts"><li v-for="act in row.acts" :key="act.key">{{ act.name }}</li></ul>
         <span class="reach__bar" aria-hidden="true">
-          <span v-for="run in row.runs" :key="run.at" class="reach__run" :class="`reach__run--${run.answer}`" :style="{ gridColumn: `${run.at + 1} / span ${run.over}` }">
+          <span v-for="run in row.runs" :key="run.at" class="reach__run" :class="`reach__run--${run.answer}`" :style="{ gridColumn: `${run.at + 1} / span ${run.over}`, '--acts': row.acts.length }">
             <Stretch v-if="run.answer !== 'no'" :look="run.answer === 'yes' ? 'full' : 'open'" :hue="run.answer === 'yes' ? 'sky' : 'amber'" :round="9" :style="{ position: 'absolute', insetBlockStart: 0, insetInlineStart: 0, inlineSize: '100%', blockSize: '100%' }" /><span v-if="run.answer === 'approval'" class="reach__word"><UiIcon name="pending" :size="14" />{{ word('answers.approval') }}</span>
           </span>
         </span>
@@ -66,11 +66,13 @@ const counts = computed(() => props.when.map((when) => ({ when, n: props.acts.fi
 /* The bar is as high as the names beside it, so that what is done freely weighs as much as it is. */
 .reach__bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); min-block-size: 44px; }
 .reach__run { position: relative; display: grid; align-items: center; min-width: 0; }
+/* A cut between two acts, so that each has a strip of its own and the strips can be counted. */
+.reach__run--yes::after { content: ''; position: absolute; inset: -1px 0; background: repeating-linear-gradient(to bottom, var(--tile) 0 2px, transparent 2px calc(100% / var(--acts))); }
 /* The words lie on the plain ground of the piece, so that the hatch does not run through them. */
 .reach__word { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-3); padding: 0 var(--space-2); border-radius: var(--corner-inner); background: var(--tile); font-size: var(--type-1); white-space: nowrap; }
 @container (max-width: 620px) {
     .reach__rows > li { grid-template-columns: minmax(0, 1fr); } .reach__rows { gap: var(--space-5); }
     .reach__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); min-block-size: 0; } .reach__acts li { padding: var(--space-1) var(--space-3); border-radius: var(--corner-pill); background: var(--up); font-size: var(--type-1); }
-    .reach__head { grid-template-columns: repeat(3, minmax(0, 1fr)); } .reach__head p:nth-of-type(n) { grid-column: auto; padding-inline: 0 var(--space-1); }
+    .reach__head { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .reach__head p:nth-of-type(n) { grid-column: auto; padding-inline: 0 var(--space-1); }
 }
 </style>

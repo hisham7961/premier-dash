@@ -7,7 +7,7 @@
  *   node tools/screens/proof/parts.mjs 'phone/sales phone/legal:^Risk'   the same of the app: its screens
  *   node tools/screens/proof/parts.mjs 'everything phone/everything'
  *   node tools/screens/proof/parts.mjs --telephones 'device/android device/ios'   the telephones the app itself is gone through on
- *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films'   what else both releases are looked at for
+ *   node tools/screens/proof/parts.mjs --looks 'look/access look/speed look/films look/guide'   what else both releases are looked at for
  *
  * The pages are those of the register (`docs/design/coverage/register.json`). A part has a key made of the pages in it, so the
  * same pages are the same part the next time, and what the release before said of them is not taken down twice.
@@ -33,6 +33,7 @@ const LOOKS = {
     'look/access': ['for whoever cannot see them', 2],
     'look/speed': ['how quickly they come', 1],
     'look/films': ['in motion', 3],
+    'look/guide': ['for the user guide', 1],
 };
 const isOf = (group) => (word) => word === group || word.startsWith(`${group}/`);
 const isNoPage = (word) => isOf('device')(word) || isOf('look')(word);

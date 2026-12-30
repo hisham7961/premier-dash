@@ -112,5 +112,5 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     font: inherit;
 }
 .pick__box:focus-visible { outline: 1px solid var(--reached); outline-offset: 0; border-color: var(--reached); box-shadow: var(--halo); }
-.pick__box::placeholder { color: var(--text-3); }
+.pick__box::placeholder { padding-block: var(--space-1); color: var(--text-3); }
 </style>

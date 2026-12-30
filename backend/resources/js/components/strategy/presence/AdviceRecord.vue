@@ -89,6 +89,7 @@ const give = () => dialog.ask(async () => {
         </CenterRegion>
       </template>
     </SaidRecord>
+    <div class="rest">
     <LawLink v-if="one.asks_the_law || one.law_link" :link="one.law_link" :may="may" :keep="(link) => center.put(`${at}/law-link`, { link })" @done="advice.load()" />
     <AdviceDraft :id="id" :draft="one.draft" @done="advice.load()" />
     <CenterRegion v-if="findings.length > 0 || one.mention_id" :title="word('findings')">
@@ -99,11 +100,15 @@ const give = () => dialog.ask(async () => {
       <template v-if="may && isLive" #actions><UiButton size="sm" :loading="dialog.opening.value === 'give'" @click="give">{{ word('give') }}</UiButton></template>
       <RowList :rows="tasks" />
     </CenterRegion>
+    </div>
     <LegalDialog :dialog="dialog" />
   </OpenedRecord>
 </template>
 
 <style scoped>
+/* What is left of it, two and two. */
+.rest { display: grid; gap: var(--space-2); }
+@media (min-width: 1080px) { .rest { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rest > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .said { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 /* What is done one after the other: the number stands large before each. */
 .steps { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text); }

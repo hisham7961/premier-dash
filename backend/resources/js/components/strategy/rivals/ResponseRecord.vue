@@ -11,6 +11,7 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import RecordState from '../../legal/RecordState.vue';
 import SaidLines from '../SaidLines.vue';
+import SaidRecord from '../SaidRecord.vue';
 import StageBar from '../StageBar.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
@@ -31,6 +32,7 @@ const one = computed(() => answer.data.value?.data ?? null);
 const word = (key, values) => t(`strategy.rivals.answers.${key}`, values);
 const day = (value) => (value ? formatDate(value, locale.value) : null);
 const state = computed(() => one.value.state.value);
+const HUES = { chosen: 'sky', carried_out: 'amber', looked_at: 'teal' };
 const steps = computed(() => ['chosen', 'carried_out', 'looked_at'].map((key) => ({ key, label: t(`strategy.rivals.words.response_states.${key}`) })));
 
 const who = (name, on) => (on ? [name ? asWritten(name) : null, day(on)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ') : null);
@@ -63,27 +65,27 @@ const columns = computed(() => [
 <template>
   <RecordState :resource="answer" :title="word('missing')" :body="word('missingBody')">
     <template v-if="one">
-      <CenterRegion :title="labelOf(one.chosen, locale)">
-        <StageBar :steps="steps" :at="state === 'dropped' ? 'chosen' : state" :stopped="state === 'dropped'" />
-        <FactList :facts="facts" />
-        <DecisionBar :acts="acts" :act="(to, body) => center.patch(`/rival-responses/${id}`, { state: to, ...body })" @done="answer.load()" />
-      </CenterRegion>
-
-      <CenterRegion v-if="outcome" :title="word('outcome')">
-        <NothingYet v-if="outcome.why_none" :text="sentenceOf(outcome.why_none, locale)" />
-        <template v-else>
-          <p class="note">{{ word('outcomeOf', { metric: word(`metrics.${outcome.metric}`), before: daysOf(outcome.spans.before, locale), after: daysOf(outcome.spans.after, locale) }) }}</p>
-          <DataTable :columns="columns" :rows="outcome.accounts.map((row, at) => ({ ...row, id: at, name: row.name ?? word('allTogether') }))">
-            <template v-for="key in ['before', 'after']" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" :kind="kind" /></template>
-            <template #cell-percent="{ row }"><FigureValue :metric="row.percent" kind="percent" /></template>
-          </DataTable>
+      <SaidRecord :kind="labelOf(one.state, locale) ?? t(`strategy.rivals.words.response_states.${state}`)" :hue="HUES[state] ?? 'graphite'" :open="state !== 'looked_at'" :said="labelOf(one.chosen, locale)">
+        <StageBar class="full" :steps="steps" :at="state === 'dropped' ? 'chosen' : state" :stopped="state === 'dropped'" />
+        <FactList class="full" :facts="facts" />
+        <template v-if="acts.length > 0" #acts><DecisionBar :acts="acts" :act="(to, body) => center.patch(`/rival-responses/${id}`, { state: to, ...body })" @done="answer.load()" /></template>
+        <template v-if="outcome || one.tasks.length > 0" #beside>
+          <CenterRegion v-if="outcome" :title="word('outcome')">
+            <NothingYet v-if="outcome.why_none" :text="sentenceOf(outcome.why_none, locale)" />
+            <template v-else>
+              <p class="note">{{ word('outcomeOf', { metric: word(`metrics.${outcome.metric}`), before: daysOf(outcome.spans.before, locale), after: daysOf(outcome.spans.after, locale) }) }}</p>
+              <DataTable :columns="columns" :rows="outcome.accounts.map((row, at) => ({ ...row, id: at, name: row.name ?? word('allTogether') }))">
+                <template v-for="key in ['before', 'after']" :key="key" #[`cell-${key}`]="{ row }"><FigureValue :metric="row[key]" :kind="kind" /></template>
+                <template #cell-percent="{ row }"><FigureValue :metric="row.percent" kind="percent" /></template>
+              </DataTable>
+            </template>
+            <SaidLines :said="outcome.said" />
+          </CenterRegion>
+          <CenterRegion v-if="one.tasks.length > 0" :title="word('tasks')">
+            <ul class="tasks"><li v-for="task in one.tasks" :key="task.id"><bdi>{{ task.title }}</bdi><span v-if="task.target_on">{{ word('dueOn', { day: day(task.target_on) }) }}</span></li></ul>
+          </CenterRegion>
         </template>
-        <SaidLines :said="outcome.said" />
-      </CenterRegion>
-
-      <CenterRegion v-if="one.tasks.length > 0" :title="word('tasks')">
-        <ul class="tasks"><li v-for="task in one.tasks" :key="task.id"><bdi>{{ task.title }}</bdi><span v-if="task.target_on">{{ word('dueOn', { day: day(task.target_on) }) }}</span></li></ul>
-      </CenterRegion>
+      </SaidRecord>
 
       <NothingYet v-if="one.effect_is_withheld" :text="word('effectWithheld')" />
       <FoldedPart v-if="one.effect" :label="word('then')"><EffectFigures :effect="one.effect" /></FoldedPart>
@@ -92,6 +94,8 @@ const columns = computed(() => [
 </template>
 
 <style scoped>
+.full { justify-self: stretch; }
+.full + .full { margin-block-start: var(--space-2); }
 .note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .tasks li { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }

@@ -23,8 +23,11 @@ const filters = computed(() => [
     { key: 'topic', label: word('topics'), options: wordsOf(TOPICS, 'topics') },
     { key: 'format', label: word('form'), options: wordsOf(FORMATS, 'formats') },
 ]);
+/** What is known of none of the posts on this page is said once under them, and has no column and no line of its own in every row. */
+const isAny = (says) => list.rows.value.some(says);
+const shows = computed(() => ({ about: isAny((one) => aboutOf(one).length > 0), format: isAny((one) => one.format && one.format.value !== 'unknown') }));
 const columns = computed(() => [
-    { key: 'post', label: word('post'), primary: true, prose: true }, { key: 'on', label: word('day') }, { key: 'about', label: word('about'), prose: true }, { key: 'figures', label: word('seen') },
+    { key: 'post', label: word('post'), primary: true, prose: true }, { key: 'on', label: word('day') }, ...(shows.value.about ? [{ key: 'about', label: word('about'), prose: true }] : []), { key: 'figures', label: word('seen') },
 ]);
 /** What the names of `figures` say, or that none was shown. A figure of our own table is told apart from one anybody sees. */
 const seenOf = (figures) => Object.entries(figures ?? {}).map(([metric, one]) => {
@@ -39,11 +42,12 @@ const aboutOf = (one) => [...one.topics.map((topic) => labelOf(topic, locale.val
   <PresenceList :title="word('postsOf')" :subtitle="word('postsSubtitle')" :list="list" :filters="filters" :none="word('noPosts')" :none-so="word('noPostsSo')">
     <template #default="{ rows }">
       <DataTable :columns="columns" :rows="rows">
-        <template #cell-post="{ row }"><WebLink :address="row.address" :label="row.title ?? word('untitled')" /> <span class="more">{{ labelOf(row.format, locale) }}</span></template>
+        <template #cell-post="{ row }"><WebLink :address="row.address" :label="row.title ?? word('untitled')" /> <span v-if="shows.format" class="more">{{ labelOf(row.format, locale) }}</span></template>
         <template #cell-on="{ row }">{{ dayOf(row.published_on, locale) ?? t('strategy.presence.notKnown') }}</template>
         <template #cell-about="{ row }"><bdi>{{ formatList(aboutOf(row), locale) || '—' }}</bdi></template>
         <template #cell-figures="{ row }">{{ isolateFigures(formatList(seenOf(row.figures), locale) || word('hidden')) }}</template>
       </DataTable>
+      <p v-if="rows.length > 0 && !shows.format" class="more">{{ word('form') }}: {{ t('strategy.presence.notKnown') }}</p>
     </template>
   </PresenceList>
 </template>

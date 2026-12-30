@@ -112,6 +112,10 @@ Added for the law and compliance centre, in `components/legal/` and `composables
 | layout/LeadArea | its `facts` take `to`, `tone` (`danger`, `warning`) and `isWord` for a name in place of a figure; `beside-first` where what stands beside the figure is read before it |
 | layout/RowLine | `words` where the end of the row is words and no figure: they may take a second line, and on a phone they stand under the name |
 | DataTable | a column with `figure: true` stands beside the name on a phone |
+| DataTable | a column with `under: true` holds remarks: each stands on a row of its own under its row, over the whole width, and on a phone as a line of it |
+| PageHeader | `subtitle` stands behind one mark in the row of the pages (`frame/PageAbout`); a page of one record keeps it as a line, and `subtitle-stays` keeps it elsewhere |
+| FadedEnds | `along` fades the ends of a row that runs sideways |
+| AnalysisView | `under` is the title over it; what the title names is not named again |
 | legal/FilterBar | `clear` lets go of everything the bar is narrowed to |
 
 So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `CenterNav`, `PageHeader`, `PageBody`, `UiButton`, `UiField` with its inputs, `StateBlock`, `StatusChip`, `PageSection`, `DataTable`, `app.css`. The page frames of the five centers (`LegalPage` 137, `StrategyPage` 73, `WorkforcePage` 70, `EnterprisePage` 66, `GroupPage` 14) are thin and all stand on `PageHeader` and `PageBody`.

@@ -120,7 +120,8 @@ const close = (fault) => props.actions.ask({
         </Tile>
       </template>
       <template v-if="first || late.length > 0 || ahead.length > 0" #beside="{ grips }">
-        <Tile v-if="first" rank="signal" :title="isolateFigures(tn('legal.compliance.control.openFaults', faults.length, { n: count(faults.length) }))" :grips="grips">
+        <Tile v-if="first" rank="signal" :title="t('legal.folder.waits')" :grips="grips">
+          <p class="fault__what">{{ isolateFigures(tn('legal.compliance.control.openFaults', faults.length, { n: count(faults.length) })) }}</p>
           <p class="fault__of"><bdi>{{ said(first.control, locale, 'title') }}</bdi></p>
           <p class="fault__what">{{ isolateFigures(said(first, locale, 'description')) }}</p>
           <p class="fault__head">

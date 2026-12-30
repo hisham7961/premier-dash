@@ -4,6 +4,7 @@
  * whose words are not saved yet. Every form tells its troubles in this one way.
  */
 import UiIcon from './UiIcon.vue';
+import { isolateFigures } from './figureText.js';
 import { sayFieldLabel } from '../composables/useFieldLabel.js';
 
 const props = defineProps({
@@ -26,7 +27,7 @@ const labelId = sayFieldLabel(props.forId !== null);
         </label>
         <slot />
         <p v-if="error" class="t-body-sm field__error" role="alert"><UiIcon name="alert" :size="15" class="field__sign" /><span>{{ error }}</span></p>
-        <p v-else-if="hint" class="t-body-sm field__hint">{{ hint }}</p>
+        <p v-else-if="hint" class="t-body-sm field__hint">{{ isolateFigures(hint) }}</p>
     </div>
 </template>
 
