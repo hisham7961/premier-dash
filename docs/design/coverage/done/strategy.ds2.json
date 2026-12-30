@@ -883,6 +883,19 @@
       "on": "2026-12-30"
     }
   },
+  "tabs:ForecastsPage.which": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which of what was said do I read, what lies ahead or what is over?",
+      "leads": "The months ahead, with those that are over one press away",
+      "why": "Two tables with nearly the same columns stood one under the other; they share one place now, and the choice says which of the two is read."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
   "web:strategy.capitalOption": {
     "rethought": {
       "by": "ds2",
