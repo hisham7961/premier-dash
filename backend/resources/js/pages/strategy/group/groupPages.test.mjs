@@ -138,6 +138,13 @@ test('an order says why each stands where it does, is asked for as the address s
     assert.equal(page.where().path, '/strategy/portfolio/records/2');
 });
 
+test('how two uses of capital belong together is written from the order they were laid in', async () => {
+    const page = await open(LAID);
+    await page.click('Add');
+    assert.match(page.text(), /How do these two belong together\?/);
+    page.close();
+});
+
 test('how two options belong together is written and removed with a reason', async () => {
     const [tie] = fixture('group-capital-laid').data.ties;
     const page = await open(LAID, { answers: { [`DELETE ${GROUP}/capital/ties/${tie.id}`]: { data: {} } } });

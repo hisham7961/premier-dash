@@ -42,7 +42,7 @@ const mayFollow = computed(() => opens(`/enterprise/excellence/improvements/1?en
 const router = useRouter();
 const api = useEnterpriseApi();
 const { scope } = useEnterpriseView();
-const follow = () => dialog.ask({ title: t('enterprise.assure.followDo'), action: t('enterprise.assure.followDo'), body: t('enterprise.assure.followSays'), fields: [], send: async () => {
+const follow = () => dialog.ask({ title: t('enterprise.assure.followDo'), about: title.value, action: t('enterprise.assure.followDo'), body: t('enterprise.assure.followSays'), fields: [], send: async () => {
     const answer = await api.post('/leaks/follow', { kind: 'case', id: one.value.id, area: 'treasury' });
     router.push(`/enterprise/excellence/improvements/${answer.data.id}?entity=${scope.value.id}`);
 

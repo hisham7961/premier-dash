@@ -62,4 +62,6 @@ const done = (row) => (row.done_by
 .works__line::first-letter { text-transform: capitalize; }
 .works__line { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .works__said { max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-line; color: var(--text-2); }
+/* An act without a ground begins where the words above it begin. */
+.works__one > :deep(.hand-on) { margin-inline-start: calc(var(--space-4) * -1); }
 </style>

@@ -220,7 +220,7 @@ const subtitle = computed(() => {
 /* ---------------------------------------------------------------- loading */
 
 async function choose(id) {
-    if (id !== selectedId.value && mayLeave()) await openDashboard(id);
+    if (id !== selectedId.value && await mayLeave()) await openDashboard(id);
 }
 
 async function openDashboard(id) {

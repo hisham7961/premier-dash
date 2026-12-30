@@ -13,6 +13,7 @@ use App\Domain\Reconciliation\ComparisonNote;
 use App\Domain\Reconciliation\DiscrepancyReport;
 use App\Domain\Reconciliation\FinancialMeasure;
 use App\Domain\Reconciliation\FinancialReconciler;
+use App\Domain\Support\CharacterSet;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ChosenAccount;
 use App\Jobs\ReconcileOdooFinancials;
@@ -260,6 +261,8 @@ final class ReconciliationController extends Controller
 
         return response()->streamDownload(function () use ($run, $companyIds, $withheld): void {
             $handle = fopen('php://output', 'w');
+            // Without it Excel reads Arabic names in the letters of another alphabet.
+            fwrite($handle, CharacterSet::mark(CharacterSet::UTF_8_MARKED));
 
             foreach (DiscrepancyReport::rows($run, $companyIds, $withheld) as $row) {
                 fputcsv($handle, $row, escape: '');

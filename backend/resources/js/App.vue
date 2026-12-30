@@ -7,6 +7,7 @@ import SideNav from './components/SideNav.vue';
 import HueDefs from './components/charts/HueDefs.vue';
 import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
+import LeaveSheet from './components/LeaveSheet.vue';
 import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
 import { setAdviceHandler } from './api/client.js';
@@ -137,6 +138,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
         -->
         <AskPanel v-if="!bare" />
 
+        <LeaveSheet />
         <ToastHost />
         <ReauthDialog v-if="auth.isAuthenticated" />
     </div>

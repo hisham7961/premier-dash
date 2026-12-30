@@ -56,8 +56,8 @@ function cite(source) {
 const save = () => act('drafts', { based_on_version: basedOn, paragraphs: writtenOut(paragraphs.value) });
 
 const mayLeave = useUnsaved(() => changed.value && !busy.value);
-function leave() {
-    if (mayLeave()) emit('close');
+async function leave() {
+    if (await mayLeave()) emit('close');
 }
 </script>
 

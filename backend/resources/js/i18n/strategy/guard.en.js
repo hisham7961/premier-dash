@@ -372,7 +372,7 @@ export default {
     },
     remedies: {
         waitsForYes: 'Waits for approval', alsoWait: 'These wait as well', dayGone: 'Its day, {day}, has gone by', askedBy: 'Asked for by {name}', answer: 'Read and answer', read: 'Open the incident',
-        goingOn: { one: 'One remedy is going on', other: '{n} remedies are going on' },
+        goingOn: { one: 'One remedy going on', other: '{n} remedies going on' },
         counted: { one: 'One remedy', other: '{n} remedies' },
         subtitle: 'What was chosen against an incident: who does it, by when, and what came of it.',
         list: 'Remedies',

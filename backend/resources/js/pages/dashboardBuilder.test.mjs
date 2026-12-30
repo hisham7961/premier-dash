@@ -27,25 +27,27 @@ test('a part is moved with the arrow keys, and where it stands now is told', asy
 
 test('what is arranged and not saved is not left without being asked', async () => {
     const page = await open();
-    const asked = [];
-    let says = false;
-    globalThis.confirm = (words) => { asked.push(words); return says; };
     await page.click('Arrange');
     await page.go('/targets');
-    assert.equal(asked.length, 0, 'nothing was changed, so nothing is asked');
+    assert.equal(page.where().path, '/targets', 'nothing was changed, so nothing is asked');
+    assert.doesNotMatch(page.text(), /Leave without saving/);
     page.close();
 
     const again = await open();
     await again.click('Arrange');
     await again.fire(grips(again)[0], 'keydown', { key: 'ArrowRight' });
-    await again.go('/targets');
-    assert.equal(asked.length, 1);
+    let going = again.go('/targets');
+    await again.settle();
+    assert.match(again.text(), /Leave without saving\?[^]*is not saved and will be lost\./);
+    await again.click('Keep writing');
+    await going;
     assert.equal(again.where().path, '/dashboards');
-    says = true;
-    await again.go('/targets');
+    going = again.go('/targets');
+    await again.settle();
+    await again.click('Leave without saving');
+    await going;
     assert.equal(again.where().path, '/targets');
     again.close();
-    delete globalThis.confirm;
 });
 
 test('a part that is added asks its question at once, and is stored only when saved', async () => {

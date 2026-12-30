@@ -3,7 +3,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "One question, why, with the name of the site under the title and beside the button that nothing is asked of it from now on while what was read stays"
+      "why": "Beside the red act stands what follows: nothing is asked of it from now on and what was read stays with its day",
+      "question": "Why shall this site not be read any more",
+      "leads": "The site by name and one choice, the reason"
     },
     "seen": {
       "by": "ds2",
@@ -89,7 +91,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "How it came out is asked first and as cards, then why and what was learned, and only then what is done now; the chance is named under the title, and beside the button stands that nothing changes afterwards"
+      "why": "Why it went so, what was learned and what is done now follow in this order, and the chance is named under the title because the row lies under the window",
+      "question": "How did this chance come out, and what did we learn",
+      "leads": "How it came out, as cards"
     },
     "seen": {
       "by": "ds2",
@@ -158,6 +162,17 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "With a partner is named in the question, that it goes from the draft alone and kept versions stay is said in one line, and the red act says what it does. A small window on the desk, a sheet from below at 390."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Shall this line leave the paper",
+      "leads": "The line by its name in the title",
+      "why": "It says that only the draft changes and versions that were kept stay as they are, and the red act names what it does"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.chances.write.first": {
@@ -183,7 +198,87 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "What kind of site it is and who publishes it come first, the numbers that are usual stay empty, and the name of the site stands under the title"
+      "why": "The site is named under the title; the six numbers nearly every site leaves as usual wait in a fold that names them",
+      "question": "How may this site be read",
+      "leads": "What kind of site it is, who publishes there and whether its words are kept"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.form.changeTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What of this use of capital has to be put right",
+      "leads": "What it is, what would be done and with what, then why, then what it takes",
+      "why": "The boxes follow the order of thinking and keep what was written; country, kind of work and evidence wait in the fold"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.portfolio.fileTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "In which kind of file do I take these companies with me",
+      "leads": "The kind of file, with Excel chosen",
+      "why": "One choice is all it asks, and beside the button stands that the file holds what is seen here, company by company"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.write.changeTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What of this record of several companies has changed, and why",
+      "leads": "Its name as it is",
+      "why": "The companies were named when it began and are no box any more; the matter of its kind follows and the reason for the change is asked last"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.write.orderTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "With how much money, and by what, shall the uses be put in an order",
+      "leads": "The currency and beside it what there is",
+      "why": "The sum there is came out of the fold beside its currency, for the two decide together; the five weights keep their usual values in the fold, and the foot says no money moves"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.write.tieTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "How do these two uses of capital belong together",
+      "leads": "This one, how, the other one: read from top to foot they make a sentence",
+      "why": "Its press stands in the head of the piece on ties again, from which it had gone; the reason is asked last and the foot says that it counts in the order"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.group.write.untieTitle": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Do these two uses of capital no longer belong together",
+      "leads": "Both uses by name under the title",
+      "why": "The two names stand in the window since their row lies under it; it asks the reason alone, and the act that removes is red"
     },
     "seen": {
       "by": "ds2",
@@ -194,7 +289,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "How keen it is and the days compared first, the questions left out as boxes, each limit folded by name; that it needs a yes is said beside the button"
+      "why": "The limits of the single questions wait in a fold that names them, and the foot says that nothing changes before the yes",
+      "question": "From which point on shall this guardian speak up",
+      "leads": "Its sensitivity and the days it compares"
     },
     "seen": {
       "by": "ds2",
@@ -205,7 +302,9 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Whether it is on, how often and from what gravity it tells come first; what it takes a day is said beside the button that holds at once"
+      "why": "The hour, the gravity and the people follow; the foot says what these looks cost, measured from the last ones, and four rare numbers are folded",
+      "question": "When does this guardian look, and whom does it tell",
+      "leads": "Whether it is on and how often it looks"
     },
     "seen": {
       "by": "ds2",
@@ -216,7 +315,22 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Why this way comes first, then who and by when with what holds if they stay empty; that a task opens or a yes is asked for stands beside the button"
+      "why": "Only the reason has to be given; who and when say under their box what holds when they stay empty, and the foot says that a task is opened",
+      "question": "Why this way, who does it and by when",
+      "leads": "The way in the title and the incident under it"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.markets.form.enterGap": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What do people ask for and not get well enough",
+      "leads": "The kind of gap and what is missing, in both languages",
+      "why": "Market and offer of our own stand on one line, who asks for it is told in one's own words, and what is offered already waits in the fold"
     },
     "seen": {
       "by": "ds2",
@@ -228,6 +342,17 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "A bad year opened with both changes filled in, -15% of volume and 4% of cost, the day, and what it rests on unfolded because something is held there. What becomes of the old point is said left of the button."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What does this analysis want to be called, and for which plan is it",
+      "leads": "The name it has now",
+      "why": "The kind is settled once points hang on it and is no box here; only the name and the plan are asked"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "dialog:strategy.plans.points.form.openTitle": {
@@ -239,7 +364,22 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "The kind comes first as cards with the question each answers, already chosen where a shape was pressed; the name and what only that kind needs follow under it."
+      "why": "The kind decides all that follows, so it stands before the name; a plan can be named last and none is needed",
+      "question": "Which kind of analysis answers what I ask",
+      "leads": "The seven kinds as cards, each with the question it answers"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:strategy.web.saved.title": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which view did I keep, and how do I keep this one",
+      "leads": "The views kept for this company, a press opens one; under them the one field that names what is seen now",
+      "why": "The kept views left the page for the star in its row, so no list of them stands before the first figure"
     },
     "seen": {
       "by": "ds2",
@@ -251,6 +391,30 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Registered company, Tirazel Care: three answers side by side with Not known held, a note, and at the button that yes needs a paper. At 390 the third answer stands on a second line."
+    },
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Does this condition of the market hold",
+      "leads": "The answer as cards, under the condition itself as the title",
+      "why": "Until when it holds and the paper behind it appear only with a yes; where a paper is needed the window says so before the first box"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "filter:IncidentsPage": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which incidents do I want to see: whose, how grave, from which guardian",
+      "leads": "The state as a pill of the bar; the other three over the rows they narrow",
+      "why": "The state changes the drawing and the list and so went to the bar, the three that sort the rows stand on the piece that holds them"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "filter:InitiativesPage": {
@@ -293,7 +457,22 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "How far a remedy came and in whose hands it is are two pills of the bar, so the tracks begin in the first row and nothing stands between them and the page's name."
+      "why": "Both choices went into the bar beside the company, so that the tracks begin at once under the names of the pages",
+      "question": "Which remedies: those going on, or all, mine or everybody's",
+      "leads": "What is going on is chosen from the start"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "form:SavedViews": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "What shall this view be called",
+      "leads": "One field with an example under it and the act beside it",
+      "why": "Only the name is asked: the page, the company and what the list is narrowed by are kept as they stand, and the last line says so"
     },
     "seen": {
       "by": "ds2",
@@ -316,6 +495,83 @@
       "by": "ds2",
       "on": "2026-12-30",
       "why": "New: seven marks, each a small copy of the drawing its kind opens with, hollow and dashed where nothing was written."
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/CenterFigure": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "A figure of the company with its days, the companies it is made of and its source; it takes the lead of a page or stands small, and says why there is none"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/CoverageNote": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "How much of what counts is known, a thin bar with its share in words; beside a score the words stand alone, for a bar there would be read as the score"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/HangsOnPlans": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "With no plan it is one low piece with the sentence under its name and the act at the end of that line; with plans each is a row with how far its work is"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/ScoreCard": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The score with its parts as marks on one scale and what is known of each; where the figure stands beside it already, the parts stand alone"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/StageBar": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "One sentence with stage and place over a row of short bars, the coming ones hatched; a record that was stopped says at which stage"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/StrategyCenter": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "The frame of the centre: it chooses the company or several, holds the kept views and the search, and says when the centre is off for a company"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:strategy/StrategyNav": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "why": "It hands the groups of the centre this reader may open to the one row every centre has; it draws nothing of its own"
     },
     "seen": {
       "by": "ds2",
@@ -994,7 +1250,22 @@
     "rethought": {
       "by": "ds2",
       "on": "2026-12-30",
-      "why": "Six steps as short bars over the act that waits, only the one it stands at named; the others are read out and are named once it is there"
+      "why": "Six bars are full, named or open; the name is written on the lime under them and no longer in a bar of its own colour, and a word at the end runs back towards the start",
+      "question": "How far is this incident on its way",
+      "leads": "The step it stands at, by name under its own bar"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    }
+  },
+  "steps:StageBar": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "At which stage does this record stand",
+      "leads": "The stage by name with its place among all of them",
+      "why": "What is over is full and what comes is hatched; with more than ten stages the names appear only where there is room for them"
     },
     "seen": {
       "by": "ds2",
@@ -1017,6 +1288,19 @@
       "by": "judge-ds2",
       "on": "2026-12-30",
       "words": "Company, country and act are three presses over the one bar they divide again; with one use laid it is a single full bar."
+    }
+  },
+  "tabs:OpportunityPage.tab": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which side of this chance do I want to read",
+      "leads": "The state of the chance; then what it rests on, its papers, what was agreed and its steps",
+      "why": "A few names on one low line, so that the picture of the chance begins right under them and each view leads with a drawing of its own"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
     }
   },
   "tabs:PipelinePage.view": {

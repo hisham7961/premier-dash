@@ -52,6 +52,9 @@ test('without anything files are about, the first step is to add one', async () 
     const page = await open(`${at}?entity=7`, { '/enterprise/companies/7/files': list({ files: [], sources: [] }), 'POST /enterprise/companies/7/files/sources': { data: source } });
     assert.match(page.text(), /No file has been brought for this company yet/);
     assert.doesNotMatch(page.text(), /Bring a file/);
+    // An empty table to fill in is offered from the first day: that is how a first file is made.
+    assert.match(page.text(), /Empty tables to fill in/);
+    assert.ok(page.all('button').some((one) => one.props['aria-label'] === 'Download: Lines of an account'));
     await page.click('Add a source for files');
     await page.fill('Name', 'Invented bank');
     page.close();

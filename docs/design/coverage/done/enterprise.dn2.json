@@ -257,6 +257,32 @@
       "words": "The company, the time zone and the currency of one source under its name; where an ended one stood by the same number it asks in the same form whether this goes on from it, so that nothing is counted twice."
     }
   },
+  "dialog:useMoneyActs.answer@useMoneyActs": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "Yes to a request was given from a row that lay under the window: now it names what is asked, and says beside the button what holds from then on",
+      "question": "Do I agree to what somebody else asked for?",
+      "leads": "What is asked and about which record, under the title of the window"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useMoneyActs.answer@useMoneyActs~2": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The no names the same request as the yes, so that neither is given to the wrong one, and it keeps its reason",
+      "question": "Why do I say no to it?",
+      "leads": "The request by its name, then the reason that goes back to whoever asked"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
   "dialog:useMoneyActs.ask": {
     "rethought": {
       "by": "dn2",
@@ -273,6 +299,32 @@
       "by": "judge-dn2",
       "on": "2026-12-30",
       "words": "The two records are named by kind and number under the title, the reason is the only field, and that the money counts as one way from now on stands beside the button."
+    }
+  },
+  "dialog:useMoneyActs.propose@useMoneyActs": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "It begins from what holds instead of an empty box, with the share of the expected sum beside the amount, and says that another person has to approve",
+      "question": "Up to which amount may this kind differ?",
+      "leads": "The amount in its currency, filled with what is approved now"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "dialog:useMoneyActs.propose@useMoneyActs~2": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "What one person decides is another kind of rule: the share is left out of its window and the sentence beside the button says what it means",
+      "question": "Up to which amount may one person decide alone?",
+      "leads": "The amount alone, for no share of an expected sum is meant here"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
     }
   },
   "dialog:usePlayAgain.play": {
@@ -314,17 +366,25 @@
     }
   },
   "part:enterprise/EnterprisePage": {
-    "judged": {
-      "by": "judge-dn2",
+    "rethought": {
+      "by": "dn2",
       "on": "2026-12-30",
-      "words": "Seen on every page judged here: the name in the bar, the way back with what is told of a record beside it, its acts at the end of that row. A state under it is a sentence and no second heading of the page."
+      "why": "One frame for the centre: the way back and what is told of a record share a row, the company is chosen in the bar, and the acts stand at the end of the row of pages"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/StoppedWork": {
-    "judged": {
-      "by": "judge-dn2",
+    "rethought": {
+      "by": "dn2",
       "on": "2026-12-30",
-      "words": "Seen with the work of one company stopped (answer of the centre changed on its way) on matches and conflict, 1440 and 390, Arabic light and English dark, beside the release before: one low line under the way back, amber only on its mark, the company by name, that what was recorded stays readable and nothing new comes; it hides nothing, and at 390 the lime question still begins in the first window. A name ending in W.L.L. now closes its sentence once."
+      "why": "One line over whatever page is open, for a company whose work is stopped is stopped on every page, with the way to where it is set going again"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
     }
   },
   "part:enterprise/connect/DaysLine": {
@@ -472,6 +532,28 @@
       "words": "One name shared by both sides is written once with both origins under it; two names stand in two columns. A second candidate for the same record is lighter by weight and colour and no longer by paling the whole."
     }
   },
+  "part:enterprise/ties/AskedTie": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "The two records with a broken thread between them, what speaks for it and both answers, alike for a case and for the way of a sale"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:enterprise/ties/RequestCard": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "What is asked, how much, why and by whom stand over the two answers in one piece, so that nobody approves from a row"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
   "part:enterprise/ties/SideLine": {
     "rethought": {
       "by": "dn2",
@@ -505,10 +587,25 @@
     }
   },
   "part:marks/Abacus": {
-    "judged": {
-      "by": "judge-dn2",
+    "rethought": {
+      "by": "dn2",
       "on": "2026-12-30",
-      "words": "Beads on a wire a consequence, those of one kind joined from wire to wire: sixteen, six, three and four of twenty read without counting, in the hue the ticks of the rows carry, and at 390 with the name over the wire."
+      "why": "Three questions asked over one row of kinds, so that a kind which sets nothing off is seen as a gap and not looked for"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    }
+  },
+  "part:marks/Facing": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "why": "From the middle outward, because what one amount lacks against the other is then seen before a figure is read"
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
     }
   },
   "part:marks/Twins": {
@@ -675,6 +772,100 @@
       "words": "What is free in each bank account is the largest figure, over a bar in which the held part is amber and the estimate hatched. The next movement without an explanation is on lime with its act. Seen with several currencies, in both languages and sizes, and with no account at all."
     }
   },
+  "web:enterprise.authority": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Whose figures count for each kind of data?",
+      "leads": "How many of the fourteen kinds have a source, and a thread from each kind to the sources that count for it",
+      "why": "Fourteen rows with a button each became one drawing of threads. The chosen kind stands on lime beside it with its sources and the one act, and what is expected of the data left the foot of the list for a piece of its own."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.trust.changeTitle": "The sources come first, then the days; its button shows what would change and sends nothing yet",
+      "dialog:enterprise.trust.askTitle": "It follows what would change, with the reason that goes to whoever approves",
+      "dialog:enterprise.trust.expect": "Whole since, how fresh and what difference may pass are asked together, for a share of completeness needs all three",
+      "part:enterprise/trust/BeforeAfter": {
+        "words": "Figures before and after stand over the whole width under the pair, so that long amounts keep their line",
+        "looked": "dn2 opened /enterprise/authority with a change that waits for approval"
+      },
+      "part:enterprise/trust/ChosenFact": {
+        "words": "One kind in full in place of fourteen in short: who counts, who could, since when and by whose word",
+        "looked": "dn2 pressed kinds of data on /enterprise/authority at 1440"
+      },
+      "part:marks/Threads": {
+        "words": "A source that counts for five kinds is written once and its five threads show it; at 390 the sources stand under each kind",
+        "looked": "dn2 opened /enterprise/authority at 1440 and 390"
+      }
+    }
+  },
+  "web:enterprise.case": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Why do the two sides differ, and what would close it?",
+      "leads": "The difference, with expected and seen running from the middle outward on one scale",
+      "why": "Facts, ties and steps stood under each other in boxes with the acts in a bar far above. The difference and its two sides became one drawing, what closes it stands beside it, what rests on it is the foot of the same piece, and the history folds."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.assure.followDo@CasePage": "Opened from the piece that says what would close the case, and names the record the task is about",
+      "steps:CasePage": "The steps of a case are read once in a while: folded, with how many there are and since when",
+      "part:enterprise/ties/CaseDecision": {
+        "words": "Whatever is next has one place: the asked tie, the request of a second person, a way to close it, or who closed it and how",
+        "looked": "dn2 looked at cases waiting, asked by oneself, accepted, settled and without the right"
+      },
+      "part:enterprise/ties/CaseGap": {
+        "words": "Two lengths and the hatched gap between them in place of three figures in a row; on a phone the name of the record keeps its line",
+        "looked": "dn2 opened case 1 at 390 in Arabic and at 1440 in both languages"
+      },
+      "part:enterprise/ties/KeptBack": {
+        "words": "What a payout kept back was a table; it falls step by step from what was sold to what was paid",
+        "looked": "dn2 opened a case of a payout with fees at 1440"
+      }
+    }
+  },
+  "web:enterprise.cases": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Where is money missing, and which case do I open first?",
+      "leads": "What is open in the currency most cases are in, drawn over its days: missing above the line, unexpected under it",
+      "why": "Three loose figures and 25 rows that all said they cannot be judged became one drawing over days with the first case on lime. The same amount on both sides is laid together, and an amount stands once in a row."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "filter:CasesPage@CasesPage": "Kind, state, currency and order stand over the rows they narrow and no more over the lead",
+      "part:enterprise/ties/CaseTable": "State and place stand under the name; where one side alone has the amount, a bar in its column says whose it is",
+      "part:enterprise/ties/FacingRows": {
+        "words": "Payout and bank movement of one amount lay twenty rows apart; now they are one row, and it says that nothing proves them one",
+        "looked": "dn2 opened /enterprise/cases at 1440 and 390 and pressed Show more"
+      },
+      "part:enterprise/ties/FirstCase": {
+        "words": "The case with the most at stake is said whole with its act, so that the list need not be searched for a beginning",
+        "looked": "dn2 opened /enterprise/cases and went on from it to the case"
+      },
+      "part:marks/Reflection": {
+        "words": "Two directions from one line show missing and unexpected over the same days, so what belongs together is seen",
+        "looked": "dn2 pointed at its bars on /enterprise/cases at 1440: the row of the case lights with it"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the sum stands just under the way back and the name of the company; it is the first figure on the page and the largest."
+      }
+    ]
+  },
   "web:enterprise.catalogue": {
     "rethought": {
       "by": "dn2",
@@ -695,6 +886,35 @@
       "on": "2026-12-30",
       "words": "53 of 68 systems can be connected, and the dots of each area say where those are that cannot yet. Nineteen accounts read here stand on teal with the first names. Below, each provider says in three short lines what it tells and what it asks for; seen also with nothing connected."
     }
+  },
+  "web:enterprise.conflict": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "Which of the two records is right?",
+      "leads": "The amount of each record, large and face to face on one scale, with what one of them lacks hatched",
+      "why": "The comparison was a grey table with the amount in it unformatted, and the answer waited in a window that named no record. The two records now stand against each other, only what differs is between them, and the three answers with what follows from each stand on lime beside them."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/trust/BothRecords": {
+        "words": "Each record under its own source and hour, the amount first; what may not be shown is named once and not in both columns",
+        "looked": "dn2 opened contradiction 1 of company 1 in Arabic and English, light and dark, at 1440 and 390"
+      },
+      "part:enterprise/trust/ConflictAnswer": {
+        "words": "The answer left its window: each choice says what follows, the reason opens under the chosen one, and a settled one says who and why",
+        "looked": "dn2 looked at it open, settled and as a reader who may not decide, on contradictions 1 and 3"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The two amounts lead. The names of the two sources stand over them, because an amount without its source would answer nothing, and that puts it at the middle of the window."
+      }
+    ]
   },
   "web:enterprise.connect": {
     "rethought": {
@@ -1232,45 +1452,57 @@
     "rethought": {
       "by": "dn2",
       "on": "2026-12-30",
-      "question": "How far does our money hang together from the shop to the bank, and where did this number go?",
-      "leads": "The way of the money: orders, payments, payouts and the bank as lengths that are whole where they are tied, a line for each currency.",
-      "why": "A table of twelve rows became the way itself: four stages side by side, hatched where a record is not tied yet; refunds, disputes, returns and parcels stand under it, what cannot be tied has a block with its reason, and the search with what it finds is the lime beside the lead."
+      "question": "Where did the money go between the shop and the bank?",
+      "leads": "How many records hang together, and each stage from order to bank as long as its sum",
+      "why": "Three columns of figures for each kind became lengths in the order money runs, with what is not tied yet hatched at its end. Following one number stands beside it on lime, and what goes beside the way lies under it."
     },
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
     },
     "with": {
-      "form:MoneyPage": "One field and its act on lime; what is found stands under it and opens its way."
+      "form:MoneyPage": "One field and its act on lime; what is found stands under it and opens its way.",
+      "form:FollowNumber": {
+        "words": "The search and what it finds are one piece, and stand first for a reader who may see no sums",
+        "looked": "dn2 looked for 1042 and opened the page as enterprise_marketing"
+      },
+      "steps:MoneyChain": {
+        "words": "The stages stand in the order money takes, joined by a line, so a gap is seen at the stage it belongs to",
+        "looked": "dn2 opened /enterprise/money for companies 1 and 5 at 1440 and 390"
+      },
+      "part:enterprise/ties/TiedCell": {
+        "words": "The tied sum, the whole and the count stand under one length in place of three columns",
+        "looked": "dn2 read them in both currencies on /enterprise/money"
+      }
     },
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "At 390 the search stands first, for whoever opens Follow the money on a phone has a number in hand; the count of tied records comes under it at 487 of 844."
+        "why": "At 390 the search leads: with a phone in hand one comes with a number to follow, and the sums stand right under it."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Four lengths from the shop to the bank, one row a currency, hatched where a record is not tied yet: the 265 orders without a payment are seen as the gap they are. The number in hand is followed on lime and finds its order in place; a reader without the right to the sums keeps that search."
-    }
+    ]
   },
   "web:enterprise.money.way": {
     "rethought": {
       "by": "dn2",
       "on": "2026-12-30",
-      "question": "Where did the money of this sale go, and has the bank seen it?",
-      "leads": "What comes to the company, with the stages it passed on a thread that breaks where the next one is only asked.",
-      "why": "Four sections in grey became one way: the records hang on a thread in their order, the asked one on a broken end; its question stands on lime with both answers, the difference on coral, the names of the sale as lengths on one measure, and what is tied is one line for each pair."
+      "question": "Where is this sale now, and what of it has reached the bank?",
+      "leads": "What comes to the company, over a thread of stations that breaks where the next record is only asked",
+      "why": "Tables of ties became one way from the order to the bank, each record with its day and place once. The question about the next step stands on lime beside the break, and what does not agree on coral under it."
     },
     "seen": {
       "by": "dn2",
       "on": "2026-12-30"
     },
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Order, payment, parcel and payout on one thread that breaks before the bank movement that is only asked, with yes and no on lime and the difference on coral. The way stands in the middle of its piece beside those two; under it the three amounts of the sale as lengths and why each tie was made."
+    "with": {
+      "part:enterprise/ties/SaleWords": {
+        "words": "The names a sale goes by are bars on one scale, and what nobody knows of it is one line in place of a row for each",
+        "looked": "dn2 opened the way of order 1042 at 1440 and 390"
+      },
+      "part:enterprise/ties/WayStations": {
+        "words": "One station for each record, in the hue of its kind; beside each other on a desk and down the page on a phone",
+        "looked": "dn2 opened order 1042, a payout with sixteen orders and a bank movement without a sale"
+      }
     }
   },
   "web:enterprise.provider": {
@@ -1289,6 +1521,38 @@
       "by": "judge-dn2",
       "on": "2026-12-30",
       "words": "What a provider tells is five lengths of the days it goes back, with the form to connect it on lime beside them. A reader without the right has the lengths over the whole width and one line on who connects. Seen for a shop, for one not built yet and for a bank without an interface."
+    }
+  },
+  "web:enterprise.questions": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "What did a source tell otherwise than usual, and what do I look at first?",
+      "leads": "How many changes wait, each source a lane over the same days with what is usual there as a dashed line",
+      "why": "25 grey blocks that each repeated a source and its advice became lanes over common days and one line for each source. The first contradiction stands on lime with its answer, and the page asks for all 41 changes instead of 25."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "dialog:enterprise.trust.lookTitle": "It names the source, the kind of data and the day, for the change it was opened from lies under it",
+      "part:enterprise/trust/ChangesLead": {
+        "words": "Counts, key and lanes are one drawing; a press on a lane opens its source below",
+        "looked": "dn2 opened /enterprise/questions at 1440 and 390 in both languages"
+      },
+      "part:enterprise/trust/FirstQuestion": {
+        "words": "A contradiction comes before an odd day; told and usual are two lengths so that the size of it is seen",
+        "looked": "dn2 looked at it with contradictions, with changes alone and as a reader who may not decide"
+      },
+      "part:enterprise/trust/SourceChanges": {
+        "words": "One line for each source with its days behind it, and the advice said once over all of them",
+        "looked": "dn2 opened Majlis Social in the list by source on /enterprise/questions"
+      },
+      "part:marks/AgainstUsual": {
+        "words": "Each lane has its own height because only its distance from the usual is asked, and it says so at its foot",
+        "looked": "dn2 pointed at days of several sources on /enterprise/questions"
+      }
     }
   },
   "web:enterprise.source": {
@@ -1379,6 +1643,29 @@
       "by": "judge-dn2",
       "on": "2026-12-30",
       "words": "The records a thing is made of lead, each with where it is from and how it came to belong, at 390 too where nothing is asked; an open question takes the first place there and on lime beside them on a desk. That nobody has decided anything is one sentence."
+    }
+  },
+  "web:enterprise.tolerances": {
+    "rethought": {
+      "by": "dn2",
+      "on": "2026-12-30",
+      "question": "How much may pass without anybody deciding?",
+      "leads": "The amount that may pass, over eight gates on one measure, each open as far as was approved",
+      "why": "Nine alike rows repeated Not set. Eight became gates that are compared by eye, what one person decides alone became a piece of its own, and a request that waits is answered beside them on lime."
+    },
+    "seen": {
+      "by": "dn2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "part:enterprise/ties/AloneOrTwo": {
+        "words": "It is another kind of rule than the eight, so it left their row; one circle or two say how many people it takes",
+        "looked": "dn2 opened /enterprise/cases/tolerances with nothing set and with an amount approved"
+      },
+      "part:marks/Gates": {
+        "words": "A gate stands open as far as its amount reaches on the measure of its currency, and lies along the line at 390",
+        "looked": "dn2 pressed a gate on the page of tolerances at 1440 and 390; the one that is chosen has its words and its act under the drawing"
+      }
     }
   }
 }

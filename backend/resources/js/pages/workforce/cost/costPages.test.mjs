@@ -42,13 +42,19 @@ test('charged, estimated and held stand apart, with the currency of the company 
 });
 
 test('a limit says what is left and when it opens again, and one of a run counts nothing against it', async () => {
-    const text = (await costs()).text();
+    const text = (await costs({ '/costs': overview({ waits_for_a_budget: [], waits_for_a_budget_in_all: 0 }) })).text();
 
     assert.match(text, /This month\s*Opens again on Apr 1, 2027/, 'said once over the limits of the month');
     assert.match(text, /3\.82 USD left\s*[\d.]+\s*of [\d.]+ USD\s*More than four fifths are used\./);
-    assert.match(text, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/);
+    assert.match(text, /Employee: Omar, Market Researcher[\s\S]*[\d.]+ USD of [\d.]+ USD\s*[\s\S]*Used up/);
     assert.match(text, /Nearest its end\s*Employee: Omar, Market Researcher[\s\S]*It opens again on Apr 1, 2027/, 'the one that stops work first leads beside them');
     assert.match(text, /0\.50 USD\s*Each run may take up to this/);
+    assert.equal(text.match(/Used up/g).length, 1, 'and is told once');
+
+    const waiting = (await costs()).text();
+    assert.match(waiting, /Waits for a budget\s*2[\s\S]*Set a budget/, 'where a task waits for money it stands there');
+    assert.doesNotMatch(waiting, /Nearest its end/);
+    assert.match(waiting, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/, 'and the limit stands among the others');
 });
 
 test('the month is looked ahead to with what it rests on, or not at all', async () => {
@@ -150,6 +156,25 @@ test('an owner sets a budget in one step and anybody else asks for one', async (
     other.close();
 });
 
+test('a budget in force opens under its bar, with what it allows and what can be done with it', async () => {
+    const page = await open('/workforce/costs/budgets?office=21');
+    const [office] = budgets().data.in_force;
+    assert.doesNotMatch(page.text(), /Change/);
+    const row = page.all('button').find((one) => String(one.getAttribute?.('aria-expanded')) === 'false' && one.text().includes(office.name));
+    await page.fire(row, 'click');
+    assert.match(page.text(), /Pays: [\s\S]*Asked for by [\s\S]*End\s*Change/);
+    page.close();
+});
+
+test('the calls stand on the days of their month, and those with no bill are one press away', async () => {
+    const page = await open('/workforce/costs/lines?office=21');
+    assert.match(page.text(), /No bill yet\s*1/);
+    assert.ok(page.all('button').some((one) => /^Mar \d+, 2027: /.test(one.getAttribute?.('aria-label') ?? '')), 'a day tells its calls to whoever cannot see it');
+    await page.fire(page.all('button').find((one) => one.text().includes('No bill yet')), 'click');
+    assert.equal(page.where().query.state, 'estimated');
+    page.close();
+});
+
 test('the bill of an estimated call is entered, and of no other', async () => {
     const page = await open('/workforce/costs/lines?office=21&of_deployment=12', {
         '/costs/entries': entries({ narrowed: [{ what: 'deployment', of: 12, name: 'Layla, Financial Analyst', name_ar: 'ليلى' }] }), 'PUT /costs/entries/902/bill': { data: {} },
@@ -211,8 +236,11 @@ test('the workload says who has room and why something waits', async () => {
     assert.match(text, /Open tasks\n9/);
     assert.match(text, /No room/);
     assert.match(text, /The budget of the employee has no room left for it/);
-    assert.match(text, /Margins/);
     assert.match(text, /Nobody is named/);
+    assert.doesNotMatch(text, /Margins/);
+    const layla = page.all('button').find((one) => one.text().includes('Layla'));
+    await page.fire(layla, 'click');
+    assert.match(page.text(), /Under way 3, Wait 2\s*Open the page of this employee\s*Skills\s*Margins/, 'what one can do opens under the name, with what is on the table');
     page.close();
     const empty = await open('/workforce/costs/load?office=21', { '/costs/load': load({ open: 0, by_stage: {}, waiting: 0, waiting_since: null, overdue: 0, employees: [], next: [], waits_for_a_budget: [] }) });
     assert.match(empty.text(), /No task is open/);

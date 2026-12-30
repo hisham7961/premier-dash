@@ -281,7 +281,7 @@ const problemSaid = computed(() => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.integrations.title')" />
+        <PageHeader :title="t('admin.integrations.title')" :purpose="t('admin.integrations.subtitle')" />
 
         <StateBlock v-if="blocked" :state="state" page @retry="load" />
         <PageComing v-else-if="!data" state="loading" form="whole" />

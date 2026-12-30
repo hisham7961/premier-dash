@@ -139,4 +139,13 @@ speaks larger where it has room. "Waiting for the business" is not said again on
   of a record share that row. A record begins 27 to 54px higher. The field and the house of a portal page stand in one line, as on an engagement (`whose` of `PortalFrame`).
 - `CaseNext` writes the second state small in English ("Being assessed or closed").
 - `portal.review` was seen signed, vouched for, moved, answered outside and sent (answers put in by hand), `portal.reviews`, `notes`, `log`, `requests` empty and coming at 390.
+- RUN 52826882616 holds portal.room, portal.review, product, product-report, product-recall, engagement, advisor and pack as they stand now; its words are not read.
 - Left as they are: `before you open a document` stands over the days of a room on a phone, for it is read first; the menu "Your engagement" of an adviser leads to the other pages he may read.
+
+## Judged once more
+
+- Every line of the piece that was asked for again has a judge who saw it as it stands. RUN 52826882616 is worked through: three lines, each looked at by hand, none lost, no fault.
+- `LoggedDays`: a page of the log that holds one day lays its lines along the day. `PortalReportsPage`: a report shows the days it may be read on (`AskedDays` in the slot `days` of `PaperSheets`).
+- `useRoomInRow` measures up to the next whole pixel, so a company beside an act keeps its last letters. A document of a border says its house in the bar alone.
+- `EngagementPage` gives field and house to `whose`: its acts stand in the bar, and on a phone the row of its own is gone. `RowList` and `WorkOn`: an act without a ground begins where the words over it begin.
+- `part:legal/LegalTrail` has a judge and no words of its maker yet; it serves 362 pages.

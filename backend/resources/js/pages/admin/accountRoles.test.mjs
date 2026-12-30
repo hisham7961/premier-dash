@@ -91,3 +91,20 @@ test('the accounts of books kept here are marked on the same page, and a role sa
         assert.deepEqual(page.asked.find(({ method }) => method === 'POST')?.body, { code: null, name: 'Salaries', sensitive: false });
     });
 });
+
+/* The server's note opens with what the page says of itself in the same words, so both stand behind the mark and nothing is said twice. */
+test('what the page is for and what the server adds to it are both said, and one sentence stands once', async () => {
+    const categories = [{ id: 'operating', label: 'Operating expenses', label_ar: 'مصروفات تشغيلية', description: 'Day-to-day.', description_ar: 'يومية.', permission: null, readable_by_you: true, discoverable: false }];
+    const answer = {
+        data: { company_id: 7, company_name: 'Second Trading', accounts: [{ account_id: 1, code: '5010', name: 'Rent', category: 'operating', source: 'manual', in_use: true }] },
+        meta: { categories, note: 'Kept in Premier alone.', note_ar: 'التصنيف محلي في بريمير ولا يُكتب إلى أودو إطلاقاً. والحسابات التي لم يصنّفها أحد تظهر ضمن «مصروفات أخرى».' },
+    };
+
+    await open('/admin/accounts?company=7', { '/admin/expense-categories': answer }, { locale: 'ar' }, async (page) => {
+        const said = page.text();
+
+        assert.match(said, /أي حسابات هذه الشركة تعني ماذا\./);
+        assert.match(said, /تظهر ضمن «مصروفات أخرى»\./);
+        assert.equal(said.split('التصنيف محلي في بريمير').length - 1, 1);
+    });
+});

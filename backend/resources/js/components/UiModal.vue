@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import { goesAway, isOnTop, keepTabInside, standsOver } from '../lib/openDialogs.js';
+import { askToLeave } from '../lib/leaving.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
 
@@ -27,18 +28,17 @@ let cameFrom = null;
 /** Somebody typed or chose something since it opened. */
 const typed = ref(false);
 
-/** The ways out that nobody may have meant, or that take what was written with them. */
-function mayGo() {
-    return props.lightly || !(typed.value || props.holds) || window.confirm(t('legal.letter.write.leave'));
-}
+/** What was written goes with it, or nothing was. */
+const isLight = () => props.lightly || !(typed.value || props.holds);
 
-function goAway() {
-    if (mayGo()) emit('close');
+/** The ways out that nobody may have meant. */
+async function goAway() {
+    if (isLight() || await askToLeave(props.title)) emit('close');
 }
 
 /** A press beside it is more often a slip than a wish, so what is written is not even asked about. */
 function pressedBeside() {
-    if (props.lightly || !(typed.value || props.holds)) emit('close');
+    if (isLight()) emit('close');
 }
 
 // One press closes one dialog. The one above is already gone when the next one hears of the same press.
