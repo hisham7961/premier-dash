@@ -33,6 +33,16 @@ String versionSays(BuildContext context, Json one) {
   });
 }
 
+/// Who made a version, or null where the office did it itself.
+String? makerOf(BuildContext context, Json one) => switch (mapOrNull(one['made_by'])) {
+  final by? => isolated(inLanguage(Strings.of(context), by['name'], by['name_ar']) ?? ''),
+  null => null,
+};
+
+/// Why there is a version: "An employee began to work".
+String reasonOf(BuildContext context, Json one) =>
+    inLanguage(Strings.of(context), one['text'], one['text_ar']) ?? '';
+
 String sizeOfVersion(BuildContext context, Json one) {
   final strings = Strings.of(context);
   String many(String key, String of) {
