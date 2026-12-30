@@ -10,6 +10,9 @@ export default {
     verdicts: { right: 'It was right', false_alarm: 'It was a false alarm', known: 'We knew it already', not_worth_it: 'It is so, and not worth it here' },
     acts: { none: 'You can read this page. Taking part in the work needs the permission to prepare strategy.' },
     guardians: {
+        looked: 'last looked {at}', looksAgain: 'looks again {at}', dataUpTo: 'data up to {at}', nowLine: 'now', openFirst: 'Open this incident', thenBegin: 'After it',
+        withIt: { one: 'One other may follow from it', other: '{n} others may follow from it' }, notWatching: 'Not watching now',
+        sourcesRead: { one: 'One is up to date, read on {at}.', other: '{n} are up to date, read on {at}.' }, knownFrom: 'Known since {day}.',
         subtitle: 'What is watched over in this company. The guardians look at their set times and after new data are read, and not from minute to minute.',
         now: 'Now',
         open: 'Open incidents',
@@ -52,6 +55,9 @@ export default {
         noSources: 'It is told after the first look.',
     },
     guardian: {
+        runsKept: { one: 'One look, why it looked, over which days and what it found', other: '{n} looks, why each looked, over which days and what it found' }, versionsKept: { one: 'One earlier setting', other: '{n} earlier settings' },
+        looksSoFar: 'Its looks so far', looksCount: { one: 'one look, a dot for each finding', other: '{n} looks, a dot for each finding' }, overDays: 'over {days}', questionsWithheld: 'You may not see the figures these questions rest on.',
+        lastWas: 'The last look: {why}.', turnItOn: 'Turn it on', tellsWhom: 'It tells from {from} on: {who}.', watchesMore: 'Days compared, sensitivity, limits of its own',
         missing: 'There is no such guardian',
         missingBody: 'All guardians stand on the page of the guardians.',
         settingsBody: 'This holds at once.',
