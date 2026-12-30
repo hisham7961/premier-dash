@@ -256,7 +256,7 @@ void main() {
       // The day is still missing, so nothing was sent.
       expect(_sent(screen), isEmpty);
       await screen.tap('By');
-      await tester.tap(find.text('OK').last);
+      await tester.tap(find.text('Take this day').last);
       await screen.settle();
       await screen.tap('Make the draft');
 
@@ -302,7 +302,7 @@ void main() {
       await screen.tap('Grow to so many times');
       await screen.enter('How much', '٢٫٥');
       await screen.tap('By');
-      await tester.tap(find.text('OK').last);
+      await tester.tap(find.text('Take this day').last);
       await screen.settle();
       await screen.tap('Make the draft');
       // Cash is known by the day only: the span has to be chosen again.
@@ -669,7 +669,7 @@ void main() {
       await screen.tap('State');
       await screen.tap('Held up');
       await screen.tap('Day');
-      await tester.tap(find.text('OK').last);
+      await tester.tap(find.text('Take this day').last);
       await screen.settle();
       await screen.tap('Note it');
       expect(_sent(screen), isEmpty);

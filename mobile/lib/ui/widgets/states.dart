@@ -566,7 +566,10 @@ class PanelSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final children = [if (panel) Shape.figure(), if (rows > 0) Shape.rows(rows)];
+    final children = [
+      if (panel) const LeadShape(hasDrawing: false),
+      if (rows > 0) Shape.rows(rows),
+    ];
     final shapes = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

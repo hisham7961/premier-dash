@@ -632,7 +632,7 @@ void main() {
       await screen.tap('An offer somebody made');
       await screen.enter('Where it comes from', 'A print shop');
       await screen.tap('Day of the offer or the assumption');
-      await screen.tap('OK');
+      await screen.tap('Take this day');
       await screen.tap('Save the cost');
 
       final body = _of(_sent(screen).single.body);

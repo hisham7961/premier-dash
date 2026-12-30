@@ -212,7 +212,7 @@ function finished() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.audit.view.periods')" :subtitle="t('legal.audit.law.leadNote')" whose :within="{ label: t('legal.audit.law.runs') }">
+  <LegalPage :title="t('legal.audit.view.periods')" :purpose="t('legal.audit.law.leadNote')" whose :within="{ label: t('legal.audit.law.runs') }">
     <RecordState :resource="resource" :title="t('legal.audit.law.notHere')" :body="t('legal.audit.law.notHereBody')">
       <StillGoing
         v-if="unfinished"

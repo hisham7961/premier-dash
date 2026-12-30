@@ -182,6 +182,11 @@
       "page": "^FinanceScreen$",
       "what": "^\"(?:غير )?شامل الضريبة\" is |^\"1 ديسمبر 2026|^GET /(?:dashboard|sales|inventory)\\?.*currency=AED",
       "why": "The sheet of company, days, currency and tax is one shape on every page, and the places behind the page wait with their questions until the reader comes back to them."
+    },
+    {
+      "page": "^consolidation/VersionsScreen$",
+      "what": "أعدّه |بتّ فيه|^شركات المجموعة وطريقة|هيكل المجموعة الإصدار|\"سارٍ من\"",
+      "why": "The version in force leads with its number, the day it holds from and who decided it. Who prepared it and the days of both stand on the page of that version, which a press on the lead opens; the list below names them for the versions before it."
     }
   ]
 }

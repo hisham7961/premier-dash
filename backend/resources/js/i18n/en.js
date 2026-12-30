@@ -7792,6 +7792,7 @@ export default {
             versionSince: 'Version {version}, the law from {date}',
             planned: 'This company is only planned',
             plannedBody: 'The law asks nothing of it until it is registered.',
+            nothingKnown: 'Nothing known yet',
             notGone: 'Nobody has gone through this company yet',
             notGoneBody: 'It is gone through every night, and when a fact, a rule or a text behind it changes. Until then nothing is known about what it owes.',
             noneFound: 'No rule here puts a duty on it',

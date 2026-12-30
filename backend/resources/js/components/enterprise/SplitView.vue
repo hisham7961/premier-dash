@@ -77,7 +77,7 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
       <Piece as="section" hue="ink" class="split__record" :grips="grips" :cuts="openable(row.link) ? { te: [60, 60] } : {}" aria-live="polite">
         <p class="split__kind"><StatusChip v-if="row.cells[STATE]" :tone="chipOf(row.cells[STATE].tone)" :label="words(row.cells[STATE])" /><DaysAway v-if="SINCE && row.cells[SINCE]" :on="row.cells[SINCE]" /></p>
         <div class="split__under">
-          <h3 id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></h3>
+          <component :is="tight ? 'h2' : 'h3'" id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></component>
           <p v-if="row.cells[WHY]" class="split__why">{{ words(row.cells[WHY]) }}</p>
           <dl class="split__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ fact.value ?? t('enterprise.ground.notKnown') }}</dd></div></dl>
           <DayLine v-if="days.length > 1" class="split__days" :chosen="row.key" :items="days" :label="words(now.title)" :today="t('range.today')" :write="away" :height="140" @choose="chosen = $event" />

@@ -44,10 +44,12 @@ class EnterpriseDesk extends CenterDesk {
     ...?more,
   });
 
-  /// The address of an act on what is seen. The door of the center reads whose it is from the address and
-  /// never from what is sent, so the companies stand there.
-  String actAt(String path) =>
-      companies.isEmpty ? at(path) : '${at(path)}?companies=${companies.join(',')}';
+  /// The address of something done at this desk. The server reads which companies a view is seen for out of the
+  /// address and never out of what is sent, of a file of it as of the view itself.
+  @override
+  String doing(String path) => _isSeen(path) && companies.isNotEmpty
+      ? '${at(path)}?companies=${companies.join(',')}'
+      : at(path);
 
   @override
   String toString() => '/enterprise/${companies.join(',')}?$view';

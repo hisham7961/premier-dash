@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
 import { formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -41,7 +42,7 @@ const rows = computed(() => props.grid.severities.map((severity) => ({
     cells: across.value.map(({ key, label }) => ({ key, label, cell: props.grid.cells.find((one) => one.severity === severity && one.axis === key) ?? null })),
 })).filter(({ severity, cells }) => severity !== 'none' || cells.some(({ cell }) => cell)));
 
-const said = (row, label, cell) => [row.label, label, count(cell.count), ...remarks(cell)].join(', ');
+const said = (row, label, cell) => inOneLine([row.label, label, count(cell.count), ...remarks(cell)], locale.value);
 
 const columns = computed(() => [
     { key: 'where', label: `${t('legal.risk.severityLabel')} / ${t('legal.risk.likelihoodLabel')}`, primary: true },

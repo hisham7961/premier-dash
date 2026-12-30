@@ -73,7 +73,7 @@ const day = computed(() => (props.on ? t('legal.place.onDay', { date: formatDate
 
 <template>
   <Sheet v-if="contested.length > 0" class="contested" :title="t('legal.law.contested')"><SheetPart><RuleLines :rules="contested" /></SheetPart></Sheet>
-  <ListAndReading v-if="rows.length > 0" v-model:chosen="chosen" :items="rows" :key-of="(row) => row.key" :label="t('legal.place.bySubject')" :name-of="(row) => row.title">
+  <div v-if="rows.length > 0" class="law"><ListAndReading v-model:chosen="chosen" :items="rows" :key-of="(row) => row.key" :label="t('legal.place.bySubject')" :name-of="(row) => row.title">
     <template #item="{ item }">
       <span class="one">
         <b class="one__name">{{ item.title }}</b>
@@ -99,10 +99,12 @@ const day = computed(() => (props.on ? t('legal.place.onDay', { date: formatDate
       </Sheet>
       <LawAround class="above" :places="above" />
     </template>
-  </ListAndReading>
+  </ListAndReading></div>
 </template>
 
 <style scoped>
+/* A subject is one line: all of them are seen beside the one that is read. */
+@media (min-width: 900px) { .law { --both-row: 48px; } }
 .contested { margin-block-end: var(--space-2); }
 .one { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; align-items: center; gap: var(--space-1) var(--space-3); inline-size: 100%; text-align: start; }
 .one__name { font-size: var(--type-2); font-weight: var(--weight-name); }

@@ -224,9 +224,8 @@ void main() {
 
     await page.tap('Try it');
     final sent = page.asked.lastWhere((one) => one.method == 'POST');
-    // The door of the center reads whose it is from the address alone.
-    expect(sent.query['companies'], '1');
-    expect((sent.body! as Map).keys, isNot(contains('companies')));
+    expect((sent.body! as Map)['companies'], '1');
+    expect(sent.query['companies'], '1', reason: 'the server reads them out of the address');
     for (final words in ['Three cases', 'Left after advertising', 'Keep it', 'Version 1.']) {
       expect(page.says(words), isTrue, reason: words);
     }

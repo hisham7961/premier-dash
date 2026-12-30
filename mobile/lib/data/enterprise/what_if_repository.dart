@@ -120,6 +120,9 @@ class WhatIfModelsRepository {
 
   final EnterpriseDesk _desk;
 
+  /// An act names its companies in what is sent as well as in its address.
+  Json _named([Json? body]) => {'companies': _desk.companies.join(','), ...?body};
+
   Future<Json> _told(Future<Map<String, dynamic>> answer) async => mapOf((await answer)['data']);
 
   /// The questions there are for this reader, and what was kept.
@@ -129,9 +132,9 @@ class WhatIfModelsRepository {
       _told(_desk.read('$_at/models/$model', asked));
 
   Future<Json> run(String model, Json body) =>
-      _told(_desk.api.post(_desk.actAt('$_at/models/$model/run'), body: body));
+      _told(_desk.post('$_at/models/$model/run', _named(body)));
 
-  Future<Json> keep(Json body) => _told(_desk.api.post(_desk.actAt('$_at/scenarios'), body: body));
+  Future<Json> keep(Json body) => _told(_desk.post('$_at/scenarios', _named(body)));
 
   Future<Json> scenario(int id) => _told(_desk.read('$_at/scenarios/$id'));
 
@@ -139,12 +142,10 @@ class WhatIfModelsRepository {
       _told(_desk.read('$_at/scenarios/compare', {'ids': ids.toList()}));
 
   /// Says whether the same comes out of what was kept.
-  Future<Json> again(int id) =>
-      _told(_desk.api.post(_desk.actAt('$_at/scenarios/$id/again'), body: const {}));
+  Future<Json> again(int id) => _told(_desk.post('$_at/scenarios/$id/again', _named()));
 
   Future<void> ask(int id, int company) =>
-      _desk.api.post(_desk.actAt('$_at/scenarios/$id/board'), body: {'company': company});
+      _desk.post('$_at/scenarios/$id/board', _named({'company': company}));
 
-  Future<void> forget(int id) =>
-      _desk.api.delete(_desk.actAt('$_at/scenarios/$id'), body: const {});
+  Future<void> forget(int id) => _desk.delete('$_at/scenarios/$id', _named());
 }

@@ -562,11 +562,12 @@ class DayField extends StatelessWidget {
       orElse: () => first,
     );
 
-    final day = await showDatePicker(
-      context: context,
-      initialDate: opened,
-      firstDate: first,
-      lastDate: last,
+    final day = await pickDay(
+      context,
+      title: label,
+      opensOn: opened ?? first,
+      first: first,
+      last: last,
     );
 
     if (day != null) onChanged(isoDay(day));
