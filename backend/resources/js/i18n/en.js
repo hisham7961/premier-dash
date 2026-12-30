@@ -8990,6 +8990,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}, {new} of them new',
             findingAllNew: '{what}: {n}, all new',
+            allNew: 'All of it is new',
             nothing: 'Nothing found',
             notYet: 'Not looked at yet',
             withheld: { one: '1 finding is withheld from you', other: '{n} findings are withheld from you' },

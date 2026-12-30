@@ -114,7 +114,7 @@ const close = (fault) => props.actions.ask({
 
 <template>
   <ResourceState :resource="controls" :rows="4">
-    <Gripping form="step" :wide="7" :rows="[180, 130]">
+    <Gripping form="step" :wide="7" :rows="[180, 130]" stacked>
       <template #lead="{ grips }">
         <Tile rank="lead" :title="t(leads)" :wide="12" :grips="grips">
           <template v-if="rows.length === 0">
@@ -241,11 +241,11 @@ const close = (fault) => props.actions.ask({
 .block { display: block; }
 .bad { font-weight: var(--weight-name); color: var(--critical); }
 /* A lane for each check, its tests in the order of their days. */
-.lanes { display: grid; gap: var(--space-4); margin: auto 0 0; padding: var(--space-5) 0 0; list-style: none; }
-.lanes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
+.lanes { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(min-content, 1fr); gap: var(--space-4); margin: 0; padding: var(--space-5) 0 0; list-style: none; }
+.lanes li { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: baseline; }
 .lanes__name { font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); color: var(--text); }
 .lanes__last { font-size: var(--type-1); color: var(--text-2); }
-.lanes__tests { grid-column: 1 / -1; grid-row: 2; display: flex; gap: var(--space-1); block-size: var(--space-7); }
+.lanes__tests { grid-column: 1 / -1; grid-row: 2; display: flex; align-self: stretch; gap: var(--space-1); min-block-size: var(--space-6); contain: size; }
 .lanes__tests > * { flex: 1 1 0; block-size: 100%; }
 .name { font-weight: var(--weight-name); }
 .all { padding-block-end: var(--space-3); }

@@ -102,7 +102,7 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
     <p v-else-if="paper.readings.length === 0 && !paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.nothing') }}</p>
     <template v-else>
       <p v-if="waiting.length === 0 && !paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.allDone') }}</p>
-      <ReadList v-else-if="waiting.length > 0">
+      <ReadList v-else-if="waiting.length > 0" class="read">
         <ReadRow v-for="one in waiting" :key="named(one)" :name="said(one, locale)" :passage="one">
           <template v-if="one.value !== null" #value>
             <MoneyText v-if="fieldOf(one)?.type === 'amount'" :value="one.value.amount" :currency="one.value.currency" />
@@ -121,7 +121,7 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
       <p v-if="paper.amounts_withheld" class="quiet">{{ t('legal.compliance.paperRead.amountsWithheld', { n: formatNumber(paper.amounts_withheld, { locale }) }) }}</p>
 
       <FoldedPart v-if="settled.length > 0" class="settled" :label="t('legal.compliance.paperRead.settled', { n: formatNumber(settled.length, { locale }) })">
-        <ReadList>
+        <ReadList class="read">
           <ReadRow v-for="one in settled" :key="named(one)" :name="said(one, locale)" :passage="one">
             <template #marks><StatusChip :tone="TONES[one.state]" :label="t(`legal.compliance.paperRead.state.${one.state}`)" /></template>
             <template v-if="one.value !== null" #value>
@@ -145,6 +145,8 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 </template>
 
 <style scoped>
+/* The clauses lie on the sheet itself. */
+.read { padding-block: 0; background: none; }
 .quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .settled { margin-block-start: var(--space-2); }

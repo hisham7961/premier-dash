@@ -9485,6 +9485,7 @@ export default {
             finding: '{what}: {n}',
             findingNew: '{what}: {n}، منها {new} جديدة',
             findingAllNew: '{what}: {n}، كلها جديدة',
+            allNew: 'كل ما وُجد جديد',
             nothing: 'لم يُعثر على شيء',
             notYet: 'لم يُفحص بعد',
             withheld: { one: 'نتيجة واحدة محجوبة عنك', two: 'نتيجتان محجوبتان عنك', few: '{n} نتائج محجوبة عنك', many: '{n} نتيجة محجوبة عنك', other: '{n} نتيجة محجوبة عنك' },

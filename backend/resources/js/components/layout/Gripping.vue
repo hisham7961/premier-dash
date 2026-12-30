@@ -29,6 +29,8 @@ const props = defineProps({
     besideFirst: Boolean,
     /** In a `bay`: the pieces under the lead are as wide as each other, where the first has no more to say than the next. */
     even: Boolean,
+    /** In a `step`: what stands under the piece beside the lead lies one over the other, where neither fills half of that width. */
+    stacked: Boolean,
     /** The least height of each row. */
     rows: { type: Array, default: () => [200, 208] },
 });
@@ -49,7 +51,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </script>
 
 <template>
-  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="$slots.beside ? LEAD[form]() : {}" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
@@ -95,6 +97,8 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 .is-gripping.gripping--step > .gripping__others { grid-column: calc(var(--lead-wide) + 1) / -1; grid-row: 2; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
 .is-gripping.gripping--step > .gripping__others > :deep(:first-child:nth-last-child(2)) { grid-column: span 3 !important; }
 .is-gripping.gripping--step > .gripping__others > :deep(:last-child:nth-child(2)) { grid-column: span 2 !important; }
+.is-gripping.gripping--step.gripping--stacked > .gripping__others { grid-auto-flow: row; }
+.is-gripping.gripping--step.gripping--stacked > .gripping__others > :deep(:nth-child(n)) { grid-column: auto !important; }
 
 .is-gripping.gripping--step:not(:has(> .gripping__beside)) > .gripping__others { grid-column: 1 / -1; }
 

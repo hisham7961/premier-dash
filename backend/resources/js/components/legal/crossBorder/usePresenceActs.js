@@ -46,8 +46,10 @@ export function usePresenceActs(dialog, entity) {
         end: (presence) => dated.end((body) => api.endPresence(entity.value, presence.id, body), presence.says),
         refuse: (presence) => dated.refuse(presence, (body) => api.endPresence(entity.value, presence.id, body), presence.says),
 
-        askConclusion: (answer) => dialog.ask({
+        /** @param {string} country the name of the country the answer is about, which lies under the window */
+        askConclusion: (answer, country) => dialog.ask({
             title: t('legal.crossBorder.presence.askConclusion'),
+            about: country,
             body: t('legal.crossBorder.presence.askConclusionIntro'),
             action: t('legal.shared.ask'),
             fields: words(),
@@ -56,11 +58,12 @@ export function usePresenceActs(dialog, entity) {
         }),
 
         /* The approval is for certain words, so those are the ones recorded and nobody types them again. */
-        conclude: (answer) => {
+        conclude: (answer, country) => {
             const { id, asked } = answer.approval;
 
             return dialog.ask({
                 title: t('legal.crossBorder.presence.conclude'),
+                about: country,
                 body: t('legal.crossBorder.presence.concludeIntro', { what: t(`legal.crossBorder.presence.conclusion.${asked.conclusion}`), why: asWritten(asked.why) }),
                 action: t('legal.crossBorder.presence.conclude'),
                 send: () => api.conclude(entity.value, answer.id, { ...asked, approval_id: id }),

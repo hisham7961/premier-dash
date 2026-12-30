@@ -88,7 +88,7 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
             <Tile :hue="hueOf(row)" :title="inLocale(row.jurisdiction, 'name', locale)" :wide="12" :grips="grips">
               <AnswerBlock class="verdict" question="permanent_establishment" :answer="row.answer" bare>
                 <div v-if="!row.answer.conclusion" class="step">
-                  <ApprovalStep :approval="row.answer.approval ?? null" :may="mayConclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(row.answer)" @carry-out="acts.conclude(row.answer)" />
+                  <ApprovalStep :approval="row.answer.approval ?? null" :may="mayConclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(row.answer, inLocale(row.jurisdiction, 'name', locale))" @carry-out="acts.conclude(row.answer, inLocale(row.jurisdiction, 'name', locale))" />
                 </div>
               </AnswerBlock>
               <p v-if="mayWrite" class="again">
@@ -107,7 +107,7 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
             </Tile>
           </template>
         </Gripping>
-        <DutyList v-if="row.obligations.length > 0" :duties="row.obligations" />
+        <Tile v-if="row.obligations.length > 0" class="duties" :wide="12" :title="t('legal.crossBorder.presence.duties')"><DutyList :duties="row.obligations" placed /></Tile>
       </section>
 
       <Sheet v-if="meta.proposals.length > 0">
@@ -127,6 +127,8 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
 .lead .count { font-size: var(--type-7); line-height: var(--leading-tight); color: var(--text); }
 .record { margin-inline-start: auto; }
 .country { display: grid; gap: var(--space-3); }
+.duties { --table-inset: 0px; --table-ground: transparent; }
+.duties :deep(.findings) { margin-block: calc(-1 * var(--space-3)); }
 .step { margin-block-start: var(--space-4); }
 .again { margin: auto 0 0; padding-block-start: var(--space-5); }
 .files { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
