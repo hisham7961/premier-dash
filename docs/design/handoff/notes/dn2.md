@@ -68,3 +68,4 @@ Stands (part 9): `file` (its own lines as strokes, `FileLines` over `marks/Strok
 - A tile asks for twelve columns: tiles under each other stand in a flex column, for a grid of one column would make twelve of it.
 - Moved on purpose: the state and "Take it back" left the bar for the piece beside the lead; "Brought", "Taken in", "Taken back", "Why" are its course; "Good to know" stands under it; a column that says the same on every line or nothing on any is no column; "It adds up" is the whole thread and is said for whoever hears; the suffix "The same for every line" of a field is the name of its part; "Add a meaning" is a plus; the words of a column are explained under it; "What a line is" can be chosen with the columns in sight.
 - The runs before are fetched by `told.sh` and none is worked through; 52749571010 and 52760814666 had not answered yet.
+- RUN 52766763534: file. Not read yet, nor the eight before it.
