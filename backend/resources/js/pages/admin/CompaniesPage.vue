@@ -4,7 +4,7 @@
  *
  * These records come from Odoo and are never written back. What can be changed here is a display
  * name, an accent colour, the order they appear in, and whether a company appears at all. The
- * line under the count says so, because whoever looks at a form reasonably assumes it saves to
+ * line under the drawing says so, because whoever looks at a form reasonably assumes it saves to
  * the system of record.
  *
  * What leads is which Odoo account feeds which company: the account at the start, a stream in the company's own colour, and at its
@@ -169,7 +169,7 @@ onMounted(load);
 
         <StateBlock v-else-if="!data" state="loading" :rows="3" />
         <template v-else>
-            <Gripping form="step" :wide="8" :rows="[200, 190]">
+            <Gripping form="step" :wide="8" :rows="[300]">
                 <!-- A drawing for each account, so that a company never appears above another's. -->
                 <template #lead="{ grips }">
                     <div class="accounts">
@@ -188,12 +188,13 @@ onMounted(load);
                 <template #beside="{ grips }">
                     <Tile hue="teal" :title="t('admin.companies.lastRead')" :wide="12" :grips="grips">
                         <p class="last"><bdi>{{ lastRead ? day(lastRead) : t('admin.sync.never_synced') }}</bdi></p>
-                        <p class="says">{{ t('admin.companies.fromOdoo') }}</p>
+                        <!-- What money their books are in, which decides what may be added to what. -->
+                        <div class="books">
+                            <h3 class="books__name">{{ t('admin.companies.currencies') }}</h3>
+                            <ul class="moneys"><li v-for="money in moneys" :key="money.code"><b>{{ money.code }}</b><span>{{ tn('admin.companies.inAccount', money.held) }}</span></li></ul>
+                        </div>
                     </Tile>
                 </template>
-                <Tile hue="azure" :title="t('admin.companies.currencies')" :wide="12">
-                    <ul class="moneys"><li v-for="money in moneys" :key="money.code"><b>{{ money.code }}</b><span>{{ tn('admin.companies.inAccount', money.held) }}</span></li></ul>
-                </Tile>
             </Gripping>
             <NoteLine :notes="[hidden > 0 ? tn('admin.companies.outOf', hidden) : null, t('admin.companies.readOnlyNote')].filter(Boolean)" />
         </template>
@@ -235,8 +236,9 @@ onMounted(load);
 .company__about, .company__standing { font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .company__about { color: var(--text-3); }
 .company__standing { color: var(--warning-text); }
-.last { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
-.says { margin: var(--space-2) 0 0; color: var(--text-2); line-height: var(--leading-body); }
+.last { margin: 0 0 var(--space-5); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.books { display: grid; gap: var(--space-2); margin-block-start: auto; }
+.books__name { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .moneys { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .moneys li { display: grid; }
 .moneys b { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
