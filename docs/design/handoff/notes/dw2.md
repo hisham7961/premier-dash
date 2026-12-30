@@ -86,4 +86,6 @@
 
 **Settled.** Every GET of `knowledge` is written into the log of reading: a page of the memory asks for nothing twice, and what waits only where the counts say so. Whose a thing is stands over its rows (`KnowledgeRow placed`), and that a person said it once under the list.
 
+**Proof.** 52862220943 holds `memory`; not read.
+
 **Left.** `memoryItem`, `preferences` (its window that takes back a wish still names none), `publicKnowledge`, `governance`: untouched. What an employee is told (`part=preview`) was not looked at with an answer in it. Proofs 52850622980 (quality) and 52856827936 (models, advice) are not read.
