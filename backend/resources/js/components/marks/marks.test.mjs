@@ -35,7 +35,7 @@ const MARKS = {
     Units: { percent: '403.2', label: '403%' },
     NearField: { items: ['94.6', null, '0'].map((fit, key) => ({ key, name: key === 1 ? LONG : `Shop ${key}`, fit, hue: 'coral', kind: 'Direct', to: null, moved: key === 0 })), label, us: 'Us', unknown: 'Not worked out' },
     ValueCourse: { steps: [1, 2].map((n) => ({ at: Date.UTC(2026, n, 1), value: 10 - n, says: `${10 - n} KWD` })), until: Date.UTC(2026, 3, 1), label, days: ['Feb 1', 'Apr 1', 'Today'] },
-    StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
+    GateLine: { effect: 'held', solid: false }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };
 /** The fills, which are no drawing. */
 const HELPERS = ['Stretch', 'Textures'];
@@ -84,6 +84,20 @@ test('the dots of a whole are a hundred, and the rest goes to the largest rest',
     assert.equal(page.every().filter(({ tag }) => tag === 'circle').length, 100);
     assert.equal(page.marks('off').length, 0);
     page.close();
+});
+
+test('a line at a gate has its own form for each way it can end, and is open where nothing holds yet', async () => {
+    const forms = [];
+    for (const effect of ['proceeded', 'released', 'warned', 'held', 'blocked']) {
+        for (const solid of [true, false]) {
+            const page = await show(await part('GateLine'), { effect, solid });
+            const [gate] = page.every().filter(({ props }) => /\bgate--/.test(props?.class ?? ''));
+            assert.equal(gate.props.class.includes('gate--open'), !solid, effect);
+            forms.push(gate.props.class);
+            page.close();
+        }
+    }
+    assert.equal(new Set(forms).size, 10);
 });
 
 test('a name turns whole, or is left out whole', () => {
