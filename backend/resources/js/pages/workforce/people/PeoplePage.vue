@@ -34,7 +34,7 @@ const { dialog, takeIn } = usePeopleActs(() => read.load());
     <ResourceState :resource="read" :rows="5">
       <LeadArea :form="past || isAlike ? null : 'step'" :label="past ? word('former') : t('workforce.people.pages.people')" :metric="{ value: people.length, state: 'ok' }" kind="count">
         <template #acts><UiButton size="sm" :aria-pressed="past" @click="past = !past">{{ word('past') }}</UiButton></template>
-        <p v-if="people.length === 0" class="none">{{ word('none') }}</p>
+        <p v-if="people.length === 0" class="none">{{ past ? t('workforce.people.organisation.formerNone') : word('none') }}</p>
         <ColleagueWall v-else :people="people" :past="past" />
         <p v-if="!past && isAlike && people.length > 0" class="alike">{{ word('stands') }} <StandingMark :one="people[0]" /></p>
         <template v-if="!past && !isAlike" #beside="{ grips }"><StandingNow :people="people" :grips="grips" /></template>
