@@ -956,8 +956,8 @@ export default {
             addWord: 'اكتب واحداً ثم اضغط Enter',
             addAnother: 'إضافة آخر',
             change: 'تغيير',
+            held: 'مكتوب سابقاً: {names}.',
             rest: 'يمكن إضافتها: {names}',
-            restHeld: 'وفي هذا النموذج أيضاً: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
             needed: 'ما زال مطلوباً: {fields}.',
             unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',
@@ -11514,6 +11514,7 @@ export default {
                     received: 'المقبوض من خارج {country}',
                     paid: 'المدفوع إلى خارج {country}',
                 },
+                otherParty: 'الطرف الآخر',
                 leadAbroad: {
                     sales: 'المبيعات في الخارج',
                     received: 'المقبوض من الخارج',

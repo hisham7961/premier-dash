@@ -13,7 +13,7 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import StatusChip from '../../../components/StatusChip.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { DECISION_TONES, isUnderWay, sessionAt, SESSION_STATES, SESSION_TONES, titleOf } from '../../../lib/strategy/board.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -42,8 +42,11 @@ const lenses = computed(() => [{ key: 'all', label: t('strategy.board.all') }, .
 const columns = computed(() => ['question', 'state', 'why', 'called', 'decision'].map((key) => ({ key, label: word(key), primary: key === 'question', prose: key === 'question' })));
 const rows = computed(() => found.value.map((one) => ({
     id: one.id, one, question: titleOf(one.decision, locale.value), kind: sentenceOf(one.decision.kind_name, locale.value), state: sentenceOf(one.state_name, locale.value), why: sentenceOf(one.because_name, locale.value),
-    called: [asWritten(one.called_by?.name), formatDateTime(one.called_at, locale.value)].filter(Boolean).join(' '), decision: sentenceOf(one.decision.state_name, locale.value),
+    called: inOneLine([asWritten(one.called_by?.name), formatDateTime(one.called_at, locale.value)], locale.value), decision: sentenceOf(one.decision.state_name, locale.value),
 })));
+/** Of the meetings that lie here in full, those whose question nobody has settled yet. */
+const OPEN = ['open', 'draft', 'under_review', 'awaiting_approval', 'reopened'];
+const unsettled = computed(() => (list.meta.value?.last_page === 1 ? { hue: 'amber', label: word('unsettled'), held: found.value.filter((one) => OPEN.includes(one.decision.state)).length } : null));
 const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
 </script>
 
@@ -53,7 +56,7 @@ const grid = useTellApart(columns, rows, { keep: ['question', 'called'] });
       <OpenableLink class="way" to="/strategy/decisions?view=decisions">{{ word('toDecisions') }}</OpenableLink>
       <UiButton v-if="mayPrepare" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.board.form.begin') }}</UiButton>
     </template>
-    <CenterRegister :label="word('list')" :list="list" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">
+    <CenterRegister :label="word('list')" :list="list" :exception="unsettled" :notes="[word('listNote'), ...grid.notes]" :lenses="lenses" :on="filters.state || 'all'" @lens="set({ state: $event === 'all' ? '' : $event })">
       <NothingYet v-if="rows.length === 0" :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')">
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.board.showAll') }}</UiButton>
       </NothingYet>

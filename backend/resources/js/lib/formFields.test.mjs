@@ -61,6 +61,16 @@ test('what a record holds is shown in its box, and a box emptied is taken away r
     assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
 });
 
+test('a stored figure is read in its box as it is read on a page, and goes back as it came where nobody touched it', () => {
+    const asked = [{ key: 'low', type: 'number' }, { key: 'high', type: 'number' }, { key: 'rate', type: 'percent' }, { key: 'days', type: 'number' }, { key: 'code', type: 'code' }];
+    const held = { low: '18.000000', high: '22.500000', rate: '4.0000', days: 100, code: '1.10' };
+    const values = openWith(asked, held);
+    assert.deepEqual(values, { low: '18', high: '22.5', rate: '4', days: 100, code: '1.10' });
+    assert.deepEqual(sendable(asked, values, held), { low: '18.000000', high: '22.500000', rate: '4.0000', days: '100', code: '1.10' });
+    assert.deepEqual(sendable(asked, { ...values, low: '19', rate: '' }, held), { low: '19', high: '22.500000', rate: null, days: '100', code: '1.10' });
+    assert.deepEqual([openWith(asked, { low: '0.000' }).low, openWith(asked, { low: '-0.50' }).low, openWith(asked, { low: '1,5' }).low], ['0', '-0.5', '1,5']);
+});
+
 test('a record that was picked is sent as the server named it, and one let go is taken away', () => {
     const asked = [{ key: 'party_id', type: 'pick', search: async () => [{ value: 7, label: 'Example Trading' }] }];
     const values = openWith(asked);
@@ -141,18 +151,4 @@ test('what a row is known by goes back as it was read, and is not a row by itsel
     const values = openWith(fields, { themes: [{ key: 'north', name: 'North' }, { key: 'south', name: 'South' }] });
     values.themes[1].name = '';
     assert.deepEqual(sendable(fields, values, {}), { themes: [{ key: 'north', name: 'North' }] });
-});
-
-test('a rate stands in its box as it is read, and goes back as it was stored unless somebody changed it', () => {
-    const rates = [{ key: 'low', type: 'percent' }, { key: 'high', type: 'percent' }, { key: 'factor', type: 'number' }, { key: 'amount', type: 'number' }, { key: 'days', type: 'number' }];
-    const held = { low: '18.000000', high: '26.500000', factor: '0.075000', amount: '1250.500', days: 30 };
-    const values = openWith(rates, held);
-
-    assert.deepEqual(values, { low: '18', high: '26.5', factor: '0.075', amount: '1250.500', days: 30 });
-    assert.deepEqual(sendable(rates, values, held), { ...held, days: '30' });
-
-    values.low = '18.5';
-    assert.equal(sendable(rates, values, held).low, '18.5');
-    assert.equal(openWith(rates, { low: '100.00' }).low, '100');
-    assert.equal(openWith(rates, { low: '0.0000' }).low, '0');
 });

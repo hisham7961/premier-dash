@@ -184,7 +184,7 @@ test('the list says what each scenario is about, where, and whether it became th
         scenario({ id: 9, name: 'Moving the order desk', scenario_type: 'relocation', scenario_type_label: 'Moving sales between companies', is_about_a_prospect: false, places: Object.values(places), runnable: false, is_mine: false, author: 'Mariam' }),
     ], meta: {} } }));
 
-    assert.match(text, /Six people in Dubai ?Hiring people( ?\d[^\n]*)?\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
+    assert.match(text, /Six people in Dubai ?Hiring people\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
     assert.match(text, /Dividend of the year ?Paying a dividend\n?First Trading Company W\.L\.L\. ?Kuwait\n?Adopted as the plan\n?Not yet/);
     assert.match(text, /A strong year ?Selling more\n?The companies in view ?Kuwait/);
     assert.match(text, /Moving the order desk ?Moving sales between companies\n?Kuwait, United Arab Emirates ?Written by Mariam\n?Cannot be worked out\n?Dec 21, 2026/);

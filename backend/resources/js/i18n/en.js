@@ -839,8 +839,8 @@ export default {
             addWord: 'Type one and press Enter',
             addAnother: 'Add another',
             change: 'Change',
+            held: 'Written already: {names}.',
             rest: 'Can be added: {names}',
-            restHeld: 'Also in this form: {names}',
             typeToSearch: 'Type a name or a code',
             needed: 'Still needed: {fields}.',
             unchosen: 'Choose one from the list, or clear the box: {fields}.',
@@ -11013,6 +11013,7 @@ export default {
                     received: 'Received from outside {country}',
                     paid: 'Paid outside {country}',
                 },
+                otherParty: 'The other party',
                 leadAbroad: {
                     sales: 'Sold abroad',
                     received: 'Received from abroad',

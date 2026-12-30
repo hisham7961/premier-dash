@@ -70,6 +70,10 @@ const leadLabel = computed(() => (home.value
 
 const figures = computed(() => stripOf(parts.value, lead.value, say.value));
 
+/* Beside the first figure the others: those that have none for one and the same reason stand together over it. */
+const others = computed(() => [...Map.groupBy(figures.value.slice(1), ({ key, metric }) => (metric?.state === 'unavailable' ? unavailableText(metric, t, locale.value) : key))]
+    .map(([key, some]) => ({ ...some[0], key, label: formatList(some.map(({ label }) => label), locale.value) })));
+
 const books = computed(() => [
     { value: '', label: t('legal.crossBorder.dealing.allBooks') },
     ...(meta.value?.companies ?? []).map((company) => ({ value: company.id, label: company.name })),
@@ -162,8 +166,8 @@ const notes = computed(() => {
             <Tile hue="teal" :title="figures[0].label" :wide="12" :grips="grips">
               <p class="second"><FigureText class="big" :metric="figures[0].metric" reason /></p>
               <p v-if="figures[0].note" class="note">{{ figures[0].note }}</p>
-              <dl v-if="figures.length > 1" class="others">
-                <div v-for="one in figures.slice(1)" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureText :metric="one.metric" reason /><small v-if="one.note && one.note !== figures[0].note">{{ one.note }}</small></dd></div>
+              <dl v-if="others.length > 0" class="others">
+                <div v-for="one in others" :key="one.key"><dt>{{ one.label }}</dt><dd><FigureText :metric="one.metric" reason /><small v-if="one.note && one.note !== figures[0].note">{{ one.note }}</small></dd></div>
               </dl>
             </Tile>
           </template>

@@ -108,7 +108,7 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
       <span v-for="one in river.out" :key="one.key" class="river__name river__name--end" :class="lit(one.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${one.y + one.thick / 2}px` }" @pointerenter="enter(one.key)"><b dir="auto">{{ one.name }}</b><span class="num">{{ one.say }}</span><em v-if="one.note">{{ one.note }}</em></span>
       <span class="river__name river__name--end" :class="lit(goal.key)" :style="{ inlineSize: `${end - 10}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px` }"><b dir="auto">{{ goal.name }}</b><span class="num">{{ goal.say }}<small v-if="!showsMouth && goal.share">{{ goal.share }}</small></span><em v-if="!showsMouth && goal.of">{{ goal.of }}</em></span>
       <span v-for="gate in shownGates" :key="gate.key" class="river__at" :class="{ 'is-quiet': !isAll && near !== gate.key }" :style="{ insetInlineStart: `${gate.at.x + 16}px`, insetBlockStart: `${river.top + 13}px` }"><b>{{ gate.name }}</b><span class="num">{{ gate.say }}</span><em v-if="gate.note">{{ gate.note }}</em></span>
-      <span v-if="showsMouth" class="river__goal" :class="lit(goal.key)" :style="{ insetInlineStart: `${river.goal.x1 + 4}px`, inlineSize: `${river.xEnd + 10 - river.goal.x1}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px`, color: `var(--${goalHue}-on)`, '--big': `${Math.min(38, mouth * 0.29)}px` }"><span class="num">{{ goal.share }}</span><b>{{ goal.of ?? goal.nameIn ?? goal.name }}</b></span>
+      <span v-if="showsMouth" class="river__goal" :class="lit(goal.key)" :style="{ insetInlineStart: `${river.goal.x1 + 4}px`, inlineSize: `${river.xEnd + 10 - river.goal.x1}px`, insetBlockStart: `${river.goal.y + river.goal.thick / 2}px`, color: `var(--${goalHue}-on)`, '--big': mouth >= 100 ? 'var(--type-5)' : 'var(--type-4)' }"><span class="num">{{ goal.share }}</span><b>{{ goal.of ?? goal.nameIn ?? goal.name }}</b></span>
       <slot name="end" :river="river" />
     </template>
     <span class="sr-only" aria-live="polite">{{ told ? `${told.name}: ${told.say}` : '' }}</span>
@@ -134,14 +134,14 @@ const lit = (key) => (isAll.value || near.value === key || (props.sources.some((
 .river__name { translate: 0 -50%; font-size: var(--type-0); color: var(--text-2); }
 .river__name b { font-weight: var(--weight-word); overflow-wrap: break-word; }
 .river__name .num { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
-.river__name small { margin-inline-start: 7px; font-size: 0.8em; font-weight: var(--weight-word); color: var(--text-2); }
+.river__name small { margin-inline-start: var(--space-2); font-size: var(--type-0); font-weight: var(--weight-word); color: var(--text-2); }
 .river__name--start { inset-inline-start: 0; text-align: start; }
 .river__name--end { inset-inline-end: 0; text-align: start; }
 .river__at { color: var(--violet-on); font-size: var(--type-0); pointer-events: none; }
 .river__at b { font-weight: var(--weight-word); }
 .river__at .num { font-size: var(--type-4); font-weight: var(--weight-figure); }
 .river__goal { translate: 0 -50%; justify-items: center; text-align: center; pointer-events: none; }
-.river__goal .num { font-size: var(--big, 38px); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.river__goal .num { font-size: var(--big, var(--type-5)); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .river__goal b { margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-name); }
 /* What is not pointed at steps back in its drawing; its name goes quiet and can still be read. */
 :is(.river__name, .river__at).is-quiet, :is(.river__name, .river__at).is-quiet :is(.num, small) { color: var(--text-3); }

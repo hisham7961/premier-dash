@@ -4,7 +4,7 @@
  *
  * What decides comes first and is in sight. Where a form asks for more than a few things, the run of boxes at its end
  * that nobody has to fill waits behind one line that names them, open wherever one of them holds something but what it
- * always begins with (`start`, which that line says) or was not taken. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
+ * always begins with (`start`, which that line says) or was not taken. The line says apart which of them hold an answer already. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight.
  */
 import { computed, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
@@ -44,13 +44,14 @@ const parts = computed(() => {
 const restOf = () => parts.value[1]?.fields ?? [];
 /** Opened by what is held in it or was not taken, and by the reader. Nothing but the reader closes it. */
 const isUsual = (field) => field.start !== undefined && field.start !== null && String(values.value[field.key]) === String(field.start);
-/** Answers that stand already are not still to be added. */
-const holdsSome = restOf().some((field) => isFilled(field, values.value) && !isUsual(field));
-const isOpen = ref(holdsSome);
+const heldAtFirst = new Set(restOf().filter((field) => isFilled(field, values.value) && !isUsual(field)).map(({ key }) => key));
+const isOpen = ref(heldAtFirst.size > 0);
 watch(() => restOf().some((field) => props.errors[field.key]), (isWrong) => { if (isWrong) isOpen.value = true; });
 /** A box that begins with an answer says it beside its name, so that nobody has to open the rest to know it. */
 const beginsWith = (field) => (!isUsual(field) ? null : field.type === 'date' ? formatDate(field.start, locale.value) : optionsOf(field)?.find(({ value }) => String(value) === String(field.start))?.label ?? null);
-const named = (fields) => isolateFigures(t(holdsSome ? 'legal.form.restHeld' : 'legal.form.rest', { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }));
+const listed = (key, fields) => (fields.length === 0 ? [] : [isolateFigures(t(`legal.form.${key}`, { names: formatList(fields.map((field) => (beginsWith(field) ? `${field.label} (${beginsWith(field)})` : field.label)), locale.value) }))]);
+/** What is there already comes first, and then what may be added to it. */
+const named = (fields) => { const isHeld = (field) => heldAtFirst.has(field.key); return [...listed('held', fields.filter(isHeld)), ...listed('rest', fields.filter((field) => !isHeld(field)))].join(' '); };
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
 const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick', 'file'];

@@ -39,7 +39,7 @@ const rows = computed(() => [...Map.groupBy(props.missing, ({ what }) => what)].
 </script>
 
 <template>
-  <NeedsYou :yours="auth.can('tax.prepare_calculations') || auth.can('tax.manage_settings')" :title="t('legal.tax.missing.title')" :items="rows.slice(0, 1)" :nothing="t('legal.tax.missing.none')" :grips="grips">
+  <NeedsYou :hue="(auth.can('tax.prepare_calculations') || auth.can('tax.manage_settings')) ? 'lime' : 'graphite'" :title="t('legal.tax.missing.title')" :items="rows.slice(0, 1)" :nothing="t('legal.tax.missing.none')" :grips="grips">
     <template #first>
       <p v-for="line in rows[0].says" :key="line" class="says">{{ isolateFigures(line) }}</p>
       <ul v-if="rows.length > 1" class="also">

@@ -35,7 +35,7 @@ const wayTo = (path) => (path && opens(path) ? path : null);
 <template>
   <ul v-if="known.length > 0" class="lines">
     <li v-for="(line, at) in known" :key="line.key ?? line.id" :class="{ 'is-part': line.is_part }">
-      <bdi class="lines__name">{{ saidIn(line.called, locale) }}</bdi>
+      <span class="lines__name"><bdi>{{ saidIn(line.called, locale) }}</bdi></span>
       <span class="lines__figure"><FigureText :metric="line.amount" :kind="line.is_number ? 'count' : 'money'" /><small v-if="line.at_least && isAvailable(line.amount)">{{ t('legal.crossBorder.dealing.atLeast') }}</small></span>
       <AmountBar v-if="!line.is_number" class="lines__bar" :metric="line.amount" :most="most" :hue="hue" />
       <p v-if="isSaid(at)" class="lines__doubt">{{ isolateFigures(doubt(line)) }} <router-link v-if="wayTo(line.to_do?.path)" :to="line.to_do.path">{{ wayOut(line.to_do.path, t) }}</router-link></p>
@@ -62,8 +62,8 @@ small { display: block; font-size: var(--type-1); font-weight: var(--weight-text
 .lines__bar, .lines__doubt { grid-column: 1 / -1; }
 .is-part .lines__bar { block-size: 8px; }
 .lines__doubt { margin: 0; color: var(--text-2); }
-.missing { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); border: 1.5px dashed var(--hatch); border-radius: var(--corner-inner); }
-.lines + .missing { margin-block-start: var(--space-4); }
+.missing { display: grid; gap: var(--space-4); }
+.lines + .missing { padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 dt { font-weight: var(--weight-name); }
 dd { margin: 0; color: var(--text-2); }
 a { font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }

@@ -148,7 +148,7 @@ const facts = computed(() => [
           <RegistrationPlates v-if="rows.length > 0" :rows="rows" />
           <p v-if="file" class="act"><OpenableLink class="go" :to="file">{{ t('legal.taxRegister.record') }}</OpenableLink></p>
           <template #beside="{ grips }">
-            <NeedsYou :yours="auth.can('tax.manage_registrations')" :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
+            <NeedsYou :hue="auth.can('tax.manage_registrations') ? 'lime' : 'graphite'" :title="t('legal.taxRegister.findings.title')" :items="differences.slice(0, 1)" :nothing="nothing" :grips="grips">
               <template #acts="{ item }"><router-link v-if="item.settings && settings" class="go" :to="settings">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
             </NeedsYou>
           </template>
