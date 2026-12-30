@@ -1261,57 +1261,57 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/fetch/SaidOnPage` | part | components/strategy/fetch/SaidOnPage.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/fetch/WaysToTheWeb` | part | components/strategy/fetch/WaysToTheWeb.vue, on 2 pages |  |
 | rs··j | `part:strategy/fetch/WebRoads` | part | components/strategy/fetch/WebRoads.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/AheadBeside` | part | components/strategy/group/AheadBeside.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/AskedFor` | part | components/strategy/group/AskedFor.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CashCourse` | part | components/strategy/group/CashCourse.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CollaborationRecord` | part | components/strategy/group/CollaborationRecord.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CommonGround` | part | components/strategy/group/CommonGround.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/CompaniesBeside` | part | components/strategy/group/CompaniesBeside.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/CompaniesCounted` | part | components/strategy/group/CompaniesCounted.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CompaniesEarn` | part | components/strategy/group/CompaniesEarn.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CompaniesHealth` | part | components/strategy/group/CompaniesHealth.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CompaniesHold` | part | components/strategy/group/CompaniesHold.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/CompaniesWait` | part | components/strategy/group/CompaniesWait.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/AheadBeside` | part | components/strategy/group/AheadBeside.vue, on 2 pages |  |
+| rs··j | `part:strategy/group/AskedFor` | part | components/strategy/group/AskedFor.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CashCourse` | part | components/strategy/group/CashCourse.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CollaborationRecord` | part | components/strategy/group/CollaborationRecord.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CommonGround` | part | components/strategy/group/CommonGround.vue, on 2 pages |  |
+| rs··j | `part:strategy/group/CompaniesBeside` | part | components/strategy/group/CompaniesBeside.vue, on 2 pages |  |
+| rs··j | `part:strategy/group/CompaniesCounted` | part | components/strategy/group/CompaniesCounted.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CompaniesEarn` | part | components/strategy/group/CompaniesEarn.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CompaniesHealth` | part | components/strategy/group/CompaniesHealth.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CompaniesHold` | part | components/strategy/group/CompaniesHold.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/CompaniesWait` | part | components/strategy/group/CompaniesWait.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:strategy/group/ComparisonRecord` | part | components/strategy/group/ComparisonRecord.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/FactCell` | part | components/strategy/group/FactCell.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/FigureThen` | part | components/strategy/group/FigureThen.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/GroupHead` | part | components/strategy/group/GroupHead.vue, on 5 pages |  |
-| rs··· | `part:strategy/group/GroupNotes` | part | components/strategy/group/GroupNotes.vue, on 5 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/LaidOptions` | part | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/LaidOrder` | part | components/strategy/group/LaidOrder.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/LinesBeside` | part | components/strategy/group/LinesBeside.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/OptionStanding` | part | components/strategy/group/OptionStanding.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/FactCell` | part | components/strategy/group/FactCell.vue, on 2 pages |  |
+| rs··j | `part:strategy/group/FigureThen` | part | components/strategy/group/FigureThen.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/GroupHead` | part | components/strategy/group/GroupHead.vue, on 5 pages |  |
+| rs··j | `part:strategy/group/GroupNotes` | part | components/strategy/group/GroupNotes.vue, on 5 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/LaidOptions` | part | components/strategy/group/LaidOptions.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/LaidOrder` | part | components/strategy/group/LaidOrder.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/LinesBeside` | part | components/strategy/group/LinesBeside.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/OptionStanding` | part | components/strategy/group/OptionStanding.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:strategy/group/OptionTies` | part | components/strategy/group/OptionTies.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/OptionWaits` | part | components/strategy/group/OptionWaits.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/RecordStanding` | part | components/strategy/group/RecordStanding.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/RecordVersions` | part | components/strategy/group/RecordVersions.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/RegionsBeside` | part | components/strategy/group/RegionsBeside.vue, on 2 pages |  |
+| rs··j | `part:strategy/group/OptionWaits` | part | components/strategy/group/OptionWaits.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/RecordStanding` | part | components/strategy/group/RecordStanding.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/RecordVersions` | part | components/strategy/group/RecordVersions.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/RegionsBeside` | part | components/strategy/group/RegionsBeside.vue, on 2 pages |  |
 | rs··· | `part:strategy/group/ReportTotals` | part | components/strategy/group/ReportTotals.vue, on 2 pages, not reached: no press led to it |  |
 | rs··· | `part:strategy/group/ReportsOfTheGroup` | part | components/strategy/group/ReportsOfTheGroup.vue, on 2 pages |  |
-| rs··· | `part:strategy/group/ScenarioRecord` | part | components/strategy/group/ScenarioRecord.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/SelectionRecord` | part | components/strategy/group/SelectionRecord.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/WeighedBy` | part | components/strategy/group/WeighedBy.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/WhoTheyAre` | part | components/strategy/group/WhoTheyAre.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/WriteDown` | part | components/strategy/group/WriteDown.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/group/WrittenRows` | part | components/strategy/group/WrittenRows.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/ScenarioRecord` | part | components/strategy/group/ScenarioRecord.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/SelectionRecord` | part | components/strategy/group/SelectionRecord.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/WeighedBy` | part | components/strategy/group/WeighedBy.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/WhoTheyAre` | part | components/strategy/group/WhoTheyAre.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/WriteDown` | part | components/strategy/group/WriteDown.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/group/WrittenRows` | part | components/strategy/group/WrittenRows.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/guard/ForecastLead` | part | components/strategy/guard/ForecastLead.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `part:strategy/guard/ForecastTrust` | part | components/strategy/guard/ForecastTrust.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/GuardianHistory` | part | components/strategy/guard/GuardianHistory.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/GuardianLearned` | part | components/strategy/guard/GuardianLearned.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/GuardianQuestions` | part | components/strategy/guard/GuardianQuestions.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/IncidentCourse` | part | components/strategy/guard/IncidentCourse.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/guard/IncidentDays` | part | components/strategy/guard/IncidentDays.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/guard/IncidentDays` | part | components/strategy/guard/IncidentDays.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/IncidentFacts` | part | components/strategy/guard/IncidentFacts.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/IncidentFindings` | part | components/strategy/guard/IncidentFindings.vue, on 2 pages |  |
-| rs··· | `part:strategy/guard/IncidentFirst` | part | components/strategy/guard/IncidentFirst.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/guard/IncidentFirst` | part | components/strategy/guard/IncidentFirst.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/IncidentHistory` | part | components/strategy/guard/IncidentHistory.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/IncidentParts` | part | components/strategy/guard/IncidentParts.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/guard/IncidentRows` | part | components/strategy/guard/IncidentRows.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/guard/IncidentRows` | part | components/strategy/guard/IncidentRows.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/IncidentWays` | part | components/strategy/guard/IncidentWays.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/IncidentWhy` | part | components/strategy/guard/IncidentWhy.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/OpenCounts` | part | components/strategy/guard/OpenCounts.vue, on 2 pages |  |
 | ····· | `part:strategy/guard/RemedyResult` | part | components/strategy/guard/RemedyResult.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `part:strategy/guard/RemedyTracks` | part | components/strategy/guard/RemedyTracks.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `part:strategy/guard/RemedyTracks` | part | components/strategy/guard/RemedyTracks.vue, on 2 pages, not reached: no press led to it |  |
 | ····· | `part:strategy/guard/RemedyWork` | part | components/strategy/guard/RemedyWork.vue, on 2 pages |  |
 | rs·kj | `part:strategy/guard/SourceTable` | table | components/strategy/guard/SourceTable.vue, on 5 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:strategy/know/AskTheBooks` | part | components/strategy/know/AskTheBooks.vue, on 2 pages |  |
