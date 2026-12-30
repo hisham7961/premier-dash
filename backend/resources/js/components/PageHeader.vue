@@ -64,7 +64,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
                 <ScopePill v-if="showScope" />
                 <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
             </InBar>
-            <InBar v-if="isUntold" place="acts"><slot name="actions" /></InBar>
+            <InBar v-if="isUntold" place="acts" begins><slot name="actions" /></InBar>
             <slot v-else name="actions" />
         </div>
     </header>
