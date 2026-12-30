@@ -142,7 +142,7 @@ test('the projects stand in the order of what comes first, with why, how far eac
         projectLine(5, 'planning'),
     ];
     const page = await open('/workforce/projects', { [`${HERE}/projects`]: projects(rows, { counts: { to_decide: 1, planning: 1, completed: 7 } }) });
-    matches(page, [/Open \(2\) Over \(7\)/, /إطلاق العناية بالشعر .*1 part left out.*it is due in 7 days.*2 of 3.*Waits for a decision/, /Project 5 .*No plan is in force yet.*Being planned/]);
+    matches(page, [/Open \(2\) Over \(7\)/, /Comes first إطلاق العناية بالشعر .*Why here:.*It is due in 7 days/, /On their way .*إطلاق العناية بالشعر .*Waits for a decision.*2 of 3.*1 part left out/, /Project 5 .*Being planned.*No plan is in force yet/]);
     assert.doesNotMatch(read(page), /priority is normal/);
     assert.equal(leads(page, '/workforce/projects/4'), true);
     const last = () => Object.fromEntries(page.asked.filter(({ path }) => path === `${HERE}/projects`).at(-1).query);
