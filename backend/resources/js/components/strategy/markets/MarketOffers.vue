@@ -2,16 +2,18 @@
 /*
  * What the company sells, held against one market: who asks for it, what troubles buyers, what it costs
  * there, over which channels it is sold, and what is left of a price that is tried. Tried figures are kept nowhere.
+ * The prices seen there lie on one scale for each currency with ours marked among them; what holds for several offers is said once.
  */
 import { computed, ref } from 'vue';
 import CenterRegion from '../CenterRegion.vue';
 import DataTable from '../../DataTable.vue';
-import FactList from '../../legal/FactList.vue';
+import FigureText from '../../ui/FigureText.vue';
 import FigureValue from '../../FigureValue.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
 import OfferStock from './OfferStock.vue';
 import SaidLines from '../SaidLines.vue';
 import StatusChip from '../../StatusChip.vue';
+import Stretch from '../../marks/Stretch.vue';
 import UiButton from '../../UiButton.vue';
 import { roundDecimalString } from '../../../lib/money.js';
 import { amountOf, placesOf } from '../../../lib/strategy/know.js';
@@ -21,6 +23,7 @@ import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/
 import { formatPercent } from '../../../lib/money.js';
 import { isolateFigures } from '../../figureText.js';
 import { labelOf } from '../../../lib/strategy/markets.js';
+import { sentencesOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
@@ -47,26 +50,48 @@ const names = (list) => (list?.length > 0 ? formatList(list.map(asWritten), loca
 const sources = (facts) => formatList([...new Set(facts.map((one) => one.source_name ?? one.entered_by).filter(Boolean))].map(asWritten), locale.value);
 const toldBy = (facts) => (facts.length > 0 ? formatFacts([tn('strategy.markets.offers.times', facts.length), sources(facts)], locale.value) : null);
 const amount = (value, currency) => amountOf(value, currency, locale.value);
+const line = (key, value) => (value ? { key, label: word(key), value } : null);
 
-const rows = computed(() => (offers.data.value?.data ?? []).map((one) => ({
-    one, key: one.offer.key, name: inLocale(one.offer, 'name', locale.value), stands: one.ours?.stands ?? null,
-    facts: [
-        { key: 'asked', label: word('asked'), value: toldBy(one.asked_for), sentence: true },
-        { key: 'problems', label: word('problems'), value: one.problems.length > 0 ? names(one.problems.map(({ text }) => text).filter(Boolean)) ?? toldBy(one.problems) : null, sentence: true },
-        { key: 'prices', label: word('prices'), sentence: true, value: one.prices ? formatFacts([
-            word('band', { low: amount(one.prices.low, one.prices.currency), middle: amount(one.prices.middle, one.prices.currency), high: amount(one.prices.high, one.prices.currency) }),
-            tn('strategy.markets.offers.seen', one.prices.seen, { day: formatDate(one.prices.oldest_on, locale.value) }),
-        ], locale.value) : null },
-        { key: 'notAdded', label: word('notAdded'), value: one.prices?.not_added > 0 ? word('notAddedSays', { n: count(one.prices.not_added) }) : null, sentence: true },
-        { key: 'assumed', label: word('assumed'), value: one.prices?.assumed > 0 ? word('assumedSays', { n: count(one.prices.assumed) }) : null, sentence: true },
-        { key: 'ours', label: word('ours'), sentence: true, value: one.ours ? formatFacts([amount(one.ours.amount, one.ours.currency), one.ours.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(roundDecimalString(one.ours.there, placesOf(one.prices.currency)), one.prices.currency) }) : null], locale.value) : null },
-        { key: 'both', label: word('both'), value: names(one.channels.both), sentence: true },
-        { key: 'notOurs', label: word('notOurs'), value: names(one.channels.not_ours), sentence: true },
-    ],
+const answers = computed(() => offers.data.value?.data ?? []);
+/** Over which channels things are sold there: the same for every offer, and then said once of all. */
+const channelsOf = ({ channels }) => [line('both', names(channels.both)), line('notOurs', names(channels.not_ours))].filter(Boolean);
+const channelsOfAll = computed(() => (answers.value.length > 1 && new Set(answers.value.map((one) => JSON.stringify(channelsOf(one)))).size === 1 ? channelsOf(answers.value[0]) : []));
+
+/** Prices of one currency lie on one scale from nought, so that two offers are held against each other. */
+const top = (currency) => Math.max(...answers.value.filter(({ prices }) => prices?.currency === currency).flatMap(({ prices, ours }) => [Number(prices.high), Number(ours?.there ?? 0)]));
+const drawnOf = ({ prices, ours }) => {
+    const high = prices ? top(prices.currency) : 0;
+    if (!(high > 0)) return null;
+    const at = (value) => `${(Number(value) / high) * 100}%`;
+
+    return { from: at(prices.low), wide: `${(Math.max(Number(prices.high) - Number(prices.low), high / 100) / high) * 100}%`, middle: at(prices.middle), ours: ours?.there ? at(ours.there) : null };
+};
+const rows = computed(() => answers.value.map((one) => ({
+    one, key: one.offer.key, name: inLocale(one.offer, 'name', locale.value), stands: one.ours?.stands ?? null, drawn: drawnOf(one),
+    price: one.ours ? { value: one.ours.amount, currency: one.ours.currency, decimals: placesOf(one.ours.currency) } : null,
+    there: one.ours?.there && one.ours.currency !== one.prices?.currency ? word('there', { amount: amount(roundDecimalString(one.ours.there, placesOf(one.prices.currency)), one.prices.currency) }) : null,
+    band: one.prices ? formatFacts([
+        word('band', { low: amount(one.prices.low, one.prices.currency), middle: amount(one.prices.middle, one.prices.currency), high: amount(one.prices.high, one.prices.currency) }),
+        tn('strategy.markets.offers.seen', one.prices.seen, { day: formatDate(one.prices.oldest_on, locale.value) }),
+    ], locale.value) : null,
+    says: [
+        line('asked', toldBy(one.asked_for)),
+        line('problems', one.problems.length > 0 ? names(one.problems.map(({ text }) => text).filter(Boolean)) ?? toldBy(one.problems) : null),
+        line('notAdded', one.prices?.not_added > 0 ? word('notAddedSays', { n: count(one.prices.not_added) }) : null),
+        line('assumed', one.prices?.assumed > 0 ? word('assumedSays', { n: count(one.prices.assumed) }) : null),
+        ...(channelsOfAll.value.length > 0 ? [] : channelsOf(one)),
+    ].filter(Boolean),
 })));
-/** What is open for every offer is said once above them, and beside each stands only its own. */
-const openForAll = computed(() => (rows.value.length < 2 ? [] : rows.value[0].one.open.filter((line) => rows.value.every(({ one }) => one.open.some((other) => other.text === line.text)))));
-const ownOpen = (one) => one.open.filter((line) => !openForAll.value.some((other) => other.text === line.text));
+/** What is not known of several offers is said once, with the offers it is said of; of all of them it names none. What only one lacks stands under that one. */
+const open = computed(() => {
+    const told = new Map();
+    for (const row of rows.value) for (const said of row.one.open) told.set(said.text, { said, of: [...(told.get(said.text)?.of ?? []), row.name] });
+
+    return [...told.values()].filter(({ of }) => of.length > 1);
+});
+const openForAll = computed(() => open.value.filter(({ of }) => of.length === rows.value.length).map(({ said }) => said));
+const openForSome = computed(() => open.value.filter(({ of }) => of.length < rows.value.length).map(({ said, of }) => ({ said: sentencesOf(said, locale.value)[0], of: names(of) })));
+const ownOpen = (one) => one.open.filter((its) => !open.value.some(({ said }) => said.text === its.text));
 const capacity = computed(() => (offers.data.value?.meta.capacity ?? []).map(({ value }) => (typeof value === 'string' ? value : value?.text ?? (value?.amount ? `${value.amount} ${value.unit ?? ''}`.trim() : null))).filter(Boolean));
 
 const columns = computed(() => [
@@ -81,17 +106,28 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 
 <template>
   <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="offers" :is-empty="() => rows.length === 0" :empty="word('none')">
-    <SaidLines class="for-all" :said="openForAll" :title="word('openForAll')" />
+    <dl v-if="channelsOfAll.length > 0" class="says says--channels"><div v-for="its in channelsOfAll" :key="its.key"><dt>{{ its.label }}</dt><dd>{{ its.value }}</dd></div></dl>
     <div class="offers">
-      <article v-for="row in rows" :key="row.key" class="offer">
+      <article v-for="(row, at) in rows" :key="row.key" class="offer">
         <header>
           <h3><bdi>{{ row.name }}</bdi></h3>
-          <StatusChip v-if="row.stands" tone="info" :label="labelOf(row.stands, locale)" />
-          <UiButton size="sm" class="offer__acts" :aria-expanded="stocks.includes(row.key)" :aria-label="`${word('stock')}: ${row.name}`" @click="turnStock(row.key)">{{ word('stock') }}</UiButton>
-          <UiButton v-if="mayTry" size="sm" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
+          <p v-if="row.price" class="offer__price"><span :class="{ 'sr-only': at > 0 }">{{ word('ours') }}</span><b><FigureText v-bind="row.price" /></b></p>
+          <span class="offer__acts">
+            <UiButton size="sm" variant="ghost" :aria-expanded="stocks.includes(row.key)" :aria-label="`${word('stock')}: ${row.name}`" @click="turnStock(row.key)">{{ word('stock') }}</UiButton>
+            <UiButton v-if="mayTry" size="sm" :aria-label="`${word('try')}: ${row.name}`" @click="tryIt(row.one)">{{ word('try') }}</UiButton>
+          </span>
         </header>
-        <FactList :facts="row.facts" />
-        <SaidLines :said="ownOpen(row.one)" :title="word('open')" />
+        <div v-if="row.band" class="prices">
+          <span v-if="row.drawn" class="prices__line" aria-hidden="true">
+            <Stretch look="rest" class="prices__rest" />
+            <Stretch look="full" hue="sky" class="prices__band" :style="{ insetInlineStart: row.drawn.from, inlineSize: row.drawn.wide }" />
+            <i class="prices__middle" :style="{ insetInlineStart: row.drawn.middle }" /><i v-if="row.drawn.ours" class="prices__ours" :style="{ insetInlineStart: row.drawn.ours }" />
+          </span>
+          <p class="prices__key prices__key--theirs"><b>{{ word('prices') }}</b> {{ isolateFigures(row.band) }}</p>
+          <p v-if="row.stands || row.there" class="prices__key prices__key--ours"><b>{{ row.stands ? labelOf(row.stands, locale) : word('ours') }}</b> {{ isolateFigures(row.there ?? '') }}</p>
+        </div>
+        <dl v-if="row.says.length > 0" class="says"><div v-for="its in row.says" :key="its.key"><dt>{{ its.label }}</dt><dd>{{ isolateFigures(its.value) }}</dd></div></dl>
+        <SaidLines :said="ownOpen(row.one)" />
         <OfferStock v-if="stocks.includes(row.key)" :market="market" :offer="row.one.offer" />
         <div v-if="tried[row.key]" class="tried" role="status">
           <h4>{{ word('tried') }}</h4>
@@ -105,6 +141,11 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
         </div>
       </article>
     </div>
+    <div v-if="open.length > 0" class="room">
+      <h3>{{ word(openForAll.length > 0 && openForSome.length === 0 ? 'openForAll' : 'open') }}</h3>
+      <SaidLines :said="openForAll" />
+      <p v-for="its in openForSome" :key="its.said">{{ isolateFigures(its.said) }} <span class="room__of">{{ isolateFigures(its.of) }}</span></p>
+    </div>
     <div class="room">
       <h3>{{ word('room') }}</h3>
       <p v-if="capacity.length > 0">{{ word('roomOf') }}</p>
@@ -116,20 +157,40 @@ const tryIt = (one) => dialog.ask(props.forms.tryPrices(one.offer, one.prices?.c
 </template>
 
 <style scoped>
-.for-all { margin-block-end: var(--space-3); }
 .offers { display: grid; grid-template-columns: minmax(0, 1fr); }
-.offer { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-4); }
+.offer { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-3); }
 .offer:first-child { padding-block-start: 0; }
-.offer header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-.offer h3, .room h3 { margin: 0; font-size: var(--type-2); font-weight: 500; }
-.offer__acts { margin-inline-start: auto; }
+.offer header { display: grid; grid-template-columns: minmax(0, 1fr) 7rem auto; align-items: center; gap: var(--space-2) var(--space-5); }
+.offer h3, .room h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.offer p { margin: 0; line-height: var(--leading-body); }
+.offer .offer__price { display: grid; justify-items: end; line-height: var(--leading-head); }
+.offer__price span { font-size: var(--type-1); color: var(--text-3); }
+.offer__price b { font-size: var(--type-3); font-weight: var(--weight-figure); }
+.offer__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.prices { display: grid; gap: var(--space-1); }
+.prices__line { position: relative; display: block; block-size: 34px; margin-block: var(--space-1) var(--space-2); }
+.prices__line > * { position: absolute; inset-block: 5px; }
+.prices__line .prices__rest { inset-inline-start: 0; block-size: 24px; }
+.prices__line .prices__band { block-size: 24px; }
+.prices__middle { inline-size: 2px; margin-inline-start: -1px; background: var(--tile); }
+.prices__line .prices__ours { inset-block: 0; inline-size: 12px; margin-inline-start: -6px; background: var(--violet-hue); border: 3px solid var(--tile); border-radius: var(--corner-pill); }
+.prices .prices__key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-1); color: var(--text-2); }
+.prices__key b { font-weight: 500; color: var(--text); }
+.prices__key::before { content: ''; flex: none; align-self: center; inline-size: 14px; block-size: 8px; background: var(--sky-hue); border-radius: var(--corner-pill); }
+.prices__key--ours::before { inline-size: 8px; block-size: 14px; margin-inline: 3px; background: var(--violet-hue); }
+.says { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.says > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); }
+.says dt { color: var(--text-3); }
+.says dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.says--channels { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin-block-end: var(--space-4); }
 .tried { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); background: var(--up); border-radius: var(--corner-inner); }
 .tried h4 { margin: 0; font-size: var(--type-1); font-weight: 500; }
 .tried p, .room p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .tried__price { font-weight: 500; }
 .room { display: grid; gap: var(--space-1); padding-block-start: var(--space-4); }
-@media (max-width: 640px) {
-    .offer h3 { flex-basis: 100%; }
-    .offer__acts { margin-inline-start: 0; }
+.room .room__of { color: var(--text-2); }
+@container (max-width: 560px) {
+    .offer header { grid-template-columns: minmax(0, 1fr) auto; }
+    .offer__acts { grid-column: 1 / -1; margin-inline-start: calc(-1 * var(--space-3)); }
 }
 </style>

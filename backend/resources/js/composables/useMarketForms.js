@@ -84,6 +84,8 @@ export function useMarketForms(choices) {
     /* Something known of a market */
     const isMoney = (measure) => choices.all.value.measures?.find(({ value }) => value === measure)?.unit === 'money';
     const needsSource = ({ basis }) => ['quoted', 'observed'].includes(basis);
+    const isSize = ({ as, measure }) => as === 'number' && measure === 'market_size';
+    const timeOfIt = (more) => [{ key: 'about_from', type: 'date', label: word('aboutFrom'), hint: word('aboutFromHint'), rest: false, ...more }, { key: 'about_to', type: 'date', label: word('aboutTo'), rest: false, ...more }];
     const enterFact = (send, { fact = null, currency = null, topic = null } = {}) => ({
         title: word(fact ? 'replaceFact' : 'enterFact'), body: fact ? word('replaceFactBody') : word('enterFactBody'), size: 'lg', action: word('enterFactDo'), said: word('enterFactDone'),
         held: fact ? { ...fact, as: fact.measure ? 'number' : 'words', measure: fact.measure?.value, topic: fact.topic.value, basis: fact.basis.value, nature: fact.nature?.value, seen_on: today() } : { topic },
@@ -101,10 +103,11 @@ export function useMarketForms(choices) {
             { key: 'basis', type: 'choice', label: word('basis'), hint: word('basisHint'), required: true, options: choices.options('bases') },
             { ...paper(), required: true, when: ({ basis }) => basis === 'verified' },
             { key: 'source_name', type: 'text', label: word('source'), required: true, when: needsSource },
+            // The size of a market is nothing without its year. Of anything else the time may be left out, and waits with the rest.
+            ...timeOfIt({ when: isSize }),
+            { key: 'seen_on', type: 'date', label: word('seenOn'), required: true, rest: true, start: today() },
             { key: 'address', type: 'text', label: word('address'), hint: word('addressHint'), when: needsSource },
-            { key: 'about_from', type: 'date', label: word('aboutFrom'), hint: word('aboutFromHint') },
-            { key: 'about_to', type: 'date', label: word('aboutTo') },
-            { key: 'seen_on', type: 'date', label: word('seenOn'), required: true, start: today() },
+            ...timeOfIt({ rest: true, when: (values) => !isSize(values) }),
         ],
         send: ({ as, evidence_id: evidence, ...body }) => send({ ...body, ...(body.currency ? { currency: body.currency.toUpperCase() } : {}), ...(evidence ? { evidence_id: Number(evidence) } : {}), ...(fact ? { instead_of: fact.id } : {}) }),
     });

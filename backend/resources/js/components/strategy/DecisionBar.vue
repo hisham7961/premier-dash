@@ -54,7 +54,7 @@ async function press(one) {
     if (one.reason || one.fields || one.body) {
         dialog.ask({
             title: one.title ?? one.label,
-            about: one.about ?? props.about ?? actedOn?.value,
+            about: one.about ?? props.about ?? (one.title?.includes(actedOn?.value) ? null : actedOn?.value),
             action: one.action ?? one.label,
             body: one.body,
             danger: one.danger,
