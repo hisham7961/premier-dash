@@ -13,6 +13,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\Goals\GoalProgress;
 use App\Domain\Intelligence\Goals\GoalSpan;
+use App\Domain\Intelligence\ResultRow;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Strategy\Figures\CompanyFigures;
@@ -152,7 +153,7 @@ final readonly class AnalysisDrawn
         $was = [];
 
         foreach ($before->rows as $row) {
-            $was[json_encode($row['keys'])] = $row['metrics']['revenue']->decimal();
+            $was[json_encode($row->keys)] = $row->metrics['revenue']->decimal();
         }
 
         $whole = $here->totals['revenue'] ?? null;
@@ -160,10 +161,10 @@ final readonly class AnalysisDrawn
         return [
             'said' => Said::of('strategy_plans.matrix.instead'), 'by' => $by, 'from' => $now->startDate(), 'to' => $now->endDate(),
             'why_none' => $here->rows !== [] ? null : ($whole instanceof Metric && ! $whole->isAvailable() ? $whole->explained() : Said::of('strategy_plans.matrix.no_sales')),
-            'rows' => array_map(static fn (array $row): array => [
-                'labels' => $row['labels'] ?? [], 'sales' => $row['metrics']['revenue'], 'margin' => $row['metrics']['margin_percent'],
-                'growth' => GoalProgress::changePercent($was[json_encode($row['keys'])] ?? null, $row['metrics']['revenue']->decimal()),
-                'share_of_our_sales' => $whole instanceof Metric ? GoalProgress::share($row['metrics']['revenue']->decimal(), $whole->decimal()) : null,
+            'rows' => array_map(static fn (ResultRow $row): array => [
+                'labels' => $row->labels, 'sales' => $row->metrics['revenue'], 'margin' => $row->metrics['margin_percent'],
+                'growth' => GoalProgress::changePercent($was[json_encode($row->keys)] ?? null, $row->metrics['revenue']->decimal()),
+                'share_of_our_sales' => $whole instanceof Metric ? GoalProgress::share($row->metrics['revenue']->decimal(), $whole->decimal()) : null,
             ], $here->rows),
         ];
     }
