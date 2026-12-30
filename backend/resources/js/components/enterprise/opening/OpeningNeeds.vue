@@ -101,7 +101,7 @@ const hidden = computed(() => all.value.length - 1 - props.most);
 .needs-of__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 /* A list that is told nowhere else is as large as what is read, and fills its piece. */
 .needs-of--whole .needs-of__others { gap: var(--space-4); font-size: var(--type-2); }
-.needs-of--whole @media (max-width: 640px) { .needs-of__others { grid-auto-rows: auto; } }
+@media (max-width: 640px) { .needs-of--whole .needs-of__others { grid-auto-rows: auto; } }
 .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
