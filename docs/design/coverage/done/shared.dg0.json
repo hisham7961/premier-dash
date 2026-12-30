@@ -3,16 +3,13 @@
     "rethought": {
       "by": "dg0",
       "on": "2026-12-30",
-      "why": "The order of the rows and its direction are one field at the end of the row of filters, where a list beside its record has no headings to press; on a phone it stands in the sheet of the filters"
+      "why": "The order of the rows and its direction are one field at the end of the row of filters, where a list beside its record has no headings to press; on a phone it stands in the sheet of the filters",
+      "question": "By what do these rows stand, and which end comes first?",
+      "leads": "The order in use, by name, with the arrow that turns it beside it"
     },
     "seen": {
       "by": "dg0",
       "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dg0",
-      "on": "2026-12-30",
-      "words": "Seen on orders, purchase orders and deliveries: the field says by what the rows stand and the arrow beside it turns them. Every order it offers was asked of the server when pressed, and it takes no more room than the state before it."
     }
   },
   "part:FreshnessBanners": {
