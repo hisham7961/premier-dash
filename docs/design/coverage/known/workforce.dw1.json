@@ -3,8 +3,23 @@
     "reasons": [
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
-            "what": "\\(option\\)$|^\"(سمر مراقبة|فرح محللة|Samar Data|Farah Product|Looked at once more)|^GET /workforce/.*by a press$",
-            "why": "What the search of the office finds stands in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none. The rest is read by the page itself at another moment."
+            "what": "\\(option\\)$|^\"(سمر مراقبة|فرح محللة|Samar Data|Farah Product|Looked at once more)|^GET /workforce/offices/1/(views|search)\\?.*by a press$",
+            "why": "What the search of the office finds stands in the sheet of the centre, which opens from the sign beside the pages and waits for a word; the tour opens the sheet and types none. The saved views are read when their button in the head is pressed."
+        },
+        {
+            "page": "workforce\\.(studio(\\.\\w+)?|rooms(\\.\\w+)?|employee\\.look|look)",
+            "what": "^GET /workforce/.*by a press$",
+            "why": "The page reads this by itself as it opens, or when the version, the template or the colleague it belongs to is opened, and no longer at a press of the tour."
+        },
+        {
+            "page": "workforce\\.lessons",
+            "what": "^GET /workforce/offices/1/academy/lessons\\?.*per_page=50, by a press$",
+            "why": "A list that fits on one page has no pager, so nobody chooses how many lessons a page holds until there is a second one."
+        },
+        {
+            "page": "workforce\\.skills",
+            "what": "^GET /workforce/(offices/1|center)/skills/financial_analysis\\?.*by a press$",
+            "why": "A skill opens by its name on the shelf, on the same page as before, which reads it as it opens; the row round it is no button any more."
         },
         {
             "page": "workforce\\.(academy|academyEmployee|lessons|lesson|materials|material|exercises|trial|feedback|studio(\\.\\w+)?|skills|skill|skillReviews|rooms(\\.\\w+)?|employee\\.look|look)",
@@ -164,12 +179,12 @@
         {
             "page": "workforce\\.(skills)",
             "what": "^(the column \"(المهارة|في هذا المكتب|Skill|In this office)\" of the table|workforce\\.skills\\.shelves\\.connected$|(تقرأ فقط|Only reads)$)",
-            "why": "The skills of a shelf are pieces side by side and no table. What all of a shelf have in common stands once above them, what is particular with the skill."
+            "why": "The skills of a shelf are pieces side by side and no table. That a skill reads and changes nothing in Odoo is said once for all of them under the name of the page; one that leaves something behind says so itself."
         },
         {
             "page": "workforce\\.(skills)",
             "what": "^\"(القسم|تترك|Department|Leaves behind)\" \\(choice\\)$",
-            "why": "On a handset the search stands alone, and what else narrows the library lies in the sheet behind the sign beside it."
+            "why": "On a handset the search stands alone; the sign beside it opens the kind, and \"Other choices\" there opens the department and what a skill leaves behind."
         },
         {
             "page": "workforce\\.(skills)",
@@ -210,6 +225,16 @@
             "page": "workforce\\.(rooms\\.arrange)",
             "what": "^(مخطط المكتب للترتيب|\"عرض فقط\" \\(tab\\)|\"عد إلى الصفحة\" \\(button\\)|\"إلغاء\" \\(button\\))$",
             "why": "The plan is behind \"Plan\" over the picture, the way back out of the whole window stands there once it is used, \"Only look\" where the window is too narrow to move furniture, and both dialogs end with \"Cancel\". Here the tour went on while the model of the office was still being built."
+        },
+        {
+            "page": "workforce\\.lessons",
+            "what": "^\"[^\"]+\" to /workforce/lessons/\\d+",
+            "why": "A lesson opens beside the list by a press on its row; the round arrow at its corner leads to the page of its own, and on a handset the row does."
+        },
+        {
+            "page": "workforce\\.exercises",
+            "what": "^\"(إضافة آخر|Add another)\" \\(button\\)",
+            "why": "In the form of what has to be known the same button is called by what it adds: \"Add a point\"."
         }
     ]
 }

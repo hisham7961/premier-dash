@@ -33,7 +33,7 @@ const first = (one) => one.waits_for.map(nameOf).filter(Boolean);
 .added > li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; }
 .added p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .added__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); font-size: var(--type-2); line-height: var(--leading-body); }
-.added ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-read); }
+.added ul { margin: 0; padding-inline-start: var(--space-4); list-style: disc; font-size: var(--type-1); line-height: var(--leading-read); }
 .added__papers { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
 .added__papers a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
 </style>

@@ -36,5 +36,8 @@ const withheld = computed(() => {
 <template>
   <StateBlock v-if="missing" :page="page" state="empty" :title="title" :body="body" :retryable="false" />
   <StateBlock v-else-if="withheld" :page="page" state="forbidden" :title="t('legal.document.file.withheld')" :body="withheld" />
-  <ResourceState v-else :page="page" :resource="resource" :rows="6"><slot /></ResourceState>
+  <ResourceState v-else :page="page" :resource="resource" :rows="6">
+    <template v-if="$slots.coming" #coming="it"><slot name="coming" v-bind="it" /></template>
+    <slot />
+  </ResourceState>
 </template>
