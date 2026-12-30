@@ -24,6 +24,8 @@ export default {
     propose: { act: 'Propose another', means: 'A smaller difference is no case. Somebody else approves it before it holds.', alone: 'Up to this amount one person ties, takes apart and accepts alone. Somebody else approves it before it holds.' },
     findTitle: 'Follow one number', kindsFact: 'Kinds of record',
     tiedFound: '{tied} of {all} records hang together with something else.',
+    ofKinds: 'of {n} kinds have an amount of their own', inItsCurrency: 'An amount holds in its own currency. In any other, and for every other kind, only the smallest coin passes.', aloneUpTo: 'Up to here one person ties, takes apart and accepts. Beyond it somebody else has to agree.', aloneNever: 'Whoever ties, takes apart or accepts a difference needs somebody else to agree.',
+    notSetYet: 'Nothing is approved: only the smallest coin passes.',
     noneSet: 'No amount is approved for any of the {n} kinds, so only the smallest coin passes.', someSet: 'Of {n} kinds, {set} have an approved amount.',
     upTo: 'Up to', orShare: 'Or up to this share of what was expected', orPercent: 'or {percent}%', mayPass: 'May pass', approvedBy: 'Approved by', smallestCoin: 'The smallest coin', nobodyAlone: 'Nothing: always two people', notSet: 'Not set',
     waiting: 'Waits for a second person', waitsForOther: 'Waits for a second person', notYours: 'You may not answer this', askedBy: 'Asked by {name} on {day}', openCase: 'Open the case',
