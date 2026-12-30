@@ -34,6 +34,7 @@ One question, one drawing. Where two stand in a row the first is for a page and 
 | Who stands near us | `NearField`, with a band of its own for whoever is not worked out |
 | What it was at each visit, and since when nobody looked | `ValueCourse`, hatched from the last visit to today |
 | How one thing stands, before its name | `StandMark` for what is followed, `VisitMark` for the last visit to a place |
+| Whether an office is open | `DoorMark`: open with the light on, shut, barred while it rests, a plan where none was opened; two leaves for a group. The state stands in words beside it |
 | How far each of these is in each of those | `Capsules` |
 | How strong is each part of one score, and how heavy | `Rose` |
 | How old is what is owed | `Ages` |

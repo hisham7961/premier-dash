@@ -2,9 +2,7 @@
 /*
  * A score, how much of what counts is known, what stands in the way whatever it came to, and the parts
  * it is made of. One that cannot be worked out is no nought: the reason stands in its place.
- *
- * The bar is the whole of what counts, a piece for each part, as wide as the part weighs: what it was given is solid, what
- * it was not is empty, and a part nobody knows is hatched. The figures of it are in the table, one press away.
+ * The bar (`ScoreBar`) is the whole of what counts; the figures of it are in the table, one press away.
  */
 import { computed } from 'vue';
 import ConfidenceNote from './ConfidenceNote.vue';
@@ -13,6 +11,7 @@ import DataTable from '../DataTable.vue';
 import ExplainNotes from '../ExplainNotes.vue';
 import FreshNote from './FreshNote.vue';
 import SaidLines from './SaidLines.vue';
+import ScoreBar from './ScoreBar.vue';
 import { isolateFigures } from '../figureText.js';
 import { pointsOf, sentenceOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -42,7 +41,6 @@ const columns = computed(() => [
 /** Below the table and not in it: a sentence in the narrow first column would stand a word to a line. */
 const missing = computed(() => (props.score.parts ?? []).filter((part) => part.missing).map((part) => `${props.nameOf(part.key)}: ${sentenceOf(part.missing, locale.value)}`).map((line) => ({ text: line, text_ar: line })));
 const rows = computed(() => (props.score.parts ?? []).map((part) => ({ ...part, id: part.key, name: props.nameOf(part.key) })));
-const pieces = computed(() => rows.value.map((part) => ({ key: part.id, weight: Math.max(0, Number(part.weight) || 0), given: part.value === null || part.value === undefined ? null : Math.min(100, Math.max(0, Number(part.value))) })).filter(({ weight }) => weight > 0));
 </script>
 
 <template>
@@ -51,9 +49,7 @@ const pieces = computed(() => rows.value.map((part) => ({ key: part.id, weight: 
       <h3>{{ title }}</h3>
       <p v-if="value !== null" class="score__value">{{ isolateFigures(word('of', { value })) }}</p>
       <p v-else class="score__none">{{ isolateFigures(sentenceOf(score.why_none, locale) ?? word('none')) }}</p>
-      <div v-if="pieces.length > 1" class="score__bar" aria-hidden="true">
-        <span v-for="piece in pieces" :key="piece.key" :class="{ 'is-unknown': piece.given === null }" :style="{ flexGrow: piece.weight }"><i v-if="piece.given" :style="{ inlineSize: `${piece.given}%` }" /></span>
-      </div>
+      <ScoreBar :parts="score.parts ?? []" />
       <CoverageNote v-if="value !== null || !score.why_none" :percent="score.coverage" plain />
       <FreshNote v-if="asOf || stale" :as-of="asOf" :stale="stale" />
       <ConfidenceNote v-if="confidence" :confidence="confidence" />
@@ -77,9 +73,5 @@ const pieces = computed(() => rows.value.map((part) => ({ key: part.id, weight: 
 .score h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: 500; color: var(--text); }
 .score__value { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; }
 .score__none { margin: 0; max-width: 60ch; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
-.score__bar { display: flex; gap: var(--space-1); block-size: 12px; max-inline-size: 28rem; }
-.score__bar span { flex: 1 1 0; min-inline-size: 4px; overflow: hidden; border-radius: var(--corner-mark); background: var(--up); }
-.score__bar i { display: block; block-size: 100%; background: var(--text-3); }
-.score__bar .is-unknown { background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 6px); }
 .score__parts :deep(.mark__body) { max-width: none; }
 </style>

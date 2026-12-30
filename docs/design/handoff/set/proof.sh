@@ -11,6 +11,8 @@
 set -uo pipefail
 S=/tmp/premier-v4; T=$S/tools; R=repos/hisham7961/premier-dash
 if [ "${1:-}" = --wait ]; then
+  # What the lead has said about this run meanwhile comes first.
+  [ -f "$S/tmp/word/$2" ] && { cat "$S/tmp/word/$2"; exit 0; }
   for i in $(seq 17); do
     [ "$(gh api $R/actions/runs/$2 --jq .status 2>/dev/null)" = completed ] && exec bash $T/away.sh --run "$2"
     sleep 30
