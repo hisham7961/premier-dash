@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36496,
-    "web_count": 33622,
+    "count": 36498,
+    "web_count": 33624,
     "handset_count": 22751,
     "keys": [
         "abc.bandCount",
@@ -3567,6 +3567,8 @@
         "chart.kit.forecast",
         "chart.kit.from",
         "chart.kit.goal",
+        "chart.kit.hatched.one",
+        "chart.kit.hatched.other",
         "chart.kit.high",
         "chart.kit.in",
         "chart.kit.low",
