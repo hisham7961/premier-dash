@@ -26,6 +26,8 @@ const props = defineProps({
     dictation: { type: Object, default: null },
     /** Whether somebody can speak now. */
     hears: { type: Boolean, default: false },
+    /** The box stands before what can be asked at once: on a page that is there for asking. */
+    boxFirst: { type: Boolean, default: false },
 });
 /** An earlier conversation could not be fetched, and is wanted again. */
 defineEmits(['again']);
@@ -36,6 +38,9 @@ const { messages, question, sending, speaking, opening, thread, canReadAloud, of
 
 /** The specialist who gave the last answer, for the employees who work with what it knows. */
 const answeredBy = computed(() => messages.value.findLast((message) => message.answered_by?.agent)?.answered_by.agent ?? null);
+
+/** Before the first question what can be asked at once stands under the box. */
+const startsUnder = computed(() => props.boxFirst && messages.value.length === 0 && !opening.value);
 
 function send() {
     props.dictation?.forget();
@@ -49,15 +54,15 @@ function send() {
       <StateBlock v-if="opening === 'loading'" state="loading" :rows="4" />
       <StateBlock v-else-if="opening === 'missing'" state="empty" :title="gone.title" :body="gone.body" :retryable="false" />
       <StateBlock v-else-if="opening" :state="opening" @retry="$emit('again')" />
-      <slot v-else-if="messages.length === 0" name="start" />
+      <slot v-else-if="messages.length === 0 && !boxFirst" name="start" />
       <AnswerTurn v-for="message in messages" :key="message.id" :message="message" :speaking="speaking" :can-read-aloud="canReadAloud" @speak="readAloud" />
       <WhoWorksOn kind="specialist" :which="answeredBy" />
       <div v-if="sending" class="busy-bar" role="progressbar" :aria-label="t('ask.thinking')" />
     </div>
-    <div v-if="offered.length > 0" class="asking__offered">
+    <div v-if="offered.length > 0 && !startsUnder" class="asking__offered">
       <UiButton v-for="one in offered" :key="one.intent" size="sm" variant="secondary" :disabled="sending || closed" @click="ask({ intent: one.intent })">{{ one.label }}</UiButton>
     </div>
-    <form class="asking__composer" @submit.prevent="send">
+    <form class="asking__composer" :class="{ 'asking__composer--first': startsUnder }" @submit.prevent="send">
       <label class="sr-only" :for="id">{{ placeholder }}</label>
       <UiTextArea :id="id" v-model="question" :rows="2" :placeholder="placeholder" :disabled="sending || closed" @keydown.enter.exact.prevent="send" />
       <div class="asking__send">
@@ -66,6 +71,10 @@ function send() {
       </div>
     </form>
     <DictationNote v-if="dictation" :dictation="dictation" />
+    <slot v-if="startsUnder" name="start" />
+    <div v-if="startsUnder && offered.length > 0" class="asking__offered">
+      <UiButton v-for="one in offered" :key="one.intent" size="sm" variant="secondary" :disabled="sending || closed" @click="ask({ intent: one.intent })">{{ one.label }}</UiButton>
+    </div>
   </div>
 </template>
 
@@ -74,6 +83,7 @@ function send() {
 .asking__turns { gap: var(--space-4); }
 .asking__offered { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .asking__composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
+.asking__composer--first { padding-block-start: 0; border-block-start: 0; }
 .asking__send { display: flex; justify-content: flex-end; gap: var(--space-2); }
 @media (max-width: 640px) {
     .asking__composer { grid-template-columns: minmax(0, 1fr); }
