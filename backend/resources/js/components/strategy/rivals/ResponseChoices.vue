@@ -54,7 +54,7 @@ const act = (chosen, body) => center.post('/rival-responses', { ...props.about, 
 
 <style scoped>
 .choices ol { display: grid; margin: 0; padding: 0; list-style: none; }
-.choices li { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
+.choices li { display: grid; gap: var(--space-2); padding-block: var(--space-4); }
 .choices p { margin: 0; line-height: var(--leading-body); }
 .choices h3 { margin: 0 0 var(--space-1); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .choices__name p { font-size: var(--type-1); color: var(--text-2); }

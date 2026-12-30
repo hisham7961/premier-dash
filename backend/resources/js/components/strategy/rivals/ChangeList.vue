@@ -159,7 +159,6 @@ const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent })
 .days__some { min-inline-size: 0; }
 .days ol { display: grid; margin: 0; padding: 0; list-style: none; }
 .days li { display: grid; gap: var(--space-2) var(--space-4); align-items: center; padding-block: var(--space-2); }
-.days li + li { border-block-start: 1px solid var(--line); }
 .days__says { min-inline-size: 0; }
 .days__name { color: var(--text-2); font-size: var(--type-2); font-weight: var(--weight-word); line-height: var(--leading-head); text-decoration: none; overflow-wrap: anywhere; }
 .days li.is-heavy .days__name { color: var(--text); font-weight: var(--weight-name); }
