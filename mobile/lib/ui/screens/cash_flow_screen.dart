@@ -566,7 +566,13 @@ class _Ends extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (from.isAvailable && to.isAvailable) ...[
+          // The course over this piece is already drawn from the one to the other: they stand as columns only where
+          // what somebody supposed ends elsewhere.
+          if (from.isAvailable &&
+              to.isAvailable &&
+              plan.hasAssumptions &&
+              closing != null &&
+              closing.isAvailable) ...[
             Pillars(
               [
                 Pillar(strings('cashFlow.openingTitle'), from.decimal, (hues) => hues.azure),
@@ -576,13 +582,12 @@ class _Ends extends StatelessWidget {
                   (hues) => (to.decimal?.negative ?? false) ? hues.coral : hues.azure,
                   isNotYet: true,
                 ),
-                if (plan.hasAssumptions && closing != null && closing.isAvailable)
-                  Pillar(
-                    strings('cashFlow.closingWithAssumptions'),
-                    closing.decimal,
-                    (hues) => hues.mute,
-                    isNotYet: true,
-                  ),
+                Pillar(
+                  strings('cashFlow.closingWithAssumptions'),
+                  closing.decimal,
+                  (hues) => hues.mute,
+                  isNotYet: true,
+                ),
               ],
               says: strings('cashFlow.closingTitle'),
               unknown: strings('metric.unavailable'),
@@ -593,10 +598,19 @@ class _Ends extends StatelessWidget {
           ],
           EntryRow(name: strings('cashFlow.openingTitle'), figure: Figure(from)),
           EntryRow(name: strings('cashFlow.closing'), figure: Figure(to)),
-          if (plan.hasAssumptions && closing != null)
-            EntryRow(name: strings('cashFlow.closingWithAssumptions'), figure: Figure(closing)),
-          if (plan.hasAssumptions && least != null)
-            EntryRow(name: strings('cashFlow.minimumWithAssumptions'), figure: Figure(least)),
+          // Neither is known for the one reason, which is said once.
+          if (plan.hasAssumptions &&
+              closing != null &&
+              least != null &&
+              !closing.isAvailable &&
+              !least.isAvailable)
+            EntryRow(name: strings('cashFlow.withAssumptions'), figure: Figure(closing))
+          else ...[
+            if (plan.hasAssumptions && closing != null)
+              EntryRow(name: strings('cashFlow.closingWithAssumptions'), figure: Figure(closing)),
+            if (plan.hasAssumptions && least != null)
+              EntryRow(name: strings('cashFlow.minimumWithAssumptions'), figure: Figure(least)),
+          ],
         ],
       ),
     );

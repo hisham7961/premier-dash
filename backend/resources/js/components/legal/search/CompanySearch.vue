@@ -3,11 +3,12 @@
 import { computed, ref } from 'vue';
 import ActForm from '../ActForm.vue';
 import EntityPicker from '../EntityPicker.vue';
-import FactList from '../FactList.vue';
 import NothingYet from '../NothingYet.vue';
-import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../RowList.vue';
+import Sheet from '../../layout/Sheet.vue';
+import SheetPart from '../../layout/SheetPart.vue';
+import SourceFacts from '../source/SourceFacts.vue';
 import StateBlock from '../../StateBlock.vue';
 import TablePager from '../../TablePager.vue';
 import UiButton from '../../UiButton.vue';
@@ -40,12 +41,12 @@ const meta = computed(() => answer.data.value?.meta ?? null);
 const placeOf = (id) => inLocale(props.places.find((place) => place.id === id), 'name', locale.value);
 const listed = (ones, all) => (ones?.length > 0 ? formatList(ones.filter(Boolean), locale.value) : all);
 const facts = computed(() => [
-    { key: 'on', label: words('search'), value: words(wants.value.is_on ? 'yes' : 'no'), sentence: true },
-    { key: 'pay', label: words('pay'), value: words(wants.value.may_pay ? 'payYes' : 'payNo'), sentence: true },
-    { key: 'topics', label: words('topics'), value: listed(wants.value.topics?.map((code) => said(meta.value.subjects.find((one) => one.code === code), locale.value)), words('everyTopic')), sentence: true },
-    { key: 'languages', label: words('languages'), value: listed(wants.value.languages?.map((code) => languageName(code, locale.value)), words('everyLanguage')), sentence: true },
-    { key: 'left', label: words('leftOut'), value: listed(wants.value.left_out_places.map(placeOf), words('noneLeftOut')), sentence: true },
-    { key: 'changed', label: words('changed'), value: wants.value.updated_by && words('changedBy', { name: asWritten(wants.value.updated_by), when: formatDateTime(wants.value.updated_at, locale.value) }), sentence: true },
+    { key: 'on', label: words('search'), value: words(wants.value.is_on ? 'yes' : 'no') },
+    { key: 'pay', label: words('pay'), value: words(wants.value.may_pay ? 'payYes' : 'payNo') },
+    { key: 'topics', label: words('topics'), value: listed(wants.value.topics?.map((code) => said(meta.value.subjects.find((one) => one.code === code), locale.value)), words('everyTopic')) },
+    { key: 'languages', label: words('languages'), value: listed(wants.value.languages?.map((code) => languageName(code, locale.value)), words('everyLanguage')) },
+    { key: 'left', label: words('leftOut'), value: listed(wants.value.left_out_places.map(placeOf), words('noneLeftOut')) },
+    { key: 'changed', label: words('changed'), value: wants.value.updated_by && words('changedBy', { name: asWritten(wants.value.updated_by), when: formatDateTime(wants.value.updated_at, locale.value) }) },
 ]);
 
 const rows = computed(() => (answer.data.value?.data.asked_for ?? []).map((one) => ({
@@ -100,28 +101,31 @@ const form = computed(() => doing.value && {
 </script>
 
 <template>
-  <PageSection :title="words('heading')" :subtitle="words('note')">
-    <template v-if="meta" #actions>
-      <UiButton v-if="meta.may_ask && wants.is_on" size="sm" variant="secondary" @click="doing = 'ask'">{{ words('ask') }}</UiButton>
-      <UiButton v-if="meta.may_change" size="sm" @click="doing = 'wants'">{{ words('change') }}</UiButton>
-    </template>
-    <div v-if="entityId !== null" class="whose"><EntityPicker /></div>
-    <!-- Which companies there are is itself an answer that can be waited for, refused or fail. -->
-    <NothingYet v-if="entityId === null && directory.state === 'ready'" :text="t('legal.frame.noEntityBody')" />
-    <StateBlock v-else-if="entityId === null" :state="directory.state === 'idle' ? 'loading' : directory.state" :rows="4" @retry="directory.load()" />
-    <ResourceState v-else :resource="answer" :rows="5">
-      <div class="boxed"><FactList :facts="facts" /></div>
-      <h3 class="title">{{ words('asked') }}</h3>
-      <RowList v-if="rows.length > 0" :rows="rows" />
+  <Sheet>
+    <SheetPart :title="words('heading')" :note="words('note')" beside>
+      <template v-if="meta" #acts>
+        <div class="acts">
+          <UiButton v-if="meta.may_ask && wants.is_on" size="sm" variant="secondary" @click="doing = 'ask'">{{ words('ask') }}</UiButton>
+          <UiButton v-if="meta.may_change" size="sm" @click="doing = 'wants'">{{ words('change') }}</UiButton>
+        </div>
+      </template>
+      <div v-if="entityId !== null" class="whose"><EntityPicker /></div>
+      <!-- Which companies there are is itself an answer that can be waited for, refused or fail. -->
+      <NothingYet v-if="entityId === null && directory.state === 'ready'" :text="t('legal.frame.noEntityBody')" />
+      <StateBlock v-else-if="entityId === null" :state="directory.state === 'idle' ? 'loading' : directory.state" :rows="4" @retry="directory.load()" />
+      <ResourceState v-else :resource="answer" :rows="5"><SourceFacts :facts="facts" /></ResourceState>
+    </SheetPart>
+    <SheetPart v-if="meta" :title="words('asked')" beside>
+      <RowList v-if="rows.length > 0" :rows="rows" bare />
       <NothingYet v-else :text="words('nothingAsked')" />
-      <TablePager v-if="meta?.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="asked = { ...asked, page: $event }" @per-page="asked = { page: 1, per_page: $event }" />
-    </ResourceState>
-    <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="answer.load()" />
-  </PageSection>
+      <TablePager v-if="meta.last_page > 1" :meta="meta" :per-page-options="[10, 25, 50]" @page="asked = { ...asked, page: $event }" @per-page="asked = { page: 1, per_page: $event }" />
+    </SheetPart>
+  </Sheet>
+  <ActForm v-if="form" open v-bind="form" @close="doing = null" @done="answer.load()" />
 </template>
 
 <style scoped>
-.whose { max-width: 26rem; margin-block-end: var(--space-3); }
-.boxed { padding: var(--space-1) var(--space-4); background: var(--surface); border-radius: var(--radius-lg); }
-.title { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: 500; color: var(--text-muted); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
+.whose { max-inline-size: 26rem; }
+.whose:empty { display: none; }
 </style>

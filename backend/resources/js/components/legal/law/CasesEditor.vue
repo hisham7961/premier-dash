@@ -53,7 +53,7 @@ async function keep(body) {
 </script>
 
 <template>
-  <RowList v-if="rows.length > 0" :rows="rows">
+  <RowList v-if="rows.length > 0" bare :rows="rows">
     <template #acts="{ row }">
       <UiButton variant="ghost" size="sm" :aria-label="t('legal.source.correctOf', { name: row.name })" @click="at = row.key">{{ t('legal.source.correct') }}</UiButton>
       <UiButton variant="ghost" size="sm" :aria-label="t('legal.place.removeOf', { name: row.name })" @click="cases = cases.filter((one) => one !== row.one)">{{ t('legal.place.remove') }}</UiButton>

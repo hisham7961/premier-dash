@@ -9,6 +9,8 @@
  *
  *   sent      what the page took over the wire, scripts and styles as a server compresses them, in KB
  *   first     when the first thing was drawn; `largest`, when the largest was; `come`, when nothing on the page was still on its way
+ *   answered  when the last answer of the server came that the page had waited for; from then to `come` is the page's own time
+ *   worked    what the page took of the processor by then, whatever else ran beside it
  *   held      how long the processor could not answer a finger before the page had come: what tasks took over 50 ms
  *   moved     how far things jumped while they came (CLS; 0.1 and less is good)
  *   even      how many of a hundred frames came in time while the page opened and was scrolled, on this machine, without a graphics card
@@ -62,6 +64,7 @@ async function opened(port, path, [locale, theme, width]) {
     await context.addInitScript(watcher);
     const page = await context.newPage();
     const more = await context.newCDPSession(page);
+    await more.send('Performance.enable', { timeDomain: 'threadTicks' });
     if (isNarrow) await more.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const parts = { script: 0, style: 0, font: 0, image: 0, answer: 0, asked: 0 };
     const reads = [];
@@ -77,6 +80,7 @@ async function opened(port, path, [locale, theme, width]) {
     });
     await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: 'commit' });
     await page.waitForFunction(() => globalThis.__speed.come !== null, null, { timeout: 90_000 });
+    const worked = (await more.send('Performance.getMetrics')).metrics.find(({ name }) => name === 'TaskDuration').value * 1000;
     await page.waitForTimeout(1500); // while it opens
     for (let one = 0; one < 12; one++) { await page.mouse.wheel(0, 160); await page.waitForTimeout(60); }
     await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
@@ -84,16 +88,18 @@ async function opened(port, path, [locale, theme, width]) {
     const told = await page.evaluate(() => {
         const { largest, moved, held, come, frames, paints } = globalThis.__speed;
 
-        return { first: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, largest, come, held, moved, frames, paints: Object.fromEntries(Object.entries(paints).map(([what, on]) => [what, [...on].slice(0, 6)])), nodes: document.querySelectorAll('*').length };
+        const answers = performance.getEntriesByType('resource').filter(({ name, responseEnd }) => name.includes('/api/') && responseEnd <= come).map(({ responseEnd }) => responseEnd);
+
+        return { first: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, answered: answers.length === 0 ? null : Math.max(...answers), largest, come, held, moved, frames, paints: Object.fromEntries(Object.entries(paints).map(([what, on]) => [what, [...on].slice(0, 6)])), nodes: document.querySelectorAll('*').length };
     });
     await context.close();
     const kilo = (bytes) => bytes / 1024;
 
-    return { sent: kilo(parts.script + parts.style + parts.font + parts.image + parts.answer), script: kilo(parts.script), style: kilo(parts.style), font: kilo(parts.font), asked: parts.asked, ...told, even: told.frames.length === 0 ? null : (100 * told.frames.filter((time) => time < 25).length) / told.frames.length };
+    return { sent: kilo(parts.script + parts.style + parts.font + parts.image + parts.answer), script: kilo(parts.script), style: kilo(parts.style), font: kilo(parts.font), asked: parts.asked, worked, ...told, even: told.frames.length === 0 ? null : (100 * told.frames.filter((time) => time < 25).length) / told.frames.length };
 }
 
 const middle = (all) => { const known = all.filter((one) => one !== null && one !== undefined).sort((a, b) => a - b); return known.length === 0 ? null : known[Math.floor(known.length / 2)]; };
-const NUMBERS = ['sent', 'script', 'style', 'font', 'asked', 'first', 'largest', 'come', 'held', 'moved', 'even', 'nodes'];
+const NUMBERS = ['sent', 'script', 'style', 'font', 'asked', 'first', 'largest', 'answered', 'come', 'worked', 'held', 'moved', 'even', 'nodes'];
 const all = [];
 for (const corner of corners) for (const path of paths) {
     const met = Object.fromEntries(releases.map(([name]) => [name, []]));
@@ -106,7 +112,7 @@ for (const corner of corners) for (const path of paths) {
 }
 await browser.close();
 
-const written = { sent: (n) => Math.round(n), asked: (n) => n, first: (n) => Math.round(n), largest: (n) => Math.round(n), come: (n) => Math.round(n), held: (n) => Math.round(n), moved: (n) => n.toFixed(3), even: (n) => Math.round(n) };
+const written = { sent: (n) => Math.round(n), asked: (n) => n, first: (n) => Math.round(n), largest: (n) => Math.round(n), answered: (n) => Math.round(n), come: (n) => Math.round(n), worked: (n) => Math.round(n), held: (n) => Math.round(n), moved: (n) => n.toFixed(3), even: (n) => Math.round(n) };
 const lines = ['# How quickly the pages come', '', `The middle one of ${runs} openings each, with nothing kept from before. KB and milliseconds.`, ''];
 for (const corner of corners) {
     lines.push(`## ${corner}`, '', `| Page | ${Object.keys(written).join(' | ')} |`, `| --- |${Object.keys(written).map(() => ' ---: |').join('')}`);

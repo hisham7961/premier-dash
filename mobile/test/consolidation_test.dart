@@ -1057,7 +1057,7 @@ void main() {
       },
     );
     expect(find.text(en('consolidation.line.entriesClosed')), findsOneWidget);
-    expect(closed.says('Ask an owner for it.'), isTrue);
+    expect(find.text('Ask an owner for it.'), findsOneWidget);
 
     final (first, last) = ('2026-01-01', '2026-02-14');
     expect(page.times('${Formats('en').date(first)} – ${Formats('en').date(last)}'), 1);

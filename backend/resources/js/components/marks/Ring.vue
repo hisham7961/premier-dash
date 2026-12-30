@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { ringPart } from '../../lib/pieces.js';
 import { formatPercent } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
+import { fillOf } from '../charts/looks.js';
 
 const props = defineProps({
     parts: { type: Array, required: true },
@@ -37,7 +38,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <template>
   <div class="whole" :style="{ inlineSize: `${size}px`, blockSize: `${size}px` }">
     <svg :width="size" :height="size" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
-      <path v-for="one in drawn" :key="one.key" :d="one.d" :fill="one.open ? `url(#hatch-${one.hue ?? 'plain'})` : one.hue ? `url(#hue-${one.hue})` : 'var(--rest-lit)'" class="ring__part" :class="{ 'ring__part--quiet': told && told.key !== one.key }" :style="{ '--i': one.i }" @pointerenter="near = one.key" />
+      <path v-for="one in drawn" :key="one.key" :d="one.d" :fill="one.open ? fillOf('hatch', one.hue ?? 'plain') : one.hue ? fillOf('hue', one.hue) : 'var(--rest-lit)'" class="ring__part" :class="{ 'ring__part--quiet': told && told.key !== one.key }" :style="{ '--i': one.i }" @pointerenter="near = one.key" />
     </svg>
     <div class="ring__middle"><template v-if="told"><b>{{ percent(told.share) }}</b><span>{{ told.name }}</span><small v-if="told.say" class="num">{{ told.say }}</small></template><slot v-else /></div>
   </div>
@@ -46,7 +47,7 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 <style scoped>
 .whole { position: relative; flex: none; }
 svg { display: block; }
-.ring__part { transform-origin: 50% 50%; animation: turn var(--time-slow) var(--spring) both; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
+.ring__part { transform-origin: 50% 50%; animation: turn var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 45ms); transition: opacity var(--time-quick); }
 .ring__part--quiet { opacity: 0.35; }
 @keyframes turn { from { opacity: 0; transform: rotate(-50deg) scale(0.92); } }
 .ring__middle { position: absolute; inset: 24%; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }

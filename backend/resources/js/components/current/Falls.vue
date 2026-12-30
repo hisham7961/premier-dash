@@ -10,7 +10,7 @@
 import { computed, ref, useId } from 'vue';
 import { fallsOf } from './falls.js';
 import { useParts } from './parts.js';
-import { groundOf } from '../charts/looks.js';
+import { fillOf, groundOf } from '../charts/looks.js';
 import { turned } from '../marks/words.js';
 import { useWidth } from '../charts/width.js';
 import { useI18n } from '../../i18n/index.js';
@@ -76,8 +76,8 @@ const quiet = (key) => near.value !== null && near.value !== key;
         <g v-for="lane in falls.lanes" :key="lane.key" class="falls__lane" :class="{ 'is-quiet': quiet(lane.key) }" :style="{ '--n': lane.n }" @pointerenter="enter(lane.key)">
           <!-- The well: as wide for all of them, so that only what stands in it says how much. -->
           <rect class="falls__well-ground" :x="lane.mid - wellOf(lane) / 2" :y="falls.yFoot - 7" :width="wellOf(lane)" height="14" rx="7" />
-          <path v-if="lane.thick > 0" :d="lane.d" :fill="lane.isUnsure ? `url(#hatch-${lane.hue})` : `url(#${id}${lane.key})`" />
-          <rect v-if="lane.thick > 0" :x="lane.mid - Math.max(wellWide * 0.4, lane.thick) / 2" :y="falls.yFoot - 5" :width="Math.max(wellWide * 0.4, lane.thick)" height="10" rx="5" :style="{ fill: lane.isUnsure ? `url(#hatch-${lane.hue})` : `var(--${lane.hue}-hue)` }" />
+          <path v-if="lane.thick > 0" :d="lane.d" :fill="lane.isUnsure ? fillOf('hatch', lane.hue) : `url(#${id}${lane.key})`" />
+          <rect v-if="lane.thick > 0" :x="lane.mid - Math.max(wellWide * 0.4, lane.thick) / 2" :y="falls.yFoot - 5" :width="Math.max(wellWide * 0.4, lane.thick)" height="10" rx="5" :style="{ fill: lane.isUnsure ? fillOf('hatch', lane.hue) : `var(--${lane.hue}-hue)` }" />
           <rect :x="lane.mid - 48" :y="lane.y2" width="96" :height="height - lane.y2" fill="transparent" />
         </g>
         <path class="falls__body" :class="{ 'is-quiet': near !== null }" :d="falls.line" :fill="`url(#${id}t)`" />
@@ -95,7 +95,7 @@ const quiet = (key) => near.value !== null && near.value !== key;
     </template>
     <ul v-if="falls && isListed" class="falls__list" aria-hidden="true">
       <li v-for="one in falls.inlets" :key="one.key"><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: `var(--${one.hue}-hue)` }" /></svg><span dir="auto">{{ one.name }}</span><b class="num">{{ one.say }}</b></li>
-      <li v-for="(lane, n) in falls.lanes" :key="lane.key" :class="{ 'is-quiet': quiet(lane.key), 'is-first': n === 0 }"><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: lane.isUnsure ? `url(#hatch-${lane.hue})` : `var(--${lane.hue}-hue)` }" /></svg><span dir="auto">{{ lane.name }}</span><b class="num">{{ lane.say }}</b></li>
+      <li v-for="(lane, n) in falls.lanes" :key="lane.key" :class="{ 'is-quiet': quiet(lane.key), 'is-first': n === 0 }"><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: lane.isUnsure ? fillOf('hatch', lane.hue) : `var(--${lane.hue}-hue)` }" /></svg><span dir="auto">{{ lane.name }}</span><b class="num">{{ lane.say }}</b></li>
       <li><svg width="12" height="12"><rect width="12" height="12" rx="4.5" :style="{ fill: `var(--${goalHue}-hue)` }" /></svg><span dir="auto">{{ goal.name }} <b class="num">{{ goal.share }}</b> {{ goal.of }}</span><b class="num">{{ goal.say }}</b></li>
     </ul>
     <span class="sr-only" aria-live="polite">{{ told ? `${told.name}: ${told.say}` : '' }}</span>
@@ -150,8 +150,8 @@ const quiet = (key) => near.value !== null && near.value !== key;
 .block .falls { --trunk: color-mix(in oklab, var(--on) 88%, var(--off)); --goal: var(--lime-hue); --violet-hue: color-mix(in oklab, var(--on) 88%, var(--off)); --violet-lit: var(--on); --violet-on: var(--off); --amber-hue: color-mix(in oklab, var(--on) 62%, var(--off)); --amber-lit: color-mix(in oklab, var(--on) 74%, var(--off)); --coral-hue: color-mix(in oklab, var(--on) 42%, var(--off)); --coral-lit: color-mix(in oklab, var(--on) 54%, var(--off)); --orchid-hue: color-mix(in oklab, var(--on) 70%, var(--off)); --orchid-lit: color-mix(in oklab, var(--on) 82%, var(--off)); --azure-hue: color-mix(in oklab, var(--on) 54%, var(--off)); --azure-lit: color-mix(in oklab, var(--on) 66%, var(--off)); --rest: color-mix(in oklab, var(--on) 18%, transparent); }
 .block .falls__streams path { stroke: var(--off); }
 @media (prefers-reduced-motion: no-preference) {
-    .falls__body { clip-path: inset(-20px 0 -20px 0); animation: falls-in var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) both; }
-    .falls__lane { animation: falls-down var(--time-slow) cubic-bezier(0.5, 0, 0.7, 1) calc(var(--time-slow) + var(--n) * var(--time-quick)) both; }
+    .falls__body { clip-path: inset(-20px 0 -20px 0); animation: falls-in var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) backwards; }
+    .falls__lane { animation: falls-down var(--time-slow) cubic-bezier(0.5, 0, 0.7, 1) calc(var(--time-slow) + var(--n) * var(--time-quick)) backwards; }
     .falls__run { display: inline; animation: river-off var(--time-slow) var(--time-slow) both; }
     .falls__run path { animation: falls-run var(--time-slow) cubic-bezier(0.4, 0.1, 0.6, 1) var(--time-slow) both; }
 }

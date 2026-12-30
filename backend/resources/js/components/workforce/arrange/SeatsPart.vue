@@ -75,7 +75,7 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
 
 <template>
   <WorkforceRegion id="seats" :title="word('heading')" :subtitle="count" :is-empty="() => house.seats.length === 0" :empty="word('nobody')">
-    <SearchField v-if="house.seats.length > 8" class="find" id="seats-q" :model-value="said" :label="word('find')" @update:model-value="(q) => { said = q; }" />
+    <SearchField v-if="house.seats.length > 8" class="find" id="seats-q" :model-value="said" :label="word('find')" placeholder="" @update:model-value="(q) => { said = q; }" />
     <DataTable :columns="columns" :rows="rows" :most="8" :empty-text="word('noneFound')" framed>
       <template #cell-who="{ row }"><WhoLine :who="row.who" :size="32" /></template>
       <template #cell-where="{ row }"><span class="where">{{ isolateFigures(row.where) }}<small v-if="row.byHand">{{ word('byHand') }}</small></span></template>

@@ -1,14 +1,23 @@
 <script setup>
-/* Every subject that is watched for one entity, in the order of how often its turn comes. */
-import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
-import LeadFigure from '../../LeadFigure.vue';
+/*
+ * Every subject that is watched for one entity.
+ *
+ * What was found leads, each finding a way to where it is seen to; a look that did not finish stands before it, because it found
+ * nothing only in the sense that nobody knows. What was looked at and is in order is one line of names. Beside it the rounds: how
+ * often each subject comes round, and what its last look came to. The days to come are said once, with whose turn each is.
+ */
+import { computed, ref } from 'vue';
+import FigureText from '../../ui/FigureText.vue';
+import Gripping from '../../layout/Gripping.vue';
+import HoldsLine from '../compliance/HoldsLine.vue';
 import LookResult from './LookResult.vue';
-import PageSection from '../../PageSection.vue';
+import NextLooks from './NextLooks.vue';
+import Rounds from './Rounds.vue';
+import Tile from '../../layout/Tile.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { counted, said } from '../../../lib/legalDuty.js';
-import { PASSES, summed } from '../../../lib/legalMonitoring.js';
+import { PASSES, findingLine, gapsOf, isUnfinished, summed } from '../../../lib/legalMonitoring.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -20,6 +29,8 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
+const near = ref(null);
+const day = (at) => formatDate(at, locale.value);
 
 const sums = computed(() => summed(props.rows));
 const lines = computed(() => [
@@ -28,40 +39,85 @@ const lines = computed(() => [
     t(props.meta.paid_research ? 'legal.monitoring.researchOn' : 'legal.monitoring.researchOff'),
 ].map(isolateFigures));
 
-const columns = computed(() => [
-    { key: 'subject', label: t('legal.monitoring.subject'), primary: true },
-    { key: 'last', label: t('legal.monitoring.result'), prose: true },
-    { key: 'looked', label: t('legal.monitoring.last'), nowrap: true },
-    { key: 'next_on', label: t('legal.monitoring.next'), nowrap: true },
-]);
-const table = computed(() => props.rows.map((row) => ({ ...row, id: row.subject.code })));
+function lookOf({ last }) {
+    if (last === null) return 'never';
+    if (isUnfinished(last)) return 'stopped';
+    if (last.state.code === 'running') return 'running';
+
+    return last.found > 0 ? 'found' : 'nothing';
+}
+const all = computed(() => props.rows.map((row) => ({
+    ...row,
+    key: row.subject.code,
+    name: said(row.subject, locale.value),
+    cadenceName: said(row.cadence, locale.value),
+    look: lookOf(row),
+    blind: row.last !== null && !isUnfinished(row.last) && gapsOf(row.last).length > 0,
+    to: props.addressOf(row.subject.code),
+})));
+
+/** What somebody has to read: what did not finish, what could not see everything, then what was found. */
+const RANK = { stopped: 0, running: 3, found: 2 };
+const rank = (row) => (row.look !== 'stopped' && row.blind ? 1 : RANK[row.look]);
+const toRead = computed(() => all.value.filter((row) => row.look in RANK || row.blind).toSorted((a, b) => rank(a) - rank(b)));
+const inOrder = computed(() => all.value.filter((row) => row.look === 'nothing' && !row.blind));
+const never = computed(() => all.value.filter((row) => row.look === 'never'));
+
+/** Nothing has been looked at: the days of the first looks are what there is to say. */
+const isFirst = computed(() => never.value.length === all.value.length);
+
+const looked = computed(() => [...new Set(all.value.filter(({ last }) => last).map(({ last }) => day(last.started_at)))]);
+const says = (row) => {
+    if (row.look === 'never') return t('legal.monitoring.notYet');
+    if (row.look === 'stopped' || row.look === 'running') return said(row.last.state, locale.value);
+
+    const found = row.last.findings.map((one) => findingLine(one, { t, locale: locale.value }));
+
+    return [
+        ...(found.length > 0 || row.last.findings_withheld > 0 ? found : [t('legal.monitoring.nothing')]),
+        row.last.findings_withheld > 0 && tn('legal.monitoring.withheld', row.last.findings_withheld),
+        row.blind && tn('legal.monitoring.couldNotSee', gapsOf(row.last).length),
+    ].filter(Boolean).join('. ');
+};
+const rings = computed(() => Object.values(Object.groupBy(all.value, ({ cadence }) => cadence.code)).map((held) => ({
+    key: held[0].cadence.code,
+    name: held[0].cadenceName,
+    beads: held.map((row) => ({ key: row.key, name: row.name, look: row.look, blind: row.blind, found: row.last?.found, says: says(row), to: row.to })),
+})));
+/** Whose turn it is on each day to come. */
+const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ next_on: on }) => on), ({ next_on: on }) => on)).sort(([a], [b]) => a.localeCompare(b)).map(([on, held]) => ({ on, held })));
 </script>
 
 <template>
-  <LeadFigure :label="t('legal.monitoring.found')" :metric="counted(sums.found)" kind="count">
-    <ul class="lines figures"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
-  </LeadFigure>
-
-  <PageSection :title="t('legal.monitoring.subjects')" framed>
-    <template v-if="meta.may_change" #actions>
-      <router-link :to="{ name: 'legal.settings', hash: '#often' }" class="often">{{ t('legal.monitoring.howOften') }}</router-link>
+  <Gripping form="step" :wide="7">
+    <template #lead="{ grips }">
+      <Tile rank="lead" :title="t('legal.monitoring.found')" :period="looked.length === 1 ? isolateFigures(t('legal.monitoring.lastLook', { date: looked[0] })) : null" :wide="12" :grips="grips">
+        <div class="told">
+          <p class="count"><FigureText class="big" :metric="counted(sums.found)" kind="count" /></p>
+          <ul class="lines"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
+        </div>
+        <ul v-if="toRead.length > 0" class="found" :aria-label="t('legal.monitoring.result')">
+          <li v-for="row in toRead" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="near = row.key" @pointerleave="near = null">
+            <p><router-link :to="row.to" class="name">{{ row.name }}</router-link><span>{{ row.cadenceName }}<template v-if="looked.length > 1">{{ locale === 'ar' ? '، ' : ', ' }}<bdi>{{ day(row.last.started_at) }}</bdi></template></span></p>
+            <LookResult :look="row.last" linked />
+          </li>
+        </ul>
+        <HoldsLine :word="t('legal.monitoring.nothing')" :items="inOrder" />
+        <HoldsLine v-if="!isFirst" :word="t('legal.monitoring.notYet')" :items="never" icon="calendar" :hue="null" />
+        <template v-else>
+          <p class="none">{{ t('legal.monitoring.notYet') }}</p>
+          <NextLooks v-model:near="near" :days="next" />
+        </template>
+      </Tile>
     </template>
-    <DataTable :columns="columns" :rows="table" :row-to="(row) => addressOf(row.id)">
-      <template #cell-subject="{ row }">
-        <router-link :to="addressOf(row.id)" class="name" @click.stop>{{ said(row.subject, locale) }}</router-link>
-        <span class="under">{{ said(row.cadence, locale) }}</span>
-      </template>
-      <template #cell-last="{ value }"><LookResult :look="value" /></template>
-      <template #cell-looked="{ row }">
-        <bdi v-if="row.last">{{ formatDate(row.last.started_at, locale) }}</bdi>
-        <span v-else />
-      </template>
-      <template #cell-next_on="{ value }">
-        <bdi v-if="value">{{ formatDate(value, locale) }}</bdi>
-        <span v-else />
-      </template>
-    </DataTable>
-  </PageSection>
+    <template #beside="{ grips }">
+      <Tile hue="teal" :title="t('legal.monitoring.subjects')" :wide="12" :grips="grips">
+        <Rounds v-model:near="near" class="rounds-here" :rings="rings" :label="t('legal.monitoring.subjects')" />
+        <p v-if="meta.may_change" class="often"><router-link :to="{ name: 'legal.settings', hash: '#often' }">{{ t('legal.monitoring.howOften') }}</router-link></p>
+      </Tile>
+    </template>
+    <template v-if="next.length > 0 && !isFirst" #default><Tile :title="t('legal.monitoring.next')"><NextLooks v-model:near="near" :days="next" /></Tile></template>
+  </Gripping>
 
   <p class="also">
     {{ t('legal.monitoring.also') }}
@@ -72,11 +128,19 @@ const table = computed(() => props.rows.map((row) => ({ ...row, id: row.subject.
 </template>
 
 <style scoped>
-.lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.often { font-size: var(--type-1); font-weight: 500; color: var(--brand-ink); text-decoration-line: underline; }
-.name { font-weight: 500; color: var(--text); text-decoration: none; }
-.name:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: 400; line-height: var(--leading-body); color: var(--text-muted); }
-.also { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.also a { color: var(--brand-ink); text-decoration-line: underline; }
+.told { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2) var(--space-6); margin-block-end: var(--space-5); }
+.count { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.found { margin: 0 0 var(--space-3); padding: 0; list-style: none; container-type: inline-size; }
+.found li { display: grid; gap: var(--space-1) var(--space-5); padding: var(--space-2) var(--space-3); margin-inline: calc(-1 * var(--space-3)); border-radius: var(--corner-small); }
+.found li.is-near { background: var(--fill-b); }
+.found p { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
+.found p span { display: block; }
+.name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
+.name:hover { text-decoration: underline; text-underline-offset: 4px; }
+@container (min-width: 480px) { .found li { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); } }
+.none { margin: 0 0 var(--space-5); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.often { margin: auto 0 0; font-size: var(--type-1); }
+.often a, .also a { color: inherit; text-underline-offset: 4px; }
+.also { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

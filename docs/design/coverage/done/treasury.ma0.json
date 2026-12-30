@@ -17,6 +17,11 @@
       "phonepart:ScenarioNotLaidIn": "Why a scenario could not be laid in, with the statement without it one press away and never shown in its place. Read in the source.",
       "phonepart:TaxPayments": "Tax still to pay: what is counted leads, and each amount is a row with its authority, its period and its day.",
       "phonepart:PlannedCash": "What the owner planned, each assumption a row answered on itself, with adding one under the thumb; where nothing is planned one paragraph says what can be; it runs on a second chain and is never mixed into the ledger's answer."
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "The lowest balance leads, almost seven million under nought, and the course under it falls through the line in the first week; coral says which week and how much more goes out than comes in. The course is drawn once, and the three ways to count it are in one sheet that explains the chosen ones."
     }
   },
   "phone:PaymentsScreen": {
@@ -30,6 +35,11 @@
     "seen": {
       "by": "ma0",
       "on": "2026-12-29"
+    },
+    "judged": {
+      "by": "judge-ma0",
+      "on": "2026-12-30",
+      "words": "700,885 collected over the days it came on, one of them far above the rest, and the first payments under it by who paid. Money in is the plain row, money out would say so; the pick for internal transfers takes the list from 381 to 408."
     }
   }
 }

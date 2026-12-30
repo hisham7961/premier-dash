@@ -150,6 +150,7 @@ class _Entry extends StatelessWidget {
           ? null
           : Figure(side.$2, marked: false, style: EntryRow.figureStyle(context)),
       under: side == null ? null : strings('consolidation.part.${side.$1}'),
+      goesOn: entry['invoice_id'] != null,
       onTap: entry['invoice_id'] == null
           ? null
           : () => openInvoice(context, desk, entry, of: company),

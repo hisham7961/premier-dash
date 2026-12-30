@@ -83,6 +83,6 @@ const written = computed(() => thinned(props.periods.map((one) => one.short ?? o
 .ranks__periods span { position: absolute; translate: -50% 0; white-space: nowrap; }
 .ranks__out { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-2); }
 .ranks__out i { inline-size: 12px; block-size: 12px; border-radius: 4.5px; }
-@media (prefers-reduced-motion: no-preference) { .ranks__way { animation: ranks-in var(--time-slow) var(--spring) both; } }
+@media (prefers-reduced-motion: no-preference) { .ranks__way { animation: ranks-in var(--time-slow) var(--spring) backwards; } }
 @keyframes ranks-in { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px); } }
 </style>
