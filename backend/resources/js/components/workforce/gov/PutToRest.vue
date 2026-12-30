@@ -64,7 +64,7 @@ const without = computed(() => rows.value.filter(({ isEmpty }) => isEmpty));
 
 <style scoped>
 .reach { display: grid; gap: var(--space-2); inline-size: 100%; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
-.reach__band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; min-block-size: 72px; margin-inline-start: calc(var(--in, 0) * 6%); padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner, 20px); }
+.reach__band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; min-block-size: 72px; margin-inline-start: calc(var(--in, 0) * 6%); padding: var(--space-3) var(--space-4); background: var(--up); border-radius: var(--corner-inner); }
 .reach__band--apart { margin-block-start: var(--space-3); background: none; border: 1px dashed var(--edge); }
 .reach h3 { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .reach p, .reach__without { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
