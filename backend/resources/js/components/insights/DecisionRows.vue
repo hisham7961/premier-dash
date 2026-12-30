@@ -26,7 +26,7 @@ const { t, locale } = useI18n();
       <li v-for="row in list.rows" :key="row.id" class="row">
         <div class="row__is">
           <h3 class="row__name">{{ kindName(row.kind) }}<bdi v-if="subjectOf(row)">{{ subjectOf(row) }}</bdi></h3>
-          <p class="row__days"><bdi>{{ formatDate(row.period?.start, locale) }} – {{ formatDate(row.period?.end, locale) }}</bdi><span class="row__filed">{{ formatDateTime(row.decided_at, locale) }}</span></p>
+          <p class="row__days"><bdi>{{ formatDate(row.period?.start, locale) }} – {{ formatDate(row.period?.end, locale) }}</bdi><span class="row__filed">{{ t('decisions.filed', { on: formatDateTime(row.decided_at, locale) }) }}</span></p>
           <p v-if="row.note" class="row__note" dir="auto">{{ row.note }}</p>
         </div>
         <p v-if="list.key === 'follow_up'" class="row__when">
