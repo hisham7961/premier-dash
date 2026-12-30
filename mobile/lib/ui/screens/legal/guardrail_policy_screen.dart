@@ -12,14 +12,16 @@ import '../../../l10n/strings.dart';
 import '../../../models/guardrails.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'guardrail_gate.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_form.dart';
 import 'guardrail_trial.dart';
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 
 class GuardrailPolicyScreen extends StatelessWidget {
   const GuardrailPolicyScreen({super.key, required this.desk, required this.id});
@@ -76,37 +78,44 @@ class GuardrailPolicyScreen extends StatelessWidget {
     return [
       if (mapOrNull(policy['cannot_run_because']) case final why?)
         NoteBox(tone: Urgency.warning, title: t('cannotRun'), lines: [labelOf(strings, why, '')]),
-      RecordHead(
-        title: policyTitle(strings, now ?? latest),
-        lines: [policyIsOf(strings, words, mapOf(policy['about']))],
-      ),
-      _Standing(words, policy, latest: latest, posture: (now ?? latest)['posture']),
-      if (proposed != null && policy['state'] != 'ended')
-        _Proposal(desk, words, policy, proposed: proposed),
-      _Words(
-        words,
-        now: now ?? (proposed == null ? latest : null),
-        proposed: proposed,
-        change: mayWrite && policy['state'] != 'ended'
-            ? RecordAct(
-                t('change'),
-                () => openPage<int>(context, GuardrailPolicyForm(desk: desk, id: id)),
-              )
-            : null,
-      ),
-      PolicyAbout(words, mapOf(policy['about'])),
-      if (latest['ends_policy'] != true && policy['cannot_run_because'] == null)
-        TryPolicy(
+      Sides([
+        if (Gripping.isFor(context))
+          Gripping(
+            above: (grip) => _lead(context, strings, policy, words, now ?? latest, grip),
+            below: (grip) => _Standing(desk, words, policy, latest: latest, grip: grip),
+          )
+        else ...[
+          _lead(context, strings, policy, words, now ?? latest, null),
+          _Standing(desk, words, policy, latest: latest),
+        ],
+        Aside(PolicyAbout(words, mapOf(policy['about']))),
+        _Words(
           words,
-          about: '${latest['id']}',
-          ask: (days) => desk.guardrails.tryVersion(idOf(latest['id']), days),
-          note: t(live ? 'tryNow' : 'tryProposed'),
-          live: live,
+          now: now ?? (proposed == null ? latest : null),
+          proposed: proposed,
+          change: mayWrite && policy['state'] != 'ended'
+              ? RecordAct(
+                  t('change'),
+                  () => openPage<int>(context, GuardrailPolicyForm(desk: desk, id: id)),
+                )
+              : null,
         ),
+        if (latest['ends_policy'] != true && policy['cannot_run_because'] == null)
+          Aside(
+            TryPolicy(
+              words,
+              about: '${latest['id']}',
+              ask: (days) => desk.guardrails.tryVersion(idOf(latest['id']), days),
+              note: t(live ? 'tryNow' : 'tryProposed'),
+              live: live,
+            ),
+          ),
+      ]),
       if (versions.length > 1)
         _Versions(
           words,
           versions,
+          name: policyTitle(strings, now ?? latest),
           backTo: (version) =>
               settled &&
                   version['id'] != now['id'] &&
@@ -116,13 +125,41 @@ class GuardrailPolicyScreen extends StatelessWidget {
               : null,
         ),
       if (settled && policy['state'] == 'in_force')
-        ActRow([RecordAct.asking(t('acts.end.act'), () => _end(context, id), quiet: true)]),
+        ActRow([
+          RecordAct.asking(
+            t('acts.end.act'),
+            () => _end(context, id, policyTitle(strings, now)),
+            quiet: true,
+          ),
+        ]),
     ];
   }
+
+  Widget _lead(
+    BuildContext context,
+    Strings strings,
+    Json policy,
+    GuardrailWords words,
+    Json says,
+    Cuts? grip,
+  ) => AtTheGate(
+    name: policyTitle(strings, says),
+    about: words.word(strings, 'policy_state', policy['state']),
+    at: atGateOf(says['ends_policy'] == true ? null : says['posture']),
+    isPlan: policy['state'] != 'in_force',
+    says: says['ends_policy'] == true
+        ? strings('legal.guardrail.stopsApplying')
+        : words.word(strings, 'posture', says['posture']),
+    because: [
+      if (says['ends_policy'] != true) strings('legal.guardrail.doesWhat.${says['posture']}'),
+    ],
+    grip: grip,
+  );
 
   Widget _goBackTo(BuildContext page, int id, Json version) => _actOn(
     page,
     'goBack',
+    about: policyTitle(Strings.of(page), version),
     said: {'n': isolated(formatsOf(page).count(version['version_number'] as num?))},
     asks: [FormAsk.words('note', Strings.of(page)('legal.guardrail.note'), lines: 2)],
     send: (answers) => desk.guardrails.goBack(
@@ -132,12 +169,13 @@ class GuardrailPolicyScreen extends StatelessWidget {
     ),
   );
 
-  Widget _end(BuildContext page, int id) {
+  Widget _end(BuildContext page, int id, String about) {
     final strings = Strings.of(page);
 
     return _actOn(
       page,
       'end',
+      about: about,
       asks: [
         FormAsk.words(
           'reason',
@@ -158,6 +196,7 @@ class GuardrailPolicyScreen extends StatelessWidget {
 Widget _actOn(
   BuildContext page,
   String how, {
+  required String about,
   Json said = const {},
   List<FormAsk> asks = const [],
   String? Function(String name, Json answers)? wrong,
@@ -167,6 +206,7 @@ Widget _actOn(
 
   return FormSheet(
     title: strings('legal.guardrail.acts.$how.act'),
+    about: named(about),
     body: strings('legal.guardrail.acts.$how.does', said),
     action: strings('legal.guardrail.acts.$how.act'),
     danger: const {'refuse', 'finish', 'end'}.contains(how),
@@ -186,132 +226,114 @@ String? _typed(Object? words) => switch ('${words ?? ''}'.trim()) {
   final said => said,
 };
 
-/// What it does, where it stands, and the three acts that bring words into force: written, agreed
-/// to, put in force. Nothing changes until the last of them.
+/// The three acts that bring words into force: written, agreed to, put in force. Nothing changes until the last of
+/// them, and the one that is next stands under them, on the signal where this reader may do it.
 class _Standing extends StatelessWidget {
-  const _Standing(this.words, this.policy, {required this.latest, required this.posture});
+  const _Standing(this.desk, this.words, this.policy, {required this.latest, this.grip});
 
+  final GuardrailDesk desk;
   final GuardrailWords words;
   final Json policy;
   final Json latest;
-  final Object? posture;
+  final Cuts? grip;
+
+  /// What somebody proposes and nobody has settled.
+  Json? get _waits => policy['state'] == 'ended' ? null : mapOrNull(policy['proposed']);
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final approval = mapOf(latest['approval']);
     final live = latest['state'] == 'live';
+    final acts = _acts(context, strings);
+    final isMine = acts.any((act) => act.primary);
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              OutcomeChip(words, 'posture', posture),
-              OutcomeChip(words, 'policy_state', policy['state']),
-            ],
-          ),
-          for (final (key, said, by, at) in [
-            ('written', 'done', latest['proposed_by'], latest['proposed_at']),
-            (
-              'agreed',
-              approval['status'] == 'approved' || live
-                  ? 'done'
-                  : approval['status'] == 'rejected'
-                  ? 'refused'
-                  : 'waits',
-              approval['decided_by'],
-              approval['decided_at'],
-            ),
-            (
-              'inForce',
-              live ? 'done' : 'waits',
-              latest['put_in_force_by'],
-              latest['in_force_from'],
-            ),
-          ])
-            _Step(
-              strings('legal.guardrail.steps.$key.$said'),
-              said: said,
-              by: nameOf(strings, by),
-              at: at == null ? null : formatsOf(context).dateTime('$at'),
-            ),
-        ],
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.guardrail.state'))),
+            TimeLine([
+              for (final (key, said, by, at) in [
+                ('written', 'done', latest['proposed_by'], latest['proposed_at']),
+                (
+                  'agreed',
+                  approval['status'] == 'approved' || live
+                      ? 'done'
+                      : approval['status'] == 'rejected'
+                      ? 'refused'
+                      : 'waits',
+                  approval['decided_by'],
+                  approval['decided_at'],
+                ),
+                (
+                  'inForce',
+                  live ? 'done' : 'waits',
+                  latest['put_in_force_by'],
+                  latest['in_force_from'],
+                ),
+              ])
+                Happening(
+                  at == null || said == 'waits' ? '' : formatsOf(context).dateTime('$at'),
+                  strings('legal.guardrail.steps.$key.$said'),
+                  about: said == 'waits' ? null : named(nameOf(strings, by)).ifAny,
+                  isNotYet: said == 'waits',
+                  saysSo: true,
+                ),
+            ]),
+            for (final said in _said(strings)) ProseText(said, style: context.type.bodyMedium),
+            if (acts.isNotEmpty) ActRow(acts),
+          ],
+        ),
       ),
     );
   }
-}
 
-/// One of the three acts: done, refused, or still to come. The mark repeats what the words say.
-class _Step extends StatelessWidget {
-  const _Step(this.words, {required this.said, required this.by, required this.at});
+  Json? get _request => mapOrNull(policy['request']);
 
-  final String words;
-  final String said;
-  final String? by;
-  final String? at;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final (icon, color) = switch (said) {
-      'done' => (Signs.checkCircle, colors.positive),
-      'refused' => (Signs.cross, colors.negative),
-      _ => (Signs.circle, colors.subtle),
-    };
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 1,
-            children: [
-              Text(words, style: theme.textTheme.labelLarge),
-              if (said != 'waits')
-                ProseText(
-                  together(Strings.of(context), [named(by), if (at != null) isolated(at!)]),
-                  style: theme.textTheme.bodySmall,
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Where a proposal stands, what has to happen before anything changes, and answering it.
-class _Proposal extends StatelessWidget {
-  const _Proposal(this.desk, this.words, this.policy, {required this.proposed});
-
-  final GuardrailDesk desk;
-  final GuardrailWords words;
-  final Json policy;
-  final Json proposed;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+  /// Where a proposal stands, and what has to happen before anything changes.
+  List<String> _said(Strings strings) {
     String t(String key) => strings('legal.guardrail.$key');
+    final proposed = _waits;
+    if (proposed == null) return const [];
 
     final approval = mapOf(proposed['approval']);
-    final request = mapOrNull(policy['request']);
-    final mayDecide = request?['may_decide'] == true;
-    final mine = request?['is_mine'] == true;
+    final request = _request;
+
+    return [
+      switch (approval['status']) {
+        'pending' => words.sentence(
+          strings,
+          mapOf(approval['needs'])['qualification'] == true ? 'enforcement_waits' : 'policy_waits',
+        ),
+        'approved' => t('agreedAndWaits'),
+        _ => t('notAgreedTo'),
+      },
+      if (request != null && request['may_decide'] != true)
+        t(
+          request['is_mine'] == true && request['needs_a_second_person'] == true
+              ? 'waitsForAnother'
+              : 'waitsForSomebody',
+        ),
+    ];
+  }
+
+  List<RecordAct> _acts(BuildContext context, Strings strings) {
+    String t(String key) => strings('legal.guardrail.$key');
+    final proposed = _waits;
+    if (proposed == null) return const [];
+
+    final request = _request;
     final mayWrite = mapOf(policy['may'])['may_write'] == true;
     final next = proposed['ends_policy'] == true ? 'finish' : 'activate';
-    final acts = [
+
+    return [
       if (request != null) ...[
-        if (mayDecide) ...[
+        if (request['may_decide'] == true) ...[
           RecordAct.asking(
             t('acts.agree.act'),
             () => _decide(context, 'agree', request),
@@ -319,36 +341,15 @@ class _Proposal extends StatelessWidget {
           ),
           RecordAct.asking(t('acts.refuse.act'), () => _decide(context, 'refuse', request)),
         ],
-        if (mine)
+        if (request['is_mine'] == true)
           RecordAct.asking(t('acts.withdraw.act'), () => _decide(context, 'withdraw', request)),
-      ] else if (approval['status'] == 'approved' && mayWrite)
-        RecordAct.asking(t('acts.$next.act'), () => _putInForce(context, next), primary: true),
+      ] else if (mapOf(proposed['approval'])['status'] == 'approved' && mayWrite)
+        RecordAct.asking(
+          t('acts.$next.act'),
+          () => _putInForce(context, next, idOf(proposed['id'])),
+          primary: true,
+        ),
     ];
-
-    return NoteBox(
-      tone: Urgency.info,
-      lines: [
-        switch (approval['status']) {
-          'pending' => words.sentence(
-            strings,
-            mapOf(approval['needs'])['qualification'] == true
-                ? 'enforcement_waits'
-                : 'policy_waits',
-          ),
-          'approved' => t('agreedAndWaits'),
-          _ => t('notAgreedTo'),
-        },
-        if (request != null && !mayDecide)
-          t(
-            mine && request['needs_a_second_person'] == true
-                ? 'waitsForAnother'
-                : 'waitsForSomebody',
-          ),
-      ],
-      action: acts.isEmpty
-          ? null
-          : Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
-    );
   }
 
   /// Agreeing to it, refusing it, or taking it back.
@@ -359,6 +360,7 @@ class _Proposal extends StatelessWidget {
     return _actOn(
       page,
       how,
+      about: _name(page),
       asks: [
         // A claim about who decided, so it is typed and never read off a role.
         if (qualified)
@@ -385,8 +387,11 @@ class _Proposal extends StatelessWidget {
   }
 
   /// Carrying out what was agreed to. A proposal that ends the policy takes it out of force.
-  Widget _putInForce(BuildContext page, String how) =>
-      _actOn(page, how, send: (_) => desk.guardrails.putInForce(idOf(proposed['id'])));
+  Widget _putInForce(BuildContext page, String how, int version) =>
+      _actOn(page, how, about: _name(page), send: (_) => desk.guardrails.putInForce(version));
+
+  String _name(BuildContext page) =>
+      policyTitle(Strings.of(page), mapOrNull(policy['in_force']) ?? latest);
 }
 
 /// What a policy says, and what somebody proposes that it should say instead.
@@ -420,7 +425,6 @@ class _Words extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String t(String key) => strings('legal.guardrail.$key');
 
     final before = now == null ? null : _says(strings, now!);
@@ -430,37 +434,60 @@ class _Words extends StatelessWidget {
         ? const ['does', 'rationale']
         : ['title', 'does', 'trigger', ...situations.keys, 'escalates', 'rationale'];
 
-    // The reason is a paragraph somebody wrote, and reads from its own side of the page.
-    Widget value(String key, String said) => key == 'rationale'
-        ? QuoteText(said)
-        : Text(isolated(said), style: theme.textTheme.bodyLarge);
+    final said = (after ?? before)!;
+    bool isNew(String key) => before != null && after != null && before[key] != after[key];
+    String nameOfLine(String key) => situations.containsKey(key)
+        ? words.word(strings, 'situation', situations[key])
+        : t('says.$key');
+    // What the head of the page says already is not said again, unless it would change.
+    final still = [
+      for (final key in lines)
+        if (!isNew(key) && (proposed != null || !const ['title', 'does'].contains(key))) key,
+    ];
 
-    return Panel(
+    return RowPanel(
       title: t('whatItSays'),
       foot: change == null ? null : ActRow([change]),
-      rows: [
+      children: [
         for (final key in lines)
-          PanelRow(
-            children: [
-              FigureRow(
-                start: Text(
-                  situations.containsKey(key)
-                      ? words.word(strings, 'situation', situations[key])
-                      : t('says.$key'),
-                  style: theme.textTheme.bodySmall,
-                ),
-                end: before != null && after != null && before[key] != after[key]
-                    ? StatusChip(t('changes'), tone: PremierColors.of(context).info)
-                    : const SizedBox.shrink(),
+          if (isNew(key))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.three),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  Headline(nameOfLine(key), beside: NewsMark(t('changes'), news: News.watch)),
+                  Pairs([(t('inForceNow'), before![key]!), (t('proposedWords'), after![key]!)]),
+                ],
               ),
-              if (before != null && after != null && before[key] != after[key]) ...[
-                Text(t('inForceNow'), style: theme.textTheme.labelMedium),
-                value(key, before[key]!),
-                Text(t('proposedWords'), style: theme.textTheme.labelMedium),
-                value(key, after[key]!),
-              ] else
-                value(key, (after ?? before)![key]!),
-            ],
+            ),
+        if (still.contains('rationale') && said['rationale']!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(nameOfLine('rationale'), style: context.type.bodySmall),
+                QuoteText(said['rationale']!),
+              ],
+            ),
+          ),
+        Pairs([
+          for (final key in still)
+            if (key != 'rationale' && !situations.containsKey(key))
+              (nameOfLine(key), isolated(said[key]!)),
+        ]),
+        if (still.any(situations.containsKey))
+          FoldRow(
+            name: t('situations'),
+            // Whoever agrees agrees to these words as well, so they stand open while somebody has to.
+            isOpen: proposed != null,
+            within: (context) => Pairs([
+              for (final key in still)
+                if (situations.containsKey(key)) (nameOfLine(key), said[key]!),
+            ]),
           ),
       ],
     );
@@ -469,10 +496,13 @@ class _Words extends StatelessWidget {
 
 /// Every version, the newest first, and when each was in force.
 class _Versions extends StatelessWidget {
-  const _Versions(this.words, this.versions, {required this.backTo});
+  const _Versions(this.words, this.versions, {required this.name, required this.backTo});
 
   final GuardrailWords words;
   final List<Json> versions;
+
+  /// What the policy is called today. A version of another name says its own.
+  final String name;
 
   /// Proposing what a version said, or null where it cannot be gone back to.
   final RecordAct? Function(Json version) backTo;
@@ -480,7 +510,6 @@ class _Versions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     String t(String key, [Json? args]) => strings('legal.guardrail.$key', args);
     String at(Object? moment) => isolated(formatsOf(context).dateTime('$moment'));
     String number(Object? n) => isolated(formatsOf(context).count(n as num?));
@@ -491,34 +520,42 @@ class _Versions extends StatelessWidget {
       (final from, final until) => t('between', {'from': at(from), 'until': at(until)}),
     };
 
-    return Panel(
-      title: t('versions'),
-      rows: [
-        for (final version in versions)
-          PanelRow(
+    return Tile(
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
+      child: PartOfPlace(
+        name: t('versions'),
+        stands: formatsOf(context).count(versions.length),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.four),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FigureRow(
-                start: Text(
-                  isolated(policyTitle(strings, version)),
-                  style: theme.textTheme.labelLarge,
+              for (final version in versions)
+                EntryRow(
+                  lead: GateMark(
+                    atGateOf(version['ends_policy'] == true ? null : version['posture']),
+                    isPlan: version['state'] != 'live',
+                  ),
+                  name: t('versionNumber', {'n': number(version['version_number'])}),
+                  about: [
+                    version['ends_policy'] == true
+                        ? t('stopsApplying')
+                        : words.word(strings, 'posture', version['posture']),
+                    if (policyTitle(strings, version) case final said when said != name)
+                      named(said),
+                    if (version['restores_version'] case final restored?)
+                      t('restores', {'n': number(restored)}),
+                    when(version),
+                  ].join('\n'),
+                  beneath: switch (backTo(version)) {
+                    final back? => ActRow([back]),
+                    null => null,
+                  },
                 ),
-                end: version['ends_policy'] == true
-                    ? StatusChip(t('stopsApplying'))
-                    : OutcomeChip(words, 'posture', version['posture']),
-              ),
-              ProseText(
-                [
-                  t('versionNumber', {'n': number(version['version_number'])}),
-                  if (version['restores_version'] case final restored?)
-                    t('restores', {'n': number(restored)}),
-                  when(version),
-                ].join(' '),
-                style: theme.textTheme.bodySmall,
-              ),
-              if (backTo(version) case final back?) ActRow([back]),
             ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }

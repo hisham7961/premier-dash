@@ -376,18 +376,20 @@ class TimeLine extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Wrap(
-                      spacing: Space.three,
-                      children: [
-                        Text(
-                          one.isNotYet && !one.saysSo
-                              ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
-                              : one.day,
-                          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                        ),
-                        ?one.state,
-                      ],
-                    ),
+                    // A step without a day of its own is its words alone.
+                    if (one.day.isNotEmpty || one.state != null || !one.saysSo)
+                      Wrap(
+                        spacing: Space.three,
+                        children: [
+                          Text(
+                            one.isNotYet && !one.saysSo
+                                ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
+                                : one.day,
+                            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                          ),
+                          ?one.state,
+                        ],
+                      ),
                     ProseText(
                       one.what,
                       style: context.type.titleSmall?.copyWith(
