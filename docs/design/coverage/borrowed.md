@@ -64,7 +64,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/charts/flow.js:136`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:109`: a shape with edges that curve (44 lines)
 - flow, `components/charts/Network.vue:119`: a shape with edges that curve (44 lines)
-- flow, `components/current/river.js:44`: a shape with edges that curve (1 lines)
+- flow, `components/current/river.js:47`: a shape with edges that curve (1 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (46 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (1 lines)
@@ -163,12 +163,12 @@ And 1 that wait for their redesign.
 Built of the new parts, and not finished:
 
 - `web:dashboard`: paper ×3, flow ×3; first components/MetricNotes.vue:58
-- `web:statistics`: paper ×2; first components/AnalysisView.vue:381
-- `web:explorer`: paper ×2; first components/AnalysisView.vue:381
+- `web:statistics`: paper ×2; first components/AnalysisView.vue:385
+- `web:explorer`: paper ×2; first components/AnalysisView.vue:385
 - `web:abc`: flow ×1, paper ×1; first components/abc/FewAndMuch.vue:47
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:380
-- `web:reports`: paper ×4; first pages/ReportsPage.vue:1108
-- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:381
+- `web:reports`: paper ×4; first pages/ReportsPage.vue:1137
+- `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:385
 - `phone:RowSheet`: paper ×1; first kit/rows.dart:160
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:495
