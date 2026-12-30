@@ -102,6 +102,6 @@ const rows = computed(() => (authorities.data.value?.data ?? []).filter(({ state
 .signers__way > * { position: absolute; inset-block: 0; inset-inline-start: 0; block-size: 100%; }
 .signers details > .facts { margin-block-start: var(--space-4); }
 .authority__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); }
-.authority__act { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); }
-.authority__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+.authority__act { font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); text-underline-offset: 4px; }
+.authority__none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

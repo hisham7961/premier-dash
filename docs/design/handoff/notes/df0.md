@@ -44,3 +44,12 @@ was seen with the plan read as approved in the browser alone.
 - A picture taken within a second of opening can show a drawing half laid out while the machine is busy; `document.getAnimations` and a second look tell.
 - Proofs 52637813586 and 52625026097 are read for these pages; 52645410697 holds them as they are now.
 - Left: to a reader without balances the table of `cash-flow` says "not available" in two whole columns.
+
+## 30 December: judged `consolidation` and every page under it
+
+- An amount that goes into the report as the books have it has a line under it and no second block (`parts/47`); one that was turned has both (`parts/49`).
+- The reason of an entry is read once on `consolidation.entries`, beside its proof. Nought is `0` in every row of a statement, totals too.
+- A new structure was pressed while no draft stood: the server is asked with the members and the day, and the reason is in `known/`.
+- In `ReportLead` a class of the page must not be called like the root of a part in it: `whole` took the margins of `Ring`.
+- Ways of a paper that this world does not hold (waiting for me, waiting for others, a draft of the accounts, a reversal in draft) were seen with the answer changed in the browser.
+- Left: with no entry at all `consolidation.entries` says "No entries yet." and no word of what would be one; the act stands over it.

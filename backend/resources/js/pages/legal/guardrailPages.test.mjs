@@ -53,17 +53,16 @@ test('the page opens on what waits, and gives the reason for it once', async () 
     const text = await read('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ waiting: 2 }), '/legal/guardrails/holds': holds([waiting(), more]) });
 
     assert.match(text, /Operations waiting for a person\n2\nThe oldest has waited since Dec 18, 2026, 14:38\./);
-    assert.match(text, /Waiting for an answer\nProducing a file from a report\nThe policy “Files wait” holds this/);
-    assert.match(text, /Invoice register\nExample clerk\nSince Dec 18/);
+    assert.match(text, /Waiting for an answer\nInvoice register ?\n?Producing a file from a report\nExample clerk\nSince Dec 18[\s\S]*?The policy “Files wait” holds this/);
     assert.match(text, /Receivables ageing\nExample clerk\nSince Dec 20/);
     assert.equal(times(text, 'holds this while an established breach'), 1);
 });
 
 test('each operation says what would happen to it now, under which policy, and why', async () => {
     await using('/legal/guardrails', {}, {}, async (page) => {
-        assert.match(page.text(), /Would wait for a person\n1\nWould go ahead\n1/);
+        assert.match(page.text(), /If each operation were tried now\n?Producing a file from a report[\s\S]*Would wait for a person\n?Why\?\n?Files wait/);
         assert.match(page.text(), /Producing a file from a report ?In the last 30 days: Held 5, Released 2/);
-        assert.match(page.text(), /Moving a closing period forward\nWould go ahead\nNo policy/);
+        assert.match(page.text(), /Moving a closing period forward\n?Would go ahead\n?No policy/);
 
         await page.click('Why?');
         const why = page.text();
@@ -110,7 +109,7 @@ test('a breach over which nobody wrote a policy is advised about, and the page s
     const advised = meets({ effect: 'warned', posture: 'warn', policy: null, because: 'no_policy_covers_this', dimensions: [], overruled: [] });
 
     await using('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ waiting: 0, operations: [{ operation: 'export.produce', answers: [advised], decided: {} }] }) }, {}, async (page) => {
-        assert.match(page.text(), /Would go ahead with a warning\n1/);
+        assert.match(page.text(), /Would go ahead with a warning\n?Why\?\n?No policy/);
         await page.click('Why?');
         assert.match(page.text(), /No policy covers this, so the platform advises and stops nothing\./);
         assert.match(page.text(), /Put right what it names and close it with proof\./);
@@ -134,8 +133,8 @@ test('companies that a policy treats differently have a line each, by name', asy
     const answers = [meets(), meets({ companies: [other], effect: 'proceeded', policy: null, dimensions: [], overruled: [], considered: [] })];
     const text = await read('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ operations: [{ operation: 'export.produce', answers, decided: { held: 5 } }] }) });
 
-    assert.match(text, /Producing a file from a report ?First Trading ?In the last 30 days: Held 5\nWould wait/);
-    assert.match(text, /Producing a file from a report ?Second Trading\nWould go ahead/);
+    assert.match(text, /Producing a file from a report ?First Trading ?In the last 30 days: Held 5\n?(?:Invoice register)?\n?Would wait/);
+    assert.match(text, /Producing a file from a report ?Second Trading\n?Would go ahead/);
 });
 
 test('in Arabic every sentence is Arabic and no figure drifts', async () => {
@@ -151,7 +150,7 @@ test('a register that cannot be read leaves the rest of the page standing', asyn
     const text = await read('/legal/guardrails', { '/legal/entities/1/guardrails': () => refused(403, { message: 'No.' }) });
 
     assert.equal(times(text, 'Not available to your role'), 1, 'one refusal is said once');
-    assert.match(text, /Waiting for an answer\nProducing a file from a report/);
+    assert.match(text, /Waiting for an answer\nInvoice register\n?Producing a file from a report/);
     assert.match(text, /Files wait ?First Trading Company W\.L\.L\./);
 });
 
@@ -391,7 +390,7 @@ test('what was agreed to takes effect only when somebody puts it in force', asyn
     const answers = { '/legal/guardrails/policies/2': policyAnswer({ in_force: null, proposed: agreed, state: 'approved_not_in_force' }), 'POST /legal/guardrails/versions/5/activation': { data: {} } };
 
     await using('/legal/guardrails/policies/2', answers, {}, async (page) => {
-        assert.match(page.text(), /Written\nExample officer\n[^\n]+\nAgreed to\nTest reader\n[^\n]+\nNot in force yet/);
+        assert.match(page.text(), /Written ?Dec 8, 2026, 18:00 ?Example officer\n?Agreed to ?Dec 21, 2026, 12:00 ?Test reader\n?Not in force yet/);
         assert.match(page.text(), /Nothing changes until somebody puts them in force\./);
         await page.click('Put it in force');
         await confirm(page, 'Put it in force');

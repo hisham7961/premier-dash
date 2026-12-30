@@ -66,7 +66,7 @@ const rows = computed(() => {
 
 const open = reactive(new Set());
 const turn = (id) => { if (open.has(id)) open.delete(id); else open.add(id); };
-const isNought = (row, id) => id !== 'amount' && row.level !== 'total' && row[id] != null && decimalSign(row[id]) === 0;
+const isNought = (row, id) => id !== 'amount' && row[id] != null && decimalSign(row[id]) === 0;
 </script>
 
 <template>

@@ -119,7 +119,7 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
                   <span class="versions__number num" :class="{ 'is-now': one.isNow }"><span class="sr-only">{{ t('consolidation.overview.versionWord') }}</span>{{ one.number }}</span>
                   <span class="versions__from"><small>{{ word('from') }}</small><b>{{ one.from }}</b></span>
                   <span class="versions__by"><span>{{ one.prepared }}</span><span v-if="one.decided">{{ one.decided }}</span></span>
-                  <StatusChip v-if="one.status.code !== 'approved'" :tone="STATUS_TONES[one.status.code]" :label="said(one.status, locale)" />
+                  <StatusChip v-if="one.status.code !== 'approved'" class="versions__state" :tone="STATUS_TONES[one.status.code]" :label="said(one.status, locale)" />
                 </router-link>
               </li>
             </ul>
@@ -144,7 +144,7 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
 .hand__by { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 /* A row stays within one span of the eye: its number, its day and its state do not stand a hand apart. */
 .versions { max-inline-size: 52rem; margin: 0; padding: 0; list-style: none; }
-.versions a { display: grid; grid-template-columns: 48px minmax(8rem, 1fr) minmax(0, 2fr) auto; align-items: center; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); color: inherit; text-decoration: none; }
+.versions a { display: grid; grid-template-columns: 48px minmax(8rem, 1fr) minmax(0, 2fr) 9rem; align-items: center; gap: var(--space-2) var(--space-5); padding-block: var(--space-3); color: inherit; text-decoration: none; }
 .versions a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .versions__number { display: grid; place-items: center; block-size: 48px; border-radius: var(--corner-small); background: var(--ring-rest); font-size: var(--type-3); font-weight: var(--weight-lead); }
 .versions__number.is-now { background: var(--violet-fill); color: var(--violet-on); }
@@ -158,6 +158,6 @@ const versions = computed(() => listed.data.value.data.map((paper) => ({
     .now b { font-size: var(--type-3); }
     .versions a { grid-template-columns: 48px minmax(0, 1fr) auto; }
     .versions__by { grid-column: 2 / -1; }
-    .versions a > :last-child { grid-area: 1 / 3; }
+    .versions__state { grid-area: 1 / 3; }
 }
 </style>
