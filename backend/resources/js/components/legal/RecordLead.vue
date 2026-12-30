@@ -81,12 +81,16 @@ const isWords = computed(() => props.statement !== null && !props.large);
 </template>
 
 <style scoped>
-.words { white-space: normal; font-size: var(--type-5); line-height: var(--leading-head); }
+.reclead { --fact: 7.5rem; }
+/* Large words carry their marks high: they begin clear of the line over them. */
+.words { display: block; padding-block-start: var(--space-3); white-space: normal; font-size: var(--type-5); line-height: var(--leading-head); }
 .reclead__part { flex: 1 1 14rem; min-width: 0; max-inline-size: 44rem; font-size: var(--type-1); line-height: var(--leading-body); }
 .reclead__part:empty { display: none; }
 .reclead__why, .reclead__note { margin: 0; }
 .reclead__why { font-size: var(--type-2); }
 .reclead__note { color: var(--text-3); }
 .reclead__corner { display: flow-root; }
+/* On a phone the answer comes before what may be done with the record. */
+@media (max-width: 640px) { .reclead :deep(.rec__top) { display: contents; } .reclead :deep(.rec__acts) { order: 1; justify-content: flex-start; } }
 .reclead__stands { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); }
 </style>

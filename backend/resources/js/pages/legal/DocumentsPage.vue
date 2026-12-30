@@ -7,9 +7,11 @@
  */
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import DotCount from '../../components/layout/DotCount.vue';
 import DocumentRows from '../../components/legal/documents/DocumentRows.vue';
 import Beads from '../../components/records/Beads.vue';
 import EachCompany from '../../components/legal/EachCompany.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -92,6 +94,12 @@ const first = computed(() => {
         : { key: 'to_check', label: viewName('to_check'), held: summary.awaiting_review, lens: 'to_check' };
 });
 
+/** How many wait to be checked stands beside the count of them all, on a phone as well, unless it is what wants somebody first. */
+const second = computed(() => (first.value?.lens === 'lapsed' ? groups.value.find(({ key }) => key === 'to_check') ?? null : null));
+/** The dots are of the views the head does not say already. */
+const rest = computed(() => groups.value.filter(({ key }) => key !== first.value?.lens && key !== second.value?.key));
+const press = (key) => goTo(key === view.value ? null : key);
+
 /** The same, company by company, where the list is of them all. */
 const each = computed(() => [
     ['to_check', 'awaiting_review', 'warning'], ['lapsed', 'lapsed', 'danger'], ['lapsing', 'lapsing', 'warning'], ['current', 'current'], ['on_hold', 'on_hold'],
@@ -155,11 +163,17 @@ function added(document) {
       :held="meta?.total ?? null"
       :notes="notes"
       :exception="first"
-      :drawn="groups.length ? t('records.papersByView') : null"
+      :drawn="rest.length ? t('records.papersByView') : null"
       :on="view"
-      @lens="goTo($event === view ? null : $event)"
+      @lens="press"
     >
-      <template v-if="hasAny && groups.length" #drawing><Beads :model-value="view" :label="t('records.papersByView')" :groups="groups" :deep="7" picks :each="(n) => tn('records.eachBead', n)" @update:model-value="goTo" /></template>
+      <template v-if="hasAny && rest.length" #drawing><Beads :model-value="view" :label="t('records.papersByView')" :groups="rest" :deep="7" picks :each="(n) => tn('records.eachBead', n)" @update:model-value="goTo" /></template>
+      <template v-if="hasAny && rest.length && second" #second>
+        <button type="button" class="second" :aria-pressed="view === second.key" @click="press(second.key)">
+          <strong><FigureText :value="second.held" kind="count" /></strong><span>{{ second.name }}</span>
+          <DotCount class="second__dots" :count="second.held" :lines="1" />
+        </button>
+      </template>
       <template #bar>
     <FilterBar v-if="meta && (hasAny || narrowed)" :hidden="list.narrowed(BEHIND)">
       <SearchField
@@ -224,4 +238,15 @@ function added(document) {
 <style scoped>
 .all { font-size: var(--type-1); font-weight: var(--weight-word); color: inherit; text-decoration-line: underline; text-underline-offset: 3px; }
 .drafts { align-self: center; }
+.second { display: grid; justify-items: start; inline-size: 100%; gap: 0; min-block-size: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.second strong { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.second > span { order: -1; font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text-2); }
+.second[aria-pressed='true'] > span { font-weight: var(--weight-name); color: var(--text); }
+.second__dots { justify-self: stretch; margin-block-start: var(--space-2); }
+@media (hover: hover) { .second:hover > span { text-decoration: underline; text-underline-offset: 4px; } }
+@media (max-width: 640px) {
+    .second { align-content: start; }
+    .second strong { font-size: var(--type-5); }
+    .second__dots { display: none; }
+}
 </style>
