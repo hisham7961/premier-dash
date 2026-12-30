@@ -59,7 +59,7 @@
 
 **Stands as well:** HealthScreen (`plans/health_screen.dart`), InitiativesScreen (`plans/initiatives_screen.dart`), StrategySettingsScreen (`settings_screen.dart`, `center_switch.dart`) and OnboardingScreen (`know/onboarding_screen.dart`).
 
-- A score out of weighed parts is `Rose` (`parts/rose.dart`): a finger holds a petal and it is read under the rose, a part nobody knows is hatched to its whole length. `hueOfPart(place, hues)` gives the petal and its row the same hue. `ScoreCard` is the old form and still stands on seven pages of other pieces.
+- A score out of weighed parts is `Rose` (`parts/charts.dart`, where all that is painted for the strategy stands): a finger holds a petal and it is read under the rose, a part nobody knows is hatched to its whole length. `hueOfPart(place, hues)` gives the petal and its row the same hue. `ScoreCard` is the old form and still stands on seven pages of other pieces.
 - What is read under a drawing stands in the foot of the lead, beside what grips in: `EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0)` with `share: 0.57`. No empty foot is left so.
 - All work at once is a field of `WorkSpan(high:, isQuiet:)` lanes; its rows then take `WorkRows(hasSpans: false, onOpen:)`. `noteStep(...)` is the act that says how far a piece of work is.
 - `CenterSwitch` is shared with the settings of the connected companies: the word On or Off leads, `Switch.adaptive` in each row asks first and stands where it stood until the answer is there.

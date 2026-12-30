@@ -14,7 +14,7 @@ import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../office/brief_points.dart' show LargeSentence;
-import '../parts/rose.dart';
+import '../parts/charts.dart' show Petal, Rose, hueOfPart;
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
@@ -262,7 +262,12 @@ class _Course extends StatelessWidget {
                     ),
                 ],
                 says: _t(context, 'trend'),
-                measure: const Measure(decimals: 2),
+                // Written as it was kept, with no place added or taken away.
+                measure: Measure(
+                  decimals: points
+                      .map((one) => placesOf(one['value']))
+                      .reduce((a, b) => a > b ? a : b),
+                ),
                 high: 104,
               ),
             if (isWithheld(trend['withheld'])) ProseText(withheldNote(context)),
