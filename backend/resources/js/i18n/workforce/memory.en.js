@@ -6,6 +6,7 @@ export default {
 
     layers: {
         title: 'The five layers',
+        elsewhere: 'Kept elsewhere', byWho: 'By who is told', inUse: 'in use', drawn: 'Each on the day it was seen. A ring waits for approval.', drawnLast: 'The last {n}, each on the day it was seen. A ring waits for approval.',
         names: { company: 'Company', work: 'Departments', employee: 'Employees', person: 'My preferences', public: 'Common knowledge' },
         says: {
             company: 'For the whole office, beside its own records',
@@ -46,6 +47,7 @@ export default {
             holds: 'Nothing is remembered yet. Lessons, corrections and ways of working you add here are told to the employees they concern.',
             coming: 'Nothing is agreed on that begins on a later day.', waiting: 'Nothing waits for approval.', outdated: 'Nothing in use is out of date.', past: 'Nothing was refused, replaced or ended yet.', forgotten: 'No text was removed.', all: 'Nothing is remembered yet.',
         },
+        personSaid: 'Where no source stands, a person said it.',
         noneSo: 'Nothing fits what is chosen.', showAll: 'Show all',
         notWhole: 'Only the newest 500 were checked against their sources. There may be older ones that are out of date too.',
         notAllFound: 'Only the newest 500 that fit could be checked against their sources. Add a word to find older ones.',

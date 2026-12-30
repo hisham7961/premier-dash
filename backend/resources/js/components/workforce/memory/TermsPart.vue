@@ -1,9 +1,8 @@
 <script setup>
-/* What an office agreed for each kind: whether an employee may keep it without a person, how long it holds, and when its text goes. */
+/* What an office agreed for each kind, drawn as its way: whether an employee may keep it without a person, how long it holds, and when its text goes. */
 import { computed } from 'vue';
-import DataTable from '../../DataTable.vue';
 import LegalDialog from '../../legal/LegalDialog.vue';
-import UiButton from '../../UiButton.vue';
+import TermsDrawn from './TermsDrawn.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
@@ -23,7 +22,10 @@ const mayAgree = computed(() => (props.meta?.may ?? []).includes('agree_on_terms
 
 const kind = (row) => t(`workforce.memory.kind.${row.kind}`);
 const days = (n, none) => (n === null ? word(none) : isolateFigures(tn('workforce.memory.terms.days', n, { n: formatNumber(n, { locale: locale.value }) })));
-const columns = computed(() => [...['kind', 'byRule', 'stays', 'forget'].map((key) => ({ key, label: word(key), sentence: true, primary: key === 'kind' })), ...(mayAgree.value ? [{ key: 'act', label: t('workforce.shell.settings.act') }] : [])]);
+const lines = computed(() => (terms.data.value?.data ?? []).map((row) => ({
+    kind: row.kind, name: kind(row), byRule: row.may_be_by_rule && row.by_rule, enters: word(row.may_be_by_rule ? (row.by_rule ? 'yes' : 'no') : 'never'),
+    stays: days(row.stays_days, 'noEnd'), forget: days(row.forget_after_days, 'noForget'), goes: row.forget_after_days !== null,
+})));
 
 const change = (row) => dialog.ask({
     title: word('title', { kind: asWritten(kind(row)) }), body: word('body'), action: word('change'), said: word('saved'),
@@ -39,15 +41,8 @@ const change = (row) => dialog.ask({
 
 <template>
   <div class="part">
-    <p class="lead">{{ word('subtitle') }}</p>
-    <WorkforceRegion framed quiet :title="t('workforce.memory.parts.terms')" :resource="terms" :rows="7">
-      <DataTable :columns="columns" :rows="terms.data.value?.data ?? []" row-key="kind">
-        <template #cell-kind="{ row }">{{ kind(row) }}</template>
-        <template #cell-byRule="{ row }">{{ word(row.may_be_by_rule ? (row.by_rule ? 'yes' : 'no') : 'never') }}</template>
-        <template #cell-stays="{ row }">{{ days(row.stays_days, 'noEnd') }}</template>
-        <template #cell-forget="{ row }">{{ days(row.forget_after_days, 'noForget') }}</template>
-        <template #cell-act="{ row }"><UiButton size="sm" :aria-label="`${word('change')}: ${kind(row)}`" @click="change(row)">{{ word('change') }}</UiButton></template>
-      </DataTable>
+    <WorkforceRegion :title="t('workforce.memory.parts.terms')" :subtitle="word('subtitle')" :resource="terms" :rows="7">
+      <TermsDrawn :terms="lines" :may-change="mayAgree" @change="(its) => change(terms.data.value.data.find((row) => row.kind === its))" />
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
   </div>
@@ -55,5 +50,4 @@ const change = (row) => dialog.ask({
 
 <style scoped>
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.lead { margin: 0; max-width: 78ch; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>
