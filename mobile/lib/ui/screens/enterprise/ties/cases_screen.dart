@@ -9,7 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../kit/rows.dart' show EntryRow, RowSheet;
+import '../../../kit/rows.dart' show EntryRow, RowPanel;
 import '../../../../theme/app_theme.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -61,7 +61,7 @@ class _CasesScreenState extends State<CasesScreen> {
         // answered before the register that holds them one by one. It was a card of label-and-value rows
         // under a paragraph and a button, so the amount a reader came for was the fourth thing on it.
         if (open.isNotEmpty)
-          RowSheet(
+          RowPanel(
             title: t('state'),
             foot: explained is int && explained > 0
                 ? Text(
@@ -118,7 +118,7 @@ class _CasesScreenState extends State<CasesScreen> {
           row: (one) => CaseTile(one, onTap: opens('/enterprise/cases/${one['id']}')),
         ),
         // Where the register leads on. A row that opens a page is a row, not a button in a line of its own.
-        RowSheet(
+        RowPanel(
           children: [
             for (final (path, words) in [
               ('/enterprise/money', t('follow')),

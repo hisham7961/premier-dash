@@ -264,12 +264,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final line = RegisterLine(
       shown: _items.length,
       total: _total,
-      // Where a lead stands over the rows, the count stands in the head of their sheet.
-      counts:
-          lead != null ||
-              _items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)
-          ? null
-          : counted,
+      // Where a lead stands over the rows, the count stands in the head of their sheet. How many there are is known only
+      // once it was answered: a register that could not be read has not none.
+      counts: lead != null || _items.isEmpty && _state != LoadState.empty ? null : counted,
       picks: widget.picks,
       cautions: [
         ...?widget.cautions?.call(context, _meta),
@@ -332,7 +329,17 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final isOver = lead == null || line.act != null || line.cautions.any((one) => one.isGrave);
 
     if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
-      return ListView(padding: pageRoom(context), children: [head, Shape.rows(8)]);
+      return ListView(
+        padding: pageRoom(context),
+        children: [
+          if (widget.lead != null) ...[
+            const LeadShape(hasDrawing: true),
+            const SizedBox(height: Space.two),
+          ],
+          head,
+          Shape.rows(8),
+        ],
+      );
     }
 
     if (_items.isEmpty) {
@@ -397,7 +404,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
             ),
           SliverPadding(
             padding: sides,
-            sliver: RowsSheet(
+            sliver: RowsGround(
               grip: grip?.below,
               head: lead == null
                   ? null

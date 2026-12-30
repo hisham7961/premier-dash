@@ -173,7 +173,6 @@ Built of the new parts, and not finished:
 - `web:subscriptions`: finding ×3, paper ×1; first pages/SubscriptionsPage.vue:382
 - `web:reports`: paper ×4; first pages/ReportsPage.vue:1145
 - `web:dashboards`: paper ×4, flow ×2; first components/AnalysisView.vue:389
-- `phone:RowSheet`: paper ×1; first kit/rows.dart:147
 - `phone:ConcentrationScreen`: flow ×4; first kit/draw/carry.dart:92
 - `phone:DashboardScreen`: flow ×12; first kit/draw/drawing.dart:519
 - `phone:DashboardsScreen`: flow ×2; first kit/draw/drawing.dart:519
@@ -215,6 +214,7 @@ Built of the new parts, and not finished:
 - `phonepart:LeadTile`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:StepForm`: paper ×1; first kit/rows.dart:147
+- `phonepart:RowPanel`: paper ×1; first kit/rows.dart:147
 - `phonepart:StatisticsPanelCard`: flow ×2; first kit/draw/drawing.dart:519
 
 And 1 that wait for their redesign.

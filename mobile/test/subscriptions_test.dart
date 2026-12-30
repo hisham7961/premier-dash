@@ -439,7 +439,7 @@ void main() {
       await open(tester);
 
       expect(find.text('Cohort retention'), findsOneWidget);
-      expect(find.text('2026-07'), findsOneWidget);
+      expect(find.text('Jul 26'), findsOneWidget);
       // Three unobserved month ends in the oldest cohort, and more in the rows below it.
       expect(find.text('—'), findsWidgets);
       expect(find.text('88%'), findsWidgets);
@@ -497,7 +497,7 @@ void main() {
 
       await tester.ensureVisible(find.text('Cohort retention'));
       await tester.pumpAndSettle();
-      final label = find.text('2026-01');
+      final label = find.text('Jan 26');
       expect(
         label,
         findsOneWidget,
