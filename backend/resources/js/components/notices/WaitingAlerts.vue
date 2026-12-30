@@ -39,11 +39,11 @@ const named = (alerts) => formatList(alerts.map((alert) => inLanguage(alert, 'na
 
 <style scoped>
 .waiting { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-2) var(--space-4); padding: var(--space-5) var(--table-inset); border-block-end: 1px solid var(--line); font-size: var(--type-1); line-height: var(--leading-body); }
-.waiting__name { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; color: var(--watch); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); }
-.waiting__name svg { flex: none; align-self: center; }
+.waiting__name { display: flex; align-self: start; align-items: center; gap: var(--space-2); margin: 0; color: var(--watch); font-size: var(--type-2); font-weight: 400; line-height: var(--leading-body); }
+.waiting__name svg { flex: none; }
 .waiting ul { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .waiting p { margin: 0; max-inline-size: 80ch; }
 .waiting__which { color: var(--text-3); }
-.waiting a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration-color: var(--edge); }
+.waiting a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; text-decoration: underline var(--edge); text-underline-offset: 4px; }
 @media (max-width: 900px) { .waiting { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-4); } }
 </style>

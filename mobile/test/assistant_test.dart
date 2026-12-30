@@ -484,6 +484,47 @@ void main() {
       expect(table.children.first.children, hasLength(3));
     });
 
+    testWidgets('a period is written as a reader writes one', (tester) async {
+      AnswerBlock of(List<String> begins) => AnswerBlock.from({
+        'type': 'table',
+        'columns': [
+          {'key': 'period', 'label': 'Period', 'kind': 'period'},
+          {'key': 'revenue', 'label': 'Revenue', 'kind': 'metric'},
+        ],
+        'rows': [
+          for (final at in begins) {'period': at, 'revenue': '77,808.613 KWD'},
+        ],
+      })!;
+
+      await start();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          home: Scaffold(
+            body: ListView(
+              children: [
+                AnswerBlockView(block: of(['2026-11-01 00:00:00', '2026-12-01 00:00:00'])),
+                AnswerBlockView(block: of(['2026-10-05 00:00:00', '2026-10-12 00:00:00'])),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('December 2026'), findsOneWidget);
+      expect(find.text('5 Oct 2026'), findsOneWidget);
+      expect(find.textContaining('00:00:00'), findsNothing);
+    });
+
     testWidgets('a wider answer keeps every figure, named', (tester) async {
       final wide = AnswerBlock.from({
         'type': 'table',

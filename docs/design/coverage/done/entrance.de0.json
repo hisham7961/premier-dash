@@ -27,6 +27,29 @@
       "words": "Eight codes, eight different first words, one shape. Each opened from a file without the build and lost nothing but its letters."
     }
   },
+  "file:GuestRoom.take": {
+    "rethought": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "question": "May I keep this paper, and how often still?",
+      "leads": "Save a copy beside the paper, with how many copies are left under its name",
+      "why": "The copy is taken from the row of its paper and again from the bar over it while it is read. How many are left is counted down in the same line, and the name the file was saved under is said there."
+    },
+    "seen": {
+      "by": "de0",
+      "on": "2026-12-30"
+    },
+    "whole": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "The paper with its stamp under its own name, by the same request as before, offered only where a copy is left"
+    },
+    "works": {
+      "by": "de0",
+      "on": "2026-12-30",
+      "words": "Pressed in the invented world on 2026-12-30 through a true link: a file in the format of papers came under the name of the paper, two copies left became one, and the name it was saved as stood under it"
+    }
+  },
   "form:InvitationPage": {
     "rethought": {
       "by": "de0",
