@@ -33,7 +33,7 @@ export default {
         words: 'Your message', due: 'Needed by', expects: 'What you expect to get', refs: 'Records it points to', refsHint: 'Whoever reads it sees only those they have the permissions for.', refsAdd: 'Add a record', ref: 'Result, work or meeting', mentions: 'Mention', mentionsHint: 'They find it in their inbox.',
     },
     meetings: {
-        subtitle: 'Work done together by people and AI employees, and what came of it.', coming: 'Now and coming', past: 'Held', find: 'Find a meeting', call: 'Call a meeting', showAll: 'Show all',
+        subtitle: 'Work done together by people and AI employees, and what came of it.', comingDays: 'Coming, by their day', coming: 'Now and coming', past: 'Held', find: 'Find a meeting', call: 'Call a meeting', showAll: 'Show all',
         none: 'No meeting runs or is planned.', nonePast: 'No meeting has been held yet.', noneFits: 'No meeting matches these words.',
         since: 'Since {when}', ended: 'Ended {when}', closed: { one: 'One more meeting runs now. It is not open to you.', other: '{n} more meetings run now. They are not open to you.' }, closedAt: 'Closed {when}', starts: 'Planned for {when}', noTime: 'No time proposed',
         askedBy: 'Asked for by {name}', calledBy: 'Called by {name}', people: { one: 'one person', other: '{n} people' }, employees: { one: 'one AI employee', other: '{n} AI employees' },
@@ -49,7 +49,7 @@ export default {
         whoLegend: 'Who takes part', findOut: 'What should {name} find out?', findOutHint: 'Each works on it as a task of its own, with a result and sources. Left empty, it is the aim of the meeting.', inviteTitle: 'Invite more', inviteDo: 'Invite',
     },
     meeting: {
-        parts: { empty: 'Nothing written yet', short: 'In short', write: 'Lay something before the meeting', record: 'Who said and found what', question: 'Questions', disagreement: 'Where they disagree', option: 'Options', decision: 'Decisions', action: 'Who does what', agenda: 'Agenda', who: 'Who takes part', papers: 'Laid before the meeting', privacy: 'What is kept' },
+        parts: { soFar: 'In its minutes so far', minutes: 'The minutes', empty: 'Nothing written yet', short: 'In short', write: 'Lay something before the meeting', record: 'Who said and found what', question: 'Questions', disagreement: 'Where they disagree', option: 'Options', decision: 'Decisions', action: 'Who does what', agenda: 'Agenda', who: 'Who takes part', papers: 'Laid before the meeting', privacy: 'What is kept' },
         none: {
             recordYet: 'Nothing has been said yet. What the AI employees find appears here as soon as it passes its checks.', record: 'Nothing said in this meeting is on record.', questions: 'No question was asked.',
             disagreements: 'No disagreement is on record.', options: 'No option was named.', decisions: 'Nothing has been proposed for a decision.', actions: 'Nobody was given anything to do.',

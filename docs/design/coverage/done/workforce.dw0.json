@@ -10,6 +10,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "It leads straight on to the reader's first page. Without the right to the centre it is one gate across a current that stops, the right that is missing by name, and a request to copy; 1440 and 390 looked at."
     }
   },
   "web:workforce.day": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Nothing finished is said as a plain 0, and beside it the open work stands on its due days, late ones coral before today, with tomorrow by the hour on sky. 39 rows in a line became groups by what holds them."
     }
   },
   "web:workforce.employee": {
@@ -42,7 +52,12 @@
         "what": "old clothes",
         "why": "The portrait and how they stand lead the page; the first number is that of their record, right under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "A portrait, one word for how she stands, and seven measures as beads, 40 of 40 beside 1 of 1. The three she works with on orchid, retiring apart in red. A reader without the measures gets the portrait and no gap."
+    }
   },
   "web:workforce.employees": {
     "rethought": {
@@ -55,6 +70,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "21 portraits grouped by what they are at now, where a table of equal lines stood. Those who fell short grip in on amber with so many of so many. Under it the table says only what differs from the usual."
     }
   },
   "web:workforce.mine": {
@@ -68,6 +88,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Five things asked of me, four of them 0 and quiet, the 9 to review lit with the faces. The first stands on lime with its three acts; each row under it shows one, the rest behind a press, which was opened."
     }
   },
   "web:workforce.office": {
@@ -87,7 +112,12 @@
         "what": "old clothes",
         "why": "The signs of how somebody stands have the colours they have in the model of the house, where the engine paints them: a sign is recognised from the one to the other. The house leads and not a figure."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The two floors laid over one another fill the window, faces at their desks. The eight who need somebody grip in on lime, how everybody stands runs along the foot. On the phone lime comes first and the plan keeps its tools."
+    }
   },
   "web:workforce.organisation": {
     "rethought": {
@@ -100,6 +130,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Who stands under whom is a tree of faces on ink, half as long as the boxes before. The seven departments nobody leads are said once on lime, each with Fill, and that opens the department itself; on the phone it comes from below."
     }
   },
   "web:workforce.people": {
@@ -113,6 +148,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
     }
   },
   "web:workforce.person": {
@@ -132,7 +172,12 @@
         "what": "old clothes",
         "why": "The page is led by a sentence, how the colleague stands today; the first number follows it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "What goes through his hands leads: 1 to do, 4 to review, 21 to answer for as discs. The forty he works with have a wide piece of their own by what binds them, so the first window is closed and nothing stands hollow."
+    }
   },
   "web:workforce.results": {
     "rethought": {
@@ -148,6 +193,11 @@
     },
     "with": {
       "filter:ResultsPage": "Search and state stand on the band; kind and the two days are behind more filters."
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "A low black band with 38 and the search, then results under the large number of their day, who and when across from them. Final is said where it holds. A search that finds nothing says so in a line and offers all of them."
     }
   },
   "web:workforce.tower": {
@@ -161,6 +211,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "39 open over eight stations, a disc a piece, with the faces that hold them; the release before had three columns of words. Coral says what is wrong, lime what I decide. As a colleague with nothing waiting the coral takes the lime's place."
     }
   },
   "web:workforce.tower.count": {
@@ -174,6 +229,11 @@
     "seen": {
       "by": "dw0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "The seven that wait, with whom they lie: a face, a figure and discs, and a press narrows the rows. On the phone three faces stand beside each other now, not two."
     }
   },
   "web:workforce.work": {
@@ -190,6 +250,11 @@
     },
     "with": {
       "tabs:WorkPage.shown": "Board or list is a choice of the whole page and stands at the end of the row of its pages, beside giving work."
+    },
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "Four lanes of discs, 18, 11, 42 and 25, answer where it stands before a word is read. Two to decide and two to review are on lime with their acts, what is given to me on orchid. The giving window opens in the shape of its fields."
     }
   },
   "web:workforce.work.item": {
@@ -209,6 +274,11 @@
         "what": "old clothes",
         "why": "The page is led by the state of the work in a word; the first figure is in the result beside it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dw0",
+      "on": "2026-12-30",
+      "words": "In review is the largest word, over six beads by name. Sky holds what was asked over what came of it, with the way to its review. Terms, cost and steps follow in two columns; stopping it is apart in red."
+    }
   }
 }

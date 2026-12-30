@@ -20,7 +20,8 @@ const props = defineProps({
 });
 defineEmits(['act']);
 
-const FEW = 3;
+/** The first shows what can be done at once; a row under it its one act, and the others behind a press. */
+const few = computed(() => (props.prime ? 3 : lead.value !== null ? 0 : 1));
 const opens = useOpenable();
 const router = useRouter();
 const { t, locale } = useI18n();
@@ -28,7 +29,7 @@ const word = (key) => t(`workforce.people.act.${key}`);
 const to = computed(() => inOffice(props.order.to, props.order.office.id));
 /** A page this reader may not open is no act of theirs. */
 const lead = computed(() => (props.leads !== null && opens(to.value) !== null ? props.leads : null));
-const [first, rest] = [computed(() => props.acts.slice(0, FEW)), computed(() => props.acts.slice(FEW))];
+const [first, rest] = [computed(() => props.acts.slice(0, few.value)), computed(() => props.acts.slice(few.value))];
 const title = computed(() => asWritten(inLocale(props.order, 'title', locale.value) ?? ''));
 </script>
 

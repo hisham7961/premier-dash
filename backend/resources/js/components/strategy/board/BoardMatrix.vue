@@ -90,7 +90,7 @@ small { display: block; font-size: var(--type-0); font-weight: var(--weight-text
 .mark__of { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mark__track { position: relative; block-size: 20px; border-radius: var(--corner-mark); background: var(--control); }
 .mark__track::before { content: ''; position: absolute; z-index: 1; inset-block: -6px; inset-inline-start: 50%; border-inline-start: 2px dotted var(--text-3); }
-.mark__track i { position: absolute; inset-block: 3px; border-radius: 3px; background: var(--teal-hue); }
+.mark__track i { position: absolute; inset-block: var(--space-1); border-radius: var(--corner-mark); background: var(--teal-hue); }
 .is-under .mark__track i { background: var(--amber-hue); }
 .is-stop .mark__track i { background: var(--coral-hue); }
 .mark__track.is-unknown { background: repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 7px); }

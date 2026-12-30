@@ -48,7 +48,7 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - 52676547704, 52680241499, 52686474648 and 52696894219 are worked through: compared again with the reasons, nothing is open in the twelve pages a walk reaches. `enterprise.request` is not one of them: no address in the invented business leads to it, so it was seen only by hand. Every reason was looked up on the page first; what the walk found behind "a row" stands under the address the row leads to.
 - A block of a view of no days says "There is nothing to show here", not "for these days" (`ViewBlock.vue`, `enterprise.isOfDays`).
 - `marks/Split.vue`: a part that steps back pales and keeps its share readable.
-- Faults left are the server's words (plurals such as "1 days late", names of invented systems) and tower.health and commerce.audit with a state for the reader of marketing.
+- Names as the company typed them and the English plurals of the server have their reason under `faults` in the known file. One fault is left: `tower.health` answers 500 to the reader of marketing, on the server, as it did in the release before.
 - Not this piece: on a phone /admin/odoo is 17 px wider than its window with "Go back to demo data" open.
 
 ## Weak still
@@ -67,3 +67,10 @@ Tree /tmp/premier-v4/wt/dn1 (branch wt/dn1). The front page, integrations, data,
 - Mended by the judge: rows are named by what tells them apart; two or three matters are read from afar; what is over is no call for a hand; the act of a matter stands on the lime; bands take the ink of their colour; a file of a view is asked for with its companies in the address (before, no view of the centre could make one).
 - Not seen: the dialog that closes a matter (none of the invented matters can be closed here) and a finished file of a view (the policy that holds files while the books are incomplete stands in the invented business).
 - Open on the server: codes shown as they are kept in supply.returns and supply.delivery; three sentences alike on three views of excellence; treasury.ahead begins its weekly line without today.
+
+## Judged again (30 December, second judge)
+- All 102 views seen Arabic light 1440 as they stand; the tower's views before beside after; English dark, the phone, a failure, a wait, a closed area, the reader of marketing, the dialog that turns the center off in part.
+- Mended by the judge: shares that came without a unit (`SHARES` in `asSaid.js`) have their sign and their hundred dots; the rose stands beside its figure on a wide piece; two currencies with nothing drawn grip with what is short; what waits is evenly spaced (`OpeningNeeds`); beside a lead with nothing drawn the lime takes the wider part; staves fill a tall piece; a list one thing is chosen from (the 360 views, the origin of a figure) stands on the piece that leads; lessons lead to the improvements they come from; no goal in force is said as that.
+- Without a judge still: `enterprise.excellence` (the view of the value says one range twice in a window and one note twice) and `WaitedFile` (a file that is waited for cannot be had here: the policy that holds files answers 409).
+- To be narrowed in `known/`: the two reasons whose `what` is `^.+$` behind "a row", and the one for every request "by a press".
+- `still.mjs` over the whole center takes more than eight minutes: ask it for one page at a time.

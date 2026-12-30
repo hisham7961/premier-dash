@@ -29,7 +29,7 @@ const parts = computed(() => [{ key: 'first', rows: rows.value.slice(0, FIRST) }
 </script>
 
 <template>
-  <Tile :rank="mayAnswer ? 'signal' : null" :hue="mayAnswer ? null : 'amber'" :title="word('groups.asks')" :wide="5" :grips="grips">
+  <Tile :rank="mayAnswer ? 'signal' : null" :hue="mayAnswer ? null : 'amber'" :title="t('strategy.cso.officer.mandate.forAYes')" :wide="5" :grips="grips">
     <template #acts><strong class="asks__many num">{{ formatNumber(steps.length, { locale }) }}</strong></template>
     <RefusalNote :reasons="refusals" />
     <component :is="part.key === 'rest' ? FoldedPart : 'div'" v-for="part in parts" :key="part.key" v-bind="part.key === 'rest' ? { label: `${word('moreAsks')} (${formatNumber(part.rows.length, { locale })})` } : {}">
@@ -49,7 +49,6 @@ const parts = computed(() => [{ key: 'first', rows: rows.value.slice(0, FIRST) }
 <style scoped>
 .asks { display: grid; margin: 0; padding: 0; list-style: none; }
 .asks li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); min-block-size: 52px; }
-.asks li + li { border-block-start: 1px solid color-mix(in srgb, var(--on, var(--text)) 14%, transparent); }
 .asks p { min-width: 0; margin: 0; font-size: var(--type-1); line-height: var(--leading-head); }
 .asks strong { display: block; font-size: var(--type-2); font-weight: var(--weight-name); }
 .asks small { font-size: var(--type-0); }

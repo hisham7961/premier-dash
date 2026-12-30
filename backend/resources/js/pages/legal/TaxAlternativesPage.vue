@@ -100,7 +100,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
           <ul v-if="rows.some(({ conditions }) => conditions.length > 0)" class="reads" aria-hidden="true">
             <li v-for="row in rows" :key="row.key"><span>{{ isolateFigures(row.title) }}</span><div><Stretch v-for="one in row.conditions" :key="one.key" :look="one.isMet ? 'full' : 'empty'" /></div></li>
           </ul>
-          <p class="books">{{ isolateFigures(asWritten(book.name)) }}</p>
+          <p class="books">{{ isolateFigures(t('legal.taxWork.fromBooks', { name: asWritten(book.name) })) }}</p>
           <template v-if="lacking.length > 0" #beside="{ grips }">
             <Tile v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="word('lacking')" :grips="notes.length > 0 ? grips : undefined">
               <ul class="lacking"><li v-for="one in lacking" :key="one.key">{{ isolateFigures(one.name) }}</li></ul>

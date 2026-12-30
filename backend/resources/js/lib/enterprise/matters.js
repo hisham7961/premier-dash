@@ -43,6 +43,7 @@ export const OPENINGS = {
     'tower.report': { register: 'now', days: 'since', isFirst: true, says: ['why'] },
     'integrations.connected': { lead: 'well', signal: 'to_do', waits: { of: 'to_do' }, drawn: { kind: 'weave', of: 'connected', by: 'area', state: 'state', tiles: ['gaps', 'unknown', 'silent'], other: 'figures' } },
     'integrations.sources_today': { lead: 'old', signal: 'never', waits: { of: 'sources', said: 'never', says: [] }, drawn: { kind: 'parts', tiles: ['answering', 'old', 'never'] } },
+    'data.figure_origin': { isChosenFrom: true },
     'data.trust': { lead: 'below', drawn: { kind: 'among', of: 'matrix' } },
     'marketing.budget': { needs: 'says', signal: 'left', within: { by_now: 'planned' } },
     'marketing.campaigns': { waits: { of: 'changed' }, points: { across: 'ad_spend', up: 'platform_roas' } },
