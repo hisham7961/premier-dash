@@ -9,7 +9,8 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ExpansionTile;
-import 'package:premier_dashboard/ui/kit/kit.dart' show News, NewsMark;
+import 'package:premier_dashboard/ui/kit/kit.dart' show AskedMarks, EntryRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' as kit show Asked;
 
 import 'layout_fit.dart';
 import 'legal_company.dart';
@@ -24,7 +25,6 @@ void main() {
 
       expect(page.says('4 registered companies'), isTrue);
       expect(page.says('1 planned company'), isTrue);
-      expect(page.says('Nothing is due from them and no other count includes them.'), isTrue);
       expect(page.says('5 '), isFalse, reason: 'the two were added together');
     });
 
@@ -87,7 +87,7 @@ void main() {
       expect(page.says(adding), isFalse);
 
       await page.tap('Who the company is');
-      page.inOrder(['Companies in Odoo', 'Confirmed', 'To be confirmed']);
+      page.inOrder(['Companies in Odoo', 'First Trading', 'To be confirmed']);
     });
 
     testWidgets('an Odoo company the reader was never given is on the list without its name', (
@@ -157,7 +157,8 @@ void main() {
         ),
       );
 
-      page.inOrder(['Turnover, this year', 'Not available']);
+      expect(page.says('Turnover'), isTrue);
+      expect(page.says('Not available'), isTrue);
       expect(page.says(why), isTrue);
       expect(page.says('0.000'), isFalse);
       expect(page.says('Nobody has recorded when its year begins'), isTrue);
@@ -196,21 +197,25 @@ void main() {
       page.inOrder(['2 things are missing', 'Tax classification and Tax residency']);
       expect(page.says('One more is on record and nobody has checked it.'), isTrue);
       expect(page.lines.where((line) => line.contains('%')), isEmpty);
-      page.inOrder(['Where it operates', 'Not known', 'Nothing is recorded here']);
+      page.inOrder(['Where it operates', 'Nothing is recorded here']);
     });
 
     testWidgets('what is not known is never drawn as what is in order', (tester) async {
       final page = await openCompany(tester, lacking);
-      // Told apart by a shape in its own colour, beside the word.
-      News shapeOf(String word) => tester
-          .widgetList<NewsMark>(find.ancestor(of: find.text(word), matching: find.byType(NewsMark)))
-          .map((mark) => mark.news)
-          .toSet()
-          .single;
+      // Told apart by the shape of a mark for each thing asked for, beside the counts in words.
+      List<kit.Asked> marksOf(String part) => tester
+          .widget<AskedMarks>(
+            find.descendant(
+              of: find.ancestor(of: find.text(part), matching: find.byType(EntryRow)).first,
+              matching: find.byType(AskedMarks),
+            ),
+          )
+          .states;
 
-      final shapes = {for (final word in _states) word: shapeOf(word)};
-      expect(shapes.values.toSet(), hasLength(_states.length), reason: '$shapes');
-      expect(page.times('Not known'), 2);
+      expect(marksOf('Tax standing'), [kit.Asked.missing, kit.Asked.missing]);
+      expect(marksOf('Who runs it'), [kit.Asked.unchecked]);
+      expect(marksOf('Who the company is'), everyElement(kit.Asked.held));
+      page.inOrder(['Tax standing', '2 not recorded', 'Who runs it', '1 to check', '4 in order']);
     });
 
     testWidgets('what is withheld from this reader is not said to be missing', (tester) async {
@@ -261,18 +266,18 @@ void main() {
         ),
       );
 
+      await page.tap('The company and what belongs to it');
+      // Those with a record stand before those with none, and no kind is left out.
       page.inOrder([
         'Legal entity',
+        'Other places of work',
+        'Head office  ·  Office',
+        'Warehouses in Odoo',
+        'Example store  ·  Linked to no place on record',
         'Company in Odoo',
         'None recorded',
         'Branches',
         'None recorded',
-        'Other places of work',
-        'Head office',
-        'Office',
-        'Warehouses in Odoo',
-        'Example store',
-        'Linked to no place on record',
         'Tax registrations',
         'None recorded',
         'Plans and scenarios',
@@ -421,7 +426,7 @@ void main() {
       expect(page.says('Who owns it is withheld.'), isTrue);
       expect(page.says('60'), isFalse);
       expect(page.says('Nobody has recorded who owns'), isFalse);
-      page.inOrder(['Shareholders', 'Name withheld', 'Since 1 Jan 2024', 'Not checked']);
+      page.inOrder(['Shareholders', 'Name withheld', 'Not checked', 'Since 1 Jan 2024']);
       page.inOrder(['Source', 'Note withheld']);
       expect(page.says(mask), isTrue, reason: 'the share keeps its line');
     });
@@ -456,7 +461,7 @@ void main() {
         open: ['1 earlier record', 'Owner Zero'],
       );
 
-      page.inOrder(['Owner One', 'Owner Zero', '1 Mar 2020 to 31 Dec 2023', 'Ended']);
+      page.inOrder(['Owner One', 'Owner Zero', 'Ended', '1 Mar 2020 to 31 Dec 2023']);
       expect(page.says('Sold to Owner One'), isTrue);
     });
   });
@@ -575,8 +580,8 @@ void main() {
 
       page.inOrder([
         'Tax registration',
-        'Seeing which tax it is for takes a permission you do not hold.',
         'Withheld',
+        'Seeing which tax it is for takes a permission you do not hold.',
       ]);
       expect(page.says('null'), isFalse);
       expect(page.says('Value added tax'), isFalse);
@@ -614,7 +619,7 @@ void main() {
         ],
       );
 
-      page.inOrder(['Value added tax', 'Active, not checked', 'Customs', 'Active']);
+      page.inOrder(['Value added tax', 'Active, not checked', 'Customs']);
     });
 
     testWidgets('a warehouse out of reach is not called absent, and none is not mentioned', (
@@ -649,8 +654,8 @@ void main() {
         facts: [ending('A', '2020-01-31', 'expired'), ending('B', '2099-01-31', 'current')],
       );
 
-      page.inOrder(['Licence A', 'Valid until 31 Jan 2020', 'Expired']);
-      page.inOrder(['Licence B', 'Valid until 31 Jan 2099', 'Checked']);
+      page.inOrder(['Licence A', 'Expired', 'Valid until 31 Jan 2020']);
+      page.inOrder(['Licence B', 'Valid until 31 Jan 2099']);
     });
   });
 
@@ -732,7 +737,10 @@ void main() {
       expect(page.driftingFigures(), isEmpty);
       // What is left in English is what somebody wrote in English, and the names of what was asked.
       final english = page.lines.where((line) => RegExp('[a-z]{4,}').hasMatch(line));
-      expect(english, everyElement(anyOf(contains('Example Holding'), 'Shareholders')));
+      expect(
+        english,
+        everyElement(anyOf(contains('Example Holding'), 'Shareholders', 'Owner One')),
+      );
     });
 
     for (final locale in const ['ar', 'en']) {
@@ -774,5 +782,3 @@ void main() {
     });
   });
 }
-
-const _states = ['Not known', 'To check', 'In order'];

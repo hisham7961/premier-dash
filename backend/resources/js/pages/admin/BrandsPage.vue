@@ -230,7 +230,6 @@ onMounted(load);
 
         <ActDialog
             :open="open"
-            holds
             :title="editing ? `${t('app.edit')}: ${named(editing)}` : t('admin.brands.create')"
             :body="editing ? null : t('admin.brands.createSays')"
             :action="t('app.save')"
@@ -251,7 +250,6 @@ onMounted(load);
 
         <ActDialog
             :open="mappingOpen"
-            holds
             :title="`${t('admin.brands.addMapping')}: ${mappingBrand ? named(mappingBrand) : ''}`"
             :body="t('admin.brands.ruleSays')"
             :action="t('app.save')"

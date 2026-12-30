@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 // still.mjs CENTER [PAGES] [--phone] : what no reason of the tree it is run in explains, over the pages fetched for a centre (told.sh), so that no proof is asked again only to try a reason.
 // PAGES is a pattern for the names ("^strategy\.(brands|research)$"). Without it all of them, and the frame around them. TREE names another tree.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 const TREE = process.env.TREE ?? process.cwd(), A = '/tmp/premier-v4/tmp/design/away';
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
-const { toldIn } = await import(join(TREE, 'tools/screens/tour/kept.mjs'));
 const phone = process.argv.includes('--phone') ? '-phone' : '';
 const [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--')), wanted = new RegExp(pattern);
-const after = toldIn(join(A, `after-design${phone}/${center}/says`)).filter(({ name }) => wanted.test(name)), names = new Set(after.map(({ name }) => name));
-const before = toldIn(join(A, `before${phone}/says`)).filter(({ name }) => names.has(name));
+// The name of a page stands in the first line of what was taken down: only the files of the pages asked for are read whole.
+const headOf = (path) => { const at = openSync(path, 'r'), some = Buffer.alloc(600); try { return some.toString('utf8', 0, readSync(at, some, 0, 600, 0)); } finally { closeSync(at); } };
+const told = (at, isWanted) => readdirSync(at).filter((one) => one.endsWith('.json')).sort().filter((one) => { const name = /"name":"([^"]+)"/.exec(headOf(join(at, one)))?.[1]; return name === undefined || isWanted(name); }).map((one) => JSON.parse(readFileSync(join(at, one), 'utf8')));
+const after = told(join(A, `after-design${phone}/${center}/says`), (name) => wanted.test(name)).filter(({ name }) => wanted.test(name)), names = new Set(after.map(({ name }) => name));
+const before = told(join(A, `before${phone}/says`), (name) => names.has(name)).filter(({ name }) => names.has(name));
 const pages = comparedAll(before, after, { ...knownIn(join(TREE, 'docs/design/coverage/known')), fits: ({ name }) => names.has(name) });
 // When each page was last fetched: what was mended since stands here still.
 const seenOn = new Map(), folder = join(A, `after-design${phone}/${center}/says`);
 for (const file of readdirSync(folder).filter((one) => one.endsWith('.json'))) {
-    const name = /"name":"([^"]+)"/.exec(readFileSync(join(folder, file), 'utf8').slice(0, 600))?.[1], on = new Date(statSync(join(folder, file)).mtimeMs).toISOString().slice(5, 16).replace('T', ' ');
+    const name = /"name":"([^"]+)"/.exec(headOf(join(folder, file)))?.[1], on = new Date(statSync(join(folder, file)).mtimeMs).toISOString().slice(5, 16).replace('T', ' ');
     if (name && on > (seenOn.get(name) ?? '')) seenOn.set(name, on);
 }
 const byPage = new Map();

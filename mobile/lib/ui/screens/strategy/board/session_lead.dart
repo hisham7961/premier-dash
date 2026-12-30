@@ -8,7 +8,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../legal/compliance_pieces.dart' show PageAct;
+import '../../legal/compliance_pieces.dart' show LinkLine, PageAct;
 import '../look/look_words.dart' show WhileUnderWay;
 import '../office/brief_points.dart' show LargeSentence, PointLight;
 import '../parts/said.dart';
@@ -473,9 +473,12 @@ class GapRows extends StatelessWidget {
           name: words.said(gap['said']) ?? '',
           about: aboutGap(words, one, gap),
           beneath: gives
-              ? WordLink.on(
-                  words('open.give'),
-                  onPressed: () => giveGap(desk, words, one['id'], gap).form!(context),
+              ? Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LinkLine(
+                    words('open.give'),
+                    () => giveGap(desk, words, one['id'], gap).form!(context),
+                  ),
                 )
               : null,
         ),

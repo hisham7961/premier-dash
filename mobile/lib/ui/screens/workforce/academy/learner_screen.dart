@@ -429,9 +429,9 @@ class _ExerciseState extends State<_Exercise> {
         if (last != null) newsMark(strings, 'answer', last['state']),
         if (one['is_of_the_office'] == true) Quiet(academySay(strings, 'employee.ofOffice')),
         if (wordOf(strings, last?['why']) case final why?) Quiet(why),
-        WordLink(
+        WordLink.folds(
           academySay(strings, 'employee.expects'),
-          sign: _isOpen ? Signs.up : Signs.down,
+          isOpen: _isOpen,
           onPressed: () => setState(() => _isOpen = !_isOpen),
         ),
         if (_isOpen)

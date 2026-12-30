@@ -85,4 +85,12 @@ export default {
     sinceDay: 'From {day}',
     untilDay: 'Until {day}',
     badShown: 'Write what shows it as: change 12, release v2.0.',
+    goesTo: 'Where each cost goes',
+    dividedAs: 'Divided by: {what}',
+    nobodys: 'Belongs to nobody',
+    lastDays: 'the last 90 days',
+    andMore: 'and {n} more',
+    costRules: 'Rules about costs',
+    state: 'State',
+    noneHere: 'No rule of this kind.',
 };

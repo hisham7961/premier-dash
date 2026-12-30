@@ -10,3 +10,10 @@ for d in $(find /tmp -maxdepth 1 -name 'mobile??????' ! -newermt "@$(( $(date +%
   [ "$(find "$d" -type f ! -name 'main.dart*.dill' | wc -l)" = 0 ] && { rm -rf "$d"; n=$((n+1)); }
 done
 echo "taken away $n; $(df -h /tmp | awk 'END{print $4" free, "$5" full"}')"
+# What the app of a tree was built into each time it was started anew (.dart_tool/flutter_build/HASH, 150 MB each): only the last is used. Older than two hours, and not younger than the app that stands.
+m=0
+for f in /tmp/premier-v4/wt/m*/mobile/.dart_tool/flutter_build/*/; do
+  n=$(find "$f" -type f -printf '%T@\n' 2>/dev/null | sort -rn | head -1 | cut -d. -f1); [ -n "$n" ] || continue
+  [ $(( $(date +%s) - n )) -gt 7200 ] && [ $(( $(date +%s) - n )) -gt "$oldest" ] && { rm -rf "$f"; m=$((m+1)); }
+done
+echo "builds of apps taken away $m; $(df -h /tmp | awk 'END{print $4" free, "$5" full"}')"

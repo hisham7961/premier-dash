@@ -1,6 +1,7 @@
 /// Every drawing of the kit.
 library;
 
+export 'asked.dart';
 export 'bars.dart';
 export 'bodies.dart';
 export 'brand.dart';
@@ -14,7 +15,9 @@ export 'flow.dart';
 export 'gate.dart';
 export 'gauge.dart';
 export 'law.dart';
+export 'life.dart';
 export 'matter.dart';
 export 'river.dart';
+export 'shares.dart';
 export 'strata.dart';
 export 'balance.dart';

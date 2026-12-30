@@ -10,6 +10,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Names the file and the person under its title, then four answers with what each does in a sentence; only the chosen one asks for its reason and until when, and the button takes the words of that answer. Seen with Let this person through for a time chosen."
     }
   },
   "phone:ChangeScreen": {
@@ -45,6 +50,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The nearest day stands in words over a line of days, twenty-three beads of which the late ones lie left of today on coral; the six that passed grip into it with how long ago each was. The areas are one band pressed answer by answer, requirements a ring each. Every company, a company without a date, the tablet and big letters hold."
     }
   },
   "phone:DiscoveryScreen": {
@@ -82,6 +92,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Held stands at the gate with the policy and the way to put it right; who waits since when and Answer lie on lime under it, and are no longer said a second time in what was tried. The policy that spoke, three records and the rest behind one press follow. A reader gets it on orchid."
     }
   },
   "phone:GuardrailPolicyScreen": {
@@ -95,6 +110,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "One word, Asks for a person or Refuses, at its gate, solid in force and hatched while it waits for approval; the way written, agreed, in force grips into it with who and when, and the owner of a proposal is told that somebody else has to agree. What it is about is on sky, trying it stands on the page, its versions fold."
     }
   },
   "phone:GuardrailsScreen": {
@@ -114,6 +134,11 @@
         "words": "The five questions stay as they were asked: which operation, its outcome, what was found and between which days.",
         "looked": "opened from the pill over the list of what was decided"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Who waits is seen as three beads before a hatched post, what is refused ends at a solid one, and the warning runs on through it; the oldest file grips into it on lime with Answer. Where nobody waits the same drawing leads without a count. A reader who may not answer sees orchid and no lime. Two columns on the tablet."
     }
   },
   "phone:IndustriesScreen": {
@@ -335,6 +360,11 @@
         "words": "Two folds, what the policy asks for beside what was there, and the policies that cover it and do not speak.",
         "looked": "both pressed on the page of a closing that would be refused"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "An operation that nobody tried yet: would be refused, its bar ending at the coral post, then the one policy that speaks for it, the records it was read from with severity and rule, and what was compared folded under two names. It answers from the lane it was opened from."
     }
   },
   "phone:WriteRuleScreen": {
@@ -460,6 +490,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Operations with the same outcome share a lane, so six warnings are one line with six names and the policy behind them; one of a single operation goes straight to why, one of several unfolds."
     }
   },
   "phonepart:AtTheGate": {
@@ -471,6 +506,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "What was tried, one large word and its gate make the head of four pages alike, and the reason under it is two sentences at most; the piece below grips into it where there is one."
     }
   },
   "phonepart:CaseRow": {
@@ -505,6 +545,13 @@
       "words": "A stem from the condition to what it brings, with the rate or the days as the largest thing; it reads as one sentence in both languages."
     }
   },
+  "phonepart:Course": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The findings of ten looks as columns at the foot of the black piece, a gap where a look found nothing and lime for the last one alone; the count above them is that of the last look."
+    }
+  },
   "phonepart:DifferenceLines": {
     "rethought": {
       "by": "ml2",
@@ -530,6 +577,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "On coral with the count and how many days ago each passed, on the plain ground for what comes next; four rows, and a press for the rest. Beside the title in a wide window, under it where the words are long."
     }
   },
   "phonepart:DuesDrawn": {
@@ -541,6 +593,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Leaves room at its foot for the piece that grips into it and says there how many more fall within ninety days; where another answer leads, as on the page of an area, it shrinks to one quiet line."
     }
   },
   "phonepart:Gate": {
@@ -552,6 +609,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Held, refused, warned and watched are four different ends of one bar and are told apart without colour by where it stops; the hatching came only with the policy that is not in force."
     }
   },
   "phonepart:GateLane": {
@@ -563,6 +625,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Three lanes meet one post whose colour changes with what each meets there; the words stand on the side reading begins and the drawing turns with the language."
     }
   },
   "phonepart:GateMark": {
@@ -574,6 +641,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The same gate at the size of a letter before a policy, a past decision and a choice of the form; two bars and a dot stay readable at that size in both grounds."
     }
   },
   "phonepart:GuardrailPolicyForm": {
@@ -585,6 +657,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The hatched gate over the form changes with what is chosen; whose operations and which come first, special cases and missing evidence are folded, and the foot says that nothing changes before somebody agrees."
     }
   },
   "phonepart:HowReached": {
@@ -596,6 +673,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The policy that spoke is a row that opens, with why it was the closest; the records that were read follow with three open, and what was compared and the overruled policies are two folded lines with their number."
     }
   },
   "phonepart:LawSeal": {
@@ -657,6 +739,13 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:PartOfPlace": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "One line with a name, what it holds in a few words and an arrow, open from the start where something waits; seen closed under a source and a policy, and open on a text nobody compared."
+    }
+  },
   "phonepart:Passage": {
     "rethought": {
       "by": "ml2",
@@ -673,6 +762,13 @@
       "words": "Struck coral and marked sky inside the running sentence, underlined too, so that it can be told without colour; the English text keeps its own direction on an Arabic page."
     }
   },
+  "phonepart:PolicyAbout": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "The one sky block of a policy: whose operations across the whole line, the operation and the severity beside each other; with a rule instead it takes a line of its own. Nothing in it repeats the gate above."
+    }
+  },
   "phonepart:RequirementsCard": {
     "rethought": {
       "by": "ml2",
@@ -682,6 +778,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Law, contract, our own policy and guidance each with a ring for a requirement, filled teal only where it is met, so fourteen that nobody assessed are seen before they are read; a source opens on its articles."
     }
   },
   "phonepart:RequirementsOfEvery": {
@@ -693,6 +794,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Over all companies each one has its row of rings and is never added to another; those with nothing written down are one line with their number, and who asks is narrowed by the state under it."
     }
   },
   "phonepart:Ruled": {
@@ -715,6 +821,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Thirty, ninety or a whole year is pressed, and the answer comes in place: five files would have waited, what would happen now, and that nothing was decided or sent. How it is counted lies folded."
     }
   },
   "phonepart:UnderRow": {
@@ -726,6 +837,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "What can be done with one text, or the rule that rests on it, stands under its row and at its edge; the row keeps its own press, seen under the text that nobody has compared with the original."
     }
   },
   "phonepart:WayMarks": {
@@ -744,6 +860,13 @@
       "words": "Ten marks for ten steps, the next on lime, over words that name it; it took the place of ten rows of ticks."
     }
   },
+  "phonepart:legal/ChangeRow": {
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Which source, where and when it was found, then in larger letters what moved in its text, and in one quiet line that nobody has read it, whom it concerns and who has it until when."
+    }
+  },
   "phonetabs:GuardrailPolicyForm.build": {
     "rethought": {
       "by": "ml2",
@@ -755,6 +878,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-30",
+      "words": "Four strengths from watching to refusing, each with its small gate and a sentence; the two that hold somebody back stay shut until one operation is chosen, and say so in their own line."
     }
   }
 }

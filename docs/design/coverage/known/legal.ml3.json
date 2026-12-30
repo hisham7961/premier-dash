@@ -1,0 +1,14 @@
+{
+  "reasons": [
+    {
+      "page": "^(EntitiesScreen|CompanyPartScreen)$",
+      "what": "^(غير معروف|يحتاج إلى مراجعة|سليم|Not known|To check|In order)$",
+      "why": "How a part stands is told by a mark for each thing it is asked for and by their counts in words, so one word for the whole part is not said beside them."
+    },
+    {
+      "page": "^(CompanyPartScreen|CompanyLifeScreen|CompanyDayScreen)$",
+      "what": "^(سارٍ|تم التحقق|تمت|In force|Checked|Done)$",
+      "why": "The usual state of a record has no word of its own: only what is late, short, unchecked or over is named, and a finished step says the day it ended."
+    }
+  ]
+}

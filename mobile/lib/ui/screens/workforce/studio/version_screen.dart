@@ -528,6 +528,11 @@ class _Next extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Text(title, style: context.type.headlineSmall)),
+            // Why, in the words of whoever refused it: the next version begins from them.
+            if (state == 'refused')
+              if (mapOf(told['version'])['state_reason'] case final String why
+                  when why.trim().isNotEmpty)
+                ProseText(why, style: context.type.bodyLarge),
             for (final one in way)
               () {
                 final (says, goes) = (saysOf(strings, one) ?? '', _wayOf(strings, one));
