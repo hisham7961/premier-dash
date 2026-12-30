@@ -243,6 +243,10 @@ a:hover { text-decoration-color: currentColor; }
 :where(html[dir='rtl'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: right; }
 :where(html[dir='ltr'] [dir='auto']:not(p, input, textarea, blockquote, pre, article)) { text-align: left; }
 
+/* The marks of a quotation open where its words begin, whatever the language of the page around it. */
+:where(blockquote, q, bdi):dir(ltr) { quotes: '\201C' '\201D'; }
+:where(blockquote, q, bdi):dir(rtl) { quotes: '\201D' '\201C'; }
+
 /*
  * A formatted date or time, which is not a number.
  *
