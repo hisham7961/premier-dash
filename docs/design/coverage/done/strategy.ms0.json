@@ -12,7 +12,15 @@
       "on": "2026-12-30"
     },
     "with": {
-      "phonepart:TowerTile": "Under the name of its state it carries no chip and says which question it answers"
+      "phonepart:TowerTile": "Under the name of its state it carries no chip and says which question it answers",
+      "phonepart:StandingPiles": {
+        "words": "The states as piles with count and name, one chosen; nothing known is an outline",
+        "looked": "ms0 drew /strategy in Arabic and English, 360 to 1024"
+      },
+      "phonepart:StandingLane": {
+        "words": "All matters of one company on one line, what presses first",
+        "looked": "ms0 drew /strategy with two companies in view"
+      }
     }
   }
 }
