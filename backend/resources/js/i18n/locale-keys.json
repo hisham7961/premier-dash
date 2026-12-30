@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 35577,
-    "web_count": 32775,
+    "count": 35580,
+    "web_count": 32778,
     "handset_count": 22679,
     "keys": [
         "abc.bandCount",
@@ -33587,6 +33587,8 @@
         "workforce.people.load.open",
         "workforce.people.load.stuck",
         "workforce.people.mine.accepted",
+        "workforce.people.mine.asked",
+        "workforce.people.mine.first",
         "workforce.people.mine.group.asks_you",
         "workforce.people.mine.group.declined",
         "workforce.people.mine.group.stands_still",
@@ -33598,6 +33600,7 @@
         "workforce.people.mine.office",
         "workforce.people.mine.open",
         "workforce.people.mine.subtitle",
+        "workforce.people.mine.then",
         "workforce.people.officer.body",
         "workforce.people.officer.closed",
         "workforce.people.officer.given",
