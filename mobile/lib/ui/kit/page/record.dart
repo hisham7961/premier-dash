@@ -131,6 +131,9 @@ class Pairs extends StatelessWidget {
   /// By name. The answer is words, or a part of its own such as a figure or a state.
   final List<(String, Object)> known;
 
+  /// Two figures or days with a dash between them.
+  static final _span = RegExp(r'[0-9\u0660-\u0669].* [-\u2013\u2014] .*[0-9\u0660-\u0669]');
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
@@ -139,12 +142,13 @@ class Pairs extends StatelessWidget {
       final own = (room.maxWidth - gap * (parts - 1)) / parts;
       final scaler = MediaQuery.textScalerOf(context);
 
+      // From one day to another is one thing, and stands on one line where the whole width holds it.
       bool isShort(String words, TextStyle style) {
         final line = TextPainter(
           text: TextSpan(text: words, style: style),
           textDirection: Directionality.of(context),
           textScaler: scaler,
-          maxLines: 2,
+          maxLines: _span.hasMatch(words) ? 1 : 2,
         )..layout(maxWidth: own);
         final fits = !line.didExceedMaxLines;
         line.dispose();

@@ -145,6 +145,41 @@ void main() {
     });
   }
 
+  testWidgets('the line under a head keeps clear of the button in the cut corner', (tester) async {
+    await tester.show(
+      host(
+        RowPanel(
+          title: 'Position',
+          onOpen: (_) {},
+          children: const [EntryRow(name: 'Cash', figureText: '7.500')],
+        ),
+        locale: 'en',
+      ),
+    );
+    final line = tester.getRect(
+      find.descendant(of: find.byType(Divider), matching: find.byType(DecoratedBox)),
+    );
+    final button = tester.getRect(find.byType(RoundAct));
+    expect(line.right, lessThanOrEqualTo(button.left));
+    expect(line.left, tester.getTopLeft(find.text('Cash')).dx);
+  });
+
+  testWidgets('from one day to another stands on one line', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const span = '1 November 2026 – 30 November 2026';
+    await tester.show(
+      host(const Pairs([('Period', span), ('Number', '114'), ('Due', '3 March')]), locale: 'en'),
+    );
+    double topOf(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(tester.getSize(find.text(span)).height, tester.getSize(find.text('114')).height);
+    // The two short facts still share a line.
+    expect(topOf('114'), topOf('3 March'));
+    expect(topOf('114'), greaterThan(topOf(span)));
+  });
+
   testWidgets('a head is as high as its letters need', (tester) async {
     Future<double> at(double scale) async {
       await tester.pumpWidget(

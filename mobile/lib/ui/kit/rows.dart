@@ -143,8 +143,14 @@ class _RowPanelState extends State<RowPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The one hairline of the panel, under its head, where there is a head for it to stand under.
-          if (widget.title != null) Divider(height: 1, color: context.shades.edge),
+          // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
+          // the head does: under a head of one line it would run into the corner that is cut for the button.
+          if (widget.title != null)
+            Divider(
+              height: 1,
+              endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
+              color: context.shades.edge,
+            ),
           ...widget.children,
           // What is not shown stands clear of the last row by the room of a row, and not behind a rule.
           if (widget.foot case final foot?) ...[const SizedBox(height: Space.two), foot],

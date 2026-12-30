@@ -896,10 +896,13 @@ class _FirstFewState extends State<FirstFew> {
 /// Whoever uses it puts first what decides: what is late, refused or unknown is never what is folded
 /// away without a word.
 class FewRows extends StatelessWidget {
-  const FewRows(this.rows, {super.key, required this.most});
+  const FewRows(this.rows, {super.key, required this.most, this.isUnderHead = true});
 
   final List<Widget> rows;
   final int most;
+
+  /// Whether something stands over them that the one line closes off.
+  final bool isUnderHead;
 
   @override
   Widget build(BuildContext context) => FirstFew(
@@ -910,13 +913,12 @@ class FewRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (at, row) in rows.take(shown).indexed) ...[
-          at == 0 ? const RowLine() : const SizedBox(height: Space.one),
+          if (at > 0) const SizedBox(height: Space.one) else if (isUnderHead) const RowLine(),
           row,
         ],
-        if (more.isNotEmpty) ...[
-          const RowLine(),
-          Padding(padding: const EdgeInsets.fromLTRB(10, 2, 10, 6), child: more.single),
-        ],
+        // The way to the others stands clear of the last row, and not behind a second line.
+        if (more.isNotEmpty)
+          Padding(padding: const EdgeInsets.fromLTRB(10, Space.one, 10, 6), child: more.single),
       ],
     ),
   );
