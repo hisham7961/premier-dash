@@ -963,6 +963,25 @@
       "on": "2026-12-30"
     }
   },
+  "web:strategy.initiatives": {
+    "rethought": {
+      "by": "ds2",
+      "on": "2026-12-30",
+      "question": "Which piece of our plans' work is late or stuck, who has it, and what waits behind it?",
+      "leads": "The months with every piece of work on them, and beside them on lime the one that wants a hand first, read in full",
+      "why": "The bars, which readers and phones never got, and the list that said all of it again under them became one drawing: each row is pressed to be read, a thread runs from a piece of work to the one that waits for it, and the late or held up one is open from the start. In a hand it opens under its row"
+    },
+    "seen": {
+      "by": "ds2",
+      "on": "2026-12-30"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a course in time and the word for how a piece of work stands. A day is its largest figure, and in a hand it stands under the row it belongs to"
+      }
+    ]
+  },
   "web:strategy.market": {
     "rethought": {
       "by": "ds2",
