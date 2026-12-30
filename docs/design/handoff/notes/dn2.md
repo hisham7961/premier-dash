@@ -142,3 +142,14 @@ Stands (part 13): `questions` (`ChangesLead` over `marks/AgainstUsual`: each sou
 - With the centres on and empty (`XDB=pd_second`) all three stand.
 - Not done: the lines of the register, a contradiction in the invented world that everybody gets (it is written by hand in `pd_dn2`), a look at these three pages while they fail or are forbidden.
 - RUN 52817782691: questions, authority, tolerances, holders. Not read yet, nor 52809890359 (cases, case, conflict, money.way, tolerances as they were before this part: the run above is the one for tolerances).
+
+Mended after the judge (part 14), looked at in both languages and grounds, 1440 and 390:
+
+- `case`: what rests on it stands at the foot of the lead and no more in a tile of its own; beside a long decision the drawing takes the room that is left; a closed case with one or two records has them under what closed it. `cases`: the line under the table has its foot. `money`: for a reader who sees no sums (`enterprise_marketing`) the search leads and "not available" stands beside it; where nothing is without a tie and little goes beside the way, that stands under the search, and a way in one currency is drawn higher (`?entity=5`). `money.way`: a question between two records the reader may not see is no piece of its own and stands among "Why they belong together". `match`: no tile "Why it is asked" where nothing speaks for or against (`/enterprise/matches/1`).
+- `useRoomInRow` (every page at 390): the choice of the row is measured as wide as it is without the acts, and again when it comes after them; it had been squeezed to a column of single words beside two acts.
+- The app: the sentence about a stopped company has one stop after W.L.L.
+- `<q><bdi>`: the six files that still have it draw their marks on the `bdi` (`q bdi::before`) or none at all; nothing is on the wrong side there. `match-parent` has its `-webkit-` line everywhere.
+- `connector.version`: the raw words come from the labels in PHP; nothing on the web can mend them.
+- To be found moved on purpose by a proof: the heading "What rests on it" is for the ear alone; "Why it is asked" is gone where it was empty; the state in the line under the name of a case begins small.
+- Words for whoever closes the lines are in part 13. RUN 52817782691 has answered: `still.mjs` names 105 on questions (each change is a line of its source with its days behind it, asked 50 at a time), 10 on authority, 9 on tolerances. None is held against its page yet.
+- Not done: a contradiction in the invented world for everybody; `app.saved` as what a window says when it is given no `said`; `money` and `money.way` while they fail or are offline.
