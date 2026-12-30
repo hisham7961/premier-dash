@@ -14,7 +14,7 @@ import '../../kit/head.dart';
 import '../../kit/panes.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'change_screen.dart' show PassageRow;
+import 'changed_text.dart';
 import 'compliance_pieces.dart' show LinkLine;
 import 'law_pieces.dart';
 import 'paper_pieces.dart';
@@ -100,7 +100,7 @@ class _Passages extends StatelessWidget {
           Panel(
             title: strings('legal.lawSearch.beside.passages'),
             rows: [
-              for (final passage in rowsOf(compared['passages'])) PassageRow(passage),
+              for (final passage in rowsOf(compared['passages'])) PanelRow(children: [Passage(passage)]),
               if (rest != null) PanelRow(children: [ProseText(rest)]),
             ],
           ),

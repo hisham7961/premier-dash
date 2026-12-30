@@ -13,16 +13,14 @@ import '../../../models/json.dart';
 import '../../../models/looks.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'duty_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'look_pieces.dart';
 import 'market_pieces.dart' show openAndReturn;
 import 'paper_pieces.dart';
 
@@ -69,91 +67,297 @@ class _Watched extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
 
     if (meta['is_watched'] != true) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: strings('legal.monitoring.notWatched'),
-          body: strings('legal.monitoring.notWatchedBody'),
-        ),
+      return Blank(
+        room: Room.page,
+        title: strings('legal.monitoring.notWatched'),
+        body: strings('legal.monitoring.notWatchedBody'),
       );
     }
 
-    final sums = summedUp(rows);
+    final found = _those((look) => foundBy(look) > 0 || _isWithheld(look));
+    final blind = _those((look) => isUnfinished(look) || gapsOf(look).isNotEmpty)
+        .where((row) => !found.contains(row))
+        .toList();
+    final clean = _those((_) => true)
+        .where((row) => !found.contains(row) && !blind.contains(row))
+        .toList();
+    final never = [
+      for (final row in rows)
+        if (row['last'] == null) row,
+    ];
+    final parts = [
+      if (found.isNotEmpty)
+        ([Cuts? grip]) => _list(context, strings('legal.monitoring.whatItFound'), found, grip),
+      if (blind.isNotEmpty) ([Cuts? grip]) => _unseen(context, blind, grip),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        LeadFigure(
-          label: strings('legal.monitoring.found'),
-          metric: counted(sums.found),
-          kind: MetricKind.count,
-          scope: [
-            ProseText(
-              strings('legal.monitoring.ofAll', {'n': formatsOf(context).count(rows.length)}),
-              style: small,
-            ),
-            if (sums.unfinished > 0)
-              ProseText(
-                strings.plural('legal.monitoring.unfinished', sums.unfinished),
-                style: small,
+        if (parts.isNotEmpty && Gripping.isFor(context))
+          Gripping(above: (grip) => _lead(context, grip), below: parts.first)
+        else ...[
+          _lead(context, null),
+          if (parts.isNotEmpty) parts.first(),
+        ],
+        for (final part in parts.skip(1)) part(),
+        if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
+        if (never.isNotEmpty) _list(context, strings('legal.monitoring.notYet'), never, null),
+        RowPanel(
+          title: strings('legal.monitoring.alsoOnRecord'),
+          children: [
+            for (final pass in passes)
+              EntryRow(
+                name: _passName(strings, pass),
+                goesOn: true,
+                onTap: () => _open(context, pass),
               ),
-            if (sums.blind > 0)
-              ProseText(strings.plural('legal.monitoring.blind', sums.blind), style: small),
-            if (sums.never > 0)
-              ProseText(strings.plural('legal.monitoring.never', sums.never), style: small),
-            ProseText(
-              meta['paid_research'] == true
-                  ? strings('legal.monitoring.researchOn')
-                  : strings('legal.monitoring.researchOff'),
-              style: small,
-            ),
           ],
         ),
-        Panel(
-          title: strings('legal.monitoring.subjects'),
-          rows: [
-            for (final row in worthReadingFirst(rows))
-              PanelRow(
-                onTap: () => _open(context, '${mapOf(row['subject'])['code']}', row),
+        RowPanel(
+          children: [
+            if (meta['may_change'] == true)
+              EntryRow(
+                name: strings('legal.monitoring.howOften'),
+                goesOn: true,
+                onTap: () =>
+                    openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
+              ),
+            FoldRow(
+              name: strings('legal.monitoring.howItWorks'),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
                 children: [
-                  Text(saidOf(strings, row['subject']) ?? '', style: theme.textTheme.titleMedium),
-                  _LookResult(mapOrNull(row['last'])),
-                  ProseText(_turnOf(context, row, brief: true), style: small),
+                  for (final how in const ['howRead', 'howNew', 'howTold'])
+                    ProseText(strings('legal.monitoring.$how'), style: context.type.bodyMedium),
                 ],
               ),
-          ],
-          foot: meta['may_change'] == true
-              ? LinkText(
-                  strings('legal.monitoring.howOften'),
-                  onTap: () =>
-                      openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
-                )
-              : null,
-        ),
-        Panel(
-          title: strings('legal.monitoring.alsoOnRecord'),
-          rows: [
-            for (final pass in passes)
-              PanelRow(
-                onTap: () => _open(context, pass),
-                children: [Text(_passName(strings, pass), style: theme.textTheme.titleMedium)],
-              ),
+            ),
           ],
         ),
-        ExplainNotes([
-          strings('legal.monitoring.howRead'),
-          strings('legal.monitoring.howNew'),
-          strings('legal.monitoring.howTold'),
-        ], title: strings('legal.monitoring.howItWorks')),
       ],
     );
   }
+
+  List<Json> _those(bool Function(Json look) test) => [
+    for (final row in rows)
+      if (mapOrNull(row['last']) case final look? when test(look)) row,
+  ];
+
+  static bool _isWithheld(Json look) => ((look['findings_withheld'] as num?) ?? 0) > 0;
+
+  /// In how many subjects something was found, over every subject as a dot on the line of its rhythm.
+  Widget _lead(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final sums = summedUp(rows);
+    final rhythms = <String, List<Json>>{};
+    for (final row in rows) {
+      (rhythms['${mapOf(row['cadence'])['code']}'] ??= []).add(row);
+    }
+    HueStep Function(Spectrum) hueOf(Json row) => switch (mapOrNull(row['last'])) {
+      null => (hues) => hues.mute,
+      final look when isUnfinished(look) => (hues) => hues.coral,
+      final look when foundBy(look) > 0 => (hues) => hues.amber,
+      _ => (hues) => hues.teal,
+    };
+
+    return Tile(
+      title: strings('legal.monitoring.found'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: Space.three,
+              children: [
+                Figure(counted(sums.found), kind: MetricKind.count, size: FigureSize.lead),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: ProseText(
+                      together(strings, [
+                        strings('legal.monitoring.ofAll', {
+                          'n': formatsOf(context).count(rows.length),
+                        }),
+                        if (_sharedDay(context) case final day?)
+                          strings('legal.monitoring.lastOn', {'date': isolated(day)}),
+                      ]),
+                      style: context.type.bodySmall,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              spacing: Space.three,
+              children: [
+                for (final each in rhythms.values)
+                  _Rhythm(
+                    saidOf(strings, each.first['cadence']) ?? '',
+                    next: _next(each),
+                    subjects: [
+                      for (final row in each)
+                        (saidOf(strings, row['subject']) ?? '', hueOf(row), row['last'] == null),
+                    ],
+                  ),
+              ],
+            ),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    for (final words in [
+                      if (sums.unfinished > 0)
+                        strings.plural('legal.monitoring.unfinished', sums.unfinished),
+                      if (sums.blind > 0) strings.plural('legal.monitoring.blind', sums.blind),
+                      if (sums.never > 0) strings.plural('legal.monitoring.never', sums.never),
+                      strings(
+                        meta['paid_research'] == true
+                            ? 'legal.monitoring.researchOn'
+                            : 'legal.monitoring.researchOff',
+                      ),
+                    ])
+                      ProseText(words, style: context.type.bodySmall),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The day every one of them was last looked at, where that was one day.
+  String? _sharedDay(BuildContext context) {
+    final days = {
+      for (final row in _those((_) => true))
+        formatsOf(context).date(mapOf(row['last'])['started_at'] as String?),
+    };
+
+    return days.length == 1 && rows.length > 1 ? days.single : null;
+  }
+
+  /// The day the next of them comes round.
+  static String? _next(List<Json> each) {
+    final days = [for (final row in each) ?row['next_on'] as String?]..sort();
+
+    return days.firstOrNull;
+  }
+
+  Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) => Tile(
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(grip, child: Semantics(header: true, child: Headline(title))),
+          for (final row in rows) _subject(context, row),
+        ],
+      ),
+    ),
+  );
+
+  /// Looks that did not finish or could not see everything: nothing they do not say is known.
+  Widget _unseen(BuildContext context, List<Json> rows, Cuts? grip) => Tile(
+    block: (hues) => hues.amber,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(
+            grip,
+            child: Semantics(
+              header: true,
+              child: Headline(Strings.of(context)('legal.monitoring.whatItMissed')),
+            ),
+          ),
+          for (final row in rows) _subject(context, row),
+        ],
+      ),
+    ),
+  );
+
+  Widget _subject(BuildContext context, Json row) {
+    final strings = Strings.of(context);
+    final look = mapOrNull(row['last']);
+    final day = look?['started_at'] as String?;
+
+    return EntryRow(
+      name: saidOf(strings, row['subject']) ?? '',
+      about: together(strings, [
+        saidOf(strings, row['cadence']),
+        // When it comes round next stands with its rhythm, and a day they all share over them.
+        if (day != null && _sharedDay(context) == null)
+          strings('legal.monitoring.lastOn', {'date': isolated(formatsOf(context).date(day))}),
+      ]),
+      beneath: look == null || _isClean(look) ? null : LookResult(look),
+      goesOn: true,
+      onTap: () => _open(context, '${mapOf(row['subject'])['code']}', row),
+    );
+  }
+
+  /// It finished, saw everything and found nothing, which stands over the list it is in.
+  static bool _isClean(Json look) =>
+      lookState(look) == 'finished' &&
+      foundBy(look) == 0 &&
+      gapsOf(look).isEmpty &&
+      !_isWithheld(look);
+}
+
+/// One rhythm: how often, a dot for each subject on it, and the day it comes round next.
+class _Rhythm extends StatelessWidget {
+  const _Rhythm(this.name, {required this.subjects, this.next});
+
+  final String name;
+
+  /// Each by its name, its hue, and whether nobody has looked at it yet.
+  final List<(String, HueStep Function(Spectrum), bool)> subjects;
+  final String? next;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      spacing: Space.three,
+      children: [
+        Expanded(flex: 3, child: Text(name, style: context.type.bodySmall)),
+        Expanded(
+          flex: 5,
+          child: CountDots(
+            [for (final (name, hue, _) in subjects) (name, 1, hue)],
+            unsure: {
+              for (final (at, (_, _, isOpen)) in subjects.indexed)
+                if (isOpen) at,
+            },
+            says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
+          ),
+        ),
+        if (next case final day?)
+          Expanded(
+            flex: 4,
+            child: Text(
+              isolated(formatsOf(context).date(day)),
+              textAlign: TextAlign.end,
+              style: context.type.labelMedium,
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 String _passName(Strings strings, String pass) => switch (pass) {
@@ -162,79 +366,11 @@ String _passName(Strings strings, String pass) => switch (pass) {
   _ => strings('legal.monitoring.passes.standing_task'),
 };
 
-/// "Every week, last on 22 Dec 2026, next on 26 Dec 2026". In [brief] the next turn is named only
-/// where there has been none.
-String _turnOf(BuildContext context, Json row, {bool brief = false}) {
-  final strings = Strings.of(context);
-  final last = mapOrNull(row['last']);
-  String day(Object? on) => isolated(formatsOf(context).date(on as String?));
-
-  return together(strings, [
-    saidOf(strings, row['cadence']),
-    if (last != null) strings('legal.monitoring.lastOn', {'date': day(last['started_at'])}),
-    if (row['next_on'] case final next? when !brief || last == null)
-      strings('legal.monitoring.nextOn', {'date': day(next)}),
-  ]);
-}
-
 /// The entity a look was for. A page opened from a notice has nothing else that names it.
 String? _whose(Strings strings, Json look) => switch (mapOrNull(look['entity'])) {
   final entity? => nameOf(strings, entity),
   null => null,
 };
-
-/// What one look came to, in a few lines.
-///
-/// "Nothing found" is said only of a look that finished. What it could not see is said beside what
-/// it found, because the two must never read alike.
-class _LookResult extends StatelessWidget {
-  const _LookResult(this.look, {this.brief = false});
-
-  final Json? look;
-
-  /// The findings and the gaps are listed in full elsewhere.
-  final bool brief;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final plain = Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.text);
-    final quiet = Theme.of(context).textTheme.bodyMedium;
-    final seen = look;
-    if (seen == null) return ProseText(strings('legal.monitoring.notYet'), style: quiet);
-
-    final withheld = (seen['findings_withheld'] as num?)?.toInt() ?? 0;
-    final gaps = gapsOf(seen).length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 2,
-      children: [
-        if (isUnfinished(seen))
-          ProseText(
-            saidOf(strings, seen['state']) ?? '',
-            style: plain?.copyWith(color: colors.negative, fontWeight: FontWeight.w500),
-          )
-        else if (lookState(seen) == 'running')
-          ProseText(saidOf(strings, seen['state']) ?? '', style: plain),
-        if (!brief)
-          for (final finding in rowsOf(seen['findings'])) ...[
-            ProseText(findingLine(strings, finding), style: plain),
-            for (final said in saidOfEach(strings, finding)) ProseText(said, style: quiet),
-          ],
-        if (isOneSentence(seen)) ProseText(emptyHanded(strings, seen), style: quiet),
-        if (withheld > 0)
-          ProseText(strings.plural('legal.monitoring.withheld', withheld), style: quiet),
-        if (!brief && gaps > 0)
-          ProseText(
-            strings.plural('legal.monitoring.couldNotSee', gaps),
-            style: plain?.copyWith(color: colors.warning),
-          ),
-      ],
-    );
-  }
-}
 
 /// One subject for one entity: the last look in full, and every look before it to open.
 class SubjectScreen extends StatelessWidget {
@@ -280,27 +416,31 @@ class SubjectScreen extends StatelessWidget {
             ? _passName(strings, subject)
             : saidOf(strings, line['subject']);
 
+        final about = together(strings, [
+          if (looks.firstOrNull case final last?) _whose(strings, last),
+          // What comes round without being watched has no rhythm of its own to speak of.
+          if (line.isNotEmpty) turnOf(context, line),
+        ]).ifAny;
+
         return [
-          if (name != null)
-            RecordHead(
-              title: name,
-              lines: [
-                if (looks.firstOrNull case final last?) ?_whose(strings, last),
-                // What comes round without being watched has no rhythm of its own to speak of.
-                if (line.isNotEmpty) _turnOf(context, line),
-              ],
+          if (looks.isEmpty) ...[
+            Blank(
+              room: Room.page,
+              title: strings('legal.monitoring.none'),
+              body: together(strings, [strings('legal.monitoring.noneBody')]),
             ),
-          if (looks.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: StateBlock(
-                state: LoadState.empty,
-                title: strings('legal.monitoring.none'),
-                body: strings('legal.monitoring.noneBody'),
+            if (name != null)
+              RowPanel(
+                children: [EntryRow(name: isolated(name), about: about)],
               ),
-            )
-          else ...[
-            ..._partsOf(context, desk, looks.first),
+          ] else ...[
+            LookInFull(
+              looks.first,
+              desk: desk,
+              name: name ?? strings('legal.modules.monitoring'),
+              about: about,
+              before: looks.sublist(1),
+            ),
             if (looks.length > 1)
               _Earlier(desk: desk, name: name ?? '', looks: looks.sublist(1), total: total),
           ],
@@ -308,93 +448,6 @@ class SubjectScreen extends StatelessWidget {
       },
     );
   }
-}
-
-/// One look in full: what it found and where to read it, what it could not see, and who was told.
-///
-/// A notice written, an attempt to deliver it and a delivery confirmed are three counts, because one
-/// of them is not proof of the next.
-List<Widget> _partsOf(BuildContext context, Desk desk, Json look) {
-  final strings = Strings.of(context);
-  final text = Theme.of(context).textTheme;
-  final gaps = gapsOf(look);
-  final told = mapOf(look['told']);
-  final why = saidOf(strings, look['why']);
-  final withheld = (look['findings_withheld'] as num?)?.toInt() ?? 0;
-
-  return [
-    Panel(
-      title: strings('legal.monitoring.whatItFound'),
-      rows: [
-        if (why != null) PanelRow(children: [ProseText(why, style: text.bodyLarge)]),
-        for (final finding in rowsOf(look['findings']))
-          PanelRow(
-            onTap: switch (finding['link']) {
-              final String link => linkerOf(context, desk)(link),
-              _ => null,
-            },
-            children: [
-              ProseText(findingLine(strings, finding), style: text.bodyLarge),
-              for (final said in saidOfEach(strings, finding))
-                ProseText(said, style: text.bodySmall),
-              if (mapOf(finding['company'])['name'] case final company?)
-                Text(named(company), style: text.bodySmall),
-            ],
-          ),
-        if (!isUnfinished(look) && (foundBy(look) == 0 || isOneSentence(look) || withheld > 0))
-          PanelRow(children: [_LookResult(look, brief: true)]),
-      ],
-    ),
-    if (gaps.isNotEmpty)
-      Panel(
-        title: strings('legal.monitoring.whatItMissed'),
-        rows: [
-          for (final gap in gaps)
-            PanelRow(children: [ProseText(gapLine(strings, gap), style: text.bodyLarge)]),
-        ],
-      ),
-    if (((told['notices'] as num?) ?? 0) > 0)
-      FigureStrip(
-        title: strings('legal.monitoring.whoWasTold'),
-        figures: [
-          for (final (words, count) in [
-            (strings('legal.monitoring.people'), told['people']),
-            (strings('legal.monitoring.notices'), told['notices']),
-            (strings('legal.monitoring.attempts'), told['attempts']),
-            (strings('legal.monitoring.receipts'), told['receipts']),
-          ])
-            StripFigure(words, counted(count as num?), kind: MetricKind.count),
-        ],
-      )
-    else
-      Panel(
-        title: strings('legal.monitoring.whoWasTold'),
-        rows: [
-          PanelRow(
-            children: [ProseText(strings('legal.monitoring.nobodyTold'), style: text.bodyMedium)],
-          ),
-        ],
-      ),
-    Panel(
-      title: strings('legal.monitoring.about'),
-      rows: [
-        PanelRow(
-          children: [
-            Fact(
-              strings('legal.monitoring.started'),
-              isolated(formatsOf(context).dateTime(look['started_at'] as String?)),
-            ),
-            Fact(strings('legal.monitoring.why'), saidOf(strings, look['cause']) ?? ''),
-            Fact(strings('legal.monitoring.state'), saidOf(strings, look['state']) ?? ''),
-            Fact(strings('legal.monitoring.companies'), booksRead(strings, look)),
-            // Only a look at the law can put a changed text to a model.
-            if (mapOf(look['subject'])['code'] == 'regulatory_changes')
-              Fact(strings('legal.monitoring.research'), saidOf(strings, look['research']) ?? ''),
-          ],
-        ),
-      ],
-    ),
-  ];
 }
 
 /// Every look before the last, the latest first.
@@ -426,45 +479,35 @@ class _EarlierState extends State<_Earlier> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     final formats = formatsOf(context);
     final cut = !_all && widget.looks.length > _first + 1;
     final shown = widget.looks.length + 1;
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.monitoring.earlier'),
-      rows: [
+      about: !cut && widget.total > shown
+          ? strings('legal.monitoring.latestOnly', {
+              'shown': formats.count(shown),
+              'total': formats.count(widget.total),
+            })
+          : null,
+      foot: cut
+          ? LinkText(
+              strings('legal.monitoring.showAll', {'n': formats.count(shown)}),
+              onTap: () => setState(() => _all = true),
+            )
+          : null,
+      children: [
         for (final look in cut ? widget.looks.take(_first) : widget.looks)
-          PanelRow(
+          EntryRow(
+            name: isolated(formats.date(look['started_at'] as String?)),
+            figureText: foundBy(look) == 0 ? null : formats.count(foundBy(look)),
+            beneath: LookResult(look),
+            goesOn: true,
             onTap: () => openPage<void>(
               context,
               _LookScreen(desk: widget.desk, name: widget.name, look: look),
             ),
-            children: [
-              Text(isolated(formats.date(look['started_at'] as String?)), style: text.titleSmall),
-              _LookResult(look),
-            ],
-          ),
-        if (cut)
-          PanelRow(
-            children: [
-              LinkText(
-                strings('legal.monitoring.showAll', {'n': formats.count(shown)}),
-                onTap: () => setState(() => _all = true),
-              ),
-            ],
-          )
-        else if (widget.total > shown)
-          PanelRow(
-            children: [
-              ProseText(
-                strings('legal.monitoring.latestOnly', {
-                  'shown': formats.count(shown),
-                  'total': formats.count(widget.total),
-                }),
-                style: text.bodySmall,
-              ),
-            ],
           ),
       ],
     );
@@ -483,19 +526,14 @@ class _LookScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: HeadBar(title: ScreenTitle(Strings.of(context)('legal.modules.monitoring'))),
     body: SectionedPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          RecordHead(
-            title: name,
-            lines: [
-              ?_whose(Strings.of(context), look),
-              isolated(formatsOf(context).date(look['started_at'] as String?)),
-            ],
-          ),
-          ..._partsOf(context, desk, look),
-        ],
+      child: LookInFull(
+        look,
+        desk: desk,
+        name: name,
+        about: together(Strings.of(context), [
+          _whose(Strings.of(context), look),
+          isolated(formatsOf(context).date(look['started_at'] as String?)),
+        ]),
       ),
     ),
   );
