@@ -96,6 +96,7 @@ export default {
     trail: {
         subtitle: 'من فعل ماذا في هذا المكتب. ولا يمكن تغيير شيء فيه.', none: 'لم يُسجَّل شيء في هذا المكتب بعد.', noneOfThese: 'لا شيء يطابق هذا الاختيار.',
         action: 'ما حدث', person: 'من', from: 'من يوم', to: 'حتى يوم', allActions: 'كل شيء', allPeople: 'الجميع', another: 'إجراء آخر', platform: 'المنصة', nothing: 'لا شيء', fromTo: 'من {from} إلى {to}',
+        acts: 'الإجراءات', drawn: 'المرسوم منها هنا {n}',
         columns: { at: 'متى', action: 'ما حدث', by: 'من', about: 'بشأن', said: 'ما تغيّر' }, about: '{kind} رقم {n}', record: 'سجل',
         kinds: {
             WorkforceOffice: 'مكتب', WorkforceDeployment: 'موظف', WorkforceDeploymentVersion: 'إصدار موظف', WorkforceEmployee: 'موظف', WorkforceDepartment: 'قسم', WorkforcePerson: 'زميل', WorkforcePolicy: 'قاعدة',

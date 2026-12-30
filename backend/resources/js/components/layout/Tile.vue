@@ -33,8 +33,8 @@ const props = defineProps({
     tint: { type: String, default: null },
     /** Corners given to a neighbour that grips into this one (`Gripping`). */
     grips: { type: Object, default: () => ({}) },
-    /** What it says is being fetched, and nothing of it is there yet. */
-    loading: Boolean,
+    /** What it says is being fetched, and nothing of it is there yet. As a number: how high it will stand, so that nothing under it moves. */
+    loading: { type: [Boolean, Number], default: false },
 });
 
 const openable = useOpenable();
@@ -56,7 +56,7 @@ const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass
       <component :is="`h${level}`" :id="heading" class="tile__title">{{ title }}<span v-if="period" class="tile__period">{{ ' ' }}<bdi>{{ period }}</bdi></span></component>
       <div v-if="$slots.acts" class="tile__acts"><slot name="acts" /></div>
     </header>
-    <div class="tile__body"><span v-if="loading" class="tile__waits" aria-hidden="true"><i /><i /></span><slot v-else /></div>
+    <div class="tile__body"><span v-if="loading" class="tile__waits" :class="{ 'tile__waits--stands': loading > 1 }" :style="loading > 1 ? { minBlockSize: `${loading}px` } : null" aria-hidden="true"><i /><i /></span><slot v-else /></div>
     <footer v-if="$slots.foot && !loading" class="tile__foot"><slot name="foot" /></footer>
     <template v-if="way" #cut><RoundWay :to="way" :labelledby="heading" /></template>
   </Piece>
@@ -82,6 +82,8 @@ const ground = computed(() => props.hue ?? ({ lead: 'ink', signal: 'lime', glass
 .tile__waits { display: grid; gap: var(--space-4); }
 .tile__waits i { display: block; block-size: var(--type-5); max-inline-size: 60%; border-radius: var(--corner-small); background: var(--ring-rest); animation: breathe 1.2s ease-in-out infinite; }
 .tile__waits i + i { block-size: 72px; max-inline-size: none; border-radius: var(--corner-inner); animation-delay: 160ms; }
+.tile__waits--stands { grid-template-rows: auto 1fr; }
+.tile__waits--stands i + i { block-size: auto; }
 
 /* The light on its edge answers the pointer where it opens. */
 .tile :deep(.piece__path) { transition: stroke-opacity var(--time-quick) var(--spring); }

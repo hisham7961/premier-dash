@@ -42,13 +42,13 @@ export function useCaseActs(dialog) {
         fields: [
             await choices.holder(),
             productField(product),
-            await choices.place({ label: t('legal.products.market'), required: true }),
+            { key: 'narrative', type: 'long', label: t('legal.products.reports.narrative'), required: true },
             { key: 'severity', type: 'choice', label: t('legal.products.reports.severity'), options: named(SEVERITIES, 'legal.products.reports.howSerious'), required: true },
+            await choices.place({ label: t('legal.products.market'), required: true }),
             { key: 'reported_on', type: 'date', label: t('legal.products.reports.reported'), start: today(), required: true },
             { key: 'occurred_on', type: 'date', label: t('legal.products.reports.occurred') },
             { key: 'source', type: 'choice', label: t('legal.products.reports.source'), options: named(SOURCES, 'legal.products.reports.kindOfSource'), required: true },
             { key: 'batch', type: 'text', label: t('legal.products.one.batch') },
-            { key: 'narrative', type: 'long', label: t('legal.products.reports.narrative'), required: true },
             { key: 'patient_description', type: 'long', label: t('legal.products.reports.patient') },
             { key: 'reporter_name', type: 'text', label: t('legal.products.reports.reporterName') },
             { key: 'reporter_contact', type: 'text', label: t('legal.products.reports.reporterContact') },
@@ -69,9 +69,9 @@ export function useCaseActs(dialog) {
             fields: [
                 await choices.holder(),
                 productField(product),
-                { key: 'kind', type: 'choice', label: t('legal.shared.kind'), options: named(KINDS, 'legal.products.recalls.kind'), required: true },
                 { key: 'title', type: 'text', label: t('legal.products.recalls.title'), required: true, wide: true },
                 { key: 'reason', type: 'long', label: t('legal.products.recalls.reason'), required: true, start: seen ?? '' },
+                { key: 'kind', type: 'choice', cards: true, label: t('legal.shared.kind'), options: named(KINDS, 'legal.products.recalls.kind').map((one) => ({ ...one, body: t(`legal.products.recalls.kindMeans.${one.value}`) })), required: true },
                 { ...markets, key: 'jurisdiction_ids', type: 'several', label: t('legal.products.recalls.markets') },
                 { key: 'batches', type: 'words', label: t('legal.products.recalls.batches'), options: report?.batch ? [{ value: report.batch, label: report.batch }] : [], start: report?.batch ? [report.batch] : [] },
             ],
@@ -88,6 +88,8 @@ export function useCaseActs(dialog) {
      */
     const giveWork = ({ kind, record, send, held = {}, name = 'task' }) => dialog.ask(async () => ({
         title: t('legal.products.recalls.addTask'),
+        about: record.title ?? record.product,
+        note: record.reference ?? null,
         fields: [
             { key: 'title', type: 'text', label: t('legal.products.recalls.task'), required: true, wide: true },
             { key: 'detail', type: 'long', label: t('legal.products.recalls.detail') },

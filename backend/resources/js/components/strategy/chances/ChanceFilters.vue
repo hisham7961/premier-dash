@@ -25,7 +25,7 @@ const orders = computed(() => [{ value: '', label: word('sorts.priority') }, ...
 </script>
 
 <template>
-  <FilterBar class="filters">
+  <FilterBar>
     <SearchField id="chances-words" :label="word('search')" :model-value="filters.words" @update:model-value="set({ words: $event })" />
     <UiField v-if="withStages" :label="word('stage')" for-id="chances-stage"><UiSelect id="chances-stage" :options="stages" :model-value="filters.stage" @update:model-value="set({ stage: $event })" /></UiField>
     <UiField :label="word('type')" for-id="chances-type"><UiSelect id="chances-type" :options="types" :model-value="filters.type" @update:model-value="set({ type: $event })" /></UiField>
@@ -33,7 +33,3 @@ const orders = computed(() => [{ value: '', label: word('sorts.priority') }, ...
     <UiField v-if="withStages" :label="word('order')" for-id="chances-sort"><UiSelect id="chances-sort" :options="orders" :model-value="filters.sort" @update:model-value="set({ sort: $event })" /></UiField>
   </FilterBar>
 </template>
-
-<style scoped>
-.filters { margin-block-end: var(--space-3); }
-</style>
