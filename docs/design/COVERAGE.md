@@ -81,7 +81,7 @@ The app itself is gone through on two telephones as well, Android's emulator and
 gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=device          # or device/android, device/ios
 ```
 
-And both releases are looked at for what they do not say (`tools/screens/looks`): what axe-core meets on every page (`access.md`), how quickly twelve pages come and how evenly they move beside the release before (`speed.md`), and one way through both on film, at a desk and in a telephone's width. `film.mjs --beside` lays two films beside each other.
+And both releases are looked at for what they do not say (`tools/screens/looks`): what axe-core meets on every page (`access.md`), how quickly twelve pages come and how evenly they move beside the release before (`speed.md`), and one way through both on film, at a desk and in a telephone's width. `film.mjs --beside` lays two films beside each other. `rights.md` names what a reader with a part of the rights found on a page then and does not find now.
 
 ```bash
 gh workflow run ci.yml --ref BRANCH -f only=proof -f pages=look            # or look/access, look/speed, look/films, look/guide, look/room, look/rights
