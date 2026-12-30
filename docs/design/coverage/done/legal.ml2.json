@@ -1,4 +1,47 @@
 {
+  "phone:ChangeScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What did the official text say before, what does it say now, and what has to be decided about it?",
+      "leads": "The two readings of each passage on one black piece, words taken out struck in coral and new words marked in sky, under how much differs",
+      "why": "Somebody who decides on a changed text reads the text first. What it means and this reader's own act grip into it on lime, and once that is settled the steps that wait take their place; where it was found, whom it concerns and what was done before follow in the order they are asked for."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    },
+    "with": {
+      "phonesheet:ChangeScreen.ActRow": "The sheets of saying what changed, accepting, refusing, asking and correcting open from the piece they are about, and a refusal names the source under its title",
+      "phonepart:OnlyObserved": "It stands under the readings where the text was only seen and not kept, so nobody takes it for the full text"
+    }
+  },
+  "phone:IndustriesScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What does this company have to do because of what it does for a living?",
+      "leads": "The number of requirements its activities bring, over one dot for each requirement by where it comes from",
+      "why": "The count and its dots tell brought by an activity from asked of everybody and from not settled. An activity nobody has confirmed holds every answer back, so it stands on lime right under it with the act that settles it, and the requirements open unsettled first."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phone:IndustryCoverageScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "In which countries have the rules of an activity been researched, and which activity has been researched nowhere?",
+      "leads": "The number of countries with approved rules, each covered country over a line of fields with one field for each activity",
+      "why": "The table of countries by activities becomes a line of fields that is read at a glance and opens on the names. The activities researched in no country are the gap somebody has to know of, so they stand together on amber instead of being an empty column."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phone:JurisdictionScreen": {
     "rethought": {
       "by": "ml2",
@@ -44,6 +87,19 @@
       "phonepart:PlacesActs": "adding a place stands at the foot of the list, and leads where no place is recorded yet"
     }
   },
+  "phone:MonitoringScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "Was anything found, and when is each subject looked at again?",
+      "leads": "The number of subjects where something was found, over the five rhythms with a dot for each subject and the day each rhythm comes round next",
+      "why": "Found, clean, broken off and never looked at are told apart by their dot before any row is read. The subjects with something to read come first, looks that could not see everything stand on amber apart from those that found nothing, and the day they share is said once."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phone:RuleVersionScreen": {
     "rethought": {
       "by": "ml2",
@@ -83,6 +139,19 @@
       "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
       "phonepart:BringPack": "the act at the foot of what is being prepared; its sheet is as it was",
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
+    }
+  },
+  "phone:SubjectScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "question": "What did the last look at this subject find, and can its silence be trusted?",
+      "leads": "What was found as one large number with each finding as a way to what it is about, over the course of the looks before it",
+      "why": "A finding is there to be opened, so each one is a row that leads on. What the look could not see grips into it on amber, because nothing found is worth only as much as what was seen; who was told keeps its four counts apart."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
     }
   },
   "phone:TextScreen": {
@@ -223,11 +292,44 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:LookInFull": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "One look in full, the same for the last one and for any before it, so an earlier look is read in the order the reader already knows"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:LookResult": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "What one look came to in a few lines under its row, so nothing found is never said of a look that broke off or could not see everything"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
   "phonepart:OptionalPart": {
     "rethought": {
       "by": "ml2",
       "on": "2026-12-30",
       "why": "A part that is there only when something was found: nothing stands in its place otherwise, and a reading that failed still says which part it was."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-30"
+    }
+  },
+  "phonepart:Passage": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-30",
+      "why": "One passage in its two readings, with the words taken out struck and the new ones marked, the same on the page of a change and beside the law"
     },
     "seen": {
       "by": "ml2",
