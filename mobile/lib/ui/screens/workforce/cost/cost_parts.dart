@@ -384,7 +384,7 @@ class CostOf extends StatelessWidget {
 
         return SectionCard(
           title: t('title'),
-          subtitle: t('spent'),
+          subtitle: nothing ? null : t('spent'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
@@ -398,7 +398,7 @@ class CostOf extends StatelessWidget {
               if (now['with_what_is_under_it'] == true)
                 QuietLine(t(what == 'project' ? 'underProject' : 'under')),
               if (rowsOf(now['limits']) case final limits when limits.isNotEmpty)
-                LimitLines(limits, isNamed: true)
+                ..._limits(context, limits)
               else
                 QuietLine(t('noLimit')),
               if (!nothing && open != null)
@@ -411,5 +411,43 @@ class CostOf extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Under whose name each stands. A piece of work and the one it is a part of have limits of their own that read alike,
+  /// and one of which nothing was used yet is told in words: a bar with nothing in it says no more.
+  List<Widget> _limits(BuildContext context, List<Json> limits) {
+    final strings = Strings.of(context);
+    final byName = <String, List<Json>>{};
+    for (final one in limits) {
+      (byName[inLanguage(strings, one['name'], one['name_ar']) ?? ''] ??= []).add(one);
+    }
+    bool isUntouched(Json one) =>
+        one['state'] == 'for_each_run' || one['state'] == 'room' && sizeOf(one['taken']) == 0;
+    String of(Json one) {
+      final LimitLines(:_label, :_amount) = LimitLines([one], isNamed: true);
+      final limit = _amount(context, one, one['limit']);
+
+      return '${_label(strings, one)}: '
+          '${one['state'] == 'for_each_run' ? limit : '${isolated('0')} ${strings('workforce.parts.limit.of')} $limit'}';
+    }
+
+    return [
+      for (final MapEntry(key: name, value: all) in byName.entries)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            if (name.isNotEmpty) ProseText(name, style: Theme.of(context).textTheme.titleSmall),
+            for (final one in all)
+              if (isUntouched(one)) QuietLine(of(one)),
+            if ([
+                  for (final one in all)
+                    if (!isUntouched(one)) one,
+                ]
+                case final used when used.isNotEmpty)
+              LimitLines(used, isNamed: true),
+          ],
+        ),
+    ];
   }
 }

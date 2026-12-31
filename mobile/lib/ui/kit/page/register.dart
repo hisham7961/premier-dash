@@ -114,8 +114,8 @@ class _RegisterLineState extends State<RegisterLine> {
                       ),
                     ),
                   if (!isOver && cautions.isNotEmpty) ...[
-                    const SizedBox(width: Space.three),
-                    Expanded(child: _toKnow(context, cautions, small)),
+                    if (said != null) const SizedBox(width: Space.three),
+                    Expanded(child: _toKnow(context, cautions, small, isAlone: said == null)),
                   ],
                 ],
               ),
@@ -130,9 +130,15 @@ class _RegisterLineState extends State<RegisterLine> {
     );
   }
 
-  /// The few words behind which stands what has to be known of the rows. Whoever hears the page is told all of it.
-  Widget _toKnow(BuildContext context, List<Caution> cautions, TextStyle? small) => Align(
-    alignment: AlignmentDirectional.centerEnd,
+  /// The few words behind which stands what has to be known of the rows, at the end of the count, or at the beginning of
+  /// the line where no count stands in it. Whoever hears the page is told all of it.
+  Widget _toKnow(
+    BuildContext context,
+    List<Caution> cautions,
+    TextStyle? small, {
+    required bool isAlone,
+  }) => Align(
+    alignment: isAlone ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
     child: Semantics(
       button: true,
       expanded: _isOpen,

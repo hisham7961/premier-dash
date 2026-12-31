@@ -36,7 +36,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const auth = useAuthStore();
 const id = useRecordId('version');
 const words = computed(() => ({ t, locale: locale.value }));
@@ -132,7 +132,7 @@ const form = computed(() => doing.value && {
       <template #coming="{ state, told }"><PageComing :state="state" :told="told" @retry="record.load()" /></template>
       <RuleLead :sheet="sheet" :acts="acts" :busy="busy" :refusals="refusals" @act="act">
         <template v-if="mayKeep" #acts><UiButton size="sm" variant="secondary" :to="writing">{{ t('legal.source.correct') }}</UiButton></template>
-        <template v-if="isPast" #under><Tile :title="tn('legal.law.versionsOf', versions.length)" :wide="12"><RowList :rows="versions" bare /></Tile></template>
+        <template v-if="isPast" #under><Tile :title="t('legal.source.versions')" :wide="12"><RowList :rows="versions" bare /></Tile></template>
       </RuleLead>
 
       <Sheet>
@@ -173,7 +173,7 @@ const form = computed(() => doing.value && {
             </dl>
           </section>
           <section v-if="versionsBeside" class="aside">
-            <h3>{{ tn('legal.law.versionsOf', versions.length) }}</h3>
+            <h3>{{ t('legal.source.versions') }}</h3>
             <RowList :rows="versions" bare />
           </section>
         </template>

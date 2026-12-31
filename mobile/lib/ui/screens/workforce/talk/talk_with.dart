@@ -130,7 +130,10 @@ class EarlierTalks extends StatelessWidget {
           ? strings('assistant.untitled')
           : isolated(one.title),
       quiet: one.titleWithheld,
-      lines: [if (one.lastMessageAt case final last?) momentOf(context, last.toIso8601String())],
+      lines: [
+        if (one.lastMessageAt case final last?)
+          isolated(formatsOf(context).momentInList(last.toIso8601String())),
+      ],
       onTap: () => open(one.id),
     );
   }
