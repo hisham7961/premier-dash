@@ -50,6 +50,8 @@ const closed = computed(() => {
         <slot />
     </div>
     <!-- A page that knows its own shape draws it here (`coming`), with the same state and the same way to ask again. -->
+    <!-- In place of the whole page it is one element, like the answer, so that the page can come and go. -->
+    <div v-else-if="$slots.coming && page" class="answer"><slot name="coming" :state="state === 'idle' ? 'loading' : state" :closed="closed" :again="() => resource.load()" /></div>
     <slot v-else-if="$slots.coming" name="coming" :state="state === 'idle' ? 'loading' : state" :closed="closed" :again="() => resource.load()" />
     <StateBlock
         v-else

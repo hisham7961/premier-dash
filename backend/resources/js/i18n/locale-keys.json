@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37635,
-    "web_count": 34283,
+    "count": 37636,
+    "web_count": 34284,
     "handset_count": 23912,
     "keys": [
         "abc.bandCount",
@@ -27654,6 +27654,7 @@
         "strategy.look.exclusions.name",
         "strategy.look.exclusions.nameHint",
         "strategy.look.exclusions.none",
+        "strategy.look.exclusions.noneNote",
         "strategy.look.exclusions.ofTheProfile",
         "strategy.look.exclusions.subtitle",
         "strategy.look.exclusions.title",
