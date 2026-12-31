@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37562,
-    "web_count": 34268,
+    "count": 37563,
+    "web_count": 34269,
     "handset_count": 23681,
     "keys": [
         "abc.bandCount",
@@ -33227,6 +33227,7 @@
         "workforce.cost.lines.usualSource",
         "workforce.cost.lines.what",
         "workforce.cost.lines.who",
+        "workforce.cost.lines.willStand",
         "workforce.cost.load.employees",
         "workforce.cost.load.forMoney",
         "workforce.cost.load.free",

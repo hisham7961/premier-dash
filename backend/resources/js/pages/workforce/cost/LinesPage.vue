@@ -93,7 +93,7 @@ const bill = (row) => dialog.ask({
         <UiButton size="sm" @click="list.set(Object.fromEntries(NARROWS.map((name) => [name, ''])))">{{ say('all') }}</UiButton>
       </p>
       <ResourceState :resource="list.resource" :rows="8">
-        <NothingYet v-if="list.rows.value.length === 0" :text="say(isNarrowed ? 'noneSuch' : 'none')"><UiButton v-if="before && !isNarrowed" @click="list.set({ month: before })">{{ say('show', { month: formatBucket(`${before}-01`, 'month', locale, { long: true }) }) }}</UiButton></NothingYet>
+        <NothingYet v-if="list.rows.value.length === 0" :text="say(isNarrowed ? 'noneSuch' : 'none')" :means="isNarrowed || before ? null : say('willStand')"><UiButton v-if="before && !isNarrowed" @click="list.set({ month: before })">{{ say('show', { month: formatBucket(`${before}-01`, 'month', locale, { long: true }) }) }}</UiButton></NothingYet>
         <template v-else>
           <DaysOfCalls v-slot="{ row }" :rows="list.rows.value" :period="period" :near="near">
             <CostLine :row="row" :zone="period.zone" :digits="digits" :paid="paidTo(row)" :is-usual="isUsual(row)" :is-usual-source="usualSource !== null && row.source?.id === usualSource" :class="{ 'is-near': near.includes(row.id) }" @mouseenter="near = [row.id]" @mouseleave="near = []" :may-bill="mayBill" @bill="bill(row)" />
