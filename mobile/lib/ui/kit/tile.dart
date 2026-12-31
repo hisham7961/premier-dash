@@ -514,7 +514,7 @@ class AboveGrip extends StatelessWidget {
     final notch => Container(
       constraints: BoxConstraints(minHeight: notch.height - Tile.room.bottom),
       alignment: AlignmentDirectional.topStart,
-      padding: EdgeInsetsDirectional.only(end: notch.width - Tile.room.right + Space.two),
+      padding: EdgeInsetsDirectional.only(end: notch.width - Tile.room.right + Space.one),
       child: child,
     ),
   };
