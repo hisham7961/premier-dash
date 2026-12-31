@@ -5,7 +5,7 @@
  * it about, a dot for each desk, those it added lit. Going back makes a new version.
  */
 import { computed, nextTick, ref, watch } from 'vue';
-import DesksOf from '../../../components/workforce/arrange/DesksOf.vue';
+import DotLine from '../../../components/marks/DotLine.vue';
 import HousePlan from '../../../components/workforce/arrange/HousePlan.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -191,7 +191,7 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
         <ol class="versions">
           <li v-for="one in run.rows" :key="one.number" :class="{ 'versions__now': one.holds }">
             <span class="versions__number num" role="img" :aria-label="word('one', { n: formatNumber(one.number) })">{{ formatNumber(one.number) }}</span>
-            <div class="versions__desks"><DesksOf :count="one.desks" :added="added(one)" :most="most" :lit="one.holds" /></div>
+            <div class="versions__desks"><DotLine :count="one.desks" :added="added(one)" :most="most" :lit="one.holds" /></div>
             <small>{{ isolateFigures(sizeOf(one)) }}</small>
             <time class="num" :datetime="one.at">{{ formatTime(one.at, locale) }}</time>
             <strong v-if="one.holds">{{ word('holds') }}</strong>
