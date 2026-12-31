@@ -77,15 +77,15 @@
   },
   "web:strategy.brands": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What do we sell under each brand, and what are we to it?",
       "leads": "the brands side by side under the search, each with its role, its countries, a mark for every product and the hatched foot of a role nobody proves",
       "why": "The field had a table under it that said the same names, roles and counts again, with a nought in most rows. The field is the register now: what is searched for is what is drawn, and a brand that waits is ticked in its own tile. The products lie together by what they are, so a whole kind is ticked in one press instead of fifty rows."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
@@ -96,7 +96,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "Each brand is a tile with a ball for every product sold under it and what the company is to it in which country; the foot is hatched where the role rests on nothing, also on a phone beside the name. The map of countries is three short lines. Under the second tab fifty products wait, one opens on black with what was paid and what we ask kept apart, and confirm is the one full button."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a name: the first brand with what it is to us, and its goods as balls; the count of them is written under those."
+      }
+    ]
   },
   "web:strategy.budget": {
     "rethought": {
@@ -391,15 +397,15 @@
   },
   "web:strategy.research": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What did each search bring, what may be looked for next, and what left the house?",
       "leads": "the last searches as columns of what each one found, with the next one to begin on the signal",
       "why": "A row for each thing looked for, so one sees what was sought how often and never found. The words that may leave stand in four columns under where each is from, and every way to search with how it stands is behind a fold that says so."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:ResearchPage": "Kind and state over the searches.",
@@ -410,7 +416,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "Columns say what each search brought, the next one is on the lime, and the ways to search count themselves in dots beside it. The words that were sent lie folded under them."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a drawing: the balls each of the last searches found, and its count stands under them, so that the figure is read after the column it names."
+      }
+    ]
   },
   "web:strategy.rival": {
     "rethought": {
@@ -442,15 +454,15 @@
   },
   "web:strategy.rivals": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Who takes customers from us, and what did they change this week?",
       "leads": "how near each of them stands to us, on one half circle round us",
       "why": "The bar of nearness in every row repeated the drawing over it and left; the figure stands there with how much of it is known. What was seen, the last reading and what moved are one cell, so four columns are left; those only named are names under the list."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.rivals.directory.name": "The act stands in the head; the form opens in the kind of competitor and where they sell, in the order they are asked.",
@@ -460,7 +472,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "The half circle puts each rival as near to us as its score says and leaves the fifteen nobody worked out as hollow rings on a hatched outer band, so nearness is never guessed. The lime tile takes the one fall that matters, 18.60 percent, as two bars. The list keeps four columns, names the merely named by kind, and on a phone fit and moves stand at the far edge. Adding a rival tells its consequence beside the button; without the right the whole page is the closed gate."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the field of how near each competitor stands; their points are listed under the field that shows them."
+      }
+    ]
   },
   "web:strategy.rivalsChanges": {
     "rethought": {
