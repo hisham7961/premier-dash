@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 246 | 129 | 0 |
+| Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1730 | 1324 | 2015 | 5 |
+| Parts | 1730 | 1334 | 2020 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3511 | 2133 | 3824 | 42 |
+| All | 3511 | 2144 | 3830 | 42 |
 
 13 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 50 | 192 | 203 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 192 | 204 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -42,8 +42,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 278 | 887 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 282 | 402 |
-| AI workforce and virtual office (`workforce`) | 72 | 111 | 280 | 304 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 207 | 256 |
+| AI workforce and virtual office (`workforce`) | 72 | 111 | 285 | 305 |
+| Enterprise center (V7) (`enterprise`) | 229 | 72 | 212 | 260 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 460 | 4 | 1002 | 1467 |
 
@@ -851,14 +851,14 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.settings` | T9 Settings | `/strategy/settings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.sources` | T3 Register | `/strategy/sources` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.budget` | T3 Register | `/strategy/budget` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:strategy.onboarding` | T7 Form and steps | `/strategy/onboarding` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:strategy.knowledge` | T3 Register | `/strategy/knowledge` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.assets` | T3 Register | `/strategy/assets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.brands` | T3 Register | `/strategy/brands` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.coverage` | T3 Register | `/strategy/coverage` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.research` | T3 Register | `/strategy/research` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.finds` | T4 Work queue | `/strategy/finds` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···· | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:strategy.exclusions` | T3 Register | `/strategy/exclusions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.watchlists` | T3 Register | `/strategy/watchlists` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.presence` | T3 Register | `/strategy/presence` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.channels` | T3 Register | `/strategy/channels` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -888,8 +888,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.warRoom` | T4 Work queue | `/strategy/war-room` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.decisions` | T4 Work queue | `/strategy/decisions` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.accountability` | T4 Work queue | `/strategy/accountability` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| rs·k· | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| rs··· | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs·kj | `web:strategy.briefing` | T6 Paper | `/strategy/briefing` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| rs··j | `web:strategy.office` | T3 Register | `/strategy/office` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.briefings` | T6 Paper | `/strategy/briefings` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.workspace` | T4 Work queue | `/strategy/workspace` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | rs·kj | `web:strategy.officer` | T11 Conversation | `/strategy/officer` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |

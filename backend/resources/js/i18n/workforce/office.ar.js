@@ -13,7 +13,7 @@ export default {
     may: { arrange: 'ترتيب الغرف', meet: 'الاجتماعات' },
 
     standings: {
-        working: 'مشغولون', meeting: 'في اجتماع', reviewing: 'يراجعون', waiting: 'بانتظار أحد', queued: 'لديهم عمل لم يبدأ', available: 'متاحون', done: 'أنجزوا',
+        working: 'يعملون', meeting: 'في اجتماع', reviewing: 'يراجعون', waiting: 'بانتظار أحد', queued: 'لديهم عمل لم يبدأ', available: 'متاحون', done: 'أنجزوا',
         still: 'متوقفون', failed: 'تعثّر عملهم', unknown: 'غير معروف', away: 'خارج العمل',
     },
     counts: { label: 'حالة الجميع', nobody: 'لا أحد على هذه الحالة الآن.' },

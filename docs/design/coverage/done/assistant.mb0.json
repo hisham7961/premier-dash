@@ -14,7 +14,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Four questions run in the colours of their matters into one lime act, the last conversation grips in on aqua, a closed one shows its lock. Before it was a slogan and a button"
+      "words": "Four questions run as threads of their own hue into the one lime act, and the talk of last stands under it on aqua with its question; at 1.5 the questions wrap whole, and a failure keeps the page."
     }
   },
   "phone:AttachmentSheet": {
@@ -53,7 +53,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "The question is the heading, 186,204.500 the first thing under it, then the sentence, the rows and the report last; the field is one line under the thumb"
+      "words": "The question as the heading, its first figure on violet, the second beside the grip, then the sentence, the table and what it was read from; the files and the box stay at the foot. On a tablet it stands beside the list."
     }
   },
   "phone:NotificationsScreen": {
@@ -75,7 +75,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "292 unread stand over the days they came on, a plus where a day had more than is drawn; what waits for an answer lies on ground of its own with its act, and alerts not yet given grip in on amber. Seen failed, refused, waiting, offline, empty, tablet and large."
+      "words": "292 unread over the days they came on, one press to read them all, then the notices under their day with a point before the hour; only a warning and what is critical have a colour. They are counted as alerts now."
     }
   },
   "phone:screens/_AskSheet": {
@@ -99,6 +99,11 @@
         "words": "One box and one lime disc beside it; the disc goes quiet while an answer is on its way",
         "looked": "the same sheet, with a question asked, refused and held back"
       }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "As high as its four questions, so the figure asked about stays in sight above; asked, it opens to the answer from its head, with question, figure and sentence in one view. Waiting, failed over the box, large letters and a tablet were seen in both languages."
     }
   },
   "phoneform:assistant_screen": {

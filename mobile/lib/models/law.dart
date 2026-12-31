@@ -78,10 +78,12 @@ String? lawInvented(Strings strings, Json held) => switch (_count(held['invented
 /// sent with it.
 String versionLine(Strings strings, Json version) => together(strings, [
   named(version['version_label']),
-  version['effective_from'] == null
-      ? strings('legal.law.noDay')
-      : daysCovered(strings, version['effective_from'], version['effective_to']),
-  saidOf(strings, version['texts']),
+  amidLine(
+    version['effective_from'] == null
+        ? strings('legal.law.noDay')
+        : daysCovered(strings, version['effective_from'], version['effective_to']),
+  ),
+  amidLine(saidOf(strings, version['texts'])),
 ]);
 
 /// How sure a model said it was of its own proposal, out of a hundred.

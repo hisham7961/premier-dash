@@ -1278,6 +1278,21 @@ void main() {
     expect(reader.lines, contains('Not classified'));
   });
 
+  testWidgets('what the books call every product alike is said once under the rows', (
+    tester,
+  ) async {
+    final page = await _open(tester, _soldPage, {
+      '$_crossings/classifications': _kinds([
+        _sold(null),
+        {..._sold(null), 'product_id': 10, 'name': 'Synthetic Wash'},
+      ]),
+    });
+
+    expect(page.lines.where((line) => line.contains('all of these: Combination')).length, 1);
+    // The product that waits on the signal says it itself, since its row is not the one asked about there.
+    expect(page.lines.where((line) => line.contains('In the books: Combination')).length, 1);
+  });
+
   // ─── Who is there ───
 
   testWidgets('a rule indicates exposure and never says that there is an establishment', (

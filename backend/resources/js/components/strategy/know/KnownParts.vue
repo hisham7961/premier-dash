@@ -29,7 +29,7 @@ const MOST = 14;
 <style scoped>
 .known { display: grid; gap: var(--space-4); margin-block: auto; }
 .known ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-1) var(--space-5); margin: 0; padding: 0; list-style: none; }
-.known__part { inline-size: calc(100% + 2 * var(--space-3)); margin-inline: calc(-1 * var(--space-3)); border: 0; border-radius: var(--corner-inner); background: none; font: inherit; text-align: start; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 5px var(--space-2); padding: var(--space-2) var(--space-3); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
+.known__part { inline-size: calc(100% + 2 * var(--space-3)); margin-inline: calc(-1 * var(--space-3)); border: 0; border-radius: var(--corner-inner); background: none; font: inherit; text-align: start; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-2); padding: var(--space-2) var(--space-3); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-head); }
 .known__part:hover .known__name { text-decoration: underline; }
 .known__part[aria-pressed='true'] { background: var(--up); }
 .known__part b { font-size: var(--type-2); font-weight: var(--weight-figure); }
