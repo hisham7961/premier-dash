@@ -38,6 +38,19 @@
       "phonepart:WaitingForMoney": "How many tasks wait for money with a disc for each, the first three by name, and the step to a budget on lime for whoever may ask"
     }
   },
+  "phone:LoadScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How much is open, what is late, and who can take more?",
+      "leads": "The number of open tasks over a disc for each under its stage, with what is late on coral by name gripping into it",
+      "why": "The table of stages at the foot became the drawing of the lead, fullest stage first; the counts beside the figure went where they belong: what is late on coral with its tasks, what waits for a budget on amber only where there is any, what waits to begin in one line. The twenty cards of employees became faces under how many tasks more each takes; a press on a face tells its table and skills with the way to its page"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:workforce/cost/BudgetsScreen": {
     "rethought": {
       "by": "mw2",
