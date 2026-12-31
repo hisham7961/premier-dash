@@ -1,7 +1,6 @@
 <script setup>
 /* The skills that were used in this time, most used first: a bar for how often, its failures and refusals as parts of their own, and how long one takes. */
 import { computed } from 'vue';
-import NothingYet from '../../legal/NothingYet.vue';
 import Tile from '../../layout/Tile.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inOneLine, saidIn } from '../../../lib/bilingual.js';
@@ -28,8 +27,7 @@ const rows = computed(() => [...props.tools].sort((a, b) => b.used - a.used).map
 
 <template>
   <Tile :title="word('tools')" :wide="wide">
-    <NothingYet v-if="tools.length === 0" :text="word('noTools')" />
-    <ul v-else class="used">
+    <ul class="used">
       <li v-for="one in rows" :key="one.skill">
         <p class="used__name"><bdi>{{ one.name }}</bdi></p>
         <p class="used__count"><b class="num">{{ count(one.used) }}</b>{{ ' ' }}<span class="sr-only">{{ word('used') }}</span></p>

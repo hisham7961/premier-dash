@@ -46,6 +46,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Home, finance, trade and settings (`rh0`)
 
+- Named by `unnamed.py` and `leak.mjs` on 31 December. Windows that end something and do not say what: `components/odoo/InvoiceLines` (allowing the refused lines), `/admin/ai` (approving what leaves the house). A page's class that falls on a part: `DashboardPage` `.figures` on every `FigureText`, `AiPage` `.way` on `WayThrough`, `DashboardBuilderPage` `.config` on `WidgetSettings`, `reports/Library` `.num` on `UiInput`, `odoo/ConnectionCompanies` `.company` on `CompanyChip`: the page's class gets another name, and the page is looked at before and after.
 - `df0`: nothing but the last proof.
 - `dt0`: all pages stand and are judged; what is left without a reason in the proofs of 30 December (`bash told.sh 52716579680 52718757043 52722789232 52723947945`, then `left.py`): `admin.dataQuality` 297 (the pace in seconds and how many intervals behind of each data set, the names of the models: one folded table of the data sets), `admin.sync` 36 (the last success and what blocks the account, for each data set; three requests of the control not seen to be sent), `admin.odoo` 34 (the names of the tables that are read, what green, amber and grey mean, that a new account starts disabled), `admin.ai` 29 (whether a model is priced and whether it answered belongs into its row or its window), `admin.accounts` 45 (whether "restricted" and what each category means can still be read), `admin.thresholds` 9 (priority and the active switch in the form, the request that adds one), `admin.errors` 27, `admin.benchmarks` 13 (what the model half covers; the tab with the runs while there are none), and six on `admin.{audit,integrations,brands}`. First whether it can still be read or done, then a narrow reason. `admin.audit`: some 40 kinds of record have no name in `admin.audit.subjects`, and no test holds a new one to it.
 - `de0`: judged whole. `part:notices/WaitingAlerts` and a readable PDF in the room of papers were not seen in the browser.
@@ -64,6 +65,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
+- Named by `leak.mjs` on 31 December: a page's class falls on a part in `audit/CheckAgain` (`.figures`), `crossBorder/DutyList` (`.due`), `crossBorder/LedgerTable` (`.under`), `source/WhomItConcerns` (`.cost`), `ComplianceRecordPage` (`.link`, `.quiet` on `DeclaredValue`), `PresencePage` (`.step` on `ApprovalStep`).
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
@@ -75,6 +77,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The strategy (`rs0`)
 
+- Named by `leak.mjs` on 31 December, a page's class that falls on a part: `look/CoveragePage` (`.rests` on `StandMark`), `look/FindPage` (`.answer` on `RecordState`).
 - `ds1`: the choice of a version in the knowledge was seen by nobody; the price box of a page that is read writes 7.9 without its third decimal; the state's word in `RowList` stands 4 px high. The invented world has no calibration, better model, twin of a find, waiting table, third version, paper, earlier answer or rival on our own networks: they were judged with invented answers. Of its last proofs (451 of 479 openings whole) the lines without a reason stand on `strategy.{brands,budget,channels,rivalsCompare,rival,coverage,gaps,presenceSite}` (figures and dates said fewer times, one request `PATCH …/rivals/2`); the same proofs name white on #a985ff in `marks/Posts.vue`, a name cut in `frame/PagesRow.vue` on `/strategy/budget` at 390 in English, and "Medium" from the server in `strategy/markets/{GapShelves,GapNames}.vue` (a value of the record: `lang`, or a reason under `faults`).
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`, `/strategy/decisions`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - Boxes in a box in `strategy/know/ConflictPairs` and `notices/NoticeRow`; a look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
@@ -86,6 +89,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
+- Named by `unnamed.py` on 31 December: turning an office on or off (`shell/SettingsPage`) does not say in its window which office.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw1`: `workforce.rooms.versions` opens with a form for two versions; the arrangement in force should lead, drawn, and the comparison follow it.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
@@ -97,6 +101,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The connected companies (`rn0`)
 
+- Named by `unnamed.py` and `leak.mjs` on 31 December: the window of `/enterprise/connect/keeping` that forgets does not say what is forgotten; a class falls on a part in `connect/StreamList` (`.quiet` on `DaysLine`) and `dashboard/PartOfAView` (`.part` on `ViewBlock`).
 - `dn1`: two reasons with `^.+$` after "a row" and the one for `GET '/enterprise/views'` in `known/enterprise.dn1.json` name nothing: out, then `still.mjs enterprise PAGE` one page at a time. `excellence.value`: what is left after the cost leads, drawn from the amount and its cost, the range and its note once. `excellence.beside` and `tower.companies`: whoever may compare finds the act on the piece that says two are to be chosen. `commerce.leaks` with nothing found: one sentence with the kinds that were looked at. `technology.work`, `technology.projects`: the dots or the band grow with their piece. `marketing.campaigns` at 390: a number at each dot, its name under the sheet. `part:WaitedFile` wants pictures of a file that waits, is written, is ready and has stopped.
 - `dn2`: every line has its words, its look and its judge, and wants the last proof; run 52847391896 and the second half of 52830375261 (`conflict`, `money`) are not read. What a version of a connector says of itself, and the name of a bank movement read from a file, are words of the server.
 - `connector.version` (`/enterprise/connectors/written/5?entity=1`): a value that is a map stands as raw JSON with both languages in one line (`written` in `builder/{VersionPage,LineRead,ProposedLines}`): each of its keys on a line of its own, the reader's language first.

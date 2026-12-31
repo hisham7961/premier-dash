@@ -48,7 +48,7 @@ const begun = computed(() => (next.value.length === now.value.waiting ? now.valu
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
+  <WorkforcePage parted :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
     <CostTabs />
     <ResourceState :resource="load" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 260]" @retry="again" /></template>

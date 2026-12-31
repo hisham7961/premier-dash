@@ -119,7 +119,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
     </BarField>
     <template v-if="isAboutAnOffice && (coming || store.openId !== null)">
       <InBar v-if="page.drawn" place="acts" :coming="coming"><SegmentedTabs :model-value="store.view" :options="views" :aria-label="word('views.label')" @update:model-value="store.setView" /></InBar>
-      <InBar v-if="coming" place="kept" coming /><KeptViews v-else :page="page" />
+      <InBar v-if="coming" place="kept" coming /><KeptViews v-else :page="page" :shows="words" />
     </template>
 
     <OfficeSheet v-if="narrowing" :takes="takes" :choices="choices" @close="narrowing = false" />
@@ -132,5 +132,6 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 .office__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
 .office__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .office__caret { flex: none; color: var(--text-3); }
+.office :deep(.choice__hint) { margin-block-end: var(--space-2); }
 @media (min-width: 900px) { .office { padding-inline: 0; } }
 </style>

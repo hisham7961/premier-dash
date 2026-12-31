@@ -10,6 +10,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:enterprise/EnterpriseCenter": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "The company is chosen in the bar once for every page, and a company for which the center is off is told so by name on one large piece with the way to its settings."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
+  "part:enterprise/EnterpriseNav": {
+    "rethought": {
+      "by": "dn3",
+      "on": "2026-12-31",
+      "why": "Areas and the pages of the open one share a single row, the area that is read stands filled, and what has no room is under More; on a phone two buttons take its place."
+    },
+    "seen": {
+      "by": "dn3",
+      "on": "2026-12-31"
+    }
+  },
   "part:enterprise/assure/WorthSaid": {
     "rethought": {
       "by": "dn3",

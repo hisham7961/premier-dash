@@ -13,15 +13,14 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../widgets/choice_menu.dart' show legalEntityName;
+import '../../kit/kit.dart' hide Choice;
+import '../../widgets/choice_menu.dart' show legalEntityName, showChoiceSheet;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
-import 'company_words.dart' show lacking;
+import 'company_words.dart' show Lack, lacking;
 import 'entities_screen.dart';
 import 'of_entity.dart';
 import 'paper_pieces.dart';
@@ -240,14 +239,24 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        RecordHead(
+        KeyedSubtree(
           key: _top,
-          title: legalEntityName(strings, mapOf(begun['entity'])),
-          lines: [if (begun['finished_at'] == null) strings('legal.onboarding.stepsBody')],
+          child: lacks.isEmpty
+              ? _Parts(begun, step, onChosen: _go)
+              : Gripping.isFor(context)
+              ? Gripping(
+                  above: (grip) => _Parts(begun, step, onChosen: _go, grip: grip),
+                  below: (grip) => _Lacks(lacks, grip: grip),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    _Parts(begun, step, onChosen: _go),
+                    _Lacks(lacks),
+                  ],
+                ),
         ),
-        _Parts(begun, step, onChosen: _go),
-        if (lacks.isNotEmpty)
-          SectionCard(title: strings('legal.onboarding.lacks'), child: LackLines(lacks)),
         AsyncSection<PartRead>(
           key: ValueKey(part),
           load: () => readPart(_desk, part),
@@ -271,13 +280,39 @@ class _OnboardingStepsState extends State<OnboardingStepsScreen> {
   }
 }
 
-/// Which part is being read, how it stands, and how many of them somebody went through.
+/// What the part that is open still lacks, by name and with the reason.
+class _Lacks extends StatelessWidget {
+  const _Lacks(this.lacks, {this.grip});
+
+  /// Never empty.
+  final List<Lack> lacks;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: (hues) => hues.amber,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          BesideGrip(grip, child: Headline(Strings.of(context)('legal.onboarding.lacks'))),
+          LackLines(lacks),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Which part is open, by its name and place, over a mark for each of them by how far it came: a press opens that part.
 class _Parts extends StatelessWidget {
-  const _Parts(this.begun, this.step, {required this.onChosen});
+  const _Parts(this.begun, this.step, {required this.onChosen, this.grip});
 
   final Json begun;
   final Json step;
   final ValueChanged<String> onChosen;
+  final Cuts? grip;
 
   String _stands(BuildContext context, Json step) {
     final strings = Strings.of(context);
@@ -294,34 +329,164 @@ class _Parts extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final (gone, all) = (countOf(begun['gone_through']), countOf(begun['parts']));
+    final steps = rowsOf(begun['steps']);
+    String called(int index) =>
+        '${formats.count(index + 1)}. ${nameOf(strings, steps[index]) ?? ''}';
+    final at = steps.indexWhere((one) => one['key'] == step['key']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ChoiceField(
-          label: strings('legal.onboarding.parts'),
-          value: '${step['key']}',
-          hint: _stands(context, step),
-          choices: [
-            for (final (index, one) in rowsOf(begun['steps']).indexed)
-              (
-                '${one['key']}',
-                '${formats.count(index + 1)}. ${nameOf(strings, one) ?? ''}',
-                strings('legal.onboarding.state.${one['state']}'),
+    Future<void> chooseOne() async {
+      final chosen = await showChoiceSheet<String>(
+        context,
+        title: strings('legal.onboarding.parts'),
+        value: '${step['key']}',
+        choices: [
+          for (final (index, one) in steps.indexed)
+            ('${one['key']}', called(index), strings('legal.onboarding.state.${one['state']}')),
+        ],
+      );
+      if (chosen != null) onChosen(chosen);
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text3);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              NameText(
+                legalEntityName(strings, mapOf(begun['entity'])),
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
               ),
-          ],
-          required: true,
-          onChanged: (key) => onChosen(key!),
+              Semantics(
+                button: true,
+                hint: strings('legal.onboarding.parts'),
+                child: InkWell(
+                  onTap: chooseOne,
+                  borderRadius: BorderRadius.circular(Corner.inner),
+                  child: Row(
+                    spacing: Space.two,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          called(at),
+                          style: context.type.headlineMedium?.copyWith(
+                            fontSize: TypeStep.five,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                      Icon(Signs.down, size: 24, color: context.shades.text2),
+                    ],
+                  ),
+                ),
+              ),
+              Text(_stands(context, step), style: context.type.bodyMedium),
+              Row(
+                children: [
+                  for (final (index, one) in steps.indexed)
+                    Expanded(
+                      child: _Mark(
+                        index + 1,
+                        state: '${one['state']}',
+                        isOpen: index == at,
+                        says:
+                            '${called(index)}${strings.isArabic ? '، ' : ', '}'
+                            '${amidLine(strings('legal.onboarding.state.${one['state']}'))}',
+                        onTap: () => onChosen('${one['key']}'),
+                      ),
+                    ),
+                ],
+              ),
+              AboveGrip(
+                grip,
+                child: ProseText(
+                  [
+                    strings('legal.onboarding.gone', {
+                      'n': formats.count(countOf(begun['gone_through'])),
+                      'all': formats.count(countOf(begun['parts'])),
+                    }),
+                    if (begun['finished_at'] == null) strings('legal.onboarding.stepsBody'),
+                  ].join(' '),
+                  style: quiet,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// One part by its number: full where somebody went through it, a ring of amber where it was put off, a quiet one where nobody did, and
+/// on the signal while it is open.
+class _Mark extends StatelessWidget {
+  const _Mark(
+    this.number, {
+    required this.state,
+    required this.isOpen,
+    required this.says,
+    required this.onTap,
+  });
+
+  final int number;
+  final String state;
+  final bool isOpen;
+  final String says;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (shades, hues) = (context.shades, context.hues);
+    final (ground, ink) = isOpen
+        ? (hues.lime.hue, hues.lime.on)
+        : state == 'done'
+        ? (hues.teal.hue, hues.teal.on)
+        : (null, shades.text2);
+
+    return Semantics(
+      button: true,
+      selected: isOpen,
+      label: says,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.inner),
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: ground,
+                shape: BoxShape.circle,
+                border: ground != null
+                    ? null
+                    : Border.all(
+                        color: state == 'later' ? hues.amber.hue : shades.text3,
+                        width: 1.5,
+                      ),
+              ),
+              child: state == 'done' && !isOpen
+                  ? Icon(Signs.check, size: 16, color: ink)
+                  : Text(
+                      '$number',
+                      textScaler: TextScaler.noScaling,
+                      style: context.type.labelLarge?.copyWith(
+                        color: state == 'later' && !isOpen ? hues.amber.hue : ink,
+                      ),
+                    ),
+            ),
+          ),
         ),
-        const SizedBox(height: 14),
-        ProgressBar(percent: all == 0 ? 0 : 100 * gone / all, height: 6),
-        const SizedBox(height: 6),
-        ProseText(
-          strings('legal.onboarding.gone', {'n': formats.count(gone), 'all': formats.count(all)}),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
+      ),
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -24,8 +25,10 @@ import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_rates.dart' show ContestedRules;
 import 'paper_pieces.dart';
+import 'place_parts.dart';
 import 'scenario_effect.dart';
 import 'scenario_forms.dart';
+import 'scenario_lead.dart';
 import 'scenario_parts.dart';
 import 'scenario_tables.dart';
 import 'scenario_words.dart';
@@ -120,29 +123,6 @@ class ScenarioScreen extends StatelessWidget {
     );
   }
 
-  /// What stands between the question and a plan. Answering one more question undoes an approval
-  /// that was asked for, so it is no longer what the page is waiting for.
-  RecordAct? _next(BuildContext context, Json record) {
-    final strings = Strings.of(context);
-    final scenario = mapOf(record['scenario']);
-    if (!_mayEdit(scenario)) return null;
-
-    final answer = mapOrNull(record['answer']);
-    final RecordAct? next = switch (standingOf(scenario)) {
-      'blocked' => RecordAct(strings('legal.scenario.askToday'), () => _askToday(scenario)),
-      'approved' => RecordAct(strings('legal.scenario.plan.adopt'), () => _adopt(scenario)),
-      'not_asked' || 'rejected' when answer != null && _isAsked(answer) => _answer(
-        context,
-        scenario,
-        answer,
-        strings('legal.scenario.answer.all'),
-      ),
-      _ => null,
-    };
-
-    return next == null ? null : RecordAct(next.label, next.work, primary: true);
-  }
-
   static bool _isAsked(Json answer) =>
       rowsOf(answer['open_questions']).any((one) => one['answerable'] != false);
 
@@ -163,7 +143,6 @@ class ScenarioScreen extends StatelessWidget {
           body: strings('legal.scenario.notHereBody'),
         ),
         open: (other) => ScenarioScreen(auth: auth, filters: filters, id: other),
-        next: (context, record, _) => _next(context, record),
         regions: _regions,
       ),
     );
@@ -199,17 +178,8 @@ class ScenarioScreen extends StatelessWidget {
         ],
       ),
       if (past != null) _Past(past, problems: problems, reproduced: record['reproduced']),
-      if (past == null && problems.isNotEmpty) ...[
-        NoteBox(
-          tone: Urgency.warning,
-          title: strings('legal.scenario.blocked'),
-          lines: [
-            for (final problem in problems) ?inLanguage(strings, problem['en'], problem['ar']),
-            if (_mayEdit(scenario)) strings('legal.scenario.askTodayMeans'),
-          ],
-        ),
-        question,
-      ],
+      if (past == null && problems.isNotEmpty)
+        _Blocked(this, scenario, problems, question: question),
       if (answer != null)
         ..._answered(
           context,
@@ -220,11 +190,13 @@ class ScenarioScreen extends StatelessWidget {
             catalogue: catalogue,
             places: rowsOf(record['places']),
           ),
-          question,
+          past,
         ),
-      if (isMine && run == null) _Plan(this, scenario),
-      if (run == null && scenario['last_run_at'] != null) _Runs(this, scenario),
-      if (past != null) _RestedOn(past),
+      if (answer == null) ...[
+        if (isMine && run == null) _Plan(this, scenario),
+        if (run == null && scenario['last_run_at'] != null)
+          Tile(padding: _folds, child: _Runs(this, scenario)),
+      ],
       if (answer != null)
         ExplainNotes([
           wordsOf(strings, answer, 'basis'),
@@ -235,7 +207,7 @@ class ScenarioScreen extends StatelessWidget {
     ];
   }
 
-  List<Widget> _answered(BuildContext context, Reading reading, Widget question) {
+  List<Widget> _answered(BuildContext context, Reading reading, Json? past) {
     final Reading(:strings, :scenario, :answer) = reading;
     final lead = mapOf(answer['headline']);
     // Why the figure the page leads with is missing is said there, and once.
@@ -250,219 +222,311 @@ class ScenarioScreen extends StatelessWidget {
       for (final one in rowsOf(lead['beside']))
         StripFigure(reading.words(one, 'label') ?? '', Metric.from(one['figure'])),
     ];
+    final drawn = {for (final bar in barsOf(reading)) (bar.metric.currency, '${bar.metric.raw}')};
+    bool isDrawn(ScenarioTable table) =>
+        drawn.isNotEmpty &&
+        table.rows.every(
+          (row) => switch (row.beside) {
+            FigureCell(:final metric) => drawn.contains((metric.currency, '${metric.raw}')),
+            _ => false,
+          },
+        );
+    final mayEdit = _mayEdit(scenario);
+    final standing = run == null ? standingOf(scenario) : null;
+    final mayAnswer = mayEdit && _isAsked(answer);
+    final hasPlan = scenario['is_mine'] == true && run == null;
+    // One thing waits on the signal: the plan once it was agreed to, then what the rules ask, then asking for approval.
+    final isPlanNext = hasPlan && mayEdit && (standing == 'approved' || !mayAnswer);
+    final plan = hasPlan
+        ? (Cuts? grip) =>
+              _Plan(this, scenario, grip: grip, isNext: isPlanNext && standing != 'waiting')
+        : null;
+    final questions = asked.isEmpty
+        ? null
+        : (Cuts? grip) => _StillAsked(
+            asked,
+            grip: grip,
+            isNext: mayAnswer && standing != 'approved',
+            answer: mayAnswer
+                ? _answer(
+                    context,
+                    scenario,
+                    answer,
+                    strings(
+                      const ['not_asked', 'rejected'].contains(standing)
+                          ? 'legal.scenario.answer.all'
+                          : 'legal.scenario.answer.title',
+                    ),
+                  )
+                : null,
+          );
+    final waits = [if (isPlanNext) ?plan, ?questions, if (!isPlanNext) ?plan];
+    final change = mayEdit
+        ? RecordAct(
+            strings('legal.scenario.form.change'),
+            () => _write(context, reading.catalogue, scenario),
+          )
+        : null;
+    final instead = mayEdit && listOf(answer['assumed_answers']).isNotEmpty
+        ? _answer(context, scenario, answer, strings('legal.scenario.answer.instead'))
+        : null;
+    final isKept = run == null && scenario['last_run_at'] != null;
 
     return [
-      _Lead(
-        reading,
-        standing: run == null ? standingOf(scenario) : null,
-        question: question,
-        instead: _mayEdit(scenario) && listOf(answer['assumed_answers']).isNotEmpty
-            ? _answer(context, scenario, answer, strings('legal.scenario.answer.instead'))
-            : null,
-      ),
-      // Unless the table right beneath holds them, or one made for them.
-      if (!areSaidIn(
-        [?does.tables.firstOrNull, ...figures],
-        [for (final one in beside) one.metric],
-      ))
-        FigureStrip(figures: beside),
-      if (nothing != null && nothing != said)
-        ProseText(nothing, style: Theme.of(context).textTheme.bodySmall),
-      for (final table in does.tables) ScenarioPanel(reading, table, said: said),
-      if (does.unknown.isNotEmpty)
-        NotKnownYet(
-          does.unknown,
-          change: _mayEdit(scenario)
-              ? RecordAct(
-                  strings('legal.scenario.form.change'),
-                  () => _write(context, reading.catalogue, scenario),
-                )
-              : null,
+      Sides([
+        if (waits.isNotEmpty && Gripping.isFor(context))
+          Gripping(
+            above: (grip) => ScenarioLead(reading, grip: grip),
+            below: (grip) => waits.first(grip),
+          )
+        else ...[
+          ScenarioLead(reading),
+          if (waits.isNotEmpty) waits.first(null),
+        ],
+        for (final one in waits.skip(1)) one(null),
+        Aside(
+          WhatWasSupposed(
+            reading,
+            acts: ActRow([
+              if (does.unknown.isEmpty) change,
+              if (instead != null) RecordAct(instead.label, instead.work, quiet: true),
+              if (_mayWrite(scenario))
+                RecordAct(
+                  strings(
+                    scenario['is_mine'] == true
+                        ? 'legal.scenario.form.copy'
+                        : 'legal.scenario.form.copyTheirs',
+                  ),
+                  () => _write(context, reading.catalogue, scenario, copy: true),
+                  quiet: mayEdit,
+                ),
+            ]),
+          ),
         ),
-      if (does.notes.isNotEmpty) SaidOfAll(does.notes),
-      for (final one in differences(reading)) WhatDiffers(reading, one),
-      for (final table in figures) ScenarioPanel(reading, table, said: said),
-      if (listOf(answer['contested_rules']).isNotEmpty) ContestedRules(answer['contested_rules']),
-      if (asked.isNotEmpty)
-        _StillAsked(
-          asked,
-          // Where the bar at the foot of the page does not hold it already.
-          answer:
-              _mayEdit(scenario) &&
-                  _isAsked(answer) &&
-                  !const ['not_asked', 'rejected'].contains(standingOf(scenario))
-              ? _answer(context, scenario, answer, strings('legal.scenario.answer.title'))
-              : null,
+        if (does.unknown.isNotEmpty) Aside(NotKnownYet(does.unknown, change: change)),
+        // Unless the drawing, the table right beneath or one made for them holds them.
+        if (drawn.isEmpty &&
+            !areSaidIn(
+              [?does.tables.firstOrNull, ...figures],
+              [for (final one in beside) one.metric],
+            ))
+          Aside(FigureStrip(figures: beside)),
+        if (nothing != null && nothing != said)
+          ProseText(nothing, style: Theme.of(context).textTheme.bodySmall),
+        for (final table in does.tables) ScenarioPanel(reading, table, said: said),
+        if (does.notes.isNotEmpty) SaidOfAll(does.notes),
+        for (final one in differences(reading)) WhatDiffers(reading, one),
+        for (final table in figures)
+          if (!isDrawn(table)) ScenarioPanel(reading, table, said: said),
+        if (listOf(answer['contested_rules']).isNotEmpty) ContestedRules(answer['contested_rules']),
+        Aside(
+          Tile(
+            padding: _folds,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What the drawing shows already, with the rate of each and who bears it.
+                for (final table in figures)
+                  if (isDrawn(table))
+                    PartOfPlace(
+                      name: table.title,
+                      stands: liesIn(strings, [for (final row in table.rows) row.what]),
+                      child: ScenarioPanel(reading, table, said: said),
+                    ),
+                if (duties.asked.isNotEmpty || duties.ruledOut.isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.duties'),
+                    stands: countsOf(strings, [
+                      for (final one in duties.asked)
+                        strings('legal.scenario.applies.${one['applies']}'),
+                      for (final _ in duties.ruledOut) strings('legal.scenario.applies.no'),
+                    ]),
+                    child: DutiesAsked(reading, asked: duties.asked, ruledOut: duties.ruledOut),
+                  ),
+                if (duties.silences.isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.noRule'),
+                    child: NoRuleSays(duties.silences),
+                  ),
+                if (listOf(answer['outflows']).isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.costs'),
+                    stands: liesIn(strings, [
+                      for (final one in reading.rows('outflows')) reading.words(one, 'label'),
+                    ]),
+                    child: CostsAndDates(
+                      reading,
+                      // The statement works the scenario out as it stands, which an earlier answer may not be.
+                      onCashFlow: run == null && _can('finance.view')
+                          ? () => openPage<void>(
+                              context,
+                              CashFlowScreen(auth: auth, filters: filters, legalScenario: id),
+                            )
+                          : null,
+                    ),
+                  ),
+                if (listOf(answer['risks']).isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.risks'),
+                    stands: countsOf(strings, [
+                      for (final one in reading.rows('risks'))
+                        strings('legal.risk.severity.${one['severity']}'),
+                    ]),
+                    child: WhatCouldGoWrong(reading),
+                  ),
+                if (tables.isNotEmpty || notes.isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.different.title'),
+                    stands: liesIn(strings, [for (final table in tables) table.title]),
+                    child: IfDifferent(reading, tables: tables, notes: notes, said: said),
+                  ),
+                if (listOf(mapOf(answer['optimization'])['options']).isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.reliefs.title'),
+                    stands: liesIn(strings, [
+                      for (final one in rowsOf(mapOf(answer['optimization'])['options']))
+                        reading.titleOf(one),
+                    ]),
+                    child: Reliefs(reading),
+                  ),
+                if (listOf(answer['researched']).isNotEmpty)
+                  PartOfPlace(
+                    name: strings('legal.scenario.findings.title'),
+                    stands: liesIn(strings, [
+                      for (final one in reading.rows('researched')) reading.titleOf(one),
+                    ]),
+                    child: Findings(reading),
+                  ),
+                if (isKept) _Runs(this, scenario),
+                if (past != null) _RestedOn(past),
+              ],
+            ),
+          ),
         ),
-      if (duties.asked.isNotEmpty || duties.ruledOut.isNotEmpty)
-        DutiesAsked(reading, asked: duties.asked, ruledOut: duties.ruledOut),
-      if (duties.silences.isNotEmpty) NoRuleSays(duties.silences),
-      if (listOf(answer['outflows']).isNotEmpty)
-        CostsAndDates(
-          reading,
-          // The statement works the scenario out as it stands, which an earlier answer may not be.
-          onCashFlow: run == null && _can('finance.view')
-              ? () => openPage<void>(
-                  context,
-                  CashFlowScreen(auth: auth, filters: filters, legalScenario: id),
-                )
-              : null,
-        ),
-      if (listOf(answer['risks']).isNotEmpty) WhatCouldGoWrong(reading),
-      if (tables.isNotEmpty || notes.isNotEmpty)
-        IfDifferent(reading, tables: tables, notes: notes, said: said),
-      if (listOf(mapOf(answer['optimization'])['options']).isNotEmpty) Reliefs(reading),
-      if (listOf(answer['researched']).isNotEmpty) Findings(reading),
+      ]),
     ];
   }
+
+  static const _folds = EdgeInsets.symmetric(vertical: Space.two);
 }
 
-// ─── The answer, and what was supposed to reach it ───
+/// A question that cannot be answered as it stands: why, and gripping into it the way to ask it again.
+class _Blocked extends StatelessWidget {
+  const _Blocked(this.page, this.scenario, this.problems, {required this.question});
 
-class _Lead extends StatelessWidget {
-  const _Lead(
-    this.reading, {
-    required this.standing,
-    required this.question,
-    required this.instead,
-  });
-
-  final Reading reading;
-
-  /// Null on an earlier answer, which stands nowhere now.
-  final String? standing;
-
-  /// Changes the question, or copies it.
+  final ScenarioScreen page;
+  final Json scenario;
+  final List<Json> problems;
   final Widget question;
-
-  /// Gives the figure a rule was given for want of a better one.
-  final RecordAct? instead;
 
   @override
   Widget build(BuildContext context) {
-    final Reading(:strings, :answer, :formats) = reading;
-    final theme = Theme.of(context);
-    final lead = mapOf(answer['headline']);
-    final unread = reading.rows('answers_nobody_asked_for');
-    final notes = [
-      for (final one in reading.rows('taken_as')) ?inLanguage(strings, one['en'], one['ar']),
-      if (unread.isNotEmpty)
-        strings('legal.scenario.unasked', {
-          'answers': formats.list([for (final one in unread) named(reading.words(one, 'label'))]),
-        }),
-    ];
+    final mayEdit = page._mayEdit(scenario);
 
-    return LeadFigure(
-      label: reading.words(lead, 'label') ?? '',
-      metric: Metric.from(lead['figure']),
-      verdict: reading.words(lead, 'statement'),
-      answer: [
-        for (final one in rowsOf(lead['also']))
-          if (inLanguage(strings, one['en'], one['ar']) case final words?)
-            ProseText(
-              words,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
-            ),
-        // An approved relief is listed further down and in no figure: whether it applies is for a
-        // person to decide.
-        if (listOf(mapOf(answer['optimization'])['options']).isNotEmpty)
-          ProseText(
-            strings('legal.scenario.reliefs.notTakenOff'),
-            style: theme.textTheme.bodySmall,
-          ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
+    return mayEdit && Gripping.isFor(context)
+        ? Gripping(above: (grip) => _why(context, grip), below: (grip) => _again(context, grip))
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_why(context, null), if (mayEdit) _again(context, null)],
+          );
+  }
+
+  Widget _why(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      title: strings('legal.scenario.blocked'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            StatusChip(strings('legal.scenario.simulated'), tone: Tone.note.of(context)),
-            if (standing case final now? when now != 'not_asked') StandingChip(now),
+            for (final problem in problems)
+              if (inLanguage(strings, problem['en'], problem['ar']) case final why?)
+                ProseText(why, style: context.type.titleMedium),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: question,
+            ),
           ],
         ),
-        ProseText(strings('legal.scenario.supposedNote'), style: theme.textTheme.bodySmall),
-      ],
-      scope: [
-        for (final (label, says) in _facts(reading)) Fact(label, says),
-        for (final note in notes)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: ProseText(note, style: theme.textTheme.bodySmall),
-          ),
-        if (instead != null) ActRow([RecordAct(instead!.label, instead!.work, quiet: true)]),
-        Padding(padding: const EdgeInsets.only(top: 8), child: question),
-      ],
+      ),
     );
   }
 
-  static List<(String label, String says)> _facts(Reading reading) {
-    final Reading(:strings, :scenario, :formats) = reading;
-    final supposed = reading.rows('assumptions');
-    final changes = supposed.where((one) => one['kind'] == 'change');
-    final currency = supposed.where((one) => one['kind'] == 'currency').firstOrNull?['value'];
-    // Said with each amount, where there is one.
-    final hasAmounts = supposed.any(
-      (one) => const ['decimal', 'bands', 'amounts_by_jurisdiction'].contains(one['kind']),
-    );
+  Widget _again(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
 
-    return [
-      for (final (label, says) in [
-        (strings('legal.scenario.about'), aboutWhom(strings, scenario)),
-        (strings('legal.scenario.where'), placesOf(strings, scenario)),
-        (
-          strings('legal.scenario.supposed'),
-          formats.list([for (final one in changes) changeInWords(strings, one)]),
-        ),
-        for (final one in supposed)
-          if (one['kind'] != 'change' && (one['kind'] != 'currency' || !hasAmounts))
-            (
-              reading.words(one, 'label') ?? '',
-              supposedInWords(
-                strings,
-                one,
-                currency: currency,
-                placeOf: reading.placeOf,
-                companyOf: reading.companyOf,
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.scenario.plan.askAgain'))),
+            ProseText(strings('legal.scenario.askTodayMeans'), style: context.type.bodyMedium),
+            ActRow([
+              RecordAct(
+                strings('legal.scenario.askToday'),
+                () => page._askToday(scenario),
+                primary: true,
               ),
-            ),
-        for (final one in questionsAsked(reading.rows('answered')))
-          (questionInWords(strings, one), answerInWords(strings, one)),
-        (strings('legal.scenario.rulesOn'), dayOf(strings, reading.answer['as_of'])),
-      ])
-        if (says.isNotEmpty) (label, says),
-    ];
+            ]),
+          ],
+        ),
+      ),
+    );
   }
 }
 
 /// What the rules ask that nothing supposed answers.
 class _StillAsked extends StatelessWidget {
-  const _StillAsked(this.questions, {required this.answer});
+  const _StillAsked(this.questions, {required this.answer, required this.isNext, this.grip});
 
   final List<Json> questions;
   final RecordAct? answer;
 
+  /// It is what the page waits for.
+  final bool isNext;
+  final Cuts? grip;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return Panel(
-      title: strings('legal.scenario.openQuestions'),
-      note: strings('legal.scenario.openQuestionsNote'),
-      rows: [
-        for (final one in questions)
-          PanelRow(
-            children: [
-              Text(
-                questionInWords(strings, one),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+    return Tile(
+      rank: isNext ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.scenario.openQuestions'))),
+            for (final one in questions)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  ProseText(questionInWords(strings, one), style: context.type.titleMedium),
+                  ProseText(askedBy(strings, one), style: context.type.bodySmall),
+                  if (one['answerable'] == false)
+                    if (wordsOf(strings, one, 'why_not') case final why?)
+                      ProseText(why, style: context.type.bodySmall),
+                ],
               ),
-              ProseText(askedBy(strings, one), style: theme.textTheme.bodySmall),
-              if (one['answerable'] == false)
-                if (wordsOf(strings, one, 'why_not') case final why?)
-                  ProseText(why, style: theme.textTheme.bodySmall),
-            ],
-          ),
-      ],
-      foot: answer == null ? null : ActRow([answer]),
+            ProseText(strings('legal.scenario.openQuestionsNote'), style: context.type.bodySmall),
+            if (answer case final answer?)
+              ActRow([RecordAct(answer.label, answer.work, primary: isNext)]),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -472,23 +536,32 @@ class _StillAsked extends StatelessWidget {
 /// Put forward by its author, agreed to where every other approval is, and then adopted. Adopting
 /// one says that it was chosen, and nothing about what the law requires.
 class _Plan extends StatelessWidget {
-  const _Plan(this.page, this.scenario);
+  const _Plan(this.page, this.scenario, {this.isNext = false, this.grip});
 
   final ScenarioScreen page;
   final Json scenario;
+
+  /// It is what the page waits for.
+  final bool isNext;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final plan = mapOf(scenario['adoption']);
     final state = plan['state'];
-    final mayEdit = page._mayEdit(scenario);
+    final isPlan = state == 'adopted';
 
-    return Panel(
-      title: strings('legal.scenario.plan.title'),
-      rows: [
-        PanelRow(
+    return Tile(
+      rank: isNext ? Rank.signal : Rank.usual,
+      block: isPlan ? (hues) => hues.teal : null,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
+            BesideGrip(grip, child: Headline(strings('legal.scenario.plan.title'))),
             ProseText(
               strings('legal.scenario.plan.$state', {
                 'by': plan['decided_by'] == null
@@ -498,59 +571,71 @@ class _Plan extends StatelessWidget {
                     ? ''
                     : isolated(formatsOf(context).dateTime('${plan['decided_at']}')),
               }),
-              style: Theme.of(context).textTheme.bodyLarge,
+              style: context.type.titleMedium,
             ),
             if (state == 'waiting')
-              LinkText(
-                strings('legal.scenario.plan.openApprovals'),
-                onTap: () =>
-                    openPage<void>(context, LegalModule.approvals.screen(page.auth, page.filters)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(
+                  strings('legal.scenario.plan.openApprovals'),
+                  onPressed: () => openPage<void>(
+                    context,
+                    LegalModule.approvals.screen(page.auth, page.filters),
+                  ),
+                ),
               ),
+            if (page._mayEdit(scenario)) ..._acts(context, state),
           ],
         ),
-      ],
-      foot: mayEdit
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ActRow([
-                  if (scenario['runnable'] == true && (state == 'not_asked' || state == 'rejected'))
-                    RecordAct(
-                      strings(
-                        state == 'rejected'
-                            ? 'legal.scenario.plan.askAgain'
-                            : 'legal.scenario.plan.ask',
-                      ),
-                      () async {
-                        await page._scenarios.ask(page.id);
-
-                        return true;
-                      },
-                    ),
-                ]),
-                ActRow([
-                  RecordAct.asking(
-                    strings('legal.scenario.plan.remove'),
-                    () => FormSheet(
-                      title: strings('legal.scenario.plan.remove'),
-                      body: strings('legal.scenario.plan.removeNote', {
-                        'name': named(scenario['name']),
-                      }),
-                      action: strings('legal.scenario.plan.remove'),
-                      danger: true,
-                      send: (_) async {
-                        await page._scenarios.remove(page.id);
-
-                        return true;
-                      },
-                    ),
-                    quiet: true,
-                  ),
-                ], done: (_) async => Navigator.of(context).pop()),
-              ],
-            )
-          : null,
+      ),
     );
+  }
+
+  List<Widget> _acts(BuildContext context, Object? state) {
+    final strings = Strings.of(context);
+
+    return [
+      if (scenario['runnable'] == true && state == 'approved')
+        ActRow([
+          RecordAct(
+            strings('legal.scenario.plan.adopt'),
+            () => page._adopt(scenario),
+            primary: isNext,
+          ),
+        ]),
+      if (scenario['runnable'] == true && (state == 'not_asked' || state == 'rejected'))
+        ActRow([
+          RecordAct(
+            strings(
+              state == 'rejected' ? 'legal.scenario.plan.askAgain' : 'legal.scenario.plan.ask',
+            ),
+            () async {
+              await page._scenarios.ask(page.id);
+
+              return true;
+            },
+            primary: isNext,
+          ),
+        ]),
+      ActRow([
+        RecordAct.asking(
+          strings('legal.scenario.plan.remove'),
+          () => FormSheet(
+            title: strings('legal.scenario.plan.remove'),
+            about: named(scenario['name']),
+            body: strings('legal.scenario.plan.removeNote', {'name': named(scenario['name'])}),
+            action: strings('legal.scenario.plan.remove'),
+            danger: true,
+            send: (_) async {
+              await page._scenarios.remove(page.id);
+
+              return true;
+            },
+          ),
+          quiet: true,
+        ),
+      ], done: (_) async => Navigator.of(context).pop()),
+    ];
   }
 }
 
@@ -567,7 +652,15 @@ class _Runs extends StatelessWidget {
   static const _shown = 3;
 
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
+  Widget build(BuildContext context) => PartOfPlace(
+    name: Strings.of(context)('legal.scenario.runs.title'),
+    stands: Strings.of(context)('legal.scenario.workedOutOn', {
+      'date': dayOf(Strings.of(context), scenario['last_run_at']),
+    }),
+    child: _kept(),
+  );
+
+  Widget _kept() => AsyncSection<Json>(
     // Asked for again with each answer.
     key: ValueKey('runs/${scenario['last_run_at']}'),
     load: () => page._scenarios.runs(page.id),
@@ -669,15 +762,16 @@ class _RestedOn extends StatelessWidget {
     final rules = rowsOf(run['rule_versions']);
     if (rules.isEmpty) return const SizedBox.shrink();
 
-    return FoldedParts([
-      (
-        title: strings.plural('legal.scenario.runs.rested', rules.length),
-        said: null,
-        children: [
-          for (final rule in rules)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: ProseText(
+    return PartOfPlace(
+      name: strings.plural('legal.scenario.runs.rested', rules.length),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.three),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            for (final rule in rules)
+              ProseText(
                 strings('legal.scenario.runs.rule', {
                   'rule': named(wordsOf(strings, rule, 'title') ?? rule['rule_key']),
                   'pack': named(rule['pack']),
@@ -685,9 +779,9 @@ class _RestedOn extends StatelessWidget {
                 }),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ]);
+    );
   }
 }

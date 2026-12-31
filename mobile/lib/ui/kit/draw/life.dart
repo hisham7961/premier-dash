@@ -34,6 +34,7 @@ class LifeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final small = context.type.bodySmall?.copyWith(color: context.shades.text3);
+    final words = Directionality.of(context);
     final days = math.max(1, to.difference(from).inDays);
     double at(DateTime day) => (day.difference(from).inDays / days).clamp(0, 1);
 
@@ -55,8 +56,15 @@ class LifeLine extends StatelessWidget {
             Row(
               spacing: Space.three,
               children: [
-                Expanded(child: Text(starts, style: small)),
-                Text(ends, style: small),
+                Expanded(
+                  child: Text(
+                    starts,
+                    textDirection: words,
+                    textAlign: TextAlign.left,
+                    style: small,
+                  ),
+                ),
+                Text(ends, textDirection: words, style: small),
               ],
             ),
           ],

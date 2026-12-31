@@ -24,6 +24,7 @@ const NO_MORE_THAN_ITSELF = {
     'pages/consolidation/GroupCenter.vue': ['consolidation.group', ['consolidation']],
     'pages/strategy/know/OnboardingPage.vue': ['strategy.onboarding', ['strategy.knowledge']],
     'pages/strategy/know/KnowledgePage.vue': ['strategy.knowledge', ['strategy.onboarding']],
+    'pages/enterprise/keep/HangsOnPage.vue': ['enterprise.things_we_need', ['enterprise.plans', 'enterprise.plan']],
     'components/strategy/officer/DayLights.vue': ['strategy.officer', ['strategy.officer']],
     'components/strategy/know/QuestionPanel.vue': ['strategy.onboarding', ['strategy.knowledge', 'strategy.brands', 'strategy.assets']],
     'components/strategy/know/TickShelves.vue': ['strategy.knowledge', ['strategy.knowledge', 'strategy.brands']],

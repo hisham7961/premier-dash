@@ -13,7 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show dayOf, namesOf, wordsOf;
 import 'form_asks.dart' show placeName;
@@ -44,6 +44,12 @@ List<(String group, List<String> kinds)> kindsByGroup(Json kinds) {
   ];
 }
 
+/// The thread a kind belongs to: what is sold, the company itself, or its people. One added later joins the last.
+String groupOf(Object? kind) => _groups.keys.firstWhere(
+  (group) => _groups[group]!.contains(kind),
+  orElse: () => _groups.keys.last,
+);
+
 /// The kinds worked out from a company's own books, which cover a stretch of time.
 bool isFromTheBooks(String kind) => kind == 'sales_growth' || kind == 'relocation';
 
@@ -73,6 +79,29 @@ enum Tone {
 /// A plan whose rules have changed cannot be answered, whatever was agreed about it.
 String standingOf(Json scenario) =>
     scenario['runnable'] == true ? '${mapOf(scenario['adoption'])['state']}' : 'blocked';
+
+/// The threads of the simulator, each with the hue of its matter: what is sold, the company, its people.
+final threadsOfScenarios = <String, HueStep Function(Spectrum hues)>{
+  'selling': (hues) => hues.violet,
+  'company': (hues) => hues.sky,
+  'people': (hues) => hues.orchid,
+};
+
+/// How a standing lies on its thread.
+RoadStage roadOf(String standing) => switch (standing) {
+  'blocked' || 'rejected' => RoadStage.off,
+  'adopted' => RoadStage.end,
+  _ => RoadStage.on,
+};
+
+NewsMark standingMark(Strings strings, String standing) => NewsMark(
+  strings('legal.scenario.standing.$standing'),
+  news: switch (standing) {
+    'blocked' || 'rejected' => News.watch,
+    'adopted' => News.good,
+    _ => News.calm,
+  },
+);
 
 class StandingChip extends StatelessWidget {
   const StandingChip(this.standing, {super.key});
@@ -267,4 +296,34 @@ Json restated(Json scenario, {Json answers = const {}, String? asOf}) {
     'currency': ?figures['currency'],
     if (scenario['scenario_type'] == 'sales_growth') 'assumptions': figures['assumptions'],
   };
+}
+
+/// What lies in a folded part, by the first names in it and how many more there are.
+String? liesIn(Strings strings, Iterable<String?> names) {
+  const few = 3;
+  final all = {
+    for (final one in names)
+      if (one != null && one.isNotEmpty) one,
+  };
+
+  return all.isEmpty
+      ? null
+      : together(strings, [
+          for (final one in all.take(few)) named(one),
+          if (all.length > few)
+            strings('legal.approval.andMore', {'n': isolated('${all.length - few}')}),
+        ]);
+}
+
+/// How many of them stand where: `would apply 2, not settled 1`.
+String countsOf(Strings strings, Iterable<String> words) {
+  final times = <String, int>{};
+  for (final one in words) {
+    times.update(one, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  return together(strings, [
+    for (final (at, one) in times.entries.indexed)
+      '${at == 0 ? one.key : amidLine(one.key)} ${isolated('${one.value}')}',
+  ]);
 }
