@@ -129,6 +129,22 @@
       "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
     }
   },
+  "phone:TaxMattersScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax matters do our approved rules answer for, and which does nobody answer?",
+      "leads": "How many of all matters a rule covers, over a board with a field for each matter by its kind and the count of every state, which is pressed to keep its matters; what a missing record holds up is on lime",
+      "why": "The counts in rows of facts became one board seen at once, and a state pressed under it narrows the list. A state all matters of a kind share is said once under its name, the reason of a missing record moved over the rows, and the forms begin with those nobody can tell while the ones that apply or do not are a line each that opens."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CompanyFileLink": "It stands at the foot of the classification in the United States, which is a piece of its own and grips in where no record is missing"
+    }
+  },
   "phone:TaxReconciliationScreen": {
     "rethought": {
       "by": "ml1",
