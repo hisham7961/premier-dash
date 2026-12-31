@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37390,
+    "count": 37391,
     "web_count": 34230,
-    "handset_count": 23216,
+    "handset_count": 23217,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -21248,6 +21248,7 @@
         "legal.workspace.history.day",
         "legal.workspace.history.entered",
         "legal.workspace.history.from",
+        "legal.workspace.history.last",
         "legal.workspace.history.masked",
         "legal.workspace.history.none",
         "legal.workspace.history.noneBody",

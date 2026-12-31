@@ -158,6 +158,26 @@
       "phonepart:NarrowedTo": "What the list is narrowed to, and the way back to all of it"
     }
   },
+  "phone:LegalHistoryScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What has happened to this company, and when was the last of it?",
+      "leads": "How long ago the last thing happened, in large words on black over one dot for each record in the hue of its kind",
+      "why": "Fourteen lines saying Day, State and By under one another became one thread from the latest day down: the day is its heading, a bead on the thread says the kind, one quiet line says what happened, how it stands and by whom. The kinds are pressed on the black piece and light their dots. Lines that read alike are one line with the rest a press away, and which records stand under the day they were entered is said once at the foot."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@legal_history_screen": "Behind the round button of the black piece: the kind with how many it holds, then from and to; the last day cannot lie before the first, and each day chosen stands on the black piece with its own way to take it off.",
+      "phonepart:HistoryDays": {
+        "words": "The thread of days itself: beads of the kinds on one line, equal lines after one another folded into the first of them.",
+        "looked": "Seen under company 1 with a hundred lines on one day, under 2 and 4 with few, and with a kind pressed"
+      }
+    }
+  },
   "phone:LegalPage": {
     "rethought": {
       "by": "ml0",
@@ -233,6 +253,37 @@
       "phonepart:MissingLines": {
         "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
         "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
+      }
+    }
+  },
+  "phone:legal/OfficerScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "When does the legal officer work for this company, and what has it put before me?",
+      "leads": "When it works in large words on black, its hour standing over the other hours of the day; on lime the suggestion that waits, with its answer under the thumb",
+      "why": "Suggestions stood below the employees in a menu of four lists with every one of 27 written out; now one stands at a time and grips into the piece that says when it works. The four lists are folds below, runs are one row each with what they read, made and moved, and what it may do says how much of it is allowed here. Without leave the lime piece asks for it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:OfficerHours": {
+        "words": "A day as 24 marks from left to right, the hour it works at tall; seven marks where it works once a week.",
+        "looked": "Seen daily at six under company 1; the weekly one was not seen"
+      },
+      "phonepart:OperationLine": {
+        "words": "One thing it may or may not do, inside the two folds, with a word only where it is not allowed here or never done.",
+        "looked": "Opened by pressing the two folds under the runs"
+      },
+      "phonepart:SuggestionsInTurn": {
+        "words": "The waiting ones one after another: what, what to do, take it up or decline, then the ways to its matter and its run; one named by a link comes first.",
+        "looked": "Seen under company 1 with 27 waiting, and its sheet of taking up"
+      },
+      "phonepart:SuggestionLists": {
+        "words": "Waiting, taken up, declined and not needed any more as four folds, each asked for when it is opened, each row opening on its act and note.",
+        "looked": "Opened on those that wait"
       }
     }
   },
