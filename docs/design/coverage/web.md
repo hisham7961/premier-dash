@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 248 | 130 | 0 |
+| Phone sheets | 0 | 249 | 130 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1407 | 2060 | 5 |
+| Parts | 1734 | 1413 | 2060 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2208 | 3871 | 43 |
+| All | 3516 | 2215 | 3871 | 43 |
 
 14 that the release before had and this one has not.
 
@@ -42,7 +42,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 274 | 890 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 296 | 416 |
-| AI workforce and virtual office (`workforce`) | 72 | 106 | 304 | 310 |
+| AI workforce and virtual office (`workforce`) | 72 | 107 | 310 | 310 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 250 | 278 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
