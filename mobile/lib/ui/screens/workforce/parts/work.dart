@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../legal/act_sheet.dart' show formatsOf;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -25,7 +26,7 @@ import 'who.dart';
 String? dueTold(BuildContext context, Json order) => order['due'] == null
     ? null
     : Strings.of(context)('workforce.parts.order.${order['is_overdue'] == true ? 'late' : 'due'}', {
-        'day': dayOf(context, order['due']),
+        'day': formatsOf(context).dayInList(order['due'] as String?),
       });
 
 /// `high` and `urgent` are marked. Everything else is as usual and is not said.
