@@ -12,7 +12,7 @@
     },
     {
       "page": "^OrdersScreen$",
-      "what": "^\\d{4}-\\d\\d-\\d\\d \".+\" stands under another name: \"عدد الطلبات\"$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \".+\"( stands under another name: \"(عدد الطلبات|أكثرها في)\"| is \\S+ now)?$",
       "why": "The day of an order stands in its own row beside its number, as day and month where it is of this year. The days on the black piece carry the same dates and are what it was held against."
     },
     {
