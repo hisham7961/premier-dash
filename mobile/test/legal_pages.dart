@@ -16,7 +16,7 @@ import 'package:premier_dashboard/ui/screens/legal/audit_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_year_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/company_part_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/company_pieces.dart';
-import 'package:premier_dashboard/ui/screens/legal/dealings_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/dealing_records_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/guardrail_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/guardrail_policy_form.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';

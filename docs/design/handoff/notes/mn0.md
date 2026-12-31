@@ -46,7 +46,25 @@
 - **Expect in a proof:** the sentence of the list stands in the sheet of all pages; "Is X the same as Y" of a row is the two names; "This one" and "The other one" are the two sides of one piece, a heading only where a side has several records; "Choose those that do not belong" is gone while something is ticked; "Take back" stands under its decision and no longer behind a mark.
 - Not looked at: a question that has its answer, a side that is not shown, a thing with decisions or joined into another, several ticked questions in a picture (the test ticks and sends them), a failed answer.
 
-**Not begun:** `QuestionsScreen`, `ConflictScreen`, `AuthorityScreen` (`enterprise/trust/`). The web: changes as lanes of one source each over the same days with what is usual dashed, the first contradiction or change on lime; a contradiction as two amounts on one scale with the answers as choices on lime; the kinds of data as threads to the sources that count for them (`enterprise/threads.dart` has `Threads`). The invented business has no contradiction (`trust/conflicts` is empty), 41 or so changes, and no approved source: a conflict wants an answer by hand.
+**Stands (part 6 of 6, two of its three pages):** `QuestionsScreen`, `ConflictScreen` (`enterprise/trust/`).
+
+- `changes.dart`: `AgainstUsual.of` reads found and usual out of the server's sentence as the web does (`trust.js`), `ToldBy.all` gathers by source and lane, `ChangesLead`, `ChangeInHand`, `SourceChanges`. `placesIn` of `trust_words.dart` says with how many decimals an amount is written.
+- The changes wait for the contradictions (`_known`), so that the lime does not jump. "Waits" or "Settled" is one pick at the head of "By source" and holds for both lists.
+- **For the lead:** `trust/drifts` is asked with `size=50`, `state=settled` and `page`, as the web asks it now. The release before asked it bare: 25 of 35 were seen, and nothing said that there were more.
+- **For the owner:** none of this is a new place for an answer: a change was answered in its row before, and a contradiction still only on its page.
+- **To look at it:** `/enterprise/questions?entity=1` (35), `?entity=5` (3). Contradictions by hand: `Q=/tmp/premier-v4/tmp/shots/mn0/q; SHOT_GIVE="/trust/conflicts=$Q/c-list.json,/trust/conflicts/5=$Q/c5.json,/trust/conflicts/6=$Q/c6.json,/trust/conflicts/7=$Q/c7.json"` where the app is started (5 to decide, 6 for a reader who may not, 7 decided); `q/mk.php` writes them, run in `backend`.
+- **Expect in a proof:** "Nobody has looked yet" (the usual state) and the sentence of every change ("728.49 USD, where 456.16 USD are usual") are the figure and "Usual" of its row; "I have looked" of a row is the row with its check mark; the figures that rest on a change stand once under its source; the sentence of the page is in the sheet of all pages; "Answer" is the three answers themselves; "Source", "Number" and "On" are the heads of the two sides.
+- Not looked at: a failed answer, the first day of a house, more than 50 changes, a change that is no figure in a picture (the test has it), a contradiction on a tablet in English.
+
+**Not begun:** `AuthorityScreen`. Everything was read for it; the plan, so that nobody reads it again:
+
+- The answer: 14 kinds of data (`fact`, `title`, `is_told`, `now.origins`, `now.is_approved`, `now.standing`, `choices`, `history`, `may_propose`); 13 told, none approved, no history, no target, 27 datasets to expect something of (companies 1 and 5 alike). An approved kind, a waiting change and a target want an answer by hand: `/trust/authorities`, `/trust/targets`.
+- Black: "What a figure is made of" (`facts`), 13 `ofAll` 14, `approvedFacts` or `noneApproved`, and one mark a kind (whole: approved; a ring: by the usual rule; faint: not told) with the key `byChoice`, `byUsual`. No threads of all of them: 14 kinds by a dozen sources do not fit a hand.
+- Lime (only with `may_propose`): the first to look at, as the web chooses it (a `proposed` in its history, then more choices than count now, then several choices, then any not approved): its name, `Threads([ThreadEnd(title, hue, sources)])` of `enterprise/threads.dart` with firm, usual or open for approved, by the usual rule, could count; "Change who is believed".
+- Under it a `RowPanel` with a `FoldRow` for each kind: who counts; a state only where it is approved or waits, the usual one said once over the rows; within: the same threads, what was decided before, the act.
+- What a change would do (`_looked`) takes the place of the threads in the piece it was asked from, with "Ask for approval" and `drop`; `BeforeAfter` (used nowhere else) wants `WasNow` for each figure. A change that waits brings its `compared`.
+- The sheets: `record:` the kind; `severalAsk` holds a list of `(value, name, null)`, so what counts now can be `held` as on the web; of the expectation the three numbers may wait.
+- No source told anything: `noneTold`, `noneToldMeans`, `connectOne` to `/enterprise/integrations/catalogue`.
 
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 

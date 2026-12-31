@@ -49,7 +49,7 @@ const untold = computed(() => untoldIn(result.value, figures.value.unknown, loca
 /** A reason or two stand beside the result; more of them take the width under it, in columns. */
 const isLongUntold = computed(() => untold.value.length > 2);
 const isUntoldBeside = computed(() => untold.value.length > 0 && !isLongUntold.value);
-const isCheckedThere = computed(() => review.value.state.code === 'waiting' || isUntoldBeside.value);
+const isCheckedThere = computed(() => review.value.state.code === 'waiting' || untold.value.length === 2);
 
 const dialog = useDialog(() => asked.load());
 const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());

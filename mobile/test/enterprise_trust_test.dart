@@ -74,15 +74,84 @@ void main() {
       },
     );
 
-    for (final words in ['Orders of a store 1001', 'A figure rests on it', 'Tax of the stores']) {
+    for (final words in [
+      'Orders of a store 1001',
+      'A figure rests on it',
+      'Decide which is right',
+    ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
-    await screen.tap('I have looked');
+    // One source with few changes stands open, and its row takes what was found.
+    for (final words in ['Tax is no longer told.', 'Look at the source.', 'Tax of the stores']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    await screen.tap('20 May 2026');
     await screen.enter('Why', 'The shop sells without tax since May');
     await screen.send('I have looked');
     expect(screen.asked.lastWhere((one) => one.path.endsWith('/look')).body, {
       'why': 'The shop sells without tax since May',
     });
+  });
+
+  testWidgets('a change is told beside what is usual there, and answered where it stands', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => QuestionsScreen(auth: auth, filters: filters),
+      permissions: _may,
+      answers: {
+        '$_at/conflicts': _list([]),
+        '$_at/drifts': _list([
+          {
+            'id': 9,
+            'kind_title': _said('Unusual amount'),
+            'state_title': _said('Waits for somebody'),
+            'dataset_title': _said('Bank movements'),
+            'source': 'Bank of invention',
+            'day': '2026-05-20',
+            'says': _said('17515.497 KWD, where 2758.572 KWD are usual.'),
+            'mend': _said('Compare the day.'),
+            'touches': <Object>[],
+            'may_look': true,
+          },
+        ]),
+        'POST $_at/drifts/9/look': {'data': <String, Object>{}},
+      },
+    );
+
+    for (final words in [
+      'Nothing contradicts anything else.',
+      '17,515',
+      '2,758',
+      'Compare the day.',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    await screen.tap('I have looked');
+    await screen.enter('Why', 'A payout of two weeks');
+    await screen.send('I have looked');
+    expect(screen.asked.lastWhere((one) => one.path.endsWith('/look')).body, {
+      'why': 'A payout of two weeks',
+    });
+  });
+
+  testWidgets('where nothing waits the page says so once, and what was settled is one press away', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => QuestionsScreen(auth: auth, filters: filters),
+      permissions: _may,
+      answers: {'$_at/conflicts': _list([]), '$_at/drifts': _list([])},
+    );
+
+    expect(screen.says('Nothing waits for anybody to look at it.'), isTrue);
+    await screen.tap('Show what was settled');
+    expect(
+      screen.asked.where((one) => one.query['state'] == 'settled').map((one) => one.path),
+      containsAll(['$_at/conflicts', '$_at/drifts']),
+    );
   });
 
   testWidgets('one contradiction shows both, and is answered only by whoever may', (tester) async {
@@ -125,6 +194,41 @@ void main() {
       expect(screen.says(words), isTrue, reason: words);
     }
     expect(screen.says('Somebody who may decide which source is believed has to answer.'), isTrue);
+    expect(screen.says('The other one is right'), isFalse);
+  });
+
+  testWidgets('the answer that is pressed goes back with its reason and with what was read', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ConflictScreen(5, auth: auth, filters: filters),
+      permissions: _may,
+      answers: {
+        '$_at/conflicts/5': {
+          'data': {
+            ..._conflict,
+            'fields': <Object>[],
+            'touches': <Object>[],
+            'lock': 'L1',
+            'ways': [
+              {'key': 'counts', 'title': _said('The one that counts'), 'says': _said('Not marked')},
+              {'key': 'other', 'title': _said('The other one is right'), 'says': _said('Marked')},
+            ],
+          },
+          'meta': {'may_decide': true},
+        },
+        'POST $_at/conflicts/5/decide': {'data': <String, Object>{}},
+      },
+    );
+    await screen.tap('The other one is right');
+    await screen.enter('Why', 'The refund came later');
+    await screen.send('Keep the answer');
+    expect(screen.asked.lastWhere((one) => one.path.endsWith('/decide')).body, {
+      'believed': 'other',
+      'why': 'The refund came later',
+      'lock': 'L1',
+    });
   });
 
   testWidgets('a change of who is believed shows the month before anybody is asked', (

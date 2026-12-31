@@ -1443,21 +1443,15 @@
   },
   "part:strategy/office/GravityField": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "why": "A dot for each point and a row for each gravity: how many there are is seen before the number is read, and a row pressed holds the list below to its own."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "A row for each gravity with a dot for each point; where a dot stands for several it is as many in every row, said once under the last, so that the rows are compared by eye in a hand as well."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/briefings/82 and pressed its rows on /strategy/decisions"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
-    "with": {},
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "A dot for every matter, four rows from critical to low, and pressing a row narrows the list below."
-    }
+    "with": {}
   },
   "part:strategy/office/GravityMark": {
     "rethought": {
@@ -2341,7 +2335,7 @@
       "on": "2026-12-31",
       "question": "What waits for me, and what is past its day?",
       "leads": "how many matters wait of each gravity, as a field that narrows the list",
-      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line. Under the first request stands how many wait for an answer, under the first question how many nobody has taken."
+      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line. Under the first request stands how many wait for an answer, under the first question how many nobody has taken. In a hand a dot of the field stands for as many in every row, so that 58 is longer than 27."
     },
     "seen": {
       "by": "rs0",
@@ -2355,7 +2349,13 @@
       "dialog:BoardInbox.doIt": "The question names the matter and what the act does to it.",
       "filter:DecisionList": "How a question stands is a select; how grave it is are presses, since that is asked most.",
       "filter:RequestList": "Whose requests and in which state: two selects in the one bar of the register."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the gravest matter is read first, a sentence with its day in it; how many wait of each gravity follows as dots with their counts at the end of the row."
+      }
+    ]
   },
   "web:strategy.health": {
     "rethought": {

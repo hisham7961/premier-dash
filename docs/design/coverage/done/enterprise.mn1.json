@@ -141,6 +141,24 @@
       "on": "2026-12-31"
     }
   },
+  "phone:MoneyScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How far does the money hang together from the shop to the bank, and where did this number go?",
+      "leads": "2,591 of 2,999 records tied, and under it the money running through its stages to the bank, whole where tied and hatched where not yet",
+      "why": "A list of counts for each kind became one stream on one scale, a currency at a time; following a number stands on lime in its foot, and first where somebody came with a number; what cannot be tied has a piece of its own with its reason"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayToBank": "the stages one under another with the money running between them",
+      "phonepart:BesideTheWay": "refunds, parcels and returns, with a length only where something is not tied",
+      "phonepart:CannotBeTied": "the amount nothing can be tied to, on amber, with why"
+    }
+  },
   "phone:PriceRulesScreen": {
     "rethought": {
       "by": "mn1",
@@ -442,6 +460,30 @@
       }
     }
   },
+  "phone:enterprise/ties/CaseScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How much is missing here, on which side, and what do I do about it?",
+      "leads": "The difference, over what was expected and what was seen running outward from one middle, with the missing length hatched",
+      "why": "Seven panels of label and value became one black piece with both sides drawn; the record that is only asked, the request of a second person or what would close it grips in and is answered there; what was kept back hangs step by step from what was taken in; the steps are folded"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BothSides": "expected and seen from the middle outward, seen with one side missing, both there and nothing expected",
+      "phonepart:AskedTie": "two names on a broken thread with what speaks for them",
+      "phonepart:KeptBack": "bars that hang where the one before ended, seen on case 5",
+      "phonepart:FirstRows": "four of many, all of them one press on",
+      "phonepart:CaseSteps": {
+        "words": "what happened on a line of time, the sums again only where they moved",
+        "looked": "the test of the page opens it by its name"
+      },
+      "phonepart:CaseDecision": "lime where this reader decides, aqua on its way, teal once closed"
+    }
+  },
   "phone:enterprise/ties/CasesScreen": {
     "rethought": {
       "by": "mn1",
@@ -521,6 +563,17 @@
       "by": "mn1",
       "on": "2026-12-31",
       "why": "New: names at the edge of reading, each on a thread to what it belongs to; whole where a rule holds, thin where nobody spoke, broken where it waits, so that a list of rules is seen in one look."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TieTile": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Says only the other record and what is news: that it is tied is why the row is there; what speaks for it, the rate and who said it open under it with the way of that record"
     },
     "seen": {
       "by": "mn1",

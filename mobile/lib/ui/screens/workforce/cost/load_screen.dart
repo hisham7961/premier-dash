@@ -247,7 +247,10 @@ class _Late extends StatelessWidget {
           spacing: Space.two,
           children: [
             BesideGrip(grip, child: Headline(costSay(strings, 'load.overdue'))),
-            Digits(Decimal.tryParse('$all'), style: FigureSize.high.style(context)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Digits(Decimal.tryParse('$all'), style: FigureSize.high.style(context)),
+            ),
             if (late.isNotEmpty)
               ShortList([
                 for (final one in late) WaitingOrder(one, tap: tap, isStaged: true),
