@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 179 | 901 | 665 |
-| A flow in bands (`flow`) | 54 | 1583 | 1104 |
+| Ruled paper (`paper`) | 179 | 902 | 666 |
+| A flow in bands (`flow`) | 54 | 1583 | 1105 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 320 | 1784 of 3831 | 1239 |
+| Any of the three | 320 | 1784 of 3832 | 1240 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1048 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (500 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (500 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (334 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (335 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -463,7 +463,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (384 of 849 lines)
+## Legal and compliance (384 of 850 lines)
 
 Built of the new parts, and not finished:
 
@@ -719,6 +719,7 @@ Built of the new parts, and not finished:
 - `phone:legal/SourcesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/sources_screen.dart:172
 - `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:167
@@ -789,7 +790,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 
-And 63 that wait for their redesign.
+And 62 that wait for their redesign.
 
 ## Strategy (236 of 400 lines)
 
