@@ -2,8 +2,6 @@
 /// next, ties it to a risk or to the decision it contests, and marks its privileged papers.
 library;
 
-import 'package:material_ui/material_ui.dart';
-
 import '../../../data/risks_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -65,21 +63,6 @@ String heardBy(Strings strings, Json one) => switch (one['forum_name']) {
         strings('legal.risk.caseForumKind.${one['forum']}'),
   final name => isolated('$name'),
 };
-
-/// A stage in its own words. The colour only tells a case that is running from one that is not.
-class StageChip extends StatelessWidget {
-  const StageChip(this.one, {super.key});
-
-  final Json one;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    Strings.of(context)('legal.risk.caseStage.${one['stage']}'),
-    tone: one['is_closed'] == true || one['stage'] == 'draft'
-        ? null
-        : toneColor(context, Urgency.info),
-  );
-}
 
 /// What the form of a case offers: the places and the people, and what a case can contest.
 typedef CaseChoices = ({List<Json> places, List<Json> people, List<Json> cases, List<Json> risks});

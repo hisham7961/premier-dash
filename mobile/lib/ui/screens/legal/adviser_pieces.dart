@@ -14,7 +14,6 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart' hide Choice;
-import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -68,30 +67,11 @@ const linkSignals = {'standing': Signal.positive};
 StateChip stateOf(Strings strings, Json row, Map<String, Signal> signals) =>
     StateChip(nameOf(strings, row['state_label']) ?? '', signals['${row['state']}'] ?? Signal.none);
 
-/// Where a question to an adviser stands: what they said of it, or whom it waits for. [own] is how
-/// the adviser reads that, as something for them to do.
-StateChip reviewState(Strings strings, Json review, {bool own = false}) {
-  if (nameOf(strings, review['verdict_label']) case final verdict?) {
-    return StateChip(verdict, verdictSignals['${review['verdict']}'] ?? Signal.none);
-  }
-
-  return own && review['may_answer'] == true
-      ? StateChip(strings('legal.portal.reviews.yours'), Signal.warning)
-      : stateOf(strings, review, const {'open': Signal.info});
-}
-
 /// The day an answer is wanted by. One that passed while it is still awaited stands out.
 SaidText wantedBy(BuildContext context, String key, Object day, {required bool waits}) => SaidText((
   text: Strings.of(context)(key, {'date': isolated(formatsOf(context).date('$day'))}),
   tone: waits && '$day'.compareTo(today()) < 0 ? Urgency.danger : null,
 ));
-
-/// Where a room stands. One that nobody has agreed to yet, and somebody was asked about, waits: that
-/// says more than that it is being put together.
-StateChip roomState(Strings strings, Json room, {required bool waits}) =>
-    waits && room['released_at'] == null
-    ? StateChip(strings('legal.adviser.waitsForApproval'), Signal.warning)
-    : stateOf(strings, room, roomSignals);
 
 /// The clock a room closes by, as people call it: "Kuwait Time" and not "Asia/Kuwait".
 String clockOf(Strings strings, Json from) =>
@@ -261,36 +241,6 @@ class _Parts extends StatelessWidget {
   }
 }
 
-/// Said to the adviser over an engagement that is not one today: that it has not begun, that it is over, or that it was
-/// ended early. Nothing where it stands.
-class EngagementStanding extends StatelessWidget {
-  const EngagementStanding(this.terms, {super.key});
-
-  final Json terms;
-
-  @override
-  Widget build(BuildContext context) {
-    if (terms['state'] == 'standing') return const SizedBox.shrink();
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String t(String key, String date) => strings('legal.portal.closed.$key', {'date': date});
-    String day(Object? on) => isolated(formats.date('${on ?? ''}'));
-
-    return NoteBox(
-      tone: Urgency.info,
-      title: strings('legal.portal.closed.title'),
-      lines: switch (terms['state']) {
-        'not_begun' => [t('notBegun', day(terms['from']))],
-        'revoked' => [
-          t('revoked', isolated(formats.dateTime('${terms['ended_at'] ?? ''}'))),
-          strings('legal.portal.closed.kept'),
-        ],
-        _ => [t('ended', day(terms['until'])), strings('legal.portal.closed.kept')],
-      },
-    );
-  }
-}
-
 // ─── What was asked and what was answered ───
 
 /// What a question is about, by the name it goes by. One that is gone keeps no name of its own.
@@ -335,138 +285,6 @@ String? answeredBy(BuildContext context, Object? who, Object? at, {bool own = fa
         'who': named(who),
         'date': isolated(formatsOf(context).dateTime('$at')),
       });
-
-/// A question put to an adviser, as a line of a list.
-class ReviewTile extends StatelessWidget {
-  const ReviewTile(this.review, {super.key, required this.onTap, this.own = false});
-
-  final Json review;
-  final VoidCallback onTap;
-
-  /// It is read by the adviser it was put to.
-  final bool own;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final wanted = review['wanted_by'];
-
-    return RowTile(
-      title: isolated(subjectName(strings, review['subject'])),
-      quiet: review['state'] == 'withdrawn',
-      chips: [reviewState(strings, review, own: own)],
-      lines: [
-        subjectLine(context, review['subject']),
-        ?answeredBy(context, mapOf(review['adviser'])['name'], review['answered_at'], own: own),
-      ],
-      onTap: onTap,
-      children: [
-        if (review['state'] == 'open' && wanted != null)
-          wantedBy(context, 'legal.adviser.wantedBy', wanted as Object, waits: true),
-      ],
-    );
-  }
-}
-
-/// Something an adviser asked the business for, as a line of a list. What waits on whoever reads
-/// it is the one that wants attention.
-class RequestTile extends StatelessWidget {
-  const RequestTile(this.request, {super.key, required this.onTap, required this.waitsOn});
-
-  final Json request;
-  final VoidCallback onTap;
-
-  /// The state in which it is the reader's turn: `open` for the business, `answered` for whoever
-  /// asked.
-  final String waitsOn;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final needed = request['needed_on'];
-
-    return RowTile(
-      title: written('${request['title'] ?? ''}'),
-      quiet: const {'closed', 'withdrawn'}.contains(request['state']),
-      chips: [
-        stateOf(strings, request, {waitsOn: Signal.warning}),
-      ],
-      lines: [nameOf(strings, request['kind_label'])],
-      onTap: onTap,
-      children: [
-        if (needed != null && request['state'] == 'open')
-          wantedBy(context, 'legal.adviser.neededOn', needed as Object, waits: true),
-      ],
-    );
-  }
-}
-
-/// A note as it was written, and who wrote it.
-class NoteTile extends StatelessWidget {
-  const NoteTile(this.note, {super.key, this.acts = const [], this.done});
-
-  final Json note;
-  final List<RecordAct> acts;
-
-  /// As on [ActRow].
-  final Future<void> Function(Object answer)? done;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final body = '${note['body'] ?? ''}';
-
-    return PanelRow(
-      children: [
-        // It runs over lines of its own, in the language it was written in.
-        Text(
-          isolateFiguresInProse(body),
-          textDirection: directionOf(body),
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        ProseText(
-          strings(
-            note['by_the_adviser'] == true
-                ? 'legal.adviser.note.byAdviser'
-                : 'legal.adviser.note.by',
-            {
-              'who': named(note['written_by']),
-              'at': isolated(formatsOf(context).dateTime('${note['written_at'] ?? ''}')),
-            },
-          ),
-          style: small,
-        ),
-        if (note['privileged'] == true)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateChip(strings('legal.document.privileged.chip'), Signal.info),
-          ),
-        if (acts.isNotEmpty) ActRow(acts, done: done),
-      ],
-    );
-  }
-}
-
-/// Rows that are read once in a while, behind the line that counts them.
-class FoldedRows extends StatelessWidget {
-  const FoldedRows({super.key, required this.title, required this.rows});
-
-  final String title;
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Folded(
-      title: title,
-      flush: true,
-      children: [
-        for (final row in rows) ...[const Divider(), row],
-      ],
-    ),
-  );
-}
 
 // ─── What was done ───
 

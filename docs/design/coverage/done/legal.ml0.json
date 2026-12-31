@@ -1,4 +1,17 @@
 {
+  "phone:ActSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What am I about to do, to which record, and what follows from it?",
+      "leads": "The act by its name, with the record it is done to under it",
+      "why": "The row a sheet was opened from lies under it, so the sheet names the record itself; its act stays at the foot with what the press does beside it, and a refusal of the server stands right above that act with everything typed still there."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ActivityScreen": {
     "rethought": {
       "by": "ml0",
@@ -623,6 +636,19 @@
       "words": "Eighteen open risks in a square of severity and likelihood under the range they may cost, the one grave breach gripping in with its amount; a company with none on record now says so in large words, and a reader without amounts reads the count."
     }
   },
+  "phone:RuleSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which approved rule does this risk concern?",
+      "leads": "The risk by its name, then the day it happened",
+      "why": "The day decides which rules were in force, so it is asked before the rule; only what no record answers is asked after it, and the day the rules are read for is said above the act."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:StatusScreen": {
     "rethought": {
       "by": "ml0",
@@ -668,6 +694,19 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Sixteen of twenty-two duties as one band with its unknown part hatched, what the rules lack on amber with the way to record it; where only the first of a long list were read it now says how many."
+    }
+  },
+  "phone:_ChooseSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which of these is it?",
+      "leads": "What holds now, first in the list and in bone",
+      "why": "Someone who opens a long list of people sees at once who holds it now, without looking for the name; where several can hold, each has a ring before the first press, so that it is seen that more than one may be taken."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:legal/CaseScreen": {
@@ -820,6 +859,32 @@
       "words": "Five questions run on coloured threads into the box on lime; switched off the threads are dotted and what can be read without it takes the place of the box. An open conversation keeps question, answer and source under each other."
     }
   },
+  "phoneform:act_sheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which answers does this act need?",
+      "leads": "The answers that decide it, open; the others in named lines under them",
+      "why": "A line that is closed says what its questions are set to, and leaves that out once it is open, for the boxes then say it themselves."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phoneform:choosing": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which of the known answers fits?",
+      "leads": "A field that looks like the boxes for words and opens its choices in a sheet",
+      "why": "Choices, days and words share one outline and one label, so a form of eight answers reads as one column; what is set can be emptied where the server allows nothing."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:BeadKey": {
     "judged": {
       "by": "judge-ml0",
@@ -836,6 +901,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CalmLine": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What asks nothing of anybody, such as three countries nobody researched, is one line with their names and how many, so that the one that does ask for something stands alone above it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CaseFileRow": {
     "judged": {
       "by": "judge-ml0",
@@ -846,6 +922,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "Kind, side, forum and who has it are one line under the name, the end of the row belongs to the day alone, and a case that nobody has is said once under the list."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ConclusionWord": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "What a review came to is said in large words over the one sentence that explains it; it goes a size down when it is long and grows only a quarter with large letters, so that it stays on two or three lines."
     },
     "seen": {
       "by": "ml0",
@@ -970,6 +1057,17 @@
       "words": "Open the run and Open what it is about lead from a task to its record with the arrow of the page, on lime as well as in a white row."
     }
   },
+  "phonepart:MainButton": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The act that adds to a register stands at the foot of the screen within reach of the thumb and never over a row, in place of a round button that floated over the last one."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MissingPieces": {
     "rethought": {
       "by": "ml0",
@@ -1018,6 +1116,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The black piece of the assistant stands from the first moment with five lines of the length of its questions, so that nothing under it moves when they arrive."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RegisterTile": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A register is one piece: its name with how many it holds and the way to narrow it at the head, what it is narrowed by, the rows, and the report at the foot; the count and the report lay on the bare ground before."
     },
     "seen": {
       "by": "ml0",
@@ -1185,6 +1294,17 @@
       "words": "One matter at a time on lime with the two round presses for the one before and the next; stepped once in English, and the act changed from Open what it is about to Start with the matter."
     }
   },
+  "phonepart:legal/area_pieces/PartLead": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "An area opens with the question it answers and the answer in one large word on black, with the approved rules it rests on right under it, where a chip in a list of facts said it before."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:legal/one_case/CaseLead": {
     "judged": {
       "by": "judge-ml0",
@@ -1195,6 +1315,32 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The days left to the next date of an open case lead in large words, and once it is over how it ended does; the stages lie beneath them where a row of labels stood."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ChooseField.build": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What may this field hold?",
+      "leads": "The name of the field as the title of its choices",
+      "why": "The sheet repeats the name of the field it came from, which lies dimmed under it, and a duty that is looked for by words says that a few letters are needed instead of showing an empty list."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:DayField._choose": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which day?",
+      "leads": "The day that is set now, written out over its month",
+      "why": "The month opens at the day on record and not at today, in the digits and the week of the reader's language; the press says that this day is chosen, and leaving it changes nothing."
     },
     "seen": {
       "by": "ml0",
@@ -1217,6 +1363,32 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Two fields and why it stays beside the duty, with Bring in a list over them for whoever has many. The act keeps its place over the edge of the phone in both grounds."
+    }
+  },
+  "phonesheet:choosing.chooseOne": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which one is it?",
+      "leads": "The one that holds, above the others where the list is long",
+      "why": "One press takes a name and closes the sheet, so nothing has to be confirmed; up to ten stand without a search field, since they are seen whole."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:choosing.chooseSeveral": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which of these belong to it?",
+      "leads": "All of them, each with a ring that fills when it is taken",
+      "why": "Before, nothing told this list from one that takes a single answer until a row was pressed; the rings say so, and what is taken holds only once it is applied."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   }
 }
