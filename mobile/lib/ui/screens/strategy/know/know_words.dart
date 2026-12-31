@@ -338,6 +338,15 @@ class KnowWords {
   }
 }
 
+/// What more than half of several say. One alone, or several that differ, say it themselves.
+String? usualOf(List<String> all) {
+  for (final one in {...all}) {
+    if (all.length > 1 && all.where((other) => other == one).length * 2 > all.length) return one;
+  }
+
+  return null;
+}
+
 /// Statements that contradict one another, each place once.
 List<List<Json>> sidesOf(List<Json> facts) {
   final places = <String, List<Json>>{};

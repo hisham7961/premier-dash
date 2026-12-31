@@ -96,22 +96,13 @@ class _FactListState extends State<FactList> {
     return PartsBelow(spacing: Space.two, [
       for (final MapEntry(key: part, value: all) in parts.entries)
         if (words.nameOf('sections', part) case final name)
-          if (_usualOf([for (final one in all) _restsOn(one)]) case final usual)
+          if (usualOf([for (final one in all) _restsOn(one)]) case final usual)
             RowPanel(
               title: name,
               about: usual == null ? null : atStart(usual),
               children: [for (final one in all) ticked(one, _row(one, under: name, usual: usual))],
             ),
     ]);
-  }
-
-  /// What more than half of several say. One alone, or several that differ, say it themselves.
-  static String? _usualOf(List<String> all) {
-    for (final one in {...all}) {
-      if (all.length > 1 && all.where((other) => other == one).length * 2 > all.length) return one;
-    }
-
-    return null;
   }
 
   Widget _row(Json one, {String? under, String? usual}) {
