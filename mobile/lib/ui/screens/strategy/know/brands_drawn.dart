@@ -322,12 +322,16 @@ class RestOfRecord extends StatelessWidget {
     required this.words,
     required this.title,
     required this.facts,
+    this.foot,
   });
 
   final Json one;
   final KnowWords words;
   final String title;
   final List<(String, String?)> facts;
+
+  /// What is to be said of all of it, under its rows.
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) {
@@ -355,6 +359,11 @@ class RestOfRecord extends StatelessWidget {
           figureText: count(one['history']),
           within: (_) => ChangeHistory(one['history'], words: words),
         ),
+        if (foot case final said?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.three),
+            child: said,
+          ),
       ],
     );
   }
@@ -489,6 +498,8 @@ class PriceLead extends StatelessWidget {
               figure: {'metric': book['average']},
               kind: MetricKind.money,
             ),
+          // Why the two stand apart and are never set against each other.
+          ProseText(t('pricesNote'), style: context.type.bodySmall),
           if (one['state'] != 'proposed') registerActs(desk, 'offers', one),
           if (grip != null) AboveGrip(grip),
         ]),

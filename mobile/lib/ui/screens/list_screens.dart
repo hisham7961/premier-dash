@@ -854,8 +854,9 @@ class _OrdersAndWaitingState extends State<_OrdersAndWaiting> {
 
     return Gripping.isFor(context)
         ? Gripping(
+            isBeside: false,
             above: _days,
-            below: (grip) => waiting(context, Cuts(topStart: grip.topStart, bottomEnd: outer)),
+            below: (grip) => waiting(context, Cuts(topStart: grip?.topStart, bottomEnd: outer)),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

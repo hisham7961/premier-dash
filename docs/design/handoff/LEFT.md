@@ -78,11 +78,11 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
-- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Unread: 52958384190, 52959175985, 52953341949; in 52946812614 without a reason `expansionStudy` 106, `cases` and `reviews` 44, `presence`, `expansion` and `product-recall` 13, `filing.form` 9, and single ones of `entity-day sources change letter documents`.
+- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
-- `dl2`: eight reasons of `known/legal.dl2.json` (102, 106, 112, 114, 116, 117, 119, 124), one of `legal.ml2.json` and two of `legal.rl0.json` say `"what": "."`: each names the press after which it holds, and wants the lines a proof names once it is taken out (`still.mjs`).
+- Three reasons of `known/legal.dl2.json` (`jurisdiction`, `monitoring`, `governance`) still say `"what": "."`: each names the press after which it holds, and wants the lines a proof of these three names once it is taken out (`still.mjs`).
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
 - Of what `rl0.tsv` (run 52982148812) names, these stay as they are: long tables and lists of one narrow column (`filings/forms/3`, `filings/taxonomies/1`, `industries`), the one line of a company without dates or credits on its band (`controls`, `technology`, `tax-ledger/credits`, `other-taxes/withholding`), and pieces under half (`calendar`, `products/recalls`, `guardrails/decisions/70`). The others were mended.
 
@@ -132,6 +132,10 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- `openBareSheet` opens the old sheet, without the head of the kit: `data_quality_screen`, `filter_sheet`, `legal/audit_comparison_screen`, `legal/adviser_pieces`, `legal/act_sheet` (`showSheet`, every act of the law), `users_screen`, `reauth_sheet`, `brands_screen`, `ask_sheet`, `widgets/ranking`.
+- The kit changed under pages that were judged before (`ms1`, d663fec40, 31 December, 17:10): `Gripping` beside each other from 680 points, `WordLink` at the edge, `ScopeLine` with the choice first, `EntryRow(under:)` without a figure. Every page that grips is drawn once at 1024 on one sheet, and looked over.
+- An amount and its currency can part at the end of a line (seen by `ms0`: "KWD" alone on the next line in the budget of a row, PlansScreen, Arabic, 390). `Strings.bound` is there for this and only three places call it: the texts of the kit that draw a fact (`Quiet`, `about` of a row, `LeadWord` and their like) call it when they draw. 256 lines in 58 files of the tests write an amount with its currency: they read through one helper that takes the space that never breaks for a space, and what they expect stays word for word.
+- `AnalysisSeries` in `ui/widgets/analysis.dart` is drawn by no page any more, and with it goes its note on hollow marks: an estimate is hatched and named in every drawing of the kit.
 - Sentences that lie on the bare ground between two pieces, on the pages that were built before 16:40 of 31 December.
 - About forty general parts in `mobile/lib/ui/widgets`, `kit/draw/paper.dart` and `kit/draw/streams.dart` have no words in the register and no judge, and belong to no page of another piece (from the judge of `mb0`, 16:35 of 31 December): their words, a look at each where it is used, a judge.
 - `NoticeWords`: "unread" is a word on nearly every row where no day stands over the rows (the inbox of the law).

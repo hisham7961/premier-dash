@@ -57,8 +57,23 @@
 - `StateBlock`: a page that is not there, seen without the body of a page, has edges of 16 px on a phone (`.shell__content`, `.center__page`), in every centre.
 - Seen and left as they are: `portal` and its papers, `entity` (year and accounts) of three companies, the ten filing pages at 390 (the answer begins between 180 and 300 px and is a word, a day or a drawing: the exception for `late` is theirs), `product-recall`, `product-report`, both states of `risks` the judge named, 36 records with `LegalTrail` at 390 in both languages.
 
+**Closed (31 December, last):** every answer up to RUN 52999082696 is read. `still.mjs legal '^legal\.'` and `still.mjs closing '^legal\.'` name nothing.
+- `closing.period`: "What is holding it" is a heading, how many things hold it is text under it; the count of the steps the same. A heading names, it does not state: the look at the clothes names one that does.
+- An empty company (`cases`, `presence`, `reviews`, `supply-kinds`) says less than the release before on purpose: one large sentence and the first act. What is gone there stands on the company with records.
+- `entity` (year and accounts): Settle and Accept the gap stand behind the press on the month (March 2026, company 3), not in the first view.
+- A press is compared under `after`, and any press of the chain may match; `less` lines carry the bare name, without "2 times".
+
 **Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
 
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.
 
-**Left:** `LEFT.md`; the words of the proofs handed over. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace are marks counted on 28 December: a proof takes them away.
+**Left:** `LEFT.md`; the answer of the proof asked for last. What `mine.mjs` calls "a look" on approvals, calendar, cases, inbox, everybody, history, reviews and workspace goes with it.
+
+**Closed once more (31 December, evening), after a look at what the other centres took from here:**
+- `product`: one country without a file has its name above and its act at the foot of the lime. `portal.papers`: one paper of the adviser's own lies across its piece (`PaperSheets`), and the lead is as low as its sheets.
+- `data-room`: what was added is let out by a button that says so, not by "Open the room". The windows of a room and of an agreement were seen in Arabic, 390 and 1440.
+- `layout/RecordHead`: a state said in an Arabic word stands clear of its label (`engagement`, `data-room`). `ScopePill` stands first in the bar on every page. `UiSelect`: a Latin name in an Arabic list keeps its last full stop (`endsItsWay`).
+- `enterprise.agreement`: the lead is as high as what it says; what is taken off for early payment is said once, by the key of the days. `PageHeader`: in a hand one menu alone stands beside the way back.
+- `DashboardWidget`: a part of another page that nobody named is called as on its own page; six of them were all "Part of a page".
+- Seen and left as they are: `officer`, `agreement`, `pricing-file`, the first page, the templates, making and removing a board, the companies of an Odoo account, `StreamList`, `strategy.find`.
+- A picture of a whole page (`snap.mjs … |full`) can show a head without its cut corner or dots without their second row: it is taken while the window grows. The same page in a window as tall as it is whole.

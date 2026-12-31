@@ -1441,15 +1441,15 @@
   },
   "web:legal.change": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What does the text say now that it did not, what does that mean, and what do I decide?",
       "leads": "The two texts as one paper on the leading piece: how much differs as its first line, each passage with what went out struck and what came in marked. Beside it on lime how the change is read and the act of this reader: say what changed, accept or refuse.",
-      "why": "The head of four facts over a table of passages became the paper itself. What it means was the third box down with its button at the far edge and is the signal now, with the standing as its largest word. Where it was found and with whom it lies is a block of sky. What to do about it comes first in the sheet, before whom it concerns and the work about it."
+      "why": "What the law says differently now is the largest thing on the page: a short change is set as large as an answer, a longer one a step smaller, struck and marked where it differs. What all places share is said once over them."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.change.correct": {
@@ -1501,11 +1501,12 @@
         "looked": "dl2, in the pictures"
       }
     },
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The old and the new text lie passage by passage with what was struck and what was added in the line itself, and the decision with its cost for a company stands beside it. The way from found to decided is solid only as far as somebody went."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Two texts lead this page, the one before and the one now, and neither is a figure."
+      }
+    ]
   },
   "web:legal.controls": {
     "rethought": {
@@ -1708,27 +1709,28 @@
   },
   "web:legal.controls.record": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "How does this entry stand, what is wrong with it, and what does it wait for?",
       "leads": "Its standing as one word with what is wrong under it, over a bar of the time between its first and its last day. Its days stand beside it, on coral once one is gone, and the one step it waits for from a person on lime.",
-      "why": "A chip in a box and nine small acts in a row became one word, one length of time and one step. The day a rule counts for a country now stands with the other days. What nobody recorded is one line of names, and what it says, its decision, clauses and papers are parts of one sheet."
+      "why": "The state of the entry leads as a word over the time between its first and its last day, with a dot for each day that is left or past; acts, papers and drafts of notices stand beside what they change."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "A lease that nobody approved says so in one word over the length of its term; five days past the notice stands on coral, and the one step that would change it on lime. What it states is one sheet of names and values, with the fields left empty named in a single line at the foot."
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "part:legal/compliance/ListedMark": {
         "words": "A name confirmed on a list is said under the name",
         "looked": "dl2 looked at it on a contract, in both languages, with answers written into the browser by hand, for the invented world holds none"
       }
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The entry is led by the word for how it stands and the drawing of its days; the figures of it are the days in its facts further down."
+      }
+    ]
   },
   "web:legal.controls.requirement": {
     "rethought": {

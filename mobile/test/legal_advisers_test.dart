@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
 import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
@@ -303,7 +304,8 @@ void main() {
       ]);
       expect(page.says('The bank asks for the renewed licence'), isTrue);
       expect(page.says('To draft the reply.'), isTrue);
-      expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
+      // Behind its kind on one line, so it begins small.
+      expect(page.says(amidLine(en('legal.adviser.assign.toRead'))), isTrue);
       expect(page.says(en('legal.adviser.assign.overOne')), isTrue);
     },
   );

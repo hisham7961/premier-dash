@@ -97,6 +97,7 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.finds',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -143,77 +144,79 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
           FoundByFit(found, total: max(all.toInt(), found.length), strength: _strength, grip: grip);
 
       return [
-        if (came == null)
-          const LeadShape()
-        else if (found.isNotEmpty)
-          leading(
-            context,
-            lead,
-            waiting.isEmpty
-                ? null
-                : (grip) => BestThatWaits(
-                    waiting.first,
-                    others: waiting.length - 1,
-                    may: may,
-                    onOpen: open(waiting.first),
-                    grip: grip,
+        Sides.led([
+          if (came == null)
+            const LeadShape()
+          else if (found.isNotEmpty)
+            leading(
+              context,
+              lead,
+              waiting.isEmpty
+                  ? null
+                  : (grip) => BestThatWaits(
+                      waiting.first,
+                      others: waiting.length - 1,
+                      may: may,
+                      onOpen: open(waiting.first),
+                      grip: grip,
+                    ),
+            ),
+          ?tabs,
+          if (run != null)
+            PartsBelow(spacing: 0, [
+              ProseText(words('finds.ofOneRun')),
+              WordLink(words('finds.ofAll'), onPressed: () => setState(() => _run = null)),
+            ]),
+          CenterList(
+            // Another strength is another question, asked with the rest as it was chosen.
+            key: ValueKey('$_strength $run'),
+            title: words('finds.title'),
+            search: words('finds.search'),
+            start: _held,
+            isNarrowed: _strength.isNotEmpty || run != null,
+            ask: (filters, page) => _ask(subject.desk, filters, page),
+            filters: [
+              for (final (name, label, all) in [
+                ('decision', words('finds.decision'), 'decisions'),
+                ('kind', words('kind'), 'kinds'),
+                ('closeness', words('finds.closeness'), 'closeness'),
+              ])
+                FormAsk.choice(name, label, choicesOrHeld(words.strings, named[all], _held[name])),
+              FormAsk.choice('sort', words('finds.order'), [
+                ('relevance', words('finds.best'), null),
+              ], hint: words('finds.newest')),
+            ],
+            row: (one) => FoundPlaces([one], strengths: strengths, to: open),
+            together: (rows, _) => FoundPlaces(rows, strengths: strengths, to: open),
+            counted: (_, total) => words.counted('finds.count', total),
+            none: (filters, {required isNarrowed}) => nothingHere(
+              words.strings,
+              isNarrowed:
+                  _strength.isNotEmpty || run != null || filters.keys.any((name) => name != 'sort'),
+              otherwise: words('finds.none'),
+            ),
+          ),
+          Tile(
+            padding: Tile.room,
+            child: PartsBelow(spacing: Space.two, [
+              for (final (address, name) in const [
+                ('/strategy/research', 'finds.toResearch'),
+                ('/strategy/exclusions', 'pages.exclusions'),
+              ])
+                if (to(address) case final open?)
+                  EntryRow(name: words(name), goesOn: true, onTap: open),
+              if (may)
+                ActBar(
+                  firm: false,
+                  first: doesAtOnce(
+                    words('finds.matchAgain'),
+                    words('finds.matching'),
+                    repository.matchAgain,
                   ),
-          ),
-        ?tabs,
-        if (run != null)
-          PartsBelow(spacing: 0, [
-            ProseText(words('finds.ofOneRun')),
-            WordLink(words('finds.ofAll'), onPressed: () => setState(() => _run = null)),
-          ]),
-        CenterList(
-          // Another strength is another question, asked with the rest as it was chosen.
-          key: ValueKey('$_strength $run'),
-          title: words('finds.title'),
-          search: words('finds.search'),
-          start: _held,
-          isNarrowed: _strength.isNotEmpty || run != null,
-          ask: (filters, page) => _ask(subject.desk, filters, page),
-          filters: [
-            for (final (name, label, all) in [
-              ('decision', words('finds.decision'), 'decisions'),
-              ('kind', words('kind'), 'kinds'),
-              ('closeness', words('finds.closeness'), 'closeness'),
-            ])
-              FormAsk.choice(name, label, choicesOrHeld(words.strings, named[all], _held[name])),
-            FormAsk.choice('sort', words('finds.order'), [
-              ('relevance', words('finds.best'), null),
-            ], hint: words('finds.newest')),
-          ],
-          row: (one) => FoundPlaces([one], strengths: strengths, to: open),
-          together: (rows, _) => FoundPlaces(rows, strengths: strengths, to: open),
-          counted: (_, total) => words.counted('finds.count', total),
-          none: (filters, {required isNarrowed}) => nothingHere(
-            words.strings,
-            isNarrowed:
-                _strength.isNotEmpty || run != null || filters.keys.any((name) => name != 'sort'),
-            otherwise: words('finds.none'),
-          ),
-        ),
-        Tile(
-          padding: Tile.room,
-          child: PartsBelow(spacing: Space.two, [
-            for (final (address, name) in const [
-              ('/strategy/research', 'finds.toResearch'),
-              ('/strategy/exclusions', 'pages.exclusions'),
-            ])
-              if (to(address) case final open?)
-                EntryRow(name: words(name), goesOn: true, onTap: open),
-            if (may)
-              ActBar(
-                firm: false,
-                first: doesAtOnce(
-                  words('finds.matchAgain'),
-                  words('finds.matching'),
-                  repository.matchAgain,
                 ),
-              ),
-          ]),
-        ),
+            ]),
+          ),
+        ]),
       ];
     },
   );
@@ -231,6 +234,7 @@ class FindScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.find',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -239,11 +243,7 @@ class FindScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => repository.find(id),
-          builder: (context, one) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(context, repository, one),
-          ),
+          builder: (context, one) => Sides.led(_record(context, repository, one)),
         ),
       ];
     },
@@ -572,6 +572,7 @@ class ExclusionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.exclusions',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -687,7 +688,7 @@ class ExclusionsScreen extends StatelessWidget {
       ),
     );
 
-    return PartsBelow([
+    return Sides.led([
       leading(
         context,
         told.isEmpty && ofProfile.isNotEmpty ? (grip) => profile(grip, rank: Rank.lead) : lead,

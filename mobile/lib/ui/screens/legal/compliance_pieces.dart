@@ -504,41 +504,21 @@ class RecordName extends StatelessWidget {
 /// The answer of a record in a word or two, or how far its day is. It is large already and grows by a quarter at most, so
 /// that no word of it is broken.
 class LeadWord extends StatelessWidget {
-  const LeadWord(this.words, {super.key});
+  const LeadWord(this.words, {super.key, this.late = false});
 
   final String words;
+
+  /// The day it counts from is behind.
+  final bool late;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: Text(words, style: FigureSize.lead.words(context)),
+    child: Text(
+      words,
+      style: FigureSize.lead.words(context).copyWith(color: late ? context.hues.coral.ink : null),
+    ),
   );
-}
-
-/// What a page is about and whose, over everything else on it.
-class PageHead extends StatelessWidget {
-  const PageHead({super.key, required this.title, this.lines = const []});
-
-  final String title;
-  final List<String?> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 3,
-        children: [
-          Semantics(header: true, child: Text(title, style: theme.textTheme.headlineSmall)),
-          for (final line in lines.nonNulls)
-            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
 }
 
 // ─── Rows ───
@@ -745,6 +725,7 @@ class RowTile extends StatelessWidget {
     this.acts = const [],
     this.quiet = false,
     this.isAligned = false,
+    this.isAtEdge = false,
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
@@ -777,6 +758,9 @@ class RowTile extends StatelessWidget {
   /// is measured alike.
   final bool isAligned;
 
+  /// The piece it lies in has its room at both sides already, and what stands over it begins at the same edge.
+  final bool isAtEdge;
+
   static const _mark = 18.0;
   static const _beforeMark = 4.0;
 
@@ -791,9 +775,11 @@ class RowTile extends StatelessWidget {
 
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        18,
+        isAtEdge ? 0 : 18,
         12,
-        acts.isNotEmpty
+        isAtEdge
+            ? 0
+            : acts.isNotEmpty
             ? 6
             : onTap != null || action != null
             ? 12

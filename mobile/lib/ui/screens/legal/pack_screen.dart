@@ -45,6 +45,7 @@ class PackScreen extends StatelessWidget {
       words: () async => true,
       open: (id) => PackScreen(desk: desk, id: id),
       notFound: (title: strings('legal.law.packNotHere'), body: strings('legal.place.notHereBody')),
+      hasSides: true,
       regions: (context, subject, _) => [
         _Subject(desk: desk, subject: subject, asked: version, rule: rule),
       ],
@@ -131,29 +132,30 @@ class _SubjectState extends State<_Subject> {
     final strings = Strings.of(context);
     final isGripped = _open != null && Gripping.isFor(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (isGripped)
-          Gripping(above: (grip) => _lead(strings, grip), below: _version)
-        else ...[
-          _lead(strings),
-          if (_open != null) _version(),
-        ],
-        if (_versions.length > 1 || (_versions.isNotEmpty && widget.desk.keepsSources))
+    // On a tablet the other versions stand beside the one that is read.
+    return Sides([
+      if (isGripped)
+        Gripping(above: (grip) => _lead(strings, grip), below: _version)
+      else ...[
+        _lead(strings),
+        if (_open != null) _version(),
+      ],
+      if (_versions.length > 1 || (_versions.isNotEmpty && widget.desk.keepsSources))
+        Aside(
           RowPanel(
             title: strings('legal.source.versions'),
             foot: _fresh(strings),
             children: [for (final version in _versions) _row(strings, version)],
           ),
+        ),
+      Aside(
         ExplainNotes([
           strings('legal.law.howApproved'),
           strings('legal.law.howTried'),
           strings('legal.law.howBack'),
         ], title: strings('legal.law.howTitle')),
-      ],
-    );
+      ),
+    ]);
   }
 
   /// A version after the one that is open, for whoever may write one.
@@ -340,7 +342,11 @@ class _SubjectState extends State<_Subject> {
           strings.plural('legal.law.rules', _rulesIn(version)),
         ]),
         if (isOpen && _versions.length > 1)
-          strings('legal.law.shownAbove')
+          strings(
+            MediaQuery.sizeOf(context).width >= Sides.window
+                ? 'legal.document.versions.open'
+                : 'legal.law.shownAbove',
+          )
         else if (next != null)
           saidOf(strings, next),
       ].nonNulls.join('\n'),

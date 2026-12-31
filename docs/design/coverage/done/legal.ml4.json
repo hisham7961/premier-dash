@@ -60,6 +60,27 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EngagementScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How long is this adviser still engaged, and which of us waits for the other?",
+      "leads": "The days left of the engagement, over the drawing of what went between the two sides",
+      "why": "The request whose day comes first is on lime with its reason and its answer; what they owe is one sky piece; answered requests, closed ones, the log and the ending are rows or folded."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Exchange": {
+        "words": "The band of the engagement with what each side asked over and under it; a touch names a mark and its days",
+        "looked": "ml4 looked at it in Arabic and English, light, dark, 360 with large letters and on a tablet; the touch on a mark was not pressed"
+      },
+      "phonepart:AssignedPart": "Rows that open to who gave it and taking it back; what most of them agree on is said once under them"
+    },
+    "exceptions": []
+  },
   "phone:ExpansionStudyScreen": {
     "rethought": {
       "by": "ml4",
@@ -280,6 +301,45 @@
       }
     }
   },
+  "phone:legal/RequestScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the adviser need from us, until when, and what did we answer?",
+      "leads": "How far the day is on which it is needed, coral once it is behind, over the lane from asking to that day; once answered, the answer itself",
+      "why": "What is asked and what is answered stand as a pair; what the answer rests on (their reason, the closing that waits) stands on lime with the act, and closing it stands on the answer it follows from."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:legal/ReviewScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is asked of the adviser and by when, or what have they said of it?",
+      "leads": "In how many days the answer is wanted, over the question and the days since it was asked; once answered, their verdict on its colour",
+      "why": "Three white cards became two pieces that hold each other: the question with its day and lane on black, the answer given on lime or read on teal or amber; the button at the foot moved into the lime piece and the versions fold."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AskedPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: a thing that was asked, on black, with its day large, its words, the lane from asking to that day with today on it, and who asked at the foot the next piece holds"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:BesideAnswers": {
     "rethought": {
       "by": "ml4",
@@ -346,6 +406,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DigestFact": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The characters of one version under the moment they were taken, set in the type of the kit; they lie folded, for they are compared once in a dispute and not read"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ForClosing": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "One line that names the closing which waits for this answer and opens it; it stands on lime with the answer to be given, and in the ink of the piece it is on"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HoldLane": {
     "rethought": {
       "by": "ml4",
@@ -401,6 +483,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SaidPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what was said to it as a whole block, teal where it holds, amber where something has to be answered first, lime where whoever asked closes it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SupplyWay": {
     "rethought": {
       "by": "ml4",
@@ -417,6 +510,17 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:legal/TermsPanel": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Both sides of the door stand beside each other, a whole mark for what may be assigned and an open one for what stays closed; the days lead the page and are not said again"
     },
     "seen": {
       "by": "ml4",

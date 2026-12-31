@@ -109,12 +109,13 @@ async function piece(P) {
   const look = 'Look at each thing yourself before you change it; where the judge is wrong, say so in `settled`. '
   // One after another until the list is done, three at the most: whoever stops with a long context names what is still to do.
   const relay = async (what, label) => {
-    let all = null, rest = ''
-    for (let n = 1; n <= 3; n++) {
+    let all = null, rest = '', none = 0
+    for (let n = 1; n <= 7; n++) {
       const said = await agent(`${first}\n${what}${rest}`, { label: `${P.key}: ${label}${n > 1 ? ` ${n}` : ''}`, phase: 'Mend', agentType: maker, effort, schema: BUILT })
       if (!said) return all
       all = { ...said, pages: [...(all?.pages ?? []), ...said.pages], left: [...(all?.left ?? []), ...said.left] }
-      if (said.untouched.length === 0) return all
+      none = said.pages.length === 0 ? none + 1 : 0
+      if (said.untouched.length === 0 || none === 2) return { ...all, left: [...all.left, ...said.untouched] }
       rest = `\n**Somebody began this and stopped before the end.** Still to do, and yours now:\n${list(said.untouched)}\n${said.runs.length > 0 ? `Proofs they handed over and nobody has read: ${said.runs.join(' · ')}\n` : ''}`
     }
     return { ...all, left: [...all.left, ...all.untouched] }
