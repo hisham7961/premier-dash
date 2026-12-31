@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/enterprise/tower_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show daysBetween, howFar;
@@ -53,19 +54,59 @@ class AlertScreen extends StatelessWidget {
       final repository = TowerRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
+        AsyncSection<Json?>(
           key: ValueKey('${subject.desk}$alert'),
           rows: 6,
-          load: () => repository.alert(alert),
-          builder: (context, told) => _Matter(
-            told,
-            act: (act, [said = const {}]) => repository.act(alert, act, said),
-            opens: (link) => legalLink(context, link, auth: auth, filters: filters),
-          ),
+          panel: true,
+          // Closed, or never this reader's: the server does not say which, and asking again changes neither.
+          load: () async {
+            try {
+              return await repository.alert(alert);
+            } on ApiException catch (cause) {
+              if (cause.status == 404) return null;
+              rethrow;
+            }
+          },
+          builder: (context, told) => told == null
+              ? _Gone(
+                  legalLink(
+                    context,
+                    '/enterprise?view=tower.alerts&entity=${subject.companies.single['id']}',
+                    auth: auth,
+                    filters: filters,
+                  ),
+                )
+              : _Matter(
+                  told,
+                  act: (act, [said = const {}]) => repository.act(alert, act, said),
+                  opens: (link) => legalLink(context, link, auth: auth, filters: filters),
+                ),
         ),
       ];
     },
   );
+}
+
+/// Nothing is left to stand here, and the way to what still wants a hand.
+class _Gone extends StatelessWidget {
+  const _Gone(this.way);
+
+  final VoidCallback? way;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      child: Blank(
+        title: strings('enterprise.tower.gone'),
+        sign: Signs.checkCircle,
+        act: way == null
+            ? null
+            : Act(strings('enterprise.tower.toAll'), kind: ActKind.main, onPressed: way),
+      ),
+    );
+  }
 }
 
 /// The matter and how long it has stood, on black; who has it and what may be done, gripping into it on lime; then who

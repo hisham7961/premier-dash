@@ -91,16 +91,14 @@ class _Weights extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (kinds.isEmpty)
-          ?next?.call(null)
-        else if (next != null && Gripping.isFor(context))
+        if (kinds.isNotEmpty && next != null && Gripping.isFor(context))
           Gripping(
-            above: (grip) => _Kinds(kinds, grip: grip),
-            below: next,
+            above: next,
+            below: (grip) => _Kinds(kinds, grip: grip),
           )
         else ...[
-          _Kinds(kinds),
           ?next?.call(null),
+          if (kinds.isNotEmpty) _Kinds(kinds),
         ],
         if (others.isNotEmpty) _others(context, others),
       ],
@@ -126,7 +124,7 @@ class _Weights extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: Headline(strings('legal.approval.changes.title'))),
+            Headline(strings('legal.approval.changes.title')),
             for (final (at, one) in waiting.indexed) ...[
               Text(_named(strings, one), style: FigureSize.head.words(context)),
               SmallWords([
@@ -146,6 +144,7 @@ class _Weights extends StatelessWidget {
                   ),
                 ),
             ],
+            if (grip != null) AboveGrip(grip),
           ],
         ),
       ),
@@ -155,14 +154,14 @@ class _Weights extends StatelessWidget {
   /// Every other score in words, the heaviest of its parts first; what decides which matter comes first stands open.
   Widget _others(BuildContext context, List<Json> others) {
     final strings = Strings.of(context);
-    final same = _sameOf(strings, others);
+    final standing = _standing(strings, others);
     final order = [
       ...others.where((one) => one['key'] == _first),
       ...others.where((one) => one['key'] != _first),
     ];
 
     return RowPanel(
-      foot: SmallWords([?same, strings('enterprise.tower.weightsSay')]),
+      foot: SmallWords([?standing.once, strings('enterprise.tower.weightsSay')]),
       children: [
         for (final one in order)
           FoldRow(
@@ -183,7 +182,7 @@ class _Weights extends StatelessWidget {
                       Bar(_named(strings, part), Decimal.tryParse('${part['weight']}')),
                   ], measure: const Measure(decimals: 0)),
                 ),
-                SmallWords([if (same == null) _standing(strings, one), ..._changes(strings, one)]),
+                SmallWords([...standing.own(one), ..._changes(strings, one)]),
               ],
             ),
           ),
@@ -197,17 +196,31 @@ String _weighed(Strings strings, List<(String, int)> parts) => [
     strings('enterprise.tower.partWeight', {'part': part, 'weight': weight}),
 ].join(strings.isArabic ? '، ' : ', ');
 
-/// From how much of its weights on a score is told, and in which version they stand.
-String _standing(Strings strings, Json one) => [
-  strings('enterprise.tower.version', {'version': one['version']}),
-  strings('enterprise.tower.least', {'percent': isolated('${one['least_coverage']}%')}),
-].join('. ');
+/// In which version the weights stand and from how much of them on a score is told: once for all of [scores] where they
+/// agree on it, and beside each of them where they do not.
+({String? once, List<String> Function(Json one) own}) _standing(
+  Strings strings,
+  List<Json> scores,
+) {
+  final says = [
+    (Json one) => strings('enterprise.tower.version', {'version': one['version']}),
+    (Json one) =>
+        strings('enterprise.tower.least', {'percent': isolated('${one['least_coverage']}%')}),
+  ];
+  final alike = [for (final say in says) scores.map(say).toSet().length == 1];
 
-/// What all of them say alike, which is said once under them.
-String? _sameOf(Strings strings, List<Json> scores) {
-  final said = {for (final one in scores) _standing(strings, one)};
-
-  return said.length == 1 ? said.single : null;
+  return (
+    once: alike.contains(true)
+        ? [
+            for (final (at, say) in says.indexed)
+              if (alike[at]) say(scores.first),
+          ].join('. ')
+        : null,
+    own: (one) => [
+      for (final (at, say) in says.indexed)
+        if (!alike[at]) say(one),
+    ],
+  );
 }
 
 List<String> _changes(Strings strings, Json one) => [
@@ -291,7 +304,6 @@ class _KindsState extends State<_Kinds> {
   @override
   Widget build(BuildContext context) => Tile(
     rank: Rank.lead,
-    title: Strings.of(context)('enterprise.tower.kinds'),
     grip: widget.grip,
     child: Builder(builder: _within),
   );
@@ -314,15 +326,16 @@ class _KindsState extends State<_Kinds> {
           if (part['key'] == key)
             (hue: (hues) => hueOfPart(at, hues), weight: _weightOf(part), name: areas[key]!),
     ];
-    final same = _sameOf(strings, widget.kinds);
+    final standing = _standing(strings, widget.kinds);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.four,
       children: [
+        BesideGrip(widget.grip, child: Headline(strings('enterprise.tower.kinds'))),
         Drawing(
           says: strings('enterprise.tower.kinds'),
-          readout: same == null ? null : SmallWords([same]),
+          readout: standing.once == null ? null : SmallWords([standing.once!]),
           rows: [
             for (final kind in widget.kinds)
               (
@@ -365,15 +378,14 @@ class _KindsState extends State<_Kinds> {
                       held: _held,
                       onHold: (name) => setState(() => _held = _held == name ? null : name),
                     ),
-                    if (same == null) SmallWords([_standing(strings, kind)]),
-                    if (_changes(strings, kind) case final changes when changes.isNotEmpty)
-                      SmallWords(changes),
+                    if ([...standing.own(kind), ..._changes(strings, kind)] case final own
+                        when own.isNotEmpty)
+                      SmallWords(own),
                   ],
                 ),
             ],
           ),
         ),
-        if (widget.grip case final grip?) AboveGrip(grip),
       ],
     );
   }
