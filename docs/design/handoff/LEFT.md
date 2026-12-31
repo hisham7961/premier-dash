@@ -207,6 +207,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
 - Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
 - The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
+- The web, `SalesPage.vue:149`: the open quotations are counted with those already sent, and the press leads to the drafts alone (`/orders?state=draft`, the lens "Quotations" of the register). It says so with the words `mb0` gives the same press in the app, once these are joined.
+- A bare `Text` in the head of a page of the app puts the full stop of a Latin name in front in Arabic; `ScreenTitle` keeps its direction (`mw0`).
 
 ## Register
 
