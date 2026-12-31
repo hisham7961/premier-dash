@@ -43,7 +43,7 @@ a page") and `BRIEF.md`:
 | `ms0` the front rooms of the strategy, in the app | 28 | twenty-four have passed, four go back; `open/ms0.patch` |
 | `ml2` rules, sources and what would happen if, in the app | 29 | twenty have passed, nine go back; `open/ml2.patch` |
 | `ml3` borders and industries, in the app | 30 | two parts of four are built, the third lies in `open/ml3.patch` |
-| `mb0` `mc0` `ml0` `ml1` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
+| `mc0` `mc1` `ms2` `ms3` `mn0` `mn2` | | not begun on 31 December, 20:15; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
 | `rl0` what is left of the law | | workspace, risks and officer are built; the second part had begun |
 | `rh0` `rs0` `rw0` `rn0` `rp0` what is left of each other centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rs0` can begin, `rh0` once `dp0` is closed |
 
@@ -60,7 +60,7 @@ made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name i
 it is there.
 
 **What to do next, in this order**
-1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most eight at once. `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
+1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most twelve at once over all machines (`SECOND.md`). `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
 2. Run the whole pipeline again after a wave and mend what it names:
    `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
 3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.

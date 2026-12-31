@@ -51,6 +51,42 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ProjectScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Where does this project stand, what does it want from me, and who does what?",
+      "leads": "Its state in the largest words over its own way, on lime where the next word is the reader's",
+      "why": "Name, state, steps and chief stood in a grey card; now the state leads and the question or the parts grip into it. The joined result shows its answer and folds what that rests on, what was asked is a quotation over pairs, and versions and events fold into one piece"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:ProjectsScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What did we ask for, how far is each, and which one comes first?",
+      "leads": "How many projects stand at each place of the way, a disc a project on the line from plan to decision, with the first of them gripping into it",
+      "why": "The states were chips on tall rows and a filter; now they are the drawing that leads and a press on one narrows the rows. The first project tells why it is first, each other row carries its own way with its parts, and the kind of person is said by the face"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ProjectsAlong": {
+        "words": "The counts of the server as discs over their places; in large letters a line for each place",
+        "looked": "mw2, drawn on /workforce/projects open and over, and pressed in workforce_chief_test"
+      },
+      "phonepart:ProjectWay": {
+        "words": "One project on the way: whole as far as it has come, its parts between approval and decision, hatched where left out",
+        "looked": "mw2, drawn on /workforce/projects and on the projects 3, 4, 5 and 8"
+      }
+    }
+  },
   "phone:workforce/cost/BudgetsScreen": {
     "rethought": {
       "by": "mw2",
@@ -123,6 +159,53 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PlanShown": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Who does what comes before what was understood unless that can be corrected; understood and terms fold, with purpose and cost said on their lines"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:PlanSteps": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The parts were numbered rows with a chip and a person under each; now they are one thread of faces, whole past what is done, hatched where nobody stands"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ProjectWay": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The same line in a row, on the first project and on the page of one, so that a place is known again"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:QuestionHere": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The one question stands on lime and grips into the state it holds up, with its answer and the button under it"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phonepart:SpentParts": {
     "rethought": {
       "by": "mw2",
@@ -144,5 +227,17 @@
       "by": "mw2",
       "on": "2026-12-31"
     }
+  },
+  "phonepart:WhereItStands": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "State, way, cost of a yes, and the decision with what came of it in one piece, in the hue of where the project stands"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
   }
 }

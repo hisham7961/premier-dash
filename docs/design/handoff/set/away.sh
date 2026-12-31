@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # away.sh "PAGES" — proves pages on GitHub's machines over what the design branch is there now, and brings back what came out.
-#   away.sh "sales phone/sales"    dispatches, waits, fetches
+#   away.sh "sales phone/sales"    dispatches, waits, fetches. WINDOWS=first presses through the first window alone, without a picture
 #   away.sh --run RUNID            only waits for a run that goes on already, and fetches
 # Into /tmp/premier-v4/tmp/design/away/ : before[-phone]/{says,held,pictures}, after-design[-phone]/CENTER/{says,held,pictures}, found/PART/ (whole.md, faults.md, clothes.md, sheets)
 # at.txt says which commit was opened and when. A piece holds its own pages against the release before with
@@ -9,7 +9,7 @@ set -uo pipefail
 R=repos/hisham7961/premier-dash; REF=claude/optimistic-ramanujan-uwm3kg; A=/tmp/premier-v4/tmp/design/away; mkdir -p $A
 if [ "$1" = --run ]; then run=$2; else
   since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$1" || exit 2
+  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$1" -f "inputs[windows]=${WINDOWS:-all}" || exit 2
   for i in $(seq 20); do sleep 6; run=$(gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=5" --jq "[.workflow_runs[]|select(.created_at>=\"$since\")][0].id // empty"); [ -n "$run" ] && break; done
 fi
 echo "run $run"

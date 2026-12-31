@@ -75,6 +75,7 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
       child: EntryRow(
         name: strings('legal.products.tabs.parties'),
+        about: strings('legal.products.parties.subtitle'),
         goesOn: true,
         onTap: () => openAndReturn(context, ProductMakersScreen(auth: auth, filters: filters)),
       ),

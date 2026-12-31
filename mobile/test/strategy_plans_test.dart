@@ -791,6 +791,60 @@ void main() {
     });
   });
 
+  group('what a plan is asked for is sent once', () {
+    // Named by the version it is about, or by the plan where the act is of all its versions.
+    for (final (label, address, may, body) in [
+      ('Take it back', 'versions/2/withdraw', const {'withdraw': true}, null),
+      ('End the plan', 'end', const <String, bool>{}, const {'because': 'Another way'}),
+    ]) {
+      testWidgets(label, (tester) async {
+        final name = address == 'end' ? 'plans-1' : 'plans-one-waiting';
+        final version = _of(_of(centerAnswer(name)['data'])['version']);
+        final asked = _plan(name, {
+          'may': {..._of(version['may']), ...may},
+        });
+        final screen = await _open(
+          tester,
+          'strategy.plan',
+          at: {'plan': '1', if (address != 'end') 'version': '2'},
+          answers: {'$_at/plans/1': asked, 'POST $_at/plans/1/$address': asked},
+        );
+        if (find.text(label).evaluate().isEmpty) await screen.tap('Actions');
+        await screen.tap(label);
+        if (address == 'end') await screen.enter('Reason', 'Another way');
+        await tester.tap(find.widgetWithText(FilledButton, label).last);
+        await screen.settle();
+        expect(_sent(screen).single.path, endsWith('plans/1/$address'));
+        if (body != null) expect(_sent(screen).single.body, body);
+      });
+    }
+
+    testWidgets('Hand in for approval', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: const {'plan': '2'},
+        answers: {'POST $_at/plans/2/versions/1/submit': centerAnswer('plans-2')},
+      );
+      await screen.tap('Hand in for approval');
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand in for approval').last);
+      await screen.settle();
+      final revision = _of(_of(centerAnswer('plans-2')['data'])['version'])['revision'];
+      expect(_sent(screen).single.body, {'revision': revision});
+    });
+
+    testWidgets('Look now', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: const {'plan': '1', 'tab': 'reviews'},
+        answers: {'POST $_at/plans/1/reviews': centerAnswer('plans-one-reviews')},
+      );
+      await screen.tap('Look now');
+      expect(_sent(screen).single.path, endsWith('plans/1/reviews'));
+    });
+  });
+
   testWidgets('what hangs on a plan is taken off, and what is withheld says so', (tester) async {
     final links = _of(centerAnswer('plans-one-links')['data']);
     final screen = await _open(

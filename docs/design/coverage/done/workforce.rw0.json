@@ -1,0 +1,57 @@
+{
+  "part:marks/DotLine": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Each version of the office had its desks in words alone; a dot for each on one measure makes the list the drawing of how the office grew, with what a version added lit"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/cost/CallsOfMonth": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The calls of a month were a table by date. They stand on their days now, as high as what they came to, hatched without a bill, and light their rows below"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/ReviewList": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "Reviews are parted by what is still to be done; why they are reviewed and what was said stood in every row and is said once under each part"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/ReviewRow": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The work leads the row and the person it waits for ends it; that it waits for the reader is the only thing written stronger"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/quality/WayOfResult": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The checks are dots that can be counted and only the one that holds with a remark is written out; those that hold or do not apply are folded with their number"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  }
+}
