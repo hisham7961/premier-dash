@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 177 | 893 | 655 |
+| Ruled paper (`paper`) | 176 | 893 | 655 |
 | A flow in bands (`flow`) | 52 | 1571 | 1089 |
 | A heading that states the finding (`finding`) | 85 | 150 | 111 |
-| Any of the three | 314 | 1767 of 3817 | 1218 |
+| Any of the three | 313 | 1767 of 3817 | 1218 |
 
 ## Where mending reaches furthest
 
@@ -850,7 +850,7 @@ Built of the new parts, and not finished:
 - `phone:OpportunityScreen`: paper ×1, flow ×4; first kit/rows.dart:167
 - `phone:strategy/chances/PaperScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:PipelineScreen`: paper ×1, flow ×2; first kit/rows.dart:167
-- `phone:strategy/cso/OfficerScreen`: paper ×2, flow ×2; first screens/strategy/cso/officer_mandate.dart:420
+- `phone:strategy/cso/OfficerScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:strategy/cso/WorkspaceScreen`: paper ×1; first kit/rows.dart:167
 - `phone:strategy/fetch/SiteScreen`: paper ×1; first kit/rows.dart:167
 - `phone:ReadPageScreen`: paper ×1, flow ×2; first kit/rows.dart:167
