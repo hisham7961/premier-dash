@@ -90,6 +90,14 @@ test('a name that was changed on purpose is no loss, and one that was not is', (
     assert.equal(lost(explained(compared(page(), after), 'budgets', [{ page: 'cash-flow', what: 'Plan an amount', why: 'it is part of the bar of acts now' }]).open), 1);
 });
 
+test('a sentence that was given another name on one page is still said where it stands as it was', () => {
+    const says = (...lines) => ({ ...page(), things: lines.map((n) => ({ kind: 'word', part: 'page', in: '', n })), presses: [] });
+    const renamed = [{ before: 'Only one of these can be charged', after: 'Fines that exclude each other' }];
+    assert.equal(lost(compared(says('Only one of these can be charged'), says('Only one of these can be charged'), { renamed })), 0);
+    assert.equal(lost(compared(says('Only one of these can be charged'), says('Fines that exclude each other'), { renamed })), 0);
+    assert.deepEqual(kindsOf(compared(says('Only one of these can be charged'), says('Nothing is known'), { renamed })), ['word']);
+});
+
 test('a reason that names the press holds for what that press brought, and for nothing else', () => {
     const found = { gone: [{ kind: 'word', what: 'Decisions', by: ['Search the center'] }, { kind: 'word', what: 'Decisions' }, { kind: 'word', what: 'Decisions', by: ['Filters'] }] };
     const { open, told } = explained(found, 'legal', [{ page: 'legal', what: '^Decisions$', after: '^Search the center$', why: 'the records are found by the same search under the names of their registers' }]);

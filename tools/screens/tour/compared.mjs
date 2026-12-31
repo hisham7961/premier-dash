@@ -169,7 +169,8 @@ export function compared(before, after, { renamed = [], around: round = [], form
     for (const { one } of count(mine.filter(({ kind }) => kind === 'word' || kind === 'note'), ({ n }) => flat(n)).values()) {
         const words = name(one.n);
         if (!/\p{L}{2}/u.test(words)) continue;
-        const now = isSaid(words, there);
+        // What was given another name on one page may well stand on another as it was.
+        const now = isSaid(words, there) ?? (words === flat(one.n) ? null : isSaid(flat(one.n), there));
         if (now) lies(one, now); else gone(one, cut(one.n, 160));
     }
 

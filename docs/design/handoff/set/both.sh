@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # both.sh KEY CENTER '^(PAGES)$' : is anything of these pages of the app lost? Both releases are walked beside each other on this machine, each thing pressed, each form empty and filled in;
-# then it says what no reason of wt/KEY explains (still.mjs) and which saves no press sends any more (writes.mjs). Some 40 seconds a page and release, nothing waits for GitHub.
+# then it says what no reason of wt/KEY explains (still.mjs) and which saves no press sends any more (writes.mjs). One to five minutes a page and release, as busy as the machine is; nothing waits for GitHub.
 # The release before is walked once for each page and kept (tmp/here/before-phone); the app of wt/KEY as it stands now, each time. In Arabic, as the owner, on a phone: the other
 # windows and readers are looked at by the proof of all pages at the end. These answers and those of GitHub have days of two worlds and are never laid together.
 # In the background, and one at a time on a machine: 2 walk at once (WORKERS).

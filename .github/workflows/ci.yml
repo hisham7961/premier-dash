@@ -1326,7 +1326,7 @@ jobs:
       # How that release was taken down: `hashFiles` of tools/screens/{proof,tour}/**, tour*.mjs and mobile/test/live_*.dart
       # when it was. A tour that only finds more leaves the name as it is: more that was said before can take nothing from
       # the pages of today. One that would say less of that release, or say it in other words, gives a new name.
-      TAKEN_DOWN: ${{ matrix.phone && 'bc469796b96aec8fe9b1b368ed6bf854f0c3c439ee0eb56eabc4886367f82132' || 'ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3' }}
+      TAKEN_DOWN: ${{ matrix.phone && 'dc0a52792eb961e20fe2dec514f8cb560efd7d3f014f8f5ae3a387cd31d36437' || 'ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3' }}
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: premier
