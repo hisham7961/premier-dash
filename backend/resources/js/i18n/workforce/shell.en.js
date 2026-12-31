@@ -45,11 +45,15 @@ export default {
         dropped: 'The view was deleted.',
         kept: 'The view was saved.',
         note: 'A view keeps the page, the office and what it is narrowed to. Only you see it.',
+        part: 'Part of the office',
+        now: 'Shown now',
         gone: 'Its page is not open to you now',
     },
     held: {
-        paused: 'This office is paused. No work begins until it goes on again, and everything already done can be read.',
-        stopped: 'This office was stopped. Work under way was ended, nothing begins, and everything already done can be read.',
+        pausedName: 'This office is paused',
+        stoppedName: 'This office was stopped',
+        paused: 'No work begins until it goes on again, and everything already done can be read.',
+        stopped: 'Work under way was ended, nothing begins, and everything already done can be read.',
         way: 'Open emergency control',
     },
     closed: {

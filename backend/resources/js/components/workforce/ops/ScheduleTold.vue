@@ -91,6 +91,8 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
 .said__none { font-size: var(--type-3); color: var(--text-2); }
 /* Time runs from left to right in both languages. */
 .said__times { display: flex; align-items: end; gap: var(--space-1); margin: 0; padding: 0; list-style: none; direction: ltr; }
+/* A few of them stand where the reading begins. */
+html[dir='rtl'] .said__times { justify-content: flex-end; }
 .said__times > li { flex: 1 1 0; min-inline-size: 0; max-inline-size: 96px; }
 .said__mark { display: grid; grid-template-rows: 112px auto 18px; justify-items: center; inline-size: 100%; padding: var(--space-1) 0; border: 0; border-radius: var(--corner-small); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); }
 button.said__mark { cursor: pointer; }
