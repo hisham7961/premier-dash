@@ -420,7 +420,10 @@ class NearestLimit extends StatelessWidget {
             Text(
               limit['state'] == 'used_up'
                   ? t('overWord')
-                  : t('leftWord', {'amount': limitSaid(context, limit, limit['left'])}),
+                  // The amount and its currency stay on one line, in large letters too.
+                  : t('leftWord', {
+                      'amount': limitSaid(context, limit, limit['left']).replaceAll(' ', '\u00a0'),
+                    }),
               style: FigureSize.high.words(context),
             ),
             LimitBar(
