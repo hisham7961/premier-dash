@@ -124,6 +124,16 @@
       "page": "^workforce\\.quality$",
       "what": "\"name\":\"Written by the tour to be compared\"",
       "why": "The star beside the search keeps the view of this page. It was pressed there in the English window and in the narrow ones; in this one window the tour was at another address by then."
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "\"(العروض المحفوظة|Saved views)\" \\(button\\)",
+      "why": "The star at the end of the row of pages is this button, with the same name for a reader who hears the page. It was found there by hand at 1440 in Arabic."
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "\"(المكتب|Office)\" \\(choice\\)",
+      "why": "The office is chosen in the bar at the top of every page of the center. By hand at 1440 in Arabic the field stands there with the same office chosen."
     }
   ]
 }

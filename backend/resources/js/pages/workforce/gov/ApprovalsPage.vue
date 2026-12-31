@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ApprovalRow from '../../../components/workforce/shared/ApprovalRow.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
+import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MoneyText from '../../../components/MoneyText.vue';
@@ -26,14 +27,14 @@ import WaitingByCenter from '../../../components/workforce/gov/WaitingByCenter.v
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asRow } from '../../../lib/workforce/gov.js';
-import { formatDateTime } from '../../../lib/format.js';
+import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const router = useRouter();
 const word = (key, values) => t(`workforce.gov.approvals.${key}`, values);
 
@@ -52,6 +53,9 @@ const inTurn = computed(() => waits.value.slice(0, 5).map((one) => {
 const first = computed(() => inTurn.value.slice(0, 1));
 /** Whoever has answered the first goes on with these; the list under them begins with the newest. */
 const after = computed(() => inTurn.value.slice(1));
+/** All that wait behind those, which the list under them would show only among everything that was ever asked. */
+const later = computed(() => waits.value.slice(5));
+const since = computed(() => word('oldest', { day: formatDate(later.value.map(({ asked_at: at }) => at).filter(Boolean).sort()[0], locale.value) }));
 /** What a row says of a request, said of the first one as well. */
 const known = ({ on_behalf_of: behalf, asked_at: asked, risk }) => [
     behalf && t('workforce.parts.approval.behalf', { name: asWritten(behalf) }),
@@ -67,19 +71,22 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.approvals')" :subtitle="word('subtitle')">
     <WorkforceRegion :title="word('mine')" plain quiet :resource="mine" :rows="3">
-      <Gripping v-if="waits.length > 1" form="step" stacked>
-        <template #lead="{ grips }"><WaitingByCenter :waits="waits" :total="mine.data.value.meta.total" :grips="grips" /></template>
-        <template #beside="{ grips }">
-          <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')" :grips="grips">
-            <template #first="{ item }">
-              <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
-              <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
-            </template>
-            <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
-          </NeedsYou>
-        </template>
-        <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
-      </Gripping>
+      <template v-if="waits.length > 1">
+        <Gripping form="step" stacked>
+          <template #lead="{ grips }"><WaitingByCenter :waits="waits" :total="mine.data.value.meta.total" :grips="grips" /></template>
+          <template #beside="{ grips }">
+            <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')" :grips="grips">
+              <template #first="{ item }">
+                <p v-if="item.row.amount != null" class="first__amount"><MoneyText :value="item.row.amount" :currency="item.row.currency" /></p>
+                <p v-for="one in known(item.row)" :key="one" class="first__known">{{ isolateFigures(one) }}</p>
+              </template>
+              <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
+            </NeedsYou>
+          </template>
+          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
+        </Gripping>
+        <FoldedPart v-if="later.length > 0" class="later" :label="tn('workforce.gov.approvals.beyond', later.length)" :says="since"><LineRows :label="word('mine')"><ApprovalRow v-for="one in later" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows></FoldedPart>
+      </template>
       <!-- With nothing to stand beside it, that nothing waits is a line and no piece. -->
       <p v-else-if="first.length === 0" class="rests"><UiIcon name="done" :size="18" />{{ word('mineNone') }}</p>
       <template v-else>
@@ -112,6 +119,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 <style scoped>
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .first__amount { font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+.later { margin-block-start: var(--space-2); }
 .none { background: none; }
 .rests { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); color: var(--text-2); }
 </style>
