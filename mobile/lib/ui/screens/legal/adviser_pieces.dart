@@ -13,9 +13,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/said.dart' show byItsNumber;
-import '../../kit/signs.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -25,7 +23,6 @@ import 'compliance_pieces.dart';
 import 'form_asks.dart' show today;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
-import '../../kit/sheet.dart' show openBareSheet;
 
 EngagementsRepository engagementsOf(Desk desk) => EngagementsRepository(desk.auth.api, desk.listed);
 RoomsRepository roomsOf(Desk desk) => RoomsRepository(desk.auth.api, desk.listed);
@@ -633,55 +630,57 @@ class _LinkOnceState extends State<LinkOnce> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+    return SheetFrame(
+      title: widget.title,
+      isHeld: true,
+      acts: [
+        Act(
+          strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close'),
+          kind: ActKind.plain,
+          harms: _warned && !_copied,
+          onPressed: _leave,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          Text(widget.title, style: theme.textTheme.titleLarge),
-          for (final line in widget.lines) ...[
-            const SizedBox(height: 6),
-            ProseText(line, style: theme.textTheme.bodyMedium),
-          ],
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.shades.up,
-              borderRadius: BorderRadius.circular(Corner.inner),
-            ),
-            // An address reads left to right whichever way the page runs.
-            child: SelectableText(
-              widget.link,
-              textDirection: TextDirection.ltr,
-              style: theme.textTheme.bodyMedium,
+          // The link is what the sheet is for, so it leads with the act that keeps it.
+          Tile(
+            rank: Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  // An address reads left to right whichever way the page runs.
+                  SelectableText(
+                    widget.link,
+                    textDirection: TextDirection.ltr,
+                    style: context.type.titleMedium,
+                  ),
+                  Semantics(
+                    liveRegion: _copied,
+                    child: Act(
+                      strings(_copied ? 'app.copied' : 'legal.link.copy'),
+                      kind: ActKind.main,
+                      sign: _copied ? Signs.check : Signs.copy,
+                      isWide: true,
+                      onPressed: _copy,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          if (widget.beside case final beside?) ...[beside, const SizedBox(height: 14)],
-          if (_warned && !_copied) ...[
+          if (_warned && !_copied)
             Semantics(
               liveRegion: true,
-              child: NoteBox(tone: Urgency.warning, lines: [strings('legal.link.uncopied')]),
+              child: NewsMark(strings('legal.link.uncopied'), news: News.watch),
             ),
-            const SizedBox(height: 14),
-          ],
-          FilledButton.icon(
-            onPressed: _copy,
-            icon: Icon(_copied ? Signs.check : Signs.copy, size: 18),
-            label: Semantics(
-              liveRegion: _copied,
-              child: Text(strings(_copied ? 'app.copied' : 'legal.link.copy')),
-            ),
-          ),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: _leave,
-            child: Text(strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close')),
-          ),
+          ?widget.beside,
+          for (final line in widget.lines) ProseText(line, style: context.type.bodyMedium),
         ],
       ),
     );
