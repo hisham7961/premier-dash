@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 178 | 887 | 653 |
+| Ruled paper (`paper`) | 178 | 888 | 654 |
 | A flow in bands (`flow`) | 52 | 1573 | 1092 |
 | A heading that states the finding (`finding`) | 85 | 151 | 112 |
-| Any of the three | 315 | 1767 of 3822 | 1221 |
+| Any of the three | 315 | 1768 of 3820 | 1222 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (489 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (489 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (321 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (322 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -995,7 +995,7 @@ Built of the new parts, and not finished:
 
 And 33 that wait for their redesign.
 
-## AI workforce and virtual office (147 of 304 lines)
+## AI workforce and virtual office (148 of 302 lines)
 
 Built of the new parts, and not finished:
 
@@ -1081,6 +1081,7 @@ Built of the new parts, and not finished:
 - `phone:workforce/office/VersionsScreen`: paper ×1; first kit/rows.dart:167
 - `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:DayScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:SchedulesScreen`: paper ×1; first kit/rows.dart:167
 - `phone:workforce/ops/TowerScreen`: paper ×2; first kit/rows.dart:167
 - `phone:EmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:167
