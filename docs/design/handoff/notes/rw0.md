@@ -17,13 +17,16 @@ What stands:
 - `performance`: on a desk `quality/FellShort` leads, each employee with only the measures that are not whole and the others as faces under them; the whole table is folded under it (`MeasuresOfAll`, before those of whom nothing was counted: a test reads that order). In a hand the list with every employee leads as before. `asCell` (`lib/workforce/quality.js`) says how one measure is drawn, for both.
 - `performance.item`: what there is none of is one paragraph under the facts.
 - `exercises`: question and answer face to face, the act in the bar (in a hand at the end of the list while a draft waits), what has to be known one piece. `feedback`: the result stands on the orchid piece, the four things a remark can become are pressed on the lime and open the answer with that chosen.
-- `settings`: two doors a row in a hand (`gov/OfficeDoors`). `costs.lines`, `costs.budgets` and the dialogs approve and set a budget were looked at and stand unchanged.
+- `settings`: two doors a row in a hand (`gov/OfficeDoors`).
+- `costs.lines`: the calls stand under their days (`cost/DaysOfCalls`), a row says the hour alone; day and hour are of the office's clock (`period.zone`, `formatTime` takes a zone). A month with nothing in it offers the one before; a choice that finds nothing says so of the choice. On the first days of a real month look at `?month=` of the one before.
+- `costs.budgets`: Change opens with the new amount, over it whose budget it is and what is left; whose it is waits in the rest (`rest: 'held'` of `FormFields`, for an answer that is known and named and opens nothing). In a hand Set a budget stands at the end while one waits. `LimitsDrawn` turns the word Today over the bar in the first fifth of a month.
+- `FilterBar`: its box opens under its button, from the end where the button stands in the second half of a wide bar.
 
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
 What is left:
 - RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
-- RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Listed once with `left.py workforce-d5fb164b`, no reason written yet: approvals (the pages of the list in a hand), people (the views and the office in the bar), quality.item and results.item (figures told fewer times). Its one fault is on skills: the box of the further filters lies over the tabs while it is open.
+- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item and «مسح الكل» on people after the office was chosen.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
 - Not begun: what the frame takes at 390, and the pages named in the hand-in.
