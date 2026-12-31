@@ -37,7 +37,7 @@ const fresh = computed(() => allFresh(props.rows));
 const lines = computed(() => [
     t('legal.monitoring.ofAll', { n: formatNumber(props.rows.length, { locale: locale.value }) }),
     fresh.value && t('legal.monitoring.allNew'),
-    ...['unfinished', 'blind', 'never'].filter((key) => sums.value[key] > 0).map((key) => tn(`legal.monitoring.${key}`, sums.value[key])),
+    ...(isFirst.value ? [] : ['unfinished', 'blind', 'never']).filter((key) => sums.value[key] > 0).map((key) => tn(`legal.monitoring.${key}`, sums.value[key])),
     t(props.meta.paid_research ? 'legal.monitoring.researchOn' : 'legal.monitoring.researchOff'),
 ].filter(Boolean).map(isolateFigures));
 
@@ -65,7 +65,7 @@ const toRead = computed(() => all.value.filter((row) => row.look in RANK || row.
 const inOrder = computed(() => all.value.filter((row) => row.look === 'nothing' && !row.blind));
 const never = computed(() => all.value.filter((row) => row.look === 'never'));
 
-/** Nothing has been looked at: the days of the first looks are what there is to say. */
+/** Nothing has been looked at: how many wait for their first look and on which days. "0 found" over what nobody read would sound as if all were well. */
 const isFirst = computed(() => never.value.length === all.value.length);
 
 const looked = computed(() => [...new Set(all.value.filter(({ last }) => last).map(({ last }) => day(last.started_at)))]);
@@ -97,9 +97,9 @@ const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ ne
 <template>
   <Gripping form="step" :wide="7">
     <template #lead="{ grips }">
-      <Tile rank="lead" :title="t('legal.monitoring.found')" :period="looked.length === 1 ? isolateFigures(t('legal.monitoring.lastLook', { date: looked[0] })) : null" :wide="12" :grips="grips">
+      <Tile rank="lead" :title="t(isFirst ? 'legal.monitoring.notYet' : 'legal.monitoring.found')" :period="looked.length === 1 ? isolateFigures(t('legal.monitoring.lastLook', { date: looked[0] })) : null" :wide="12" :grips="grips">
         <div class="told">
-          <p class="count"><FigureText class="big" :metric="counted(sums.found)" kind="count" /></p>
+          <p class="count"><FigureText class="big" :metric="counted(isFirst ? never.length : sums.found)" kind="count" /></p>
           <ul class="lines"><li v-for="line in lines" :key="line">{{ line }}</li></ul>
         </div>
         <ul v-if="toRead.length > 0" class="found" :aria-label="t('legal.monitoring.result')">
@@ -110,10 +110,7 @@ const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ ne
         </ul>
         <HoldsLine v-for="one in calm" :key="one.on" :word="one.word" :items="one.items" :counted="looked.length === 1" />
         <HoldsLine v-if="!isFirst" :word="t('legal.monitoring.notYet')" :items="never" icon="calendar" :hue="null" />
-        <template v-else>
-          <p class="none">{{ t('legal.monitoring.notYet') }}</p>
-          <NextLooks v-model:near="near" :days="next" />
-        </template>
+        <NextLooks v-else leads v-model:near="near" :days="next" />
       </Tile>
     </template>
     <template #beside="{ grips }">
@@ -145,7 +142,6 @@ const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ ne
 .name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; text-underline-offset: 4px; }
 @container (min-width: 480px) { .found li { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); } }
-.none { margin: 0 0 var(--space-5); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .often { margin: auto 0 0; font-size: var(--type-1); }
 .often a, .also a { color: inherit; text-underline-offset: 4px; }
 .also { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }

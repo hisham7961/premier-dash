@@ -83,7 +83,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
-- Three reasons of `known/legal.dl2.json` (`jurisdiction`, `monitoring`, `governance`) still say `"what": "."`: each names the press after which it holds, and wants the lines a proof of these three names once it is taken out (`still.mjs`).
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
 - Of what `rl0.tsv` (run 52982148812) names, these stay as they are: long tables and lists of one narrow column (`filings/forms/3`, `filings/taxonomies/1`, `industries`), the one line of a company without dates or credits on its band (`controls`, `technology`, `tax-ledger/credits`, `other-taxes/withholding`), and pieces under half (`calendar`, `products/recalls`, `guardrails/decisions/70`). The others were mended.
 

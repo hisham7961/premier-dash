@@ -19,6 +19,11 @@
       "page": "^legal\\.closing\\.period$",
       "what": "^\"الشركات المعروضة: كل الشركات\" is ",
       "why": "The choice of companies in the bar of the frame is called by its choice; the frame gives it that name on every page."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(أقرب إقرار|Next filing)\"",
+      "why": "The next filing has a piece of its own beside the lead, with its day and its name, whenever nothing waits for the reader and nothing holds the period up; it was said a second time among the facts under it."
     }
   ]
 }
