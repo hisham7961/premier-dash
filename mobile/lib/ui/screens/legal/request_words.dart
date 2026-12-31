@@ -93,3 +93,100 @@ List<String> requestHistory(Strings strings, Json row, {DateTime? now}) {
         ),
   ];
 }
+
+/// What a request comes to, put in the order somebody decides it in. The server sends its lines with nothing
+/// but their labels, so a label that is not known here stands among the facts and is never folded.
+typedef Decided = ({
+  /// The matter itself, and whom it is for.
+  Json? what,
+  Json? whose,
+  Json? amount,
+
+  /// The days it is about.
+  Json? over,
+
+  /// What becomes of it once it is approved.
+  List<Json> becomes,
+
+  /// The words whoever asked gave for it.
+  List<Json> why,
+  List<Json> facts,
+
+  /// What only tells this request from another of its kind.
+  List<Json> usual,
+});
+
+const _whose = {'For', 'Company'};
+const _why = {'Reason given', 'Purpose'};
+const _becomes = {'Close it as', 'To be replaced with', 'Conclusion', 'It would show', 'Goes to'};
+const _usual = {'Version', 'Language', 'Currency', 'Place', 'Record', 'Their reference'};
+
+Decided decidedOf(List<Json> lines) {
+  bool isOf(Json line, Set<String> labels) => labels.contains(mapOrNull(line['label'])?['en']);
+  final what = lines.firstOrNull;
+  final rest = lines.skip(1).toList();
+  Json? taken(bool Function(Json line) isIt) {
+    final at = rest.indexWhere(isIt);
+    return at < 0 ? null : rest.removeAt(at);
+  }
+
+  List<Json> all(Set<String> labels) {
+    final these = [
+      for (final line in rest)
+        if (isOf(line, labels)) line,
+    ];
+    rest.removeWhere(these.contains);
+    return these;
+  }
+
+  final whose = taken((line) => isOf(line, _whose));
+  final amount = taken((line) => line['kind'] == 'money');
+  final over = taken((line) => line['kind'] == 'days');
+  final becomes = all(_becomes);
+  final why = all(_why);
+  final usual = all(_usual);
+
+  return (
+    what: what,
+    whose: whose,
+    amount: amount,
+    over: over,
+    becomes: becomes,
+    why: why,
+    // One line alone wants no fold.
+    facts: [...rest, if (usual.length == 1) ...usual],
+    usual: usual.length == 1 ? const [] : usual,
+  );
+}
+
+/// The label of a line, or what it says, in the language of the reader.
+String wordsOfLine(Strings strings, Object? words) =>
+    '${mapOrNull(words)?[strings.isArabic ? 'ar' : 'en'] ?? ''}';
+
+/// What a line of a request says, in one run. Null for a list, which is several.
+String? lineInWords(Strings strings, Json line) {
+  final formats = Formats(strings.locale.languageCode);
+  String day(Object? on) => isolated(formats.date('$on'));
+
+  return switch (line['kind']) {
+    'money' => figureRun(
+      formats.money(
+        Decimal.tryParse('${line['amount']}'),
+        decimals: (line['decimals'] as num?)?.toInt() ?? 3,
+      ),
+      currency: '${line['currency']}',
+    ),
+    'count' => formats.count(line['count'] as num?),
+    'day' => day(line['on']),
+    'days' => switch ((line['from'], line['to'])) {
+      (final from?, final to?) => strings('legal.record.heldBetween', {
+        'from': day(from),
+        'to': day(to),
+      }),
+      (final from?, _) => strings('legal.approval.withNoEnd', {'from': day(from)}),
+      (_, final to) => strings('legal.record.heldUntil', {'on': day(to)}),
+    },
+    'list' => null,
+    _ => wordsOfLine(strings, line['text']),
+  };
+}
