@@ -12791,6 +12791,7 @@
         "legal.crossBorder.kinds.inBooks",
         "legal.crossBorder.kinds.lead",
         "legal.crossBorder.kinds.noText",
+        "legal.crossBorder.kinds.noProducts",
         "legal.crossBorder.kinds.none",
         "legal.crossBorder.kinds.note",
         "legal.crossBorder.kinds.restsOn",

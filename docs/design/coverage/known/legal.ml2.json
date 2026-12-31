@@ -821,6 +821,44 @@
       "page": "^EntitiesScreen$",
       "what": "^GET /legal/obligations/matrix\\?companies\\[\\]=1,",
       "why": "Only the page What applies asks this. The pages of the centre are opened from the pill at the head of the page of the companies, by the same names, where the release before had them as chips in a row."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(القالب|لا يوجد قالب معتمد لهذا النوع من العقود\\..*|إن تركته فارغاً أخذت اسم العقد.*)$|^\"(العقد في السجل .*|القالب|بدء المسودة)\" \\(button\\)$",
+      "after": "^صياغة عقد",
+      "why": "The same sheet opens from Draft a contract on the entry of a contract: the contract, its template, the line that no template of this kind is approved, and Begin the draft. Pressed by hand on record 12 of company 1; the walk had stopped there after seven presses. What the name becomes when it is left empty stands under its field, in What can be added later."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^GET /legal/entities/1/documents/[34](/download)?\\?",
+      "why": "The papers of an entry lie under the line Evidence, which says how many there are and opens on them. Download stands beside each there and asks for this very paper; opened by hand on records 3 and 1 of company 1."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(بدء خطوات|طلب مراجعة|ما الذي يُراجَع|تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.|يمكن حفظه الآن، ويبقى موصوفاً بأنه غير مكتمل إلى أن تُملأ هذه الحقول: .*)$|^\"(طلب مراجعة|بدء خطوات|بدء|تغيير الحالة إلى: (قيد المعالجة|مغلق)|أي مسار عمل|احتساب أيامه من|من يراجعه|قبل|ما الذي يُراجَع)\" \\((button|long text)\\)$",
+      "after": "^إجراءات",
+      "why": "Actions of a breach (record 24 of company 1) opens on the same four: ask for a review, begin steps, set to in progress, set to closed; pressed by hand. The walk presses the one Actions of the notices on that page and not the second of that name; on record 6 it went through the forms themselves."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^GET /legal/(entities/1/compliance-workflows\\?|tasks/people\\?area=privacy&companies\\[\\]=1&entity=1&kind=compliance_review)|^PATCH /legal/entities/1/compliance-records/24/status\\?companies\\[\\]=1 with \\{\"status\":\"in_progress\"\\}$",
+      "why": "Asked by Begin steps, Ask for a review and Set to in progress, which stand under Actions of the breach as before; the walk pressed the other Actions of that page, those of the notices, and not these."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2026-07-29 \"من\" stands under another name: \"سارٍ\"$|^2027-10-12 \"تجديد الإفصاح قبل\"$",
+      "why": "The day an entry holds from begins the line of its time under its standing, and the day it is to be renewed is said once, in the piece that grips, where the release before named it there and among the facts."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2027-03-21 \"المراجعة التالية بعد يوماً\"$",
+      "why": "The next review of an app of an account stands in its row as 21 March, in 79 days: the year everybody knows is left out of a list."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(تطبيق|تطبيق واحد ضمن حساب\\..*|معرّف التطبيق|يمكن حفظه الآن، .*: تاريخ الاطلاع\\.|هذا الحقل مطلوب\\.|ما زال حقل مطلوب أعلاه فارغاً\\.)$|^\"(حالته في المتجر|تاريخ الاطلاع|يتضمن خصائص ذكاء اصطناعي|موجّه للأطفال|معرّف التطبيق)\" \\((button|text)\\)$|^\"(المراجعة التالية|المسؤول)\" is \"",
+      "after": "^إضافة",
+      "why": "Add beside Apps on the account of a developer (record 32 of company 1) opens the same form of an app with its number, its day and its two questions; opened by hand. The walk named the presses behind it by the row of the app that stands under Add now."
     }
   ],
   "renamed": [

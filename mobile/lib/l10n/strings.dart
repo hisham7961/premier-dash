@@ -13396,6 +13396,7 @@ const Map<String, String> _en = {
   'legal.crossBorder.kinds.forTax': 'For tax and customs',
   'legal.crossBorder.kinds.restsOn': 'Rests on',
   'legal.crossBorder.kinds.none': 'Nothing matches this search.',
+  'legal.crossBorder.kinds.noProducts': 'No products in its books',
   'legal.crossBorder.kinds.classifyTitle': 'Say what it is',
   'legal.crossBorder.kinds.classifyIntro': 'Say what the choice rests on. A classification with no accepted text behind it can still be recorded, and shows that it has none.',
   'legal.crossBorder.kinds.noText': 'No accepted text cited',
@@ -29745,6 +29746,7 @@ const Map<String, String> _ar = {
   'legal.crossBorder.kinds.forTax': 'للضريبة والجمارك',
   'legal.crossBorder.kinds.restsOn': 'السند',
   'legal.crossBorder.kinds.none': 'لا نتائج لهذا البحث.',
+  'legal.crossBorder.kinds.noProducts': 'لا منتجات في دفاترها',
   'legal.crossBorder.kinds.classifyTitle': 'تحديد نوعه',
   'legal.crossBorder.kinds.classifyIntro':
       'اذكر سند الاختيار. يمكن تسجيل تصنيف بلا نص معتمد، ويظهر أنه بلا سند.',
