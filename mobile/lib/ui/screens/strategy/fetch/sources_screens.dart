@@ -89,30 +89,33 @@ class _SourcesScreenState extends State<SourcesScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.sources',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
       final repository = WebSourcesRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          load: repository.sources,
-          rows: 8,
-          shape: const LeadShape(),
-          builder: (context, now) => _Sources(now, repository: repository),
-        ),
-        ClosedSection(auth: widget.auth, page: 'strategy.sources', part: 'sites'),
-        if (widget.auth.user?.closedPart('strategy.sources', 'sites') == null)
-          if (widget.auth.user?.can('strategy.manage_research') == true)
-            _sites(context, repository),
-        RowPanel(
-          children: [
-            FoldRow(
-              name: _t(context, 'never.title'),
-              within: (context) => ProseText(_t(context, 'never.body')),
-            ),
-          ],
-        ),
+        Sides.led([
+          AsyncSection<Json>(
+            load: repository.sources,
+            rows: 8,
+            shape: const LeadShape(),
+            builder: (context, now) => _Sources(now, repository: repository),
+          ),
+          ClosedSection(auth: widget.auth, page: 'strategy.sources', part: 'sites'),
+          if (widget.auth.user?.closedPart('strategy.sources', 'sites') == null)
+            if (widget.auth.user?.can('strategy.manage_research') == true)
+              _sites(context, repository),
+          RowPanel(
+            children: [
+              FoldRow(
+                name: _t(context, 'never.title'),
+                within: (context) => ProseText(_t(context, 'never.body')),
+              ),
+            ],
+          ),
+        ]),
       ];
     },
   );

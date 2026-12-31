@@ -37,14 +37,30 @@ typedef Adding = ({
 });
 
 /// An ordinary page over the one it was opened from: a list one of the center's pages leads to.
+///
+/// No bar of places stands under it, so what adds to its list has the foot of the page to itself, and the rows go out
+/// under it. While there is nothing in the list yet ([NothingRecorded]) that act is what the page waits for.
 class PlainPage extends StatefulWidget {
-  const PlainPage({super.key, required this.title, required this.regions, this.adding});
+  const PlainPage({
+    super.key,
+    required this.title,
+    required this.regions,
+    this.about,
+    this.adding,
+    this.hasSides = false,
+  });
 
   final String title;
   final List<Widget> Function(BuildContext context) regions;
 
+  /// What the page is for, in the one sentence the web keeps behind its mark. It is heard with the name of the page.
+  final String? about;
+
   /// Null where this reader adds nothing.
   final Adding? adding;
+
+  /// Its pieces stand in two columns where the window has room for them ([Sides], or a [FindList] that says the same).
+  final bool hasSides;
 
   @override
   State<PlainPage> createState() => _PlainPageState();
@@ -52,31 +68,50 @@ class PlainPage extends StatefulWidget {
 
 class _PlainPageState extends State<PlainPage> {
   final _page = GlobalKey<SectionedPageState>();
+  final _isBare = ValueNotifier(false);
 
   Future<void> _add(Adding adding) async {
     final answer = await showSheet<Object>(context, adding.sheet());
     if (answer == null || !mounted) return;
-    await adding.then?.call(answer);
+    // What was made opens by itself; where it only joins the list, a word says that it is there.
+    if (adding.then case final then?) {
+      await then(answer);
+    } else {
+      sayDone(context, Strings.of(context)('app.saved'));
+    }
     await _page.currentState?.refresh();
   }
 
   @override
+  void dispose() {
+    _isBare.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: HeadBar(title: ScreenTitle(widget.title)),
-    floatingActionButton: switch (widget.adding) {
-      final adding? => FloatingActionButton.extended(
-        onPressed: () => _add(adding),
-        icon: const Icon(Signs.add),
-        label: Text(adding.label),
+    // The rows go out under the act, and the page keeps room for it at its end.
+    extendBody: true,
+    appBar: HeadBar(
+      title: Semantics(hint: widget.about, child: ScreenTitle(widget.title)),
+    ),
+    bottomNavigationBar: switch (widget.adding) {
+      final adding? => ValueListenableBuilder(
+        valueListenable: _isBare,
+        builder: (context, isBare, _) =>
+            ThumbBar([Doing(adding.label, Signs.add, () => _add(adding))], isMain: isBare),
       ),
       null => null,
     },
-    body: SectionedPage(
-      key: _page,
-      // The last row stays clear of the button that floats over the page.
-      padding: pageRoom(context, below: widget.adding == null ? 28 : 92),
-      child: Builder(
-        builder: (context) => Column(
+    body: Builder(
+      builder: (context) => SectionedPage(
+        key: _page,
+        padding: pageRoom(
+          context,
+          below: widget.adding == null ? 28 : Space.two,
+          hasSides: widget.hasSides,
+        ),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: widget.regions(context),
@@ -84,6 +119,62 @@ class _PlainPageState extends State<PlainPage> {
       ),
     ),
   );
+}
+
+/// Stands where a list has nothing at all yet. On a [PlainPage] that is its answer: it stands on the black piece with
+/// what the page is for, and the act that adds is on the signal for as long.
+class NothingRecorded extends StatefulWidget {
+  const NothingRecorded(this.says, {super.key, this.title});
+
+  /// What is not there yet, and what would be the first of it.
+  final String says;
+  final String? title;
+
+  @override
+  State<NothingRecorded> createState() => _NothingRecordedState();
+}
+
+class _NothingRecordedState extends State<NothingRecorded> {
+  late final _page = context.findAncestorStateOfType<_PlainPageState>();
+
+  void _say({required bool isBare}) => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_page case final page? when page.mounted) page._isBare.value = isBare;
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _say(isBare: true);
+  }
+
+  @override
+  void deactivate() {
+    _say(isBare: false);
+    super.deactivate();
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_page) {
+    null => StateBlock(state: LoadState.empty, body: widget.says),
+    final page => Tile(
+      title: widget.title,
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            ProseText(widget.says, style: context.type.headlineSmall),
+            if (page.widget.about case final about?)
+              ProseText(
+                about,
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+              ),
+          ],
+        ),
+      ),
+    ),
+  };
 }
 
 /// How a record stands, in words, and why: the answer its page opens on. The mark beside it says
@@ -292,7 +383,11 @@ class FindList extends StatefulWidget {
     this.lead,
     this.hasRows,
     this.choices,
+    this.hasSides = false,
   });
+
+  /// On a page with two columns the rows stand beside what leads. Only for a list with a [lead].
+  final bool hasSides;
 
   /// The same as [segments], for a list whose choices are those the server found something of. Null for none.
   final (String, List<(String, String)>)? Function(Json meta)? choices;
@@ -426,7 +521,7 @@ class _FindListState extends State<FindList> {
       final isAsOpened = mapEquals(_narrowed, widget.start);
       final lead = widget.lead!(context, rowsOf(opened['data']), meta);
       if (lead.isEmpty && isAsOpened && listOf(opened['data']).isEmpty) {
-        return StateBlock(state: LoadState.empty, body: widget.none(_narrowed));
+        return NothingRecorded(widget.none(_narrowed), title: widget.title);
       }
 
       Widget rows(BuildContext context, Json answer) {
@@ -453,10 +548,11 @@ class _FindListState extends State<FindList> {
         );
       }
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
+      // With nothing beside it the panel keeps the width of a page.
+      final isBeside = widget.hasSides && lead.isNotEmpty;
+      Widget beside(Widget panel) => isBeside ? Aside(panel) : panel;
+      final pieces = [
+        if (lead.isNotEmpty)
           ListNarrowing(
             narrowed: _narrowed,
             narrow: (to) {
@@ -469,7 +565,8 @@ class _FindListState extends State<FindList> {
               children: lead,
             ),
           ),
-          if (widget.hasRows?.call(meta) ?? true)
+        if (widget.hasRows?.call(meta) ?? true)
+          beside(
             RowPanel(
               key: _rows,
               title: widget.title,
@@ -501,8 +598,16 @@ class _FindListState extends State<FindList> {
                   ),
               ],
             ),
-        ],
-      );
+          ),
+      ];
+
+      return isBeside
+          ? Sides(pieces)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: pieces,
+            );
     },
   );
 

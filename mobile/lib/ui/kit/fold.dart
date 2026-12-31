@@ -124,16 +124,9 @@ class _ShortListState extends State<ShortList> {
           if (!all)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Transform.translate(
-                offset: Offset(
-                  Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
-                  0,
-                ),
-                child: WordLink(
-                  widget.says ??
-                      Strings.of(context)('statistics.showAll', {'n': widget.rows.length}),
-                  onPressed: () => setState(() => _isWhole = true),
-                ),
+              child: WordLink(
+                widget.says ?? Strings.of(context)('statistics.showAll', {'n': widget.rows.length}),
+                onPressed: () => setState(() => _isWhole = true),
               ),
             ),
         ],

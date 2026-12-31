@@ -23,6 +23,8 @@ const props = defineProps({
     /** As the dashboard tells it: `view`, `block`, `companies` (books of Odoo) and `range`. */
     widget: { type: Object, required: true },
 });
+/** What the part is called on its own page, for a frame that nobody gave a name. */
+const emit = defineEmits(['called']);
 const { t, locale } = useI18n();
 const word = (key, params) => t(`enterprise.ground.widget.${key}`, params);
 const isChosen = computed(() => Boolean(props.widget.view && props.widget.block));
@@ -41,6 +43,7 @@ watch(() => JSON.stringify([props.widget.view, props.widget.companies, props.wid
 const answer = computed(() => read.data.value);
 const told = computed(() => answer.value?.told ?? null);
 const block = computed(() => told.value?.blocks.find(({ key }) => key === props.widget.block) ?? null);
+watch(() => (block.value ? sentenceOf(block.value.title, locale.value) : null), (name) => emit('called', name), { immediate: true });
 /** A part that is closed or failed is still a part of the page. It is only gone where neither says its name. */
 const isAmong = (sentences) => sentences.some((one) => one.block === props.widget.block);
 const isClosed = computed(() => isAmong(told.value.withheld));

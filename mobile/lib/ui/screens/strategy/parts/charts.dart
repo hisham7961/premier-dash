@@ -2616,7 +2616,7 @@ class _Bead extends Painted {
           middle,
           radius - 1,
           Paint()
-            ..color = shades.text3
+            ..color = hue?.hue ?? shades.text3
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
         );

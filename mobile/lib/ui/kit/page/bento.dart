@@ -93,6 +93,10 @@ class Bento extends StatelessWidget {
 class Sides extends StatelessWidget {
   const Sides(this.pieces, {super.key, this.gap = Space.two});
 
+  /// The first piece says what the page is about, and all others stand beside it.
+  Sides.led(List<Widget> pieces, {super.key, this.gap = Space.two})
+    : pieces = [...pieces.take(1), for (final one in pieces.skip(1)) Aside(one)];
+
   /// From where on there is room for two: as much as two phones take.
   static const double from = 680;
 
@@ -110,7 +114,8 @@ class Sides extends StatelessWidget {
     builder: (context, room) {
       Widget column(Iterable<Widget> own) =>
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: [...own]);
-      if (room.maxWidth < from) return column(pieces);
+      // With nothing to stand beside it, what the page is about has the whole width.
+      if (room.maxWidth < from || !pieces.any((one) => one is Aside)) return column(pieces);
 
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,

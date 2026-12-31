@@ -147,6 +147,7 @@ const Map<String, String> phoneEn = {
   'strategy.phone.rivals.shown': 'Who is shown',
   'strategy.phone.rivals.atFor': '{who}, beside our {what}',
   'strategy.phone.rivals.compared': 'Prices that compare: {n}',
+  'strategy.phone.rivals.watchFirst': 'Begin with this',
   'strategy.phone.rivals.next': 'What comes next',
   'strategy.phone.rivals.moved': 'Prices that moved',
 };
@@ -319,6 +320,7 @@ const Map<String, String> phoneAr = {
   'strategy.phone.rivals.shown': 'من يظهر هنا',
   'strategy.phone.rivals.atFor': '{who}، مقابل عرضنا {what}',
   'strategy.phone.rivals.compared': 'أسعار قابلة للمقارنة: {n}',
+  'strategy.phone.rivals.watchFirst': 'ابدأ بهذا',
   'strategy.phone.rivals.next': 'الخطوة التالية',
   'strategy.phone.rivals.moved': 'أسعار تحرّكت',
 };

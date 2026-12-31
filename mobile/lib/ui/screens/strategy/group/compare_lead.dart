@@ -428,16 +428,10 @@ class _Read extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             // The words begin where the figures under them do.
-            child: Transform.translate(
-              offset: Offset(
-                Directionality.of(context) == TextDirection.rtl ? Space.three : -Space.three,
-                0,
-              ),
-              child: Semantics(
-                container: true,
-                label: about == null ? null : name,
-                child: WordLink.on(says, onPressed: onOpen),
-              ),
+            child: Semantics(
+              container: true,
+              label: about == null ? null : name,
+              child: WordLink.on(says, onPressed: onOpen),
             ),
           ),
         if (row['state'] != 'told')

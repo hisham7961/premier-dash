@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37480,
-    "web_count": 34240,
-    "handset_count": 23460,
+    "count": 37482,
+    "web_count": 34241,
+    "handset_count": 23461,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -16302,6 +16302,7 @@
         "legal.law.waitsFor",
         "legal.law.waitsTimes",
         "legal.law.was",
+        "legal.law.wayTaken",
         "legal.law.what",
         "legal.law.whatChanges",
         "legal.law.whatDecides",
@@ -29132,6 +29133,7 @@
         "strategy.phone.rivals.same",
         "strategy.phone.rivals.shown",
         "strategy.phone.rivals.us",
+        "strategy.phone.rivals.watchFirst",
         "strategy.phone.room.againstIt",
         "strategy.phone.room.asAsked",
         "strategy.phone.room.forIt",

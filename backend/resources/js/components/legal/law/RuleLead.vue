@@ -19,6 +19,7 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { sureness, versionLine } from '../../../lib/legalLaw.js';
+import { daysCovered } from '../../../lib/legalSources.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -97,7 +98,7 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
             </p>
             <p v-if="version.status_note" class="stands__note"><bdi>{{ version.status_note }}</bdi></p>
           </div>
-          <div v-if="!isLive || next" class="way">
+          <div v-if="next || (!isLive && done < steps.length)" class="way">
             <ol class="way__marks" :aria-label="t('legal.law.path')">
               <li v-for="step in steps" :key="step.step" :class="`is-${step.state}`" :title="said(step.name, locale)" :aria-current="step.state === 'now' ? 'step' : undefined"><span class="sr-only">{{ said(step.name, locale) }}</span></li>
             </ol>
@@ -126,7 +127,7 @@ const live = computed(() => (!isLive.value && props.sheet.live_version_id ? prop
       <Tile v-else hue="graphite" :title="t('legal.law.liveNow')" :grips="grips">
         <p v-if="live" class="next__name"><OpenableLink :to="{ name: 'legal.rule', params: { version: live.id } }"><bdi>{{ asWritten(live.version_label) }}</bdi></OpenableLink></p>
         <p v-else class="next__name">{{ t('legal.law.noneLive') }}</p>
-        <p v-if="live?.effective_from" class="next__asks">{{ isolateFigures(versionLine(live, words)) }}</p>
+        <p v-if="live?.effective_from" class="next__asks">{{ isolateFigures(daysCovered(live.effective_from, live.effective_to, words)) }}</p>
       </Tile>
     </template>
 

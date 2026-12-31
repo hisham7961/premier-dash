@@ -25,10 +25,8 @@ import '../../../widgets/metrics.dart' show MetricKind, MetricText;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
 import '../office/brief_points.dart' show PointLight;
 import '../parts/asking.dart';
-import '../parts/compare.dart';
 import '../parts/figures.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -37,6 +35,7 @@ import '../parts/standing_of.dart';
 import '../parts/statement.dart';
 import '../strategy_page.dart';
 import 'rival_words.dart';
+import 'rivals_ahead.dart';
 import 'rivals_changed.dart';
 import 'rivals_drawn.dart';
 
@@ -75,6 +74,7 @@ class _RivalChangesScreenState extends State<RivalChangesScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -117,6 +117,7 @@ class ChangeList extends StatefulWidget {
 class _ChangeListState extends State<ChangeList> {
   /// The newest of them while nothing narrows the list: what is drawn over it.
   final _whole = ValueNotifier<List<Json>>(const []);
+  final _list = GlobalKey();
 
   RivalReader get reader => widget.reader;
 
@@ -138,17 +139,18 @@ class _ChangeListState extends State<ChangeList> {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'changes.$key', args);
 
-    return PartsBelow(spacing: 8, [
-      // On the page of one competitor what changed last leads already.
-      if (widget.rival == null)
-        ValueListenableBuilder(
-          valueListenable: _whole,
-          builder: (context, whole, _) => whole.any((one) => shareOf(one['percent']) != null)
-              ? ChangesInTime(whole, reader: reader)
-              : const SizedBox.shrink(),
-        ),
-      CenterList(
-        title: t('title'),
+    // On the page of one competitor what changed last leads already.
+    return ValueListenableBuilder(
+      valueListenable: _whole,
+      builder: (context, whole, list) => Sides.led([
+        if (widget.rival == null && whole.any((one) => shareOf(one['percent']) != null))
+          ChangesInTime(whole, reader: reader),
+        // The list keeps its place in the tree, and what was asked of it, whether anything stands over it or not.
+        KeyedSubtree(key: _list, child: list!),
+      ]),
+      child: CenterList(
+        // Beside its lead the list has no second name.
+        title: widget.rival == null ? '' : t('title'),
         start: widget.start,
         notes: (_) => [t('note')],
         ask: _ask,
@@ -204,12 +206,13 @@ class _ChangeListState extends State<ChangeList> {
           );
         },
       ),
-    ]);
+    );
   }
 }
 
-/// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: they are never
-/// told in one voice.
+/// What may follow. Four kinds with four words, and a fifth for what is not known enough yet: each stands under
+/// its own word with what it means, and they are never told in one voice. On a page of its own what is expected
+/// first leads, and the first that is only watched waits for somebody.
 class OutlookList extends StatelessWidget {
   const OutlookList(this.reader, {super.key, this.rival, this.start = const {}});
 
@@ -224,7 +227,8 @@ class OutlookList extends StatelessWidget {
 
     return PartsBelow(spacing: 8, [
       CenterList(
-        title: t('title'),
+        // Beside its lead the list has no second name.
+        title: rival == null ? '' : t('title'),
         start: start,
         ask: (filters, page) => reader.repository.outlooks(filters, page, rival: rival),
         opening: Opening(
@@ -233,17 +237,7 @@ class OutlookList extends StatelessWidget {
           said: rivalSays(context, 'words.outlook_states.current'),
         ),
         filters: [
-          FormAsk.choice(
-            'kind',
-            t('kind'),
-            choicesOf(strings, 'natures', [
-              'forecast',
-              'observed_change',
-              'hypothesis',
-              'anomaly',
-              'to_watch',
-            ]),
-          ),
+          FormAsk.choice('kind', t('kind'), choicesOf(strings, 'natures', kindsAhead)),
           FormAsk.choice('state', t('state'), [
             ...choicesOf(strings, 'outlook_states', ['settled', 'replaced']),
             ('all', strings('app.all'), null),
@@ -253,61 +247,102 @@ class OutlookList extends StatelessWidget {
             isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
         // Asked for no state, the server leaves those out that came or were replaced.
         notes: (_) => [t('note'), rivalSays(context, 'phone.settledApart')],
-        row: (one) {
-          final kind = mapOf(one['kind'])['value'];
-          final isCurrent = mapOf(one['state'])['value'] == 'current';
-          final isToWatch = kind == 'to_watch';
-          final instead = sentencesOf(strings, one['instead']);
+        row: (one) => _row(context, one, const {}),
+        leads: (context, rows, about) {
+          final first = rival == null && reader.mayPrepare
+              ? rows.where(_isWatched).firstOrNull
+              : null;
+          Widget lead(Cuts? grip) => AheadLead(rows, reader: reader, grip: grip);
+          final rest = [
+            for (final one in rows)
+              if (one != first) one,
+          ];
 
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.four),
-            child: FoldRow(
-              name: sentenceRow(strings, sentenceOf(strings, one['said']) ?? ''),
-              about: [
-                beside(strings, [
-                  codedOf(strings, one['kind']),
-                  if (_expected(strings, one) case final days?) t('expected', {'days': days}),
-                ]),
-                // What was worked out before something changed says so before anybody opens it.
-                if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
-                  before,
-                  if (dayOf(context, one['worked_on']) case final day?)
-                    '${rivalSays(context, 'effect.workedOn')}: $day',
-                ],
-              ].join('\n'),
-              lead: PointLight(_hueOfOutlook(context, kind)),
-              within: (context) => PartsBelow(spacing: Space.two, [
-                for (final said in [
-                  t('means.$kind'),
-                  if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
-                  if (isToWatch) sentencesOf(strings, one['limits']).join(' '),
-                  _became(context, one),
-                ])
-                  if (said != null && said.isNotEmpty) ProseText(said),
-                if (!isToWatch)
-                  if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-                if (isToWatch && isCurrent)
-                  _Watch(one, reader: reader)
-                else if (reader.tap(context, '/strategy/changes?outlook=${one['id']}')
-                    case final open?)
-                  LinkLine(rivalSays(context, 'changes.effect'), open),
-              ]),
-            ),
+          final list = PartsBelow(spacing: Space.two, [
+            about.line(above: first == null ? 0 : 1),
+            for (final (kind, some) in byKind(rest))
+              _kind(context, kind, some, isTold: rival == null && kind == AheadLead.toldOf(rows)),
+          ]);
+          if (rival != null) return list;
+          Widget watch(Cuts? grip) => WatchFirst(
+            first!,
+            act: _Watch(first, reader: reader, isLed: true),
+            grip: grip,
           );
+
+          return Sides.led([
+            if (first == null)
+              lead(null)
+            else if (Gripping.isFor(context))
+              Gripping(above: lead, below: watch)
+            else
+              PartsBelow(spacing: Space.two, [lead(null), watch(null)]),
+            list,
+          ]);
         },
       ),
     ]);
   }
-}
 
-/// What was counted, what does not fit and what is only supposed never look alike.
-HueStep? _hueOfOutlook(BuildContext context, Object? kind) => switch (kind) {
-  'forecast' => context.hues.violet,
-  'observed_change' => context.hues.sky,
-  'anomaly' => context.hues.coral,
-  'to_watch' => context.hues.amber,
-  _ => null,
-};
+  static bool _isWatched(Json one) =>
+      kindAhead(one) == 'to_watch' && mapOf(one['state'])['value'] == 'current';
+
+  /// One kind with what it means, unless the lead has said it. What limits every one of them stands there as well, and in no row.
+  Widget _kind(BuildContext context, Object? kind, List<Json> some, {required bool isTold}) {
+    final strings = Strings.of(context);
+    final limits = {for (final one in some) sentencesOf(strings, one['limits']).join(' ')};
+    final shared = kind == 'to_watch' && some.length > 1 && limits.length == 1
+        ? limits
+        : <String>{};
+
+    final means = [if (!isTold) rivalSays(context, 'ahead.means.$kind'), ...shared].join(' ');
+
+    return RowPanel(
+      title: codedOf(strings, some.first['kind']) ?? '',
+      about: means.isEmpty ? null : means,
+      children: [for (final one in some) _row(context, one, shared)],
+    );
+  }
+
+  Widget _row(BuildContext context, Json one, Set<String> shared) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'ahead.$key', args);
+    final instead = sentencesOf(strings, one['instead']);
+    final isToWatch = kindAhead(one) == 'to_watch';
+    final limits = sentencesOf(strings, one['limits']).join(' ');
+    final name = sentenceRow(strings, sentenceOf(strings, one['said']) ?? '');
+    final about = [
+      if (expectedDays(strings, one) case final days?) t('expected', {'days': days}),
+      ?_became(context, one),
+      if (isToWatch && limits.isNotEmpty && !shared.contains(limits)) limits,
+      // What was worked out before something changed says so before anybody opens it.
+      if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
+        before,
+        if (dayOf(context, one['worked_on']) case final day?)
+          '${rivalSays(context, 'effect.workedOn')}: $day',
+      ],
+    ].join('\n');
+    final lead = PointLight(hueOfOutlook(context, kindAhead(one)));
+    if (_isWatched(one) && instead.isEmpty && !reader.mayPrepare) {
+      return EntryRow(name: name, about: about.isEmpty ? null : about, lead: lead);
+    }
+
+    return FoldRow(
+      name: name,
+      about: about.isEmpty ? null : about,
+      lead: lead,
+      within: (context) => PartsBelow(spacing: Space.two, [
+        if (instead.isNotEmpty) ProseText(t('instead', {'why': instead.join(' ')})),
+        if (!isToWatch)
+          if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
+        if (_isWatched(one))
+          _Watch(one, reader: reader)
+        else if (reader.tap(context, '/strategy/changes?outlook=${one['id']}') case final open?)
+          LinkLine(rivalSays(context, 'changes.effect'), open),
+      ]),
+    );
+  }
+}
 
 /// What became of one that stands no more, and on which day. Null while it stands.
 String? _became(BuildContext context, Json one) {
@@ -320,20 +355,15 @@ String? _became(BuildContext context, Json one) {
   ].join(' ');
 }
 
-/// The days something is expected on, inside a sentence.
-String? _expected(Strings strings, Json one) => one['expected_from'] == null
-    ? null
-    : daysNamed(strings, {
-        'start': one['expected_from'],
-        'end': one['expected_to'] ?? one['expected_from'],
-      });
-
 /// What is not known enough yet becomes a task for somebody, and no prediction.
 class _Watch extends StatelessWidget {
-  const _Watch(this.outlook, {required this.reader});
+  const _Watch(this.outlook, {required this.reader, this.isLed = false});
 
   final Json outlook;
   final RivalReader reader;
+
+  /// It is the one act of the page.
+  final bool isLed;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +371,7 @@ class _Watch extends StatelessWidget {
     String t(String key) => rivalSays(context, 'ahead.watch.$key');
 
     return ActBar(
-      firm: false,
+      firm: isLed,
       first: actAsking(
         t('act'),
         title: sentenceOf(Strings.of(context), outlook['said']),
@@ -372,6 +402,8 @@ Signal _signalOfAnswer(Object? state) => switch (state) {
   _ => Signal.none,
 };
 
+/// What was chosen, the answer that is looked at next leading: its day, and how far it has come. The others are a line
+/// each with the day they wait for, or what became of them.
 class _AnswerList extends StatelessWidget {
   const _AnswerList(this.reader, {this.start = const {}});
 
@@ -383,44 +415,77 @@ class _AnswerList extends StatelessWidget {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'answers.$key', args);
 
-    return PartsBelow(spacing: 8, [
-      CenterList(
-        title: t('listTitle'),
-        start: start,
-        ask: reader.repository.answers,
-        filters: [
-          FormAsk.choice(
-            'state',
-            t('state'),
-            choicesOf(strings, 'response_states', [
-              'chosen',
-              'carried_out',
-              'looked_at',
-              'dropped',
-            ]),
-          ),
-        ],
-        none: (_, {required isNarrowed}) =>
-            isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
-        notes: (answer) => [
-          t('listNote'),
-          if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
-        ],
-        row: (one) => RowTile(
-          title: codedOf(strings, one['chosen']) ?? '',
-          chips: [codedChip(context, one['state'], _signalOfAnswer)],
-          lines: [
-            sentenceOf(strings, one['about']),
-            if (one['chosen_by'] case final String name)
-              t('chosenBy', {'name': isolated(name), 'day': dayOf(context, one['chosen_at'])}),
-            if (const {'chosen', 'carried_out'}.contains(mapOf(one['state'])['value']))
-              t('looksOn', {'day': dayOf(context, one['review_on'])}),
-          ],
-          onTap: reader.tap(context, '/strategy/changes?view=answers&response=${one['id']}'),
-          children: [if (one['because'] case final String why) QuoteText(why)],
+    return CenterList(
+      title: '',
+      start: start,
+      ask: reader.repository.answers,
+      filters: [
+        FormAsk.choice(
+          'state',
+          t('state'),
+          choicesOf(strings, 'response_states', [...answerSteps, 'dropped']),
         ),
+      ],
+      none: (_, {required isNarrowed}) =>
+          isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+      notes: (answer) => [
+        t('listNote'),
+        if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
+      ],
+      row: (one) => _row(context, one),
+      leads: (context, rows, about) {
+        final due = answersDue(rows).firstOrNull;
+        final rest = [
+          for (final one in rows)
+            if (one != due) one,
+        ];
+
+        final list = PartsBelow(spacing: Space.two, [
+          about.line(above: due == null ? 0 : 1),
+          if (rest.isNotEmpty)
+            RowPanel(title: t('listTitle'), children: [for (final one in rest) _row(context, one)]),
+        ]);
+
+        return due == null ? list : Sides.led([AnswerDue(due, reader: reader), list]);
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    final state = mapOf(one['state'])['value'];
+    final waits = one['review_on'] != null && const {'chosen', 'carried_out'}.contains(state);
+
+    return EntryRow(
+      name: codedOf(strings, one['chosen']) ?? '',
+      about: switch (sentenceOf(strings, one['about'])) {
+        final said? => sentenceRow(strings, said),
+        null => null,
+      },
+      state: switch (codedOf(strings, one['state'])) {
+        final word? => NewsMark(
+          word,
+          news: state == 'looked_at'
+              ? News.good
+              : state == 'carried_out'
+              ? News.watch
+              : News.calm,
+        ),
+        null => null,
+      },
+      figure: Text(
+        dayOf(
+              context,
+              waits
+                  ? one['review_on']
+                  : one['looked_at_on'] ?? one['carried_out_on'] ?? one['chosen_at'],
+            ) ??
+            '',
+        style: context.type.bodySmall,
       ),
-    ]);
+      goesOn: true,
+      onTap: reader.tap(context, '/strategy/changes?view=answers&response=${one['id']}'),
+    );
   }
 }
 
@@ -445,6 +510,7 @@ class EffectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) => [
@@ -488,7 +554,7 @@ class _EffectState extends State<_Effect> {
           _About(mapOf(one['about']), reader: widget.reader, of: widget.of, grip: grip);
       Widget apart([Cuts? grip]) => _NowBesideOurs(one, now: now!, grip: grip);
 
-      return PartsBelow([
+      return Sides.led([
         if (now == null || shareOf(now['percent']) == null)
           lead()
         else if (Gripping.isFor(context))
@@ -501,7 +567,7 @@ class _EffectState extends State<_Effect> {
           subtitle: t('note'),
           child: PartsBelow([
             if (mapOf(answer['meta'])['withheld'] == true) NoteBox(lines: [t('withheld')]),
-            EffectFigures(one),
+            EffectFigures(one, isBeneathPrices: now != null && shareOf(now['percent']) != null),
             if (EffectFigures.hasCases(one) || _supposed != null)
               ActBar(
                 firm: false,
@@ -692,7 +758,7 @@ class _About extends StatelessWidget {
           ListNote(isChange ? t('asSeen') : rivalSays(context, 'ahead.means.$kind')),
           for (final (key, value) in [
             if (!isChange) ...[
-              ('expected', _expected(strings, about)),
+              ('expected', expectedDays(strings, about)),
               ('workedOn', dayOf(context, about['worked_on'])),
             ],
           ])
@@ -808,6 +874,8 @@ class _NowBesideOurs extends StatelessWidget {
               'name': isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
             }),
           ),
+          if (EffectFigures.matchedAs(context, mapOrNull(effect['match'])) case final said?)
+            ProseText(said, style: context.type.bodySmall),
         ]),
       ),
     );
@@ -818,7 +886,10 @@ class _NowBesideOurs extends StatelessWidget {
 /// cases are assumptions and stand under that word. A figure somebody may not read is not there, and one that
 /// nobody has says so.
 class EffectFigures extends StatelessWidget {
-  const EffectFigures(this.effect, {super.key});
+  const EffectFigures(this.effect, {super.key, this.isBeneathPrices = false});
+
+  /// Our offer and how far apart the two prices are stand over it already.
+  final bool isBeneathPrices;
 
   /// As `RivalAnswer::effect` gives it, of today or as it was kept.
   final Json effect;
@@ -850,32 +921,31 @@ class EffectFigures extends StatelessWidget {
     final (now, after) = (mapOrNull(position['now']), mapOrNull(position['after']));
     final small = Theme.of(context).textTheme.bodySmall;
     final subscriptions = mapOrNull(effect['subscriptions']);
+    final told = _beside(context, after);
 
     return PartsBelow([
-      PartsBelow(spacing: 2, [
-        FactRow(
-          t('offer'),
-          value: isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
-        ),
-        if (match != null)
-          ProseText(
-            '${rivalSays(context, 'words.verdicts.${match['verdict']}')}. '
-            '${rivalSays(context, 'words.match_states.${match['state']}')}',
-            style: small,
-          ),
-        FactRow(
-          t('now'),
-          value:
-              _beside(context, now) ??
-              sentenceOf(strings, position['why_none']) ??
-              strings('strategy.parts.notKnown'),
-        ),
-        if (codedOf(strings, now?['basis']) case final basis?) ProseText(basis, style: small),
-        if (_beside(context, after) case final told?) ...[
-          FactRow(t('after'), value: told),
-          ProseText(t('afterNote'), style: small),
-        ],
-      ]),
+      if (!isBeneathPrices || told != null)
+        PartsBelow(spacing: 2, [
+          if (!isBeneathPrices) ...[
+            FactRow(
+              t('offer'),
+              value: isolated(inLanguage(strings, offer['name'], offer['name_ar']) ?? ''),
+            ),
+            if (matchedAs(context, match) case final said?) ProseText(said, style: small),
+            FactRow(
+              t('now'),
+              value:
+                  _beside(context, now) ??
+                  sentenceOf(strings, position['why_none']) ??
+                  strings('strategy.parts.notKnown'),
+            ),
+            if (codedOf(strings, now?['basis']) case final basis?) ProseText(basis, style: small),
+          ],
+          if (told != null) ...[
+            FactRow(t('after'), value: told),
+            ProseText(t('afterNote'), style: small),
+          ],
+        ]),
       for (final one in rowsOf(effect['accounts']))
         _block(
           context,
@@ -898,9 +968,16 @@ class EffectFigures extends StatelessWidget {
           kinds: const [('recurring_revenue', MetricKind.money)],
           cases: rowsOf(subscriptions['cases']),
         ),
-      SaidLines(effect['limits'], title: t('limits')),
+      if (sentencesOf(strings, effect['limits']).isNotEmpty)
+        Folded(title: t('limits'), bare: true, children: [SaidLines(effect['limits'])]),
     ]);
   }
+
+  /// How ours and theirs are alike, and whether somebody confirmed it.
+  static String? matchedAs(BuildContext context, Json? match) => match == null
+      ? null
+      : '${rivalSays(context, 'words.verdicts.${match['verdict']}')}. '
+            '${rivalSays(context, 'words.match_states.${match['state']}')}';
 
   /// Whether other cases can be tried: only where at least one figure of ours is known.
   static bool hasCases(Json effect) => [
@@ -910,6 +987,12 @@ class EffectFigures extends StatelessWidget {
 
   static bool _isThere(Object? figure) =>
       figure is Map && (Metric.from(figure).isAvailable || Metric.from(figure).isRange);
+
+  static String? _currencyOf(List<Json> cases, String key) =>
+      cases.map((one) => Metric.from(one[key]).currency).nonNulls.firstOrNull;
+
+  static int? _decimalsOf(List<Json> cases, String key) =>
+      cases.map((one) => Metric.from(one[key]).decimals).nonNulls.firstOrNull;
 
   static bool _isTried(List<Json> cases, List<(String, MetricKind)> kinds) =>
       cases.any((one) => kinds.any((kind) => _isThere(one[kind.$1])));
@@ -950,6 +1033,12 @@ class EffectFigures extends StatelessWidget {
       basis: true,
     );
 
+    // What no case has a figure for is not said of each of them: its reason stands under them.
+    final told = {
+      for (final (key, _) in kinds)
+        if (cases.any((one) => _isThere(one[key]))) key,
+    };
+
     // Of figures nobody has only the reason is said, once.
     final isMeasured = now.any((one) => _isThere(one.$3));
 
@@ -959,36 +1048,62 @@ class EffectFigures extends StatelessWidget {
         ProseText(t('days', {'days': days}), style: theme.bodySmall),
       SaidLines(note),
       if (isMeasured)
-        for (final (key, kind, metric) in now)
-          FigureRow(
-            start: Text(t('figures.$key'), style: theme.bodySmall),
-            end: MetricText(Metric.from(metric), kind: kind, strong: true),
-          ),
+        _InPairs([
+          for (final (key, kind, metric) in now)
+            (
+              t('figures.$key'),
+              MetricText(Metric.from(metric), kind: kind, strong: true, style: theme.titleMedium),
+            ),
+        ]),
       if (_isTried(cases, kinds)) ...[
         Text(t('cases'), style: theme.titleSmall),
-        CompareCards(
-          items: [
-            for (final one in cases)
-              Compared(
-                title: [
-                  part('volume', one['volume']),
-                  if ((shareOf(one['price']) ?? 0) != 0) part('price', one['price']),
-                ].join('. '),
-                subtitle: t('case.title'),
-                lines: [
-                  for (final (key, kind) in kinds)
-                    if (one.containsKey(key))
-                      ComparedLine(
-                        t('figures.$key'),
-                        value: MetricText(
-                          Metric.from(one[key]),
-                          kind: kind,
-                          signed: key.endsWith('_change'),
-                        ),
-                      ),
-                ],
+        ProseText('${t('case.title')}. ${t('figures.${kinds.first.$1}')}', style: theme.bodySmall),
+        Builder(
+          builder: (context) => InHue(
+            (hues) => hues.violet,
+            child: Bars(
+              measure: Measure(
+                currency: _currencyOf(cases, kinds.first.$1),
+                decimals: _decimalsOf(cases, kinds.first.$1),
               ),
-          ],
+              [
+                for (final one in cases)
+                  Bar(
+                    [
+                      part('volume', one['volume']),
+                      if ((shareOf(one['price']) ?? 0) != 0) part('price', one['price']),
+                    ].join('. '),
+                    Metric.from(one[kinds.first.$1]).decimal,
+                    // Only sales as they are were counted. The others are supposed.
+                    isNotYet:
+                        (shareOf(one['volume']) ?? 0) != 0 || (shareOf(one['price']) ?? 0) != 0,
+                    moved: Wrap(
+                      spacing: Space.three,
+                      runSpacing: Space.one,
+                      children: [
+                        for (final (at, (key, kind)) in kinds.indexed)
+                          if (at == 0
+                              ? Metric.from(one[key]).isRange
+                              : told.contains(key) && one.containsKey(key))
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: Space.one,
+                              children: [
+                                Flexible(child: Text(t('figures.$key'), style: theme.bodySmall)),
+                                MetricText(
+                                  Metric.from(one[key]),
+                                  kind: kind,
+                                  signed: key.endsWith('_change'),
+                                  style: theme.bodySmall,
+                                ),
+                              ],
+                            ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ],
       SaidLines([
@@ -997,6 +1112,41 @@ class EffectFigures extends StatelessWidget {
       ], isQuiet: true),
     ]);
   }
+}
+
+/// Figures under their names, two beside each other as long as the letters leave room for it.
+class _InPairs extends StatelessWidget {
+  const _InPairs(this.all);
+
+  final List<(String, Widget)> all;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final isPair = MediaQuery.textScalerOf(context).scale(10) <= 13;
+      final wide = isPair ? (room.maxWidth - Space.three) / 2 : room.maxWidth;
+
+      return Wrap(
+        spacing: Space.three,
+        runSpacing: Space.three,
+        children: [
+          for (final (name, figure) in all)
+            SizedBox(
+              width: wide,
+              child: MergeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: context.type.bodySmall),
+                    figure,
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// One answer from the choice to what came of it. What was expected on the day it was chosen stays as it was.
@@ -1012,6 +1162,7 @@ class RivalAnswerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rivalsChanges',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -1020,7 +1171,7 @@ class RivalAnswerScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => reader.repository.answer(id),
-          builder: (context, one) => PartsBelow(_parts(context, reader, one)),
+          builder: (context, one) => Sides.led(_parts(context, reader, one)),
         ),
       ];
     },

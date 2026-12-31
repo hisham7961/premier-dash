@@ -13,9 +13,9 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import 'act_sheet.dart';
+import 'act_sheet.dart' show formatsOf;
 import 'compliance_pieces.dart' show StateChip;
 import 'legal_links.dart';
 import 'paper_pieces.dart';
@@ -44,41 +44,43 @@ class LegalBasis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final readings = rowsOf(legal['readings']);
     final left = idOf(legal['readings_left_out'] ?? 0);
     final about = [
       for (final one in rowsOf(legal['entities'])) isolated(nameOf(strings, one) ?? ''),
     ];
-    final edge = BorderSide(color: theme.dividerTheme.color ?? theme.dividerColor);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        border: Border(top: edge, bottom: edge),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _Standing(legal['standing']),
-              if (legal['draft'] == true) StateChip(strings('assistant.basis.draft'), Signal.none),
-              if (about.isNotEmpty)
-                Text(formatsOf(context).list(about), style: theme.textTheme.labelLarge),
-            ],
-          ),
-          if (readings.isNotEmpty)
-            FoldedPart(
-              title: strings('assistant.basis.title'),
-              inset: 0,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        const SizedBox(height: Space.three),
+        Wrap(
+          spacing: 10,
+          runSpacing: Space.one,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _Standing(legal['standing']),
+            if (legal['draft'] == true) StateChip(strings('assistant.basis.draft'), Signal.none),
+            if (about.isNotEmpty)
+              Text(
+                formatsOf(context).list(about),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+          ],
+        ),
+        if (readings.isNotEmpty)
+          FoldRow(
+            name: strings('assistant.basis.title'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, reading) in readings.indexed) ...[
-                  if (index > 0) const SizedBox(height: Space.six),
+                  if (index > 0)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: Space.three),
+                      child: Divider(height: 1),
+                    ),
                   _Reading(
                     reading,
                     legal: legal,
@@ -88,14 +90,17 @@ class LegalBasis extends StatelessWidget {
                   ),
                 ],
                 if (left > 0)
-                  ProseText(
-                    strings.plural('assistant.basis.leftOut', left),
-                    style: theme.textTheme.bodySmall,
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.three),
+                    child: ProseText(
+                      strings.plural('assistant.basis.leftOut', left),
+                      style: context.type.bodySmall,
+                    ),
                   ),
               ],
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

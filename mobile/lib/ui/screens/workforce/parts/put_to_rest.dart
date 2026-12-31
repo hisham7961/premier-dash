@@ -10,6 +10,7 @@ import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -122,37 +123,60 @@ class Foreseen extends StatelessWidget {
     List<String> named(Object? many) => [
       for (final one in rowsOf(many)) inLanguage(strings, one['name'], one['name_ar']) ?? '',
     ];
+    final cannot = [
+      ...named(foreseen['cannot']),
+      if (sizeOf(held['amount']) > 0)
+        _rest(strings, 'inFlight', {
+          'amount': amountSaid(context, held['amount'], held['currency']),
+        }),
+    ];
+    final goesOn = named(foreseen['goes_on']);
+    Widget group(String title, List<String> lines, IconData sign, HueStep hue) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.three,
+      children: [
+        Icon(sign, size: 20, color: hue.ink),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(_rest(strings, title), style: context.type.titleSmall),
+              ),
+              for (final line in lines)
+                ProseText(
+                  line,
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: Space.four,
       children: [
-        for (final (title, lines) in [
-          ('would', counted.isEmpty ? [_rest(strings, 'nothing')] : counted),
-          (
-            'cannot',
-            [
-              ...named(foreseen['cannot']),
-              if (sizeOf(held['amount']) > 0)
-                _rest(strings, 'inFlight', {
-                  'amount': amountSaid(context, held['amount'], held['currency']),
-                }),
-            ],
-          ),
-          ('goesOn', named(foreseen['goes_on'])),
-        ])
-          if (lines.isNotEmpty)
-            Column(
+        // What stops is read before anything else in the window, in the hue of what rests on the page behind it.
+        Tile(
+          block: (hues) => hues.amber,
+          child: Builder(
+            builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
+              spacing: Space.one,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(_rest(strings, title), style: Theme.of(context).textTheme.titleSmall),
-                ),
-                for (final line in lines) ProseText(line),
+                Headline(_rest(strings, 'would')),
+                for (final line in counted.isEmpty ? [_rest(strings, 'nothing')] : counted)
+                  Text(line, style: FigureSize.head.words(context)),
               ],
             ),
+          ),
+        ),
+        if (cannot.isNotEmpty) group('cannot', cannot, Signs.warning, context.hues.coral),
+        if (goesOn.isNotEmpty) group('goesOn', goesOn, Signs.check, context.hues.teal),
       ],
     );
   }
