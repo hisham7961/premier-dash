@@ -1259,6 +1259,8 @@ class RivalAnswerScreen extends StatelessWidget {
                 Happening(day, t('reviewOn'), isNotYet: true, saysSo: true),
           ]),
           for (final (key, value) in [
+            // The day it was to be looked at on stays beside the day it was.
+            if (one['looked_at_on'] != null) ('reviewOn', dayOf(context, one['review_on'])),
             ('success', words(one['success'])),
             ('metric', one['metric'] == null ? t('noMetric') : t('metrics.${one['metric']}')),
             // Why one was dropped has no day of its own.
@@ -1430,7 +1432,10 @@ class RivalAnswerScreen extends StatelessWidget {
       ],
       foot: [
         if (sentencesOf(strings, outcome['said']).isNotEmpty)
-          Padding(padding: const EdgeInsets.all(16), child: SaidLines(outcome['said'])),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: SaidLines(outcome['said']),
+          ),
       ],
     );
   }

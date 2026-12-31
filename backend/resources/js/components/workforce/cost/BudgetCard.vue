@@ -23,6 +23,8 @@ const props = defineProps({
     office: { type: [String, Number], default: null },
     /** Its name stands over it already. */
     named: { type: Boolean, default: false },
+    /** What it allows was said over it, in the money it was given in. */
+    counted: { type: Boolean, default: false },
     /** Limits of it that are not drawn over it. */
     besides: { type: Array, default: () => [] },
     /** The act whose form is being fetched. */
@@ -66,7 +68,7 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 
 <template>
   <component :is="plain ? 'div' : 'li'" class="budget" :class="{ 'budget--told': told, 'budget--named': named }">
-    <p v-if="told" class="budget__amount"><span v-for="{ amount, window } in amounts" :key="window">{{ amount }} <small>{{ window }}</small></span></p>
+    <p v-if="told && !counted" class="budget__amount"><span v-for="{ amount, window } in amounts" :key="window">{{ amount }} <small>{{ window }}</small></span></p>
     <div v-if="!named" class="budget__head">
       <strong><bdi>{{ inLocale(budget, 'name', locale) }}</bdi></strong>
       <StatusChip v-if="!told" :tone="tones[budget.state] ?? 'neutral'" :label="say(`states.${budget.state}`)" />

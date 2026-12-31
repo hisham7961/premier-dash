@@ -127,6 +127,19 @@ void main() {
       expect(isolateFiguresInProse('Cedarline Medical is late'), 'Cedarline Medical is late');
     });
 
+    test('a question in Latin letters keeps its mark, and what is said after its colon', () {
+      expect(
+        isolateFiguresInProse(
+          'ينتظر جوابك: Do we begin in Oman, and with whom?: With one distributor',
+        ),
+        'ينتظر جوابك: ${lri}Do we begin in Oman, and with whom?: With one distributor$pdi',
+      );
+      expect(
+        isolateFiguresInProse('سؤال: Who answers on Fridays?'),
+        'سؤال: ${lri}Who answers on Fridays?$pdi',
+      );
+    });
+
     test('the size of a thing stays in its Latin name, and an amount after a name does not', () {
       expect(
         isolateFiguresInProse('نفد Bright Serum 30 ml أمس'),

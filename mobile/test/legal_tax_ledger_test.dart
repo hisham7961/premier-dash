@@ -82,12 +82,16 @@ Future<LegalScreen> _ledger(
   List<Json> balances, {
   List<String> permissions = _records,
   String locale = 'en',
+  Json more = const {},
+  Json late = _nothingLate,
 }) => openLegalScreen(
   tester,
   LegalModule.taxLedger,
   answers: {
-    '/legal/entities/1/tax-settlements': _settlements(balances),
-    '/legal/entities/1/tax-lateness': _nothingLate,
+    '/legal/entities/1/tax-settlements': {
+      'data': {..._settlements(balances)['data'] as Json, ...more},
+    },
+    '/legal/entities/1/tax-lateness': late,
   },
   permissions: permissions,
   locale: locale,
@@ -345,6 +349,10 @@ void main() {
         }),
       ]);
 
+      // What is on record of a tax opens under it.
+      await page.tap('Value added tax, Kuwait');
+      await page.tap('Value added tax, Oman');
+
       expect(page.says('MISC/2026/0012'), isTrue);
       expect(page.says('Recorded as paid without a document'), isTrue);
       expect(page.reads(['Paid', 'None shown by a document']), isTrue);
@@ -360,6 +368,106 @@ void main() {
       expect(page.says('Nothing is still owed'), isFalse);
       expect(page.lines, contains('Record a payment'));
     });
+  });
+
+  testWidgets('the tax whose day comes first leads, and its payment is recorded under its day', (
+    tester,
+  ) async {
+    final page = await _ledger(tester, [
+      _balance({'due_on': '2027-03-30'}),
+      _balance({
+        'place': _oman,
+        'due_on': '2027-02-11',
+        'due': money('700.000'),
+        'paid': money('250.000'),
+        'outstanding': money('450.000'),
+      }),
+    ]);
+
+    expect(page.lines.indexOf('Value added tax, Oman'), isNonNegative);
+    expect(
+      page.lines.indexOf('Value added tax, Oman') < page.lines.indexOf('Value added tax, Kuwait'),
+      isTrue,
+    );
+    expect(page.says('11 Feb 2027'), isTrue);
+    expect(page.says('700.000 KWD'), isTrue);
+
+    await page.tap('Record a payment', first: true);
+    expect(page.says('Without its receipt it is kept and shown'), isTrue);
+  });
+
+  testWidgets('what is on record of a tax is read under it, and of no tax in the list by itself', (
+    tester,
+  ) async {
+    Json paid(int id, String tax, String label, String reference) => {
+      'id': id,
+      'place': _kuwait,
+      'tax': tax,
+      'label': label,
+      'period': {'from': '2026-07-01', 'to': '2026-09-30'},
+      'amount': '120.000',
+      'currency': 'KWD',
+      'paid_on': '2026-10-04',
+      'reference': reference,
+      'paper': null,
+      'note': null,
+      'recorded_by': 'Example accountant',
+      'recorded_at': '2026-10-05T06:00:00Z',
+    };
+    final page = await _ledger(
+      tester,
+      [_balance()],
+      more: {
+        'payments': [
+          paid(1, 'vat', 'Value added tax', 'TT-7781'),
+          paid(2, 'customs', 'Customs duty', 'TT-7782'),
+        ],
+      },
+      late: {
+        'data': {
+          'label': 'Potential',
+          'label_ar': 'محتملة',
+          'late': [
+            {
+              'place': _kuwait,
+              'tax': 'vat',
+              'label': 'Value added tax',
+              'charged_by_an_authority': <Json>[],
+              'delays': [
+                {
+                  'label': 'The tax is not paid',
+                  'days_late': 12,
+                  'since': '2026-10-30',
+                  'until': '2026-11-11',
+                  'charges': [
+                    {
+                      'title': 'Late payment',
+                      'figure': estimate('45.000'),
+                      'reached_the_cap': 'no',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        'meta': <String, dynamic>{},
+      },
+    );
+
+    expect(page.says('On record for other taxes'), isTrue);
+    expect(page.says('TT-7782'), isTrue);
+    expect(page.says('TT-7781'), isFalse, reason: 'it lies under its tax');
+    expect(page.says('What being late could cost'), isTrue);
+    expect(page.says('Potential'), isTrue);
+    expect(page.says('45.000 KWD'), isTrue);
+
+    // The row of the list: the piece that leads and the cost of being late name the tax as well.
+    await page.tap('No day on record');
+    expect(page.says('TT-7781'), isTrue);
+    expect(page.says('No receipt on file'), isTrue);
+    expect(page.lines, contains('Add the receipt'));
+    expect(page.lines, contains('Take it out'));
   });
 
   testWidgets('a reader records nothing, and so does whoever only decides', (tester) async {

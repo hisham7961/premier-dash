@@ -557,6 +557,8 @@ void main() {
       tester,
     ) async {
       final over = await _open(tester, 'strategy.rivalsChanges', at: const {'response': '1'});
+      // The day it was to be looked at on stays beside the day it was.
+      expect(over.says('Look at it again on'), isTrue);
       expect(over.lines, isNot(contains('It was carried out')));
       expect(over.lines, contains('+9.4%'));
 

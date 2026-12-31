@@ -137,6 +137,7 @@ class DoorsLead extends StatelessWidget {
       button: true,
       label: words.together([words.nameOfAsset(one), kind, lookedAt(context, words, one)]),
       excludeSemantics: true,
+      onTap: () => onOpen(one),
       child: InkWell(
         onTap: () => onOpen(one),
         borderRadius: BorderRadius.circular(Corner.inner),

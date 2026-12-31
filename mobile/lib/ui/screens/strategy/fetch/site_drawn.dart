@@ -115,6 +115,7 @@ class _VisitsByDayState extends State<VisitsByDay> {
                       selected: day == chosen,
                       label: '${formats.date(day)}: ${told(day)}',
                       excludeSemantics: true,
+                      onTap: () => setState(() => _day = day),
                       child: InkWell(
                         onTap: () => setState(() => _day = day),
                         borderRadius: BorderRadius.circular(Corner.mark),
