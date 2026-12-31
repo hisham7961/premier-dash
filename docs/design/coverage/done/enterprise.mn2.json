@@ -233,6 +233,33 @@
       "on": "2026-12-31"
     }
   },
+  "phone:enterprise/hub/MessagesScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Do the providers still tell us by themselves, and is anything they tell lost on the way?",
+      "leads": "How many messages came, on threads that run through the days to the door of each source, whole where it lets in and broken where not",
+      "why": "Boxes of addresses and boxes of messages under each other became one black drawing in which each source is a thread with its messages on it; what is in the way grips into it with the step that ends it, and the messages stand under their days, their usual outcome and source said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ThreadsAtDoors": {
+        "words": "All sources share the same days, so that a silence is seen as long as it was; the finger on one thread reads that day over all of them",
+        "looked": "mn2, with given answers for companies 1 and 5 (SHOT_GIVE), no message and none set aside as well"
+      },
+      "phonepart:DoorLane": {
+        "words": "State, last message and what is wrong stay in sight over the thread; what it tells of, the secret before and the acts open under it, where a menu of three dots held them",
+        "looked": "mn2, opened by key:door.9 at 360 with letters at 1.5, and its pause by the word"
+      },
+      "phonepart:NextAtDoors": {
+        "words": "What a reader had to find in the rows is said in its order: a secret that is missing, what was set aside, what was turned away, who went quiet; lime only where this reader can have it worked off",
+        "looked": "mn2, lime with two set aside, amber with a secret that waits, teal with nothing in the way; key:messages.aside pressed"
+      }
+    }
+  },
   "phonepart:SocketMark": {
     "rethought": {
       "by": "mn2",
