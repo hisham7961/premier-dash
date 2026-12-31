@@ -189,6 +189,7 @@ class _Matter extends StatelessWidget {
     String Function(String, [Map<String, Object?>?]) t,
   ) => askAct(
     t('close'),
+    record: inLanguage(strings, mapOf(one['title'])['text'], mapOf(one['title'])['text_ar']),
     body: t('closeMeans'),
     about: one['key'],
     asks: () async =>

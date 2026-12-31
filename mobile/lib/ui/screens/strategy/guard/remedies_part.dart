@@ -126,6 +126,7 @@ class RemedyWork extends StatelessWidget {
       if (state == 'underway')
         askAct(
           _t(context, 'done'),
+          record: sentence(context, one['name']),
           asks: () async =>
               (_) => [
                 FormAsk.day(
@@ -143,6 +144,7 @@ class RemedyWork extends StatelessWidget {
       if (const {'waiting', 'approved', 'underway'}.contains(state))
         askAct(
           _t(context, 'drop'),
+          record: sentence(context, one['name']),
           danger: true,
           asks: () async =>
               (_) => [noteAsk('note', _t(context, 'dropNote'))],
@@ -473,6 +475,7 @@ class WaysCompared extends StatelessWidget {
       if (cost != null)
         askAct(
           _t(context, 'cost.back'),
+          record: sentence(context, way['name']),
           body: _t(context, 'cost.backBody'),
           danger: true,
           asks: () async =>

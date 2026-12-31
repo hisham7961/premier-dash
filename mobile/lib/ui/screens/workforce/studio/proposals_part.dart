@@ -196,6 +196,7 @@ class ProposalsPart extends StatelessWidget {
           askAct(
             word('back'),
             title: word('backTitle'),
+            record: ownWords(strings, one['role']) ?? ownWords(strings, one['kind']),
             body: word('backBody'),
             asks: () async =>
                 (_) => const <FormAsk>[],

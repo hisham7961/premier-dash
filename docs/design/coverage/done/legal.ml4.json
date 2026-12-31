@@ -1,4 +1,36 @@
 {
+  "phone:CrossBorderScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Of what we traded with somebody abroad, which way did it go, and what has nobody settled yet?",
+      "leads": "How many documents have no direction, over the border of the country: a hatched parcel for each on the line, what was sent out beyond it in blue",
+      "why": "Five nought-heavy rows of counts became one drawing whose heaps narrow the rows. The first document nobody described grips into it on lime with its form. The eight rows to the other pages are eight names in four lines, the filter sheet became a choice over the rows, and the usual state has no word"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BorderGate": {
+        "words": "The counts of the directions were a list with three noughts in it; now they stand where they belong, inside, on or outside the line, and those nothing took are named once",
+        "looked": "ml4, on /legal/cross-border?entity=1 in both languages, grounds, at 360 with large letters, where the heaps stand under one another with their names, and on a tablet"
+      }
+    }
+  },
+  "phone:CrossingScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which way did this supply go, who says so, and what is still to be done about it?",
+      "leads": "Its direction in one large word over the way of what moved, from where it was sent to where it arrived, whole once it is settled and hatched before",
+      "why": "The heap of labelled facts and the list of who said what became two ways with a full mark for a person and a ring for the books. The next step, describe, fill, check or ask the rules, stands on lime with why; correcting is quiet, a suggestion of a model comes before what is only read, and duties without any are one line"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ProductFileScreen": {
     "rethought": {
       "by": "ml4",
@@ -220,6 +252,17 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SupplyWay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "One line from end to end in place of six rows of countries: an end nobody knows is an open mark and says so, the line is whole only once it is settled. The kinds without a document use it in their list as well"
     },
     "seen": {
       "by": "ml4",

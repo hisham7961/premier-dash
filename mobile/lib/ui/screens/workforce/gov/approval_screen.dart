@@ -218,6 +218,7 @@ class _OfficeApprovalScreenState extends State<OfficeApprovalScreen> {
         askAct(
           govSay(Strings.of(context), 'approval.withdraw'),
           title: govSay(Strings.of(context), 'approval.withdrawTitle'),
+          record: isolated(requestCalled(Strings.of(context), request)),
           body: govSay(Strings.of(context), 'approval.withdrawBody'),
           asks: () async =>
               (_) => [noteAsk('why', govSay(Strings.of(context), 'approval.why'), required: false)],

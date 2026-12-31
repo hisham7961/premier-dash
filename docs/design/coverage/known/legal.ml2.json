@@ -397,6 +397,21 @@
       "page": "^ComplianceAreaScreen$",
       "what": "^المواعيد$|^Dates$|قبل # ، بعد #|By when #|ضابطان معرَّفان|controls are defined",
       "why": "The controls lead with how many failed of how many there are; the days follow by name, each with how far off it is, under the first of them."
+    },
+    {
+      "page": "^ChangeScreen$",
+      "what": "^منجز$|قراءة نص رسمي تغيّر|أنجزه Owner في|إسناده إلى شخص آخر|اعتمده Second approver في",
+      "why": "Who read the changed text, that it is done, when and by whom, and the act that gives it to somebody else lie in the last piece, 'ما يجري بشأنه': its line says nobody holds it and that it is done, and opens on the rest. The day it was accepted stands once, under the word that it was."
+    },
+    {
+      "page": "^legal/PresenceScreen$",
+      "what": "بلدان تحتاج إلى مستشار|Countries for an adviser to look at|\"تسجيل وجود\"|\"Record a presence\"|خارج بلدها|besides its own",
+      "why": "A company with nobody and nothing abroad is told no nought: the black piece says that no staff and no premises outside its country are recorded, that this is no proof there are none, and holds the act that records a presence."
+    },
+    {
+      "page": "^legal/PresenceScreen$",
+      "what": "^\"(عبر الحدود والتوسّع|عبر الحدود|Cross-border & expansion|Cross-border)\"",
+      "why": "The area and the page of it are one button over the page now; it opens the sheet of all pages, where each has its own line."
     }
   ]
 }

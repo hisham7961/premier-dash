@@ -110,6 +110,7 @@ class AccountActs {
       key,
       danger: true,
       title: _t('stops.stopTitle'),
+      record: isolated('${account['name']}'),
       body: _t('stops.confirm'),
       done: 'stops.stopped',
       send: (why) => of.stop({'scope': 'account', 'account_id': account['id'], 'why': why}),
@@ -160,12 +161,14 @@ class AccountActs {
     String key, {
     required String title,
     required String body,
+    String? record,
     bool danger = false,
     required String done,
     required Future<void> Function(String why) send,
   }) => askAct(
     _t('account.act.$key'),
     title: title,
+    record: record,
     body: body,
     danger: danger,
     asks: () async =>

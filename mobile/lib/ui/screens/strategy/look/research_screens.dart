@@ -22,7 +22,7 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../parts/ways.dart';
-import '../parts/words.dart' show PartsBelow;
+import '../parts/words.dart' show PartsBelow, beside;
 import '../board/report_act.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
@@ -379,7 +379,7 @@ class ResearchRunScreen extends StatelessWidget {
     },
   );
 
-  ActBar? _acts(LookWords words, LookRepository repository, Object? state) {
+  ActBar? _acts(LookWords words, LookRepository repository, Object? state, String name) {
     final may = auth.user?.can(mayWatch) ?? false;
     final goesOn = may && const {'paused', 'failed', 'stopped'}.contains(state);
     final stops = may && isOpenRun.contains(state);
@@ -399,6 +399,7 @@ class ResearchRunScreen extends StatelessWidget {
                 asksFirst(
                   words('run.stop'),
                   title: words('run.stop'),
+                  about: name,
                   body: words('run.stopNote'),
                   done: words('run.stopped'),
                   danger: true,
@@ -420,7 +421,12 @@ class ResearchRunScreen extends StatelessWidget {
           }),
     ];
     final toFinds = centerTap(context, '/strategy/finds?run_id=$id', auth: auth, filters: filters);
-    final acts = _acts(words, repository, state);
+    final acts = _acts(
+      words,
+      repository,
+      state,
+      beside(words.strings, [words.said(one['kind']), words.day(one['asked_on'])]),
+    );
     final leadsOn = found.isNotEmpty && toFinds != null;
 
     Widget lead(Cuts? grip) => WayOfRun(

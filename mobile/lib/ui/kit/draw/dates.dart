@@ -121,7 +121,8 @@ class _DueDaysState extends State<DueDays> {
                                   ? one.name
                                   : '${one.name}${isRight ? '،' : ','} ${one.says}',
                           ].join('\n'),
-                          maxLines: 2,
+                          // Two that share a place, and one of them over two lines, are read to their end.
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: widget.leads ? type.bodyMedium : type.bodySmall,
                         ),

@@ -49,6 +49,7 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
         AsyncSection<(List<Json>, Json)>(
           load: () => bothOf(scenarios.all(), scenarios.kinds()),
           rows: 4,
+          panel: true,
           builder: (context, read) =>
               _Scenarios(read.$1, catalogue: read.$2, auth: widget.auth, filters: widget.filters),
         ),
