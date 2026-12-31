@@ -342,7 +342,7 @@ class LegalScreen {
 
   /// The same for a word that is not drawn by a `Text` of its own: the name or the answer of a choice.
   static String _bare(String said) =>
-      said.replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
+      said.replaceAll(RegExp('[\u200b\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
   Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
 

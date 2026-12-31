@@ -2170,7 +2170,7 @@ class Barred extends StatelessWidget {
         children: [
           Flexible(
             fit: kind == null ? FlexFit.loose : FlexFit.tight,
-            child: NameText(name, style: context.type.titleMedium),
+            child: NameText(breakableSite(name), style: context.type.titleMedium),
           ),
           if (kind case final said?) Text(said, style: context.type.bodySmall),
         ],
