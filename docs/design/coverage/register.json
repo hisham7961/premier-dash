@@ -4765,7 +4765,7 @@
 {"id":"phonepart:ActBar","kind":"part","name":"ActBar","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":494},
 {"id":"phonepart:RecordName","kind":"part","name":"RecordName","file":"screens/legal/compliance_pieces.dart","center":"legal","why":"no press led to it","met":false,"onPages":14},
 {"id":"phonepart:LeadWord","kind":"part","name":"LeadWord","file":"screens/legal/compliance_pieces.dart","center":"legal","why":"no press led to it","met":false,"onPages":39},
-{"id":"phonepart:RowsCard","kind":"part","name":"RowsCard","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":70},
+{"id":"phonepart:RowsCard","kind":"part","name":"RowsCard","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":69},
 {"id":"phonepart:ActsMark","kind":"part","name":"ActsMark","file":"screens/legal/compliance_pieces.dart","center":"legal","why":"no press led to it","met":false,"on":["AccountScreen","MineScreen"]},
 {"id":"phonepart:RowTile","kind":"part","name":"RowTile","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":88},
 {"id":"phonepart:FactRow","kind":"part","name":"FactRow","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":132},

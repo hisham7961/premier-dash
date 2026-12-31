@@ -268,36 +268,57 @@ class HeldLines extends StatelessWidget {
     // Of what is better when there is less of it a full row would be read the wrong way.
     final isDrawn = _isCounted(one) && one['more_is_better'] == true;
 
+    final name = Text(
+      inLanguage(strings, one['name'], one['name_ar']) ?? '',
+      style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+    );
+    final drawn = !isDrawn
+        ? null
+        : ExcludeSemantics(
+            child: SizedBox(
+              width: _drawn,
+              child: all <= _most
+                  ? Row(
+                      spacing: Space.one,
+                      children: [
+                        for (var n = 0; n < all; n++) CountedDisc(teal, isWhole: n < held, size: 8),
+                      ],
+                    )
+                  : ProgressBar(
+                      percent: held / all * 100,
+                      height: 8,
+                      showsTheWhole: true,
+                      tone: teal,
+                    ),
+            ),
+          );
+    // With large letters what is measured has the line to itself, or its words would break inside.
+    if (MediaQuery.textScalerOf(context).scale(10) > 12) {
+      return MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            name,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: Space.three,
+              children: [
+                ?drawn,
+                Flexible(child: said),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return MergeSemantics(
       child: Row(
         spacing: Space.three,
         children: [
-          Expanded(
-            child: Text(
-              inLanguage(strings, one['name'], one['name_ar']) ?? '',
-              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-            ),
-          ),
-          if (isDrawn)
-            ExcludeSemantics(
-              child: SizedBox(
-                width: _drawn,
-                child: all <= _most
-                    ? Row(
-                        spacing: Space.one,
-                        children: [
-                          for (var n = 0; n < all; n++)
-                            CountedDisc(teal, isWhole: n < held, size: 8),
-                        ],
-                      )
-                    : ProgressBar(
-                        percent: held / all * 100,
-                        height: 8,
-                        showsTheWhole: true,
-                        tone: teal,
-                      ),
-              ),
-            ),
+          Expanded(child: name),
+          ?drawn,
           ConstrainedBox(
             // Room for "40 of 40", so that what is drawn begins at one edge in every line.
             constraints: BoxConstraints(minWidth: MediaQuery.textScalerOf(context).scale(72)),
