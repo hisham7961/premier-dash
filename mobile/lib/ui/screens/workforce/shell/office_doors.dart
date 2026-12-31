@@ -2,6 +2,8 @@
 /// about it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
@@ -72,9 +74,9 @@ class _Door extends CustomPainter {
     final frame = Path()
       ..moveTo(22, 108)
       ..lineTo(22, 28)
-      ..arcToPoint(const Offset(36, 14), radius: const Radius.circular(14))
+      ..conicTo(22, 14, 36, 14, math.sqrt1_2)
       ..lineTo(84, 14)
-      ..arcToPoint(const Offset(98, 28), radius: const Radius.circular(14))
+      ..conicTo(98, 14, 98, 28, math.sqrt1_2)
       ..lineTo(98, 108);
     final fill = Paint();
     final stroke = Paint()
@@ -101,11 +103,7 @@ class _Door extends CustomPainter {
           ..drawPath(
             Path()
               ..moveTo(at(22), 28)
-              ..arcToPoint(
-                Offset(at(24), 21),
-                radius: const Radius.circular(14),
-                clockwise: !isTurned,
-              )
+              ..quadraticBezierTo(at(22), 24, at(24), 21)
               ..lineTo(at(46), 32)
               ..lineTo(at(46), 120)
               ..lineTo(at(22), 108)
