@@ -235,7 +235,8 @@ class _DayColumn extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: isChosen ? sky.hue : const Color(0x00000000),
+        type: isChosen ? MaterialType.canvas : MaterialType.transparency,
+        color: isChosen ? sky.hue : null,
         borderRadius: BorderRadius.circular(Corner.small),
         child: InkWell(
           key: ValueKey('day:$day'),
