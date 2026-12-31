@@ -725,7 +725,7 @@ Counts of everything are in `web.md`.
 | rswkj | `phonesheet:Comparison.RowTile` | gone | screens/strategy/markets/expansion_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (93 lines, 181 surfaces within them)
+## AI workforce and virtual office (93 lines, 184 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -770,7 +770,9 @@ Counts of everything are in `web.md`.
 | | `phonepart:KnownPart`*, `phonepart:KnownRow`*, `phonepart:PreviewPart`*, `phonepart:ReadsByDay`*, `phonepart:TermsDrawn`*, `phonepart:WaitsToBeKept`*, `phonepart:ItemWords`*, `phonepart:WhoHolds`* | part | in it | |
 | r···· | `phone:PreferencesScreen` | screen | screens/workforce/memory/preferences_screen.dart | empty |
 | | `phonepart:WishesKept`*, `phonepart:WishesOpen`* | part | in it | |
-| ····· | `phone:PublicKnowledgeScreen` | screen | screens/workforce/memory/public_screen.dart | refused, waiting |
+| r···· | `phone:PublicKnowledgeScreen` | screen | screens/workforce/memory/public_screen.dart | empty, refused, waiting |
+| | `phonesheet:PublicKnowledgeScreen.ScopePick` | sheet | in it | |
+| | `phonepart:CommonShelf`*, `phonepart:CommonWords`* | part | in it | |
 | r···j | `phone:EmployeeLookScreen` | screen | screens/workforce/office/look_screens.dart |  |
 | r···j | `phone:MyLookScreen` | screen | screens/workforce/office/look_screens.dart | empty, sending, refused |
 | r···j | `phone:workforce/office/OfficeScreen` | screen | screens/workforce/office/office_screen.dart | empty |

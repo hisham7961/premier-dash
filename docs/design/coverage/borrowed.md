@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 175 | 954 | 734 |
-| A flow in bands (`flow`) | 57 | 2326 | 1665 |
+| A flow in bands (`flow`) | 57 | 2326 | 1666 |
 | A heading that states the finding (`finding`) | 89 | 159 | 120 |
-| Any of the three | 321 | 2406 of 3880 | 1700 |
+| Any of the three | 321 | 2406 of 3880 | 1701 |
 
 ## Where mending reaches furthest
 
@@ -1379,6 +1379,7 @@ Built of the new parts, and not finished:
 - `phone:MemoryItemScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:MemoryScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:PreferencesScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:PublicKnowledgeScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:workforce/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:RoomsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:workforce/office/VersionsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1522,7 +1523,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ResultRow`: flow ×2; first kit/draw/drawing.dart:528
 
-And 36 that wait for their redesign.
+And 35 that wait for their redesign.
 
 ## Enterprise center (V7) (195 of 278 lines)
 
