@@ -59,7 +59,7 @@ const auth = useAuthStore();
 .kept ul { grid-area: 1 / 1 / auto / -1; display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; overflow: hidden; }
 .kept li { --line-of: 38px; --from: 36px; --room: 104px; --says: minmax(0, 1fr) auto; position: relative; display: grid; grid-template-columns: var(--room) var(--says); }
 /* A thread out of the reader to each wish: down from the face, and round the corner to the first line of the sentence. */
-.kept li::before { content: ''; position: absolute; inset-inline-start: var(--from); inline-size: calc(var(--room) - var(--from) - var(--space-3)); box-sizing: border-box; inset-block-start: calc(var(--line-of) - 100vh); block-size: 100vh; border: 0 solid var(--orchid-hue); border-inline-start-width: 2px; border-block-end-width: 2px; border-end-start-radius: 28px; }
+.kept li::before { content: ''; position: absolute; inset-inline-start: var(--from); inline-size: calc(var(--room) - var(--from) - var(--space-3)); box-sizing: border-box; inset-block-start: calc(var(--line-of) - 100vh); block-size: 100vh; border: 0 solid var(--orchid-hue); border-inline-start-width: 2px; border-block-end-width: 2px; border-end-start-radius: var(--corner-tile); }
 .kept li::after { content: ''; position: absolute; inset-block-start: calc(var(--line-of) - 6px); inset-inline-start: calc(var(--room) - var(--space-5)); inline-size: 10px; block-size: 10px; border-radius: var(--corner-pill); background: var(--orchid-hue); }
 .kept__kind { grid-column: 2; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .kept__text { grid-column: 2; max-inline-size: 48ch; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
@@ -81,7 +81,7 @@ const auth = useAuthStore();
 }
 @container kept (max-width: 560px) {
     .kept li { --from: 35px; --room: 64px; --says: minmax(0, 1fr); }
-    .kept li::before { border-end-start-radius: 14px; }
+    .kept li::before { border-end-start-radius: var(--corner-small); }
     .kept__acts { grid-column: 2; grid-row: auto; justify-self: start; margin-block-start: var(--space-2); margin-inline-start: 0; }
     .kept .is-few { --line-of: 38px; }
     .kept .is-few .kept__text { font-size: var(--type-4); }

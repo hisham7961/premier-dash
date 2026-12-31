@@ -21,6 +21,7 @@ import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { COMMON_KINDS, wordOf } from '../../../lib/workforce/memory.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { glide } from '../../../lib/motion.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useWorkforceApi, useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
@@ -55,7 +56,7 @@ const picked = ref(null);
 const read = computed(() => items.value.find(({ id }) => id === picked.value) ?? items.value.find(({ may }) => may?.includes('approve')) ?? items.value.find((one) => one.is_over) ?? items.value[0] ?? null);
 const reading = ref(null);
 /** In a small window it stands over the shelves, and comes into sight. */
-watch(picked, async () => { await nextTick(); const at = reading.value?.$el?.getBoundingClientRect?.(); if (at && at.top < 0) reading.value.$el.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+watch(picked, async () => { await nextTick(); const at = reading.value?.$el?.getBoundingClientRect?.(); if (at && at.top < 0) reading.value.$el.scrollIntoView({ block: 'start', behavior: glide() }); });
 const isComing = computed(() => asksWaiting.value && waits.isLoading.value && waits.data.value === null && rows.value.length === 0);
 const nothing = computed(() => word(isNarrowed.value ? 'noneSo' : state.value === 'approved' ? 'none' : state.value === 'proposed' ? 'noneWaiting' : 'noneSo'));
 

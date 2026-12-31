@@ -26,7 +26,7 @@ const word = (key) => t(`workforce.memory.preferences.${key}`);
 <style scoped>
 .open { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-1); margin: 0 calc(-1 * var(--space-3)); padding: 0; list-style: none; }
 .open button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-3); inline-size: 100%; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--corner-inner); font: inherit; text-align: start; color: inherit; background: none; cursor: pointer; }
-.open button::before { content: ''; grid-row: 1 / span 2; align-self: start; inline-size: 14px; block-size: 14px; margin-block-start: 4px; box-sizing: border-box; border: 2px dashed currentcolor; border-radius: var(--corner-pill); }
+.open button::before { content: ''; grid-row: 1 / span 2; align-self: start; inline-size: 14px; block-size: 14px; margin-block-start: var(--space-1); box-sizing: border-box; border: 2px dashed currentcolor; border-radius: var(--corner-pill); }
 .open button:hover { background: rgb(0 0 0 / 0.1); }
 .open button:hover::before { border-style: solid; }
 .open button:focus-visible { outline: 2px solid currentcolor; outline-offset: -2px; }

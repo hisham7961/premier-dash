@@ -83,11 +83,10 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 .is-this .life__line { block-size: 52px; }
 .life__line > * { position: absolute; inset-block: 0; }
 .life__line :deep(.stretch) { block-size: 100%; }
-.life__line .is-ahead { padding-inline-start: 2px; }
-.life__line b { display: grid; place-items: center; inset-block: 50% auto; inline-size: 24px; block-size: 24px; margin: -12px 0 0 -12px; border-radius: var(--corner-pill); font-size: var(--type-0); font-weight: var(--weight-figure); color: var(--on-bone); background: var(--bone); }
-.life__line b:empty { inline-size: 12px; block-size: 12px; margin: -6px 0 0 -6px; }
+.life__line b { display: grid; place-items: center; inset-block: 50% auto; inline-size: 24px; block-size: 24px; translate: -50% -50%; border-radius: var(--corner-pill); font-size: var(--type-0); font-weight: var(--weight-figure); color: var(--on-bone); background: var(--bone); }
+.life__line b:empty { inline-size: 12px; block-size: 12px; }
 .life__days { position: relative; display: flex; justify-content: space-between; gap: var(--space-3); direction: ltr; margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.life__days div:last-child { text-align: right; }
+.life__days div:last-child { text-align: end; }
 .life__days dt { color: var(--text-2); }
 .life__days dd { margin: 0; font-weight: var(--weight-name); }
 .life__now { position: absolute; transform: translateX(-50%); color: var(--text-2); }
