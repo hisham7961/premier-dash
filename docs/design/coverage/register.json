@@ -4820,7 +4820,7 @@
 {"id":"phonepart:OfficerMark","kind":"part","name":"OfficerMark","file":"screens/legal/officer_pieces.dart","center":"legal","onPages":9},
 {"id":"phonepart:OfficerHours","kind":"part","name":"OfficerHours","file":"screens/legal/officer_pieces.dart","center":"legal","within":"phone:legal/OfficerScreen","why":"no press led to it","met":false,"on":["legal/OfficerScreen"]},
 {"id":"phonepart:OperationLine","kind":"part","name":"OperationLine","file":"screens/legal/officer_pieces.dart","center":"legal","within":"phone:legal/OfficerScreen","why":"no press led to it","met":false,"on":["legal/OfficerScreen"]},
-{"id":"phonepart:FootNote","kind":"part","name":"FootNote","file":"screens/legal/officer_pieces.dart","center":"legal","on":["ExecutiveReviewScreen","OfficerRunScreen","legal/OfficerScreen"]},
+{"id":"phonepart:FootNote","kind":"part","name":"FootNote","file":"screens/legal/officer_pieces.dart","center":"legal","onPages":11},
 {"id":"phonepart:RunCourse","kind":"part","name":"RunCourse","file":"screens/legal/officer_run_course.dart","center":"legal","within":"phone:OfficerRunScreen","why":"no press led to it","met":false,"on":["OfficerRunScreen"]},
 {"id":"phonepart:SuggestionsInTurn","kind":"part","name":"SuggestionsInTurn","file":"screens/legal/officer_suggestions.dart","center":"legal","within":"phone:legal/OfficerScreen","why":"no press led to it","met":false,"on":["legal/OfficerScreen"]},
 {"id":"phonepart:SuggestionLists","kind":"part","name":"SuggestionLists","file":"screens/legal/officer_suggestions.dart","center":"legal","within":"phone:legal/OfficerScreen","why":"no press led to it","met":false,"on":["legal/OfficerScreen"]},
