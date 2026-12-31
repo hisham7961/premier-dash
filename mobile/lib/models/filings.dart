@@ -21,6 +21,44 @@ Signal statusSignal(Object? status) => switch (status) {
   _ => Signal.none,
 };
 
+/// The way of a filing from the first figure to what the authority said, in order.
+const filingWay = ['prepare', 'review', 'approve', 'hand_in', 'answer'];
+
+/// Where a step of that way stands. [now] is the one that is not taken yet, [bad] the answer that turned it down.
+enum StepAt { done, now, open, bad }
+
+/// How many steps are behind it, by its status in the register or by the word of its own page ([standingOf]).
+const _behind = {
+  'draft': 0,
+  'in_review': 1,
+  'approved': 3,
+  'submitted': 4,
+  'accepted': 5,
+  'rejected': 4,
+  'notReady': 0,
+  'invalidated': 0,
+  'ready': 1,
+  'askedReview': 1,
+  'reviewedHeld': 2,
+  'reviewed': 2,
+  'askedApproval': 2,
+};
+
+/// The five steps of a filing that stands at [standing], or none of them taken where there is no filing yet.
+List<StepAt> stepsOf(String? standing) {
+  final behind = _behind[standing];
+
+  return [
+    for (final (n, _) in filingWay.indexed)
+      if (behind == null || n > behind)
+        StepAt.open
+      else if (n < behind)
+        StepAt.done
+      else
+        standing == 'rejected' ? StepAt.bad : StepAt.now,
+  ];
+}
+
 /// A format by the name people call it. They are names, and the same in both languages.
 String formatName(Object? format) => format == 'ixbrl' ? 'iXBRL' : '$format'.toUpperCase();
 

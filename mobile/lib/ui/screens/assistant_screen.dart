@@ -1160,7 +1160,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
             Navigator.of(sheet).pop();
             await _detach(file);
           },
-          onShare: _share,
+          // What goes wrong on the way is said on the page, so the sheet does not lie over it.
+          onShare: (file) async {
+            Navigator.of(sheet).pop();
+            await _share(file);
+          },
+          isFull: _carried.length >= _limits.perQuestion,
         ),
       ),
     );

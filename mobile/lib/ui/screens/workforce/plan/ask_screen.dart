@@ -11,7 +11,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -29,6 +29,7 @@ import '../workforce_page.dart';
 import 'plan_parts.dart';
 import 'plan_words.dart';
 import 'project_screen.dart';
+import 'ways_to_ask.dart';
 
 class AskScreen extends StatefulWidget {
   const AskScreen({super.key, required this.auth, required this.filters});
@@ -118,9 +119,12 @@ class _Asking extends StatefulWidget {
   State<_Asking> createState() => _AskingState();
 }
 
-class _AskingState extends State<_Asking> {
-  String _words = '';
+class _AskingState extends State<_Asking> with Acts {
+  final _field = TextEditingController();
   String? _missing;
+
+  /// A plan was asked for and is not here yet.
+  bool _isComing = false;
 
   /// The words the plan in view was made of, what was settled beside them, and the plan.
   String _asked = '';
@@ -131,7 +135,12 @@ class _AskingState extends State<_Asking> {
   final _keeps = <String, dynamic>{};
   final _answer = GlobalKey();
 
+  String get _words => _field.text;
   bool get _isAnother => _plan != null && _words.trim() != _asked;
+
+  /// The page itself asks for what the plan waits for: an answer, or somebody for a part.
+  bool get _isAnsweredHere =>
+      _plan != null && (_plan!['question'] != null || heldParts(_plan!).isNotEmpty);
   Json get _understood => mapOf(_plan?['understood']);
 
   VoidCallback? _tap(String? link) =>
@@ -140,7 +149,13 @@ class _AskingState extends State<_Asking> {
   /// Sends the words with all that was settled. A plan that was there stays in view until the new one comes. What
   /// goes along the next time is what the answer kept of it: a model that was asked once has answered.
   Future<void> _fetch(String words, Json known) async {
-    final plan = await widget.chief.ask(words, known);
+    setState(() => _isComing = true);
+    final Json plan;
+    try {
+      plan = await widget.chief.ask(words, known);
+    } finally {
+      if (mounted) setState(() => _isComing = false);
+    }
     if (!mounted) return;
     setState(() {
       _asked = words;
@@ -161,13 +176,25 @@ class _AskingState extends State<_Asking> {
 
   Future<void> _settle(Json more) => _fetch(_asked, andKnown(_known, more));
 
-  Future<void> _begin(String words, [Json known = const {}]) {
+  /// Asks in words that stand ready. Why it was refused is said under them, where the press was.
+  void _begin(String words, [Json known = const {}]) {
+    if (_isComing) return;
     setState(() {
-      _words = words;
+      _field.text = words;
       _missing = null;
     });
+    act(() => _fetch(words, known));
+  }
 
-    return _fetch(words, known);
+  void _use(Json way) => _begin(
+    inLanguage(Strings.of(context), way['name'], way['name_ar']) ?? '',
+    {'playbook': way['key']},
+  );
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
   }
 
   Future<void> _keep(Strings strings) async {
@@ -202,7 +229,7 @@ class _AskingState extends State<_Asking> {
       child: SaysItsActs(
         widget.foot,
         // One question at a time: where one is open, it is answered in its place.
-        isQuiet: question != null && !_isAnother,
+        isQuiet: _isAnsweredHere && !_isAnother,
         acts: [
           if (widget.may) ...[
             if (canKeep)
@@ -213,138 +240,222 @@ class _AskingState extends State<_Asking> {
               PageAct.taking(t('afresh'), (_) => _fetch(_asked, const {})),
           ],
         ],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            if (widget.may) _field(strings) else SectionCard(child: ProseText(t('notYours'))),
-            if (plan != null) ...[
-              if (question != null)
-                QuestionHere(
-                  key: ValueKey('${question['key']}-${question['step']}-${question['field']}'),
-                  question,
-                  send: _settle,
-                ),
-              PlanShown(
-                key: _answer,
-                plan,
-                tap: _tap,
-                settle: _settle,
-                correct: widget.ways.isEmpty ? null : _correct(strings),
+        says: !widget.may
+            ? null
+            : canKeep
+            ? chiefSay(strings, 'keep.says')
+            : plan == null
+            ? t('subtitle')
+            : null,
+        isMain: canKeep || plan == null || _isAnother,
+        child: Sides([
+          ..._first(strings, question),
+          if (plan != null) ...[
+            Aside(
+              Opacity(
+                opacity: _isAnother || _isComing ? 0.55 : 1,
+                child: PlanShown(plan, tap: _tap, settle: _settle, isReadAbove: true),
               ),
-              _model(strings),
-              if (canKeep) _keepCard(strings),
-            ],
-            _ways(strings),
+            ),
+            if (canKeep) _keepRow(strings),
           ],
-        ),
+          if (widget.ways.isNotEmpty) _ways(strings),
+        ]),
       ),
     );
   }
 
-  Widget _field(Strings strings) {
-    String t(String key) => chiefSay(strings, 'ask.$key');
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          ProseText(t('subtitle')),
-          FormAsk.words('request', t('what'), hint: t('hint'), lines: 4).field(
-            _words,
-            (words) => setState(() {
-              _words = words as String? ?? '';
-              _missing = null;
-            }),
-            error: _missing,
+  /// The words, and what grips into them: the one question that is open, else what can be asked with one press.
+  List<Widget> _first(Strings strings, Json? question) {
+    if (!widget.may) {
+      return [
+        Tile(
+          rank: Rank.lead,
+          child: Builder(
+            builder: (context) =>
+                Text(chiefSay(strings, 'ask.notYours'), style: context.type.titleLarge),
           ),
-          if (_isAnother) QuietLine(t('changed')),
-          if (_plan == null) ...[
-            QuietLine(t('examples')),
-            for (final one in const ['launch', 'cash', 'order'])
-              ActBar(
-                firm: false,
-                first: PageAct.taking(t('example.$one'), (_) => _begin(t('example.$one'))),
+        ),
+      ];
+    }
+    final ready = waysAtOnce(widget.ways);
+    final below = _plan == null
+        ? _isComing
+              ? (Cuts? grip) => _Coming(grip: grip)
+              : ready.isEmpty
+              ? null
+              : (Cuts? grip) => WaysAtOnce(ready, use: _use, grip: grip)
+        : question == null
+        ? heldParts(_plan!).isEmpty
+              ? null
+              : (Cuts? grip) => PlanWaits(_plan!, settle: _settle, tap: _tap, grip: grip)
+        : (Cuts? grip) => QuestionHere(
+            key: ValueKey('${question['key']}-${question['step']}-${question['field']}'),
+            question,
+            send: _settle,
+            grip: grip,
+          );
+    if (below == null) return [KeyedSubtree(key: _answer, child: _request(strings, null))];
+
+    return Gripping.isFor(context)
+        ? [
+            KeyedSubtree(
+              key: _answer,
+              child: Gripping(above: (grip) => _request(strings, grip), below: below),
+            ),
+          ]
+        : [KeyedSubtree(key: _answer, child: _request(strings, null)), below(null)];
+  }
+
+  /// The request itself, in the size of a sentence. It leads until a plan with parts answers it.
+  Widget _request(Strings strings, Cuts? grip) {
+    String t(String key) => chiefSay(strings, 'ask.$key');
+    final hasParts = rowsOf(_plan?['steps']).isNotEmpty;
+
+    return Tile(
+      title: t('what'),
+      rank: hasParts ? Rank.usual : Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final large = hasParts ? context.type.titleMedium : context.type.headlineSmall;
+          final typed = _words.trim();
+          final line = UnderlineInputBorder(borderSide: BorderSide(color: context.shades.text3));
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Semantics(
+                label: t('what'),
+                child: TextField(
+                  controller: _field,
+                  minLines: hasParts ? 1 : 2,
+                  maxLines: 8,
+                  style: large,
+                  cursorColor: context.shades.text,
+                  textDirection: typed.isEmpty ? null : directionOf(typed),
+                  onChanged: (_) => setState(() => _missing = null),
+                  decoration: InputDecoration(
+                    hintText: t('hint'),
+                    hintMaxLines: 3,
+                    hintStyle: large?.copyWith(
+                      color: context.shades.text3,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    errorText: _missing,
+                    border: line,
+                    enabledBorder: line,
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: context.shades.text, width: 2),
+                    ),
+                    filled: false,
+                    contentPadding: const EdgeInsets.only(bottom: Space.three),
+                  ),
+                ),
               ),
-          ],
-        ],
+              if (_isAnother) QuietLine(t('changed')),
+              if (_plan case final plan?) _read(strings, plan),
+              if (refusals.isNotEmpty) RefusalNote(refusals),
+              if (_plan == null) ...[
+                QuietLine(t('examples')),
+                for (final one in examples.keys)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Example(
+                      t('example.$one'),
+                      onTap: _isComing ? null : () => _begin(t('example.$one')),
+                    ),
+                  ),
+              ],
+              if (grip case final cut?) AboveGrip(cut, child: const SizedBox.shrink()),
+            ],
+          );
+        },
       ),
+    );
+  }
+
+  /// How the request was read, in one line with the way to put it right; where each of it is known from lies under it.
+  Widget _read(Strings strings, Json plan) {
+    final short = understoodInShort(strings, plan);
+    final hasMore = short != null || listOf(_understood['outside']).isNotEmpty;
+    final model = _model(strings);
+    if (!hasMore) return model ?? const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FoldRow(
+          name: chiefSay(strings, 'understood.title'),
+          about: short,
+          isAboutKept: false,
+          within: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [Understood(plan), ?model],
+          ),
+        ),
+        if (widget.ways.isNotEmpty) ActBar(first: _correct(strings), firm: false),
+      ],
     );
   }
 
   /// A plan is made by rules. A model reads the request only when somebody presses for it.
-  Widget _model(Strings strings) {
-    if (_understood['model'] != null) return const SizedBox.shrink();
+  Widget? _model(Strings strings) {
+    if (_understood['model'] != null) return null;
     if (_understood['why_no_model'] case final why?) return SaidLines(why, isQuiet: true);
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          ProseText(chiefSay(strings, 'ask.modelSays')),
-          ActBar(
-            firm: false,
-            first: PageAct.taking(
-              chiefSay(strings, 'ask.model'),
-              (_) => _settle(const {'model': true}),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        QuietLine(chiefSay(strings, 'ask.modelSays')),
+        ActBar(
+          firm: false,
+          first: PageAct.taking(
+            chiefSay(strings, 'ask.model'),
+            (_) => _settle(const {'model': true}),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _keepCard(Strings strings) {
+  /// What may be said besides with the request that is about to be kept.
+  Widget _keepRow(Strings strings) {
     String t(String key) => chiefSay(strings, 'keep.$key');
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                Text(t('title'), style: Theme.of(context).textTheme.titleMedium),
-                ProseText(t('says')),
-              ],
-            ),
-          ),
-          Folded(
-            title: t('more'),
-            subtitle: QuietLine(t('moreSays')),
-            children: [
-              StepFields(
-                asks: [
-                  FormAsk.words('title', t('name')),
-                  FormAsk.day('due_on', t('due')),
-                  FormAsk.day('look_on', t('look'), hint: t('lookHint')),
-                  noteAsk('expected_outcome', t('expected'), required: false),
-                  if (widget.people.isNotEmpty)
-                    pickAsk(
-                      'responsible',
-                      t('responsible'),
-                      hint: t('responsibleHint'),
-                      choices: whoChoices(strings, widget.people),
-                    ),
-                  FormAsk.choice('priority', t('priority'), [
-                    for (final one in const ['low', 'normal', 'high', 'urgent'])
-                      (one, workSay(strings, 'priority.$one'), null),
-                  ]),
-                  FormAsk.yes('begins', t('begins')),
-                ],
-                answers: _keeps,
-                onChanged: (name, answer) => setState(() => _keeps[name] = answer),
-              ),
+    return RowPanel(
+      title: t('title'),
+      children: [
+        FoldRow(
+          name: t('more'),
+          about: t('moreSays'),
+          within: (_) => StepFields(
+            asks: [
+              FormAsk.words('title', t('name')),
+              FormAsk.day('due_on', t('due')),
+              if (widget.people.isNotEmpty)
+                pickAsk(
+                  'responsible',
+                  t('responsible'),
+                  hint: t('responsibleHint'),
+                  choices: whoChoices(strings, widget.people),
+                ),
+              FormAsk.choice('priority', t('priority'), [
+                for (final one in const ['low', 'normal', 'high', 'urgent'])
+                  (one, workSay(strings, 'priority.$one'), null),
+              ]),
+              noteAsk('expected_outcome', t('expected'), required: false),
+              FormAsk.day('look_on', t('look'), hint: t('lookHint')),
+              FormAsk.yes('begins', t('begins')),
             ],
+            answers: _keeps,
+            onChanged: (name, answer) => setState(() => _keeps[name] = answer),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -395,61 +506,87 @@ class _AskingState extends State<_Asking> {
     );
   }
 
-  /// What can be asked for, those that do not fit what the companies do last.
+  /// All that can be asked for. Once a plan stands it lies behind one line.
   Widget _ways(Strings strings) {
     String t(String key) => chiefSay(strings, 'ask.$key');
-    String own(Json one, String key) => inLanguage(strings, one[key], one['${key}_ar']) ?? '';
-    final ways = [
-      for (final fits in const [true, false])
-        for (final one in widget.ways)
-          if ((one['fits'] != false) == fits) one,
-    ];
-    if (ways.isEmpty) return const SizedBox.shrink();
+    final use = widget.may ? _use : null;
 
-    return RowsCard(
-      title: t('ways'),
-      note: t('waysSay'),
-      most: _plan == null ? 6 : 1,
-      rows: [
-        for (final one in ways)
-          Folded(
-            title: own(one, 'name'),
-            subtitle: QuietLine(one['fits'] == false ? t('doesNotFit') : own(one, 'purpose')),
+    return _plan == null
+        ? RowPanel(
+            title: t('ways'),
+            about: t('waysSay'),
+            children: matterRows(context, widget.ways, use: use),
+          )
+        : RowPanel(
             children: [
-              if (one['fits'] == false) ProseText(own(one, 'purpose')),
-              FactRow(t('endsIn'), value: own(one, 'result')),
-              FactRow(
-                chiefSay(strings, 'understood.decides'),
-                value: saidOf(strings, one['decides']) ?? '',
-              ),
-              if ([
-                    for (final need in rowsOf(one['takes']))
-                      if (need['needed'] == true)
-                        strings.or(
-                          'workforce.chief.understood.takes.${need['key']}',
-                          '${need['key']}',
-                        ),
-                  ]
-                  case final needs when needs.isNotEmpty)
-                FactRow(t('takes'), value: formatsOf(context).list(needs)),
-              FactRow(
-                strings.plural('workforce.chief.plan.parts', rowsOf(one['steps']).length),
-                value: formatsOf(context)
-                    .list([for (final step in rowsOf(one['steps'])) partTitle(strings, step)]),
-              ),
-              if (widget.may) ...[
-                const SizedBox(height: 10),
-                ActBar(
-                  firm: false,
-                  first: PageAct.taking(
-                    t('use'),
-                    (_) => _begin(own(one, 'name'), {'playbook': one['key']}),
-                  ),
+              FoldRow(
+                name: t('ways'),
+                about: t('waysSay'),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: matterRows(context, widget.ways, use: use),
                 ),
-              ],
+              ),
             ],
-          ),
-      ],
-    );
+          );
   }
+}
+
+/// A request in whole words that can be taken as it is.
+class _Example extends StatelessWidget {
+  const _Example(this.words, {required this.onTap});
+
+  final String words;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Ground.raised(context),
+    borderRadius: BorderRadius.circular(Corner.inner),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.three),
+          child: Text(words, style: context.type.bodyMedium),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The plan on its way, in the shape of its thread.
+class _Coming extends StatelessWidget {
+  const _Coming({this.grip});
+
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    label: Strings.of(context)('app.loading'),
+    child: Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.five,
+        children: [
+          if (grip case final cut?)
+            BesideGrip(cut, child: Headline(chiefSay(Strings.of(context), 'plan.title')))
+          else
+            Headline(chiefSay(Strings.of(context), 'plan.title')),
+          for (final wide in const [160.0, 200.0, 140.0])
+            Row(
+              spacing: Space.three,
+              children: [
+                const Shape(height: 40, width: 40, radius: Corner.small),
+                Shape(width: wide),
+              ],
+            ),
+        ],
+      ),
+    ),
+  );
 }

@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/workforce/office_repository.dart';
 import '../../../../data/workforce/quality_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
@@ -25,6 +26,10 @@ import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'staff_words.dart';
 import 'team_now.dart';
+
+/// The office as it stands, and what was measured of its employees: that this did not come is another matter than that
+/// nothing was measured.
+typedef _Team = ({Json? office, ({Json? told, bool isMissed}) measured});
 
 class EmployeesScreen extends StatefulWidget {
   const EmployeesScreen({
@@ -48,6 +53,9 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   /// The office as it stands, by the desk it was asked at. What leads asks for it, and the rows read the same answer.
   final _now = <Object, Future<Json?>>{};
 
+  /// What leads, to ask for it again from the one piece of it that did not come.
+  final _team = GlobalKey<AsyncSectionState<_Team>>();
+
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.employees',
@@ -56,24 +64,32 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     hasSides: true,
     regions: (context, subject) {
       final desk = subject.desk;
-      Future<Json?> now() => ifOpen(OfficeRepository(desk).now);
+      Future<Json?> now() => ifMay(OfficeRepository(desk).now);
       VoidCallback? open(String? link) =>
           workforceLink(context, link, auth: widget.auth, filters: widget.filters);
 
       return [
-        AsyncSection<(Json?, Json?)>(
-          load: () => (
-            _now['${desk.office}'] = now(),
-            widget.auth.opensPage('workforce.performance')
-                ? ifOpen(() => QualityRepository(desk).performance(null))
-                : Future<Json?>.value(),
-          ).wait,
+        AsyncSection<_Team>(
+          key: _team,
+          called: peopleSay(Strings.of(context), 'employees.inOffice'),
+          load: () async {
+            // What was measured is asked for beside the office, and holds nobody back where it does not come.
+            final measured = widget.auth.opensPage('workforce.performance')
+                ? ifMay(() => QualityRepository(desk).performance(null))
+                      .then((told) => (told: told, isMissed: false))
+                      // Anything but a refusal or a failure of the answer is a fault of our own.
+                      .onError<ApiException>((_, _) => (told: null, isMissed: true))
+                : Future.value((told: null, isMissed: false));
+            final office = await (_now['${desk.office}'] = now());
+
+            return (office: office, measured: await measured);
+          },
           shape: const LeadShape(),
-          builder: (context, told) {
-            final (office, fared) = told;
+          builder: (context, answer) {
+            final (:office, :measured) = answer;
             final team = teamOf(office);
             final counted = [
-              for (final one in rowsOf(fared?['staff']))
+              for (final one in rowsOf(measured.told?['staff']))
                 if (theMeasure(one['measures']) != null) one,
             ];
             if (team.isEmpty) return const SizedBox.shrink();
@@ -84,12 +100,29 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               grip: grip,
             );
 
-            return counted.isEmpty
+            return counted.isEmpty && !measured.isMissed
                 ? lead(null)
                 : LedPair(
                     isBeside: true,
                     above: lead,
-                    below: (grip) => FellShort(counted, open: open, grip: grip),
+                    below: (grip) => measured.isMissed
+                        ? Tile(
+                            grip: grip,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: Space.two,
+                              children: [
+                                BesideGrip(
+                                  grip,
+                                  child: Headline(
+                                    peopleSay(Strings.of(context), 'employees.fellShort'),
+                                  ),
+                                ),
+                                Missed(onAgain: () => _team.currentState?.refresh()),
+                              ],
+                            ),
+                          )
+                        : FellShort(counted, open: open, grip: grip),
                   );
           },
         ),
@@ -98,7 +131,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           auth: widget.auth,
           filters: widget.filters,
           start: widget.start,
-          office: () => _now['${desk.office}'] ??= now(),
+          // The rows stand without what each has in hand where the office did not come: the piece over them says so.
+          office: () => (_now['${desk.office}'] ??= now()).onError<ApiException>((_, _) => null),
         ),
       ];
     },
