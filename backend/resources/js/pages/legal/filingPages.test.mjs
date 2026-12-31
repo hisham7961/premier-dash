@@ -463,6 +463,25 @@ test('a rejection needs the authority’s reason, and its paper unless somebody 
     });
 });
 
+test('an answer somebody was only told of is recorded without a paper, and says how it is known', async () => {
+    const one = whole(1, 'submitted', { readiness: { state: 'handed_in' }, lines_are: 'as_filed', documents: [document(9, { is_approved: true })], submissions: [submission()], may: { record_outcome: true, amend: true } });
+    const answers = at(1, one, {
+        '/legal/filings/1/submission': MISSING,
+        '/legal/entities/1/documents': { data: [], meta: {} },
+        'PUT /legal/filings/submissions/5/outcome': { data: {} },
+    });
+
+    await visit('/legal/filings/1?view=authority', answers, {}, async (page) => {
+        await page.click('Record the answer');
+        await page.fill('The answer', 'rejected');
+        await page.fill('Dated', '2026-12-20');
+        await page.fill('The reason the authority gave', 'The name is wrong.');
+        await page.fill('How it is known', 'manual_entry');
+        await press(page, 'Record the answer');
+        assert.deepEqual(written(page), [['PUT /legal/filings/submissions/5/outcome', { outcome: 'rejected', outcome_on: '2026-12-20', outcome_reason: 'The name is wrong.', source: 'manual_entry' }]]);
+    });
+});
+
 test('what was answered says how it is known, and an amendment names the one it replaces', async () => {
     const versions = [
         { id: 1, version: 1, status: 'rejected', status_label: STATUSES.rejected[0], status_label_ar: STATUSES.rejected[1], supersedes_id: null, reason: null, opened_at: '2026-12-11T06:00:00Z' },

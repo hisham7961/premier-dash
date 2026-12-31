@@ -69,6 +69,10 @@ const never = computed(() => all.value.filter((row) => row.look === 'never'));
 const isFirst = computed(() => never.value.length === all.value.length);
 
 const looked = computed(() => [...new Set(all.value.filter(({ last }) => last).map(({ last }) => day(last.started_at)))]);
+/** What is in order, a line to each day it was looked at, the latest first. A day that all looks share stands over them, and not here. */
+const calm = computed(() => Object.entries(Object.groupBy(inOrder.value, ({ last }) => day(last.started_at)))
+    .sort(([, [one]], [, [other]]) => other.last.started_at.localeCompare(one.last.started_at))
+    .map(([on, items]) => ({ on, items, word: looked.value.length > 1 ? isolateFigures(`${t('legal.monitoring.nothing')}${locale.value === 'ar' ? '، ' : ', '}${on}`) : t('legal.monitoring.nothing') })));
 const says = (row) => {
     if (row.look === 'never') return t('legal.monitoring.notYet');
     if (row.look === 'stopped' || row.look === 'running') return said(row.last.state, locale.value);
@@ -104,7 +108,7 @@ const next = computed(() => Object.entries(Object.groupBy(all.value.filter(({ ne
             <LookResult :look="row.last" linked :fresh-said="fresh" />
           </li>
         </ul>
-        <HoldsLine :word="t('legal.monitoring.nothing')" :items="inOrder" />
+        <HoldsLine v-for="one in calm" :key="one.on" :word="one.word" :items="one.items" :counted="looked.length === 1" />
         <HoldsLine v-if="!isFirst" :word="t('legal.monitoring.notYet')" :items="never" icon="calendar" :hue="null" />
         <template v-else>
           <p class="none">{{ t('legal.monitoring.notYet') }}</p>

@@ -396,6 +396,14 @@ const loan = (over = {}) => ({
 });
 const LOAN = '/legal/entities/1/arrangements/12';
 
+test('an agreement says which companies the page is about wherever some are left out, and not where none is', async () => {
+    const both = { companies: [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }] };
+    const given = { [LOAN]: { data: loan(), meta: note } };
+
+    assert.match(await read('/agreements/12', given, { ...both, selected: [2] }), /Companies shown: ?Second Trading/);
+    assert.doesNotMatch(await read('/agreements/12', given, { ...both, selected: [1, 2] }), /Companies shown/);
+});
+
 test('an agreement says what it lacks, what it came to and how, and the other side’s file does not make up for ours', async () => {
     const text = await read('/agreements/12', { [LOAN]: { data: loan(), meta: note } });
 
