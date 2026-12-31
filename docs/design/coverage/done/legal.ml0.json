@@ -10,6 +10,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Record the fine that was set: the risk is named under the title, currency stands beside the amount, and the act stays at the foot, now with a clear strip between it and the question that scrolls under it."
     }
   },
   "phone:ActivityScreen": {
@@ -44,6 +49,11 @@
     },
     "with": {
       "phonesheet:legal.approval.takeBack": "It names what was approved under its title and says beside the button that the approval stops counting at once; the one question is why."
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "FY2026-Q2 stands large on black with what it is, whose and which days, the reason and who asked follow, and refuse and approve keep their place at the foot in Arabic light and in English at one and a half times the text."
     }
   },
   "phone:ApprovalsScreen": {
@@ -83,6 +93,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The task for somebody asks what, who, before and details in one short sheet of the dark ground, with the risk it is about under its title and nothing behind a switch."
     }
   },
   "phone:CalendarScreen": {
@@ -248,6 +263,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Work it out opens with the day and the rule alone, says that nothing is sent to anybody and which day the rules are read for, and its press stays pale until both are answered."
     }
   },
   "phone:EverybodysWorkScreen": {
@@ -332,6 +352,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Correcting a risk asks title, how bad, how likely, day and who; its full words in two languages lie behind a line that says them, and the promise that the record keeps what it said stands over Save."
     }
   },
   "phone:FoundPagesScreen": {
@@ -647,6 +672,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Name the rule asks the day it happened before the rule and says what is used where the day is not known; Check it cannot be pressed before a rule is chosen."
     }
   },
   "phone:StatusScreen": {
@@ -707,6 +737,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The second approver, who holds the risk now, stands first on white with a tick over a list of people on the dark ground, with the search over them and long names on two lines."
     }
   },
   "phone:legal/CaseScreen": {
@@ -870,6 +905,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Labels sit in the edge of a filled field and inside an empty one, hints hang under their own field, and at 360 with large text the label of the amount moves over its box instead of being cut."
     }
   },
   "phoneform:choosing": {
@@ -883,6 +923,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Who, how bad and how likely look like the day and the words beside them; a choice that may be taken back has its cross, one that is needed has only its arrow."
     }
   },
   "phonepart:BeadKey": {
@@ -937,6 +982,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "It cannot be said yet stands over the bars of what was found open and is read before them; the sentence under it says why in two lines."
     }
   },
   "phonepart:ConditionTree": {
@@ -948,6 +998,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "A rule without a condition reads as one teal bead with For everybody in this place, met, and what was checked beneath; no box and no line at its side."
     }
   },
   "phonepart:ConfirmedFindings": {
@@ -1077,6 +1132,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Open a case, Record a risk and Add a duty lie full at the foot in both languages, no row runs under them, and on a tablet they keep to the middle at a hand's width."
     }
   },
   "phonepart:MissingPieces": {
@@ -1120,6 +1180,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "A field of two lines and one short press in outline, gripping into the black above; it promises no words and would leave no hole where the reader may not ask."
     }
   },
   "phonepart:QuestionsComing": {
@@ -1131,6 +1196,18 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Five bars of unequal length at the place of the five questions on black, the cut already where the box grips in; it looks the same on the light and the dark ground."
+    }
+  },
+  "phonepart:RecordTrail": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The history of the risk lies behind one line at the foot of the page, and opened it says each change in a sentence with what it was before, who and when."
     }
   },
   "phonepart:RegisterTile": {
@@ -1142,6 +1219,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Duties: 3 with its filter at the head and the report at its foot are one piece on the phone and the second column of the tablet; nothing of it lies on the bare ground."
     }
   },
   "phonepart:RequestLine": {
@@ -1153,6 +1235,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Approval date and approvers needed share a row under quiet labels, the version stands below, and each value keeps its own reading direction in Arabic."
     }
   },
   "phonepart:SmallWords": {
@@ -1164,6 +1251,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The day the record was read, the version in force and its place in the text stand as two quiet remarks under the rule of a risk, with a small step between them and inside the piece they speak of."
     }
   },
   "phonepart:StageOfCase": {
@@ -1214,6 +1306,20 @@
       "words": "The places without a rule inside a line that names them and their number, so that eleven subjects do not stand over the duties; the sentence that this is not the same as owing nothing is read in it."
     }
   },
+  "phonepart:Unsupported": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Under the statement on the signed accounts one amber line says it has no valid source and a quiet one why; the statement itself stays readable as part of the letter."
+    }
+  },
+  "phonepart:Unwritten": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "In the reply a grey strip with the amber sign says that the sentence about a missing enclosure is still to be written and names the paper, right where the sentence belongs."
+    }
+  },
   "phonepart:ViewPicker": {
     "rethought": {
       "by": "ml0",
@@ -1223,6 +1329,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Every country beside the pages opens What to show: country and activity, each with what an empty one means under it, and the promise that the choice goes along from page to page."
     }
   },
   "phonepart:WorkAsks": {
@@ -1305,6 +1416,13 @@
       "words": "One matter at a time on lime with the two round presses for the one before and the next; stepped once in English, and the act changed from Open what it is about to Start with the matter."
     }
   },
+  "phonepart:legal/SourceRow": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The trade licence, version 1, stands as a row under the sentence it carries and opens to its words, so the letter reads through and its proof is one touch away."
+    }
+  },
   "phonepart:legal/area_pieces/PartLead": {
     "rethought": {
       "by": "ml0",
@@ -1314,6 +1432,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Privacy opens with Applies in the largest word, the three approved rules it rests on under it and the next day on a line of time, before the coral piece of what has passed."
     }
   },
   "phonepart:legal/one_case/CaseLead": {
@@ -1343,6 +1466,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The list that rises from Who will deal with it carries that same question as its title, so nobody has to remember which field lies dimmed behind."
     }
   },
   "phonesheet:DayField._choose": {
@@ -1356,6 +1484,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The deadline of 24 January 2027 opens on that month with the day filled, the week begins on Saturday in Arabic, and the press reads Choose this day."
     }
   },
   "phonesheet:add_duty.addDuty": {
@@ -1387,6 +1520,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Some twenty people in one column, the one who holds it on top, a touch answers: no second press stands at the foot to be looked for."
     }
   },
   "phonesheet:choosing.chooseSeveral": {
