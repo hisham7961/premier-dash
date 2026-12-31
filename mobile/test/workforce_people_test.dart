@@ -243,7 +243,9 @@ void main() {
       expect(employees.says('AI employee, Accountant'), isTrue);
 
       final people = await open(tester, 'people');
-      expect(people.says('Colleague, Head of accounts'), isTrue);
+      // The page is that of the colleagues; whoever hears it is told so with each of them.
+      expect(people.says('Colleagues'), isTrue);
+      expect(find.bySemanticsLabel(RegExp('Colleague, Head of accounts')), findsOneWidget);
     });
   });
 
@@ -782,6 +784,52 @@ void main() {
         'lock_version': 3,
         'to_department_id': 5,
       });
+    });
+  });
+
+  group('the colleagues', () {
+    testWidgets('stand under the word they said, and say their own among them', (tester) async {
+      final screen = await open(
+        tester,
+        'people',
+        answers: {
+          '$_office/people': {
+            'data': {
+              'may': ['take_in'],
+              'people': [
+                colleagueRow(),
+                {
+                  ...colleagueRow(),
+                  'id': 4,
+                  'standing': null,
+                  'standing_until': null,
+                  'may': <String>[],
+                },
+              ],
+            },
+          },
+          'PUT $_office/people/3/standing': {'data': colleagueRow()},
+        },
+      );
+      expect(screen.says('Has not said whether they are there'), isTrue);
+      expect(screen.says('All of them:'), isFalse);
+      expect(screen.says('Take in a colleague'), isTrue);
+
+      await screen.tap('Whether I am there');
+      await screen.tap('Busy');
+      await screen.tap('Available');
+      await screen.tap('Say it');
+      expect(screen.asked.singleWhere((one) => one.method == 'PUT').body, {
+        'standing': 'available',
+        'until': null,
+      });
+    });
+
+    testWidgets('who left stand behind one press, and are asked for only then', (tester) async {
+      final screen = await open(tester, 'people');
+      expect(screen.asked.where((one) => '$one'.contains('former')), isEmpty);
+      await screen.tap('Former');
+      expect(screen.says('Nobody has left this office.'), isTrue);
     });
   });
 

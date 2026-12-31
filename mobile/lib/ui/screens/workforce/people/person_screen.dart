@@ -25,7 +25,7 @@ import '../work/work_of_somebody.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'hand_over.dart';
-import 'people_screen.dart' show placeAsks, placeIn;
+import 'people_screen.dart' show placeAsks, placeIn, standAct;
 import 'staff_words.dart';
 
 class PersonScreen extends StatefulWidget {
@@ -250,28 +250,7 @@ class _PersonScreenState extends State<PersonScreen> {
     final (id, seen) = (idOf(one['id']), idOf(one['lock_version']));
 
     return [
-      if (may.contains('stand'))
-        askAct(
-          t('stand'),
-          body: t('standBody'),
-          action: t('standSay'),
-          held: {'standing': one['standing'] ?? 'available'},
-          asks: () async =>
-              (answers) => [
-                FormAsk.choice('standing', t('stand'), [
-                  for (final way in const ['available', 'busy', 'away', 'off'])
-                    (way, peopleSay(strings, 'standing.$way'), null),
-                ], required: true),
-                if (answers['standing'] != 'available')
-                  FormAsk.day('until', t('standUntil'), hint: t('standUntilHint')),
-              ],
-          send: (answers) => staff.stand(
-            id,
-            '${answers['standing']}',
-            until: answers['standing'] == 'available' ? null : answers['until'] as String?,
-          ),
-          done: t('stood'),
-        ),
+      if (may.contains('stand')) standAct(strings, staff, one),
       if (may.contains('change'))
         askAct(
           t('change'),
