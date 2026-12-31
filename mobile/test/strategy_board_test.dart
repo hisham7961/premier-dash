@@ -1173,6 +1173,31 @@ void main() {
       expect(screen.lastBody, containsPair('state', 'approved'));
       expect(screen.sent, hasLength(2));
     });
+
+    testWidgets('a lesson that is told is taken out of use with a word about it', (tester) async {
+      final told = centerAnswer('accountability');
+      final data = (told['data'] as Map).cast<String, dynamic>();
+      final lessons = (data['lessons'] as List).cast<Map<String, dynamic>>();
+      final screen = await _open(
+        tester,
+        'accountability',
+        answers: {
+          '$_at/accountability': _but('accountability', {
+            'lessons': [
+              {...lessons.first, 'state': 'approved', 'text': 'Ask for the numbers first'},
+            ],
+          }),
+          'PUT $_at/lessons/${lessons.first['id']}': const {'data': <String, Object>{}},
+        },
+      );
+      if (!screen.offers('Retire')) await screen.tap('Ask for the numbers first');
+      await screen.tap('Retire');
+      expect(screen.sent, isEmpty);
+      await screen.enter('Note', 'It held for one season');
+      await screen.tap('Retire');
+      expect(screen.sent, ['PUT $_at/lessons/${lessons.first['id']}']);
+      expect(screen.lastBody, {'state': 'retired', 'note': 'It held for one season'});
+    });
   });
 
   testWidgets('what the research found is a file only for who may take data out', (tester) async {

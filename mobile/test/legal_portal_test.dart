@@ -182,16 +182,16 @@ void main() {
   testWidgets(
     'a room that was assigned says what cannot be prevented, and hands over what may go',
     (tester) async {
-      Json paper(int id, String title, {int? left}) => {
+      Json paper(int id, String title, {int? left, bool opens = true}) => {
         'id': id,
         'title': title,
         'title_ar': null,
         'version': 1,
         'issued_on': null,
         'downloads_left': left,
-        'opens': true,
+        'opens': opens,
       };
-      Future<LegalScreen> enter({required bool takes}) => _start(
+      Future<LegalScreen> enter({required bool takes, List<Json>? papers}) => _start(
         tester,
         page: '/legal/portal/rooms/3?entity=1',
         answers: {
@@ -202,7 +202,8 @@ void main() {
               'purpose': 'To consider a loan',
               'closes_at': '2027-01-20T20:59:59Z',
               'may_take_copies': takes,
-              'documents': [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
+              'documents':
+                  papers ?? [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
             },
             'meta': {
               'limits': worded('Whoever opens a paper can photograph it.', 'يمكن تصويره.'),
@@ -219,6 +220,7 @@ void main() {
           en('legal.portal.room.before'),
           'Whoever opens a paper can photograph it.',
           'Every opening is recorded.',
+          en('legal.portal.tabs.papers'),
           'Trade licence',
           'Version 1',
           '2 copies left',
@@ -238,7 +240,8 @@ void main() {
         page.reads([
           'Whoever opens a paper can photograph it.',
           'Every opening is recorded.',
-          en('legal.portal.room.inABrowser'),
+          en('legal.portal.tabs.papers'),
+          en('legal.portal.room.allInABrowser'),
           'Trade licence',
           'Version 1',
           '2 copies left',
@@ -248,7 +251,35 @@ void main() {
         isTrue,
       );
       expect(page.times(en('legal.portal.papers.take')), 0);
-      expect(page.times(en('legal.portal.room.inABrowser')), 1);
+      expect(page.times(en('legal.portal.room.allInABrowser')), 1);
+      expect(page.times(en('legal.portal.room.inABrowser')), 0);
+
+      // One that cannot be opened now says so and offers nothing; one whose copies are gone is still read on the web.
+      page = await enter(
+        takes: true,
+        papers: [
+          paper(11, 'Trade licence', left: 2, opens: false),
+          paper(12, 'Bank statement', left: 0),
+        ],
+      );
+      expect(
+        page.reads([
+          'Trade licence',
+          'Version 1',
+          '2 copies left',
+          en('legal.portal.room.shut'),
+          'Bank statement',
+          'Version 1',
+          en('legal.portal.room.noneLeft'),
+          en('legal.portal.room.inABrowser'),
+        ]),
+        isTrue,
+      );
+      expect(page.times(en('legal.portal.papers.take')), 0);
+
+      // A room with nothing in it says that, under the name of what would stand there.
+      page = await enter(takes: true, papers: const []);
+      expect(page.reads([en('legal.portal.tabs.papers'), en('legal.portal.room.empty')]), isTrue);
     },
   );
 
@@ -935,6 +966,36 @@ void main() {
     expect(page.lines, contains(en('admin.audit.actions.legal.task.opened')));
     expect(page.says(en('legal.adviser.log.other')), isFalse);
   });
+
+  testWidgets(
+    'the days of the log say how many lines they hold, and that older ones are not drawn',
+    (tester) async {
+      final page = await _start(
+        tester,
+        page: '/legal/portal/log',
+        answers: {
+          '$_portal/activity': {
+            'data': [
+              for (var at = 0; at < 14; at++)
+                {
+                  'id': 90 - at,
+                  'action': 'legal.document.downloaded',
+                  'by': at < 12 ? 'Reader' : 'Owner',
+                  'at': at < 12 ? '2026-12-21T08:00:00Z' : '2026-12-20T08:00:00Z',
+                  'area': null,
+                  'area_label': null,
+                  'why': null,
+                },
+            ],
+            'meta': {'total': 46, 'per_page': 14, 'current_page': 1, 'last_page': 4},
+          },
+        },
+      );
+
+      expect(page.says(en('legal.timeline.cut', {'shown': '14', 'total': '46'})), isTrue);
+      expect(page.lines, contains('12'), reason: 'more dots than there is room for are counted');
+    },
+  );
 
   // ─── In both languages, and in large type ───
 

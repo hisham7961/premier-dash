@@ -113,7 +113,9 @@ const open = ({ data }) => router.push(reviewPage(data));
 </template>
 
 <style scoped>
-.found { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin: 0; }
+.found { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); margin: 0; }
+.found > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.found dt { align-self: end; }
 .found dt { font-size: var(--type-1); color: var(--text-2); }
 .found dd { margin: var(--space-1) 0 0; }
 .found dd:first-of-type { font-size: var(--figure-middle); font-weight: var(--weight-figure); }

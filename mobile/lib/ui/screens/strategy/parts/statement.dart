@@ -143,9 +143,10 @@ class AddressLine extends StatelessWidget {
   );
 }
 
-/// Words of somebody else between the marks of the script they are written in.
+/// Words of somebody else between the marks of the script most of them are written in, and read its way: a
+/// sentence in English behind one Arabic word would otherwise begin at its wrong end.
 String _quoted(String words) =>
-    isolated(directionOf(words) == TextDirection.rtl ? '«$words»' : '“$words”');
+    directionOf(words) == TextDirection.rtl ? '\u2067«$words»\u2069' : '\u2066“$words”\u2069';
 
 class _Evidence extends StatelessWidget {
   const _Evidence(this.row, {required this.acts, required this.isAlone, required this.isAgreed});

@@ -138,6 +138,14 @@ class ScopeLine extends StatelessWidget {
       Choice(:final isOn) => isOn,
       _ => false,
     };
+    // A choice stands as high here as the pick beside it.
+    Widget told(Widget pick) => pick is Choice
+        ? ChipTheme(
+            data: ChipTheme.of(context)
+                .copyWith(padding: const EdgeInsets.symmetric(horizontal: Space.two, vertical: 14)),
+            child: pick,
+          )
+        : pick;
     final line = [...picks.where(isSet), ...picks.where((pick) => !isSet(pick))];
 
     return Column(
@@ -156,7 +164,7 @@ class ScopeLine extends StatelessWidget {
                       for (final pick in line)
                         ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: room.maxWidth),
-                          child: pick,
+                          child: told(pick),
                         ),
                     ],
                   )
@@ -175,7 +183,7 @@ class ScopeLine extends StatelessWidget {
                               constraints: BoxConstraints(
                                 maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
                               ),
-                              child: pick,
+                              child: told(pick),
                             ),
                         ],
                       ),

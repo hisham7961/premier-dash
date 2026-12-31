@@ -14,8 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/scope.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
 import '../filter_sheet.dart';
@@ -343,6 +342,18 @@ class _LegalPageState extends State<LegalPage> {
           state: LoadState.empty,
           title: strings('legal.frame.noEntity'),
           body: strings('legal.frame.noEntityBody'),
+          act: widget.auth.opensPage(LegalModule.entities.page)
+              ? Act(
+                  strings(LegalModule.entities.label),
+                  onPressed: () async {
+                    await openPage<void>(
+                      context,
+                      LegalModule.entities.screen(widget.auth, widget.filters),
+                    );
+                    if (context.mounted) await SectionedPage.refresh(context);
+                  },
+                )
+              : null,
         ),
       );
     }

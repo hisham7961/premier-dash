@@ -106,13 +106,13 @@ class Strings {
   /// to carry the number down to the word, and in Arabic it carries it across the page as well. Every
   /// space in the sentence that stands between digits and a word becomes the one space that never breaks.
   /// Only those: binding more of a sentence makes it unbreakable, which is the other way to overflow a
-  /// row.
+  /// row. A figure set apart in Arabic ends in the mark that closes it.
   ///
   /// It is done where a sentence is drawn, not where it is looked up, so that it binds a count a caller
   /// wrote itself ("4 of 545 movements") as well as one `plural` filled in, and so that what a sentence
   /// means is never decided by how it is spelled in a test.
   static String bound(String said) => said.replaceAllMapped(
-    RegExp(r'([\u0660-\u0669\u06F0-\u06F90-9%]) (\S)'),
+    RegExp(r'([\u0660-\u0669\u06F0-\u06F90-9%]\u2069?) (\S)'),
     (hit) => '${hit[1]}\u00A0${hit[2]}',
   );
 
@@ -4094,6 +4094,9 @@ const Map<String, String> _en = {
   'legal.portal.room.empty': 'There are no documents in this room.',
   'legal.adviser.assign.open': 'Open the record',
   'legal.portal.tabs.room': 'A room of documents',
+  'legal.portal.room.closing': 'This room closes',
+  'legal.portal.room.may': 'You may: {what}',
+  'legal.portal.room.allInABrowser': 'To read them, open this room on the web.',
   'legal.portal.room.inABrowser': 'To read it, open this room on the web.',
   'legal.adviser.log.why.not_assigned': 'it was not assigned to them',
   'legal.adviser.end.title': 'End the engagement',
@@ -5243,6 +5246,8 @@ const Map<String, String> _en = {
   'legal.taxRegister.standing.done': 'Every question has a conclusion',
   'legal.taxRegister.standing.asked': 'Questions asked',
   'legal.taxRegister.standing.concluded': 'Concluded',
+  'legal.taxRegister.standing.indicated': 'Indicated by a rule',
+  'legal.taxRegister.standing.unsaid': 'No answer yet',
   'legal.taxRegister.standing.ask': 'Ask about a country',
   'legal.taxRegister.standing.askBody': 'The approved rules are asked, and what they say is kept. Nothing is settled until an adviser concludes it.',
   'legal.taxRegister.standing.question': 'Question',
@@ -19912,6 +19917,9 @@ const Map<String, String> _ar = {
   'legal.portal.room.empty': 'لا توجد مستندات في هذه الغرفة.',
   'legal.adviser.assign.open': 'فتح السجل',
   'legal.portal.tabs.room': 'غرفة مستندات',
+  'legal.portal.room.closing': 'تُغلق هذه الغرفة',
+  'legal.portal.room.may': 'المسموح لك: {what}',
+  'legal.portal.room.allInABrowser': 'لقراءتها افتح هذه الغرفة على الويب.',
   'legal.portal.room.inABrowser': 'لقراءته افتح هذه الغرفة على الويب.',
   'legal.adviser.log.why.not_assigned': 'لم يُسند إليه',
   'legal.adviser.end.title': 'إنهاء التكليف',
@@ -21137,6 +21145,8 @@ const Map<String, String> _ar = {
   'legal.taxRegister.standing.done': 'لكل سؤال استنتاج',
   'legal.taxRegister.standing.asked': 'الأسئلة المطروحة',
   'legal.taxRegister.standing.concluded': 'ما صدر فيه استنتاج',
+  'legal.taxRegister.standing.indicated': 'تشير إليه قاعدة',
+  'legal.taxRegister.standing.unsaid': 'بلا إجابة بعد',
   'legal.taxRegister.standing.ask': 'السؤال عن دولة',
   'legal.taxRegister.standing.askBody':
       'تُسأل القواعد المعتمدة ويُحفظ ما تقوله، ولا يُحسم شيء حتى يستنتجه مستشار.',

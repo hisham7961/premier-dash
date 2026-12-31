@@ -350,22 +350,30 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
               switch (strings.or('deliveries.kinds.${delivery.kind}', delivery.kind)) {
                 final kind => delivery.partner == null ? kind : amidLine(kind),
               },
-            delivery.completedAt != null
-                ? amidLine(
-                    strings('deliveries.completedOn', {
-                      'date': isolated(formats.dayInList(delivery.completedAt)),
-                    }),
-                  )
-                // A cancelled movement is not due on any date. Saying it is promises the reader something that
-                // is not going to happen.
-                : amidLine(
-                    strings(
-                      delivery.state == 'cancel'
-                          ? 'deliveries.wasScheduledFor'
-                          : 'deliveries.scheduledFor',
-                      {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+            // What is not done yet says whether it is ready to go. Where a mark on the row says it, or it is over,
+            // the line does not say it again.
+            if (delivery.completedAt == null &&
+                delivery.state != 'cancel' &&
+                (delivery.isLate || deliveryNews(delivery.state) == News.calm))
+              amidLine(strings.or('deliveries.states.${delivery.state}', delivery.state)),
+            // How many days late it is stands beside its name, and is counted from the day it was due.
+            if (!delivery.isLate || delivery.daysLate == null)
+              delivery.completedAt != null
+                  ? amidLine(
+                      strings('deliveries.completedOn', {
+                        'date': isolated(formats.dayInList(delivery.completedAt)),
+                      }),
+                    )
+                  // A cancelled movement is not due on any date. Saying it is promises the reader something that
+                  // is not going to happen.
+                  : amidLine(
+                      strings(
+                        delivery.state == 'cancel'
+                            ? 'deliveries.wasScheduledFor'
+                            : 'deliveries.scheduledFor',
+                        {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+                      ),
                     ),
-                  ),
           ]),
           state: delivery.isLate
               ? NewsMark(
@@ -602,6 +610,7 @@ class _KindBands extends StatelessWidget {
                     '${strings.isArabic ? '، ' : ', '}'
                     '${strings('deliveries.lateOf', {'n': formats.count(behind)})}',
                 excludeSemantics: true,
+                onTap: () => onKind(kind),
                 child: InkWell(
                   onTap: () => onKind(kind),
                   borderRadius: BorderRadius.circular(Corner.inner),
@@ -1435,6 +1444,9 @@ class _StockScreenState extends State<StockScreen> {
       itemBuilder: (context, row) {
         final reserved = Decimal.tryParse(row.reserved);
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+        // Where this reader may see what the stock is worth, a row whose worth is not known says so; where they may
+        // not, it is said once over the rows.
+        final isUnvalued = row.value == null && _counted?['valuation_visible'] != false;
 
         return EntryRow(
           name: row.product,
@@ -1445,7 +1457,7 @@ class _StockScreenState extends State<StockScreen> {
             if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
           ]),
           figureText: ItemPlaces.quantity(formats, row.quantity),
-          beneath: row.value == null && (reserved?.isZero ?? true)
+          beneath: row.value == null && !isUnvalued && (reserved?.isZero ?? true)
               ? null
               : Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -1466,7 +1478,9 @@ class _StockScreenState extends State<StockScreen> {
                         currency: row.valueCurrency,
                         decimals: moneyDecimals([row.valueCurrencyDecimals]),
                         style: quiet,
-                      ),
+                      )
+                    else if (isUnvalued)
+                      Text(strings('stock.valueHidden'), style: quiet),
                   ],
                 ),
         );
@@ -1636,6 +1650,7 @@ class _Shelves extends StatelessWidget {
                   if (one.held case final held?) formats.count(held),
                 ].join(strings.isArabic ? '، ' : ', '),
                 excludeSemantics: true,
+                onTap: () => onChoose(one.id),
                 child: RowTouch(
                   padding: const EdgeInsets.symmetric(vertical: Space.two),
                   onTap: () => onChoose(one.id),

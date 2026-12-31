@@ -62,7 +62,7 @@ class ProductRecallsScreen extends StatelessWidget {
           ask: ProductFilesRepository(auth.api).recalls,
           none: (narrowed) => said(narrowed.isEmpty ? 'none' : 'noneOpen'),
           lead: (context, open, meta) => open.isEmpty
-              ? [_NoneOpen(strings('legal.products.openRecalls'), said('noneOpen'))]
+              ? [_NoneOpen(strings('legal.products.openRecalls'))]
               : gripped(
                   context,
                   above: (grip) => _OpenRecalls(open, total: _total(meta, open), grip: grip),
@@ -131,7 +131,7 @@ class ProductReportsScreen extends StatelessWidget {
           ask: ProductFilesRepository(auth.api).reports,
           none: (narrowed) => said(narrowed.isEmpty ? 'none' : 'noneOpen'),
           lead: (context, open, meta) => open.isEmpty
-              ? [_NoneOpen(strings('legal.products.openReports'), said('noneOpen'))]
+              ? [_NoneOpen(strings('legal.products.openReports'))]
               : gripped(
                   context,
                   above: (grip) => _OpenReports(open, total: _total(meta, open), grip: grip),
@@ -185,25 +185,13 @@ Json _worstOf(List<Json> open) =>
 
 /// Nothing is open: the answer, and nothing drawn for it.
 class _NoneOpen extends StatelessWidget {
-  const _NoneOpen(this.title, this.says);
+  const _NoneOpen(this.title);
 
   final String title;
-  final String says;
 
   @override
-  Widget build(BuildContext context) => Tile(
-    title: title,
-    rank: Rank.lead,
-    child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const LeadCount(0),
-          ProseText(says, style: context.type.bodyMedium),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Tile(title: title, rank: Rank.lead, child: const LeadCount(0));
 }
 
 /// How many recalls are open, and how far each of them is on its way.
