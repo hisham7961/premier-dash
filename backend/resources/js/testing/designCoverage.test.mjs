@@ -125,12 +125,42 @@ test('which companies a walk chose on its way is the walk\'s matter, and whether
     assert.match(between(switched, walk(press('More', [read('/orders', 1), read('/orders/more', 1)]))).join(), /^gone PUT \/companies\/selection/, 'the switch itself is still looked for');
 });
 
+test('which of many rows was pressed for all of them is the walk\'s matter, and whether a press still asks and sends is the page\'s', () => {
+    const press = (name, asks) => ({ path: [name], asks, things: [] });
+    const [read, send] = [(id, more = '') => ({ method: 'GET', to: `/orders/${id}?companies[]=1${more}` }), (id, sent = '{}') => ({ method: 'POST', to: `/orders/${id}/take?companies[]=1`, sent })];
+    const between = (was, is) => comparedAll([page({ asks: [], presses: was })], [page({ asks: [], presses: is })])[0].asks.filter(({ kind }) => !['added', 'later'].includes(kind)).map(({ kind, what }) => `${kind} ${what}`);
+    const was = [press('Open', [read(4)]), press('Take', [send(4)])];
+    assert.deepEqual(between(was, [press('Open', [read(7)]), press('Take', [send(7)])]), [], 'the first row is another one now');
+    assert.deepEqual(between(was, [press('Open', [read(7)])]), ['gone POST /orders/4/take?companies[]=1 with {}'], 'nothing takes any of them');
+    assert.deepEqual(between(was, [press('Take', [send(7)])]), ['gone GET /orders/4?companies[]=1, by a press'], 'nothing opens any of them');
+    assert.deepEqual(between(was, [press('Open', [read(7, '&page=2')]), press('Take', [send(4, '{"by":1}')])]), ['gone GET /orders/4?companies[]=1, by a press', 'changed POST /orders/4/take?companies[]=1 sends {"by":1} and sent {}'], 'something else is asked and sent');
+});
+
+test('what a page asks that a press leads to is that page\'s own, and what the press sends is not', () => {
+    const leads = (...asks) => page({ asks: [], presses: [{ path: ['The next one'], form: 'page OrderScreen', told: 'elsewhere', things: [], asks }] });
+    const [read, send] = [{ method: 'GET', to: '/orders/4' }, { method: 'POST', to: '/orders/4/seen', sent: '{}' }];
+    const between = (was, is) => comparedAll([was], [is])[0].asks.filter(({ kind }) => !['added', 'later'].includes(kind)).map(({ kind, what }) => `${kind} ${what}`);
+    assert.deepEqual(between(leads(read), page({ asks: [], presses: [] })), []);
+    assert.deepEqual(between(leads(read, send), page({ asks: [], presses: [] })), ['gone POST /orders/4/seen with {}']);
+    assert.deepEqual(between(page({ asks: [], presses: [{ path: ['The next one'], things: [], asks: [read] }] }), leads(read)), [], 'and a page may say now what a form said');
+});
+
 test('a form many pages share is looked for where it was gone through', () => {
     const shared = { path: ['Period'], over: 'Period', form: 'aa', asks: [], things: [at('act', { n: 'Last month', role: 'button' })] };
     const [one, other] = [page({ presses: [...page().presses, shared] }), page({ name: 'budgets', address: '/budgets' })];
     const after = [page({ presses: [...page().presses, { ...shared, things: [], told: 'elsewhere' }] }), { ...other, presses: [...other.presses, shared] }];
     assert.deepEqual(comparedAll([one, other], after).filter(({ whole }) => !whole), []);
     assert.deepEqual(comparedAll([one, other], [after[0], other]).filter(({ whole }) => !whole).map((each) => each.page), ['cash-flow'], 'and is missed where nobody went through it');
+});
+
+test('what a shared form opens in its turn is looked for where that was gone through, on a third page as well', () => {
+    const [period, days] = [{ path: ['Period'], form: 'aa', asks: [], things: [at('act', { n: 'Custom', role: 'button' })] }, { form: 'bb', asks: [], things: [at('field', { n: 'First day', role: 'text' })] }];
+    const called = (name, ...presses) => page({ name, address: `/${name}`, presses: [...page().presses, ...presses] });
+    const elsewhere = (form) => ({ ...form, things: [], told: 'elsewhere' });
+    const before = ['cash-flow', 'budgets', 'payments'].map((name) => called(name, period, { ...days, path: ['Period', 'Custom'] }));
+    const after = [called('cash-flow', elsewhere(period)), called('budgets', period, elsewhere({ ...days, path: ['Period', 'Custom'] })), called('payments', elsewhere(period), { ...days, path: ['Choose the days'] })];
+    assert.deepEqual(comparedAll(before, after).filter(({ whole }) => !whole).map((each) => each.page), []);
+    assert.deepEqual(comparedAll(before.slice(0, 2), after.slice(0, 2)).filter(({ whole }) => !whole).map((each) => each.page), ['cash-flow', 'budgets'], 'and is missed on both where nobody went through it');
 });
 
 test('a page that is not there any more is said', () => {

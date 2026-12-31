@@ -47,8 +47,16 @@ class _Form {
 }
 
 /// What a press made of the layer it stands on, yet to be gone through: the presses that lead there, how they are named,
-/// how many they are, what was free there that had not been tried, and whether the last of them has sent something.
-typedef _State = ({List<_Step> steps, List<String> path, int far, List<_Place> free, bool hasSent});
+/// how many they are, what was free there that had not been tried, whether something there is still folded, and whether
+/// the last of them has sent something.
+typedef _State = ({
+  List<_Step> steps,
+  List<String> path,
+  int far,
+  List<_Place> free,
+  bool isShut,
+  bool hasSent,
+});
 
 class _Teller {
   _Teller(this.tour);
@@ -237,8 +245,11 @@ class _Teller {
         : _mostTold;
     try {
       await _sight(const [], pictures: true);
-      if (!_isAfterPages && await _unfold(stop, const [], const [])) await _begin(stop);
-      if (_env['TOUR_PRESS'] != '0') await _within(stop, const [], const [], _open.length, 0);
+      final folds = _isAfterPages ? null : await _unfold(stop, const [], const [], 0);
+      if (folds != null) await _begin(stop);
+      if (_env['TOUR_PRESS'] != '0') {
+        await _within(stop, const [], const [], _open.length, 0, folds: folds ?? const []);
+      }
       if (tour._states.isNotEmpty && isFirst) await _heldBack(stop);
     } finally {
       // Where the page broke, what was told of it until then is kept, and the fault with it.
@@ -311,7 +322,8 @@ class _Teller {
 
   /// Presses everything on the layer that is open, and then what each of those presses brought, so that everything is
   /// pressed as near to the start as it stands. [steps] lead to the layer from the start of the page, [path] names
-  /// them, [depth] is how many layers are open, and [far] how many presses it took.
+  /// them, [depth] is how many layers are open, and [far] how many presses it took. [folds] are its folded parts, each
+  /// with what lies in it: the rows of a list fold alike, and what one of them offers the next may not.
   Future<void> _within(
     _Stop stop,
     List<_Step> steps,
@@ -319,10 +331,14 @@ class _Teller {
     int depth,
     int far, {
     bool isMenu = false,
+    List<_State> folds = const [],
   }) async {
     final form = _Form();
     final tried = <String>{};
-    final states = <_State>[(steps: steps, path: path, far: far, free: const [], hasSent: false)];
+    final states = <_State>[
+      (steps: steps, path: path, far: far, free: const [], isShut: false, hasSent: false),
+      ...folds,
+    ];
     final deepest = _isAfterPages ? 1 : _deepest;
     var (choices, own) = (0, 0);
     final chosen = <String, int>{};
@@ -339,6 +355,7 @@ class _Teller {
           }
           continue;
         }
+        if (untried.isEmpty && !state.isShut) continue;
         if (!await _return(stop, state.steps, depth)) continue;
       }
       final seen = tour._words();
@@ -416,12 +433,14 @@ class _Teller {
             if (isMoved) {
               if (!_isAfterPages) await _sight(now);
               final untried = free.where((one) => !_isTried(one, tried)).toList();
-              if (untried.isNotEmpty && state.far < deepest || !_isAfterPages && _hasFolded()) {
+              final isShut = !_isAfterPages && _hasFolded();
+              if (untried.isNotEmpty && state.far < deepest || isShut) {
                 states.add((
                   steps: way,
                   path: now,
                   far: state.far + 1,
                   free: untried,
+                  isShut: isShut,
                   hasSent: _client.wrote.isNotEmpty,
                 ));
               }
@@ -445,7 +464,10 @@ class _Teller {
       if (isNear && !state.hasSent && (form.askers.length > many || fields > own)) {
         form.holders.add(state.steps.last);
       }
-      if (!isLost && !_isAfterPages && _hasFolded()) await _unfold(stop, state.steps, state.path);
+      if (!isLost && !_isAfterPages && _hasFolded()) {
+        final found = await _unfold(stop, state.steps, state.path, state.far);
+        if (found != null && state.far < deepest) states.addAll(found);
+      }
     }
 
     if (isMenu || _isAfterPages) return;
@@ -475,10 +497,11 @@ class _Teller {
         ..asked.clear()
         ..wrote.clear();
       if (!await _again(step)) continue;
+      final (sends, now) = ([...way, step], [...named, 'filled in', step.words]);
       if (_open.length > depth) {
-        await _opened(stop, [...way, step], [...named, 'filled in', step.words], _deepest);
-      } else {
-        await _sight([...named, 'filled in', step.words], pictures: true);
+        await _opened(stop, sends, now, _deepest);
+      } else if (!_isElsewhere(stop, sends, now, _layerPage(depth))) {
+        await _sight(now, pictures: true);
       }
     }
   }
@@ -510,11 +533,19 @@ class _Teller {
     }
     await _sight(path, form: form, asks: asks, pictures: true);
     final depth = _open.length;
-    final hasMore = !isMenu && _hasFolded();
+    final folds = !isMenu && _hasFolded() ? await _unfold(stop, steps, path, far + 1) : null;
+    if (folds != null && !await _return(stop, steps, depth)) return;
     if (far < _deepest || !isMenu && _fields().isNotEmpty) {
-      await _within(stop, steps, path, depth, far + 1, isMenu: isMenu);
+      await _within(
+        stop,
+        steps,
+        path,
+        depth,
+        far + 1,
+        isMenu: isMenu,
+        folds: far < _deepest ? folds ?? const [] : const [],
+      );
     }
-    if (hasMore && await _return(stop, steps, depth)) await _unfold(stop, steps, path);
   }
 
   /// What a form is known by: the words of the app itself on it, and of what is pressed what it is called, without what
@@ -564,16 +595,19 @@ class _Teller {
 
   /// Opens whatever is folded where it stands, all of it at once, and takes that down: the rows of a list are drawn by
   /// one line of code, and the press of one of them says nothing of what the others hold. [steps] lead to what is open.
-  /// Says whether there was anything.
-  Future<bool> _unfold(_Stop stop, List<_Step> steps, List<String> path) async {
+  /// Says what each of them brought, for whoever presses it, and null where nothing was folded.
+  Future<List<_State>?> _unfold(_Stop stop, List<_Step> steps, List<String> path, int far) async {
     final depth = _open.length;
     final outer = {for (final one in _shut()) _bare(one.way)};
+    final found = <_State>[];
     var isOpened = false;
     // How many of the outermost were gone through. On a page longer than what is looked at they are opened a few at a
     // time, and those over them stay shut.
     var from = 0;
     while (outer.isNotEmpty && _clock.elapsed < _longestTold) {
       _client.asked.clear();
+      var known = {for (final one in _free()) _named(one)};
+      var ways = <_Place>[];
       var at = from;
       var opened = 0;
       var isWhole = false;
@@ -588,7 +622,7 @@ class _Teller {
         _trace('unfold ${path.join(' > ')} > ${next.words}');
         await tester.tapAt(next.at);
         await tour._settle();
-        if (_open.length < depth) return true;
+        if (_open.length < depth) return found;
         if (_open.length > depth) await tour._back(depth);
         await tour._stretch();
         // What opens something of its own over the page stands as it stood, and is told where it is pressed.
@@ -597,6 +631,20 @@ class _Teller {
           at++;
         } else {
           opened++;
+          ways = isOuter ? [next] : [...ways, next];
+          final free = _free().toList();
+          final brought = free.where((one) => !known.contains(_named(one))).toList();
+          known = {for (final one in free) _named(one)};
+          if (brought.isNotEmpty) {
+            found.add((
+              steps: [...steps, for (final one in ways) (way: one.way, words: one.words, nth: 0)],
+              path: [...path, for (final one in ways) one.words],
+              far: far + 1,
+              free: brought,
+              isShut: false,
+              hasSent: false,
+            ));
+          }
         }
       }
       if (opened == 0) break;
@@ -605,7 +653,7 @@ class _Teller {
       if (isWhole || !await _return(stop, steps, depth)) break;
     }
 
-    return isOpened;
+    return isOpened ? found : null;
   }
 
   /// Back to where [steps] lead, as somebody finds it who comes anew.
