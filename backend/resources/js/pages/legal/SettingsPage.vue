@@ -112,7 +112,7 @@ function leaveIt() {
               <DotCount :count="partsOn" :of="parts.parts.length" :lines="4" />
             </Tile>
           </template>
-          <Tile hue="sky" :title="t('legal.folder.rhythm')" :wide="12"><CountList :items="rhythm" /></Tile>
+          <Tile hue="sky" :title="t('legal.folder.rhythm')" :wide="12"><CountList :items="rhythm" drawn /></Tile>
         </Gripping>
 
         <Desk even>

@@ -558,7 +558,7 @@ class WasNow extends StatelessWidget {
     return Column(
       spacing: 6,
       children: [
-        bar(names.$1, nowSays, now, hues.lime, shades.onBone),
+        bar(names.$1, nowSays, now, hues.lime, hues.lime.on),
         bar(names.$2, wasSays, was, hues.mute, shades.text),
       ],
     );

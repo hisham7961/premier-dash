@@ -390,7 +390,7 @@ test('what was agreed to takes effect only when somebody puts it in force', asyn
     const answers = { '/legal/guardrails/policies/2': policyAnswer({ in_force: null, proposed: agreed, state: 'approved_not_in_force' }), 'POST /legal/guardrails/versions/5/activation': { data: {} } };
 
     await using('/legal/guardrails/policies/2', answers, {}, async (page) => {
-        assert.match(page.text(), /Written ?Dec 8, 2026, 18:00 ?Example officer\n?Agreed to ?Dec 21, 2026, 12:00 ?Test reader\n?Not in force yet/);
+        assert.match(page.text(), /Written ?Dec 8, 2026, 18:00 ?Done ?Example officer\n?Agreed to ?Dec 21, 2026, 12:00 ?Done ?Test reader\n?Not in force yet ?Now/);
         assert.match(page.text(), /Nothing changes until somebody puts them in force\./);
         await page.click('Put it in force');
         await confirm(page, 'Put it in force');

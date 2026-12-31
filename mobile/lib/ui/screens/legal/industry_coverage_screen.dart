@@ -51,6 +51,7 @@ class IndustryCoverageScreen extends StatelessWidget {
             key: ValueKey('$view'),
             load: () => IndustriesRepository(auth.api).coverage(1, view),
             rows: 6,
+            panel: true,
             builder: (context, answer) =>
                 _Coverage(answer, activity: filters.legal.activity, view: view, auth: auth),
           );
