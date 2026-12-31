@@ -8111,6 +8111,9 @@ const Map<String, String> _en = {
   // its measured error and what a projection is not all have to fit on a phone too.
   'outlook.title': 'Outlook',
   'outlook.intro': 'One figure extended forward — with the method used, how wrong it has been, and what a projection is not.',
+  'outlook.between': 'Between {low} and {high}.',
+  'outlook.howSure': 'How far to lean on it',
+  'outlook.aboutTheLine': 'What to know of this line',
   'outlook.figure': 'Figure',
   'outlook.bucket': 'Bucket by',
   'outlook.horizon': 'How far ahead',
@@ -24062,6 +24065,9 @@ const Map<String, String> _ar = {
   // نظرة مستقبلية — شاشة الإسقاط.
   'outlook.title': 'نظرة مستقبلية',
   'outlook.intro': 'رقم واحد ممتدّاً إلى الأمام — ومعه الطريقة المستخدمة، ومقدار خطئها المقيس، وما لا يعنيه الإسقاط.',
+  'outlook.between': 'بين {low} و{high}.',
+  'outlook.howSure': 'إلى أي حد يُعتمد عليه',
+  'outlook.aboutTheLine': 'ما يلزم معرفته عن هذا الخط',
   'outlook.figure': 'الرقم',
   'outlook.bucket': 'التجميع الزمني',
   'outlook.horizon': 'إلى أي مدى',

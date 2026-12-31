@@ -19,11 +19,10 @@ import '../../core/money.dart';
 import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/forecast.dart';
+import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
+import '../widgets/choice_menu.dart';
 import '../widgets/forecast.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -105,6 +104,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
       body: AsyncView<_Answer>(
         key: _view,
         also: () => '$_question',
+        skeleton: const PageShape(hasDrawing: true),
         load: () async {
           final query = widget.filters.analyticsQuery;
           final metrics = await widget.auth.intelligence.metrics(query);
@@ -198,484 +198,412 @@ class _Body extends StatelessWidget {
     return money && forecast.currency != null ? '$amount ${forecast.currency}' : amount;
   }
 
+  Metric _metricOf(String? raw, {bool isEstimate = false}) => Metric.from({
+    'state': raw == null || raw.isEmpty
+        ? 'unavailable'
+        : isEstimate
+        ? 'estimated'
+        : 'ok',
+    'value': raw,
+    if (_chosen?.isMoney ?? false) ...{
+      'currency': forecast.currency,
+      'decimals': forecast.currencyDecimals,
+    },
+  });
+
+  String _on(Formats formats, String bucket) =>
+      formats.bucket(bucket.replaceAll(' ', 'T'), forecast.grain);
+
+  /// The figure, how far it is carried and in what steps, and the way it is done: one line, each behind its own sheet.
+  Widget _scope(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final chosen = forecast.methods.where((one) => one.id == method).firstOrNull;
+
+    return ScopeLine([
+      ScopePick(
+        label: strings('outlook.figure'),
+        value: _chosen?.name(arabic) ?? metric,
+        onTap: () async {
+          final one = await showChoiceSheet<String>(
+            context,
+            title: strings('outlook.figure'),
+            value: metric,
+            choices: [for (final option in _projectable) (option.id, option.name(arabic), null)],
+          );
+          if (one != null && one != metric) onMetric(one);
+        },
+      ),
+      ScopePick(
+        label: strings('outlook.horizon'),
+        value: strings.plural('outlook.ahead', horizon),
+        onTap: () async {
+          final one = await showChoiceSheet<int>(
+            context,
+            title: strings('outlook.horizon'),
+            value: horizon,
+            choices: [
+              for (final option in horizons)
+                (option, strings.plural('outlook.ahead', option), null),
+            ],
+          );
+          if (one != null && one != horizon) onHorizon(one);
+        },
+      ),
+      ScopePick(
+        label: strings('outlook.bucket'),
+        value: strings('grain.${forecast.grain}'),
+        onTap: () async {
+          final one = await showChoiceSheet<String>(
+            context,
+            title: strings('outlook.bucket'),
+            value: grain,
+            choices: [
+              (
+                '',
+                strings('outlook.automaticBucket'),
+                grain.isEmpty ? strings('grain.${forecast.grain}') : null,
+              ),
+              for (final option in grains) (option, strings('grain.$option'), null),
+            ],
+          );
+          if (one != null && one != grain) onGrain(one);
+        },
+      ),
+      ScopePick(
+        label: strings('outlook.method'),
+        value: chosen?.name(arabic) ?? strings('outlook.automatic'),
+        onTap: () async {
+          final one = await showChoiceSheet<String>(
+            context,
+            title: strings('outlook.method'),
+            value: method,
+            choices: [
+              ('', strings('outlook.automatic'), null),
+              for (final option in forecast.methods)
+                (
+                  option.id,
+                  option.name(arabic),
+                  // A method the history is too short for is still offered, with what it would need: that tells the reader
+                  // what to widen the days to.
+                  forecast.observations < option.minimumObservations
+                      ? strings.plural('outlook.needs', option.minimumObservations)
+                      : null,
+                ),
+            ],
+          );
+          if (one != null && one != method) onMethod(one);
+        },
+      ),
+    ]);
+  }
+
+  /// What is to be known of the line itself, in the order it narrows: what was not measured, what has not ended, what
+  /// did not fit on one page, what the fit was moved off, and why nothing could be called unusual.
+  List<Caution> _known(Strings strings) {
+    final said = [
+      strings('outlook.intro'),
+      if (forecast.bucketsNotMeasured > 0)
+        strings.plural('outlook.gaps', forecast.bucketsNotMeasured),
+      for (final note in forecast.notes) ?note[strings.isArabic ? 'ar' : 'en'],
+      if (forecast.bucketsIncomplete > 0)
+        strings.plural('outlook.incomplete', forecast.bucketsIncomplete),
+      if (forecast.bucketsDropped > 0) strings.plural('outlook.dropped', forecast.bucketsDropped),
+      ?forecast.projection.excludedText(strings.isArabic),
+      ?forecast.noBaseline[strings.isArabic ? 'ar' : 'en'],
+    ];
+    return [
+      Caution(
+        title: strings('outlook.aboutTheLine'),
+        points: said,
+        news: News.calm,
+        sign: Signs.info,
+      ),
+    ];
+  }
+
+  Widget _lead(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final projection = forecast.projection;
+    final next = projection.available ? projection.points.firstOrNull : null;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Headline(
+                // Which figure it is stands in the line over it.
+                next == null ? _chosen?.name(arabic) ?? metric : strings('outlook.projected'),
+                about: next == null ? null : _on(formats, next.bucket),
+              ),
+              const SizedBox(height: Space.two),
+              if (next != null) ...[
+                Figure(_metricOf(next.value, isEstimate: true), size: FigureSize.lead),
+                if (next.hasBand)
+                  Text(
+                    strings('outlook.between', {
+                      'low': _printed(context, next.lower),
+                      'high': _printed(context, next.upper),
+                    }),
+                    style: quiet,
+                  ),
+              ] else
+                Text(
+                  projection.reasonText(arabic) ?? strings('metric.noData'),
+                  style: context.type.titleMedium,
+                ),
+              const SizedBox(height: Space.three),
+              ForecastChart(forecast: forecast, waitsForFinger: next != null),
+              if (grip != null) const SizedBox(height: Space.two),
+              AboveGrip(grip),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// How far the way in use has missed on days it had not seen: the measure of how far to lean on the figure over it.
+  Widget _howSure(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final projection = forecast.projection;
+    final accuracy = projection.accuracy;
+
+    return Tile(
+      grip: grip,
+      block: (hues) => hues.sky,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('outlook.howSure'))),
+            const SizedBox(height: Space.two),
+            Text(strings('outlook.mae'), style: context.type.bodySmall),
+            if (accuracy?.mae case final String missed when missed.isNotEmpty)
+              Figure(_metricOf(missed), size: FigureSize.head)
+            else
+              Text('—', style: FigureSize.head.style(context)),
+            Text(
+              '${strings('outlook.folds')}: ${accuracy?.folds ?? 0}',
+              style: context.type.bodySmall,
+            ),
+            // A dash alone would read as a way nobody has checked. The sentence is the server's.
+            if (accuracy?.reasonText(arabic) case final String why) ...[
+              const SizedBox(height: Space.two),
+              Text(why, style: context.type.bodySmall),
+            ],
+            // The sentence the whole page exists to keep honest.
+            if (projection.caveatText(arabic) case final String caveat) ...[
+              const SizedBox(height: Space.three),
+              Text(caveat, style: context.type.bodyMedium),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// How it was done, and what else was tried: each a line that names the answer and opens on the rest.
+  Widget _how(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final projection = forecast.projection;
+    final accuracy = projection.accuracy;
+    final shared = _shared(arabic);
+
+    return RowPanel(
+      children: [
+        if (projection.available)
+          FoldRow(
+            name: strings('outlook.howItWasMade'),
+            about: projection.methodName(arabic),
+            within: (context) {
+              final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  EntryRow(
+                    name: strings('outlook.measuredBuckets'),
+                    figureText: '${forecast.observations - forecast.bucketsEstimated}',
+                  ),
+                  if (forecast.bucketsEstimated > 0)
+                    EntryRow(
+                      name: strings('outlook.estimatedBuckets'),
+                      figureText: '${forecast.bucketsEstimated}',
+                    ),
+                  for (final said in [
+                    // What the error is an error in, where that is not one period.
+                    ?accuracy?.basisText(arabic),
+                    ?projection.methodologyText(arabic),
+                    projection.intervalText(arabic) ?? strings('outlook.noBand'),
+                    if ((accuracy?.withoutPercentage ?? 0) > 0)
+                      strings.plural('outlook.noPercentage', accuracy!.withoutPercentage),
+                  ])
+                    Text(said, style: quiet),
+                ],
+              );
+            },
+          ),
+        if (projection.considered.length > 1)
+          FoldRow(
+            name: strings('outlook.considered'),
+            figureText: '${projection.considered.length}',
+            within: (context) {
+              final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  Text(strings('outlook.consideredNote'), style: quiet),
+                  // Where every one was held back for the same reason it is said once.
+                  if (shared != null) Text(shared, style: quiet),
+                  for (final one in projection.considered)
+                    _Tried(
+                      name: one.name(arabic),
+                      isUsed: one.method == projection.method,
+                      error: (one.accuracy?.published ?? false)
+                          ? _printed(context, one.accuracy!.mae)
+                          : '—',
+                      share: one.accuracy?.mape,
+                      note: (one.accuracy?.published ?? false) || shared != null
+                          ? null
+                          : one.accuracy?.reasonText(arabic) ?? strings('outlook.notScored'),
+                      length: _lengthOf(one.accuracy),
+                    ),
+                ],
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  /// The error of one way against the largest of all, for the length of its bar.
+  double? _lengthOf(ForecastAccuracy? accuracy) {
+    double? sizeOf(ForecastAccuracy? one) =>
+        (one?.published ?? false) ? double.tryParse('${one!.mae}') : null;
+    final own = sizeOf(accuracy);
+    final most = [for (final one in forecast.projection.considered) ?sizeOf(one.accuracy)]
+        .fold(0.0, (most, one) => one > most ? one : most);
+
+    return own == null || most == 0 ? null : own / most;
+  }
+
+  Widget _unusual(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final found = forecast.anomalies;
+
+    // Nothing unusual is an answer, and takes one line.
+    if (found.isEmpty) {
+      return RowPanel(
+        children: [
+          EntryRow(name: strings('outlook.anomalies'), about: strings('outlook.nothingUnusual')),
+        ],
+      );
+    }
+
+    final isOneWay = found.length > 1 && {for (final one in found) one.direction}.length == 1;
+
+    return RowPanel(
+      title: strings('outlook.anomalies'),
+      about: [
+        if (isOneWay) '${strings('outlook.${found.first.direction}')}.',
+        strings('outlook.anomaliesNote'),
+      ].join(' '),
+      children: [
+        for (final one in found)
+          EntryRow(
+            name: _on(formats, one.bucket),
+            state: isOneWay
+                ? null
+                : NewsMark(
+                    strings('outlook.${one.direction}'),
+                    news: one.direction == 'unusually_low' ? News.critical : News.watch,
+                    sign: one.direction == 'unusually_low' ? Signs.south : Signs.north,
+                  ),
+            about: '${strings('outlook.expected')} ${isolated(_printed(context, one.expected))}',
+            figure: Figure(_metricOf(one.observed), marked: false),
+            under: '${strings('outlook.gap')} ${isolated(_printed(context, one.deviation))}',
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
     final projection = forecast.projection;
-    final small = Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted);
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        Text(strings('outlook.intro'), style: small),
-        const SizedBox(height: 14),
-
-        _Chips(
-          label: strings('outlook.figure'),
-          options: [for (final option in _projectable) (id: option.id, label: option.name(arabic))],
-          selected: metric,
-          onSelect: onMetric,
-        ),
-        const SizedBox(height: 10),
-        _Chips(
-          label: strings('outlook.bucket'),
-          options: [
-            (
-              id: '',
-              label: grain.isEmpty
-                  ? '${strings('grain.${forecast.grain}')} (${strings('outlook.automaticBucket')})'
-                  : strings('outlook.automaticBucket'),
-            ),
-            for (final option in grains) (id: option, label: strings('grain.$option')),
+    return PageBody(
+      scope: _scope(context),
+      cautions: _known(strings),
+      pieces: [
+        Sides([
+          if (projection.available && Gripping.isFor(context))
+            Gripping(
+              above: (grip) => _lead(context, grip),
+              below: (grip) => _howSure(context, grip),
+            )
+          else ...[
+            _lead(context, null),
+            if (projection.available) _howSure(context, null),
           ],
-          selected: grain,
-          onSelect: onGrain,
-        ),
-        const SizedBox(height: 10),
-        _Chips(
-          label: strings('outlook.horizon'),
-          options: [
-            for (final option in horizons)
-              (id: '$option', label: strings.plural('outlook.ahead', option)),
-          ],
-          selected: '$horizon',
-          onSelect: (value) => onHorizon(int.parse(value)),
-        ),
-        const SizedBox(height: 10),
-        _Chips(
-          label: strings('outlook.method'),
-          options: [
-            (id: '', label: strings('outlook.automatic')),
-            for (final option in forecast.methods)
-              (
-                id: option.id,
-                // A method the history is too short for is still offered, with what it would
-                // need written beside it: that tells the reader what to widen the date to.
-                label: forecast.observations < option.minimumObservations
-                    ? '${option.name(arabic)} — ${strings.plural('outlook.needs', option.minimumObservations)}'
-                    : option.name(arabic),
-              ),
-          ],
-          selected: method,
-          onSelect: onMethod,
-        ),
-
-        const SizedBox(height: 16),
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Said before the line, not after it.
-              if (!projection.available) ...[
-                Text(
-                  projection.reasonText(arabic) ?? strings('metric.noData'),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 12),
-              ],
-              ForecastChart(forecast: forecast),
-              // Three sentences about one chart, in the order they narrow: what the window
-              // could not measure, what has not finished yet, and then what the fit was left
-              // with. The first two are facts about the measured line and are printed whether
-              // or not a projection was made — where every bucket was unmeasurable the first
-              // of them is the only account of why the chart is empty.
-              if (forecast.bucketsNotMeasured > 0) ...[
-                const SizedBox(height: 10),
-                Text(strings.plural('outlook.gaps', forecast.bucketsNotMeasured), style: small),
-              ],
-              // Which of these periods nobody measured, and why. Their points are hollow.
-              for (final note in forecast.notes) ...[
-                const SizedBox(height: 10),
-                ProseText(note[arabic ? 'ar' : 'en'] ?? '', style: small),
-              ],
-              if (forecast.bucketsIncomplete > 0) ...[
-                const SizedBox(height: 10),
-                Text(
-                  strings.plural('outlook.incomplete', forecast.bucketsIncomplete),
-                  style: small,
-                ),
-              ],
-              // And a window too long for one page of the engine. The server takes the page
-              // from the recent end, so the chart starts later than the window asked for and
-              // nothing on the axis says why.
-              if (forecast.bucketsDropped > 0) ...[
-                const SizedBox(height: 10),
-                Text(strings.plural('outlook.dropped', forecast.bucketsDropped), style: small),
-              ],
-              // The third is about the line itself, and it cannot wait for the methodology
-              // card below: a fit moved off five measured buckets because of a hole draws
-              // exactly like one that read all thirteen, so a reader who stops at the chart
-              // has still been told. The engine writes it in both languages — nothing is
-              // phrased here.
-              if (projection.excludedText(arabic) != null) ...[
-                const SizedBox(height: 10),
-                Text(projection.excludedText(arabic)!, style: small),
-              ],
-              // And the rings, or rather their absence: a chart with none reads as a period
-              // with no surprises in it, and over a mostly-closed period the truth is that
-              // there was no typical bucket to measure an unusual one against. The server
-              // writes this one too.
-              if (forecast.noBaseline[arabic ? 'ar' : 'en'] != null) ...[
-                const SizedBox(height: 10),
-                Text(forecast.noBaseline[arabic ? 'ar' : 'en']!, style: small),
-              ],
-            ],
-          ),
-        ),
-
-        if (projection.available) ...[
-          const SizedBox(height: 14),
-          SectionCard(
-            title: strings('outlook.howItWasMade'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Fact(
-                  label: strings('outlook.method'),
-                  value: projection.methodName(arabic) ?? '—',
-                ),
-                _Fact(
-                  label: strings('outlook.measuredBuckets'),
-                  value: '${forecast.observations - forecast.bucketsEstimated}',
-                ),
-                if (forecast.bucketsEstimated > 0)
-                  _Fact(
-                    label: strings('outlook.estimatedBuckets'),
-                    value: '${forecast.bucketsEstimated}',
-                  ),
-                _Fact(
-                  label: strings('outlook.mae'),
-                  value: _printed(context, projection.accuracy?.mae),
-                ),
-                _Fact(label: strings('outlook.folds'), value: '${projection.accuracy?.folds ?? 0}'),
-                // Why the error above is a dash, as the first thing under it. A method
-                // measured on one held-out window and deliberately not published reads, with
-                // only the dash, as a method nobody checked — which is the opposite of what
-                // happened. The sentence is the server's, in both languages.
-                if (projection.accuracy?.reasonText(arabic) != null) ...[
-                  const SizedBox(height: 6),
-                  Text(projection.accuracy!.reasonText(arabic)!, style: small),
-                ],
-                // And what the error above is an error IN, where that is not one bucket. On a
-                // sparse series it is the total over a held-out window of several, and a figure
-                // of nought under a label reading only "MAE" reads as a method that is never
-                // wrong. The sentence is the server's, in both languages.
-                if (projection.accuracy?.basisText(arabic) != null) ...[
-                  const SizedBox(height: 6),
-                  Text(projection.accuracy!.basisText(arabic)!, style: small),
-                ],
-                const SizedBox(height: 10),
-                Text(projection.methodologyText(arabic) ?? '', style: small),
-                const SizedBox(height: 8),
-                Text(
-                  // Where the server says why no band was drawn, that sentence stands in for the
-                  // generic line: on a sparse series it is the same sentence that explains the
-                  // error figures above.
-                  projection.intervalText(arabic) ?? strings('outlook.noBand'),
-                  style: small,
-                ),
-                if ((projection.accuracy?.withoutPercentage ?? 0) > 0) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    strings.plural('outlook.noPercentage', projection.accuracy!.withoutPercentage),
-                    style: small,
-                  ),
-                ],
-                const SizedBox(height: 12),
-
-                // The sentence the whole screen exists to keep honest.
-                Container(
-                  padding: const EdgeInsetsDirectional.only(start: 10),
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(
-                      start: BorderSide(color: colors.subtle.withValues(alpha: 0.5), width: 2),
-                    ),
-                  ),
-                  child: Text(
-                    projection.caveatText(arabic) ?? '',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-
-        if (projection.considered.length > 1) ...[
-          const SizedBox(height: 14),
-          SectionCard(
-            title: strings('outlook.considered'),
-            subtitle: strings('outlook.consideredNote'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Where every candidate was withheld for the same reason, in the same words —
-                // which is what a history between one and two held-out windows long produces
-                // — the sentence is said once above the rows rather than copied onto each of
-                // them. Forty words five times is a wall, not a disclosure.
-                if (_shared(arabic) != null) ...[
-                  Text(_shared(arabic)!, style: small),
-                  const SizedBox(height: 6),
-                ],
-                for (final candidate in projection.considered)
-                  _Candidate(
-                    name:
-                        candidate.name(arabic) +
-                        (candidate.method == projection.method
-                            ? ' (${strings('outlook.chosen')})'
-                            : ''),
-                    error: candidate.accuracy?.published ?? false
-                        ? _printed(context, candidate.accuracy!.mae)
-                        : '—',
-                    // A row with no figure says which of the two reasons it has, under the
-                    // method's own name where there is room for a sentence — the figure
-                    // column stays a column of figures. `notScored` is the fallback for an
-                    // answer that carries no sentence at all.
-                    note: (candidate.accuracy?.published ?? false) || _shared(arabic) != null
-                        ? null
-                        : candidate.accuracy?.reasonText(arabic) ?? strings('outlook.notScored'),
-                    percentage: candidate.accuracy?.mape == null
-                        ? null
-                        : '${candidate.accuracy!.mape}%',
-                    chosen: candidate.method == projection.method,
-                  ),
-              ],
-            ),
-          ),
-        ],
-
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings('outlook.anomalies'),
-          subtitle: strings('outlook.anomaliesNote'),
-          child: forecast.anomalies.isEmpty
-              // Said in a line rather than through an empty state: nothing unusual is an
-              // answer, and an empty-state panel would read as missing data.
-              ? Text(strings('outlook.nothingUnusual'), style: small)
-              : Column(
-                  children: [
-                    for (final anomaly in forecast.anomalies)
-                      _Anomaly(
-                        when: formats.date(anomaly.bucket.replaceAll(' ', 'T')),
-                        direction: strings('outlook.${anomaly.direction}'),
-                        observed: _printed(context, anomaly.observed),
-                        expected: _printed(context, anomaly.expected),
-                        gap: _printed(context, anomaly.deviation),
-                        low: anomaly.direction == 'unusually_low',
-                      ),
-                  ],
-                ),
-        ),
+          Aside(_unusual(context)),
+          if (projection.available || projection.considered.length > 1) Aside(_how(context)),
+        ]),
       ],
     );
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: PremierColors.of(context).muted),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _Candidate extends StatelessWidget {
-  const _Candidate({
+/// One way that was tried: how far it missed on days it had not seen, or why nobody can say.
+class _Tried extends StatelessWidget {
+  const _Tried({
     required this.name,
+    required this.isUsed,
     required this.error,
+    required this.share,
     required this.note,
-    required this.percentage,
-    required this.chosen,
+    required this.length,
   });
 
   final String name;
+  final bool isUsed;
   final String error;
+  final String? share;
 
-  /// Why this row has no figure, when it has none. Null where one is published.
+  /// Why it has no figure. Null where it has one.
   final String? note;
-  final String? percentage;
-  final bool chosen;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontWeight: chosen ? FontWeight.w500 : FontWeight.w400),
-              ),
-              if (note != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    note!,
-                    style: Theme.of(context).textTheme.labelSmall
-                        ?.copyWith(color: PremierColors.of(context).muted),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              error,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-            ),
-            if (percentage != null)
-              Text(
-                percentage!,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PremierColors.of(context).subtle,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-class _Anomaly extends StatelessWidget {
-  const _Anomaly({
-    required this.when,
-    required this.direction,
-    required this.observed,
-    required this.expected,
-    required this.gap,
-    required this.low,
-  });
-
-  final String when;
-  final String direction;
-  final String observed;
-  final String expected;
-  final String gap;
-  final bool low;
+  final double? length;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final tone = low ? PremierColors.of(context).negative : PremierColors.of(context).warning;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // A word as well as a colour: a printed page and a colour-blind reader get the
-              // same finding.
-              Icon(low ? Signs.south : Signs.north, size: 15, color: tone),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  '$when: $direction',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(fontWeight: FontWeight.w500),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 21),
-            child: FactsLine(
-              [
-                '${strings('outlook.observed')} $observed',
-                '${strings('outlook.expected')} $expected',
-                '${strings('outlook.gap')} $gap',
-              ],
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colors.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+    return EntryRow(
+      name: isUsed ? '$name (${strings('outlook.chosen')})' : name,
+      about: note,
+      figureText: error,
+      under: share == null ? null : '\u2066$share%\u2069',
+      beneath: length == null
+          ? null
+          : InHue(
+              (hues) => isUsed ? hues.violet : hues.mute,
+              child: Bullet(value: length, of: 1, high: 6),
             ),
-          ),
-        ],
-      ),
     );
   }
-}
-
-class _Chips extends StatelessWidget {
-  const _Chips({
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final String label;
-  final List<({String id, String label})> options;
-  final String selected;
-  final void Function(String) onSelect;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelSmall),
-      const SizedBox(height: 8),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final option in options)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: ChoiceChip(
-                  label: Text(option.label),
-                  selected: option.id == selected,
-                  onSelected: (_) => onSelect(option.id),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ],
-  );
 }
