@@ -18,6 +18,7 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../parts/words.dart' show beside;
 import '../../../kit/kit.dart' show NewsMark;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -97,9 +98,9 @@ class LookWords {
       formats.list([for (final code in codes) ?countryName(strings, code)]);
 
   /// In which language and country something is searched.
-  String where(Json search) => formats.list([
-    ?languageName(strings, search['language']),
-    ?countryName(strings, search['country']),
+  String where(Json search) => beside(strings, [
+    languageName(strings, search['language']),
+    countryName(strings, search['country']),
   ]);
 
   /// Each word of a search with where it is from.

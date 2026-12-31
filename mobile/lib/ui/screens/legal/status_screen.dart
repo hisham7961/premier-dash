@@ -25,6 +25,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'add_duty.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
 import 'each_company.dart';
@@ -313,11 +314,23 @@ class _ReportState extends State<_Report> {
     return Sides([
       if (nothing) ...[
         if (isWrong) wrong(),
-        Blank(
-          title: strings(widget.view.isEmpty ? 'legal.duty.nothingYet' : 'legal.view.nothing'),
-          body: widget.view.isEmpty ? strings('legal.duty.nothingYetBody') : null,
-          room: Room.page,
-        ),
+        // That nobody can say is the answer, and leads as the share would.
+        if (widget.view.isEmpty)
+          Tile(
+            rank: isWrong ? Rank.usual : Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  LeadWord(strings('legal.duty.nothingYet')),
+                  SmallWords([strings('legal.duty.nothingYetBody')]),
+                ],
+              ),
+            ),
+          )
+        else
+          Blank(title: strings('legal.view.nothing'), room: Room.page),
       ] else ...[
         // A share says nothing about the breach it left out, so what is known to be wrong stands above it and holds on to
         // it. Where nothing is, the day that comes next does.
@@ -482,25 +495,31 @@ class _ReportState extends State<_Report> {
       for (final MapEntry(key: why, value: n) in counts.entries)
         if (n >= 2) why,
     };
+    final opens = rowsOf(first['data']).firstOrNull?['id'];
 
     return PagedRows(
       first: first,
       page: (page) => _dutiesOf(_desk, {...widget.view, ..._filters, 'page': '$page'}),
       line: (rows) => _line(strings, shown: rows.length, total: total ?? rows.length),
-      head: shared.isEmpty
-          ? null
-          : (_) => Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, Space.three),
-              child: SmallWords([...shared]),
-            ),
       row: (row) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.four),
-        child: _DutyRow(
-          row,
-          company: _desk.every ? _desk.whose(strings, row) : null,
-          today: today(row),
-          shared: shared,
-          onTap: _into(row),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // What several rows have in common stands in their panel, over the first of them.
+            if (row['id'] == opens && shared.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.four, bottom: Space.two),
+                child: SmallWords([...shared]),
+              ),
+            _DutyRow(
+              row,
+              company: _desk.every ? _desk.whose(strings, row) : null,
+              today: today(row),
+              shared: shared,
+              onTap: _into(row),
+            ),
+          ],
         ),
       ),
       notes: (_) => [?note],
@@ -818,10 +837,13 @@ class _DutyRow extends StatelessWidget {
         _ => null,
       },
       // How far a day is stands for what is still open; one that was met keeps its date alone.
+      figure: due == null
+          ? Text(strings('legal.duty.noDate'), style: small?.copyWith(color: context.shades.text2))
+          : null,
       figureText: due == null
-          ? strings('legal.duty.noDate')
+          ? null
           : settled
-          ? formatsOf(context).date(due)
+          ? isolated(formatsOf(context).date(due))
           : howFar(strings, daysBetween(today, due)),
       under: due == null || settled ? null : isolated(formatsOf(context).date(due)),
       beneath: said.isEmpty
