@@ -4,6 +4,36 @@
       "page": "^(DeliveriesScreen|PurchaseOrdersScreen|PurchaseOrderDetailScreen|SuppliersScreen|SupplierDetailScreen)$",
       "what": "POST /analytics/query$|GET /customers/payment-behaviour\\?|GET /analytics/(metrics|dimensions)\\?",
       "why": "Not of this page: the places of the bar lie behind it, and the walk counted what sales and finance asked while they were built under it. The slow payers stand on the finance page and their question is asked when that part is come to."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "تاريخ الطلب|تاريخ الاعتماد",
+      "why": "The days an order was placed and approved are the first two steps of its course, Ordered and Approved with their day, among the day it was expected and the papers that came of it."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "^مؤكد$",
+      "why": "A confirmed order is the usual one and has no word; a draft, a cancelled and a closed one still carry theirs under the supplier."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "^(الاستلام: وصل جزئياً|الفوترة: مفوتر)$",
+      "why": "Both states stand beside each other under the supplier by their own words, part arrived and billed, without the name of the field before them."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "0 AED \"الضريبة\" stands without its currency",
+      "why": "The currency of the order stands once, under the heading of its totals."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "NordMed Labs|SO-8787|Orion Nitrile Glove|Vitalis Pulse Oximeter|Orion Glucose Strip|GET /purchase-orders/310\\?|^(1864570\\.7|591804|666961\\.44|1972\\.68|2008\\.92|605805\\.26|1557\\.34|300|332|389|28) |^2027-01-11 |^3 \"بنود\"",
+      "why": "The walk opens another order than before, the one expected first, which leads the register now: these are the lines and the amounts of order 310, which the same page shows with the same parts when it is opened."
+    },
+    {
+      "page": "^PurchaseOrderDetailScreen$",
+      "what": "^مرجع المورد$",
+      "why": "The number a supplier gave the order stands in the details where there is one, and the order the walk opens now has none."
     }
   ]
 }

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # told.sh RUN… [PART…]   fetches what proofs of these runs said (whole.md, faults.md, clothes.md, what each page said), without their pictures:
 #                a few megabytes a run; with PARTs (legal-00f41e49) those alone. It lies where away.sh puts it. `away.sh --run RUN` brings the pictures as well (some 30 MB a page).
+# told.sh --before RUN…  lays down only what these runs took down of the release before, whatever was fetched since.
 set -uo pipefail
 R=repos/hisham7961/premier-dash; A=/tmp/premier-v4/tmp/design/away; mkdir -p $A
+only=; [ "${1:-}" = --before ] && { only=yes; shift; }
 parts=$(printf '%s\n' "$@" | grep -vE '^[0-9]+$' | paste -sd'|'); runs=$(printf '%s\n' "$@" | grep -E '^[0-9]+$')
 for run in $runs; do
   opened=$(gh api $R/actions/runs/$run --jq '[.head_sha[0:9],.created_at]|join(" opened from ")')
@@ -19,9 +21,11 @@ with zipfile.ZipFile(z) as f:
     f.extractall(d)" "$z" "$d"; rm -f "$z"
     case $key in phone-*) f=-phone;; *) f=;; esac
     for k in says held; do
-      for b in before before-phone; do [ -d "$d/$b/$k" ] && { mkdir -p $A/$b/$k; cp -a "$d/$b/$k/." $A/$b/$k/; }; done
+      for b in before before-phone; do [ -d "$d/$b/$k" ] && python3 -I /tmp/premier-v4/tools/lay.py "$d/$b/$k" $A/$b/$k; done
+      [ -z "$only" ] || continue
       for c in "$d"/after/*/; do [ -d "$c$k" ] && { t=$A/after-design$f/$(basename "$c")/$k; mkdir -p $t; cp -a "$c$k/." $t/; }; done
     done
+    [ -z "$only" ] || { rm -rf "$d"; echo "$run $key: of the release before alone"; continue; }
     mkdir -p $A/found/$key; [ -d "$d/found" ] && cp -a "$d/found/." $A/found/$key/; rm -rf "$d"
     echo "$key $opened" >> $A/at.txt; echo "$run $key $(ls $A/found/$key | tr '\n' ' ')"
   done

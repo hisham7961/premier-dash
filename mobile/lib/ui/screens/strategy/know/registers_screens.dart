@@ -102,6 +102,7 @@ class _Register extends StatelessWidget {
           ...filters,
         ],
         notes: (_) => notes,
+        firstStep: (_) => null,
         // How they are grouped leaves nothing out, and the state it opens on is nobody's choice.
         none: (filters, {required isNarrowed}) => t(
           desk.subject.isNarrowed ||

@@ -16,6 +16,7 @@ import 'package:premier_dashboard/ui/office/office_kit.dart';
 import 'package:premier_dashboard/ui/office/office_stage.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/look_screens.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_list.dart';
+import 'package:premier_dashboard/ui/screens/workforce/office/office_people.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_plan.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/office_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/office/rooms_screen.dart';
@@ -183,7 +184,11 @@ void main() {
       'says how many work, who needs somebody and how everybody stands, as the server counts',
       (tester) async {
         final screen = await _open(tester, _office);
-        expect(screen.says('1 of 5 are at work now'), isTrue);
+        // The figure stands large before its words, and is heard with them as the one sentence.
+        expect(find.bySemanticsLabel('1 of 5 are at work now'), findsOneWidget);
+        final lead = find.byType(AtWorkNow);
+        expect(find.descendant(of: lead, matching: find.text('1')), findsOneWidget);
+        expect(screen.says('of 5 are at work now'), isTrue);
         for (final said in ['Omar', 'Huda']) {
           expect(screen.says(said), isTrue, reason: said);
         }

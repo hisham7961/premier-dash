@@ -247,6 +247,8 @@ class ClosedHouse extends StatelessWidget {
 
     return Tile(
       title: strings('legal.portal.closed.title'),
+      // The marks over the first letters of an Arabic word reach up to the name of the piece.
+      gap: Space.four,
       rank: Rank.lead,
       child: Builder(
         builder: (context) => InHue(

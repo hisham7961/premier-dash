@@ -134,6 +134,60 @@ void main() {
     });
   });
 
+  testWidgets('an Arabic day given as a figure keeps the order of its words', (tester) async {
+    await tester.show(
+      host(
+        locale: 'ar',
+        Column(
+          children: [
+            const EntryRow(name: 'القرار', figureText: '9 أغسطس 2026'),
+            EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
+            const EntryRow(name: 'المبلغ', figureText: '980.000'),
+          ],
+        ),
+      ),
+    );
+
+    // Apart from what is set from left to right, once, whoever gave it so.
+    expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
+    expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);
+    expect(find.text('980.000'), findsOneWidget);
+  });
+
+  testWidgets('a long amount stands under a name it would leave no room', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<(Offset, Offset)> places(String name, double wide) async {
+      await tester.show(
+        host(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: EntryRow(
+                name: name,
+                figure: SizedBox(key: const ValueKey('figure'), width: wide, height: 20),
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getBottomLeft(find.text(name)),
+        tester.getTopLeft(find.byKey(const ValueKey('figure'))),
+      );
+    }
+
+    final (long, under) = await places('Estimated tax liability', 180);
+    expect(under.dy, greaterThanOrEqualTo(long.dy));
+    // A short name keeps it beside it, and so does a long one with a small figure.
+    final (short, beside) = await places('Tax', 180);
+    expect(beside.dy, lessThan(short.dy));
+    final (again, small) = await places('Estimated tax liability of the year', 90);
+    expect(small.dy, lessThan(again.dy));
+  });
+
   for (final locale in ['ar', 'en']) {
     testWidgets('the points of the figures of a sheet stand on one line, $locale', (tester) async {
       tester.view

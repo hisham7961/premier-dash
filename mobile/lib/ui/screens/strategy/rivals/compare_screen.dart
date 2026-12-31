@@ -24,6 +24,7 @@ import '../parts/compare.dart';
 import '../parts/figures.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
+import '../parts/statement.dart' show GapsNote;
 import '../strategy_page.dart';
 import 'rival_words.dart';
 import 'rivals_changed.dart';
@@ -105,6 +106,7 @@ class _Matches extends StatelessWidget {
         title: t('title'),
         start: start,
         notes: (_) => [t('note')],
+        firstStep: (_) => null,
         ask: reader.repository.matches,
         filters: [
           FormAsk.choice(
@@ -281,7 +283,6 @@ class _PricesState extends State<_Prices> {
   }
 
   List<Widget> _answered(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'compare.$key', args);
     final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
     final (rows, rivals) = (rowsOf(data['rows']), rowsOf(data['rivals']));
@@ -291,8 +292,18 @@ class _PricesState extends State<_Prices> {
     final reader = widget.reader;
     final directory = reader.tap(context, '/strategy/competitors');
     final profile = reader.tap(context, '/strategy/knowledge');
-    Widget nothing(String words, [String? way, VoidCallback? open]) =>
-        NoteBox(lines: [words], action: way == null || open == null ? null : LinkLine(way, open));
+    Widget nothing(String words, [String? way, VoidCallback? open]) => Builder(
+      builder: (context) => PartsBelow(spacing: Space.three, [
+        ProseText(words, style: context.type.titleLarge),
+        if (way != null && open != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(way, kind: ActKind.main, onPressed: open),
+          ),
+      ]),
+    );
+    // What the server says of all these prices, at the foot of the piece they stand in.
+    final notes = SaidLines(meta['notes'], isQuiet: true);
 
     final pairs = pairsOf(rows);
     final as = meta['as_of'] == null ? null : t('asOf', {'day': dayOf(context, meta['as_of'])});
@@ -315,19 +326,23 @@ class _PricesState extends State<_Prices> {
           rivals: rivals,
           reader: reader,
           note: shown,
+          notes: notes,
         )
       else
         Tile(
           rank: Rank.lead,
           title: t(_price == 'offer' ? 'titleOffer' : 'title'),
           about: as,
-          child: isBeside
-              ? PartsBelow([ProseText(t('none')), ProseText(shown)])
-              : rivalsThere == 0
-              ? nothing(t('noRivals'), t('toDirectory'), directory)
-              : offersThere == 0
-              ? nothing(t('noOffers'), rivalSays(context, 'directory.toProfile'), profile)
-              : ProseText(t('none')),
+          child: PartsBelow(spacing: Space.two, [
+            isBeside
+                ? PartsBelow([ProseText(t('none')), ProseText(shown)])
+                : rivalsThere == 0
+                ? nothing(t('noRivals'), t('toDirectory'), directory)
+                : offersThere == 0
+                ? nothing(t('noOffers'), rivalSays(context, 'directory.toProfile'), profile)
+                : ProseText(t('none')),
+            notes,
+          ]),
         ),
       if (rivals.isNotEmpty) ...[
         RowPanel(
@@ -348,12 +363,7 @@ class _PricesState extends State<_Prices> {
         if (_inFull != null && rows.length == 1)
           _InFull(rows.single, rivals: rivals, reader: reader, price: _price),
       ],
-      SaidLines(meta['notes'], isQuiet: true),
-      if (gaps.isNotEmpty)
-        NoteBox(
-          title: rivalSays(context, 'directory.gaps', {'n': countOf(context, gaps.length)}),
-          lines: sentencesOf(strings, gaps),
-        ),
+      if (gaps.isNotEmpty) GapsNote(gaps),
     ];
   }
 }
@@ -367,6 +377,7 @@ class _Farthest extends StatelessWidget {
     required this.rivals,
     required this.reader,
     required this.note,
+    required this.notes,
     this.about,
   });
 
@@ -376,6 +387,7 @@ class _Farthest extends StatelessWidget {
   final List<Json> rivals;
   final RivalReader reader;
   final String note;
+  final Widget notes;
 
   @override
   Widget build(BuildContext context) {
@@ -403,6 +415,7 @@ class _Farthest extends StatelessWidget {
               ),
             ),
           ProseText(note, style: context.type.bodySmall),
+          notes,
         ]),
       ),
     );

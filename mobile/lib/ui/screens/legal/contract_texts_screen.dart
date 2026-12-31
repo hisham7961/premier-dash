@@ -75,7 +75,7 @@ class _ContractTextsScreenState extends State<ContractTextsScreen> {
       filters: widget.filters,
       entity: true,
       // No engagement opens the drafts of a business to an adviser.
-      floatingAction: _mayWrite
+      mainAct: _mayWrite
           ? MainButton(
               strings('legal.contractText.begin.draft'),
               () => _desk == null ? null : () => _begin(draftSheet),

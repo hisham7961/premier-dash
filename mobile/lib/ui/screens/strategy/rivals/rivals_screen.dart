@@ -18,6 +18,7 @@ import '../parts/asking.dart';
 import '../parts/charts.dart' show Near, NearUs;
 import '../parts/listing.dart';
 import '../parts/said.dart';
+import '../parts/statement.dart' show GapsNote;
 import '../strategy_page.dart';
 import 'rival_words.dart';
 import 'rivals_changed.dart';
@@ -66,16 +67,24 @@ class _DirectoryState extends State<_Directory> {
   /// What the list says of all of them while nothing narrows it, and what the company does not know of itself.
   final _whole = ValueNotifier<({List<Json> rivals, List<Object?> gaps})?>(null);
 
+  /// Nobody was ever named: the register says so with the act itself, and no row repeats it.
+  final _isFirstDay = ValueNotifier(false);
+
   RivalReader get _reader => widget.reader;
 
   @override
   void dispose() {
+    _isFirstDay.dispose();
     _whole.dispose();
     super.dispose();
   }
 
   Future<Json> _ask(Map<String, String> filters, int page) async {
     final answer = await _reader.repository.rivals(filters, page);
+    // Asked for in every state only where the list opens on nothing.
+    if (mounted && filters.length == 1 && filters['state'] == 'all') {
+      _isFirstDay.value = rowsOf(answer['data']).isEmpty && !_reader.subject.isNarrowed;
+    }
     if (mounted && page == 1 && (filters.isEmpty || _whole.value == null)) {
       _whole.value = (
         rivals: rowsOf(answer['data']),
@@ -138,44 +147,48 @@ class _DirectoryState extends State<_Directory> {
         notes: (answer) => [
           if (mapOf(answer['meta'])['withheld'] == true) strings('strategy.parts.region.withheld'),
         ],
+        firstStep: (context) => _reader.mayManage ? ActBar(first: _naming(context)) : null,
         together: (rows, _) => _Rivals(rows, reader: _reader),
         row: (one) => _Rival(one, reader: _reader),
       ),
-      RowPanel(
-        children: [
-          if (_reader.mayManage)
-            EntryRow(
-              name: t('name'),
-              lead: const SignMark(Signs.add),
-              goesOn: true,
-              onTap: () => _naming(context).form!(context),
-            ),
-          if (compare != null)
-            EntryRow(
-              name: rivalSays(context, 'pages.comparisons'),
-              about: rivalSays(context, 'compare.subtitle'),
-              lead: const SignMark(Signs.scale),
-              goesOn: true,
-              onTap: compare,
-            ),
-          if (changes != null)
-            EntryRow(
-              name: rivalSays(context, 'pages.changes'),
-              about: rivalSays(context, 'changes.subtitle'),
-              lead: const SignMark(Signs.trendUp),
-              goesOn: true,
-              onTap: changes,
-            ),
-        ],
+      ValueListenableBuilder(
+        valueListenable: _isFirstDay,
+        builder: (context, isFirst, _) => RowPanel(
+          children: [
+            if (_reader.mayManage && !isFirst)
+              EntryRow(
+                name: t('name'),
+                lead: const SignMark(Signs.add),
+                goesOn: true,
+                onTap: () => _naming(context).form!(context),
+              ),
+            if (compare != null)
+              EntryRow(
+                name: rivalSays(context, 'pages.comparisons'),
+                about: rivalSays(context, 'compare.subtitle'),
+                lead: const SignMark(Signs.scale),
+                goesOn: true,
+                onTap: compare,
+              ),
+            if (changes != null)
+              EntryRow(
+                name: rivalSays(context, 'pages.changes'),
+                about: rivalSays(context, 'changes.subtitle'),
+                lead: const SignMark(Signs.trendUp),
+                goesOn: true,
+                onTap: changes,
+              ),
+          ],
+        ),
       ),
       ValueListenableBuilder(
         valueListenable: _whole,
         builder: (context, whole, _) => whole == null || whole.gaps.isEmpty
             ? const SizedBox.shrink()
-            : NoteBox(
-                title: t('gaps', {'n': countOf(context, whole.gaps.length)}),
-                lines: [t('gapsNote'), ...sentencesOf(strings, whole.gaps)],
-                action: profile == null ? null : LinkLine(t('toProfile'), profile),
+            : GapsNote(
+                whole.gaps,
+                note: t('gapsNote'),
+                way: profile == null ? null : LinkLine(t('toProfile'), profile),
               ),
       ),
     ]);

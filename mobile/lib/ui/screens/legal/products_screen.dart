@@ -234,7 +234,10 @@ class _Summary extends StatelessWidget {
               spacing: Space.three,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(isolated(formats.count(onFile)), style: FigureSize.high.style(context)),
+                Text(
+                  isolated(formats.count(onFile)),
+                  style: FigureSize.high.style(context).copyWith(height: 1.1),
+                ),
                 ProseText(
                   strings('legal.products.ofBooks', {'n': formats.count(all)}),
                   style: context.type.bodySmall,

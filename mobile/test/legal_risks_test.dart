@@ -214,7 +214,7 @@ void main() {
     expect(page.says('KWD'), isFalse);
     expect(page.asked.any((one) => one.path.endsWith('/penalty-forecast')), isFalse);
     // Nobody who may not write is offered to.
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.text('Record a risk'), findsNothing);
   });
 
   testWidgets('a figure nobody can give says why, and is not a nought', (tester) async {
