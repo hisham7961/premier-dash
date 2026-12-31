@@ -61,6 +61,8 @@ void main() {
   test('a number stays with the word before it, set apart or not', () {
     expect(byItsNumber('Version ${isolated('3')}, 1 March'), 'Version\u00a03,\u00a01 March');
     expect(byItsNumber('مسودة ${isolated('1,204.5')}'), 'مسودة\u00a01,204.5');
+    // One that was set apart where it was written and again in the line.
+    expect(byItsNumber('Approved ${isolated(isolated('2'))}, Drafts'), 'Approved\u00a02, Drafts');
     // What begins the words has nothing to go with, and what is no bare number keeps its marks.
     expect(byItsNumber('${isolated('3')} days'), '${isolated('3')} days');
     expect(byItsNumber('Due ${isolated('3 March')}'), 'Due ${isolated('3 March')}');
