@@ -12,15 +12,9 @@
     },
     {
       "page": "legal.risks",
-      "what": ".",
+      "what": "^\"(تكلفة أخرى: العملة|الغرامة( \\*|: العملة))\" \\(text\\)$|^ما زال مطلوباً: الغرامة\\.$|^\"احتساب\" is ",
       "after": "^تسجيل مخاطرة",
       "why": "The form of a new risk was opened by hand on 30 December: every box, hint, menu and the line on what happens to it stand in it; on this address the tour went other ways."
-    },
-    {
-      "page": "legal.risks",
-      "what": ".",
-      "after": "^(بالغة|مرتفعة|متوسطة|منخفضة), ",
-      "why": "A square of the field filters the register to the risks it counts, as before (pressed by hand on 30 December: the same question to the server, the same rows with day, fine and state); the rows it leaves were in the list already."
     },
     {
       "page": "legal.risks",
@@ -155,7 +149,7 @@
     },
     {
       "page": "^legal\\.rule\\.write$",
-      "what": "^\"(جرّبها|Try it out)\", 2 times before and 1 now$",
+      "what": "^\"(جرّبها|Try it out)\"$",
       "why": "Trying the version out is the next step and stands once, on the lime piece; beside what came of the last trial the same button stood a second time, and it comes back there once another step is next."
     },
     {
@@ -173,6 +167,231 @@
       "what": "^(Record what happened|تسجيل ما حدث|Record|تسجيل)$",
       "after": "^(Close it|Withdraw it|إغلاقها|سحبها)$",
       "why": "The window that closes or withdraws a letter and its button are called as the press that opened it, and the letter stands by name under it."
+    },
+    {
+      "page": "^legal\\.approvals$",
+      "what": "^(الموافقة على الطلب تمنح صلاحية تنفيذه|Approving a request grants the authority to carry it out)",
+      "why": "In a hand the head is low; the sentence stands behind its button, Drawing and notes, and on a desk under the count as before."
+    },
+    {
+      "page": "^legal\\.approvals$",
+      "what": "^POST /legal/approvals/\\d+/(withdrawal|refusal|approval)\\?",
+      "why": "The window of a request has the same three acts with the same note; the tour opened another request of the list, which waits for the password before it may be approved."
+    },
+    {
+      "page": "^legal\\.cases$",
+      "what": "^(لا يوجد شيء هنا بعد|Nothing here yet|أقرب موعد|Next deadline|لا توجد قضية مسجَّلة تطابق هذه الاختيارات\\.|لا توجد قضية مفتوحة|No case is open|مفتوحة بلا موعد مسجَّل|Open, no deadline recorded|مقترحة لم تُؤكَّد|Proposed, not confirmed|سجل القضايا|The case file|القضايا المفتوحة|Open cases|المفتوحة|Open|أي (نوع|مرحلة|طرف|جهة)|Any (kind|stage|side|body)|ويمكن هناك حفظه ملفاً أو إرساله دورياً\\.|It can be saved there as a file or delivered regularly\\.|Either side)$|^\"(عرض|Show)\" \\(choice\\)$|^0 \"(القضايا المفتوحة|Open cases|مفتوحة بلا موعد مسجَّل|Open, no deadline recorded|مقترحة لم تُؤكَّد|Proposed, not confirmed)\"|^the link to /reports\\?report=legal_cases was called",
+      "why": "This company has no case at all: the page says so once, large, with the act that opens the first, in place of three noughts, menus over nothing and the report of an empty list. All of them stand as soon as one case is recorded (seen on the company that has them)."
+    },
+    {
+      "page": "^legal\\.presence$",
+      "what": "^(بلدان تحتاج إلى مستشار|Countries for an adviser to look at)$|^0 \"(بلدان تحتاج إلى مستشار|Countries for an adviser to look at)\"|^(لم يُسجَّل موظفون أو مقار خارج بلدها\\. هذا ما هو مسجَّل|No people or premises are recorded outside its own country\\. That is what is on record)",
+      "why": "With nobody abroad on record the sentence leads the page, cut in two: the first half is the title, the second the line under it. How many countries need an adviser is a figure of the head once one is recorded."
+    },
+    {
+      "page": "^legal\\.supply-kinds$",
+      "what": "^0 \"(منتجات سُجِّل نوعها|Products with a kind on record)\"",
+      "why": "The figure leads the page where products are recorded; with a company that sells nothing yet no nought is drawn, and the page says what would fill it."
+    },
+    {
+      "page": "^legal\\.reviews$",
+      "what": "^(مراجعات المسؤولين|Reviews by the executives)$|^(يمرّ المختصون على كيان واحد بالترتيب|The specialists go through one entity in order)",
+      "why": "With no review yet the page says that, large, and how one comes to be; the heading with its count and the note on how a review goes stand with the first one."
+    },
+    {
+      "page": "^legal\\.controls\\.record$",
+      "what": "^(من يعتمده يعتمد هذه الكلمات لهذا المتلقي|لا يمكن إرفاق إلا مستندات محفوظة في ملف هذا الكيان)\\.$|^\"حفظ المسودة\" \\(button\\)$|^\"(اللغة|إلى من|النص|سبب السحب) \\*\" \\(|^\"(ما ينبغي أن يعرفه|ما الذي يثبته)\" \\(|^\"(طلب الاعتماد|سحبه)\"$|^POST /legal/entities/\\d+/compliance-(records/\\d+/notices|notices/\\d+/(approval-request|withdrawal))\\?",
+      "why": "The two drafts of a notice, asking for its approval, taking it back and attaching a paper were each pressed on 31 December on the case of personal data (records/24): the same windows, boxes and sentences. The tour wrote one draft fewer, so it met the acts of a draft once."
+    },
+    {
+      "page": "^legal\\.(controls|technology)\\.record$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(التجديد قبل|Renew by|إعادة التقييم قبل|Assess again by|انتهاء وثيقة الهوية|Identity document expires|إعادة التحقق قبل|Verify again by|تجديد الإفصاح قبل|Declare again by|المراجعة التالية|Next review)\"",
+      "why": "The day an entry is led by stands once, large in its head with the days that are left; it is not said a second time among the facts."
+    },
+    {
+      "page": "^legal\\.correspondence$",
+      "what": "^اختر مستنداً$|^\"المستند\" \\(choice\\)$",
+      "after": "محفوظ لدينا$",
+      "why": "A paper that is on file is picked from cards with the name of each, a search and the rest behind Show all, in place of a menu of names alone."
+    },
+    {
+      "page": "^legal\\.letter$",
+      "what": "^اختر مستنداً$|^\"المستند\" \\(choice\\)$",
+      "after": "^اختيار مستنده$",
+      "why": "The paper is picked from cards with the name of each, a search and the rest behind Show all, in place of a menu of names alone."
+    },
+    {
+      "page": "^legal\\.correspondence$",
+      "what": "^(المراسلات المطابقة|لا توجد رسالة مطابقة|غيّر البحث أو عوامل التصفية، أو اعرض كل الرسائل\\.|كل الأنواع|الدولة كلها)$|^\"(خيارات أخرى|جزء من الدولة)\" \\(|^(2026-\\d\\d-\\d\\d )?\"(أذن به Owner في وهو غير مرتبط|صناديق بريد الشركات|ما تحتاجه هذه الصفحة من خارج المنصة|إلغاء الإذن|الإذن بصندوق بريد)\"$",
+      "why": "What is shown when a country is chosen was opened by hand (the first country of the menu, Apply): the search, the kinds, Matching letters, the two sentences where none answers, and under them the mailboxes and what the page needs from outside. The part of a country comes in the same window once a country with parts is chosen. The tour read the page once with a choice in place of twice."
+    },
+    {
+      "page": "^legal\\.crossing-(class|document)$",
+      "what": "^the link to /legal/cross-border/(classifications|by-country|presence|related-parties|agreements|transfer-pricing|treaties|entities) was called ",
+      "why": "A record shows the way back to its list and not the row of the other pages of cross-border; that row stands on the list, one press away, with the same names in the language of the reader."
+    },
+    {
+      "page": "^legal\\.taxPosition$",
+      "what": "^the link to /legal/tax-position/workings was called \"(كيف احتُسب|How it was worked out)\"",
+      "why": "On a phone the pages beside this one that have no room in the row stand behind its last word, by the same names; the way there from a figure stays under the figure."
+    },
+    {
+      "page": "^legal\\.documents$",
+      "what": "^المستندات المطابقة$",
+      "after": "^الحالة$",
+      "why": "The head of the register keeps its name while it is narrowed, and says beside the count what it is narrowed by."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(على أن يُنجز في موعد أقصاه طلبه|to be done by asked by|Example Tax Adviser\")",
+      "why": "Each request is a row with the day it was asked and the day it is needed by, said once; the piece on lime repeats those of the first alone, and what was answered long ago no longer stands with it."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^\\d{4}-\\d{2} \"(مدى اكتمال الدفاتر|How complete the books are|قيودها شهراً بشهر|Its entries month by month|من)\"",
+      "why": "The months are two rows of marks, one for the entries and one for how complete they are; each mark is called by its month and its state, and opens it by a press."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^\"كيف حُسم \\*\" \\(text\\)$|^\"مقبول حتى\" \\(date\\)$",
+      "after": "^(حسم|قبول النقص)$",
+      "why": "What is missing in a month stands with that month, opened by a press on its mark (March 2026 of the holding company): Settle and Accept the gap were pressed there on 31 December and ask the same."
+    },
+    {
+      "page": "^legal\\.entity$",
+      "what": "^\"(ما تشمله \\*|الجهة)\" \\(",
+      "after": "^(كتابة قرار|إضافة: التصنيف الضريبي)$",
+      "why": "The box comes with the kind that wants it, which the window asks for first; the tour chose another kind."
+    },
+    {
+      "page": "^legal\\.entity-day$",
+      "what": "^the link to /legal/entities/\\d+/on/\\d{4}-\\d{2}-\\d{2} was called ",
+      "why": "A day stands with what happened on it, and both are the one way to it."
+    },
+    {
+      "page": "^legal\\.expansion$",
+      "what": "^تُقرأ قواعد الاستيراد والتصدير والبيع لهذه الأسواق\\.$|^\"(الموظفون المتوقعون|مقارنة التكاليف بعملة \\*)\" \\(",
+      "after": "^دراسة جديدة$",
+      "why": "How large the company would be, the markets and the currency only sharpen the answer: they wait folded in the window of a new study, under a line that names them (opened on 31 December)."
+    },
+    {
+      "page": "^legal\\.expansionStudy$",
+      "what": "^\"(الكويت|دبي|Kuwait|Dubai)\" to /legal/jurisdictions/\\d+$|\" to /legal/(rules/versions|sources)/\\d+$|^the link to /legal/sources/\\d+ was called |^(النسخة|Version) 2026\\.01\\.\\d+(،|,) |^\\d{4}-\\d{2}-\\d{2} \"(النسخة|Version) 2026|^(من يقول ذلك|Who says so|بُحث لأجل|Looked up for|يبدأ عند إيراد|Turnover it starts at|المسجَّل|On record|رُوجعت قواعده|Its rules have been reviewed)$|\\((مثال|example)\\)\\.$|^\"(تصحيح هذا|Correct this|اثنان آخران|Two more)\"|^\\d+ \"Example fee schedule page\"|^(لا تقول القواعد المعتمدة في|تمنح القواعد المعتمدة في|ما يخضع للضريبة في|The approved rules of|What is taxed in) ",
+      "why": "In a hand the parts of the comparison are folded, for the head answers the first of them, and inside a part each answer opens to its rule, its source and who says so: two presses in place of 7,400 points of page. Every line was found so on 31 December, on both studies."
+    },
+    {
+      "page": "^legal\\.expansionStudy$",
+      "what": "^(1000000 KWD \"(الكويت|Kuwait)\"|3000000 AED \"(دبي|Dubai)\"|[13] \"(لم تُبحث تكلفة كل الخطوات|The cost of of the steps)|9 \"Employees expected\"|\\d{4}-\\d{2}-\\d{2} \"(القواعد المعتمدة السارية في|Approved rules in force on|لا تقول القواعد|The approved rules of|Version 2026))",
+      "why": "Said once with the answer it belongs to, inside the folded part, and not again in the line over the part."
+    },
+    {
+      "page": "^legal\\.expansionStudy$",
+      "what": "^(المحاسبة والتدقيق|توظيف الأشخاص|البيانات والخصوصية)$",
+      "after": "^عرض الكل \\(14\\)$",
+      "why": "What the recorded rules cover opens with the same button, and the subjects stand in it under the place each belongs to."
+    },
+    {
+      "page": "^legal\\.expansionStudy$",
+      "what": "^\"(عبر الحدود والتوسّع|المحاكاة)\" to /legal/(cross-border|simulator)$",
+      "why": "They are pages of the centre and stand in its row at the head, a press away under the name of the part."
+    },
+    {
+      "page": "^legal\\.filing\\.form$",
+      "what": "^(انقله من وصف الجهة نفسها للملف|اسمه عند الجهة\\.|كما تسميه الجهة، مثل)|^\"(نوع الملف|الرمز|الإصدار) \\*\" \\(|^2026\\.1 \"كما تسميه الجهة مثل\"",
+      "after": "^وصف تنسيق$",
+      "why": "The window that describes a layout was opened on 31 December: the kind, the code, the version, both titles, where it was published and its two days, each with its hint."
+    },
+    {
+      "page": "^legal\\.filing\\.form$",
+      "what": "^\"(وصف تنسيق|أين نُشر \\*|يُعمل به من \\*|يُعمل به إلى)\"$|^POST /legal/filing-forms/\\d+/retirement\\?",
+      "why": "Describing a layout and taking the form out of use stand on the page and open the windows they opened; the act is offered once, and the tour stopped before it confirmed the second."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^the link to /legal/approvals\\?request=\\d+ was called ",
+      "why": "The name of the matter is the whole row and leads to the request."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^\"حفظ\"$",
+      "why": "The button of the window in which somebody takes a piece of work on; the tour opened that window once less."
+    },
+    {
+      "page": "^legal\\.inbox\\.everybody$",
+      "what": "^\"(خيارات أخرى|More filters)\"",
+      "why": "In a hand one button, Filters, opens every menu of the list."
+    },
+    {
+      "page": "^legal\\.pack$",
+      "what": "^(Tax on profits, United Arab Emirates|الضريبة على الأرباح، الإمارات العربية المتحدة)$",
+      "why": "The subject names the leading piece and the place stands beside the way back."
+    },
+    {
+      "page": "^legal\\.pack$",
+      "what": "^POST /legal/packs/\\d+/versions/\\d+/next\\?",
+      "why": "New version stands at the end of the row of the pages and opens the same window with the same boxes; the tour did not reach its last button."
+    },
+    {
+      "page": "^legal\\.(product-parties|document|product-report|product-recall)$",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is ",
+      "why": "The choice of companies in the bar of the frame is called by its choice; the frame gives it that name on every page."
+    },
+    {
+      "page": "^legal\\.product-report$",
+      "what": "^the link to /legal/products/recalls was called ",
+      "why": "The page is reached from the row of the pages of products, under the same name in the language of the reader."
+    },
+    {
+      "page": "^legal\\.product-recall$",
+      "what": "^PATCH /legal/product-recalls/\\d+\\?",
+      "why": "Correcting a recall was pressed to its end by hand on 31 December: its batches, its markets and its note are sent as before."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^(5856|7792) KWD \"من KWD إلى KWD\"|^\\d+ \"(شمل النظر مخاطرة مفتوحة|المخاطر المفتوحة|لا يمكن أن تُفرض إلا واحدة من هذه|لم يُسجَّل مبلغ لعدد منها|استُبعدت مغلقة|تجاوزت موعدها القانوني|مقترحة لم تُؤكَّد|مفروضة أو متفق عليها|الغرامة|شبه مؤكّد|مرجّح|ممكن)\"|^\"الأرقام نفسها في جدول\"|^من # KWD إلى # KWD$|^(لا توجد قاعدة معتمدة تحدّد|لم يُسجَّل مبلغ|استُبعدت|لا يمكن أن تُفرض إلا واحدة|لم يُحسم أيّها ينطبق|محسوبة مما تنصّ عليه القاعدة)|^تقدير$|\" to /legal/risks/\\d+|^\"(بالغة|مرتفعة|متوسطة|منخفضة), ",
+      "after": "^فتح ",
+      "why": "The press opens the same page for the other company. It was read by hand on 31 December (/legal/risks?entity=1): the range, what was looked at and left out, the field of 18 risks and the fines of which only one can come, now called fines that do not add up."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^4500 \"مفروضة أو متفق عليها\"",
+      "why": "What was imposed belongs to the company opened from the lime piece, and is said there under that name."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^\\d \"خيارات أخرى\" |^\"خيارات أخرى \\d\"$",
+      "why": "The number on Filters counts what is chosen behind it; a choice that stands in the row as a menu or a tag of its own is counted no more."
+    },
+    {
+      "page": "^legal\\.scenario$",
+      "what": "^\"(النسبة|المبلغ)\" is no column of the table \"ما يُحصَّل عند الحدود\"",
+      "why": "What is charged at the border is a list: the name of each charge, its rate under it and its amount at the end of the row."
+    },
+    {
+      "page": "^legal\\.sources$",
+      "what": "^GET /legal/entities/\\d+/law-research\\?",
+      "why": "The questions put to the law of a company are asked for with the company that is chosen in the bar; the tour chose another one."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^\\d+ \"(الغرامة|تأخر تجديد بلدي رقم)\"|^\\d{4}(-\\d{2}-\\d{2})? \"(.*اكتُشفت في|الموعد القانوني|دفتر المشتريات لعام ينقصه شهران)|^\\d+ KWD \"|^(الكويت، اكتُشفت في #|اقترحها المساعد|قيد المعالجة|لم تُحسب|بانتظار المراجعة|مفتوحة)$|^the column \"(المخاطرة|الخطورة والثبوت|الغرامة|الموعد القانوني|المعالجة)\" of the table \"السجل\"",
+      "after": "^(بالغة|مرتفعة|متوسطة|منخفضة), ",
+      "why": "A square of the field filters the register to the risks it counts, as before (pressed by hand on 30 December: the same question to the server, the same rows with day, fine and state); here the tour had opened the other company first."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "^(تمت|لم تتم|Done|Not done)$",
+      "why": "The way to approval is drawn: a tick for each step that is done, an empty ring for one that is not; whoever listens hears the word at each step, seen again on 31 December."
+    },
+    {
+      "page": "^legal\\.rule\\.write$",
+      "what": "^\"احفظ المسودة\"$",
+      "why": "The same button closes the window of a draft; the tour opened that window once less."
+    },
+    {
+      "page": "^legal\\.cases$",
+      "what": "^العناوين والأوصاف محجوبة، فقد تذكر أشخاصاً",
+      "why": "It is said to this reader where there are cases whose names are withheld; with no case on record nothing is."
     }
   ],
   "renamed": [
