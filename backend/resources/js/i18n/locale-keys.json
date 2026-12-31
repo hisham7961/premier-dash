@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37415,
+    "count": 37417,
     "web_count": 34230,
-    "handset_count": 23267,
+    "handset_count": 23271,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -21907,6 +21907,7 @@
         "orders.unitUnknown",
         "orders.untaxed",
         "orders.waitsLongest",
+        "outlook.aboutTheLine",
         "outlook.ahead",
         "outlook.aheadOne",
         "outlook.anomalies",
@@ -23109,6 +23110,7 @@
         "reorder.watchListNote",
         "reorder.whatItSays",
         "reorder.worthNow",
+        "reorder.worthOrdering",
         "reorder.yourReference",
         "reorder.yourReferenceHint",
         "reports.bucket",

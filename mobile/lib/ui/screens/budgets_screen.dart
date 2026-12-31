@@ -4,7 +4,7 @@
 /// only real job is keeping the two from being read as the same kind of number, so:
 ///
 ///  - The plan is labelled as the owner's own, never as an accounting figure, and the
-///    server's standing sentence about that is printed, not tucked away.
+///    server's standing sentence about that is one line under the figures that lead.
 ///  - "Expected by today" is straight-line — what share of the period has passed — and is
 ///    badged as the estimate it is, beside the plan rather than in place of it.
 ///  - A year shows how many of its periods carry a plan at all, because a year with one month
@@ -19,18 +19,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/budgets.dart';
+import '../../models/metric.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import '../widgets/metrics.dart';
-import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
+import '../kit/kit.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
-import '../kit/mark.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key, required this.auth, required this.filters});
@@ -75,6 +70,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
       body: AsyncView<BudgetBook>(
         key: _view,
+        skeleton: const PageShape(hasDrawing: true),
         load: () => widget.auth.targets.budgets(widget.filters.analyticsQuery),
         builder: (context, book, state) => _Body(
           book: book,
@@ -109,326 +105,562 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     if (book.rows.isEmpty) {
-      return ListView(
-        children: [
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('budgets.emptyTitle'),
-            body: strings('budgets.emptyBody'),
-          ),
-          if (legalCosts != null)
-            Center(
-              child: TextButton(onPressed: legalCosts, child: Text(strings('budgets.legalCosts'))),
+      return PageBody(
+        pieces: [
+          Tile(
+            child: Blank(
+              title: strings('budgets.emptyTitle'),
+              body: strings('budgets.emptyBody'),
+              act: legalCosts == null
+                  ? null
+                  : Act(strings('budgets.legalCosts'), kind: ActKind.main, onPressed: legalCosts),
             ),
+          ),
         ],
       );
     }
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        Text(strings('budgets.subtitle'), style: small),
+    // What is past its plan first, then what is close to it, and the rest as the server has them.
+    final rows = [
+      for (final urgent in const ['over', 'at_risk', null])
+        for (final row in book.rows)
+          if (switch (_now(row)?.status) {
+                final String said when said == 'over' || said == 'at_risk' => said,
+                _ => null,
+              } ==
+              urgent)
+            row,
+    ];
+    final first = rows.first;
+    final now = _now(first);
+    final others = [
+      for (final period in first.periods)
+        if (period != now) period,
+    ];
+    final isOfOne = {for (final row in rows) row.subject.companyId}.length == 1;
+    bool isNamed(BudgetRow row) => !isOfOne || row.subject.scope != 'company';
+    VoidCallback? setOn(BudgetRow row) => row.subject.isLegalCosts ? legalCosts : null;
 
-        // The sentence that keeps a plan from being read as a record. First, not last.
-        for (final warning in book.warnings)
-          if (warning.text(arabic) case final String sentence) ...[
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UprightIcon(Signs.info, size: 15, color: colors.subtle),
-                const SizedBox(width: 6),
-                Expanded(child: Text(sentence, style: small)),
-              ],
-            ),
+    Widget lead(Cuts? grip) =>
+        _Lead(row: first, period: now, grip: grip, opens: opens, onOpen: setOn(first));
+    Widget year(Cuts? grip) => _YearBlock(year: first.year!, grip: grip);
+
+    return PageBody(
+      // The sentence that keeps a plan from being read as a record stands with what the page compares, under the lead.
+      cautions: [
+        Caution(
+          title: strings('budgets.subtitle'),
+          news: News.calm,
+          sign: Signs.info,
+          points: [
+            for (final warning in book.warnings) ?warning.text(arabic),
+            if (rows.any((row) => (row.year?.periodsBudgeted ?? 0) > 0))
+              strings('budgets.yearPartial'),
           ],
-
-        const SizedBox(height: 14),
-        for (final (index, row) in book.rows.indexed)
-          PanelReveal(
-            index: index,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: _Budget(
-                row: row,
-                opens: opens,
-                onOpen: row.subject.isLegalCosts ? legalCosts : null,
+        ),
+      ],
+      pieces: [
+        Sides([
+          if (first.year != null && Gripping.isFor(context))
+            Gripping(above: lead, below: year)
+          else ...[
+            lead(null),
+            if (first.year != null) year(null),
+          ],
+          if (others.isNotEmpty)
+            Aside(
+              RowPanel(
+                title: first.subject.measureText(arabic),
+                children: [
+                  for (final period in others)
+                    _PeriodRow(period: period, type: first.subject.periodType, opens: opens),
+                ],
               ),
             ),
-          ),
-
-        if (book.syncedAt != null) ...[
-          const SizedBox(height: 4),
-          Text(strings('budgets.synced', {'at': formats.dateTime(book.syncedAt!)}), style: small),
-        ],
+          if (rows.length > 1)
+            Aside(
+              RowPanel(
+                children: [
+                  for (final row in rows.skip(1))
+                    _PlanRow(row: row, opens: opens, isNamed: isNamed(row), onOpen: setOn(row)),
+                ],
+              ),
+            ),
+          if (book.syncedAt case final String at)
+            Text(
+              strings('budgets.synced', {'at': formats.dateTime(at)}),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+        ]),
       ],
     );
   }
 }
 
-class _Budget extends StatelessWidget {
-  const _Budget({required this.row, required this.opens, this.onOpen});
+/// The period a plan is in: the last one that has begun.
+BudgetPeriod? _now(BudgetRow row) {
+  BudgetPeriod? found;
+  for (final one in row.periods) {
+    if (one.window.isFuture) continue;
+    if (found == null || (one.window.start ?? '').compareTo(found.window.start ?? '') > 0) {
+      found = one;
+    }
+  }
+  return found ?? row.periods.firstOrNull;
+}
 
-  final BudgetRow row;
-  final VoidCallback? Function(String link) opens;
+/// Met and on track are what a budget is supposed to do, so they are words and no more. The two that are not are the
+/// reason anybody opens this screen.
+News _newsOf(String status) => switch (status) {
+  'at_risk' => News.watch,
+  'over' => News.critical,
+  _ => News.calm,
+};
 
-  /// Opens the page it is set on.
-  final VoidCallback? onOpen;
+NewsMark _markOf(Strings strings, String status) =>
+    NewsMark(strings.or('budgets.status.$status', status), news: _newsOf(status));
+
+/// On a row only what is news has a mark; the rest is a word on its quiet line.
+NewsMark? _newsMark(Strings strings, String status) =>
+    _newsOf(status) == News.calm ? null : _markOf(strings, status);
+
+String? _usual(Strings strings, String status) =>
+    _newsOf(status) == News.calm ? strings.or('budgets.status.$status', status) : null;
+
+/// The matter of a plan as it stands: past it, close to it, in order.
+HueStep _hueOf(Spectrum hues, String status) => switch (status) {
+  'over' => hues.coral,
+  'at_risk' => hues.amber,
+  'met' || 'on_track' => hues.teal,
+  _ => hues.mute,
+};
+
+/// A whole month, quarter or year by its name; any other stretch by its two days.
+String _when(Formats formats, BudgetWindow window, String type) {
+  final from = DateTime.tryParse(window.start ?? '');
+  final to = DateTime.tryParse(window.end ?? '');
+  final months = switch (type) {
+    'month' => 1,
+    'quarter' => 3,
+    'year' => 12,
+    _ => 0,
+  };
+  final isWhole =
+      from != null &&
+      to != null &&
+      months > 0 &&
+      from.day == 1 &&
+      (from.month - 1) % months == 0 &&
+      to == DateTime(from.year, from.month + months, 0);
+
+  return isWhole
+      ? formats.bucket(window.start, type)
+      : '${isolated(formats.date(window.start ?? ''))} – ${isolated(formats.date(window.end ?? ''))}';
+}
+
+/// How much of the plan there is, in percent. For a length alone: what is written comes from the server.
+double? _shareOf(BudgetPeriod period) => switch (period.share?.raw) {
+  null => null,
+  final said => double.tryParse('$said'),
+};
+
+/// Where an even pace would stand today, for the mark on a drawing.
+double? _paceOf(BudgetPeriod period) => period.window.isComplete || period.window.daysTotal == 0
+    ? null
+    : period.window.daysElapsed / period.window.daysTotal * 100;
+
+String? _ofPlan(Strings strings, BudgetPeriod period) => switch (period.share?.raw) {
+  null => null,
+  final said => strings('budgets.ofPlan', {'percent': said}),
+};
+
+String? _elapsed(Strings strings, BudgetWindow window) => window.isComplete
+    ? strings('budgets.periodComplete')
+    : window.daysTotal > 0
+    ? strings('budgets.daysElapsed', {'elapsed': window.daysElapsed, 'total': window.daysTotal})
+    : null;
+
+/// How far something is from its plan, and whether that is welcome. The server says which: over and under are not
+/// good and bad, so the sign colours nothing.
+class _Distance extends StatelessWidget {
+  const _Distance({required this.name, required this.metric, this.isWelcome, this.isInked = false});
+
+  final String name;
+  final Metric metric;
+  final bool? isWelcome;
+
+  /// On a block of colour, which has one ink.
+  final bool isInked;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final tone = switch (isWelcome) {
+      _ when isInked || !metric.isAvailable => null,
+      true => context.shades.inflow,
+      false => context.shades.outflow,
+      null => null,
+    };
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return EntryRow(
+      name: name,
+      figure: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(row.subject.measureText(arabic), style: theme.textTheme.titleSmall),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  row.subject.subjectText(arabic),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ),
-              Text(
-                strings.or('budgets.periodType.${row.subject.periodType}', row.subject.periodType),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
-          ),
-
-          for (final period in row.periods) ...[
-            const SizedBox(height: 12),
-            _Period(period: period, opens: opens),
-          ],
-
-          if (row.year case final BudgetYear year) ...[
-            const SizedBox(height: 14),
-            Divider(height: 1, color: colors.subtle.withValues(alpha: 0.25)),
-            const SizedBox(height: 12),
-            _Year(year: year),
-          ],
-          if (onOpen case final open?)
-            TextButton(onPressed: open, child: Text(strings('budgets.legalCosts'))),
+          Figure(metric, signed: true, tone: tone, marked: false),
+          if (isWelcome case final bool said when metric.isAvailable)
+            Text(
+              strings(said ? 'budgets.favourable' : 'budgets.unfavourable'),
+              style: context.type.bodySmall?.copyWith(color: tone),
+            ),
         ],
       ),
     );
   }
 }
 
-/// One period, read as a plan and a measurement side by side.
-class _Period extends StatelessWidget {
-  const _Period({required this.period, required this.opens});
+/// The plan that is furthest from what it should be, or the first: what was reached in the period that runs, how
+/// often the plan fits into it, and how far that is from the plan.
+class _Lead extends StatelessWidget {
+  const _Lead({
+    required this.row,
+    required this.period,
+    required this.grip,
+    required this.opens,
+    this.onOpen,
+  });
 
-  final BudgetPeriod period;
+  final BudgetRow row;
+  final BudgetPeriod? period;
+  final Cuts? grip;
   final VoidCallback? Function(String link) opens;
-
-  /// Not a `const` map: a budget status tone answers to the theme.
-  /// Met and on track are what a budget is supposed to do, so they are words and no more. The two that are
-  /// not are the reason anybody opens this screen.
-  static News _newsOf(String status) => switch (status) {
-    'at_risk' => News.watch,
-    'over' => News.critical,
-    _ => News.calm,
-  };
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
-    final share = switch (period.share?.raw) {
-      null => null,
-      final said => '$said',
-    };
+    final subject = row.subject;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => _hueOf(hues, period?.status ?? 'unknown'),
+        child: Builder(
+          builder: (context) {
+            final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Headline(
+                  subject.measureText(arabic),
+                  about: formats.facts([
+                    subject.subjectText(arabic),
+                    if (period case final BudgetPeriod one)
+                      _when(formats, one.window, subject.periodType),
+                  ]),
+                  beside: period == null ? null : _markOf(strings, period!.status),
+                ),
+                if (period case final BudgetPeriod one) ...[
+                  const SizedBox(height: Space.three),
+                  Text(strings('budgets.actual'), style: quiet),
+                  Figure(one.actual, size: FigureSize.lead),
+                  if (_shareOf(one) case final double share) ...[
+                    const SizedBox(height: Space.three),
+                    Capsules(share, pace: _paceOf(one), says: _ofPlan(strings, one)!, high: 40),
+                    const SizedBox(height: Space.one),
+                    Text(
+                      formats.facts([_ofPlan(strings, one), _elapsed(strings, one.window)]),
+                      style: quiet,
+                    ),
+                  ] else if (_elapsed(strings, one.window) case final String said)
+                    Text(said, style: quiet),
+                  const SizedBox(height: Space.two),
+                  _PeriodFacts(period: one, opens: opens),
+                ],
+                if (onOpen != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: WordLink.on(strings('budgets.legalCosts'), onPressed: onOpen),
+                  ),
+                AboveGrip(
+                  grip,
+                  child: switch (period?.version) {
+                    final BudgetVersionOf version => _VersionOf(version, opens: opens),
+                    null => null,
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// A plan beside what was measured, and what each of them rests on.
+class _PeriodFacts extends StatelessWidget {
+  const _PeriodFacts({required this.period, required this.opens, this.isWhole = false});
+
+  final BudgetPeriod period;
+  final VoidCallback? Function(String link) opens;
+
+  /// How much of the period is over and which version holds are said here too: nothing over it does.
+  final bool isWhole;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                // First-strong, not left-to-right: see targets_screen.dart.
-                '${isolated(formats.date(period.window.start ?? ''))}'
-                ' – '
-                '${isolated(formats.date(period.window.end ?? ''))}',
-                style: small,
-              ),
-            ),
-            NewsMark(
-              strings.or('budgets.status.${period.status}', period.status),
-              news: _newsOf(period.status),
-            ),
-          ],
+        EntryRow(name: strings('budgets.planned'), figure: Figure(period.budget, marked: false)),
+        // Once a period is over, what was to be there by today is the plan itself.
+        if (period.expectedToDate case final Metric expected
+            when !period.window.isComplete || expected.raw != period.budget.raw)
+          EntryRow(
+            name: strings('budgets.expectedToDate'),
+            figure: Figure(expected, marked: false),
+          ),
+        _Distance(
+          name: strings('budgets.variance'),
+          metric: period.variance,
+          isWelcome: period.favourable,
         ),
-        const SizedBox(height: 8),
-
-        MetricGrid(
-          children: [
-            MetricTile(label: strings('budgets.planned'), metric: period.budget, dense: true),
-            MetricTile(label: strings('budgets.actual'), metric: period.actual, dense: true),
-            MetricTile(
-              label: strings('budgets.variance'),
-              metric: period.variance,
-              verdict: period.favourable,
-              dense: true,
-            ),
-            if (period.expectedToDate != null)
-              MetricTile(
-                label: strings('budgets.expectedToDate'),
-                metric: period.expectedToDate!,
-                dense: true,
-              ),
-          ],
-        ),
-
-        const SizedBox(height: 10),
-        if (share != null) ...[
-          ProgressBar(
-            percent: double.tryParse(share) ?? 0,
-            // The bar may carry the colour even where the words do not: a bar is read by its length and
-            // its colour alone, and there is no plain way for it to say "over".
-            tone: period.status == 'met' || period.status == 'on_track'
-                ? PremierColors.of(context).brand
-                : _newsOf(period.status).of(context.shades),
-          ),
-          const SizedBox(height: 6),
-          FigureFade(
-            value: share,
-            child: Text(strings('budgets.ofPlan', {'percent': share}), style: small),
-          ),
-        ],
-
-        if (!period.window.isComplete && period.window.daysTotal > 0) ...[
-          const SizedBox(height: 4),
-          Text(
-            strings('budgets.daysElapsed', {
-              'elapsed': period.window.daysElapsed,
-              'total': period.window.daysTotal,
-            }),
-            style: small,
-          ),
-        ] else if (period.window.isComplete) ...[
-          const SizedBox(height: 4),
-          Text(strings('budgets.periodComplete'), style: small),
-        ],
-
-        // The measurement's own caveat — a gross profit computed over the costed lines says so
-        // here, where the figure is, rather than in a definitions page.
-        if (period.actual.basisIn(arabic) case final String basis) ...[
-          const SizedBox(height: 6),
-          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
-        ],
-        if (period.expectedToDate?.basisIn(arabic) case final String basis) ...[
-          const SizedBox(height: 4),
-          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
-        ],
-
-        if (period.version case final BudgetVersionOf version) ...[
-          const SizedBox(height: 6),
-          Text(switch (version.approvedAt) {
-            final String at => strings('budgets.version', {
-              'number': version.number,
-              'day': isolated(formats.date(at.substring(0, 10))),
-            }),
-            null => strings('budgets.versionWasThere', {'number': version.number}),
-          }, style: small),
-          if (opens(version.link) case final open?)
-            TextButton(onPressed: open, child: Text(strings('budgets.versions'))),
-        ],
-        if (period.note case final String note) ...[
-          const SizedBox(height: 6),
-          Text(note, style: small),
-        ],
+        if (isWhole)
+          if (_elapsed(strings, period.window) case final String said) Text(said, style: quiet),
+        Basis([
+          (strings('budgets.actual'), period.actual),
+          if (period.expectedToDate case final Metric expected)
+            (strings('budgets.expectedToDate'), expected),
+        ]),
+        if (period.note case final String note) Text(note, style: quiet),
+        if (isWhole && period.version != null) _VersionOf(period.version!, opens: opens),
       ],
     );
   }
 }
 
-/// The year behind the periods, and the honest caveat about how much of it is budgeted.
-class _Year extends StatelessWidget {
-  const _Year({required this.year});
+/// Which version of the plan this is held against, with the way to all of them.
+class _VersionOf extends StatelessWidget {
+  const _VersionOf(this.version, {required this.opens});
 
-  final BudgetYear year;
+  final BudgetVersionOf version;
+  final VoidCallback? Function(String link) opens;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          strings('budgets.yearTitle', {'year': year.fiscalYear}),
-          style: theme.textTheme.titleSmall,
+        Text(switch (version.approvedAt) {
+          final String at => strings('budgets.version', {
+            'number': version.number,
+            'day': formats.dayInList(at.substring(0, 10)),
+          }),
+          null => strings('budgets.versionWasThere', {'number': version.number}),
+        }, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+        if (opens(version.link) case final open?)
+          WordLink.on(strings('budgets.versions'), onPressed: open),
+      ],
+    );
+  }
+}
+
+/// Where the year ends if it goes on like this, against the periods that carry a plan.
+class _YearBlock extends StatelessWidget {
+  const _YearBlock({required this.year, required this.grip});
+
+  final BudgetYear year;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      block: switch (year.forecastFavourable) {
+        true => (hues) => hues.teal,
+        false => (hues) => hues.coral,
+        null => (hues) => hues.sky,
+      },
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(strings('budgets.yearTitle', {'year': year.fiscalYear})),
+            ),
+            const SizedBox(height: Space.two),
+            _YearFacts(year: year, isInked: true),
+          ],
         ),
-        const SizedBox(height: 2),
+      ),
+    );
+  }
+}
+
+class _YearFacts extends StatelessWidget {
+  const _YearFacts({required this.year, this.isInked = false});
+
+  final BudgetYear year;
+  final bool isInked;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final forecast = year.forecast;
+    double? sizeOf(Metric? one) => double.tryParse('${one?.raw}');
+    final plan = sizeOf(year.budget);
+    final done = sizeOf(year.actualToDate);
+    final ends = sizeOf(forecast);
+    final most = [?plan, ?done, ?ends].fold(0.0, (most, one) => one > most ? one : most);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (forecast != null)
+          if (isInked) ...[
+            Text(strings('budgets.yearForecast'), style: context.type.bodySmall),
+            Figure(forecast, size: FigureSize.head, marked: false),
+          ] else
+            EntryRow(
+              name: strings('budgets.yearForecast'),
+              figure: Figure(forecast, marked: false),
+            ),
+        // What is there is whole, what the rest of the year would bring is hatched, and the mark is the plan.
+        if (isInked && ends != null && most > 0) ...[
+          const SizedBox(height: Space.two),
+          Stack(
+            children: [
+              Bullet(value: ends, of: most, goal: plan, isNotYet: true),
+              if (done != null) Bullet(value: done, of: most, goal: plan),
+            ],
+          ),
+          const SizedBox(height: Space.one),
+        ],
+        // A year that is over ends where it stands.
+        if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
+          EntryRow(name: strings('budgets.yearActual'), figure: Figure(reached, marked: false)),
+        if (year.budget case final Metric planned)
+          EntryRow(name: strings('budgets.yearPlanned'), figure: Figure(planned, marked: false)),
+        if (year.forecastVariance case final Metric away)
+          _Distance(
+            name: strings('budgets.yearForecastVariance'),
+            metric: away,
+            isWelcome: year.forecastFavourable,
+            isInked: isInked,
+          ),
         Text(
           strings('budgets.yearSubtitle', {
             'periods': year.periodsBudgeted,
             'elapsed': year.daysElapsed,
             'total': year.daysTotal,
           }),
-          style: small,
+          style: context.type.bodySmall,
         ),
-        const SizedBox(height: 10),
-
-        MetricGrid(
-          children: [
-            if (year.budget != null)
-              MetricTile(label: strings('budgets.yearPlanned'), metric: year.budget!, dense: true),
-            if (year.actualToDate != null)
-              MetricTile(
-                label: strings('budgets.yearActual'),
-                metric: year.actualToDate!,
-                dense: true,
-              ),
-            if (year.forecast != null)
-              MetricTile(
-                label: strings('budgets.yearForecast'),
-                metric: year.forecast!,
-                dense: true,
-              ),
-            if (year.forecastVariance != null)
-              MetricTile(
-                label: strings('budgets.yearForecastVariance'),
-                metric: year.forecastVariance!,
-                verdict: year.forecastFavourable,
-                dense: true,
-              ),
-          ],
-        ),
-
-        // Why 644% of plan is not a triumph: one month's plan against a year of trading.
-        if (year.periodsBudgeted > 0) ...[
-          const SizedBox(height: 8),
-          Text(strings('budgets.yearPartial'), style: small),
-        ],
-        if (year.forecast?.basisIn(arabic) case final String basis) ...[
-          const SizedBox(height: 6),
-          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
-        ],
+        if (forecast != null) Basis([(strings('budgets.yearForecast'), forecast)]),
       ],
+    );
+  }
+}
+
+/// The bar of a period: all of it is the plan or, where more was reached, that, with a mark where the plan ends.
+Widget? _bar(BudgetPeriod period) => switch (_shareOf(period)) {
+  null => null,
+  final share => InHue(
+    (hues) => _hueOf(hues, period.status),
+    child: Bullet(value: share, of: share > 100 ? share : 100, goal: 100, high: 8),
+  ),
+};
+
+/// Another plan: how it stands now, and under it the rest of what is known of it.
+class _PlanRow extends StatelessWidget {
+  const _PlanRow({required this.row, required this.opens, required this.isNamed, this.onOpen});
+
+  final BudgetRow row;
+  final VoidCallback? Function(String link) opens;
+
+  /// Whose it is, or what in it, is said: not where every plan is of the one company the lead names.
+  final bool isNamed;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final subject = row.subject;
+    final now = _now(row);
+
+    return FoldRow(
+      name: subject.measureText(arabic),
+      about: formats.facts([
+        if (now != null) ?_usual(strings, now.status),
+        if (isNamed) subject.subjectText(arabic),
+        if (now != null) _when(formats, now.window, subject.periodType),
+      ]),
+      state: now == null ? null : _newsMark(strings, now.status),
+      figure: now == null ? null : Figure(now.actual, marked: false),
+      under: now == null ? null : _ofPlan(strings, now),
+      beneath: now == null ? null : _bar(now),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (now != null) _PeriodFacts(period: now, opens: opens, isWhole: true),
+          for (final period in row.periods)
+            if (period != now) _PeriodRow(period: period, type: subject.periodType, opens: opens),
+          if (row.year case final BudgetYear year) ...[
+            Headline(strings('budgets.yearTitle', {'year': year.fiscalYear})),
+            _YearFacts(year: year),
+          ],
+          if (onOpen != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(strings('budgets.legalCosts'), onPressed: onOpen),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Another period of the same plan.
+class _PeriodRow extends StatelessWidget {
+  const _PeriodRow({required this.period, required this.type, required this.opens});
+
+  final BudgetPeriod period;
+  final String type;
+  final VoidCallback? Function(String link) opens;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+
+    return FoldRow(
+      name: _when(formats, period.window, type),
+      about: _usual(strings, period.status),
+      state: _newsMark(strings, period.status),
+      figure: Figure(period.actual, marked: false),
+      under: _ofPlan(strings, period),
+      beneath: _bar(period),
+      within: (context) => _PeriodFacts(period: period, opens: opens, isWhole: true),
     );
   }
 }
