@@ -307,14 +307,17 @@ class _CostBudgetState extends State<CostBudget> {
     final amount = Metric.from(expected['amount']);
     final count = countOf(expected['count']);
 
+    // What the sum rests on is a sentence: it has the whole line under the row, and no column beside the figure.
+    final notes = [
+      for (final note in figureNotes([('', amount)], strings, basis: true)) note.text,
+      for (final one in rowsOf(expected['left_out'])) saidBoth(strings, one),
+    ];
+
     return EntryRow(
       name: _word(strings, 'owed', {'date': formatsOf(context).date('${expected['to']}')}),
       figure: Figure(amount),
-      about: [
-        if (count > 0) strings.plural('legal.compliance.cost.budget.entries', count),
-        for (final note in figureNotes([('', amount)], strings, basis: true)) note.text,
-        for (final one in rowsOf(expected['left_out'])) saidBoth(strings, one),
-      ].join('\n').ifAny,
+      about: count > 0 ? strings.plural('legal.compliance.cost.budget.entries', count) : null,
+      beneath: notes.isEmpty ? null : SmallWords(notes),
     );
   }
 

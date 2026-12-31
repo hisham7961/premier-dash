@@ -10,7 +10,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
@@ -117,9 +117,17 @@ class CountLine extends StatelessWidget {
   }
 }
 
-/// The next times of one rhythm, asked of the server before anything is kept.
+/// The next times of one rhythm, asked of the server before anything is kept: a day each, from left to right. Its hour is
+/// said at a day only where it is another than the one that was asked for.
 class NextTimes extends StatelessWidget {
-  const NextTimes(this.ops, this.rhythm, {super.key, required this.title, required this.clock});
+  const NextTimes(
+    this.ops,
+    this.rhythm, {
+    super.key,
+    required this.title,
+    required this.clock,
+    this.told,
+  });
 
   final OpsRepository ops;
 
@@ -128,39 +136,80 @@ class NextTimes extends StatelessWidget {
   final String title;
   final Object? clock;
 
+  /// The time that is told already, `2027-01-03T08:00`: those after it are drawn.
+  final String? told;
+
   @override
   Widget build(BuildContext context) => AsyncSection<List<Json>>(
     key: ValueKey('$rhythm'),
     title: title,
     load: () => ops.when(rhythm),
-    builder: (context, times) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        ProseText(title, style: Theme.of(context).textTheme.titleSmall),
+    builder: (context, times) {
+      final left = [
         for (final time in times)
-          ProseText(
-            _withDay(context, time),
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          if (told == null || '${time['there']}' != told) time,
+      ];
+      if (left.isEmpty) return const SizedBox.shrink();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ProseText(title, style: context.type.titleSmall),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Wrap(
+              alignment: Strings.of(context).isArabic ? WrapAlignment.end : WrapAlignment.start,
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [for (final time in left) _day(context, time)],
+            ),
           ),
-        QuietLine(
-          opsPhone(Strings.of(context), 'times.by', {
-            'clock': clockName(Strings.of(context), clock),
-          }),
-        ),
-      ],
-    ),
+          ProseText(
+            opsPhone(Strings.of(context), 'times.by', {
+              'clock': clockName(Strings.of(context), clock),
+            }),
+            style: context.type.bodySmall,
+          ),
+        ],
+      );
+    },
   );
 
-  static String _withDay(BuildContext context, Json time) {
+  Widget _day(BuildContext context, Json time) {
     final strings = Strings.of(context);
     final wall = '${time['there'] ?? ''}';
+    if (wall.length < 16) return Text(momentInRow(context, time['at']));
+    final day = wall.substring(0, 10);
+    final hour = wall.substring(11, 16);
+    final way = strings.isArabic ? TextDirection.rtl : TextDirection.ltr;
+    final month = monthOf(context, day);
 
-    return wall.length < 16
-        ? momentInRow(context, time['at'])
-        : '${longDay(strings, wall.substring(0, 10))}${strings.isArabic ? '،' : ','} '
-              '${isolated(wall.substring(11, 16))}';
+    return Semantics(
+      label: together(strings, [longDay(strings, day), hour]),
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 88),
+        padding: const EdgeInsets.symmetric(horizontal: Space.three, vertical: Space.two),
+        decoration: bead(context, null, corner: Corner.inner, edge: context.shades.text3),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              opsSay(strings, 'every.names.${DateTime.parse('${day}T00:00:00Z').weekday}'),
+              textDirection: way,
+              style: context.type.bodySmall,
+            ),
+            Text(isolated('${int.parse(day.substring(8))}'), style: FigureSize.head.style(context)),
+            Text(
+              hour == '${rhythm['at']}' ? month : '$month ${isolated(hour)}',
+              textDirection: way,
+              style: context.type.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

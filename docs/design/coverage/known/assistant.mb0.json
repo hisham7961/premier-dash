@@ -19,6 +19,11 @@
       "page": "^NotificationsScreen$",
       "what": "(حرج|تحذير) .+…\" is \".+(حرج|تحذير) .+…\" now, without",
       "why": "The row of this notice holds what it held but for its date: the day is the heading over the rows that came on it, and the hour stands on the row."
+    },
+    {
+      "page": "^NotificationsScreen$",
+      "what": "^# (نتيجة|نتائج|results)$|^\\d+ \"(نتيجة|نتائج|results)\"",
+      "why": "The register counts what it holds by its name, 30 of 292 alerts, where it said results."
     }
   ]
 }
