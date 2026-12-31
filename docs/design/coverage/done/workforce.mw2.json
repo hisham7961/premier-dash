@@ -1,0 +1,88 @@
+{
+  "phone:CostScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What did the office cost this month, and is any limit about to run out?",
+      "leads": "The amount of the month on a band of its parts, and gripping into it the limit nearest its end or the tasks that wait for money",
+      "why": "The eight rows of the black piece became one band with its key and one line of what was used; the nearest limit left the list and stands in the first window; the month is one pick over it; the file is taken from where the month is told apart, since it follows that choice; what the figures leave out is folded; two columns on a tablet"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:NearestLimit": {
+        "words": "The limit with the largest share used on a block in the hue of its state, what is left large, the bar with today, and the way to the budgets",
+        "looked": "opened with the page for office 1, where a department has used 98.6 percent"
+      },
+      "phonepart:WaitingForMoney": "How many tasks wait for money with a disc for each, the first three by name, and the step to a budget on lime for whoever may ask"
+    }
+  },
+  "phonepart:DollarText": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "An amount in dollars takes the size of the piece it stands in, on the band, in the rows and in the outlook; what has no price is said in words"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FurtherPages": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The pages beside this one are rows of one panel with an arrow each, and a quiet line of the page may stand at their foot"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LimitLine": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "The name with what is left at its end, how much of how much under it, and a bar 20 high whose estimated part is hatched and on which today is marked"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LimitLines": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Limits of a month share one line of today and say once when they open again; what is left stands beside the name, near its end is amber, a limit of one run is a row in words"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SpentParts": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Three rows of label and amount became one band of charged, estimated and held with its key; a part of which there is nothing is left out"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WaitingOrder": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "A task that waits is a name and three quiet lines: its stage, who has it and how pressing, why it waits, and since when or until when"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  }
+}

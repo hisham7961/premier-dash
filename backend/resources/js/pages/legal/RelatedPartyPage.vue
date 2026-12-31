@@ -108,7 +108,7 @@ const notes = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :record="t('legal.crossBorder.party.name')" :under="party ? t(`legal.crossBorder.party.basis.${party.basis}`) : null" entity period>
+  <LegalPage parted :title="title" :record="t('legal.crossBorder.party.name')" :under="party ? t(`legal.crossBorder.party.basis.${party.basis}`) : null" entity period>
     <CrossBorderTabs />
 
     <RecordState :resource="ledgers" :title="t('legal.crossBorder.party.missingTitle')" :body="t('legal.crossBorder.party.missingBody')">

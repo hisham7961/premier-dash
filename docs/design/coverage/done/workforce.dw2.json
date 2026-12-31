@@ -412,7 +412,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Ticks at the start, threads to the skills that live by them, dashed where not allowed; after a tick a bar at the foot of the window says what it does from now on beside Save and Undo"
+      "words": "A thread runs from the end of each permission's name to the skill that lives by it, teal and whole where ticked, dotted where not, so View reports is tied to Report as a file at a glance; one that no skill needs says so in words. After a tick what it does stands at the foot of the window beside Save and Undo"
     }
   },
   "part:marks/Arches": {

@@ -46,6 +46,7 @@ const open = (row) => (row.withheld
     ? route.fullPath
     : { name: 'legal.document', params: { document: row.id }, query: { entity: row.legal_entity_id } });
 
+/** It stands in the place of a title that is withheld, for ten rows named "withheld" are ten times the same name. */
 const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
 const foundIn = (row) => t('legal.document.matched', {
@@ -63,10 +64,10 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
       <template v-else>
         <OpenableName :to="open(row)" class="name" @click.stop>
           <bdi v-if="titleOf(row, locale)">{{ titleOf(row, locale) }}</bdi>
-          <template v-else>{{ t('legal.document.nameWithheld') }}</template>
+          <template v-else>{{ kindOf(row) }}</template>
         </OpenableName>
         <div class="about">
-          <div>{{ kindOf(row) }}</div>
+          <div>{{ titleOf(row, locale) ? kindOf(row) : t('legal.document.nameWithheld') }}</div>
           <div v-if="row.reference && !row.masked"><bdi>{{ row.reference }}</bdi></div>
           <div v-if="row.authority"><bdi>{{ nameOf(row.authority, locale) }}</bdi></div>
         </div>

@@ -1543,15 +1543,15 @@
   },
   "web:legal.agreement": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What did this agreement come to, and does its file hold?",
       "leads": "One head: the agreement and what it came to in the period, or how its file stands where nothing can be worked out; what it lacks stands once, on its corner, with the act that mends it.",
-      "why": "What a reader opens an agreement for is the amount, so it is said first, and the terms are a paper at the side. An entry or a proof that is taken off is named in the form that asks, and whose books are read stands at the foot."
+      "why": "Kind, name, other side and what the period came to are one head; the list of agreements is named once, as the lit part of the row over it, so the amount stands a row higher in a hand"
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "part:legal/crossBorder/EvidenceTable": "What proves it, against what was kept of each.",
@@ -1559,9 +1559,9 @@
       "part:legal/crossBorder/WithholdingAnswer": "What was worked out of the tax withheld."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The amount or the state of the file leads; what is lacking stands once on lime over the button that attaches the proof, and the terms read as a paper beside the evidence."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Interest of 1,134.247 as an estimate, 100,000 still owed and what the file lacks on lime with Attach a proof, all in the first window of a hand; correcting the terms, a proof, an entry, its removal by name and the tax were opened in Arabic, dark at 390 and light at 1440."
     }
   },
   "web:legal.agreements": {
@@ -1736,7 +1736,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Seen open, being put together, waiting for approval, ended early and not on record. The bar of its days shows today between the first and the last, ended early the rest is hatched; what was added later waits on lime with whom it reaches and until when. Who put the documents in is said once, and ending it, moving its last day and making a link name the room."
+      "words": "The room that ended early offers no act and says why and by whom, its unused days hatched; the open one has six windows, seen in English light in a hand. Taking a paper out goes at once and without a window, exactly as in the release before, where it was pressed too."
     },
     "exceptions": [
       {
@@ -1848,9 +1848,9 @@
       "on": "2026-12-29"
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The count that ended leads on coral gripping the head, and the fourteen to check stand beside it with their dots; the register below keeps a zero to itself. A failure names itself under the head and offers to try again."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Thirty-six papers, fourteen to check and the one that has ended on coral, all before the search. Whoever may not read the titles sees a list of contracts, letters and statements, each with title withheld under it, and no longer one name ten times over."
     }
   },
   "web:legal.entities": {
@@ -1903,7 +1903,7 @@
       "on": "2026-12-31",
       "question": "Who is this company, what runs out first, and what does its record lack?",
       "leads": "What runs out first on a line of days; what the record lacks stands on the signal with its act, and who owns it and who may sign beside.",
-      "why": "Each part of the record opens with an answer of its own. Where a tile names the owners, the capital, the directors or the banks, the rows under it add only since when, who checked it and the acts; and every form names the record, the entry or the month it is about."
+      "why": "The record stands as pieces that each answer one question, the day that comes first leading them; in a hand its five other pages wait behind one press beside the question to the assistant, so that day stands two rows higher"
     },
     "seen": {
       "by": "rl0",
@@ -2006,10 +2006,16 @@
       "part:legal/entity/WhoPart": "Its particulars as a plate with the registration number large; what waits for approval on the signal.",
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a day, by the line of the days after it, or by the word that no last day is on record; the first figure is how many things the record lacks, on the lime under it."
+      }
+    ],
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "The holding company's twelve months, the last one lime, open its year; its entries on the way run on in columns so the long list of drafts stands beside the short ones, and a list called Waiting for review no longer says so in each row. The trading company still leads with 26 January and the six things its record lacks."
+      "words": "26 January 2027 with the days after it now begins under one row of acts in a hand, where three rows of links stood before; the press Other pages holds all five, seen open in both languages. Four companies were opened: the holding and the planned one say that no last day is on record and lead on to the 16 or 3 things missing."
     }
   },
   "web:legal.entity-access": {
@@ -2237,32 +2243,32 @@
   },
   "web:legal.related-party": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "Do our books and theirs agree about this party?",
       "leads": "One head as wide as the page: the party, how many entries do not agree, and the two accounts against each other; who declared the relationship stands in its upper corner with the act.",
-      "why": "The party was named in a sentence over the page; its name now heads the piece that compares the books. Pairing names our entry before the other is chosen, taking a pair apart names both, and whose books are read stands at the foot."
+      "why": "One head holds the party, the entries that do not agree and both accounts; the register of parties is said by the lit part of the row alone, which is also the way back to it"
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "part:legal/crossBorder/LedgerTable": "The two accounts side by side inside the lead.",
       "part:legal/crossBorder/LedgerTotals": "What one side recorded of one movement, for each set of books and each currency.",
       "part:legal/crossBorder/PairRows": "What does not agree, a row for each pair with what is missing on which side."
     },
-    "judged": {
-      "by": "judge-rl0",
-      "on": "2026-12-31",
-      "words": "Three entries disagree, over what each side recorded of sales, purchases and receipts with the difference in its own column; under it each entry with what is missing across. The declaration is lime only for whoever may confirm it and white for a reader, who also sees the party without its name."
-    },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The count of entries that do not agree is read of a party, so the name of the party and what ties it to us stand over it; on a phone that puts the count a line lower than the tour wants it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Three entries of Cedarline Trading that do not agree, over both accounts for sales, purchases and receipts; Related parties is lit in the row and stands nowhere a second time, seen in English light and Arabic dark."
+    }
   },
   "web:legal.settings": {
     "rethought": {

@@ -48,6 +48,38 @@ class ImprovementActs {
         .firstOrNull;
   }
 
+  /// What its stage waits for, whoever takes it.
+  String get awaits {
+    if (mapOrNull(one['lesson'])?['state'] == 'proposed') return 'read_lesson';
+
+    return switch (one['stage']) {
+      'investigated' || 'measured' || 'simulated' => 'recommend',
+      'recommended' => 'ask',
+      'approved' || 'assigned' => 'carry_out',
+      'carried_out' => _value('measured') == null ? 'measure' : 'verify',
+      'verified' => 'write_lesson',
+      _ => 'find',
+    };
+  }
+
+  /// The other way to the same end, beside the step that is next: somebody else and not oneself, the board and not the
+  /// approvals.
+  List<PageAct> get beside => some(_beside);
+
+  List<String> get _beside => switch (next ?? awaits) {
+    'find' || 'recommend' => const ['look_into'],
+    'ask' => const ['to_board'],
+    'carry_out' => const ['assign'],
+    'verify' => const ['measure'],
+    _ => const [],
+  };
+
+  /// The others, of [names] and in their order, without what stands at the next step.
+  List<PageAct> rest(List<String> names) => some([
+    for (final name in names)
+      if (!_beside.contains(name)) name,
+  ]);
+
   PageAct? get first => next == null ? null : _of(next!);
 
   /// The others, of [names] and in their order.
@@ -207,7 +239,7 @@ class ImprovementActs {
     Json Function(Json said)? shape,
   }) => askAct(
     _t('acts.$name'),
-    record: danger ? saidBy(strings, one['title']) : null,
+    record: saidBy(strings, one['title']),
     body: means == null ? null : _t('means.$means'),
     danger: danger,
     held: held,
