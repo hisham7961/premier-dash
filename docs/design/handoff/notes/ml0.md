@@ -18,3 +18,5 @@
 Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
 
 **Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen as it was before it was thought anew; not read yet.
+**Proof 52967100323** (31 December): StatusScreen, CalendarScreen as they stand now; not read yet. 52963962109 was still queued.
+Meant, for the reasons: “Checked” beside a date is gone, since it is the usual state; “Any status” stands in the line of the filters once something is narrowed; “Due” before the day of a duty is gone, the end of the row is its day; the counts of nought are gone from the piece that leads.
