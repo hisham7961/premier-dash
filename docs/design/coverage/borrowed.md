@@ -4,18 +4,18 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 200 | 924 | 525 |
-| A flow in bands (`flow`) | 42 | 1425 | 860 |
+| Ruled paper (`paper`) | 201 | 924 | 525 |
+| A flow in bands (`flow`) | 42 | 1426 | 861 |
 | A heading that states the finding (`finding`) | 82 | 138 | 96 |
-| Any of the three | 324 | 1699 of 3677 | 967 |
+| Any of the three | 325 | 1700 of 3678 | 968 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (358 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (358 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (359 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (359 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (207 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `kit/rows.dart:158`: a line between one row and the next (155 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (358 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (358 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (359 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (359 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -169,7 +169,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdictions_screen.dart:229`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
-- finding, `screens/legal/rules_screen.dart:238`: "Nobody is preparing a rule." (1 lines)
+- finding, `screens/legal/rules_screen.dart:199`: "Nobody is preparing a rule." (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
@@ -424,7 +424,7 @@ Built of the new parts, and not finished:
 
 And 34 that wait for their redesign.
 
-## Legal and compliance (353 of 819 lines)
+## Legal and compliance (354 of 820 lines)
 
 Built of the new parts, and not finished:
 
@@ -590,6 +590,7 @@ Built of the new parts, and not finished:
 - `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:656
+- `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:DocumentsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:EntitiesComparedScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:EntitiesScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -614,7 +615,7 @@ Built of the new parts, and not finished:
 - `phone:RelatedPartyScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:RisksScreen`: paper ×6, flow ×2; first screens/legal/risks_screen.dart:455
 - `phone:RuleVersionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rule_version_screen.dart:624
-- `phone:RulesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rules_screen.dart:238
+- `phone:RulesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rules_screen.dart:199
 - `phone:ScenarioCompareScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:ScenarioScreen`: finding ×1, flow ×2; first screens/legal/scenario_screen.dart:438
 - `phone:SimulatorScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -826,7 +827,7 @@ Built of the new parts, and not finished:
 - `web:workforce.schedules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.health`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `web:workforce.meetings`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.assistant`: paper ×2, flow ×2; first components/workforce/talk/WaitsForMe.vue:31
+- `web:workforce.assistant`: paper ×3, flow ×2; first pages/workforce/talk/AssistantPage.vue:70
 - `web:workforce.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.academy`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
 - `web:workforce.lessons`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
