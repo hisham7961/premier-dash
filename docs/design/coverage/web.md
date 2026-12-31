@@ -8,7 +8,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Rows of tabs | 89 | 30 | 63 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
-| Forms in a page | 57 | 22 | 37 | 4 |
+| Forms in a page | 57 | 21 | 37 | 4 |
 | Filters and searches | 140 | 45 | 103 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 240 | 128 | 0 |
+| Phone sheets | 0 | 241 | 128 | 0 |
 | Phone pickers | 0 | 8 | 5 | 0 |
-| Parts | 1725 | 1009 | 1870 | 5 |
+| Parts | 1725 | 1020 | 1878 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 1827 | 3678 | 41 |
+| All | 3504 | 1838 | 3686 | 41 |
 
 7 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
-| Entrance (`entrance`) | 37 | 17 | 18 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 48 | 180 | 190 |
+| Entrance (`entrance`) | 37 | 16 | 19 | 27 |
+| Dashboard and analysis (`dashboard`) | 36 | 48 | 181 | 191 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -41,7 +41,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 292 | 786 | 820 |
-| Strategy (`strategy`) | 77 | 135 | 209 | 340 |
+| Strategy (`strategy`) | 77 | 136 | 218 | 347 |
 | AI workforce and virtual office (`workforce`) | 72 | 110 | 169 | 267 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 188 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |

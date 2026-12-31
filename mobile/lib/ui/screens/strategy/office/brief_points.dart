@@ -15,6 +15,9 @@ import '../../../widgets/primitives.dart' show ProseText, directionOf, isolated;
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'office_parts.dart';
+import '../parts/lights.dart';
+
+export '../parts/lights.dart' show LargeSentence, PointLight;
 
 /// The gravest first, as the points of a brief are weighed.
 const gravities = ['critical', 'high', 'medium', 'low'];
@@ -120,30 +123,6 @@ class PointGround extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A sentence that is set large already grows by a quarter at most, so that no address in it breaks and the act under it
-/// stays in the window.
-class LargeSentence extends StatelessWidget {
-  const LargeSentence(this.text, {super.key, this.style});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) =>
-      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: ProseText(text, style: style));
-}
-
-class PointLight extends StatelessWidget {
-  const PointLight(this.hue, {super.key, this.size = Space.three});
-
-  final HueStep? hue;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      Container(width: size, height: size, decoration: bead(context, hue?.hue));
 }
 
 /// The points of a part as its lights, the gravest first. Whoever hears the page hears how many there are.

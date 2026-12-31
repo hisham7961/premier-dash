@@ -7,6 +7,8 @@
 A test speaks of a file when it takes it in by name or names something it declares. Parts that stand everywhere are in too many: of those only the
 tests with the part's own name are run here, all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it)."""
 import os,re,subprocess,sys,glob
+AGAIN='/tmp/premier-v4/tools/again.sh'
+if subprocess.run(['bash',AGAIN,'--asked',str(os.getppid())]).returncode==0: os.execvp('bash',['bash',AGAIN,'python3',*sys.argv])   # it answers within four minutes, done or not
 root=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip(); M=root+'/mobile'; MANY,FEW=14,8
 git=lambda *a: [x for x in subprocess.run(['git','-C',root,*a],capture_output=True,text=True).stdout.split('\n') if x]
 args=[a for a in sys.argv[1:] if not a.startswith('--')]

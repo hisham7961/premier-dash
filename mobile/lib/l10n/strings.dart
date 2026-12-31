@@ -7526,6 +7526,7 @@ const Map<String, String> _en = {
   'session.unreachedOffline':
       'There is no connection. You are still signed in, and your pages open as soon as it is back.',
   'session.signInAgain': 'Sign in again',
+  'session.lastTried': 'Last tried at {when}',
   'auth.unavailable': 'The server could not answer just now. Try again shortly.',
   'auth.malformed':
       'The server answered with something this app could not read. The app may need updating.',
@@ -7827,8 +7828,13 @@ const Map<String, String> _en = {
   'recovery.one.endedBy': 'Ended by',
   'recovery.one.steps': 'What has happened',
   'recover.title': 'Back into your account',
+  'recover.steps': 'The steps',
+  'recover.stepPassword': 'Your password',
+  'recover.stepApp': 'A new authenticator',
+  'recover.stepCodes': 'Recovery codes',
+  'recover.worksFrom': 'This link works from',
   'recover.lead': '{name}, this takes two steps: your password, and then a new authenticator app. You sign in as usual afterwards.',
-  'recover.early': 'This link works from {when}. The wait is there so that whoever holds the account can stop this if they did not ask for it.',
+  'recover.early': 'The wait is there so that whoever holds the account can stop this if they did not ask for it.',
   'recover.stay': 'You can leave this open. It goes on by itself when the time comes.',
   'recover.look': 'Look again now',
   'recover.notMe': 'I did not ask for this',
@@ -9959,6 +9965,11 @@ const Map<String, String> _en = {
       'This app is newer than the server it is pointed at. The server needs updating before '
       'the figures here can be trusted.',
   'update.versions': 'App {app}, server {server}',
+  'update.app': 'This app',
+  'update.server': 'The server',
+  'update.behind': 'Older',
+  'update.current': 'Newer',
+  'update.notSaid': 'Not told',
 
   // The words behind Odoo's own codes, for the record reports' status columns. The web
   // reads the same keys and the export files carry the same words from
@@ -23299,6 +23310,7 @@ const Map<String, String> _ar = {
       'ما زلت مسجّل الدخول. تُعاد المحاولة كل بضع ثوانٍ، وتُفتح صفحاتك فور استجابته.',
   'session.unreachedOffline': 'لا يوجد اتصال. ما زلت مسجّل الدخول، وتُفتح صفحاتك فور عودته.',
   'session.signInAgain': 'تسجيل الدخول من جديد',
+  'session.lastTried': 'آخر محاولة في {when}',
   'auth.unavailable': 'تعذّر على الخادم الإجابة الآن. أعد المحاولة بعد قليل.',
   'auth.malformed': 'أجاب الخادم بشيء لا يستطيع التطبيق قراءته. قد يحتاج التطبيق إلى تحديث.',
   'auth.biometricPrompt': 'فتح لوحة بريمير',
@@ -23646,9 +23658,14 @@ const Map<String, String> _ar = {
   'recovery.one.endedBy': 'أنهاها',
   'recovery.one.steps': 'ما جرى حتى الآن',
   'recover.title': 'العودة إلى حسابك',
+  'recover.steps': 'الخطوات',
+  'recover.stepPassword': 'كلمة مرورك',
+  'recover.stepApp': 'تطبيق مصادقة جديد',
+  'recover.stepCodes': 'رموز الاسترداد',
+  'recover.worksFrom': 'يعمل هذا الرابط من',
   'recover.lead':
       '{name}، يتم ذلك على خطوتين: كلمة مرورك، ثم تطبيق مصادقة جديد. وبعدهما تدخل كالمعتاد.',
-  'recover.early': 'يعمل هذا الرابط من {when}. وُضع هذا الانتظار ليتمكن صاحب الحساب من إيقاف الاستعادة إن لم يطلبها.',
+  'recover.early': 'وُضع هذا الانتظار ليتمكن صاحب الحساب من إيقاف الاستعادة إن لم يطلبها.',
   'recover.stay': 'يمكنك ترك هذه الصفحة مفتوحة، وستتابع تلقائياً حين يحين الوقت.',
   'recover.look': 'التحقق الآن',
   'recover.notMe': 'لم أطلب ذلك',
@@ -25810,6 +25827,11 @@ const Map<String, String> _ar = {
   'update.serverBody':
       'هذا التطبيق أحدث من الخادم المتصل به. يجب تحديث الخادم قبل الاعتماد على الأرقام هنا.',
   'update.versions': 'التطبيق {app}، والخادم {server}',
+  'update.app': 'هذا التطبيق',
+  'update.server': 'الخادم',
+  'update.behind': 'الأقدم',
+  'update.current': 'الأحدث',
+  'update.notSaid': 'لم يُذكر',
 
   // The words behind Odoo's own codes, for the record reports' status columns. The web
   // reads the same keys and the export files carry the same words from

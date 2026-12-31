@@ -6,10 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
 import '../legal/legal_links.dart';
+import 'parts/lights.dart';
 import 'several_companies.dart';
 
 enum _Why { off, offFor, part, notPermitted, none, refused, choose }
@@ -113,42 +114,51 @@ class ClosedCenter extends StatelessWidget {
       _ => null,
     };
 
-    final (state, title, body) = switch (_why) {
-      _Why.off => (LoadState.off, t('closed.offTitle'), t('closed.offBody')),
+    final (sign, title, body) = switch (_why) {
+      _Why.off => (Signs.pause, t('closed.offTitle'), t('closed.offBody')),
       _Why.offFor => (
-        LoadState.off,
+        Signs.pause,
         t('closed.offForOneTitle', called),
         t(toSettings == null ? 'closed.offForOneAskBody' : 'closed.offForOneBody'),
       ),
-      _Why.part => (LoadState.forbidden, t('closed.partTitle', called), t('closed.partBody')),
+      _Why.part => (Signs.lock, t('closed.partTitle', called), t('closed.partBody')),
       _Why.notPermitted => (
-        LoadState.forbidden,
+        Signs.lock,
         t('closed.notPermittedTitle', called),
         t('closed.notPermittedBody'),
       ),
-      _Why.none => (LoadState.empty, t('closed.noneTitle'), t('closed.noneBody')),
+      _Why.none => (Signs.inbox, t('closed.noneTitle'), t('closed.noneBody')),
       _Why.refused => (
-        LoadState.forbidden,
+        Signs.lock,
         strings('strategy.phone.refusedTitle'),
         strings('strategy.phone.refusedBody'),
       ),
-      _Why.choose => (LoadState.empty, t('several.chooseTitle'), t('several.chooseBody')),
+      _Why.choose => (Signs.layers, t('several.chooseTitle'), t('several.chooseBody')),
     };
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 28),
-      child: Column(
-        spacing: 16,
-        children: [
-          StateBlock(state: state, title: title, body: body),
-          if (toSettings case final open?)
-            OutlinedButton(onPressed: open, child: Text(t('closed.toSettings'))),
-          if (_why == _Why.choose && mayCompare(auth!))
-            FilledButton(
-              onPressed: () => chooseSeveral(context, filters!.strategy),
-              child: Text(t('several.choose')),
-            ),
-        ],
+    final Widget? act = toSettings != null
+        ? Act(t('closed.toSettings'), kind: ActKind.main, onPressed: toSettings)
+        : _why == _Why.choose && mayCompare(auth!)
+        ? Act(
+            t('several.choose'),
+            kind: ActKind.main,
+            onPressed: () => chooseSeveral(context, filters!.strategy),
+          )
+        : null;
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            Icon(sign, size: Space.five, color: context.shades.text2),
+            Semantics(header: true, child: LargeSentence(title, style: context.type.headlineSmall)),
+            ProseText(body, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
+            ?act,
+          ],
+        ),
       ),
     );
   }

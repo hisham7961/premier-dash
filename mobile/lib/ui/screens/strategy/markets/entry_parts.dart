@@ -3,21 +3,25 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, EntryRow;
+import '../../../kit/rows.dart' as kit show EntryRow;
 import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/coded.dart';
+import '../parts/lights.dart';
 import '../parts/project.dart';
 import '../parts/said.dart';
+import '../parts/words.dart' show beside;
 import 'market_desk.dart';
 
-/// What it needs at its lowest point and what it brings back. None of them approves anything.
+/// What it brings in the end stands at its end, how it stands before its name; under it what it needs at its lowest point,
+/// when that is back, and what holds it. None of them approves anything.
 class EntryRow extends StatelessWidget {
   const EntryRow(this.desk, this.entry, {super.key});
 
@@ -29,52 +33,55 @@ class EntryRow extends StatelessWidget {
     final told = mapOf(entry['told']);
     final held = sentencesOf(desk.strings, entry['in_the_way']);
     final open = (entry['asks_open'] as num?)?.toInt();
-    final figures = [
-      ('lowest', 'lowest_cash', MetricKind.money),
-      ('net', 'net_cash', MetricKind.money),
-      ('back', 'payback_months', MetricKind.count),
+    String label(String key) => desk.t('entries.$key');
+    final net = Metric.from(told['net_cash']);
+    final others = [
+      ('lowest', 'lowest_cash', Metric.from(told['lowest_cash'])),
+      ('back', 'payback_months', Metric.from(told['payback_months'])),
     ];
+    final state = desk.label(entry['state']) ?? '';
 
-    return RowTile(
-      title: isolated('${entry['name']}'),
-      chips: [
-        StateChip(
-          desk.label(entry['state']) ?? '',
-          held.isNotEmpty ? Signal.warning : signalOfCode(wordOf(entry['state'])),
-        ),
-      ],
-      lines: [
-        desk.formats.facts([
-          desk.name(entry['market']),
-          desk.t('entries.version', {
-            'n': desk.count(entry['version']),
-            'day': desk.day(entry['changed_at']),
-          }),
-        ]),
-        if (held.isNotEmpty) ...[desk.t('entries.heldNow'), ...held],
-      ],
-      onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
-      children: [
-        for (final (label, key, kind) in figures)
-          FigureRow(
-            start: Text(desk.t('entries.$label'), style: Theme.of(context).textTheme.bodySmall),
-            end: MetricText(Metric.from(told[key]), kind: kind),
-          ),
-        for (final note in figureNotes([
-          for (final (label, key, _) in figures) (desk.t('entries.$label'), Metric.from(told[key])),
-        ], desk.strings))
-          ProseText(
-            note.all ? note.text : '${desk.names(note.labels)}: ${note.text}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        if (open != null)
-          FigureRow(
-            start: Text(desk.t('entries.open'), style: Theme.of(context).textTheme.bodySmall),
-            end: Text(
-              open > 0 ? desk.many('entries.openAsks', open) : desk.t('entries.allSettled'),
+    return kit.EntryRow(
+      name: isolated('${entry['name']}'),
+      lead: PointLight(
+        held.isNotEmpty
+            ? context.hues.amber
+            : switch (signalOfCode(wordOf(entry['state']))) {
+                Signal.positive => context.hues.teal,
+                Signal.danger => context.hues.coral,
+                Signal.warning => context.hues.amber,
+                Signal.info => context.hues.sky,
+                Signal.none => null,
+              },
+      ),
+      about: beside(desk.strings, [state, desk.name(entry['market'])]),
+      figure: Figure(net, marked: false),
+      under: label('net'),
+      beneath: quietly(context, [
+        if (held.isNotEmpty) ...[label('heldNow'), ...held],
+        for (final (key, which, metric) in others)
+          if (metric.isAvailable)
+            desk.says(
+              label(key),
+              isolated(measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}'))),
             ),
+        for (final note in figureNotes([
+          (label('net'), net),
+          for (final (key, _, metric) in others) (label(key), metric),
+        ], desk.strings))
+          note.all ? note.text : '${desk.names(note.labels)}: ${note.text}',
+        if (open != null)
+          desk.says(
+            label('open'),
+            open > 0 ? desk.many('entries.openAsks', open) : label('allSettled'),
           ),
-      ],
+        desk.t('entries.version', {
+          'n': desk.count(entry['version']),
+          'day': desk.day(entry['changed_at']),
+        }),
+      ]),
+      onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
+      goesOn: true,
     );
   }
 }
