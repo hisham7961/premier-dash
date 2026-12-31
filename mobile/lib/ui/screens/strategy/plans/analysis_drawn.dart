@@ -19,7 +19,7 @@ import '../parts/charts.dart';
 import '../parts/figures.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
-import 'calculation.dart' show projectLines;
+import '../parts/project.dart' show projectLines;
 import 'plans_words.dart';
 
 /// What a point says beside its words, by the kind it belongs to: in [lines], and in [warnings] what nobody

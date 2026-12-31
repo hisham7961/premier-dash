@@ -15,13 +15,11 @@ import '../../../../models/forecast.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/forecast.dart';
-import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart';
-import 'compare.dart';
+import 'lights.dart';
 import 'said.dart';
 
 /// How the lines of a plan are known, as `Verified 1, Quoted 2`.
@@ -61,27 +59,39 @@ String? amountSaid(Strings strings, Object? amount, Object? currency) {
   );
 }
 
+/// The figure of a way in one of its three cases: `worst`, `base` or `best`.
+Json figureIn(Json? way, String its, Object? measure) =>
+    mapOf(mapOf(mapOf(mapOf(way?['cases'])[its])['figures'])['$measure']);
+
+/// How a figure of a way is written: money, a share of what was put in, or months.
+Measure measureOf(Object? measure, Object? currency) => switch (measure) {
+  'irr' || 'roi' => const Measure(unit: '%'),
+  'payback_months' => const Measure(),
+  _ => Measure(currency: '${currency ?? ''}', decimals: placesOfCurrency(currency)),
+};
+
+/// The figures of a plan, in the order they are read.
+const projectLines = {
+  'net_cash': MetricKind.money,
+  'lowest_cash': MetricKind.money,
+  'payback_months': MetricKind.count,
+  'npv': MetricKind.money,
+  'irr': MetricKind.percent,
+  'roi': MetricKind.percent,
+  'profit': MetricKind.money,
+  'break_even_revenue': MetricKind.money,
+};
+
+/// What is left at the end leads, as planned, worse and better on one scale; hatched, for none of it has happened. Every
+/// other figure is a row: as it is planned, and under it where it comes to in the two other cases. Nothing is swiped, so
+/// that no case is out of sight. What the figures rest on, and what would change them, comes last.
 class ProjectFigures extends StatelessWidget {
   const ProjectFigures(this.figures, {super.key});
 
   /// `{currency, starts_on, months, cases, sensitivity, discount_rate, rests_on, counts_as_nought, …}`.
   final Json figures;
 
-  /// What is planned comes first here: on a phone one card is in view at a time.
   static const _cases = ['base', 'worst', 'best'];
-  static const _lines = {
-    'net_cash': MetricKind.money,
-    'lowest_cash': MetricKind.money,
-    'payback_months': MetricKind.count,
-    'npv': MetricKind.money,
-    'irr': MetricKind.percent,
-    'roi': MetricKind.percent,
-    'profit': MetricKind.money,
-    'break_even_revenue': MetricKind.money,
-  };
-
-  Object? _figure(String key, String line) =>
-      mapOf(mapOf(mapOf(figures['cases'])[key])['figures'])[line];
 
   @override
   Widget build(BuildContext context) {
@@ -93,54 +103,100 @@ class ProjectFigures extends StatelessWidget {
         if (mapOf(figures['cases'])[key] != null) key,
     ];
     final lines = [
-      for (final line in _lines.keys)
-        if (cases.any((one) => _figure(one, line) != null)) line,
+      for (final line in projectLines.keys)
+        if (cases.any((one) => figureIn(figures, one, line).isNotEmpty)) line,
     ];
     final levers = rowsOf(figures['sensitivity']);
+    final leads = lines.firstOrNull == 'net_cash';
+    // The first of what is missing stands with the figure it makes less sure. All of it is behind the fold.
+    final gaps = gapsOfProject(strings, figures).take(2);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        CompareCards(
-          items: [
-            for (final key in cases)
-              Compared(
-                title: t('cases.$key'),
-                subtitle: switch (mapOf(mapOf(mapOf(figures['cases'])[key])['case'])['why']) {
-                  final String why when why.isNotEmpty => isolated(why),
-                  _ => null,
-                },
-                lines: [for (final line in lines) _line(strings, key, line)],
-              ),
+        if (leads)
+          Tile(
+            title: t('figures.net_cash'),
+            about: t('figures.net_cashNote'),
+            beside: EstimateMark(strings('metric.estimate')),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Bars([
+                  for (final key in cases) _bar(context, strings, key),
+                ], measure: measureOf('net_cash', figures['currency'])),
+                quietly(context, [..._missing(strings, cases, 'net_cash'), ...gaps]),
+              ],
+            ),
+          ),
+        RowPanel(
+          title: leads ? null : t('cases.${cases.firstOrNull ?? 'base'}'),
+          children: [
+            for (final line in lines)
+              if (line != 'net_cash') _line(context, strings, cases, line),
+            FoldRow(
+              name: strings('strategy.chances.phone.paper.how'),
+              within: (context) => quietly(context, notesOfProject(strings, figures)),
+            ),
+            if (levers.isNotEmpty)
+              FoldRow(name: t('sensitivity'), within: (_) => ProjectLevers(figures)),
           ],
         ),
-        SectionCard(child: SaidLines(notesOfProject(strings, figures), isQuiet: true)),
-        if (levers.isNotEmpty)
-          SectionCard(
-            child: Folded(bare: true, title: t('sensitivity'), children: [ProjectLevers(figures)]),
-          ),
       ],
     );
   }
 
-  ComparedLine _line(Strings strings, String key, String line) {
-    final formats = Formats(strings.locale.languageCode);
-    final label = strings('strategy.parts.project.figures.$line');
-    final said = _figure(key, line);
-    final metric = Metric.from(said);
-    final about = strings.or('strategy.parts.project.figures.${line}Note', '');
+  Bar _bar(BuildContext context, Strings strings, String key) {
+    final value = Decimal.tryParse('${figureIn(figures, key, 'net_cash')['value']}');
 
-    return ComparedLine(
-      label,
-      value: MetricText(metric, kind: _lines[line]!, strong: true),
-      note: [
-        if (line == 'lowest_cash' && metric.isAvailable)
-          if (metric.meta['month'] case final String month) formats.bucket(month, 'month'),
-        // Why this case has none, and not one of them somewhere.
-        for (final note in figureNotes([(label, metric)], strings)) note.text,
+    return Bar(
+      strings('strategy.parts.project.cases.$key'),
+      value,
+      isNotYet: true,
+      news: value != null && value.negative ? context.hues.coral.hue : null,
+      about: switch (mapOf(mapOf(mapOf(figures['cases'])[key])['case'])['why']) {
+        final String why when why.isNotEmpty => isolated(why),
+        _ => null,
+      },
+    );
+  }
+
+  /// Why the plan has none, and where one of the other cases has none. Each reason once.
+  Set<String> _missing(Strings strings, List<String> cases, String line) => {
+    for (final key in cases)
+      if (figureIn(figures, key, line) case final one when one.isNotEmpty)
+        for (final note in figureNotes([
+          (strings('strategy.parts.project.figures.$line'), Metric.from(one)),
+        ], strings))
+          note.text,
+  };
+
+  Widget _line(BuildContext context, Strings strings, List<String> cases, String line) {
+    final formats = Formats(strings.locale.languageCode);
+    final metric = Metric.from(figureIn(figures, cases.first, line));
+    final measure = measureOf(line, figures['currency']);
+    final about = strings.or('strategy.parts.project.figures.${line}Note', '');
+    String said(String key) =>
+        switch (Decimal.tryParse('${figureIn(figures, key, line)['value']}')) {
+          null => strings('strategy.parts.notKnown'),
+          final value => isolated(measure.write(value)),
+        };
+    final others = cases.skip(1).toList();
+    final differ = others.any((key) => said(key) != said(cases.first));
+
+    return EntryRow(
+      name: strings('strategy.parts.project.figures.$line'),
+      about: line == 'lowest_cash' && metric.isAvailable && metric.meta['month'] is String
+          ? isolated(formats.bucket(metric.meta['month'] as String, 'month'))
+          : null,
+      figure: Figure(metric, kind: projectLines[line]!, marked: false),
+      beneath: quietly(context, [
+        if (differ)
+          for (final key in others) '${strings('strategy.parts.project.cases.$key')}: ${said(key)}',
+        ..._missing(strings, cases, line),
         if (metric.isAvailable && about.isNotEmpty) about,
-      ].join('\n'),
+      ]),
     );
   }
 }
@@ -168,11 +224,17 @@ List<String> notesOfProject(Strings strings, Json figures) {
           }),
     if (rates.isNotEmpty)
       t('ratesOf', {'day': isolated(formats.date('${rates.first['on'] ?? figures['starts_on']}'))}),
-    for (final one in rowsOf(figures['counts_as_nought']))
-      ?inLanguage(strings, one['said'], one['said_ar']),
-    if (figures['cases_in_order'] == false) t('notInOrder'),
+    ...gapsOfProject(strings, figures),
   ];
 }
+
+/// What the plan leaves out and counts as nought, and that its cases do not lie as they should: no figure of it is firmer
+/// than that.
+List<String> gapsOfProject(Strings strings, Json figures) => [
+  for (final one in rowsOf(figures['counts_as_nought']))
+    ?inLanguage(strings, one['said'], one['said_ar']),
+  if (figures['cases_in_order'] == false) strings('strategy.parts.project.notInOrder'),
+];
 
 /// What would change the outcome most: each thing alone, a step at a time, and where nothing is left.
 class ProjectLevers extends StatelessWidget {
@@ -199,29 +261,26 @@ class ProjectLevers extends StatelessWidget {
   Widget _lever(BuildContext context, Strings strings, Json lever) {
     final nought = Metric.from(lever['net_cash_is_nought_at']);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+    return EntryRow(
+      name: strings('strategy.parts.project.levers.${lever['lever']}'),
+      figureText: nought.isAvailable ? changeText(nought.raw) : null,
+      under: nought.isAvailable ? strings('strategy.parts.project.noughtAt') : null,
+      about: nought.isAvailable ? null : strings('strategy.parts.project.noNought'),
+      beneath: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
         children: [
-          Text(
-            strings('strategy.parts.project.levers.${lever['lever']}'),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
           for (final step in rowsOf(lever['steps']))
             FigureRow(
               start: Text(changeText(step['change_percent'])),
-              end: MetricText(Metric.from(step['net_cash'])),
+              end: Figure(Metric.from(step['net_cash']), marked: false),
             ),
-          FigureRow(
-            start: Text(strings('strategy.parts.project.noughtAt')),
-            end: Text(
-              nought.isAvailable
-                  ? changeText(nought.raw)
-                  : strings('strategy.parts.project.noNought'),
-            ),
-          ),
+          quietly(context, {
+            for (final note in figureNotes([
+              for (final step in rowsOf(lever['steps']))
+                (changeText(step['change_percent']), Metric.from(step['net_cash'])),
+            ], strings))
+              note.text,
+          }),
         ],
       ),
     );

@@ -108,7 +108,8 @@ void main() {
     ) async {
       final screen = await open(tester, _pages['mine']!);
 
-      expect(screen.says('Asks you 1'), isTrue);
+      expect(screen.lines, contains('Asks you'));
+      expect(screen.lines, contains('1'));
       expect(screen.says('Which supplier?'), isTrue);
       await screen.tap('Answer');
       await tester.enterText(find.byType(EditableText).last, 'The one in Shuwaikh');
@@ -123,11 +124,19 @@ void main() {
       expect(sent.body, {'answer': 'The one in Shuwaikh', 'seen': 4});
     });
 
-    testWidgets('a group with nothing in it says so', (tester) async {
+    testWidgets('a group with nothing in it takes no line, and one that is pressed stands alone', (
+      tester,
+    ) async {
       final screen = await open(tester, _pages['mine']!);
+      expect(screen.lines, isNot(contains('Declined')));
+      expect(screen.lines, contains('Asks you'));
 
-      await screen.tap('Declined 0');
-      expect(screen.says('Nothing was declined.'), isTrue);
+      final all = screen.lines.length;
+      await screen.tap('Asks you');
+      expect(screen.lines, contains('Which supplier?'));
+      expect(screen.lines.length, lessThan(all));
+      await screen.tap('Asks you');
+      expect(screen.lines, hasLength(all));
     });
   });
 

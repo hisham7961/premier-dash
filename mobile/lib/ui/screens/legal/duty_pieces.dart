@@ -240,12 +240,14 @@ class MissingPieces extends StatelessWidget {
     return Panel(
       title: title,
       note: note,
-      rows: [for (final piece in pieces) lineOf(context, strings, piece, link)],
+      rows: [
+        for (final piece in pieces) PanelRow(children: linesOf(context, strings, piece, link)),
+      ],
     );
   }
 
   /// One of them: what it is, why it is wanted, what it holds up and where it is told.
-  static Widget lineOf(
+  static List<Widget> linesOf(
     BuildContext context,
     Strings strings,
     Json piece,
@@ -259,21 +261,19 @@ class MissingPieces extends StatelessWidget {
     final path = cure['path'];
     final open = path is String ? link(path) : null;
 
-    return PanelRow(
-      children: [
-        Text(isolated(pieceName(strings, piece)), style: theme.textTheme.titleMedium),
+    return [
+      Text(isolated(pieceName(strings, piece)), style: theme.textTheme.titleMedium),
+      ProseText(
+        [?saidOf(strings, piece['why']), ?saidOf(strings, cure)].join(' '),
+        style: theme.textTheme.bodySmall,
+      ),
+      if (waiting.isNotEmpty)
         ProseText(
-          [?saidOf(strings, piece['why']), ?saidOf(strings, cure)].join(' '),
+          strings('legal.duty.holdsUp', {'duties': formatsOf(context).list(waiting)}),
           style: theme.textTheme.bodySmall,
         ),
-        if (waiting.isNotEmpty)
-          ProseText(
-            strings('legal.duty.holdsUp', {'duties': formatsOf(context).list(waiting)}),
-            style: theme.textTheme.bodySmall,
-          ),
-        if (open != null) LinkText(wayOut(strings, '$path'), onTap: open),
-      ],
-    );
+      if (open != null) LinkText(wayOut(strings, '$path'), onTap: open),
+    ];
   }
 }
 
@@ -291,7 +291,15 @@ class MissingLines extends StatelessWidget {
     children: [
       if (note case final words? when words.isNotEmpty)
         ProseText(words, style: context.type.bodySmall),
-      for (final piece in pieces) MissingPieces.lineOf(context, Strings.of(context), piece, link),
+      for (final piece in pieces)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: MissingPieces.linesOf(context, Strings.of(context), piece, link),
+          ),
+        ),
     ],
   );
 }
@@ -316,6 +324,13 @@ class UncoveredSubjects extends StatelessWidget {
     ]);
   }
 }
+
+/// The places in which something has no approved rule. One whose every subject has a rule comes along and is not named: a
+/// name with nothing under it would read as a gap.
+List<Json> uncoveredIn(Object? places) => [
+  for (final place in rowsOf(places))
+    if (place['is_switched_off'] == true || rowsOf(place['topics']).isNotEmpty) place,
+];
 
 /// The same under the line of a panel that opens on them.
 class UncoveredPlaces extends StatelessWidget {
@@ -351,15 +366,16 @@ class UncoveredPlaces extends StatelessWidget {
           ProseText(words, style: theme.textTheme.bodySmall),
           const SizedBox(height: Space.three),
         ],
-        for (final (index, place) in places.indexed) ...[
+        for (final (index, place) in uncoveredIn(places).indexed) ...[
           if (index > 0) const SizedBox(height: 12),
           Text(isolated(nameOf(strings, place) ?? ''), style: theme.textTheme.labelLarge),
           if (place['is_switched_off'] == true)
             ProseText(strings('legal.place.off.brings'), style: theme.textTheme.bodyMedium),
-          ProseText(
-            formats.list([for (final gap in rowsOf(place['topics'])) subject(gap)]),
-            style: theme.textTheme.bodyMedium,
-          ),
+          if (rowsOf(place['topics']) case final gaps when gaps.isNotEmpty)
+            ProseText(
+              formats.list([for (final gap in gaps) subject(gap)]),
+              style: theme.textTheme.bodyMedium,
+            ),
         ],
       ],
     );

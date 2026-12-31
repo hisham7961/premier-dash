@@ -363,8 +363,8 @@ void main() {
     final before = screen.times('Quiet Studio');
     await screen.tap('Load more');
     expect(screen.asked.last.query['page'], '2');
-    // On its lane, and over its answers.
-    expect(screen.times('Quiet Studio'), before + 2);
+    // On its lane, among the names one steps to, and over its answers.
+    expect(screen.times('Quiet Studio'), before + 3);
     expect(screen.lines, isNot(contains('Load more')));
   });
 

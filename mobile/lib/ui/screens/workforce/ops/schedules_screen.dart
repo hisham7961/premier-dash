@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../../kit/signs.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
@@ -25,12 +26,12 @@ import '../parts/asking.dart' show QuietLine;
 import '../parts/foot.dart';
 import '../parts/said_mark.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
 import '../workforce_page.dart';
 import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'schedule_acts.dart';
 import 'set_schedule.dart';
-import '../parts/ways_out.dart';
 
 class SchedulesScreen extends StatefulWidget {
   const SchedulesScreen({
@@ -132,7 +133,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
       none: (narrowed, {required isNarrowed}) =>
           isNarrowed ? t('noneOfThese') : '${t('none')} ${t('noneSays')}',
       head: (rows, narrowed) => _headed(_Hours(_told, foot: _foot, ops: ops, add: _add)),
-      row: (one) => ScheduleRow(one, tap: tap),
+      row: (one) => RowSides(18, child: ScheduleRow(one, tap: tap)),
     );
   }
 

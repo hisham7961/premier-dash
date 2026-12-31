@@ -25,14 +25,13 @@ import '../parts/figures.dart' show daysNamed;
 import '../parts/project.dart' show changeText, placesOfCurrency;
 import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/standing_of.dart';
+import '../parts/standing_of.dart' show LawCard, hueOfLaw;
 import '../parts/statement.dart' show EvidenceList, evidenceChoice;
 import '../strategy_page.dart';
 import '../../workforce/parts/behind_it.dart' show BehindIt;
 import 'chance_desk.dart';
 import 'chance_lead.dart';
 import 'paper_lead.dart' show inOneLine, lightsOf, quietly;
-import 'paper_parts.dart' show hueOfLaw;
 import 'papers_lead.dart' show PaperRow;
 
 class OpportunityScreen extends StatefulWidget {
@@ -679,7 +678,11 @@ class _Chance extends StatelessWidget {
             spacing: Space.two,
             children: [
               quietly(context, [t('lawNote')]),
-              LawCard(law, opens: (link) => link == null ? null : desk.tap(context, link)),
+              LawCard(
+                law,
+                isInItsRow: true,
+                opens: (link) => link == null ? null : desk.tap(context, link),
+              ),
             ],
           ),
         ),

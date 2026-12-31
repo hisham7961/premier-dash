@@ -122,8 +122,7 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
 <style scoped>
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .stands { max-width: 100%; overflow-x: auto; }
-.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); padding-block: var(--space-4); }
-.group + .group { border-block-start: 1px solid var(--line); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); padding-block: var(--space-5); }
 .group h3 { margin: 0; padding: var(--space-3) var(--table-inset) 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .said { margin: 0; padding: var(--space-3) var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (min-width: 1000px) { .group { grid-template-columns: minmax(180px, 1fr) minmax(0, 4fr); } }

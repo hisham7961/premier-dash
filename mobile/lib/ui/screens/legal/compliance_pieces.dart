@@ -471,9 +471,12 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
 /// What the record is called, on the black piece over what it answers, and under the name what it is and whose.
 class RecordName extends StatelessWidget {
-  const RecordName(this.name, {super.key, this.about = const []});
+  const RecordName(this.name, {super.key, this.about = const [], this.beneath});
 
   final String name;
+
+  /// A line of its own under what is said about it.
+  final String? beneath;
   final List<String?> about;
 
   @override
@@ -488,11 +491,8 @@ class RecordName extends StatelessWidget {
       spacing: Space.one,
       children: [
         Semantics(header: true, child: ProseText(name, style: context.type.titleLarge)),
-        if (words.isNotEmpty)
-          ProseText(
-            together(Strings.of(context), words),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-          ),
+        for (final line in [if (words.isNotEmpty) together(Strings.of(context), words), ?beneath])
+          ProseText(line, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
       ],
     );
   }
@@ -689,6 +689,40 @@ class _EndButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
     ),
     child: Text(words),
+  );
+}
+
+/// What may be done about one row of a list, behind a mark at its end.
+class ActsMark extends StatefulWidget {
+  const ActsMark(this.acts, {super.key});
+
+  final List<PageAct> acts;
+
+  @override
+  State<ActsMark> createState() => _ActsMarkState();
+}
+
+class _ActsMarkState extends State<ActsMark> with Acts {
+  Future<void> _choose() async {
+    final chosen = await _chosenOf(context, widget.acts);
+    if (chosen == null || !mounted) return;
+    if (chosen.form case final ask?) {
+      await act(() async => ask(context));
+
+      return;
+    }
+
+    await act(() async {
+      final said = await chosen.press!(context);
+      if (chosen.changes && mounted) await settledOn(context, said is String ? said : null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: Strings.of(context)('legal.compliance.actions'),
+    icon: Icon(Signs.moreDown, size: 20, color: PremierColors.of(context).muted),
+    onPressed: _choose,
   );
 }
 

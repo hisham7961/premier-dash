@@ -135,7 +135,11 @@ class RecordPage<W> extends StatefulWidget {
     required this.notFound,
     required this.open,
     this.next,
+    this.hasSides = false,
   });
+
+  /// Its regions are laid in two columns (`Sides`) where the window has room for them.
+  final bool hasSides;
 
   /// The name of the list it is from. A record's own name does not fit in a bar and heads the page.
   final String title;
@@ -233,6 +237,8 @@ class RecordPageState<W> extends State<RecordPage<W>> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: HeadBar(title: ScreenTitle(widget.title)),
+    // The page runs on behind the button at its foot, and its last line still comes to rest above it.
+    extendBody: true,
     bottomNavigationBar: widget.next == null
         ? null
         : ValueListenableBuilder(
@@ -246,25 +252,28 @@ class RecordPageState<W> extends State<RecordPage<W>> {
             },
           ),
     body: SectionedPage(
+      padding: widget.hasSides ? pageRoom(context, hasSides: true) : null,
       child: AsyncSection<_Read<W>>(
         key: _section,
         load: _ask,
-        rows: 5,
+        shape: const RecordShape(),
         builder: (context, read) => switch (read) {
           (:final record?, :final words?, reason: _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: widget.regions(context, record, words),
           ),
-          _ => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: read.reason == null
-                ? StateBlock(
-                    state: LoadState.empty,
-                    title: widget.notFound.title,
-                    body: widget.notFound.body,
-                  )
-                : StateBlock(state: LoadState.forbidden, body: read.reason),
+          (record: _, words: _, reason: final closed?) => Blank(
+            sign: Signs.lock,
+            title: Strings.of(context)('state.forbidden'),
+            body: closed,
+            room: Room.page,
+          ),
+          _ => Blank(
+            sign: Signs.search,
+            title: widget.notFound.title,
+            body: widget.notFound.body,
+            room: Room.page,
           ),
         },
       ),
@@ -272,8 +281,72 @@ class RecordPageState<W> extends State<RecordPage<W>> {
   );
 }
 
-/// The foot of a page, over which the rest of it scrolls. In a wide window its words and its button stand
-/// under the column of the page and are no wider than that.
+/// A record while it is on the way: the black piece that leads it, what grips into that, and its rows.
+class RecordShape extends StatelessWidget {
+  const RecordShape({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        HeldTogether(
+          above: (grip) => Tile(
+            rank: Rank.lead,
+            grip: grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _Ghost(width: 190, height: 18),
+                const SizedBox(height: Space.two),
+                const _Ghost(width: 130, height: 10),
+                const SizedBox(height: Space.five),
+                const _Ghost(width: 170, height: 44, radius: Corner.inner),
+                const SizedBox(height: Space.five),
+                const Shape(height: 10),
+                const SizedBox(height: Space.five),
+                AboveGrip(grip, child: const _Ghost(width: 90, height: 10)),
+              ],
+            ),
+          ),
+          below: (grip) => Tile(
+            grip: grip,
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: Space.five),
+                _Ghost(width: 150, height: 14),
+                SizedBox(height: Space.three),
+                Shape(height: 10),
+                SizedBox(height: Space.two),
+                _Ghost(width: 210, height: 10),
+              ],
+            ),
+          ),
+        ),
+        Shape.rows(4),
+      ],
+    ),
+  );
+}
+
+/// A shape as wide as the words that come, at the side they begin from.
+class _Ghost extends StatelessWidget {
+  const _Ghost({required this.width, required this.height, this.radius = Corner.mark});
+
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: Shape(width: width, height: height, radius: radius),
+  );
+}
+
+/// The foot of a page, over which the rest of it scrolls. What lies behind it fades into the page.
 class ReachBar extends StatelessWidget {
   const ReachBar({super.key, required this.child, this.onSheet = false});
 
@@ -284,13 +357,25 @@ class ReachBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ground = onSheet ? context.shades.floating : context.shades.page;
+    // No wider than the page over it.
     final aside = onSheet ? 12.0 : pageRoom(context).left;
 
-    return ColoredBox(
-      color: onSheet ? context.shades.floating : context.shades.page,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ground.withValues(alpha: 0), ground.withValues(alpha: 0.92), ground],
+          stops: const [0, 0.34, 0.6],
+        ),
+      ),
       child: SafeArea(
         top: false,
-        child: Padding(padding: EdgeInsets.fromLTRB(aside, 8, aside, 10), child: child),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(aside, onSheet ? 12 : 24, aside, 10),
+          child: child,
+        ),
       ),
     );
   }
@@ -385,6 +470,9 @@ class ActRow extends StatefulWidget {
 }
 
 class _ActRowState extends State<ActRow> with Acts {
+  /// What was pressed, which turns until its answer is here.
+  String? _pressed;
+
   @override
   void didUpdateWidget(ActRow old) {
     super.didUpdateWidget(old);
@@ -404,6 +492,7 @@ class _ActRowState extends State<ActRow> with Acts {
 
   Future<void> _do(RecordAct chosen) async {
     Object? answer;
+    _pressed = chosen.label;
 
     if (chosen.work case final work?) {
       if (!await act(() async => answer = await work())) return;
@@ -426,7 +515,8 @@ class _ActRowState extends State<ActRow> with Acts {
     Widget button(RecordAct one, {bool wide = false}) {
       final size = Size(wide ? double.infinity : 0, wide ? 48 : 44);
       const padding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
-      final words = Text(one.label, textAlign: TextAlign.center);
+      final said = Text(one.label, textAlign: TextAlign.center);
+      final words = busy && _pressed == one.label ? TurningWords(said) : said;
       final press = busy ? null : () => _do(one);
 
       return switch (one) {
@@ -507,6 +597,111 @@ Future<void> shareKept(BuildContext context, Future<File> Function() make, [Stri
 }
 
 // ─── What a page is drawn with ───
+
+/// What leads a record and what grips into it: hooked into each other where the window is wide enough for it, and otherwise one
+/// under the other.
+class HeldTogether extends StatelessWidget {
+  const HeldTogether({super.key, required this.above, required this.below});
+
+  final Widget Function(Cuts? grip) above;
+
+  /// Null where nothing of the page goes with its lead.
+  final Widget Function(Cuts? grip)? below;
+
+  @override
+  Widget build(BuildContext context) => switch (below) {
+    null => above(null),
+    final under when Gripping.isFor(context) => Gripping(above: above, below: under),
+    final under => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [above(null), under(null)],
+    ),
+  };
+}
+
+/// A part of a record, able to grip into the piece over it: its name, what is said of all of it, and what it holds.
+class HeldPart extends StatelessWidget {
+  const HeldPart({
+    super.key,
+    this.grip,
+    required this.title,
+    this.about,
+    this.marks,
+    this.rank = Rank.usual,
+    required this.children,
+  });
+
+  final Cuts? grip;
+  final String title;
+  final String? about;
+
+  /// How each thing in it stands, in one line under its name.
+  final Widget? marks;
+  final Rank rank;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: rank,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          BesideGrip(
+            grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Headline(title),
+                if (marks case final drawn?)
+                  Align(alignment: AlignmentDirectional.centerStart, child: drawn),
+              ],
+            ),
+          ),
+          if (about case final said?)
+            ProseText(said, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+          ...children,
+        ],
+      ),
+    ),
+  );
+}
+
+/// Something to be known of a record that leads to another record.
+class RecordNote extends StatelessWidget {
+  const RecordNote(this.what, {super.key, this.about, this.leads, this.onOpen});
+
+  final String? what;
+  final String? about;
+  final String? leads;
+
+  /// Null for whoever may not go there. The words then stand for themselves.
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (what case final words?) ProseText(words, style: context.type.titleSmall),
+      if (about case final words?)
+        ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+      if (leads case final words? when onOpen != null)
+        EntryRow(name: words, goesOn: true, onTap: onOpen),
+    ],
+  );
+}
+
+/// What a line opens to, one part under the other.
+WidgetBuilder within(List<Widget> parts) =>
+    (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: parts,
+    );
 
 /// The name that stands on the line a part was opened from, so that the part does not say it again.
 class NamedAbove extends InheritedWidget {
