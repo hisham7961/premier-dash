@@ -171,6 +171,24 @@ Every section but the first is one piece of the last round; its designer reads t
 
 - An amount in a sentence breaks between its figure and its currency (`8,300.000 / KWD` on `PlansScreen`): the two are kept together where amounts are put into words (`amountText`, `named`), and the readers of the tests take that space for a space.
 - `askingAct` and `askAct` of the strategy ask for the name of what is answered or taken back, as those of the plans do.
+- **Heard and not to be pressed**: `Semantics(button: true, excludeSemantics: true)` without an `onTap` of its own is read out as a button that nothing answers: in the law `risk_grid`, `expansion_board`, `border_gate`, `onboarding_steps_screen`, `expansion_places`; in the strategy `war_room_screens`, `site_drawn`, `briefings_lead` (2), `tower_standing`, `telling_part`, `brief_head`, `charts`, `assets_drawn`. Whoever has the file open gives it one; the rest here, with a test in `kit_test`-fashion that finds any new one.
+- `Later(failed:)` is still silent where a part of a page does not come: the home page (three places), `consolidation/groups_screen`, in the strategy `officer_screen`, `decision_screen`, `plan_lead`.
+- A list that the SERVER narrows by itself keeps its filter in reach however few rows it has; where only the first few of a number are read out, the number and the way to the whole list stand too.
+- A period without rows can hide a lead that holds for any day: `PagedList(leadStands: true)`.
+- In a window so tall that nothing scrolls, `PagedList` (`list_screens.dart`) never reads the rest of its rows (`PagedRows` is mended).
+- Words on a black piece take their style from outside the `Tile` where no `Builder` stands inside it.
+- `ranking.summary` begins with a capital in the middle of a sentence; lists of kinds joined with `formats.list(` keep the capitals of their names, as does the fold of `FormSheet` (`amidLine` in `_waiting` of `act_sheet.dart`); lime (`Rank.signal`) lies on a piece of it that holds no act.
+- The line of an estimate (`Basis`) reads "Estimate  Actual".
+- `momentOf`/`dayOf` write the number of the year that runs in rows; one shared word is wanted for a moment in a row.
+- `LimitLines(isNamed: true)` on `BudgetsScreen` of the workforce.
+- The chip of the old `Choice` stands lower than a pick of `ScopePick`; the rows of `Choices` (`kit/sheet.dart`) look like plain text before one is chosen; `ScopeLine` scrolls sideways in Arabic at 390 where it holds two picks (a `Wrap` holds them); `FigureSize.words` with a hamza and a damma touches the line above; `RecordAct(quiet: true)` on black or white reads as a heading; `ActBar(firm: false)` with a single act draws a bare word off the edge of the text.
+- On a tablet `Gripping` leaves a hole under the lower of its two pieces.
+- Windows that move or end a record name it (`AskSheet(about:)`).
+- `ResultCard`, `ReviewNote` and `OfficeApprovalRow` (`workforce/parts/work.dart`) are opened by no page any more: they go, or the register excuses them.
+- About sixty shared parts of the law's centre have no words and no judge (`FactRow`, `Folded`, `SearchField`, `PagedList`, `QuoteText`, `StandingChip` …), and fifty-nine of `widgets/` and the kit were counted to `mb0` and belong here.
+- The pages of `ms1` before the first day of a house show filters and four counts of nought over a small sentence without the next act (`CenterList`, `strategy/parts/listing.dart`): `ms2` begins with it.
+- `clothes.md` counts the hairlines beside the years of the calendar.
+- The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day.
 
 ## Register
 
