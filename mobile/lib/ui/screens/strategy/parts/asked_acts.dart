@@ -141,7 +141,7 @@ Future<T?> askedIn<T>(
 /// [about] tells the record from its neighbours where the same act stands beside each of them and [title] does
 /// not name it. With [goesOn] the sheet stays open over a record that changed: only for words that hold however
 /// it stands by now, sent with what is seen of it at that moment. [boxes] says which question each problem of a
-/// refusal is about.
+/// refusal is about, and [folds] names the lines a long form keeps its later questions behind.
 PageAct askAct(
   String label, {
   String? title,

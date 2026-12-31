@@ -56,8 +56,17 @@ String saidAmount(BuildContext context, Json one, Object? amount) => isolated(
   '${formatsOf(context).money(Decimal.tryParse('$amount'), decimals: (one['decimals'] as num?)?.toInt() ?? 3)} ${one['currency']}',
 );
 
-String monthsOf(Formats formats, Object? from, Object? to) =>
-    formats.monthRange('$from'.substring(0, 7), '$to'.substring(0, 7));
+/// Its months, or the one it is.
+String monthsOf(Formats formats, Object? from, Object? to) {
+  final (first, last) = ('$from'.substring(0, 7), '$to'.substring(0, 7));
+
+  return first == last ? formats.bucket('$first-01', 'month') : formats.monthRange(first, last);
+}
+
+/// What is earned, and what is spent: a budget nobody wrote a version of says it by its figure alone.
+bool isEarned(Json one) => one['direction'] == null
+    ? const {'revenue', 'gross_profit'}.contains(one['measure'])
+    : one['direction'] == 'earn';
 
 /// Who wrote it, asked and answered, each a line of its own.
 List<String> signedPlan(BuildContext context, Json one) {
@@ -180,7 +189,6 @@ List<FormAsk> amountAsks(
       severalAsk('members', t('members'), _offered(strings, from['members']), required: true),
     ] else if (isNew && about['scope'] != 'company')
       FormAsk.choice('member', t('member'), _offered(strings, from['members']), required: true),
-    FormAsk.words('currency', t('currency'), hint: t('currencyHint'), required: true),
     FormAsk.choice('spread', t('spread'), _offered(strings, from['spreads']), required: true),
     if (answers['spread'] == 'by_hand')
       ...each('amount', 'amountOf')
@@ -194,9 +202,10 @@ List<FormAsk> amountAsks(
       ),
       if (answers['with_pieces'] == true) ...each('pieces', 'piecesOf'),
     ],
+    noteAsk('why', t('why'), hint: t('whyHint')),
+    FormAsk.words('currency', t('currency'), hint: t('currencyHint'), required: true),
     FormAsk.words('alert_at_percent', t('alertAt'), hint: t('alertAtHint'), number: true),
     FormAsk.yes('minds_the_pace', t('pace'), hint: t('paceHint')),
-    noteAsk('why', t('why'), hint: t('whyHint')),
   ];
 }
 
@@ -215,6 +224,12 @@ PageAct writeAmounts(
   }
 });
 
+/// A figure that is kept, as it stands in its box: 186000 and not 186000.000000.
+String _inBox(String kept) => kept.contains('.') ? kept.replaceFirst(RegExp(r'\.?0+$'), '') : kept;
+
+bool _isFigure(String key) =>
+    key == 'total' || key.startsWith('amount_') || key.startsWith('pieces_');
+
 Future<void> _askAmounts(
   BuildContext page,
   Strings strings,
@@ -231,17 +246,40 @@ Future<void> _askAmounts(
     page,
     '$title ${about['measure']} ${about['scope']} ${about['member']}',
     title: title,
-    body: planWord(strings, 'draftMeans'),
+    record: [
+      if (_named(from['measures'], about['measure']) case final figure when figure.isNotEmpty)
+        titled(strings, figure),
+      monthsOf(
+        formats,
+        about['starts_on'],
+        '${periodsFrom('${about['starts_on']}', '${about['period_type']}').last.$2}-01',
+      ),
+    ].join(' · '),
+    follows: planWord(strings, 'draftMeans'),
     action: planWord(strings, 'save'),
+    folds: [
+      (
+        name: '${planWord(strings, 'currency')} · ${planWord(strings, 'alertAt')}',
+        asks: const {'currency', 'alert_at_percent', 'minds_the_pace'},
+      ),
+    ],
     held: {
       'currency': about['currency'] ?? from['currency'],
       'spread': 'even',
       'alert_at_percent': '80',
       'minds_the_pace': true,
-      ...held,
+      for (final MapEntry(:key, :value) in held.entries)
+        key: _isFigure(key) && value != null ? _inBox('$value') : value,
     },
     asks: (answers) => amountAsks(strings, formats, from, about, answers, isNew: isNew),
-    send: (answers) async {
+    send: (typed) async {
+      // What nobody changed goes back exactly as it came.
+      final answers = {
+        for (final MapEntry(:key, :value) in typed.entries)
+          key: _isFigure(key) && held[key] != null && '$value' == _inBox('${held[key]}')
+              ? held[key]
+              : value,
+      };
       final said = toWrite(
         answers,
         periodsFrom('${about['starts_on']}', '${about['period_type']}').length,
@@ -290,7 +328,7 @@ PageAct writeBudget(Strings strings, BudgetsRepository its) =>
         its,
         known,
         about,
-        title: titled(strings, _named(known['measures'], about['measure'])),
+        title: planWord(strings, 'write'),
         isNew: true,
       );
     });

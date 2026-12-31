@@ -13,6 +13,31 @@
     },
     "with": {}
   },
+  "phone:BudgetsOfCompanyScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which year does each budget cover, how much does it say, and which does nobody stand behind yet?",
+      "leads": "Every budget as a lane over the same months, whole where it holds and hatched where it does not, with today across all of them",
+      "why": "The four panels by state became one drawing with the amounts on its lanes; the one that waits grips in on lime with its reason and the way to the approvals; the panel under it says only who wrote each and why, its year once in the head and the usual state once at the foot; writing a new one stands at that foot"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BudgetYears": {
+        "words": "The lanes of the budgets, each cut into its months, quarters or its one year",
+        "looked": "It stands on the page as it opens; drawn in both languages, light and dark, on the tablet and with large letters"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The answer is the drawing of the lanes: the amounts are of several currencies and no sum of them is a figure"
+      }
+    ]
+  },
   "phone:ExperimentScreen": {
     "rethought": {
       "by": "mn1",
@@ -279,6 +304,33 @@
       "phonepart:WantedPlan": {
         "words": "The plan that is due, waits, is a draft or was never tried, with the one way that is next for this reader.",
         "looked": "mn1, with a version that waits for approval"
+      }
+    }
+  },
+  "phone:enterprise/plan/BudgetScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What does this version ask of its year, and how is the year going against it?",
+      "leads": "The amount the year is seen to come to, or the amount of the year where the version does not hold, over its periods with what each is held against",
+      "why": "Twelve rows of one amount became columns that answer the finger, hatched where a month is only seen to come; a draft grips in with the asking on lime and what follows from it, one that waits with the way to the approvals; what the difference is made of stands beside it, and what each version says of each period opens under the versions"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhereItGoes": {
+        "words": "What the year is seen to come to over its periods, with what happened, what was planned and what is bound under them",
+        "looked": "Budgets 1 and 10 opened by their address: twelve months, and one year as bars on one scale"
+      },
+      "phonepart:WhatItPlans": {
+        "words": "The amount of the year over what the version says of each period, hatched while nobody approved it",
+        "looked": "Budgets 4 and 8 opened by their address: a draft and one that waits"
+      },
+      "phonepart:YearAgainst": {
+        "words": "Columns with a stroke across each for what they are held against, and both read to the finger",
+        "looked": "It stands in the black piece of budgets 1, 4 and 8; drawn by month and by quarter"
       }
     }
   },

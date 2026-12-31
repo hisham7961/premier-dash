@@ -976,6 +976,39 @@ void main() {
     },
   );
 
+  testWidgets('a period without a document leads to the one before it', (tester) async {
+    final page = await _open(tester, null, {
+      _crossings: _supplies([], {'total': 0}),
+    });
+    List<DateTime> begun() => [
+      for (final one in page.asked)
+        if (one.path == _crossings) DateTime.parse(one.query['from']!),
+    ];
+    final here = begun().single;
+    final before = DateTime(here.year, here.month - 3);
+
+    expect(page.says('No document in this period has a party in another country.'), isTrue);
+    await page.tap('Show Q${(before.month - 1) ~/ 3 + 1} ${before.year}');
+    // The period of the whole page went back by one, and the next press goes back by one more.
+    expect(begun(), [here, before]);
+    final next = DateTime(here.year, here.month - 6);
+    expect(find.text('Show Q${(next.month - 1) ~/ 3 + 1} ${next.year}'), findsOneWidget);
+  });
+
+  testWidgets('a company that is not on Odoo has no document in an earlier period either', (
+    tester,
+  ) async {
+    final page = await _open(tester, null, {
+      _crossings: _supplies([], {
+        'total': 0,
+        'books': {'are_there': false, 'said': 'This company is not on Odoo.'},
+      }),
+    });
+
+    expect(page.says('This company is not on Odoo.'), isTrue);
+    expect(find.textContaining(RegExp(r'^Show Q')), findsNothing);
+  });
+
   testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
     final page = await _open(tester, null, {
       _crossings: (Asked request) => _supplies(
