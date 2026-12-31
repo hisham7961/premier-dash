@@ -1771,7 +1771,7 @@
     {
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^(\"(إجراءات|أتولاه|تأجيل|اطّلعت عليه|Actions|Take it)\"|\"تحويله إلى سؤال\" \\(button\\)|تحويله إلى سؤال|يُفتح سؤال عنه لتُوزن الخيارات\\. ويبقى الأمر نفسه منتظراً في مكانه\\.|يعود في ذلك اليوم، أو قبله إذا ازداد خطورة\\. لا يتغير إلا ما في قائمتك\\.|ملاحظة لنفسك|\"ملاحظة لنفسك\" \\(long text\\))$",
-      "why": "What can be done to a matter stands in its open row: Seen beside Actions, and in Actions putting it off (until when, a note to oneself) and making a question of it, with the sentences they had; the sheets of putting off and of the question were opened, Seen was seen and not pressed."
+      "why": "What can be done to a matter stands in its open row: Seen beside Actions, and in Actions putting it off (until when, a note to oneself) and making a question of it, with the sentences they had; the sheets of putting off and of the question were opened, and a test presses Seen and holds what it sends."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -1807,7 +1807,7 @@
     {
       "page": "^strategy/board/DecisionsScreen$",
       "what": "^PUT /strategy/companies/1/inbox/marks\\?companies\\[\\]=1 with \\{\"kind\":\"guard\\.incident\",\"note\":null,\"put_off_until\":null",
-      "why": "Seen stands in the opened row of the matter; it was seen there and not pressed, and that it sends the same mark rests on the source."
+      "why": "Seen stands in the opened row of the matter, and the test “acknowledges, puts off with a day and a note” presses it and holds that it sends this same mark."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
