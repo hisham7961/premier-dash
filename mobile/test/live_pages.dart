@@ -12,7 +12,8 @@
 /// `SHOT_AS`       whose token, `owner` unless said otherwise
 /// `SHOT_HEIGHT`   844 unless said otherwise; a taller one shows more of the page
 /// `SHOT_TAP`      texts to press once the page is up, separated by `|`; one that starts with `key:` is a key, `back:` closes what lies on top, and
-///                 one like `nav.finance` is what the dictionaries say under it
+///                 one like `nav.finance` is what the dictionaries say under it; `wait:8` waits for what is read and drawn beside the page
+///                 (a face, a plan, a building) before the next is pressed
 /// `SHOT_TYPE`     what to write into the first field, after the presses
 /// `SHOT_DRAG`     how far to scroll once the page is up
 /// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
@@ -160,6 +161,14 @@ void main() {
           }
         }
 
+        /// Faces and plans are read and drawn outside the clock of a test.
+        Future<void> drawn(int times) async {
+          for (var i = 0; i < times; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+            await tester.pump(const Duration(milliseconds: 60));
+          }
+        }
+
         /// Words as they are, or those of a key of the dictionaries, so that one list of pages serves both languages.
         String say(String words) =>
             RegExp(r'^[a-zA-Z]+\.[\w.]+$').hasMatch(words) ? Strings(Locale(locale))(words) : words;
@@ -198,6 +207,10 @@ void main() {
             await settle();
             continue;
           }
+          if (words.startsWith('wait:')) {
+            await drawn(int.tryParse(words.substring(5)) ?? 8);
+            continue;
+          }
           await press(
             words.startsWith('key:')
                 ? find.byKey(Key(words.substring(4)))
@@ -217,11 +230,7 @@ void main() {
           await settle();
         }
 
-        // Faces and plans are read and drawn outside the clock of a test.
-        for (var i = 0; i < 8; i++) {
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
-          await tester.pump(const Duration(milliseconds: 60));
-        }
+        await drawn(8);
 
         final picture =
             '$_directory/${_env['SHOT_NAME'] ?? ''}${name.replaceAll(RegExp(r'[\s/:]+'), '-')}-$corner.png';
