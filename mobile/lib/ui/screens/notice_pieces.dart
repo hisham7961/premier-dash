@@ -157,9 +157,7 @@ class NoticeWords extends StatelessWidget {
             Expanded(
               child: Text(
                 noticeSays(strings, row, 'title'),
-                style: text.titleMedium?.copyWith(
-                  fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
-                ),
+                style: unread ? text.titleMedium : text.bodyLarge,
               ),
             ),
             // For information is the usual one and has no word.
