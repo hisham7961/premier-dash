@@ -85,6 +85,32 @@
       }
     }
   },
+  "phone:FindScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Does it fit us, and what do we answer?",
+      "leads": "Its name and its fit on black: the figure beside the rose of its parts, hatched where nothing is known, the parts in a fold of the same piece",
+      "why": "The head and the score were two pieces and are one; the answer grips into it with yes and no in sight and names who gave it and why; what speaks for and against stands with its sign; what its pages say is one row for each thing with its price at the end, values that disagree beside each other; evidence, what is followed and the facts are folds with their count"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:FindsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What was found outside that is worth an answer?",
+      "leads": "Every find as a ball on the line from what does not fit to what fits altogether, full where somebody said yes, a ring where it waits, hatched where it was left out",
+      "why": "The paragraph and the button over the list are gone from the first window; the drawing leads, the best that waits is answered on lime with yes and no, a place found five times is one row that opens, and what speaks against all of a group is said once over it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:KnowPage": {
     "rethought": {
       "by": "ms1",
