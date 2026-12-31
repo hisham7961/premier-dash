@@ -2,6 +2,8 @@
 /// authenticator, and recovery codes that are shown once.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart'
     show AutofillHints, Clipboard, ClipboardData, TextEditingValue, TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
@@ -122,7 +124,16 @@ class CodeField extends StatefulWidget {
 class _CodeFieldState extends State<CodeField> {
   late final _code = widget.controller ?? TextEditingController();
   final _hand = FocusNode();
-  late int _had = _code.text.length;
+
+  /// What stood there before the last letter. It is read when the field opens: read at the first change, six digits that
+  /// are pasted at once would be taken for six that were there already.
+  late String _had;
+
+  @override
+  void initState() {
+    super.initState();
+    _had = _code.text;
+  }
 
   @override
   void dispose() {
@@ -132,10 +143,12 @@ class _CodeFieldState extends State<CodeField> {
   }
 
   void _type(String digits) {
-    final wasFull = _had == CodeField.length;
-    _had = digits.length;
+    final had = _had;
+    _had = digits;
     widget.onChanged(digits);
-    if (_had == CodeField.length && !wasFull) widget.onFull?.call();
+    if (digits.length != CodeField.length || digits == had) return;
+    // A whole one over a whole one is a new code where the last was refused, and a digit put right where it was not.
+    if (had.length != CodeField.length || widget.error != null) widget.onFull?.call();
   }
 
   @override
@@ -145,13 +158,19 @@ class _CodeFieldState extends State<CodeField> {
       child: Builder(builder: _cells),
     );
     if (widget.isNamed) {
-      return NamedField(widget.label, help: widget.hint, wrong: widget.error, child: field);
+      return NamedField(
+        widget.label,
+        help: widget.hint,
+        wrong: widget.error,
+        saysItsName: true,
+        child: field,
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(label: widget.label, explicitChildNodes: true, child: field),
+        field,
         if (widget.error ?? widget.hint case final words?)
           Padding(
             padding: const EdgeInsets.only(top: Space.two),
@@ -182,7 +201,8 @@ class _CodeFieldState extends State<CodeField> {
       text: TextSpan(text: '0', style: style),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
-    )..layout()).width;
+    )..layout()).size;
+    const high = 58.0;
     final whole = (wide + gap) * CodeField.length - gap;
 
     return Align(
@@ -191,7 +211,7 @@ class _CodeFieldState extends State<CodeField> {
         fit: BoxFit.scaleDown,
         child: SizedBox(
           width: whole,
-          height: 58,
+          height: high,
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
@@ -210,7 +230,7 @@ class _CodeFieldState extends State<CodeField> {
                         AnimatedContainer(
                           duration: Time.quick,
                           width: wide,
-                          height: 58,
+                          height: high,
                           decoration: BoxDecoration(
                             color: shades.up,
                             borderRadius: BorderRadius.circular(Corner.inner * 0.7),
@@ -235,32 +255,36 @@ class _CodeFieldState extends State<CodeField> {
                 top: 0,
                 bottom: 0,
                 width: whole + wide + gap * 2,
-                child: TextField(
-                  controller: _code,
-                  focusNode: _hand,
-                  autofocus: widget.isFirst,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: const [_SixDigits()],
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  showCursor: false,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.left,
-                  textAlignVertical: TextAlignVertical.center,
-                  expands: true,
-                  maxLines: null,
-                  style: style.copyWith(letterSpacing: wide + gap - digit),
-                  decoration: InputDecoration(
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
+                child: Semantics(
+                  label: widget.label,
+                  child: TextField(
+                    controller: _code,
+                    focusNode: _hand,
+                    autofocus: widget.isFirst,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: const [_SixDigits()],
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    showCursor: false,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.left,
+                    style: style.copyWith(letterSpacing: wide + gap - digit.width),
+                    decoration: InputDecoration(
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      // All of the cell takes the finger, and it is one line for whoever hears it.
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: math.max(0, (high - digit.height) / 2),
+                      ),
+                      isDense: true,
+                    ),
+                    onChanged: _type,
+                    onSubmitted: (_) => widget.onDone?.call(),
                   ),
-                  onChanged: _type,
-                  onSubmitted: (_) => widget.onDone?.call(),
                 ),
               ),
             ],

@@ -95,6 +95,17 @@
       "words": "Three quiet lines at the start of the page in Arabic and English; they never touch the bowl of the letter, at large letters neither"
     }
   },
+  "phonepart:InSight": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A line of choices that is drawn sideways scrolls by itself until the chosen one stands in its middle, so whoever comes back to a page sees what holds without looking for it at the edge."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PaperMarks": {
     "rethought": {
       "by": "mb0",

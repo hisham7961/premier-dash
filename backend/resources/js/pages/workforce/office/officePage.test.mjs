@@ -216,6 +216,18 @@ test('nothing yet, a house that is being built, a refusal and a failure are each
     }
 });
 
+test('on its first day the house stands with its rooms, and the first step in the place of whoever needs somebody', async () => {
+    const page = await open(undefined, { [`${O}/now`]: now({ figures: [], gatherings: [] }) });
+    const said = clean(page.text());
+    assert.match(said, /Nobody works here yet The rooms are ready/);
+    assert.match(said, /Ground floor/);
+    assert.doesNotMatch(said, /0 of 0|Waiting for somebody ?0|Nobody is in the house now/);
+    page.close();
+    const list = await open('/workforce/office?office=21&view=management', { [`${O}/now`]: now({ figures: [], gatherings: [] }) });
+    assert.match(clean(list.text()), /Nobody works in this office yet/);
+    list.close();
+});
+
 test('in the management view the keyboard goes into what is opened, and back to the row it came from', async () => {
     const page = await open('/workforce/office?office=21&view=management');
     assert.equal(page.all('table')[0].props['aria-label'], 'Everybody in this office');

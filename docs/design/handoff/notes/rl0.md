@@ -129,3 +129,9 @@
 - `agreement`, `document`: the corner is lime only for whoever may act; what an agreement lacks is amber for a reader.
 - Every file of the app in `c49974341` was held against the joined head: no line it brought is missing. The import taken out of `talk_with.dart` is named nowhere in the file.
 - 53028611592 (`closing.period`, `monitoring`) began before these changes to the windows.
+
+**Judged once more (31 December, 20:50):** `inbox`, `inbox.everybody`, `approvals`, `cases`, `calendar`, `legalHistory`, `workspace`, `closing.period` and `documents`, beside the release before, in both languages and grounds. Mended:
+- `inbox`, `inbox.everybody`, `documents`: where what is chosen has a count of its own in the head, the head keeps the count of them all. "Waiting for you" said 5 while 62 waited, and "To check 14" stood twice beside itself. Other registers of the house do the same (`/customers?view=dormant`: Customers 36, Dormant 36): theirs is `rh0`'s.
+- `documents`: where no paper in view has an end, the column of ends is not there.
+- 53028611592 is read. `monitoring` is whole. On `closing.period` it names five lines of the window that asks to close without something (Arabic, desk): the press failed for the walk under Figures; the window was opened beside the release before and holds all five. No reason; the page is asked again.
+- The five reasons of 20:12 were held against the open pages (`agreement`, `related-party`, `pricing-file`, `rule` 101, `documents`) and hold. In the app the two of `RisksScreen` (the folds of its form) and `ApprovalsScreen` (what a request is about leads its sheet) were seen in the app and hold.

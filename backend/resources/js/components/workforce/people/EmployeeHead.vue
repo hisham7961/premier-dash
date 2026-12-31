@@ -41,7 +41,7 @@ const facts = computed(() => { const it = fared.data.value?.data.load; return it
   <LeadArea class="head" :class="`head--${STATES.deployment[one.state]?.[0] ?? 'neutral'}`" form="step" :rows="[170, 170]" :label="inOneLine([inLocale(one, 'title', locale), inLocale(one.department, 'name', locale)], locale)" :statement="t(`workforce.parts.states.deployment.${one.state}`)" :facts="facts">
     <template #acts><span class="head__level"><LevelNote :level="one.level" short /></span></template>
     <div class="head__who">
-      <WhoFace :who="whoOf({ ...one, kind: 'employee' })" :size="200" />
+      <WhoFace :who="whoOf({ ...one, kind: 'employee' })" :size="320" />
       <div class="head__says">
         <p v-if="about" class="head__about"><bdi>{{ about }}</bdi></p>
         <p v-for="line in notes" :key="line" class="head__note">{{ isolateFigures(line) }}</p>
@@ -74,5 +74,9 @@ const facts = computed(() => { const it = fared.data.value?.data.load; return it
 .head__lines > div + div { border-block-start: 1px solid var(--line); }
 .head__lines dt { margin-block-end: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__lines dd { margin: 0; }
+/* The portrait is large, and the sign that it is an employee of the machine stays a sign beside it. */
+.head__who > :deep(.face .face__mark svg) { inline-size: 32px; block-size: 32px; }
+.head :deep(.area__figure) { font-size: var(--type-6); line-height: var(--leading-tight); }
+@media (max-width: 1279px) { .head__who > :deep(.face) { inline-size: 220px !important; block-size: 220px !important; } }
 @media (max-width: 640px) { .head__who { gap: var(--space-4); } .head__who > :deep(.face) { inline-size: 144px !important; block-size: 144px !important; } }
 </style>
