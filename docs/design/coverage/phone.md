@@ -718,7 +718,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 92 pages |  |
 | rs··j | `phonesheet:CenterList._choose` | sheet | screens/strategy/parts/listing.dart, on 92 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
-| rs··j | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 53 pages |  |
+| rs··j | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 54 pages |  |
 | rs··j | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:ViewBar.setState` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
