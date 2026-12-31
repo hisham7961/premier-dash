@@ -70,7 +70,7 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 **The record, the requirement, the governance and their form** (stand since 31 December; ComplianceAreaScreen does not, see above)
 - A record carries its name on its black piece (`RecordName`), its answer is `LeadWord` (grows by a quarter at most), and nothing stands between the bar and it. The nearest day grips into it: `_Stands.clockOf` puts the clock of a country first where it runs out before the entry's own days. Look at `/legal/controls/licences_permits/records/1?entity=1` (ends soon), `contracts/records/12` (waits for a second person), `contracts/records/13` (its day passed), `/legal/technology/privacy/records/24` (a clock).
 - `LifeLine(awaited:)` draws a day that has not come as an amber ring; `happened` stays a full bead.
-- `QuestionSheet` folds from five questions on what is neither required nor completes the entry and was empty as it opened; a question that may stay open and is mostly answered says `isAsked`. The sheets of a record name it (`about`).
+- `QuestionSheet` folds, where something is required (a filter never does), from five questions on what is neither required nor completes the entry and was empty as it opened; a question that may stay open and is mostly answered says `isAsked`. The sheets of a record name it (`about`).
 - Lime only for whoever may write; the piece that waits in the governance is sky to a reader.
 - Two buttons of the governance say "Write down a decision": beside the decisions for any kind, in "who may sign" for its own kinds. The tests press the first by `writeOne`.
 - Not seen: an entry that ended, a requirement whose look is due, the first day, a company that is planned.

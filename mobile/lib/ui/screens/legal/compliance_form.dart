@@ -208,7 +208,8 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
           if (one.completes && !one.required && _isEmpty(_answers[one.key])) one.label,
       ];
       // What decides stands in sight. In a longer form the rest is one line that names it, until somebody wants it.
-      final waits = questions.length < 5
+      // One that asks for nothing narrows what is shown: there every choice stands in sight.
+      final waits = questions.length < 5 || !questions.any((one) => one.required)
           ? const <Question>[]
           : [
               for (final one in questions)
