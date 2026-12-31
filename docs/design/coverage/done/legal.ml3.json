@@ -143,6 +143,11 @@
     },
     "with": {
       "phonesheet:ContractTextsScreen._begin": "Beginning a draft asks for the contract and the template; its name and its language are folded, since both have an answer already. A template asks for its kind and language first."
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Three drafts, one on each stretch of the way, the count of each over its own stretch, and the one to go on with on lime; a reader gets what waits for approval on white and no act. Without a template the only black button is the one that writes it. Both sheets that begin a text were opened."
     }
   },
   "phone:ContractWritingScreen": {
@@ -288,6 +293,11 @@
         "words": "It is the page itself in the order of its answers: what ends, what is missing, who owns it, its parts, what it owes, its books, and what belongs to it folded.",
         "looked": "Seen in the drawn pages of companies 1, 4 and 5, in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "A company with licences leads with 26 January 2027 over its three lanes, one without leads with 6 of 26 as marks; what is missing is named on lime with the part to open, on amber for a reader, to whom the owners are said to be withheld. How much is kept with its paper stands at the foot of the parts."
     }
   },
   "phone:EntityAccessScreen": {

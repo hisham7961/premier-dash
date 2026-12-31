@@ -15,6 +15,26 @@
       "page": "ProductMakersScreen",
       "what": "^(اثنان مسجَّلان|# recorded)$",
       "why": "How many makers there are is the count over their rows; the word recorded is not said beside it again."
+    },
+    {
+      "page": "ProductMakersScreen",
+      "what": "^(من يصنّع منتجاتك ويستوردها ويمثلها، وما تحمله مواقعهم من شهادات|Who makes, imports and represents your products, and what their sites hold)$",
+      "why": "What the page is for is heard with its title and stands under its name in the sheet of all pages."
+    },
+    {
+      "page": "ProductReportsScreen",
+      "what": "^ما أُبلغ عنه بشأن المنتجات، ومدى خطورته، وما انتهى إليه$",
+      "why": "What the page is for is heard with its title and stands under its name in the sheet of all pages."
+    },
+    {
+      "page": "ProductReportsScreen",
+      "what": "^اثنان مسجَّلان$",
+      "why": "How many reports are open is the figure that leads the page."
+    },
+    {
+      "page": "legal/ProductsScreen",
+      "what": "^السوق الذي لم يُفتح له ملف يظهر غير مدوَّن\\.$",
+      "why": "Not recorded is no word in each row any more: that a product stands without a market file, and what that means, is said once under the list."
     }
   ]
 }

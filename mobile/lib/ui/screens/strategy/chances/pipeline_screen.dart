@@ -20,6 +20,7 @@ import '../office/brief_points.dart' show PointLight;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
@@ -93,6 +94,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
     final stages = rowsOf(board['data']);
     final first = firstOnTheWay(stages);
     final begin = _begin(desk);
+    final hasNone =
+        !desk.isNarrowed &&
+        mapOf(board['meta'])['withheld'] != true &&
+        stages.isNotEmpty &&
+        stages.every((stage) => totalAt(stage) == 0);
     Widget lead(Cuts? grip) => ChancesOnTheWay(
       stages,
       desk: desk,
@@ -106,7 +112,9 @@ class _PipelineScreenState extends State<PipelineScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (stages.any((stage) => totalAt(stage) > 0))
+        if (hasNone)
+          NothingYet(desk.t('pipeline.none'), begins: desk.mayPrepare ? begin : null)
+        else if (stages.any((stage) => totalAt(stage) > 0))
           if (first == null)
             lead(null)
           else if (Gripping.isFor(context))
@@ -115,12 +123,12 @@ class _PipelineScreenState extends State<PipelineScreen> {
             lead(null),
             next(null),
           ],
-        if (desk.mayPrepare)
+        if (desk.mayPrepare && !hasNone)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
           ),
-        _list(desk, around),
+        if (!hasNone) _list(desk, around),
         RowPanel(
           title: desk.t('phone.beside'),
           children: [
