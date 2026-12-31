@@ -93,7 +93,7 @@ const leads = computed(() => ({
         large: true,
     }),
     standingTitle: t(toSettle.value.length > 0 ? 'legal.folder.toSettle' : 'legal.folder.settled'),
-    standsIn: toSettle.value.length > 0 ? 'lime' : null,
+    standsIn: toSettle.value.length > 0 && auth.can('legal.manage_documents') ? 'lime' : null,
 }));
 
 /** Where what follows can be wrong or is not all there: words out of a picture, pages nobody read. */
