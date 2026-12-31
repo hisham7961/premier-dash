@@ -676,7 +676,7 @@ Built of the new parts, and not finished:
 - `phone:LegalHistoryScreen`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:LetterScreen`: paper ×2, flow ×2; first screens/legal/paper_pieces.dart:851
 - `phone:WritingScreen`: flow ×2; first kit/draw/drawing.dart:522
-- `phone:PlainPage`: paper ×3; first screens/legal/market_pieces.dart:243
+- `phone:PlainPage`: paper ×3; first screens/legal/searched_list.dart:762
 - `phone:MonitoringScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:SubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:OfficerRunScreen`: paper ×1; first kit/rows.dart:158
@@ -747,7 +747,7 @@ Built of the new parts, and not finished:
 - `phonepart:HowReached`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:HoldsAlong`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:LookInFull`: flow ×2; first kit/draw/drawing.dart:522
-- `phonepart:WaysOn`: paper ×1; first screens/legal/market_pieces.dart:243
+- `phonepart:WaysOn`: paper ×1; first screens/legal/market_pieces.dart:334
 - `phonepart:FindList`: paper ×2; first screens/legal/searched_list.dart:762
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:legal/one_case/CaseLead`: flow ×2; first kit/draw/drawing.dart:522
