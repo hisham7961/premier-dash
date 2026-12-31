@@ -98,9 +98,12 @@ class _EventsState extends State<_Events> with Acts {
       ],
       if (refusals.isNotEmpty) RefusalNote(refusals),
       if (_more)
-        FootButton(
-          Strings.of(context)('workforce.people.employee.earlier'),
-          busy ? null : _earlier,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: FootButton(
+            Strings.of(context)('workforce.people.employee.earlier'),
+            busy ? null : _earlier,
+          ),
         ),
     ],
   );
