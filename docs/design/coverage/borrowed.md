@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 179 | 904 | 668 |
+| Ruled paper (`paper`) | 176 | 902 | 666 |
 | A flow in bands (`flow`) | 54 | 1586 | 1108 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 320 | 1787 of 3836 | 1243 |
+| Any of the three | 317 | 1787 of 3836 | 1243 |
 
 ## Where mending reaches furthest
 
@@ -242,7 +242,7 @@ Built of the new parts, and not finished:
 - `phone:ExportsScreen`: finding ×1, flow ×1; first screens/exports_screen.dart:302
 - `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:197
-- `phone:RecordDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/record_detail_screens.dart:458
+- `phone:RecordDetailScreen`: finding ×1, flow ×2; first screens/record_detail_screens.dart:458
 - `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:751
 - `phone:SearchScreen`: paper ×1; first kit/rows.dart:167
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -702,7 +702,7 @@ Built of the new parts, and not finished:
 - `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ProductMakersScreen`: paper ×1, flow ×2; first kit/rows.dart:167
-- `phone:ProductMarketsScreen`: paper ×2, flow ×2; first screens/legal/product_markets_screen.dart:315
+- `phone:ProductMarketsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ProductRecallScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ProductReportScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:legal/ProductsScreen`: flow ×2, paper ×1; first kit/draw/drawing.dart:528

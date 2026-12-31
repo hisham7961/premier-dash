@@ -159,9 +159,7 @@ class TermsPanel extends StatelessWidget {
     );
 
     return Tile(
-      title: isFolded
-          ? null
-          : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
+      title: isFolded ? null : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
