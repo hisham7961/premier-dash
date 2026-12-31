@@ -28,11 +28,12 @@ class HouseCurrent extends StatelessWidget {
     this.aside = 0.24,
     this.reach = 1,
     this.isCut = false,
-    this.words = 0,
+    this.words = Size.zero,
   });
 
-  /// Down to where words stand over it at the start of the line. The way out of the letter does not run through them.
-  final double words;
+  /// How far words stand over it, across from the start of the line and down. The way out of the letter does not run
+  /// through them.
+  final Size words;
 
   /// What of it lies under what is asked: the foot on a phone, the end of the line in a wide window.
   final EdgeInsetsDirectional beneath;
@@ -119,7 +120,7 @@ class _Current extends CustomPainter {
   final EdgeInsets beneath;
   final double aside;
   final bool isCut;
-  final double words;
+  final Size words;
 
   static const int _threads = 15;
 
@@ -196,7 +197,7 @@ class _Current extends CustomPainter {
     // Lower than this it would be a knot and no letter: the keyboard is up.
     if (own.width < 120 || own.height < 118) return;
     final (_, _, unit, _, yc) = _way(size);
-    if (!isRight && yc + 60 * unit < words) {
+    if (!isRight && yc + 60 * unit < words.height) {
       canvas.saveLayer(Offset.zero & size, Paint());
       _whole(canvas, size, own);
       canvas
@@ -204,9 +205,9 @@ class _Current extends CustomPainter {
           Offset.zero & size,
           Paint()
             ..blendMode = BlendMode.dstIn
-            ..shader = const LinearGradient(
-              colors: [Color(0x00000000), Color(0xFF000000)],
-              stops: [0.46, 0.66],
+            ..shader = LinearGradient(
+              colors: const [Color(0x00000000), Color(0xFF000000)],
+              stops: [for (final on in const [0, 60]) math.min(1, (words.width + on) / size.width)],
             ).createShader(Offset.zero & size),
         )
         ..restore();
