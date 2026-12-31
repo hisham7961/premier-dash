@@ -1117,7 +1117,7 @@ class FootButton extends StatelessWidget {
 
 // ─── Dates ───
 
-/// How far away a day is, in words, with a colour only when it is gone or near.
+/// A day in a row, without the year that runs, and how far away it is, with a colour only when it is gone or near.
 class DateDue extends StatelessWidget {
   const DateDue(this.on, {super.key, this.what, this.days, this.settled = false});
 
@@ -1153,7 +1153,7 @@ class DateDue extends StatelessWidget {
         children: [
           if (what case final words? when words.isNotEmpty) TextSpan(text: '$words '),
           TextSpan(
-            text: isolated(whole(formatsOf(context).date(on))),
+            text: isolated(whole(formatsOf(context).dayInList(on))),
             style: TextStyle(color: colors.text, fontWeight: FontWeight.w500),
           ),
           if (far != null)

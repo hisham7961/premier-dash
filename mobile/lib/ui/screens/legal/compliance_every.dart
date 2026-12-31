@@ -266,7 +266,7 @@ class RegistersOfEvery extends StatelessWidget {
                       if (!const ['current', 'expired'].contains(record['standing']))
                         said(strings, record, 'standing_label'),
                     ]),
-                    '${day.name} ${isolated(formats.date(day.on))}',
+                    '${day.name} ${isolated(formats.dayInList(day.on))}',
                   ].join('\n'),
                   figureText: farOff(strings, day.left),
                   onTap: () => desk.openUnder(
