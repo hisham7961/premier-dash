@@ -1,0 +1,48 @@
+{
+  "phone:BeginImprovementScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did I see, and what will be written of it?",
+      "leads": "The line as it will stand in the ledger, its name large, with what it brings and why; the part asked for next grips in on lime",
+      "why": "An empty page with one button before a sheet of eight fields became the record in the making: three parts of two and three questions, each a row that says what was answered and opens its own sheet; nothing is sent until all three are said and the lime offers to begin it"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:ImprovementScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What is it worth to mend this, and what does it wait for now?",
+      "leads": "The last word said of its worth, large, over every word so far on one scale from nought; the one step it waits for grips in on lime",
+      "why": "The seven label rows over the money became the figure and its bars; the step that was a button under them has a piece of its own that says what is missing; the stage chip became the road with its days and hands, what else happened folds under it; five blocks of worth are rows that open, the unsaid ones in one line; what nobody wrote takes no empty piece"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WorthSaid": {
+        "words": "Hatched what was said, teal what was read, violet what was confirmed, coral a loss across nought; the line of its cost stands clear of the step",
+        "looked": "The builder, in the page itself with one word, five words and a loss handed in, Arabic and English, 390, 360 large and 1024"
+      }
+    }
+  },
+  "phone:LeakScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How much is missing, and does anybody follow it?",
+      "leads": "The difference, large, over the sum that was expected: what is there solid azure, what is missing hatched coral",
+      "why": "Eleven rows of labels became the figure with its bar and two pairs; who follows it, whom it waits for or until when nothing is late grips in as one sentence with its act; where it was seen and what it rests on were two pieces and are one"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  }
+}

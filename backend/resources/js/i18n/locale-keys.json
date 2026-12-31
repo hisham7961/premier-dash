@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37508,
+    "count": 37510,
     "web_count": 34242,
-    "handset_count": 23523,
+    "handset_count": 23559,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -5024,8 +5024,10 @@
         "enterprise.assure.steps.to_be_looked_into",
         "enterprise.assure.steps.took_in",
         "enterprise.assure.steps.verified",
+        "enterprise.assure.stepsOf",
         "enterprise.assure.stepsOf.one",
         "enterprise.assure.stepsOf.other",
+        "enterprise.assure.stepsOfOne",
         "enterprise.assure.suspected",
         "enterprise.assure.theDay",
         "enterprise.assure.title",
