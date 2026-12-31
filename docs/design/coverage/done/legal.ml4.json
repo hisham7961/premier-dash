@@ -49,7 +49,25 @@
       "phonepart:PlacesBoard": {
         "words": "The answers were chips at the end of grey lines, a subject at a time; now a column is a place and a colour its answer",
         "looked": "ml4, on /legal/expansion/2, /1 and /4 in both languages and grounds, two and three places, a tablet, and 360 with large letters where a field says whose it is"
-      }
+      },
+      "phonesheet:legal.expansion.rulesOn": "The day of the rules was a bordered field between the lead and the answers; it is a pick over the page that says the day in words and opens the wheel of the system"
+    }
+  },
+  "phone:ExpansionSubjectScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does each place answer on this one subject, and what does that answer rest on?",
+      "leads": "The answers beside each other on the black piece, drawn as the subject asks: a field as wide as the share a foreigner may own, costs on one scale, the way out in its days, risks as blocks, taxes as rates, and hatched where nobody looked",
+      "why": "It was one white panel of labels and values for each place. The answers and their reasons are joined in one drawing on top, the places nobody looked into grip in on lime with the form, and what was found, its parts and where it was read stand in one panel, beside it on a tablet; taxes fold by place"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:ExpansionSubjectScreen.build": "Correcting an answer is a quiet act under what was found there, and writing down a missing one is the act of the page, by the name of the place where several are missing",
+      "phonepart:RiskMarks": "It stands over each risk where it is told, while the blocks above count them by how bad they are"
     }
   },
   "phone:ProductFileScreen": {
@@ -284,6 +302,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CostText": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The figure leads the place on the black piece with its bar, its parts or its range under it, and stands small where the days lead"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NoneYet": {
     "rethought": {
       "by": "ml4",
@@ -311,6 +340,17 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "One line from end to end in place of six rows of countries: an end nobody knows is an open mark and says so, the line is whole only once it is settled. The kinds without a document use it in their list as well"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TextOnFile": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
     },
     "seen": {
       "by": "ml4",
