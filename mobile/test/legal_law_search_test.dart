@@ -790,7 +790,7 @@ void main() {
       },
     );
     expect(screen.lines, containsAll(['Every subject', 'Every language', 'None']));
-    expect(screen.lines, contains('Its public bodies'));
+    expect(screen.says('Tax on sales, its public bodies'), isTrue);
     expect(screen.says('Asked by Example owner'), isTrue);
 
     await screen.tap('Change');

@@ -10,6 +10,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Four questions run in the colours of their matters into one lime act, the last conversation grips in on aqua, a closed one shows its lock. Before it was a slogan and a button"
     }
   },
   "phone:AttachmentSheet": {
@@ -26,6 +31,11 @@
     },
     "with": {
       "phonepart:PageCertainty": "Under the file whose words came out of a picture, page by page how sure the reading is; it stands as it did"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Built anew while judging: head of the kit, what is wrong under the name, share and delete on the row of the file, so four files are read where one and a half stood"
     }
   },
   "phone:ConversationScreen": {
@@ -39,6 +49,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The question is the heading, 186,204.500 the first thing under it, then the sentence, the rows and the report last; the field is one line under the thumb"
     }
   },
   "phone:NotificationsScreen": {
@@ -56,6 +71,11 @@
     "with": {
       "phonepart:NoticeWords": "One not read has a heavier name; the word stands beside a warning, a critical one and good news alone, and under a day the row says its hour",
       "phonepart:WaitingAlerts": "It stands as it did, before the rows, since a quiet list without it reads as a quiet business; it was not drawn anew"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "292 unread over seven days of points; mended here: the press stands in the foot of the black piece, unread is a point before the hour and no word on each row, an English line keeps its full stop"
     }
   },
   "phoneform:assistant_screen": {
@@ -69,6 +89,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One rounded piece: words, clip, voice and Ask; with words in it they take its whole width and the signs step under them"
     }
   },
   "phonepart:AnswerBlockView": {
@@ -80,6 +105,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Rows carry a bar under the name at 390 without a table being squeezed, the report has its files as four presses, the warning its own ground"
     }
   },
   "phonepart:AnswerTurn": {
@@ -91,6 +121,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Violet for sales, orchid for customers: the first figure on the colour of its matter with the second beside the grip, and what it read from folded at the foot"
     }
   },
   "phonepart:AttachmentBar": {
@@ -102,6 +137,27 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Two chips and the dots on one line over the field, the file nothing was read from with its sign, and the sentence that says so in amber"
+    }
+  },
+  "phonepart:NoticeWords": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A row said unread, for information and its whole date each time; the day stands over the rows, the usual weight has no word, and unread is a point before the hour that is heard as the word"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Heavier while unread, a warning or a critical one says so at the end of its first line, the hour alone under its day; the word unread stays where no day stands over it"
     }
   },
   "phonepart:RecordingBar": {
@@ -113,6 +169,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Coral while the microphone hears: the time large, the level in dots, stop on black and discard beside it, over the field it will fill"
     }
   },
   "phonepart:TranscriptNote": {
@@ -124,19 +185,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
-    }
-  },
-  "phonesheet:ConversationScreen._manage": {
-    "rethought": {
-      "by": "mb0",
-      "on": "2026-12-31",
-      "why": "The three dots beside the chips and the line under them both open the files of this conversation; ticking one there changes the chips behind the sheet at once",
-      "question": "What lies in this conversation, and what goes with my next question?",
-      "leads": "The count each question may carry, then the files that want attention"
     },
-    "seen": {
-      "by": "mb0",
-      "on": "2026-12-31"
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One small line over the words that were heard, asking to read them first; seen with a question about a customer in the field"
     }
   },
   "phonesheet:assistant.delete": {
@@ -150,6 +203,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The first question of the conversation stands under the title, so one sees which goes; every turn goes with it and that is said"
     }
   },
   "phonesheet:assistant.fileRemoveAsk": {
@@ -163,6 +221,29 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Names vendor-statement.csv in its one sentence and says it is for good; nothing else stands in the window but the two answers"
+    }
+  },
+  "phonesheet:assistant.filesTitle": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The three dots beside the chips and the line under them both open the files of this conversation; ticking one there changes the chips behind the sheet at once",
+      "question": "What lies in this conversation, and what goes with my next question?",
+      "leads": "The count each question may carry, then the files that want attention"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened by the three dots; as high as its files, its title and the four a question may carry in its head, the close under the thumb"
     }
   }
 }

@@ -396,7 +396,7 @@ class _Devices extends StatelessWidget {
       final strings = Strings.of(context);
       final formats = formatsOf(context);
       final isLarge = MediaQuery.textScalerOf(context).scale(10) > 12;
-      String when(Object? at) => isolated(formats.dateTime('$at'));
+      String when(Object? at) => isolated(formats.momentInList('$at'));
 
       return RowPanel(
         title: strings('secondFactor.devices'),
@@ -416,7 +416,6 @@ class _Devices extends StatelessWidget {
                   Flexible(
                     flex: isLarge ? 0 : 1,
                     fit: isLarge ? FlexFit.loose : FlexFit.tight,
-
                     child: EntryRow(
                       name: named(session['name']),
                       about: session['last_used_at'] == null
@@ -435,9 +434,12 @@ class _Devices extends StatelessWidget {
                   ),
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: isLarge ? double.infinity : 136),
-                    child: ActRow(done: (_) => SectionedPage.refresh(context), [
-                      RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
-                    ]),
+                    // As wide as its word, so that it stands at the end of the row.
+                    child: IntrinsicWidth(
+                      child: ActRow(done: (_) => SectionedPage.refresh(context), [
+                        RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
+                      ]),
+                    ),
                   ),
                 ],
               ),

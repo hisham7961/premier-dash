@@ -24,7 +24,6 @@ import '../memory/memory_words.dart' show anywhere;
 import '../parts/asking.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
-import '../parts/who.dart';
 import '../work/give_work.dart' show giveWork;
 import '../workforce_page.dart';
 import 'talk_words.dart';
@@ -42,7 +41,6 @@ class TalkWith extends StatelessWidget {
     required this.office,
     required this.auth,
     required this.filters,
-    this.alone = false,
   });
 
   /// The number of the deployment: 12 of `d12`.
@@ -50,9 +48,6 @@ class TalkWith extends StatelessWidget {
   final OfficeSubject office;
   final AuthController auth;
   final FiltersController filters;
-
-  /// Without what stands beside the talk, where the page shows the work itself.
-  final bool alone;
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
@@ -62,6 +57,83 @@ class TalkWith extends StatelessWidget {
     load: () => TalkRepository(office.desk).talkWith(employee),
     builder: (context, place) => _Talk(place, its: this),
   );
+}
+
+/// Opens the one conversation of the app about this employee, and reads the page again when it is left.
+Future<void> speakWith(
+  BuildContext context, {
+  required Json who,
+  required Json about,
+  required AuthController auth,
+  required FiltersController filters,
+  int? conversation,
+  String? first,
+}) async {
+  final strings = Strings.of(context);
+  final name = isolated(inLanguage(strings, who['name'], who['name_ar']) ?? '');
+  await openPage<void>(
+    context,
+    ConversationScreen(
+      auth: auth,
+      filters: filters,
+      conversation: conversation,
+      first: first,
+      about: ConversationAbout(
+        context: {'kind': about['kind'], 'id': about['id']},
+        title: name,
+        opener: talkPhone(strings, 'speak', {'name': name}),
+        body: _t(strings, about['kind'] == 'workforce_assistant' ? 'beginMine' : 'begin', {
+          'name': name,
+        }),
+        placeholder: _t(strings, 'placeholder', {'name': name}),
+        goneTitle: _t(strings, 'gone'),
+        goneBody: _t(strings, 'goneBody'),
+        foot: ({required hears, required readsOut}) =>
+            '${talkPhone(strings, 'rests', {'name': name})} '
+            '${heardHere(strings, hears: hears, readsOut: readsOut)}',
+        // The server keeps it, and the list beneath finds it there.
+        keep: (_) async => true,
+      ),
+    ),
+  );
+  if (context.mounted) await SectionedPage.refresh(context);
+}
+
+/// What was said with this employee before, the latest first. Where there is none it takes no room.
+class EarlierTalks extends StatelessWidget {
+  const EarlierTalks({super.key, required this.about, required this.auth, required this.open});
+
+  final Json about;
+  final AuthController auth;
+  final ValueChanged<int> open;
+
+  @override
+  Widget build(BuildContext context) => AsyncSection<List<Conversation>>(
+    load: () => auth.assistant.conversations(about: '${about['kind']}:${about['id']}'),
+    builder: (context, earlier) => earlier.isEmpty
+        ? const SizedBox.shrink()
+        : RowsCard(
+            title: Strings.of(context).plural('workforce.talk.with.earlier', earlier.length),
+            most: 5,
+            rows: [for (final one in earlier) _row(context, one)],
+          ),
+  );
+
+  Widget _row(BuildContext context, Conversation one) {
+    final strings = Strings.of(context);
+
+    return RowTile(
+      // A title that is withheld is not an absent one.
+      title: one.titleWithheld
+          ? strings('assistant.titleWithheld')
+          : one.title.isEmpty
+          ? strings('assistant.untitled')
+          : isolated(one.title),
+      quiet: one.titleWithheld,
+      lines: [if (one.lastMessageAt case final last?) momentOf(context, last.toIso8601String())],
+      onTap: () => open(one.id),
+    );
+  }
 }
 
 class _Talk extends StatefulWidget {
@@ -86,8 +158,7 @@ class _TalkState extends State<_Talk> {
   @override
   void initState() {
     super.initState();
-    // The page of the reader's own assistant says it by itself.
-    if (_mayAsk && !widget.its.alone) _askWhatAnswers().ignore();
+    if (_mayAsk) _askWhatAnswers().ignore();
   }
 
   Future<void> _askWhatAnswers() async {
@@ -101,35 +172,15 @@ class _TalkState extends State<_Talk> {
     return isolated(inLanguage(strings, who['name'], who['name_ar']) ?? '');
   }
 
-  Future<void> _go({int? conversation, String? first}) async {
-    final strings = Strings.of(context);
-    final name = _name(strings);
-    final begin = _t(strings, _isMine ? 'beginMine' : 'begin', {'name': name});
-    await openPage<void>(
-      context,
-      ConversationScreen(
-        auth: _auth,
-        filters: widget.its.filters,
-        conversation: conversation,
-        first: first,
-        about: ConversationAbout(
-          context: {'kind': _context['kind'], 'id': _context['id']},
-          title: name,
-          opener: talkPhone(strings, 'speak', {'name': name}),
-          body: begin,
-          placeholder: _t(strings, 'placeholder', {'name': name}),
-          goneTitle: _t(strings, 'gone'),
-          goneBody: _t(strings, 'goneBody'),
-          foot: ({required hears, required readsOut}) =>
-              '${talkPhone(strings, 'rests', {'name': name})} '
-              '${heardHere(strings, hears: hears, readsOut: readsOut)}',
-          // The server keeps it, and the list beneath finds it there.
-          keep: (_) async => true,
-        ),
-      ),
-    );
-    if (mounted) await SectionedPage.refresh(context);
-  }
+  Future<void> _go({int? conversation, String? first}) => speakWith(
+    context,
+    who: mapOf(widget.place['who']),
+    about: _context,
+    auth: _auth,
+    filters: widget.its.filters,
+    conversation: conversation,
+    first: first,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +200,6 @@ class _TalkState extends State<_Talk> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              if (widget.its.alone) WhoLine(place['who'], size: 44),
               if (!_mayAsk)
                 QuietLine(_t(strings, 'notPermitted'))
               else ...[
@@ -185,35 +235,13 @@ class _TalkState extends State<_Talk> {
           ),
         ),
         if (_mayAsk)
-          AsyncSection<List<Conversation>>(
-            load: () =>
-                _auth.assistant.conversations(about: '${_context['kind']}:${_context['id']}'),
-            builder: (context, earlier) => earlier.isEmpty
-                ? const SizedBox.shrink()
-                : RowsCard(
-                    title: strings.plural('workforce.talk.with.earlier', earlier.length),
-                    most: 5,
-                    rows: [for (final one in earlier) _earlier(context, one)],
-                  ),
+          EarlierTalks(
+            about: _context,
+            auth: _auth,
+            open: (one) => _go(conversation: one),
           ),
-        if (!widget.its.alone) ..._beside(context, strings),
+        ..._beside(context, strings),
       ],
-    );
-  }
-
-  Widget _earlier(BuildContext context, Conversation one) {
-    final strings = Strings.of(context);
-
-    return RowTile(
-      // A title that is withheld is not an absent one.
-      title: one.titleWithheld
-          ? strings('assistant.titleWithheld')
-          : one.title.isEmpty
-          ? strings('assistant.untitled')
-          : isolated(one.title),
-      quiet: one.titleWithheld,
-      lines: [if (one.lastMessageAt case final last?) momentOf(context, last.toIso8601String())],
-      onTap: () => _go(conversation: one.id),
     );
   }
 

@@ -49,6 +49,19 @@
       "phonepart:WorkingDays": "Weekends and holidays of each place in one fold at the foot, since they are looked at when a year begins"
     }
   },
+  "phone:CompanyLawSearchScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What of the law is looked for on this company's account, and what came of what was asked?",
+      "leads": "How many of the subjects are searched for it, a field for each on black, with a search of a place gripping in on lime",
+      "why": "Six rows of label and value became one drawing with its pairs; the act left the foot of that panel for a lime piece of its own; what was asked are rows that say a state only where it is not finished; turned off, it leads with Off over empty fields and has no lime"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:ControlTowerScreen": {
     "rethought": {
       "by": "ml0",
@@ -384,6 +397,23 @@
         "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
         "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
       }
+    }
+  },
+  "phone:WhatAppliesScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which duties apply to this company, and what keeps the others from being answered?",
+      "leads": "The duties that apply over one band of every answer, with what nobody can say yet gripping in on amber",
+      "why": "The strip of four counts is the band and its presses; what the rules do not know is gathered from all duties, each thing once with the way to record it; a duty is two lines with its day at the end and opens on why, the facts, the version and the texts"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@what_applies_screen": "Two choices, whether it applies and the subject, opened from the line over the duties; what is chosen stands there with its way out",
+      "phonepart:UncoveredSubjects": "Subjects without an approved rule follow the duties of this company, for they are no answer about any of them"
     }
   },
   "phone:legal/CaseScreen": {

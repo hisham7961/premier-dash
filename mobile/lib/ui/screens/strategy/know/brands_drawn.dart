@@ -173,16 +173,21 @@ class UnprovenRoles extends StatelessWidget {
         builder: (context) => PartsBelow(spacing: Space.one, [
           BesideGrip(
             grip,
-            child: NameAndFigure(
-              least: 120,
-              way: Directionality.of(context),
-              children: [
-                Text(phoneSays(strings, 'unproven'), style: context.type.titleMedium),
-                Digits(Decimal.tryParse(brands.length), style: FigureSize.head.style(context)),
-              ],
-            ),
+            // Of all of them it is one sentence: how many there are stands in the lead.
+            child: isEvery
+                ? Text(phoneSays(strings, 'unprovenAll'), style: context.type.titleMedium)
+                : NameAndFigure(
+                    least: 120,
+                    way: Directionality.of(context),
+                    children: [
+                      Text(phoneSays(strings, 'unproven'), style: context.type.titleMedium),
+                      Digits(
+                        Decimal.tryParse(brands.length),
+                        style: FigureSize.head.style(context),
+                      ),
+                    ],
+                  ),
           ),
-          if (isEvery) ProseText(phoneSays(strings, 'unprovenAll'), style: context.type.bodyMedium),
           for (final one in all.take(_atOnce)) row(one),
           if (all.length > _atOnce)
             FoldRow(
