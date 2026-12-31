@@ -1,4 +1,31 @@
 {
+  "phone:AccountScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Does what this provider sends still arrive, and if not, what do I do?",
+      "leads": "The state in large words over threads that run from the provider through the account to its company, cut where a kind of data broke off; the next step grips in on lime, or the last whole reading on teal",
+      "why": "The dropdown of five parts became the days of what is read on the page and four rows that say what they hold before each opens a page of its own; what can be done with the account stands behind the mark by its name"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RightOfAccount": {
+        "words": "Until when the right holds leads over a bar of its term; limits and connector follow in one piece each",
+        "looked": "opened from its row and by its address, on an account without a stored right"
+      },
+      "phonepart:StorageOfAccount": {
+        "words": "The storage that waits is asked for on lime beside the lead, decided ones are rows with their act in sight",
+        "looked": "opened by its own test, no account of the invented world names a storage"
+      },
+      "phonepart:WordsNobodyKnows": {
+        "words": "Unchanged in what it says; it stands after what is read and only for whoever keeps the connection",
+        "looked": "opened by the test of a word nobody described"
+      }
+    }
+  },
   "phone:CatalogueScreen": {
     "rethought": {
       "by": "mn2",

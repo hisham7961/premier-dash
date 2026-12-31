@@ -50,9 +50,9 @@ const facts = computed(() => { const it = fared.data.value?.data.load; return it
     </div>
     <template #beside="{ grips }">
       <Tile :title="word('withWhom')" hue="orchid" :grips="grips">
-        <dl class="head__lines">
+        <div class="head__with"><dl class="head__lines">
           <div v-for="line in lines" :key="line.key"><dt>{{ word(line.key) }}</dt><dd><WhoLine :who="line.who" :size="44" /></dd></div>
-        </dl>
+        </dl></div>
       </Tile>
     </template>
     <template v-if="$slots.acts" #others><Tile :title="word('more')"><slot name="acts" /></Tile></template>
@@ -68,10 +68,13 @@ const facts = computed(() => { const it = fared.data.value?.data.load; return it
 .head__about { margin: 0; font-size: var(--type-3); line-height: var(--leading-body); white-space: pre-line; }
 .head__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__says .record { margin-block-start: var(--space-3); }
+.head__with { container-type: inline-size; }
 .head__lines { display: grid; margin: 0; }
 .head__lines > div { padding-block: var(--space-3); }
 .head__lines > div:first-child { padding-block-start: 0; }
 .head__lines > div + div { border-block-start: 1px solid var(--line); }
+/* As wide as the page the three stand beside each other. */
+@container (min-width: 700px) { .head__lines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); } .head__lines > div + div { border: 0; } .head__lines > div { padding: 0; } }
 .head__lines dt { margin-block-end: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__lines dd { margin: 0; }
 /* The portrait is large, and the sign that it is an employee of the machine stays a sign beside it. */

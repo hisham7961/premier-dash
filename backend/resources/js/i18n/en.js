@@ -10243,6 +10243,7 @@ export default {
                 marketsNone: 'No market file yet, so this product is not recorded anywhere. That is not permission to sell it.',
                 openFile: 'Open a market file',
                 openAnother: 'Open another market file',
+                batchesHold: 'What is on hand of each, and when it expires',
                 openFileIntro: 'One file for each market, entity and role. The product stays in Odoo and is not copied.',
                 next: 'Next to run out',
                 composition: 'Composition',

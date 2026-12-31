@@ -8,12 +8,12 @@ import { useRoute } from 'vue-router';
 import ActForm from '../../../components/legal/ActForm.vue';
 import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DataTable from '../../../components/DataTable.vue';
-import FactList from '../../../components/legal/FactList.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RowList from '../../../components/legal/RowList.vue';
+import SiteRules from '../../../components/strategy/fetch/SiteRules.vue';
 import SiteStanding from '../../../components/strategy/fetch/SiteStanding.vue';
 import SiteVisits from '../../../components/strategy/fetch/SiteVisits.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
@@ -74,6 +74,9 @@ const pages = computed(() => one.value.read_pages.map((page) => ({
     about: [page.title ? page.address : null, said(page.reason, locale.value) ?? said(page.state, locale.value), page.visited_at ? t('strategy.fetch.site.visitedAt', { date: at(page.visited_at) }) : null],
 })));
 
+/** A page or none and a few rules stand over each other beside the visits; more of either has a place of its own. */
+const isShort = computed(() => pages.value.length < 2 && ownRules.value.filter(({ value }) => value).length < 4);
+
 const choices = (all) => all.map((each) => ({ value: each.code, label: said(each, locale.value) }));
 /** `pause`, `exclude` or `rules`. */
 const open = ref(null);
@@ -109,14 +112,11 @@ const done = () => { open.value = null; site.load(); };
         <template #lead="{ grips }"><SiteVisits :site="one" :about="standing" :grips="grips" /></template>
         <template #beside="{ grips }"><SiteStanding :site="one" :busy="busy" :grips="grips" @reopen="reopen" @ask="open = $event" /></template>
         <Tile :title="t('strategy.fetch.site.pages')" :wide="4"><RowList v-if="pages.length > 0" bare :rows="pages" /><p v-else class="none">{{ t('strategy.fetch.site.noPages') }}</p></Tile>
+        <Tile v-if="isShort" :title="t('strategy.fetch.site.rules')" :wide="4"><SiteRules :site="one" :own="ownRules" :usual="usualRules" /></Tile>
       </Gripping>
       <RefusalNote :reasons="refusals" />
 
-      <CenterRegion :title="t('strategy.fetch.site.rules')">
-        <FactList :facts="ownRules" />
-        <a v-if="one.terms_address" class="terms" :href="one.terms_address" target="_blank" rel="noopener noreferrer">{{ t('strategy.fetch.site.terms') }}</a>
-        <FoldedPart v-if="usualRules.length > 0" :label="t('strategy.fetch.site.usualRules', { n: formatNumber(usualRules.length, { locale }) })"><FactList :facts="usualRules" /></FoldedPart>
-      </CenterRegion>
+      <CenterRegion v-if="!isShort" :title="t('strategy.fetch.site.rules')"><SiteRules :site="one" :own="ownRules" :usual="usualRules" /></CenterRegion>
       <FoldedPart v-if="visits.length > 0" :label="t('strategy.fetch.visits.each')" :says="tn('strategy.fetch.visits.counted', visits.length)"><DataTable :columns="columns" :rows="visits" /></FoldedPart>
 
       <ActForm v-if="open === 'rules'" open size="lg" :title="t('strategy.fetch.site.change')" :about="one.host" :action="t('app.save')" :fields="rules" :held="held" :send="keep" :said="t('strategy.fetch.saved')" @close="open = null" @done="done" />
@@ -130,5 +130,4 @@ const done = () => { open.value = null; site.load(); };
 
 <style scoped>
 .none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
-.terms { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--type-2); font-weight: var(--weight-name); }
 </style>

@@ -76,6 +76,7 @@ class ExpansionStudyScreen extends StatelessWidget {
 
     return RecordPage<Json>(
       title: strings('legal.expansion.title'),
+      hasSides: true,
       load: () => ExpansionRepository(auth.api).study(id),
       words: () async => const {},
       notFound: (

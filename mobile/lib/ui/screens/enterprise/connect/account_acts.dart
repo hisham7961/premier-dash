@@ -379,20 +379,32 @@ class AccountActs {
 
 /// What stands in an account, each with the company it belongs to, and the saying of whose it is.
 class SourcesFound extends StatelessWidget {
-  const SourcesFound(this.sources, {super.key, required this.of, required this.companies});
+  const SourcesFound(
+    this.sources, {
+    super.key,
+    required this.of,
+    required this.companies,
+    this.title,
+    this.about,
+  });
 
   final List<Json> sources;
   final ConnectRepository of;
 
   /// Those one of them can be given to: open, and this reader's.
   final List<Json> companies;
+  final String? title;
+
+  /// What is true of all of them.
+  final String? about;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
     return RowPanel(
-      title: centerSay(strings, 'account.sources'),
+      title: title ?? centerSay(strings, 'account.sources'),
+      about: about,
       children: [
         for (final one in sources) SourceEntry(one, of: of, companies: companies),
         if (sources.isEmpty) Blank(title: centerSay(strings, 'phone.nothingFound'), room: Room.row),
@@ -428,15 +440,7 @@ class SourceEntry extends StatelessWidget {
     final isHeld = one['held_back_at'] != null;
     final acts = [
       if (may.contains('give')) giveSource(strings, of, one, companies),
-      if (may.contains('take_back'))
-        sureAct(
-          t('takeBack'),
-          title: t('takeBackTitle', {'source': isolated('${one['name']}')}),
-          body: t('takeBackSays', {'company': isolated(namedOf(strings, one['company']))}),
-          danger: true,
-          send: () => of.takeSource(one),
-          done: centerSay(strings, 'phone.taken'),
-        ),
+      if (may.contains('take_back')) takeSourceBack(strings, of, one),
     ];
 
     return EntryRow(
@@ -474,7 +478,7 @@ PageAct giveSource(Strings strings, ConnectRepository of, Json one, List<Json> c
   var alike = <Json>[];
 
   return askAct(
-    t(one['company'] == null ? 'give' : 'giveOther'),
+    one['company'] == null ? t('give') : centerSay(strings, 'account.act.change'),
     title: t('whoseTitle', {'source': isolated('${one['name']}')}),
     action: t('give'),
     held: {
@@ -530,6 +534,20 @@ PageAct giveSource(Strings strings, ConnectRepository of, Json one, List<Json> c
       }
     },
     done: centerSay(strings, 'phone.given'),
+  );
+}
+
+/// The taking of a source out of its company.
+PageAct takeSourceBack(Strings strings, ConnectRepository of, Json one) {
+  String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
+
+  return sureAct(
+    t('takeBack'),
+    title: t('takeBackTitle', {'source': isolated('${one['name']}')}),
+    body: t('takeBackSays', {'company': isolated(namedOf(strings, one['company']))}),
+    danger: true,
+    send: () => of.takeSource(one),
+    done: centerSay(strings, 'phone.taken'),
   );
 }
 

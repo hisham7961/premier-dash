@@ -24,6 +24,7 @@ const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.consent': '{provider} asks for your consent on a page of its own, which leads back to the browser. Open this account in the browser to go on.',
   'enterprise.center.phone.forgotten': 'What was found of it was cleared.',
   'enterprise.center.phone.diagnosis': 'A file for support is taken in the browser.',
+  'enterprise.center.phone.lastReadings': 'The last readings, the newest at the right',
 };
 
 const Map<String, String> centerPhoneAr = {
@@ -51,4 +52,5 @@ const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.consent': 'يطلب {provider} موافقتك على صفحة خاصة به تعيدك إلى المتصفح. افتح هذا الحساب في المتصفح للمتابعة.',
   'enterprise.center.phone.forgotten': 'مُسح كل ما وُجد منه.',
   'enterprise.center.phone.diagnosis': 'يؤخذ ملف الدعم من المتصفح.',
+  'enterprise.center.phone.lastReadings': 'آخر القراءات، وأحدثها إلى اليمين',
 };

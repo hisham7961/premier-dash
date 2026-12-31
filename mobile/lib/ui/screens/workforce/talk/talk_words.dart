@@ -250,7 +250,7 @@ class RefLines extends StatelessWidget {
 /// What came out of work that was asked for: the lines of its result, what they rest on and what stayed not known.
 /// Without a result it says how the work stands, and never that there is one.
 class CameOut extends StatelessWidget {
-  const CameOut(this.came, {super.key, this.order, required this.tap});
+  const CameOut(this.came, {super.key, this.order, required this.tap, this.isOfSeveral = false});
 
   /// `came_out` or `gave`, or null while nothing counts yet.
   final Json? came;
@@ -258,6 +258,9 @@ class CameOut extends StatelessWidget {
   /// The work it belongs to: `{stage, to, why}`.
   final Json? order;
   final Tap tap;
+
+  /// Where the results of several works stand under one another, each says its first line and folds the rest.
+  final bool isOfSeveral;
 
   @override
   Widget build(BuildContext context) {
@@ -278,17 +281,24 @@ class CameOut extends StatelessWidget {
     }
     if (came['withheld'] == true) return QuietLine(t('withheld'));
     final (sources, unknown) = (_many(came['sources']), _many(came['unknown']));
-    final lines = [for (final one in rowsOf(came['lines'])) ?saidOf(strings, one)];
+    // Two figures that say the same say it once.
+    final lines = {for (final one in rowsOf(came['lines'])) ?saidOf(strings, one)};
     final open = tap(came['to'] as String?);
 
     return FirstFew(
       count: lines.length,
-      most: 4,
+      most: isOfSeveral ? 1 : 4,
       builder: (context, shown, more) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          for (final line in lines.take(shown)) ProseText(line),
+          for (final (at, line) in lines.take(shown).indexed)
+            ProseText(
+              line,
+              style: context.type.bodyMedium?.copyWith(
+                color: at == 0 ? context.shades.text : context.shades.text2,
+              ),
+            ),
           ...more,
           for (final line in [
             [

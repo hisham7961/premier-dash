@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import MoneyText from '../../MoneyText.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
 import { formatList, formatNumber } from '../../../lib/format.js';
+import { digitsAsSet } from '../../../lib/workforce/cost.js';
 import { namesOf } from '../../../lib/workforce/gov.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -24,12 +25,13 @@ const paid = computed(() => amounts(props.version.budget));
 
 <template>
   <WorkforceRegion :title="isFirst ? word('first') : word('title', { n: number(version.before) })" :subtitle="isFirst ? word('firstNote') : null">
+    <div class="both">
     <dl v-if="changes.length > 0" class="changes">
       <div v-for="one in changes" :key="one.what">
         <dt>{{ word(`what.${one.what}`) }}</dt>
         <dd v-if="one.what === 'level'">{{ word('fromTo', { from: levelOf(one.from), to: levelOf(one.to) }) }}</dd>
         <dd v-else-if="one.what === 'budget'">
-          <p v-for="[key, side] in [['before', one.from], ['after', one.to]]" :key="key"><span class="changes__side">{{ word(key) }}</span> <template v-if="amounts(side).length > 0"><span v-for="its in amounts(side)" :key="its.span" class="changes__amount"><MoneyText :value="its.value" :currency="its.currency" /> {{ t(`workforce.cost.windows.${its.span}`) }}</span></template><template v-else>{{ word('noBudget') }}</template></p>
+          <p v-for="[key, side] in [['before', one.from], ['after', one.to]]" :key="key"><span class="changes__side">{{ word(key) }}</span> <template v-if="amounts(side).length > 0"><span v-for="its in amounts(side)" :key="its.span" class="changes__amount"><MoneyText :value="its.value" :currency="its.currency" :decimals="digitsAsSet(its.value)" /> {{ t(`workforce.cost.windows.${its.span}`) }}</span></template><template v-else>{{ word('noBudget') }}</template></p>
         </dd>
         <dd v-else>
           <p v-if="one.added.length > 0"><span class="changes__side changes__side--more">{{ word('added') }}</span> {{ listed(one.added) }}</p>
@@ -40,8 +42,9 @@ const paid = computed(() => amounts(props.version.budget));
     <p v-else-if="!isFirst" class="changes__none">{{ word('nothing') }}</p>
     <div class="cost">
       <h3>{{ t('workforce.gov.approval.cost') }}</h3>
-      <p v-if="paid.length > 0"><span v-for="its in paid" :key="its.span" class="changes__amount">{{ word('atMost') }} <MoneyText :value="its.value" :currency="its.currency" /> {{ t(`workforce.cost.windows.${its.span}`) }}</span></p>
+      <p v-if="paid.length > 0"><span v-for="its in paid" :key="its.span" class="changes__amount">{{ word('atMost') }} <MoneyText :value="its.value" :currency="its.currency" :decimals="digitsAsSet(its.value)" /> {{ t(`workforce.cost.windows.${its.span}`) }}</span></p>
       <p v-else>{{ word('costsNothing') }}</p>
+    </div>
     </div>
   </WorkforceRegion>
 </template>
@@ -54,6 +57,7 @@ const paid = computed(() => amounts(props.version.budget));
 .changes__side { font-weight: 500; }
 .changes__side--more { color: var(--warning-text); }
 .changes__amount { margin-inline-end: var(--space-3); }
-.cost { margin-block-start: var(--space-4); }
+/* What it changes and what it costs are read beside each other; a first version has the cost alone. */
+.both { display: grid; gap: var(--space-4) var(--space-7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .cost h3 { margin: 0 0 var(--space-1); font-size: var(--type-1); }
 </style>

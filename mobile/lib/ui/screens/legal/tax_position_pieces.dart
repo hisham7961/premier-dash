@@ -7,23 +7,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart' show Span;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf, openPage;
-import 'compliance_pieces.dart' show StateChip;
+import 'area_pieces.dart';
 import 'filing_pieces.dart' show Book, BookChoice, openReport;
 import 'law_pieces.dart' show intoRule;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
-import 'paper_pieces.dart';
 import 'tax_pieces.dart';
 import 'tax_registrations_screen.dart' show companyFilePart;
 import 'tax_workings_screen.dart';
@@ -31,12 +28,13 @@ import 'tax_workings_screen.dart';
 /// What an answer is missing, a piece at a time, each with where it is put right. A piece that only
 /// Odoo can supply leads nowhere here.
 class MissingData extends StatelessWidget {
-  const MissingData(this.desk, this.missing, {super.key});
+  const MissingData(this.desk, this.missing, {super.key, this.grip});
 
   final TaxDesk desk;
 
   /// `{what, company, detail, detail_ar}`, as the server lists them; the company by its name, or null.
   final List<Json> missing;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -56,22 +54,29 @@ class MissingData extends StatelessWidget {
       _ => null,
     };
 
-    return Panel(
-      title: strings('legal.tax.missing.title'),
-      rows: [
-        for (final one in missing)
-          RecordRow(
-            title: strings('legal.tax.missing.${one['what']}'),
-            lines: [
-              if (one['company'] case final String whose) isolated(whose),
-              inLanguage(strings, one['detail'], one['detail_ar']),
-            ],
-            onTap: switch (putRight(one['what'])) {
-              null => null,
-              final page => () => openAndReturn(context, page),
-            },
-          ),
-      ],
+    final ways = [for (final one in missing) (one, putRight(one['what']))];
+    // Lime is for a step this reader can take now.
+    final isMine = ways.any((way) => way.$2 != null);
+
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.tax.missing.title'))),
+            for (final (one, page) in ways)
+              EntryRow(
+                name: strings('legal.tax.missing.${one['what']}'),
+                about: one['company'] == null ? null : isolated('${one['company']}'),
+                beneath: SmallWords([inLanguage(strings, one['detail'], one['detail_ar'])]),
+                goesOn: page != null,
+                onTap: page == null ? null : () => openAndReturn(context, page),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -96,90 +101,76 @@ class SalesTaxedAbroad extends StatelessWidget {
     String word(String key) => strings('legal.tax.taxedAbroad.$key');
     final isOpen = rows.any((row) => ['unsettled', 'place_open'].contains(row['treatment']));
 
-    Widget way(LegalModule to, String label) => TextButton(
-      onPressed: () => openPage<void>(context, to.screen(desk.auth, desk.filters)),
-      child: Text(word(label)),
+    Widget way(LegalModule to, String label) => EntryRow(
+      name: word(label),
+      goesOn: true,
+      onTap: () => openPage<void>(context, to.screen(desk.auth, desk.filters)),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: word('title'),
+      about: word('body'),
       children: [
-        Semantics(
-          header: true,
-          child: ProseText(word('title'), style: Theme.of(context).textTheme.titleMedium),
-        ),
         for (final row in rows) _group(context, row, word),
-        ...remarksOf(context, [word('body')]),
-        if (isOpen)
-          Wrap(
-            spacing: 8,
-            children: [
-              if (desk.auth.opens(LegalModule.crossBorder))
-                way(LegalModule.crossBorder, 'assessments'),
-              if (desk.auth.opens(LegalModule.rules)) way(LegalModule.rules, 'rules'),
-            ],
-          ),
+        if (isOpen && desk.auth.opens(LegalModule.crossBorder))
+          way(LegalModule.crossBorder, 'assessments'),
+        if (isOpen && desk.auth.opens(LegalModule.rules)) way(LegalModule.rules, 'rules'),
       ],
     );
   }
 
+  /// One place: what became of its sales there leads, with how much of the figures above they are.
   Widget _group(BuildContext context, Json row, String Function(String key) word) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
+    final base = Metric.from(row['base']);
+    final home = Metric.from(row['tax_at_home']);
+    final there = row['tax_there'] == null ? null : Metric.from(row['tax_there']);
+    final isOpen = ['unsettled', 'place_open'].contains(row['treatment']);
+    final documents = row['documents'];
+    final label = sentenceOf(strings, row['label']) ?? '';
+    final kinds = [
+      for (final kind in rowsOf(row['kinds']))
+        strings('legal.tax.abroad.by', {
+          'what': sentenceOf(strings, kind['label']),
+          'n': formats.count((kind['documents'] as num).toInt()),
+        }),
+    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        FigureStrip(
-          title: named(nameOf(strings, mapOf(row['place']))),
-          figures: [
-            StripFigure(word('base'), Metric.from(row['base'])),
-            StripFigure(word('home'), Metric.from(row['tax_at_home'])),
-            if (row['tax_there'] != null) StripFigure(word('there'), Metric.from(row['tax_there'])),
-          ],
-        ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                StateChip(sentenceOf(strings, row['label']) ?? '', Signal.none),
-                for (final said in [
-                  sentenceOf(strings, row['why']),
-                  sentenceOf(strings, row['both']),
-                ].nonNulls)
-                  ProseText(said, style: small),
-                if (row['documents'] case final num documents)
-                  Fact(
-                    strings('legal.tax.abroad.there'),
-                    strings.plural('legal.tax.abroad.sales', documents.toInt()),
-                  ),
-                if (rowsOf(row['kinds']) case final kinds when kinds.isNotEmpty)
-                  Fact(
-                    word('kinds'),
-                    formats.list([
-                      for (final kind in kinds)
-                        strings('legal.tax.abroad.by', {
-                          'what': sentenceOf(strings, kind['label']),
-                          'n': formats.count((kind['documents'] as num).toInt()),
-                        }),
-                    ]),
-                  ),
-                for (final rule in rowsOf(row['rules']))
-                  LinkText(
-                    isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
-                    onTap: intoRule(context, desk.desk, rule['rule_version_id']),
-                  ),
-              ],
+    return FoldRow(
+      name: named(nameOf(strings, mapOf(row['place']))),
+      state: isOpen ? NewsMark(label, news: News.watch) : null,
+      about: isOpen ? null : label,
+      figure: Figure(base),
+      isOpen: rows.length == 1,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SmallWords([
+            sentenceOf(strings, row['why']),
+            sentenceOf(strings, row['both']),
+            if (documents is num)
+              '${strings('legal.tax.abroad.there')}: '
+                  '${strings.plural('legal.tax.abroad.sales', documents.toInt())}',
+            if (kinds.isNotEmpty) '${word('kinds')}: ${formats.list(kinds)}',
+          ]),
+          EntryRow(name: word('base'), figure: Figure(base)),
+          EntryRow(name: word('home'), figure: Figure(home)),
+          if (there != null) EntryRow(name: word('there'), figure: Figure(there)),
+          SmallWords([
+            ...whyMissing(strings, [base, home, ?there]),
+            ...basesOf(strings, [home, ?there]),
+          ]),
+          for (final rule in rowsOf(row['rules']))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                isolated(inLanguage(strings, rule['title'], rule['title_ar']) ?? ''),
+                onPressed: intoRule(context, desk.desk, rule['rule_version_id']),
+              ),
             ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -209,85 +200,74 @@ class TaxesAbroad extends StatelessWidget {
     final strings = Strings.of(context);
     final severalBooks = {for (final row in rows) mapOf(row['company'])['id']}.length > 1;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: strings('legal.tax.abroad.title'),
+      about: strings('legal.tax.abroad.body'),
+      foot: note == null ? null : SmallWords([note]),
       children: [
-        Semantics(
-          header: true,
-          child: ProseText(
-            strings('legal.tax.abroad.title'),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        for (final row in rows) _place(context, row, severalBooks: severalBooks),
-        ...remarksOf(context, [strings('legal.tax.abroad.body'), note]),
+        for (final row in rows)
+          _place(context, row, severalBooks: severalBooks, isAlone: rows.length == 1),
       ],
     );
   }
 
-  Widget _place(BuildContext context, Json row, {required bool severalBooks}) {
+  /// A place opens on what the business owes there; what is known of its documents lies under it.
+  Widget _place(
+    BuildContext context,
+    Json row, {
+    required bool severalBooks,
+    required bool isAlone,
+  }) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final place = mapOf(row['place']);
-    final title = strings('legal.tax.abroad.in', {
-      'tax': inLanguage(strings, row['label'], row['label_ar']),
-      'place': named(nameOf(strings, place)),
-    });
+    final figures = rowsOf(row['figures']);
+    final facts = _facts(context, row, severalBooks: severalBooks);
+    final why = sentenceOf(strings, row['refused']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        if (sentenceOf(strings, row['refused']) case final why?)
-          Panel(
-            title: title,
-            rows: [
-              PanelRow(children: [ProseText(why, style: small)]),
-            ],
-          )
-        else
-          FigureStrip(
-            title: title,
-            basis: true,
-            figures: [
-              for (final figure in rowsOf(row['figures']))
-                StripFigure(
-                  inLanguage(strings, figure['label'], figure['label_ar']) ?? '',
-                  Metric.from(figure['amount']),
+    return FoldRow(
+      name: strings('legal.tax.abroad.in', {
+        'tax': inLanguage(strings, row['label'], row['label_ar']),
+        'place': named(nameOf(strings, place)),
+      }),
+      isOpen: isAlone || why != null,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (why != null)
+            SmallWords([why])
+          else ...[
+            for (final figure in figures)
+              EntryRow(
+                name: inLanguage(strings, figure['label'], figure['label_ar']) ?? '',
+                figure: Figure(Metric.from(figure['amount'])),
+              ),
+            SmallWords([
+              ...whyMissing(strings, [for (final one in figures) Metric.from(one['amount'])]),
+              ...basesOf(strings, [for (final one in figures) Metric.from(one['amount'])]),
+            ]),
+          ],
+          ...facts,
+          if (row['may_open'] == true)
+            EntryRow(
+              name: strings('legal.tax.abroad.working'),
+              goesOn: true,
+              onTap: () => openPage<void>(
+                context,
+                TaxWorkingsScreen(
+                  auth: desk.auth,
+                  filters: desk.filters,
+                  kind: '${row['kind']}',
+                  place: idOf(place['id']),
                 ),
-            ],
-          ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ..._facts(context, row, severalBooks: severalBooks),
-                if (row['may_open'] == true)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: () => openPage<void>(
-                        context,
-                        TaxWorkingsScreen(
-                          auth: desk.auth,
-                          filters: desk.filters,
-                          kind: '${row['kind']}',
-                          place: idOf(place['id']),
-                        ),
-                      ),
-                      child: Text(strings('legal.tax.abroad.working')),
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
+  Widget _fact(String name, String value, {String? note}) =>
+      EntryRow(name: name, about: value, beneath: note == null ? null : SmallWords([note]));
 
   List<Widget> _facts(BuildContext context, Json row, {required bool severalBooks}) {
     final strings = Strings.of(context);
@@ -300,14 +280,15 @@ class TaxesAbroad extends StatelessWidget {
     int number(String key) => (documents[key] as num?)?.toInt() ?? 0;
 
     return [
-      if (severalBooks) Fact(strings('legal.filing.books'), named(nameOf(strings, row['company']))),
+      if (severalBooks)
+        _fact(strings('legal.filing.books'), named(nameOf(strings, row['company']))),
       if (!whole)
-        Fact(
+        _fact(
           strings('legal.tax.abroad.registered'),
           isolated(formats.range('${registered['from']}', '${registered['to']}') ?? ''),
         ),
       if (documents.isNotEmpty)
-        Fact(
+        _fact(
           strings('legal.tax.abroad.there'),
           [
             counted('sales', documents['sales']),
@@ -324,7 +305,7 @@ class TaxesAbroad extends StatelessWidget {
                 ]),
         ),
       if (number('open_sales') + number('open_purchases') > 0)
-        Fact(
+        _fact(
           strings('legal.tax.abroad.open'),
           [
             if (number('open_sales') > 0) counted('sales', number('open_sales')),
@@ -370,6 +351,22 @@ class TaxReports extends StatelessWidget {
     if (reports.isEmpty) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
+    final closed = [
+      for (final report in reports)
+        if (!report.available) report,
+    ];
+    Widget row(ReportInfo report) => EntryRow(
+      name: report.name(strings.isArabic),
+      goesOn: true,
+      onTap: () => openReport(
+        context,
+        desk.desk,
+        report.id,
+        company: book.id,
+        from: desk.period.from,
+        to: desk.period.to,
+      ),
+    );
     // Each sentence once: several reports are usually short of one thing, and some of one more.
     final short = eachSentenceOnce([
       for (final report in reports)
@@ -381,26 +378,24 @@ class TaxReports extends StatelessWidget {
       spacing: Space.two,
       children: [
         BookChoice(desk.desk, onOdoo: true),
-        Panel(
+        RowPanel(
           title: strings('legal.tax.reports.title'),
-          note: strings('legal.tax.reports.body'),
-          rows: [
+          about: strings('legal.tax.reports.body'),
+          children: [
             for (final report in reports)
-              RecordRow(
-                title: report.name(strings.isArabic),
-                end: report.available
-                    ? null
-                    : StateChip(strings('reports.unavailable'), Signal.none),
-                onTap: () => openReport(
-                  context,
-                  desk.desk,
-                  report.id,
-                  company: book.id,
-                  from: desk.period.from,
-                  to: desk.period.to,
+              if (report.available) row(report),
+            // What cannot be shown now is named together, and why once: usually it is one thing all are short of.
+            if (closed.isNotEmpty)
+              FoldRow(
+                name: strings('reports.unavailable'),
+                figureText: formatsOf(context).count(closed.length),
+                isOpen: closed.length <= 3,
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final report in closed) row(report)],
                 ),
               ),
-            if (short.isNotEmpty) PanelRow(children: remarksOf(context, short)),
+            if (short.isNotEmpty) SmallWords(short),
           ],
         ),
       ],

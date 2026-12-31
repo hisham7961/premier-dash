@@ -370,6 +370,18 @@ test('no two surfaces of the app share a name, and two releases call the same cl
         assert.equal(alone('PlanScreen', 'screens/plans/plan_screen.dart'), 'PlanScreen');
         assert.equal(both('PlanScreen', 'screens/plans/plan_screen.dart'), 'plans/PlanScreen');
         assert.equal(both('PlansScreen', 'screens/plans/plans_screen.dart'), 'PlansScreen');
+        // One that has another file, or another folder, in the release after is called the same in both.
+        write('before', 'ways/all_screens.dart', 'WayScreen');
+        write('before', 'streets/way_screen.dart', 'WayScreen');
+        write('before', 'ways/all_screens_too.dart', 'StepScreen');
+        write('after', 'ways/way_screen.dart', 'WayScreen');
+        write('after', 'streets/way_screen.dart', 'WayScreen');
+        write('after', 'steps/step_screen.dart', 'StepScreen');
+        const [was, is] = [phoneNames(join(folder, 'before'), [join(folder, 'after')]), phoneNames(join(folder, 'after'))];
+        assert.equal(was('WayScreen', 'screens/ways/all_screens.dart'), 'ways/WayScreen');
+        assert.equal(is('WayScreen', 'screens/ways/way_screen.dart'), 'ways/WayScreen');
+        assert.equal(was('StepScreen', 'screens/ways/all_screens_too.dart'), 'StepScreen');
+        assert.equal(is('StepScreen', 'screens/steps/step_screen.dart'), 'StepScreen');
     } finally {
         rmSync(folder, { recursive: true, force: true });
     }

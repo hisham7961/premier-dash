@@ -92,5 +92,5 @@ function close() {
 
 <style scoped>
 /* What lies in each lane stands as far under the lead as the pieces of the page stand from each other. */
-.under { --gap: var(--frame-gap); margin-block-start: var(--frame-gap); }
+.under { --gap: var(--frame-gap); }
 </style>

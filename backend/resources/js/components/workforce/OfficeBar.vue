@@ -13,7 +13,7 @@ import SegmentedTabs from '../SegmentedTabs.vue';
 import UiIcon from '../UiIcon.vue';
 import UiSelect from '../UiSelect.vue';
 import { workforce as api } from '../../api/workforce.js';
-import { asWritten, comma, inLocale } from '../../lib/bilingual.js';
+import { asWritten, comma, inLocale, inOneLine } from '../../lib/bilingual.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { VIEWS, leavingAnOffice } from '../../lib/workforce/filters.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -103,6 +103,9 @@ const words = computed(() => {
     return said.length > 0 ? said : [word('everybody')];
 });
 
+/** The hint under the pointer: all that is chosen, and that this is where it is changed. */
+const shown = computed(() => `${inOneLine(words.value, locale.value)}. ${word('change')}`);
+
 const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.${value}`) })));
 </script>
 
@@ -112,7 +115,7 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
       <UiSelect :id="officeId" :disabled="coming" :model-value="keyOf(store.office)" :options="options" @update:model-value="choose" />
     </BarField>
     <BarField v-if="takes.length > 0" :label="word('shownFor')" :for-id="shownId" :coming="coming">
-      <button :id="shownId" type="button" class="office__open" aria-haspopup="dialog" :title="word('change')" @click="narrowing = true">
+      <button :id="shownId" type="button" class="office__open" aria-haspopup="dialog" :title="shown" @click="narrowing = true">
         <span class="office__words"><template v-for="(one, index) in words" :key="index">{{ index > 0 ? comma(locale) : '' }}<bdi>{{ one }}</bdi></template></span>
         <UiIcon class="office__caret" name="down" :size="14" />
       </button>
@@ -130,7 +133,8 @@ const views = computed(() => VIEWS.map((value) => ({ value, label: word(`views.$
 /* All of it stands in the command bar. In a small window it is in the row over the page, and the two ways to see the office stand under that. */
 .office { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-inline: var(--space-4); }
 .office__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); cursor: pointer; }
-.office__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What is chosen goes on in a second line like the name of the office beside it. What is longer than two lines is said by the hint and in the window it opens. */
+.office__words { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: start; line-height: var(--leading-head); text-wrap: balance; }
 .office__caret { flex: none; color: var(--text-3); }
 .office :deep(.choice__hint) { margin-block-end: var(--space-2); }
 @media (min-width: 900px) { .office { padding-inline: 0; } }
