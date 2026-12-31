@@ -293,17 +293,18 @@ void main() {
       final screen = await _open(tester, _meeting);
       int at(String words) => screen.lines.indexWhere((line) => line.contains(words));
 
-      // What is open stands first, then the record in the order it came.
+      // What its reader decides stands under the table, then what is to be done, what is still open, where the sources
+      // differ, and the record in the order it came.
       final order = [
+        at('Order the spring stock'),
+        at('Ask the second supplier for a written'),
         at('Can they deliver before the season?'),
         at('Is the quality the same?'),
+        at('The price alone does not decide it'),
+        at('Two sources give another price'),
         at('We should not depend on one supplier.'),
         at('The signed offer is in the file'),
         at('The second supplier is 4.2% cheaper'),
-        at('The price alone does not decide it'),
-        at('Two sources give another price'),
-        at('Order the spring stock'),
-        at('Ask the second supplier for a written'),
       ];
       expect(order, isNot(contains(-1)));
       expect([...order]..sort(), order);
@@ -341,7 +342,7 @@ void main() {
         expect(screen.says('11:01 to 11:10'), isTrue);
         expect(screen.says('at 11:30'), isTrue);
         expect(screen.says('since 11:40'), isTrue);
-        final invited = screen.lines.lastIndexOf('Faisal Example');
+        final invited = screen.lines.indexOf('Faisal Example');
         expect(screen.lines.sublist(invited, invited + 4).join(' '), contains('Invited'));
         expect(
           screen.lines.sublist(invited, invited + 4).join(' '),
