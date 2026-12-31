@@ -630,10 +630,10 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | r···· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
 | r···· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty |
-| ····· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
-| ····· | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
+| r···· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
+| r···· | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | ····· | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
-| ····· | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
+| r···· | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
 | ····· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
 | ····· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |

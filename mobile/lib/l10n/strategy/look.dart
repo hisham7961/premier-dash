@@ -239,8 +239,10 @@ const Map<String, String> lookEn = {
   'strategy.look.watch.howLists': 'How what you follow stands',
   'strategy.look.watch.use': 'What it reads',
   'strategy.look.watch.usedNow': 'Pages read this month',
-  'strategy.look.watch.expectedOf': 'About {expected} are expected in a month, and {most} are allowed.',
-  'strategy.look.watch.expectedOnly': 'About {expected} are expected in a month. There is no limit of its own.',
+  'strategy.look.watch.expectedOf':
+      'About {expected} are expected in a month, and {most} are allowed.',
+  'strategy.look.watch.expectedOnly':
+      'About {expected} are expected in a month. There is no limit of its own.',
   'strategy.look.watch.expectedAll': 'About {expected} are expected in a month on all lists.',
   'strategy.look.watch.allSeen': 'Nothing here is refused, and no suggestion waits.',
   'strategy.look.watch.rests': 'Not followed now',
@@ -419,7 +421,8 @@ const Map<String, String> lookEn = {
   'strategy.look.coverage.now': 'Now',
   'strategy.look.coverage.allSeen': 'Nothing that is followed is out of reach.',
   'strategy.look.coverage.pick': 'Show only: {what}',
-  'strategy.look.coverage.noneFollowed': 'Nothing is followed yet. What is suggested is looked at once somebody follows it.',
+  'strategy.look.coverage.noneFollowed':
+      'Nothing is followed yet. What is suggested is looked at once somebody follows it.',
   'strategy.look.coverage.subtitle':
       'How much of what you follow is really seen, and what is late, refused or waiting.',
   'strategy.look.coverage.title': 'How it stands',
@@ -864,7 +867,8 @@ const Map<String, String> lookAr = {
   'strategy.look.coverage.now': 'الآن',
   'strategy.look.coverage.allSeen': 'لا شيء مما تتابعه يتعذر الوصول إليه.',
   'strategy.look.coverage.pick': 'عرض هذا فقط: {what}',
-  'strategy.look.coverage.noneFollowed': 'لا شيء يُتابَع بعد. ما اقتُرح يُنظر إليه بعد أن يتابعه أحد.',
+  'strategy.look.coverage.noneFollowed':
+      'لا شيء يُتابَع بعد. ما اقتُرح يُنظر إليه بعد أن يتابعه أحد.',
   'strategy.look.coverage.subtitle': 'كم مما تتابعه يُشاهد فعلاً، وما تأخر أو رُفض أو ينتظر.',
   'strategy.look.coverage.title': 'الوضع الآن',
   'strategy.look.coverage.lead': 'شوهد في موعده {fresh} من {all} عناصر متابَعة',
