@@ -64,6 +64,97 @@
       "page": "^InventoryScreen$",
       "what": "^\"الشركات المعروضة: Cedarline Medical Supplies\" is",
       "why": "The head of the stock carries the mark of the company and its name with the days under the title; the same press opens the choice of companies, and what is heard of it is that name."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"آخر جرد\"$",
+      "after": "^folded$",
+      "why": "Under an item that is opened every place still says when it was last counted, last count and the day, behind what is reserved there and its batches. A day of this year stands without its year."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^# نتيجة$|^نتيجة واحدة$|^\\d+ \"نتيجة\" stands under another name",
+      "why": "How many there are stands at the head of the rows, and in words of what they are: items, balances or batches, not results."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"(كل المستودعات|Cold Store|Main Warehouse)\" \\(button\\)$",
+      "why": "Each warehouse is a shelf on the black piece with what lies on it, and a press on the shelf narrows the rows to it; pressed again it lets all of them in, which is what the button for all warehouses did. Above eight warehouses they are one pick with a sheet."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"الترتيب حسب\" is \"الترتيب حسب: الموجود فعلياً\" now$",
+      "why": "The pick of the order says which order the rows have before it is opened. The choices in it are the same."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\".+ الموجود فعلياً [\\d,.]+ (Units|Kilograms|Dozens|Hours|Box of \\d+) المتاح للاستخدام .+\" (\\(button\\)$|is \")",
+      "why": "An item is a row that opens on its places as before: its name, number, unit and number of places, what is on hand at the end and what is free under it. On hand is said once as the order of the list and not in every row."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"[\\d,.]+ (Units|Kilograms|Dozens|Hours|Box of \\d+) الموجود فعلياً .+ موجود في \\d.+\" is \"الموجود فعلياً\" now$",
+      "after": "^folded$",
+      "why": "What an item comes to in all its places is the head of its open row, with what is on hand, reserved and free under their names. It was read out as one press with every figure in its name."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"(التشغيلات|المتاح للاستخدام|WH\\d [^\"]+)\"",
+      "after": "^folded$",
+      "why": "The places and shelves of an item stand under it as before, each with what lies there, what is reserved and its batches. The walk opened every item at once before and reads the same shelves once now."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"(المتاح للاستخدام|WH\\d (Quality Control|Stock|Returns))\"$",
+      "why": "The shelf stands under its warehouse in the item that is opened, with the same number, and is laid out once. It was counted a second time with the item folded and unfolded."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^مواقع التخزين الداخلية فقط",
+      "why": "What the page counts, internal places alone, and that a warehouse not named has no balance on record, stands behind What is counted at the foot of the shelves, in the server's own sentence."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^(Medora Probiotic 50ct|NordMed Multivitamin Medium)$|^\\S+( KWD)? \"(الموجود فعلياً|المحجوز والمتاح للاستخدام)\"",
+      "after": "^Cold Store$",
+      "why": "The rows of one warehouse come with a press on its shelf, and each says its number on hand at the end, what is reserved and free under its name and what it is worth. They were reached by the button of that warehouse before."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^GET /inventory/balances\\?companies\\[\\]=1&direction=desc&in_stock_only=[01]&page=1&per_page=25&sort=quantity(&warehouse_id=\\d+)?, by a press$",
+      "why": "A press on a shelf narrows the balances to that warehouse, and the choice On hand only lets in what is at nought: the same questions to the same address. The walk pressed that choice over the items and not over the balances."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"(منتج أو رمز أو دفعة)?\" \\(text\\)$",
+      "why": "The search is one pick on the line over the rows, and its field stands in the sheet behind it under the same name: product, code or batch."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\"[\\d,.]+ (Units|Kilograms|Dozens|Hours|Box of \\d+) الموجود فعلياً .+ موجود .*\" (\\(button\\)$|is \"الموجود فعلياً\" now$)",
+      "after": "^folded$",
+      "why": "The open head of an item was one press with all its figures read out in its name. They are figures of the open row now, each under its own name, and the press that folds it again is the row of the item itself."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d+ \"(الموجود فعلياً|المحجوز|المحجوز والمتاح للاستخدام|المواضع|Units|Hours|WH\\d|موجود في من أصل مستودعات مسجَّلة[^\"]*)\"$",
+      "why": "The number of an item stands at the end of its row and once more in the row when it is opened. Folded and open it was laid out three times before, with its unit, in its own press and over its places, so the count is lower and no number is gone."
+    },
+    {
+      "page": "^StockScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"في هذه الدفعة\"$",
+      "after": "^الدفعات$",
+      "why": "The day a batch expires stands in the quiet line of its row behind the number of the batch, without the year where it is this one, and how many days ago or from now that is stands at its end."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "^# من # منتجاً مراقَب$|^0 \"من منتجاً مراقَب\"$|^\\d+ \"من منتجاً مراقَب\" stands under another name",
+      "why": "That nothing is watched is a piece of its own now: no minimum, with the number of products that have none and what that means, that they are not shown as safe. It was one line, 0 of 66 products watched."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "^3 \"قارب الانتهاء\" is 2 now$",
+      "why": "The batch that is past its day already is counted on the lime, already expired, and not among those that are near it. Three were two that are near and the one that is over."
     }
   ]
 }

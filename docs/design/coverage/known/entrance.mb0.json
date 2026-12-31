@@ -24,6 +24,11 @@
       "page": "^UpdateScreen$",
       "what": "^(App .*, server .*|التطبيق .*، والخادم .*)$",
       "why": "Each of the two numbers stands on a piece of its own, named for the app and for the server, with the older one marked."
+    },
+    {
+      "page": "^(SalesScreen|InventoryScreen)$",
+      "what": "^\"(المساعد|(الرئيسية|المبيعات|المالية|المخزون|المزيد) علامة التبويب \\d من 5)\" \\(button\\)$",
+      "why": "On a tablet the five places of the app and the assistant stand in the black bar at the side, with the one that is open on the lime, and stay there on every page. They stood at the foot of each page before and were read out as part of it."
     }
   ],
   "renamed": [

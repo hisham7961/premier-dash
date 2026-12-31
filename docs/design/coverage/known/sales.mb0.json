@@ -38,7 +38,7 @@
     {
       "page": "^SalesScreen$",
       "what": "^(نوفمبر|ديسمبر|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)$",
-      "why": "When sales happen is drawn as a month under its weekdays, each column headed by the short name of its day, and a day that is touched is read with its date. The full names of the days and months were the labels at the edges of the old grid."
+      "why": "When sales happen is drawn as a month under its weekdays, each column headed by its day, and the drawing is read out as one table of its days, where every day has its date. The names stood alone at the edges of the old grid, and were read out one by one."
     },
     {
       "page": "^SalesScreen$",
@@ -76,6 +76,27 @@
       "page": "^OrdersScreen$",
       "what": "^GET /orders/\\d+\\?companies\\[\\]=1, by a press$|^the link to /RecordDetailScreen was called \"S\\d+ ",
       "why": "An order opens from its row as before. The first row that can be pressed on this page is the order that has waited longest to be invoiced, named by its customer and its day, and the walk opens that one instead of the newest."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\d{1,2}(\\.\\d+)? \"[^\"]+\" stands under another name: \"(ما الذي يحرّكها|Crescent Electrolyte Mix Caps|لطيفة السالم)\"$|^84194\\.293 \"Vitalis Surgical Mask 100ct\" stands under another name|^(30|77) \"[^\"]+\" stands under another name",
+      "after": "^(المنتج|عدد الطلبات|الأدنى أولاً|5)$",
+      "why": "The place of a row in the ranking stands before its name as before and is read with the row it opens; the tour counts it under the heading of the ranking now. That the whole period is ranked before the list is cut, and how many of how many are shown, stands under the rows."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^10 \"العدد\" stands under another name",
+      "why": "Ten, the length of the ranking, is said under its rows, showing 10 of 77, and is chosen in the sheet of its order beside the four other lengths."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(31 \"الخميس\"|10 \"Orion Saline Spray Paediatric\"|3 \"جديد\"|9 \"AlNahda Polyclinic\")$",
+      "why": "The number of a row is read with the row and that of a day with its table, once each. They were counted again in the names beside them before."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\*-12-(08|16|24) \"المسار\"$",
+      "why": "The line of days says other days at its foot, as many as its width holds, and today. Every day is read under the finger and in the table behind the sign beside the drawing."
     }
   ]
 }

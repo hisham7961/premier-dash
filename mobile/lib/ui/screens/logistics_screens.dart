@@ -1444,6 +1444,9 @@ class _StockScreenState extends State<StockScreen> {
       itemBuilder: (context, row) {
         final reserved = Decimal.tryParse(row.reserved);
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+        // Where this reader may see what the stock is worth, a row whose worth is not known says so; where they may
+        // not, it is said once over the rows.
+        final isUnvalued = row.value == null && _counted?['valuation_visible'] != false;
 
         return EntryRow(
           name: row.product,
@@ -1454,7 +1457,7 @@ class _StockScreenState extends State<StockScreen> {
             if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
           ]),
           figureText: ItemPlaces.quantity(formats, row.quantity),
-          beneath: row.value == null && (reserved?.isZero ?? true)
+          beneath: row.value == null && !isUnvalued && (reserved?.isZero ?? true)
               ? null
               : Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -1475,7 +1478,9 @@ class _StockScreenState extends State<StockScreen> {
                         currency: row.valueCurrency,
                         decimals: moneyDecimals([row.valueCurrencyDecimals]),
                         style: quiet,
-                      ),
+                      )
+                    else if (isUnvalued)
+                      Text(strings('stock.valueHidden'), style: quiet),
                   ],
                 ),
         );
