@@ -9248,6 +9248,7 @@ const Map<String, String> _en = {
   'suppliers.title': 'Suppliers',
   'suppliers.empty': 'No supplier was ordered from in this period.',
   'suppliers.searchPlaceholder': 'Search by name, email, phone or tax number',
+  'suppliers.scopeTitle': 'Only those ordered from',
   'suppliers.scopeNote': 'Suppliers with confirmed purchase orders in this period. Widen the dates to see dormant ones.',
   'suppliers.committedNote':
       'Committed is the value of confirmed purchase orders, not money spent.',
@@ -25413,6 +25414,7 @@ const Map<String, String> _ar = {
   'suppliers.title': 'الموردون',
   'suppliers.empty': 'لم يتم الشراء من أي مورد في هذه الفترة.',
   'suppliers.searchPlaceholder': 'ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي',
+  'suppliers.scopeTitle': 'المتعامَل معهم فقط',
   'suppliers.scopeNote':
       'الموردون الذين لديهم أوامر شراء مؤكدة في هذه الفترة. وسّع نطاق التاريخ لعرض غير النشطين.',
   'suppliers.committedNote': 'المرتبط به هو قيمة أوامر الشراء المؤكدة، وليس مبالغ مصروفة.',
