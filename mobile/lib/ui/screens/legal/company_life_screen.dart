@@ -7,10 +7,12 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -21,6 +23,7 @@ import 'company_pieces.dart';
 import 'company_words.dart';
 import 'decision_acts.dart' show writeAndOpen;
 import 'decision_screen.dart';
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
 
 /// `meta` holds the work that could be opened, and `passed` the whole answer about takeovers.
@@ -76,43 +79,60 @@ class CompanyLifeScreen extends StatelessWidget {
         final requests = rowsOf(read.life['bank_openings']);
         Future<void> written() => Future.wait([SectionedPage.refresh(context), ?onWritten?.call()]);
 
+        final open = [
+          for (final one in cases)
+            if (one['state'] == 'open') one,
+        ];
+        final closed = [
+          for (final one in cases)
+            if (one['state'] != 'open') one,
+        ];
+        final passed = isPlanned ? null : _passed(context, forms, read.passed, written);
+
         return [
+          // The work that is open leads, with the step it waits at. Without any, what happened to it does.
+          if (open.isNotEmpty) ...[
+            CaseLead(forms, open.first, requests: requests, onWritten: written),
+            for (final one in open.skip(1))
+              CasePanel(forms, one, requests: requests, onWritten: written),
+          ],
           if (mapOrNull(read.life['formation']) case final formation?)
             _Forming(forms, formation, mapOf(read.meta['note']), onWritten: written),
-          for (final one in cases)
-            if (one['state'] == 'open')
-              CasePanel(forms, one, requests: requests, onWritten: written),
           if (plan != null && isPlanned) _Start(forms, plan, onWritten: written),
           // What a closing waits for is worth reading only while somebody is closing the company.
           if (isClosing && inTheWay.isNotEmpty)
-            Panel(
+            RowPanel(
               title: strings('legal.lifecycle.inTheWay'),
-              note: strings('legal.lifecycle.inTheWayBody'),
-              rows: [
+              about: strings('legal.lifecycle.inTheWayBody'),
+              children: [
                 for (final one in inTheWay)
-                  PanelRow(
-                    children: [
-                      FigureRow(
-                        start: Text(
-                          isolated(nameOf(strings, one['kind_name']) ?? ''),
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        end: Text(isolated('${one['number'] ?? ''}')),
-                      ),
-                    ],
+                  EntryRow(
+                    name: isolated(nameOf(strings, one['kind_name']) ?? ''),
+                    about: isolated('${one['number'] ?? ''}').ifAny,
                   ),
               ],
             ),
-          _Timeline(desk, read.timeline, onWritten: written),
-          // What was corrected is the company's own business, and is not shown to who advises it.
-          if (!desk.auth.fromOutside) ChangesPanel(desk, onWritten: written),
-          if (!isPlanned) _Passed(forms, read.passed, onWritten: written),
-          for (final one in cases)
-            if (one['state'] != 'open')
-              CasePanel(forms, one, requests: requests, onWritten: written),
-          // Few companies are ever closed, so the way to start on it comes last.
-          if (plan != null && !isPlanned)
-            _Start(forms, plan, note: mapOf(read.meta['note']), onWritten: written),
+          _Timeline(desk, read.timeline, leads: open.isEmpty, onWritten: written),
+          if (passed != null && !passed.isBare) passed,
+          for (final one in closed) CasePanel(forms, one, requests: requests, onWritten: written),
+          RowPanel(
+            children: [
+              // What was corrected is the company's own business, and is not shown to who advises it.
+              if (!desk.auth.fromOutside)
+                FoldRow(
+                  name: strings('legal.changes.title'),
+                  within: (context) => ChangesPanel(desk, onWritten: written),
+                ),
+              if (passed != null && passed.isBare) passed.line(),
+              // Few companies are ever closed, so the way to start on it comes last.
+              if (plan != null && !isPlanned)
+                FoldRow(
+                  name: nameOf(strings, plan) ?? '',
+                  within: (context) =>
+                      _StartWork(forms, plan, note: mapOf(read.meta['note']), onWritten: written),
+                ),
+            ],
+          ),
         ];
       },
     );
@@ -121,11 +141,26 @@ class CompanyLifeScreen extends StatelessWidget {
 
 /// Work that nobody has started on yet, and the way to start.
 class _Start extends StatelessWidget {
-  const _Start(this.forms, this.plan, {required this.onWritten, this.note = const {}});
+  const _Start(this.forms, this.plan, {required this.onWritten});
 
   final RecordForms forms;
 
   /// A row of `plans`: the kind of work, and the steps it can take.
+  final Json plan;
+  final Future<void> Function() onWritten;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    title: nameOf(Strings.of(context), plan) ?? '',
+    child: _StartWork(forms, plan, onWritten: onWritten),
+  );
+}
+
+/// What such work is, and the act that opens it.
+class _StartWork extends StatelessWidget {
+  const _StartWork(this.forms, this.plan, {required this.onWritten, this.note = const {}});
+
+  final RecordForms forms;
   final Json plan;
   final Json note;
   final Future<void> Function() onWritten;
@@ -134,23 +169,19 @@ class _Start extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Panel(
-      title: nameOf(strings, plan) ?? '',
-      rows: [
-        PanelRow(
-          children: [
-            ProseText(
-              [
-                strings('legal.lifecycle.open.${plan['kind']}'),
-                textIn(strings, note),
-              ].join(' ').trim(),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        ProseText(
+          [strings('legal.lifecycle.open.${plan['kind']}'), textIn(strings, note)].join(' ').trim(),
+          style: context.type.bodyMedium,
         ),
+        ActRow([
+          RecordAct(strings('legal.lifecycle.open.action'), () => forms.openWork(context, plan)),
+        ], done: (_) => onWritten()),
+        const SizedBox(height: Space.one),
       ],
-      foot: ActRow([
-        RecordAct(strings('legal.lifecycle.open.action'), () => forms.openWork(context, plan)),
-      ], done: (_) => onWritten()),
     );
   }
 }
@@ -183,28 +214,31 @@ class _Forming extends StatelessWidget {
       _ => null,
     };
 
-    return Panel(
+    return Tile(
       title: strings('legal.lifecycle.formation'),
-      note: textIn(strings, note),
-      rows: [
-        PanelRow(
+      about: textIn(strings, note),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
             if (formation['ready'] == true)
-              ProseText(strings('legal.lifecycle.readyToRegister'))
+              ProseText(strings('legal.lifecycle.readyToRegister'), style: context.type.bodyLarge)
             else
-              for (final reason in rowsOf(formation['reasons'])) ProseText(textIn(strings, reason)),
+              for (final reason in rowsOf(formation['reasons']))
+                ProseText(textIn(strings, reason), style: context.type.bodyLarge),
             if (decision != null && forms.desk.auth.opensPage('legal.decision'))
-              LinkText(
+              WordLink.on(
                 strings('legal.decision.open'),
-                onTap: () => openPage<void>(
+                onPressed: () => openPage<void>(
                   context,
                   DecisionScreen(desk: forms.desk, id: idOf(decision['id']), onWritten: onWritten),
                 ),
               ),
+            if (act != null && forms.desk.mayWrite) ActRow([act], done: (_) => onWritten()),
           ],
         ),
-      ],
-      foot: act == null || !forms.desk.mayWrite ? null : ActRow([act], done: (_) => onWritten()),
+      ),
     );
   }
 }
@@ -321,51 +355,226 @@ class CasePanel extends StatelessWidget {
     ];
   }
 
+  /// How far it came, a stretch a step.
+  Widget way() => InHue(
+    (hues) => hues.sky,
+    child: Builder(
+      builder: (context) => WayMarks([
+        for (final stage in rowsOf(one['stages']))
+          stage['is_settled'] == true
+              ? 'done'
+              : _isOpen && stage['id'] == one['next']
+              ? 'now'
+              : 'open',
+      ]),
+    ),
+  );
+
+  /// Its steps, each a row that opens on what shows that it was done and what may be done about it.
+  List<Widget> steps(BuildContext context, {bool leavesNext = false}) {
+    final strings = Strings.of(context);
+
+    return [
+      for (final stage in rowsOf(one['stages']))
+        RecordFold(
+          _step(strings, stage),
+          acts: [
+            if (forms.desk.mayWrite)
+              for (final act in _acts(context, strings, stage))
+                // The step it waits at is settled where it is named, over the steps.
+                if (!(leavesNext && act.primary && stage['id'] == one['next'])) act,
+          ],
+          onWritten: onWritten,
+        ),
+    ];
+  }
+
+  Widget? giveUp(BuildContext context) => forms.desk.mayWrite && _isOpen
+      ? ActRow([
+          RecordAct(
+            Strings.of(context)('legal.lifecycle.giveUp'),
+            () => forms.giveUpWork(context, one),
+            quiet: true,
+          ),
+        ], done: (_) => onWritten())
+      : null;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final mayWrite = forms.desk.mayWrite;
-    final stages = rowsOf(one['stages']);
     final closed = dayIn(strings, one['closed_on']);
     final note = (one['closing_note'] ?? one['note']) as String?;
 
-    return Panel(
+    return RowPanel(
       title: nameOf(strings, one) ?? '',
-      note: together(strings, [
-        strings('legal.lifecycle.stepsDone', {'n': one['finished'], 'all': stages.length}),
+      about: together(strings, [
+        strings('legal.lifecycle.stepsDone', {
+          'n': one['finished'],
+          'all': rowsOf(one['stages']).length,
+        }),
         strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])}),
         if (closed != null) '${nameOf(strings, one['state_name'])} $closed',
       ]),
-      rows: [
-        if (note != null)
-          PanelRow(children: [Text(isolated(note), style: Theme.of(context).textTheme.bodyMedium)]),
-        for (final stage in stages)
-          RecordFold(
-            _step(strings, stage),
-            acts: mayWrite ? _acts(context, strings, stage) : const [],
-            onWritten: onWritten,
-          ),
+      foot: giveUp(context),
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.three),
+          child: way(),
+        ),
+        if (note != null) Text(isolated(note), style: context.type.bodyMedium),
+        ...steps(context),
       ],
-      foot: mayWrite && _isOpen
-          ? ActRow([
-              RecordAct(
-                strings('legal.lifecycle.giveUp'),
-                () => forms.giveUpWork(context, one),
-                quiet: true,
-              ),
-            ], done: (_) => onWritten())
-          : null,
     );
   }
 }
 
-/// What happened to a company, the latest first. Nothing on it is ever taken off, and what was
-/// withdrawn says so.
+/// The work that is open: how far it came, and gripping into it the step it waits at, with whoever has it and the act that
+/// settles it. A step that is late stands on coral.
+class CaseLead extends StatelessWidget {
+  const CaseLead(
+    this.forms,
+    this.one, {
+    super.key,
+    required this.requests,
+    required this.onWritten,
+  });
+
+  final RecordForms forms;
+  final Json one;
+  final List<Json> requests;
+  final Future<void> Function() onWritten;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final panel = CasePanel(forms, one, requests: requests, onWritten: onWritten);
+    final next = rowsOf(one['stages']).where((stage) => stage['id'] == one['next']).firstOrNull;
+    Widget lead([Cuts? grip]) => _lead(panel, grip);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (next != null && Gripping.isFor(context))
+          Gripping(above: lead, below: (grip) => _next(panel, next, grip))
+        else ...[
+          lead(),
+          if (next != null) _next(panel, next),
+        ],
+        RowPanel(
+          title: strings('legal.lifecycle.steps'),
+          foot: panel.giveUp(context),
+          children: panel.steps(context, leavesNext: true),
+        ),
+      ],
+    );
+  }
+
+  Widget _lead(CasePanel panel, [Cuts? grip]) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final formats = formatsOf(context);
+        final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text3);
+        final foot = [
+          strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])}),
+          if (one['note'] case final String note) isolated(note),
+        ].join('\n');
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Headline(nameOf(strings, one) ?? ''),
+            const SizedBox(height: Space.three),
+            Text(strings('legal.lifecycle.stepsFinished'), style: quiet),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: formats.count((one['finished'] as num?) ?? 0),
+                    style: FigureSize.hero.style(context),
+                  ),
+                  TextSpan(
+                    text:
+                        '  ${strings('legal.lifecycle.ofSteps', {'all': formats.count(rowsOf(one['stages']).length)})}',
+                    style: quiet,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.three),
+            panel.way(),
+            const SizedBox(height: Space.three),
+            FractionallySizedBox(
+              widthFactor: grip == null ? 1 : 0.46,
+              alignment: AlignmentDirectional.centerStart,
+              child: ProseText(foot, style: context.type.bodySmall),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _next(CasePanel panel, Json next, [Cuts? grip]) {
+    final late = mapOf(next['task'])['is_late'] == true;
+    final acts = forms.desk.mayWrite;
+
+    return Tile(
+      rank: !late && acts ? Rank.signal : Rank.usual,
+      block: late
+          ? (hues) => hues.coral
+          : acts
+          ? null
+          : (hues) => hues.sky,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final strings = Strings.of(context);
+          final step = CasePanel._step(strings, next);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              BesideGrip(
+                grip,
+                child: Headline(
+                  late ? strings('legal.lifecycle.late') : strings('legal.folder.nextStep'),
+                ),
+              ),
+              Text(
+                isolated(step.name),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.3),
+              ),
+              if (step.about case final about?) ProseText(about, style: context.type.bodyMedium),
+              if (acts)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.two),
+                  child: ActRow([
+                    for (final act in panel._acts(context, strings, next))
+                      if (act.primary) act,
+                  ], done: (_) => onWritten()),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// What happened to a company, the latest first. Nothing on it is ever taken off, and what was withdrawn says so.
+///
+/// Where nothing is open it leads: what happened last, over every day on which something did.
 class _Timeline extends StatefulWidget {
-  const _Timeline(this.desk, this.timeline, {required this.onWritten});
+  const _Timeline(this.desk, this.timeline, {required this.onWritten, required this.leads});
 
   final CompanyDesk desk;
   final Json timeline;
+  final bool leads;
   final Future<void> Function() onWritten;
 
   @override
@@ -381,178 +590,265 @@ class _TimelineState extends State<_Timeline> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     final data = mapOf(widget.timeline['data']);
-    final meta = mapOf(widget.timeline['meta']);
-    final events = [...rowsOf(data['events']), ...rowsOf(data['undated'])];
-    final (shown, total) = (meta['shown'] as num? ?? 0, meta['total'] as num? ?? 0);
+    final dated = rowsOf(data['events']);
+    final events = [...dated, ...rowsOf(data['undated'])];
+    final leads = widget.leads && dated.isNotEmpty;
+    if (!leads) return _list(context, strings, events);
 
-    return Panel(
-      title: strings('legal.timeline.title'),
-      rows: [
-        if (events.isEmpty) SaidInstead(strings('legal.timeline.none')),
-        for (final event in _all ? events : events.take(_first)) _event(context, event),
-        if (saidOf(strings, meta['taxes_withheld_because']) case final why?)
-          SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
-        if (_all && total > shown)
-          SaidInstead(
-            strings('legal.timeline.cut', {
-              'shown': formats.count(shown),
-              'total': formats.count(total),
-            }),
-          ),
-      ],
-      foot: !_all && events.length > _first
-          ? Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 44),
-                  padding: EdgeInsets.zero,
-                ),
-                onPressed: () => setState(() => _all = true),
-                child: Text(strings.plural('legal.timeline.more', events.length - _first)),
+    return Gripping.isFor(context) && events.length > 1
+        ? Gripping(
+            above: (grip) => _last(dated, grip),
+            below: (grip) => _list(context, strings, events, grip: grip, isLed: true),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              _last(dated),
+              if (events.length > 1) _list(context, strings, events, isLed: true),
+            ],
+          );
+  }
+
+  Widget _last(List<Json> dated, [Cuts? grip]) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final last = dated.first;
+        final days = [for (final event in dated) ?DateTime.tryParse('${event['on']}')]..sort();
+        final formed = DateTime.tryParse('${widget.desk.company['formation_date']}');
+        final from = formed != null && formed.isBefore(days.first) ? formed : days.first;
+        final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text3);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(dayIn(strings, last['on']) ?? '', style: quiet),
+            const SizedBox(height: Space.one),
+            Text(
+              isolated(_title(strings, last) ?? nameOf(strings, last) ?? ''),
+              style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.five, height: 1.25),
+            ),
+            if (_title(strings, last) != null) Text(nameOf(strings, last) ?? '', style: quiet),
+            if (_event(strings, last).state case final state?)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: state,
               ),
-            )
-          : null,
+            const SizedBox(height: Space.five),
+            LifeLine(
+              from: from,
+              to: Formats.toBusiness(DateTime.now()),
+              happened: days,
+              starts: dayIn(strings, isoDay(from))!,
+              ends: strings('legal.shared.today'),
+            ),
+            if (_goesTo(last) case final go?) ...[
+              const SizedBox(height: Space.two),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(strings('legal.decision.open'), onPressed: go),
+              ),
+            ] else if (grip != null)
+              const SizedBox(height: 48),
+          ],
+        );
+      },
+    ),
+  );
+
+  Widget _list(
+    BuildContext context,
+    Strings strings,
+    List<Json> events, {
+    Cuts? grip,
+    bool isLed = false,
+  }) {
+    final formats = formatsOf(context);
+    final meta = mapOf(widget.timeline['meta']);
+    final (shown, total) = (meta['shown'] as num? ?? 0, meta['total'] as num? ?? 0);
+    // What the lead says in full is not said again. A changed particular stays, because its line opens on what it was.
+    final some = isLed && events.first['change'] == null ? events.skip(1).toList() : events;
+    final few = isLed ? _first - 1 : _first;
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          BesideGrip(grip, child: Headline(strings('legal.timeline.title'))),
+          if (some.isEmpty)
+            SaidInstead(strings('legal.timeline.none'))
+          else
+            TimeLine([for (final event in _all ? some : some.take(few)) _event(strings, event)]),
+          if (saidOf(strings, meta['taxes_withheld_because']) case final why?)
+            SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
+          if (_all && total > shown)
+            SaidInstead(
+              strings('legal.timeline.cut', {
+                'shown': formats.count(shown),
+                'total': formats.count(total),
+              }),
+            ),
+          if (!_all && some.length > few)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                strings.plural('legal.timeline.more', some.length - few),
+                onPressed: () => setState(() => _all = true),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _event(BuildContext context, Json event) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final formats = formatsOf(context);
+  static String? _title(Strings strings, Json event) =>
+      event['masked'] == true || event['withheld'] == true
+      ? strings('legal.shared.withheld')
+      : inLanguage(strings, event['title'], event['title_ar']);
+
+  /// The decision it is, or that it came of.
+  VoidCallback? _goesTo(Json event) {
     final about = mapOf(event['about']);
     final act = about['type'] == 'act' ? about['id'] : event['act_id'];
-    final withheld = event['masked'] == true || event['withheld'] == true;
-    final title = withheld
-        ? strings('legal.shared.withheld')
-        : inLanguage(strings, event['title'], event['title_ar']);
-    final over = const {'withdrawn', 'superseded'}.contains(event['record_state']);
+
+    return act == null || !widget.desk.auth.opensPage('legal.decision')
+        ? null
+        : () => openPage<void>(
+            context,
+            DecisionScreen(desk: widget.desk, id: idOf(act), onWritten: widget.onWritten),
+          );
+  }
+
+  Happening _event(Strings strings, Json event) {
+    final day = dayIn(strings, event['on']) ?? strings('legal.timeline.noDate');
+    final name = nameOf(strings, event) ?? '';
 
     // A particular that was changed opens on what it says now and what it said before.
     if (mapOrNull(event['change']) case final change?) {
       final row = changeRow(strings, change);
 
-      return RecordFold(
-        RecordRow(
-          record: change,
-          name: nameOf(strings, event) ?? '',
-          aside: dayIn(strings, event['on']),
-          standing: row.standing,
-          about: formats.list([
-            for (final field in rowsOf(event['fields'])) isolated(nameOf(strings, field) ?? ''),
-          ]),
-          lines: row.lines,
+      return Happening(
+        day,
+        name,
+        state: RecordFold.stateOf(row.standing),
+        about: formatsOf(context).list([
+          for (final field in rowsOf(event['fields'])) isolated(nameOf(strings, field) ?? ''),
+        ]),
+        onOpen: () => openSheet<void>(
+          context,
+          title: name,
+          about: day,
+          builder: (sheet) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Pairs([
+                for (final line in row.lines)
+                  if (line.value case final value? when value.isNotEmpty)
+                    (line.label, isolated(value)),
+              ]),
+              ActRow(
+                waysFrom(context, widget.desk, change, onWritten: widget.onWritten),
+                done: (_) => widget.onWritten(),
+              ),
+            ],
+          ),
         ),
-        acts: waysFrom(context, widget.desk, change, onWritten: widget.onWritten),
       );
     }
 
-    return PanelRow(
-      onTap: act == null || !widget.desk.auth.opensPage('legal.decision')
-          ? null
-          : () => openPage<void>(
-              context,
-              DecisionScreen(desk: widget.desk, id: idOf(act), onWritten: widget.onWritten),
-            ),
-      children: [
-        FigureRow(
-          start: Text(nameOf(strings, event) ?? '', style: theme.textTheme.bodyMedium),
-          end: Text(
-            dayIn(strings, event['on']) ?? strings('legal.timeline.noDate'),
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
-        if (title != null) Text(isolated(title), style: theme.textTheme.titleSmall),
-        if (over)
-          Text(
-            strings('legal.governance.state.${event['record_state']}'),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
+    final title = _title(strings, event);
+    final isOver = const {'withdrawn', 'superseded'}.contains(event['record_state']);
+
+    return Happening(
+      day,
+      title == null ? name : isolated(title),
+      about: title == null ? null : name,
+      state: isOver
+          ? NewsMark(strings('legal.governance.state.${event['record_state']}'), news: News.calm)
+          : null,
+      onOpen: _goesTo(event),
     );
   }
 }
 
-/// Whose business passed to whom. Each company keeps its own record.
-class _Passed extends StatelessWidget {
-  const _Passed(this.forms, this.passed, {required this.onWritten});
+/// Whose business passed to whom. Each company keeps its own record. [passed] is the answer of
+/// `/legal/entities/{id}/successions`.
+RecordPanel _passed(
+  BuildContext context,
+  RecordForms forms,
+  Json passed,
+  Future<void> Function() onWritten,
+) {
+  final strings = Strings.of(context);
+  final rows = rowsOf(passed['data']);
+  final mayWrite = forms.desk.mayWrite;
 
-  final RecordForms forms;
-
-  /// The answer of `/legal/entities/{id}/successions`.
-  final Json passed;
-  final Future<void> Function() onWritten;
-
-  static RecordRow _row(Strings strings, Json row) {
-    final paid = mapOrNull(row['consideration']);
-    final decision = mapOrNull(row['decision']);
-
-    return RecordRow(
-      record: row,
-      name: row['withheld'] == true
-          ? strings('legal.succession.companyWithheld')
-          : nameOf(strings, row['company']) ?? '',
-      about: strings('legal.succession.was.${row['side']}', {
-        'on': dayIn(strings, row['effective_on']),
-      }),
-      standing: (label: nameOf(strings, row['structure']) ?? '', mark: Mark.none),
-      lines: [
-        (label: strings('legal.succession.effect'), value: textIn(strings, row['effect'])),
-        (
-          label: strings('legal.record.decision'),
-          value: decision == null ? null : decisionTitle(strings, decision),
+  return RecordPanel(
+    title: strings('legal.succession.title'),
+    note: rows.isEmpty ? null : strings('legal.succession.body'),
+    rows: [
+      for (final row in rows)
+        if (row['withdrawn_at'] == null) _succession(strings, row),
+    ],
+    earlier: [
+      for (final row in rows)
+        if (row['withdrawn_at'] != null) _succession(strings, row),
+    ],
+    empty: strings('legal.succession.none'),
+    onWritten: onWritten,
+    acts: (row) => [
+      if (mayWrite)
+        RecordAct(
+          strings('legal.record.never.action'),
+          () => forms.takeBackSuccession(context, row.record),
+          quiet: true,
         ),
-        (
-          label: strings('legal.succession.consideration'),
-          value: amountText(paid?['amount'], paid?['currency']),
-        ),
-        (
-          label: strings('legal.succession.conditions'),
-          value: together(strings, [
-            for (final condition in listOf(row['conditions'])) '$condition',
-          ]),
-        ),
-        (label: strings('legal.record.whyOver'), value: row['withdrawal_reason'] as String?),
-      ],
-    );
-  }
+    ],
+    // Both are companies on this platform, so there is nothing to choose where this is the only one.
+    foot: mayWrite && forms.desk.companies.length > 1
+        ? RecordAct(
+            strings('legal.succession.add'),
+            () => forms.succeed(context, rowsOf(mapOf(passed['meta'])['structures'])),
+          )
+        : null,
+  );
+}
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final rows = rowsOf(passed['data']);
-    final mayWrite = forms.desk.mayWrite;
+RecordRow _succession(Strings strings, Json row) {
+  final paid = mapOrNull(row['consideration']);
+  final decision = mapOrNull(row['decision']);
 
-    return RecordPanel(
-      title: strings('legal.succession.title'),
-      note: strings('legal.succession.body'),
-      rows: [
-        for (final row in rows)
-          if (row['withdrawn_at'] == null) _row(strings, row),
-      ],
-      earlier: [
-        for (final row in rows)
-          if (row['withdrawn_at'] != null) _row(strings, row),
-      ],
-      empty: strings('legal.succession.none'),
-      onWritten: onWritten,
-      acts: (row) => [
-        if (mayWrite)
-          RecordAct(
-            strings('legal.record.never.action'),
-            () => forms.takeBackSuccession(context, row.record),
-            quiet: true,
-          ),
-      ],
-      // Both are companies on this platform, so there is nothing to choose where this is the only one.
-      foot: mayWrite && forms.desk.companies.length > 1
-          ? RecordAct(
-              strings('legal.succession.add'),
-              () => forms.succeed(context, rowsOf(mapOf(passed['meta'])['structures'])),
-            )
-          : null,
-    );
-  }
+  return RecordRow(
+    record: row,
+    name: row['withheld'] == true
+        ? strings('legal.succession.companyWithheld')
+        : nameOf(strings, row['company']) ?? '',
+    about: strings('legal.succession.was.${row['side']}', {
+      'on': dayIn(strings, row['effective_on']),
+    }),
+    standing: (label: nameOf(strings, row['structure']) ?? '', mark: Mark.none),
+    lines: [
+      (label: strings('legal.succession.effect'), value: textIn(strings, row['effect'])),
+      (
+        label: strings('legal.record.decision'),
+        value: decision == null ? null : decisionTitle(strings, decision),
+      ),
+      (
+        label: strings('legal.succession.consideration'),
+        value: amountText(paid?['amount'], paid?['currency']),
+      ),
+      (
+        label: strings('legal.succession.conditions'),
+        value: together(strings, [for (final condition in listOf(row['conditions'])) '$condition']),
+      ),
+      (label: strings('legal.record.whyOver'), value: row['withdrawal_reason'] as String?),
+    ],
+  );
 }

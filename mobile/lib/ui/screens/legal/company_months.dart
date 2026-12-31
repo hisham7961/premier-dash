@@ -10,12 +10,14 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
+import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/legal_scope.dart' show isNotOnOdoo, readsOwnEntries;
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -214,8 +216,9 @@ class _MonthsPanelState extends State<MonthsPanel> {
   }
 }
 
-/// One month: each entry somebody typed, the lines that came in files, and what can still be done.
-class MonthScreen extends StatelessWidget {
+/// One month: what came in and went out, who speaks for it, each entry somebody typed and the lines that
+/// came in files. The months beside it are one press away.
+class MonthScreen extends StatefulWidget {
   const MonthScreen({super.key, required this.desk, required this.month, required this.onWritten});
 
   final CompanyDesk desk;
@@ -224,7 +227,17 @@ class MonthScreen extends StatelessWidget {
   final String month;
   final Future<void> Function() onWritten;
 
+  @override
+  State<MonthScreen> createState() => _MonthScreenState();
+}
+
+class _MonthScreenState extends State<MonthScreen> {
+  late String _month = widget.month;
+
+  CompanyDesk get desk => widget.desk;
+
   Future<(Json, Json)> _load() async {
+    final month = _month;
     final year = await desk.record.bookMonths(year: int.parse(month.substring(0, 4)));
     // Its entries are asked for by whoever may read them. The rest of the page stands without them.
     final isClosed = mapOf(year['meta'])['why_no_entries'] != null;
@@ -235,8 +248,10 @@ class MonthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final month = _month;
 
     return CompanyPage<(Json, Json)>(
+      key: ValueKey(month),
       desk: desk,
       title: strings('legal.books.months.title'),
       load: _load,
@@ -254,27 +269,79 @@ class MonthScreen extends StatelessWidget {
             .firstOrNull;
         final (entries, lines) = (rowsOf(booked['entries']), rowsOf(booked['lines']));
         Future<void> written(Object _) =>
-            Future.wait([SectionedPage.refresh(context), onWritten()]);
+            Future.wait([SectionedPage.refresh(context), widget.onWritten()]);
+        final names = [for (final one in months) '${one['month']}']..sort();
+        final closed = _closed(strings, meta);
+
+        final acts = [
+          if (_mayType(meta) && state != 'quiet')
+            RecordAct.asking(
+              strings('legal.books.entry.add'),
+              () => EntrySheet(desk: desk, meta: meta, month: month),
+              primary: state == 'unknown',
+            ),
+          if (_mayType(meta) && state == 'unknown')
+            _sayQuiet(context, desk, [
+              for (final one in months.reversed)
+                if (one['state'] == 'unknown')
+                  ('${one['month']}', _monthName(context, one['month']), null),
+            ], from: month),
+        ];
+        final waits = state == 'unknown' && acts.isNotEmpty;
+        Widget lead(Cuts? grip) => _MonthLead(
+          here,
+          name: _monthName(context, month),
+          says: _came(strings, here),
+          names: names,
+          month: month,
+          onGo: (to) => setState(() => _month = to),
+          grip: grip,
+        );
+        Widget? beside(Cuts? grip) => switch (state) {
+          'quiet' when quiet != null => _Quiet(
+            quiet,
+            grip: grip,
+            act: _mayApprove(meta) ? _takeBack(strings, desk, quiet) : null,
+            done: written,
+          ),
+          'unknown' || 'running' => Tile(
+            rank: waits ? Rank.signal : Rank.usual,
+            grip: grip,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  BesideGrip(grip, child: Headline(nameOf(strings, here['state_name']) ?? state)),
+                  Text(
+                    strings('legal.books.months.why.$state'),
+                    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                  ),
+                  if (acts.isNotEmpty) ActRow(acts, done: written),
+                ],
+              ),
+            ),
+          ),
+          _ => null,
+        };
+        final hasBeside =
+            state == 'unknown' || state == 'running' || (state == 'quiet' && quiet != null);
 
         return [
-          RecordHead(title: _monthName(context, month), lines: [_came(strings, here)]),
-          if (_closed(strings, meta) case final closed when closed.isNotEmpty)
-            NoteBox(tone: Urgency.info, lines: closed),
-          if (state == 'quiet' && quiet != null)
-            _Quiet(
-              quiet,
-              act: _mayApprove(meta) ? _takeBack(strings, desk, quiet) : null,
-              done: written,
-            )
-          else if (const {'unknown', 'running'}.contains(state))
-            NoteBox(
-              tone: state == 'unknown' ? Urgency.warning : Urgency.info,
-              lines: [strings('legal.books.months.why.$state')],
-            ),
+          if (hasBeside && Gripping.isFor(context))
+            Gripping(above: lead, below: (grip) => beside(grip)!)
+          else ...[
+            lead(null),
+            ?beside(null),
+          ],
+          if (closed.isNotEmpty)
+            StateLine([
+              for (final words in closed) Caution(title: words, news: News.calm, isGrave: true),
+            ]),
           if (entries.isNotEmpty)
-            Panel(
+            RowPanel(
               title: strings.plural('legal.books.lines', entries.length),
-              rows: [
+              children: [
                 for (final entry in entries)
                   _TypedEntry(
                     entry,
@@ -284,30 +351,17 @@ class MonthScreen extends StatelessWidget {
               ],
             ),
           if (lines.isNotEmpty)
-            Panel(
+            RowPanel(
               title: strings('legal.books.months.fromFiles'),
-              note: countOf(booked['lines_in_all']) > lines.length
+              about: countOf(booked['lines_in_all']) > lines.length
                   ? strings('legal.books.months.latest', {
                       'n': formatsOf(context).count(lines.length),
                       'all': formatsOf(context).count(countOf(booked['lines_in_all'])),
                     })
                   : null,
-              rows: [for (final line in lines) BookedLine(line)],
+              children: [for (final line in lines) BookedLine(line)],
             ),
-          if (_mayType(meta) && state != 'quiet')
-            ActRow([
-              RecordAct.asking(
-                strings('legal.books.entry.add'),
-                () => EntrySheet(desk: desk, meta: meta, month: month),
-                primary: true,
-              ),
-              if (state == 'unknown')
-                _sayQuiet(context, desk, [
-                  for (final one in months.reversed)
-                    if (one['state'] == 'unknown')
-                      ('${one['month']}', _monthName(context, one['month']), null),
-                ], from: month),
-            ], done: written),
+          if (!hasBeside && acts.isNotEmpty) ActRow(acts, done: written),
           if (isNotOnOdoo(desk.company)) MonthEvidence(desk, month, onWritten: written),
         ];
       },
@@ -337,6 +391,7 @@ class MonthScreen extends StatelessWidget {
         title: words,
         body: strings('legal.books.entry.reverseBody'),
         action: words,
+        about: _calledIn(strings, entry),
         danger: true,
         held: {'entry_date': entry['date']},
         asks: (_) => asks,
@@ -610,7 +665,165 @@ Json _accountHeld(String side, Json account, List<Json> accounts) {
         };
 }
 
-/// One entry somebody typed: its accounts, what it rests on, and the entry that undid it.
+/// What came in over the line and what went out under it, with the months before and after one press away.
+class _MonthLead extends StatelessWidget {
+  const _MonthLead(
+    this.here, {
+    required this.name,
+    required this.says,
+    required this.names,
+    required this.month,
+    required this.onGo,
+    this.grip,
+  });
+
+  final Json here;
+  final String name;
+  final String? says;
+
+  /// The months there is a page for, the earliest first.
+  final List<String> names;
+  final String month;
+  final ValueChanged<String> onGo;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final at = names.indexOf(month);
+    final (before, after) = (
+      at > 0 ? names[at - 1] : null,
+      at >= 0 && at < names.length - 1 ? names[at + 1] : null,
+    );
+    final (income, expenses) = (Metric.from(here['income']), Metric.from(here['expenses']));
+    final isBooked = here['income'] != null;
+    final isDrawn = isBooked && (income.isAvailable || expenses.isAvailable);
+    Decimal? amount(Metric one) => one.isAvailable ? Decimal.tryParse('${one.raw}') : null;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            // Days run from left to right in both languages, and so do the two ways through them.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                children: [
+                  RoundAct(
+                    Signs.back,
+                    says: before == null
+                        ? strings('legal.books.months.first')
+                        : _monthName(context, before),
+                    onPressed: before == null ? null : () => onGo(before),
+                  ),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        name,
+                        style: context.type.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  RoundAct(
+                    Signs.onward,
+                    says: after == null
+                        ? strings('legal.books.months.last')
+                        : _monthName(context, after),
+                    onPressed: after == null ? null : () => onGo(after),
+                  ),
+                ],
+              ),
+            ),
+            if (isDrawn) ...[
+              Pillars(
+                [
+                  Pillar(strings('legal.books.months.in'), amount(income), (hues) => hues.violet),
+                  Pillar(
+                    strings('legal.books.months.out'),
+                    amount(expenses),
+                    (hues) => hues.coral,
+                    isBelow: true,
+                  ),
+                ],
+                says: says ?? '',
+                unknown: strings('metric.unavailable'),
+                measure: Measure(
+                  currency: income.currency ?? expenses.currency,
+                  decimals: income.decimals,
+                ),
+                high: 112,
+              ),
+              // The pillars round what they write. The sentence has every decimal.
+              if (says != null)
+                ExcludeSemantics(
+                  child: Text(
+                    says!,
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
+                ),
+            ] else if (says != null)
+              Text(says!, style: context.type.bodyMedium)
+            else
+              const _NothingBooked(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The two pillars of a month nothing is known of: hatched, and without a figure.
+class _NothingBooked extends StatelessWidget {
+  const _NothingBooked();
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 104,
+      // The piece that waits grips into the other half.
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 0.42,
+        child: Row(
+          spacing: Space.three,
+          children: [
+            for (final _ in const [0, 1])
+              Expanded(
+                child: Hatched(
+                  radius: BorderRadius.circular(Corner.inner),
+                  color: context.shades.text3,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+String _sideOf(Json entry, String side) {
+  final one = mapOf(entry[side]);
+
+  return named([one['name'], one['code']].nonNulls.join(' '));
+}
+
+/// What an entry is called: by its own words, or by its two accounts.
+String _calledIn(Strings strings, Json entry) => entry['description'] == null
+    ? strings('legal.books.entry.between', {
+        'debit': _sideOf(entry, 'debit'),
+        'credit': _sideOf(entry, 'credit'),
+      })
+    : isolated('${entry['description']}');
+
+/// One entry somebody typed. What it rests on, whose hands it went through and the way to undo it stand
+/// under it.
 class _TypedEntry extends StatelessWidget {
   const _TypedEntry(this.entry, {required this.act, required this.done});
 
@@ -621,80 +834,64 @@ class _TypedEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = formatsOf(context);
     final (reverses, reversedBy) = (mapOrNull(entry['reverses']), mapOrNull(entry['reversed_by']));
     String on(Object? day) => formats.date('$day');
-    String account(String side) {
-      final one = mapOf(entry[side]);
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-      return named([one['name'], one['code']].nonNulls.join(' '));
-    }
-
-    final sides = {'debit': account('debit'), 'credit': account('credit')};
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(
-            entry['description'] == null
-                ? strings('legal.books.entry.between', sides)
-                : isolated('${entry['description']}'),
-            style: theme.textTheme.titleSmall,
-          ),
-          end: Text(
-            amountText(entry['amount'], entry['currency']) ?? '',
-            style: theme.textTheme.bodyLarge,
-          ),
-        ),
-        if (reversedBy != null || reverses != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StandingChip((
-              label: strings(
-                'legal.books.entry.${reversedBy == null ? 'isReversal' : 'isReversed'}',
-              ),
-              mark: Mark.none,
-            )),
-          ),
-        for (final line in [
-          strings('legal.books.entry.sides', sides),
-          if (entry['reference'] case final number?)
-            strings('legal.books.entry.numbered', {
+    return FoldRow(
+      name: _calledIn(strings, entry),
+      about: entry['reference'] == null
+          ? on(entry['date'])
+          : strings('legal.books.entry.numbered', {
               'on': on(entry['date']),
-              'number': named(number),
-            })
-          else
-            on(entry['date']),
-          if (reverses != null)
-            strings('legal.books.entry.reverses', {
-              'on': on(reverses['date']),
-              'why': named(entry['reversal_reason']),
+              'number': named(entry['reference']),
             }),
-          if (reversedBy != null)
-            strings('legal.books.entry.reversedBy', {'on': on(reversedBy['date'])}),
-          for (final what in [
-            entry['source_note'],
-            paperName(strings, mapOrNull(entry['document'])),
+      state: reversedBy == null && reverses == null
+          ? null
+          : NewsMark(
+              strings('legal.books.entry.${reversedBy == null ? 'isReversal' : 'isReversed'}'),
+            ),
+      figureText: amountText(entry['amount'], entry['currency']),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          for (final line in [
+            strings('legal.books.entry.sides', {
+              'debit': _sideOf(entry, 'debit'),
+              'credit': _sideOf(entry, 'credit'),
+            }),
+            if (reverses != null)
+              strings('legal.books.entry.reverses', {
+                'on': on(reverses['date']),
+                'why': named(entry['reversal_reason']),
+              }),
+            if (reversedBy != null)
+              strings('legal.books.entry.reversedBy', {'on': on(reversedBy['date'])}),
+            for (final what in [
+              entry['source_note'],
+              paperName(strings, mapOrNull(entry['document'])),
+            ])
+              if (what != null) strings('legal.books.entry.restsOn', {'what': named(what)}),
+            if (entry['before_the_rule'] == true)
+              strings('legal.books.entry.by', {
+                'who': named(entry['booked_by']),
+                'on': dayIn(strings, entry['booked_at']),
+              }),
           ])
-            if (what != null) strings('legal.books.entry.restsOn', {'what': named(what)}),
-          if (entry['before_the_rule'] == true)
-            strings('legal.books.entry.by', {
-              'who': named(entry['booked_by']),
-              'on': dayIn(strings, entry['booked_at']),
-            }),
-        ])
-          ProseText(line, style: theme.textTheme.bodySmall),
-        for (final line in wayOf(context, entry)) WayLine(line),
-        if (act != null) ActRow([act], done: done),
-      ],
+            Text(line, style: small),
+          for (final line in wayOf(context, entry)) WayLine(line),
+          if (act != null) ActRow([act], done: done),
+        ],
+      ),
     );
   }
 }
 
 /// Who said that nothing was booked, and on what.
 class _Quiet extends StatelessWidget {
-  const _Quiet(this.word, {required this.act, required this.done, this.span});
+  const _Quiet(this.word, {required this.act, required this.done, this.span, this.grip});
 
   final Json word;
 
@@ -702,40 +899,35 @@ class _Quiet extends StatelessWidget {
   final String? span;
   final RecordAct? act;
   final Future<void> Function(Object answer) done;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final quiet = strings('legal.books.months.quiet');
+    final known = [
+      (strings('legal.record.source'), '${word['source_note'] ?? ''}'),
+      (strings('legal.record.paper'), paperName(strings, mapOrNull(word['document'])) ?? ''),
+      (
+        strings('legal.books.months.saidBy'),
+        strings('legal.record.byOn', {
+          'who': named(word['said_by']),
+          'on': dayIn(strings, word['said_at']),
+        }),
+      ),
+    ].where((one) => one.$2.isNotEmpty).toList();
 
     final whole = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        if (span case final days?) Text(days, style: Theme.of(context).textTheme.titleSmall),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StandingChip((label: strings('legal.books.months.quiet'), mark: Mark.none)),
-        ),
-        const SizedBox(height: 6),
-        for (final (label, value) in [
-          (
-            strings('legal.books.months.saidBy'),
-            strings('legal.record.byOn', {
-              'who': named(word['said_by']),
-              'on': dayIn(strings, word['said_at']),
-            }),
-          ),
-          (strings('legal.record.source'), word['source_note'] as String?),
-          (strings('legal.record.paper'), paperName(strings, mapOrNull(word['document']))),
-        ])
-          if (value != null && value.isNotEmpty) Fact(label, isolated(value)),
-        if (act != null) ...[
-          const SizedBox(height: 8),
-          ActRow([act], done: done),
-        ],
+        BesideGrip(grip, child: Headline(span ?? quiet, about: span == null ? null : quiet)),
+        Pairs([for (final (name, said) in known) (name, isolated(said))]),
+        if (act != null) ActRow([act], done: done),
       ],
     );
 
-    return span == null ? SectionCard(child: whole) : whole;
+    return span == null ? Tile(grip: grip, child: whole) : whole;
   }
 }
 

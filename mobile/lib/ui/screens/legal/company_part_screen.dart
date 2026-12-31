@@ -9,8 +9,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
@@ -19,6 +18,7 @@ import 'company_months.dart' show booksOf;
 import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_links.dart';
+import 'company_part_lead.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
 import 'company_words.dart';
@@ -107,11 +107,21 @@ class CompanyPartScreen extends StatelessWidget {
         onWritten: written,
       );
 
+      final lacks = lacking(Strings.of(context), rowsOf(section['findings']));
+      Widget lead([Cuts? grip]) => PartLead(records, grip: grip);
+
       return [
-        _Stands(section),
+        if (lacks.isNotEmpty && Gripping.isFor(context))
+          Gripping(
+            above: lead,
+            below: (grip) => PartLacks(records, lacks, grip: grip),
+          )
+        else ...[
+          lead(),
+          if (lacks.isNotEmpty) PartLacks(records, lacks),
+        ],
         ...switch (part) {
           'ownership' => [
-            HoldingsPanel(mapOf(section['register'])),
             // The part of the record names the owners. Who stands behind them is asked for by itself.
             AsyncSection<Json>(
               title: Strings.of(context)('legal.owners.through.title'),
@@ -182,8 +192,15 @@ class PartRecords {
 
   bool get _mayWrite => desk.mayWrite;
 
-  List<Widget> panels() => switch (part) {
-    'identity' => [_particulars(), ..._facts(), if (isEntered || _links.isNotEmpty) _companies()],
+  List<Widget> panels() => bareTogether(_all());
+
+  List<Widget> _all() => switch (part) {
+    'identity' => [
+      // The page that enters a company says nowhere else who it is.
+      if (!isEntered) PartLead(this, rank: Rank.usual),
+      ?_form(),
+      ..._facts(), if (isEntered || _links.isNotEmpty) _companies(),
+    ],
     'presence' => [_places(), ..._facts()],
     'registrations' => [_registrations(), ..._facts(), ?_waiting()],
     _ => _facts(),
@@ -305,42 +322,30 @@ class PartRecords {
 
   // ─── Who the company is ───
 
-  Widget _particulars() {
-    final company = read.company!;
+  /// What this reader may write of what the company is, or null.
+  Widget? particularsActs(Json company) => _mayWrite
+      ? ActRow([
+          if (forms.hasBlanks(strings, company))
+            RecordAct(
+              strings('legal.record.particulars.fillIn'),
+              () => forms.fillIn(context, company),
+            ),
+          RecordAct(
+            strings('legal.record.change'),
+            () => forms.changeParticulars(context, company),
+          ),
+        ], done: (_) => onWritten())
+      : null;
 
-    return Panel(
-      title: strings('legal.record.particulars.title'),
-      rows: [
-        PanelRow(
-          children: [
-            for (final line in particulars(strings, company))
-              Fact(
-                line.label,
-                line.value == null ? strings('legal.record.notRecorded') : isolated(line.value!),
-                quiet: line.value == null,
-              ),
-          ],
-        ),
-        // What the law asks of a form is asked for only where the company is known to have one, and
-        // is not among what an engagement opens.
-        if ('${company['entity_form'] ?? ''}'.isNotEmpty && !desk.auth.fromOutside)
-          FormOfCompany(desk, key: ValueKey(company['entity_form'])),
-      ],
-      foot: _mayWrite
-          ? ActRow([
-              if (forms.hasBlanks(strings, company))
-                RecordAct(
-                  strings('legal.record.particulars.fillIn'),
-                  () => forms.fillIn(context, company),
-                ),
-              RecordAct(
-                strings('legal.record.change'),
-                () => forms.changeParticulars(context, company),
-              ),
-            ], done: (_) => onWritten())
-          : null,
-    );
-  }
+  /// What the law asks of a form is asked for only where the company is known to have one, and is not among what an
+  /// engagement opens.
+  Widget? _form() => switch (read.company?['entity_form']) {
+    final String form when form.isNotEmpty && !desk.auth.fromOutside => FormOfCompany(
+      desk,
+      key: ValueKey(form),
+    ),
+    _ => null,
+  };
 
   List<Json> get _links => rowsOf(read.company!['company_links']);
 
@@ -468,36 +473,5 @@ class PartRecords {
             desk: Desk(auth: desk.auth, filters: desk.filters, entity: desk.company),
             onDecided: onWritten,
           );
-  }
-}
-
-/// How the part stands, in a word and in counts, and what it lacks by name.
-class _Stands extends StatelessWidget {
-  const _Stands(this.section);
-
-  final Json section;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final lacks = lacking(strings, rowsOf(section['findings']));
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          FigureRow(
-            start: ProseText(partCounts(strings, section), style: theme.textTheme.titleMedium),
-            end: StandingChip(partStanding(strings, section)),
-          ),
-          if (lacks.isNotEmpty)
-            LackLines(lacks)
-          else if (section['state'] == 'healthy')
-            Text(strings('legal.twin.partWhole'), style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
   }
 }

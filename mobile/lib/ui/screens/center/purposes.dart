@@ -161,6 +161,8 @@ const purposes = <String, String>{
   'enterprise.procedure.new': 'enterprise.keep.writeSays',
   'enterprise.procedure.writing': 'enterprise.keep.writeSays',
   'enterprise.experiments': 'enterprise.marketing.subtitle',
+  'enterprise.creative_themes': 'enterprise.marketing.themes.subtitle',
+  'enterprise.supply_rules': 'enterprise.supply.subtitle',
   'enterprise.experiment': 'enterprise.marketing.oneSubtitle',
   'enterprise.processes': 'enterprise.ops.subtitle',
   'enterprise.tolerances': 'enterprise.ties.tolerancesSubtitle',

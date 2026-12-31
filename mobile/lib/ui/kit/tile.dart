@@ -116,6 +116,9 @@ class Tile extends StatelessWidget {
   /// The room every tile has inside.
   static const EdgeInsets room = EdgeInsets.fromLTRB(20, 18, 20, 20);
 
+  /// What the head keeps clear at its end, where the corner is cut for the button.
+  static const double besideTheButton = 46;
+
   /// What it says, as a sentence where the answer holds one.
   final String? title;
 
@@ -167,7 +170,9 @@ class Tile extends StatelessWidget {
         // without saying so.
         if (title != null || about != null || beside != null) ...[
           Padding(
-            padding: EdgeInsetsDirectional.only(end: onOpen != null && !isBare ? 46 : 0),
+            padding: EdgeInsetsDirectional.only(
+              end: onOpen != null && !isBare ? besideTheButton : 0,
+            ),
             child: Headline(title ?? '', about: about, beside: beside, ink: ink),
           ),
           SizedBox(height: gap),

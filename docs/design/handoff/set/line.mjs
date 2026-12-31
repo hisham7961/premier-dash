@@ -5,6 +5,7 @@
 //        {"web:orders": {"question": "…", "leads": "…", "why": "…", "with": {"filter:X.status": "…", "dialog:orders.cancel": ["…", "who opened it and how"]}, "exceptions": [{"what": "…", "why": "…"}]},
 //         "part:components/x/Y.vue": "why it is as it is now"}          a part or a drawing wants the why alone
 //   node line.mjs CENTER KEY --same < WORDS.json   only the words were missing and the thing stands as it was judged: the judge's words stay
+//        Call the file of words by your key (words-KEY.json): the scratchpad is everybody's. A line of another centre is written only with --other.
 //   node line.mjs CENTER judge-KEY < WORDS.json  {"web:orders": "what you saw, in words that fit this line alone"}; CENTER as `shared` for the lines counted there
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +14,7 @@ import { registerHooks } from 'node:module';
 // A tree that stands on an older base reads its surfaces by the quicker reader, which finds the same.
 registerHooks({ load(url, context, next) { const own = url.endsWith('/docs/design/surfaces.mjs') ? readFileSync(new URL(url), 'utf8') : null; return own && !own.includes('onceRead') ? { format: 'module', source: readFileSync('/tmp/premier-v4/tools/surfaces.fast.mjs', 'utf8'), shortCircuit: true } : next(url, context); } });
 const root = process.cwd(), folder = join(root, 'docs/design/coverage/done'), [center, second = '', ...rest] = process.argv.slice(2);
-if (!center) { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 9).join('\n')); process.exit(2); }
+if (!center) { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 10).join('\n')); process.exit(2); }
 const { register, standing, needs } = await import(pathToFileURL(join(root, 'docs/design/coverage.mjs')).href);
 const lines = await register(root);
 const today = new Date().toISOString().slice(0, 10);
@@ -41,6 +42,8 @@ for (const [id, said] of Object.entries(given)) {
     const line = known.get(id);
     if (!line) { wrong.push(`${id}: no line is called that`); continue; }
     if (line.within) { wrong.push(`${id}: it is seen only in ${line.within}; say it there under "with"`); continue; }
+    // Words that were read from somebody else's file name lines of another centre. Whoever did build one of them says so.
+    if (!judge && where[id] && ![center, 'shared'].includes(where[id].split('.')[0]) && !rest.includes('--other')) { wrong.push(`${id}: it stands in ${where[id]}; is this your own file of words? If you built it anew, add --other`); continue; }
     const at = open(where[id] ?? own), entry = (at[id] ??= {});
     if (judge) {
         if (String(said).length < 24) { wrong.push(`${id}: say what you saw`); continue; }
