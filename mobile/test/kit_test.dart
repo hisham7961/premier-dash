@@ -64,7 +64,10 @@ void main() {
     // What begins the words has nothing to go with, and what is no bare number keeps its marks.
     expect(byItsNumber('${isolated('3')} days'), '${isolated('3')} days');
     expect(byItsNumber('Due ${isolated('3 March')}'), 'Due ${isolated('3 March')}');
-    expect(byItsNumber('Under ${isolated('Order ${isolated('7')}')}'), 'Under ${isolated('Order\u00a07')}');
+    expect(
+      byItsNumber('Under ${isolated('Order ${isolated('7')}')}'),
+      'Under ${isolated('Order\u00a07')}',
+    );
   });
 
   group('a figure', () {
