@@ -337,8 +337,7 @@ void main() {
       page.reads([
         'No mail service is connected.',
         'Example Trading',
-        'letters@example.test',
-        'Authorised by Owner, 22 Dec 2026. Not connected.',
+        'letters@example.test\nAuthorised by Owner, 22 Dec 2026. Not connected.',
       ]),
       isTrue,
     );

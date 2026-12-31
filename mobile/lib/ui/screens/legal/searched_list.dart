@@ -184,6 +184,9 @@ class _SearchedListState extends State<SearchedList> {
         title: strings('filters.title'),
         action: strings('filters.apply'),
         held: _filters,
+        // The kind and whom it is from are what a paper is looked for by. The rest opens, and stands open once chosen.
+        mayWait: {for (final ask in widget.filters.skip(3)) ask.name},
+        waitsUnder: strings('legal.frame.moreFilters'),
         send: (answers) async => answers,
         asks: (_) => widget.filters,
       ),

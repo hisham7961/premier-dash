@@ -367,7 +367,10 @@ class _RegisterState extends State<_Register> {
                 ),
                 Act(
                   Strings.of(context)('legal.document.showThese'),
-                  kind: ActKind.main,
+                  // Lime is for a step this reader can take.
+                  kind: beneath == 'to_check' && !widget.desk.mayFile
+                      ? ActKind.usual
+                      : ActKind.main,
                   onPressed: () => show(beneath),
                 ),
               ],

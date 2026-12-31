@@ -479,19 +479,18 @@ class _MailboxesState extends State<_Mailboxes> {
           for (final row in rows)
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
               children: [
-                Text(named(row['company']), style: theme.textTheme.labelLarge),
-                if (row['masked'] != true)
-                  Text(named(row['address']), style: theme.textTheme.bodyMedium),
-                ProseText(
-                  row['withdrawn_at'] != null
-                      ? w('withdrawn', {'when': day(row['withdrawn_at'])})
-                      : w('waiting', {
-                          'who': named(row['authorised_by']),
-                          'when': day(row['authorised_at']),
-                        }),
-                  style: theme.textTheme.bodySmall,
+                EntryRow(
+                  name: isolated('${row['company']}'),
+                  about: [
+                    if (row['masked'] != true) named(row['address']),
+                    row['withdrawn_at'] != null
+                        ? w('withdrawn', {'when': day(row['withdrawn_at'])})
+                        : w('waiting', {
+                            'who': named(row['authorised_by']),
+                            'when': day(row['authorised_at']),
+                          }),
+                  ].join('\n'),
                 ),
                 if (may && row['withdrawn_at'] == null)
                   ActRow([
