@@ -8,8 +8,10 @@ import '../../../../core/money.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../parts/figures.dart';
@@ -173,9 +175,8 @@ class UnprovenRoles extends StatelessWidget {
         builder: (context) => PartsBelow(spacing: Space.one, [
           BesideGrip(
             grip,
-            // Of all of them it is one sentence: how many there are stands in the lead.
             child: isEvery
-                ? Text(phoneSays(strings, 'unprovenAll'), style: context.type.titleMedium)
+                ? Text(strings('strategy.know.brand.notProven'), style: context.type.titleSmall)
                 : NameAndFigure(
                     least: 120,
                     way: Directionality.of(context),
@@ -188,6 +189,8 @@ class UnprovenRoles extends StatelessWidget {
                     ],
                   ),
           ),
+          // Of all of them it is one sentence: how many there are stands in the lead.
+          if (isEvery) Text(phoneSays(strings, 'unprovenAll'), style: context.type.titleLarge),
           for (final one in all.take(_atOnce)) row(one),
           if (all.length > _atOnce)
             FoldRow(
@@ -412,8 +415,7 @@ class RoleLead extends StatelessWidget {
   }
 }
 
-/// What we ask for it and what we were paid, two things that stay apart: each amount with its own line, and one
-/// scale for those of one currency.
+/// What we ask for it: each amount with where it holds, since when and who says so. What we were paid is [PaidFor].
 class PriceLead extends StatelessWidget {
   const PriceLead(this.one, {super.key, required this.desk, this.grip});
 
@@ -430,9 +432,6 @@ class PriceLead extends StatelessWidget {
       for (final price in rowsOf(one['published']))
         if (price['state'] == 'confirmed' || price['state'] == 'proposed') price,
     ];
-    final realized = mapOrNull(one['realized']);
-    final books = rowsOf(realized?['books']);
-    final days = realized == null ? null : daysNamed(strings, realized['days']);
 
     return Tile(
       rank: Rank.lead,
@@ -488,20 +487,59 @@ class PriceLead extends StatelessWidget {
                 ),
               ]),
             ),
-          const Divider(),
-          Text(t('paid'), style: context.type.titleSmall),
-          if (days != null) Text(t('paidDays', {'days': days}), style: context.type.bodySmall),
-          if (books.isEmpty) ProseText(t('notInBooks'), style: context.type.bodySmall),
-          for (final book in books)
-            CenterFigure(
-              label: isolated('${book['name'] ?? ''}'),
-              figure: {'metric': book['average']},
-              kind: MetricKind.money,
-            ),
-          // Why the two stand apart and are never set against each other.
-          ProseText(t('pricesNote'), style: context.type.bodySmall),
           if (one['state'] != 'proposed') registerActs(desk, 'offers', one),
           if (grip != null) AboveGrip(grip),
+        ]),
+      ),
+    );
+  }
+}
+
+/// What we were paid for it, beside what we ask: a thing of its own, violet where the books know it.
+class PaidFor extends StatelessWidget {
+  const PaidFor(this.one, {super.key, required this.desk, this.grip});
+
+  final Json one;
+  final KnowDesk desk;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = desk.strings;
+    String t(String key, [Map<String, Object?>? args]) =>
+        strings('strategy.know.offers.$key', args);
+    final realized = mapOrNull(one['realized']);
+    final books = rowsOf(realized?['books']);
+    final days = realized == null ? null : daysNamed(strings, realized['days']);
+
+    return Tile(
+      block: books.isEmpty ? null : (hues) => hues.violet,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(grip, child: Text(t('paid'), style: context.type.titleSmall)),
+          if (days != null) Text(t('paidDays', {'days': days}), style: context.type.bodySmall),
+          if (books.isEmpty) ProseText(t('notInBooks'), style: context.type.titleMedium),
+          // The one company that sold it stands under its amount, several beside theirs.
+          if (books case [final only]) ...[
+            Figure(Metric.from(only['average']), size: FigureSize.head),
+            Text(isolated('${only['name'] ?? ''}'), style: context.type.bodySmall),
+            for (final note in figureNotes(
+              [('${only['name'] ?? ''}', Metric.from(only['average']))],
+              strings,
+              basis: true,
+            ))
+              ProseText(note.text, style: context.type.bodySmall),
+          ] else
+            for (final book in books)
+              CenterFigure(
+                label: isolated('${book['name'] ?? ''}'),
+                figure: {'metric': book['average']},
+                kind: MetricKind.money,
+              ),
+          // Why the two stand apart and are never set against each other.
+          ProseText(t('pricesNote'), style: context.type.bodySmall),
         ]),
       ),
     );

@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37489,
+    "count": 37494,
     "web_count": 34241,
-    "handset_count": 23490,
+    "handset_count": 23495,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -17819,6 +17819,11 @@
         "legal.portal.papers.take",
         "legal.portal.papers.title",
         "legal.portal.reportFiles",
+        "legal.portal.reports.ahead",
+        "legal.portal.reports.behind",
+        "legal.portal.reports.further",
+        "legal.portal.reports.take",
+        "legal.portal.reports.takeNote",
         "legal.portal.requests.answered",
         "legal.portal.requests.askedOf",
         "legal.portal.requests.askedOn",

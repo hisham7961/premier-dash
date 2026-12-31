@@ -106,7 +106,7 @@ class _Watched extends StatelessWidget {
         ],
         for (final part in parts.skip(1)) part(),
         if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
-        if (never.isNotEmpty) _list(context, strings('legal.monitoring.notYet'), never, null),
+        if (never.isNotEmpty) _never(context, never),
         RowPanel(
           title: strings('legal.monitoring.alsoOnRecord'),
           children: [
@@ -155,10 +155,7 @@ class _Watched extends StatelessWidget {
   Widget _lead(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final sums = summedUp(rows);
-    final rhythms = <String, List<Json>>{};
-    for (final row in rows) {
-      (rhythms['${mapOf(row['cadence'])['code']}'] ??= []).add(row);
-    }
+    final rhythms = _byRhythm(rows);
     HueStep Function(Spectrum) hueOf(Json row) => switch (mapOrNull(row['last'])) {
       null => (hues) => hues.mute,
       final look when isUnfinished(look) => (hues) => hues.coral,
@@ -280,6 +277,53 @@ class _Watched extends StatelessWidget {
     ),
   );
 
+  /// The subjects on each rhythm, in the order they came.
+  static Map<String, List<Json>> _byRhythm(List<Json> rows) {
+    final rhythms = <String, List<Json>>{};
+    for (final row in rows) {
+      (rhythms['${mapOf(row['cadence'])['code']}'] ??= []).add(row);
+    }
+
+    return rhythms;
+  }
+
+  /// Those nobody has looked at yet differ in their rhythm alone: a line for each rhythm names its subjects and opens on them.
+  Widget _never(BuildContext context, List<Json> rows) {
+    final title = Strings.of(context)('legal.monitoring.notYet');
+    final rhythms = _byRhythm(rows).values;
+    if (rows.length <= rhythms.length + 1) return _list(context, title, rows, null);
+
+    return Tile(
+      title: title,
+      child: Builder(
+        builder: (context) {
+          final strings = Strings.of(context);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final each in rhythms)
+                if (each.length == 1)
+                  _subject(context, each.single)
+                else
+                  FoldRow(
+                    name: saidOf(strings, each.first['cadence']) ?? '',
+                    about: formatsOf(context)
+                        .list([for (final row in each) saidOf(strings, row['subject']) ?? '']),
+                    within: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final row in each) _subject(context, row, isUnderRhythm: true),
+                      ],
+                    ),
+                  ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   /// Looks that did not finish or could not see everything: nothing they do not say is known.
   Widget _unseen(BuildContext context, List<Json> rows, Cuts? grip) => Tile(
     block: (hues) => hues.amber,
@@ -301,19 +345,23 @@ class _Watched extends StatelessWidget {
     ),
   );
 
-  Widget _subject(BuildContext context, Json row) {
+  Widget _subject(BuildContext context, Json row, {bool isUnderRhythm = false}) {
     final strings = Strings.of(context);
     final look = mapOrNull(row['last']);
     final day = look?['started_at'] as String?;
 
     return EntryRow(
       name: saidOf(strings, row['subject']) ?? '',
-      about: together(strings, [
-        saidOf(strings, row['cadence']),
-        // When it comes round next stands with its rhythm, and a day they all share over them.
-        if (day != null && _sharedDay(context) == null)
-          strings('legal.monitoring.lastOn', {'date': isolated(formatsOf(context).date(day))}),
-      ]),
+      about: isUnderRhythm
+          ? null
+          : together(strings, [
+              saidOf(strings, row['cadence']),
+              // When it comes round next stands with its rhythm, and a day they all share over them.
+              if (day != null && _sharedDay(context) == null)
+                strings('legal.monitoring.lastOn', {
+                  'date': isolated(formatsOf(context).date(day)),
+                }),
+            ]),
       beneath: look == null || _isClean(look) ? null : LookResult(look),
       goesOn: true,
       onTap: () => _open(context, '${mapOf(row['subject'])['code']}', row),

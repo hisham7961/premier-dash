@@ -157,11 +157,15 @@ class LawCard extends StatelessWidget {
               ]),
             if (costs.isNotEmpty)
               part('costs', costs.length, [
-                for (final cost in costs)
-                  CenterFigure(
-                    label: sentenceOf(strings, cost['what']) ?? '',
-                    figure: {'metric': cost['metric']},
-                    kind: MetricKind.money,
+                // A name, its amount and what is said of it are one thing, apart from the next.
+                for (final (index, cost) in costs.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : Space.four),
+                    child: CenterFigure(
+                      label: sentenceOf(strings, cost['what']) ?? '',
+                      figure: {'metric': cost['metric']},
+                      kind: MetricKind.money,
+                    ),
                   ),
               ]),
             if (references.isNotEmpty)

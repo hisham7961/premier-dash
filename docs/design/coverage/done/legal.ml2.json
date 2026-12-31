@@ -368,19 +368,14 @@
   "phone:MonitoringScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Was anything found, and when is each subject looked at again?",
-      "leads": "The number of subjects where something was found, over the five rhythms with a dot for each subject and the day each rhythm comes round next",
-      "why": "Found, clean, broken off and never looked at are told apart by their dot before any row is read. The subjects with something to read come first, looks that could not see everything stand on amber apart from those that found nothing, and the day they share is said once."
+      "leads": "In how many subjects something was found, over the five rhythms with a dot for each subject and the day each comes round next; not known before the first look",
+      "why": "Found, clean, broken off and never looked at are told apart by their dot before any row is read. What was found comes first, looks that could not see everything stand on amber apart. Subjects nobody looked at yet differ in their rhythm alone, so a line for each rhythm names them and opens on them, where sixteen rows said the same."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Sixteen subjects are dots by how often they are looked at, amber where something was found, with the next day once per rhythm. A company never looked at shows sixteen empty rings and nought out of sixteen, which reads as not yet and not as all clear."
+      "on": "2026-12-31"
     }
   },
   "phone:PackScreen": {
@@ -650,8 +645,8 @@
       "by": "ml2",
       "on": "2026-12-31",
       "question": "What has the company decided, and which decision still waits for somebody?",
-      "leads": "The decisions on their days over the lane of what an authority registered; what waits grips into it, on lime for whoever may act",
-      "why": "Filters and a list became two lanes of days that name a decision when it is touched. What waits for a second person or an authority was taken out of the list. The rest says once how most of them stand, three in sight and the others in a line that names them. The proof of its existence is amber only where it is missing, and the changes of standing are folded under it."
+      "leads": "The decisions on their days over the lane of what an authority registered, with whose they are over them; where none is on record, that in large words with the way to write one",
+      "why": "Filters and a list became two lanes of days that name a decision when it is touched, and what waits grips in on lime for whoever may act. The line on the company lay on the bare ground and stands on the black piece now. The rest says once how most of them stand, and the owners stand as rows at the edges of their band."
     },
     "seen": {
       "by": "ml2",
@@ -659,11 +654,6 @@
     },
     "with": {
       "phonepart:TwoLanes": "Each decision is a bead on its day, joined to the lane below by what the authority answered; a touch names it above"
-    },
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-31",
-      "words": "Decisions stand on their days over the lane of what the authority registered, a dotted fall for the one that is not; the finance director who waits for a second person grips in on lime. Before, standing, owners and signers were grey boxes and the decisions came last."
     }
   },
   "phone:legal/PresenceScreen": {

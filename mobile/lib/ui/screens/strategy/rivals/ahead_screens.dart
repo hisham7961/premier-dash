@@ -149,8 +149,8 @@ class _ChangeListState extends State<ChangeList> {
         KeyedSubtree(key: _list, child: list!),
       ]),
       child: CenterList(
-        // Beside its lead the list has no second name.
-        title: widget.rival == null ? '' : t('title'),
+        // Beside its lead, or under the line of the record it opened from, the list has no second name.
+        title: '',
         start: widget.start,
         notes: (_) => [t('note')],
         ask: _ask,
@@ -175,7 +175,7 @@ class _ChangeListState extends State<ChangeList> {
             padding: const EdgeInsets.symmetric(horizontal: Space.four),
             child: FoldRow(
               name: sentenceRow(strings, said),
-              about: seenOf(context, one),
+              about: seenOf(context, one, inRow: true),
               lead: PointLight(hueOfChange(context, one)),
               state: isHeavy
                   ? NewsMark(codedOf(strings, one['weight']) ?? '', news: News.watch)
@@ -474,7 +474,7 @@ class _AnswerList extends StatelessWidget {
         null => null,
       },
       figure: Text(
-        dayOf(
+        dayInRow(
               context,
               waits
                   ? one['review_on']
