@@ -270,6 +270,17 @@
       "on": "2026-12-30"
     }
   },
+  "form:WhatItMaySee": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "part:marks/Arches": {
     "rethought": {
       "by": "dw2",
@@ -721,6 +732,28 @@
       "on": "2026-12-30"
     }
   },
+  "part:workforce/talk/AssistantTalk": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The portrait stands beside the greeting and the talk has no box of its own; not yet approved, its five stations take that place and the ticks can already be set"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/talk/WaitsForMe": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Up to six kinds, each with its way and its number, never added up because one piece of work can wait in two ways; with nothing waiting the piece loses the lime and says so in one sentence"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    }
+  },
   "tabs:ComingPart.days": {
     "rethought": {
       "by": "dw2",
@@ -783,6 +816,26 @@
       "by": "dw2",
       "on": "2026-12-30"
     }
+  },
+  "web:workforce.assistant": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "question": "What waits for me in this office, what may I ask my assistant, and what does it see of mine?",
+      "leads": "The assistant's own face on black, already speaking, with the four questions one asks it and the box to write in; what waits for the reader grips in on lime",
+      "why": "Four boxes in two columns became one meeting: the talk lies on the lead with the portrait beside it and the missing language model is said at its foot instead of over it; what waits left the narrow side for lime with a large number for each kind; before it works, the talk gives its place to the five stations of its approval with where it stands now; the permissions run by threads to the skills that need them. A paused one says that it rests and no longer that it never began"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a face and what it says; without an assistant by the sentence that there is none, never by a figure"
+      }
+    ]
   },
   "web:workforce.governance": {
     "rethought": {

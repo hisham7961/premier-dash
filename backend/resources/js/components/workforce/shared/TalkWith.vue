@@ -40,6 +40,8 @@ const props = defineProps({
     plain: { type: Boolean, default: false },
     /** Without what stands beside the talk, where the page shows the work itself. */
     alone: { type: Boolean, default: false },
+    /** It lies on a piece of the page and has no ground of its own. */
+    bare: { type: Boolean, default: false },
 });
 const emit = defineEmits(['given', 'speaking']);
 
@@ -93,7 +95,7 @@ function given(order) {
 
 <template>
   <ResourceState :resource="read" :rows="5">
-    <div v-if="place" class="talk">
+    <div v-if="place" class="talk" :class="{ 'talk--bare': bare }">
       <div class="talk__with" :class="{ 'talk__with--alone': alone }">
         <section class="talk__main">
           <header v-if="!plain" class="talk__who"><WhoLine :who="who" :size="44" /></header>
@@ -150,6 +152,8 @@ function given(order) {
 .talk__start ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .talk__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .talk__foot { margin: 0; }
+.talk--bare .talk__main { gap: var(--space-4); padding: 0; background: none; border-radius: 0; }
+.talk--bare .talk__start p { max-width: 34ch; margin-block-end: var(--space-5); font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .talk__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); justify-items: start; }
 .talk__side section { width: 100%; }
 .talk__side h3 { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: 500; color: var(--text); }
@@ -159,5 +163,6 @@ function given(order) {
 .talk__before { margin: 0; padding: 0; list-style: none; }
 .talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
 .talk__before span { font-size: var(--type-1); color: var(--text-muted); }
+@container (max-width: 480px) { .talk--bare .talk__start p { font-size: var(--type-4); } }
 @container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
 </style>
