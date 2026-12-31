@@ -5,6 +5,7 @@
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof
+# Its last line is PROOF.SH HAS ENDED (n), whatever became of it: 0 handed over, 3 or 4 something to put right, 75 try again later. Whoever lets it run beside other work looks for that line.
 # What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
 # whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
 #   PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'      (in your own tree)
@@ -21,7 +22,7 @@ if [ "${1:-}" = --wait ]; then
 fi
 only=; [ "${1:-}" = --join ] && { only=yes; shift; }
 key=$1; pages=${2:-}; W=$S/wt/$key
-[ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,12p "$0"; exit 2; }
+[ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,13p "$0"; exit 2; }
 [ -z "$(git -C "$W" status --porcelain)" ] || { echo "Commit first; this is open in wt/$key:"; git -C "$W" status --short | head; exit 4; }
 take_in() {
   if [ "$(git log --oneline HEAD..claude/premier-design-system | wc -l)" != 0 ]; then
@@ -41,7 +42,7 @@ cd "$W"
 # What others have joined is taken in and looked at before anybody is held up; only the joining itself goes one at a time.
 take_in || exit 3
 # What the pipeline asks of every joining and one machine answers in seconds: evidence, names of tests, words of codes.
-side=$(mktemp -d); trap 'rm -rf "$side"' EXIT
+side=$(mktemp -d); trap 'ended=$?; rm -rf "$side"; echo "PROOF.SH HAS ENDED ($ended)"' EXIT
 (python3 tools/v4/record.py --all 2>&1 | grep -v 'nothing wrong' > "$side/1") &
 (python3 tools/v5/matrix.py --all 2>&1 | grep -v 'nothing wrong' > "$side/2") &
 (python3 tools/release/tests_gone.py | tail -n +2 | grep -v 'None is gone' > "$side/3") &
