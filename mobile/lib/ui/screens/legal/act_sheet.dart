@@ -247,20 +247,26 @@ class RefusalNote extends StatelessWidget {
         );
 }
 
-/// Something that takes longer than a moment, while it does.
+/// Something that takes longer than a moment, while it does: what is being done in words, and under them a bar in the
+/// hue of what runs. How far it is nobody knows, so the bar names no share; where the reader wants less movement the
+/// words stand alone.
 class UnderWay extends StatelessWidget {
   const UnderWay(this.doing, {super.key});
 
   final String doing;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      const LinearProgressIndicator(),
-      Text(doing, style: Theme.of(context).textTheme.bodySmall),
-    ],
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(doing, style: context.type.labelLarge),
+        if (!MediaQuery.disableAnimationsOf(context))
+          ExcludeSemantics(child: LinearProgressIndicator(color: context.hues.aqua.hue)),
+      ],
+    ),
   );
 }
 
@@ -1013,6 +1019,7 @@ class FormSheet extends StatefulWidget {
     this.doing,
     this.boxes,
     this.mayWait = const {},
+    this.usual = const {},
     this.waitsUnder,
   });
 
@@ -1044,6 +1051,9 @@ class FormSheet extends StatefulWidget {
   /// The questions, by name, that decide nothing at once: they stand behind one line that names them, but for those that
   /// were answered when the sheet was opened.
   final Set<String> mayWait;
+
+  /// Those that wait there as well though they have an answer from the start: what they are set to is said on the line.
+  final Set<String> usual;
 
   /// The name of the line they stand under, where they are not for later but seldom needed.
   final String? waitsUnder;
@@ -1129,6 +1139,28 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 
+  /// What a question that waits is set to: a choice, a word or several of them. Null where nothing is.
+  String? _setTo(FormAsk ask) => switch (_answers[ask.name]) {
+    final set when ask.isChoice => ask.choices.where((one) => one.$1 == '$set').firstOrNull?.$2,
+    final String typed when typed.isNotEmpty => typed,
+    final List<dynamic> all when all.isNotEmpty => formatsOf(
+      context,
+    ).list([for (final one in all) one is (String, String, String?) ? one.$2 : '$one']),
+    _ => null,
+  };
+
+  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others.
+  String _waiting(List<FormAsk> waits) => [
+    for (final ask in waits)
+      if (_setTo(ask) case final said?) '${ask.label}: ${isolated(said)}',
+    if ([
+          for (final ask in waits)
+            if (_setTo(ask) == null) ask.label,
+        ]
+        case final rest when rest.isNotEmpty)
+      formatsOf(context).list(rest),
+  ].join('\n');
+
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
 
   Widget _field(FormAsk ask) =>
@@ -1151,7 +1183,8 @@ class _FormSheetState extends State<FormSheet> with Acts {
     _asked.addAll(asks.map((ask) => ask.name));
     final waits = [
       for (final ask in asks)
-        if (widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
+        if (widget.usual.contains(ask.name) ||
+            widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
           ask,
     ];
     final isWrong = waits.any((ask) => _wrongAt(ask) != null);
@@ -1182,7 +1215,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
               key: ValueKey(isWrong),
               isOpen: isWrong,
               name: widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'),
-              about: formatsOf(context).list([for (final ask in waits) ask.label]),
+              about: _waiting(waits),
               within: (context) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.three,
