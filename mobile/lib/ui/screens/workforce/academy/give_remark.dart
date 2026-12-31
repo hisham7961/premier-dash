@@ -150,7 +150,7 @@ class _RemarkState extends State<_Remark> with Acts {
 }
 
 /// The four answers beside each other and equally large, each a sign over its word: none of them is the one that is
-/// expected. With large letters two to a line.
+/// expected. Two to a line where one of the words would break beside three others.
 class _Answers extends StatelessWidget {
   const _Answers({required this.onChoose});
 
@@ -160,9 +160,32 @@ class _Answers extends StatelessWidget {
   static const _all = ['useful', 'not_useful', 'incomplete', 'wrong'];
 
   @override
-  Widget build(BuildContext context) {
-    final across = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 2 : 4;
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => _lines(context, _isWideEnough(context, room.maxWidth) ? 4 : 2),
+  );
 
+  static String _word(BuildContext context, String verdict) =>
+      academySay(Strings.of(context), 'say.$verdict');
+
+  static bool _isWideEnough(BuildContext context, double width) {
+    final each = (width - 3 * Space.two) / 4 - 2 * Space.one;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    final isWide = _all.expand((verdict) => _word(context, verdict).split(' ')).every((word) {
+      painter
+        ..text = TextSpan(text: word, style: context.type.labelLarge)
+        ..layout();
+
+      return painter.width <= each;
+    });
+    painter.dispose();
+
+    return isWide;
+  }
+
+  Widget _lines(BuildContext context, int across) {
     return Column(
       spacing: Space.two,
       children: [
@@ -206,7 +229,7 @@ class _Answers extends StatelessWidget {
               children: [
                 Icon(signOfVerdict(verdict), size: 22),
                 Text(
-                  academySay(Strings.of(context), 'say.$verdict'),
+                  _word(context, verdict),
                   textAlign: TextAlign.center,
                   style: context.type.labelLarge,
                 ),
