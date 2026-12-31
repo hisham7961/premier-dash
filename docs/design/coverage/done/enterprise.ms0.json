@@ -11,7 +11,16 @@
       "by": "ms0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {
+      "phonepart:Gates": {
+        "words": "Eight kinds of difference side by side on the measure of their currency: open is approved, hatched is asked for, a slit is the smallest coin. A finger names each.",
+        "looked": "drawn by ms0 from an answer by hand (SHOT_GIVE), for pd_ms0 has no approved amount: 390, 360 with large letters, 1024; and with none approved"
+      },
+      "phonepart:OneOrTwo": {
+        "words": "Two people beside the limit one person has: both whole where every decision needs two, the second in dashes where he is asked only beyond an amount.",
+        "looked": "drawn by ms0 with no limit in both languages; the dashed one stands only in the test's answer"
+      }
+    }
   },
   "phonepart:SideTile": {
     "rethought": {
