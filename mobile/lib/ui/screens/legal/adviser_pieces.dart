@@ -557,20 +557,14 @@ class DigestFact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
+        spacing: Space.one,
         children: [
-          Text(label, style: theme.textTheme.bodyMedium),
-          SelectableText(
-            digest,
-            textDirection: TextDirection.ltr,
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(label, style: context.type.titleSmall),
+          SelectableText(digest, textDirection: TextDirection.ltr, style: context.type.bodySmall),
         ],
       ),
     );
