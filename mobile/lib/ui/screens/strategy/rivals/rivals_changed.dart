@@ -23,10 +23,11 @@ String sentenceRow(Strings strings, String said) =>
     strings.isArabic ? asSaid(strings, said) : '\u2066$said\u2069';
 
 /// When a change was seen, and on which day before that it was not there yet.
-String seenOf(BuildContext context, Json one) {
-  final day = dayOf(context, one['seen_on']);
+String seenOf(BuildContext context, Json one, {bool inRow = false}) {
+  String? on(Object? day) => inRow ? dayInRow(context, day) : dayOf(context, day);
+  final day = on(one['seen_on']);
 
-  return switch (dayOf(context, one['was_seen_on'])) {
+  return switch (on(one['was_seen_on'])) {
     final before? => rivalSays(context, 'changes.seenBetween', {'day': day, 'before': before}),
     null => rivalSays(context, 'changes.seenOn', {'day': day}),
   };

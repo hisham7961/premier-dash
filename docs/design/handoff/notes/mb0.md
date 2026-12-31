@@ -102,6 +102,13 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Not looked at with states in pictures: customers, purchases, suppliers, deliveries, forecasts, assistant. At 360 with 1.5 and on a tablet: not products, purchases, suppliers, deliveries, budgets, reorder.
 - `ReorderScreen` still goes back: the six bands stand in two rows in Arabic and three in English.
 
+## Judged (31 December, closing): the notices, budgets, stock value, products, one order
+- Passed, with every state seen (failed, refused, waiting, offline, empty), 360 with 1.5 and a tablet. Mended: alerts that wait grip into the count (`WaitingAlerts(grip:)`), a notice that needs an answer has its own ground, a plus over a day of the drawing that had more; what is missing of an order is coral, since the page has no act for it; the fold of the stock's figures.
+- For every page: `MoreAside` cuts what scrolls sideways at its edge (chips stood whole again outside their piece); a step of a `TimeLine` that opens has its mark.
+- `filters_reload_test`: the orders of the days are told apart from what waits to be invoiced; both are held, neither lets more through.
+- Reasons are written for these five; what is left of the proofs is `gone page` in single windows, for the walk to open again.
+- To see a state of one address: answer it in `live_app.dart` before `hold`, by a pattern of its path, never committed. An order opens with `menu:nav.purchases TAP=P0100144`.
+
 ## What is left
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.

@@ -402,6 +402,8 @@ void main() {
     // Its areas are a list of the business, and this engagement lets no file be taken.
     expect(page.didAsk('/legal/compliance-modules'), isFalse);
     expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+    expect(page.says(en('legal.portal.reports.take')), isFalse);
+    expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
 
     // Neither where it was not opened, nor where both parts they belong to are turned off.
     for (final (terms, off) in [

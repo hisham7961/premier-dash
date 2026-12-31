@@ -398,7 +398,6 @@ class BrandScreen extends StatelessWidget {
       String t(String key, [Map<String, Object?>? args]) =>
           strings('strategy.know.brand.$key', args);
 
-      final rights = rowsOf(one['rights']);
       final offers = rowsOf(one['offers']);
       final assets = rowsOf(one['assets']);
       Widget asked(Cuts? grip) => FirstAsked(
@@ -409,25 +408,16 @@ class BrandScreen extends StatelessWidget {
         grip: grip,
       );
 
+      final isAsked = one['state'] == 'proposed' && words.mayDecide('brands');
+
       return [
         leading(
           context,
           (grip) => RoleLead(one, desk: desk, grip: grip),
-          one['state'] == 'proposed' && words.mayDecide('brands') ? asked : null,
+          isAsked ? asked : (grip) => _roles(context, desk, one, grip),
         ),
         Sides([
-          if (rights.isEmpty)
-            RowPanel(
-              children: [EntryRow(name: t('roles'), about: t('noRoles'))],
-            )
-          else
-            RowPanel(
-              title: t('roles'),
-              about: t('rolesNote'),
-              children: [
-                for (final role in rights) _role(context, desk, role, isAlone: rights.length == 1),
-              ],
-            ),
+          if (isAsked) _roles(context, desk, one, null),
           Aside(
             PartsBelow([
               if (offers.isEmpty)
@@ -445,7 +435,7 @@ class BrandScreen extends StatelessWidget {
                         about: words.together([
                           if (offer['kind'] != 'product')
                             words.nameOf('offer_kinds', offer['kind']),
-                          offer['pack'] as String?,
+                          if (offer['pack'] case final String pack) isolated(pack),
                           if (offer['sku'] != null)
                             strings('strategy.know.says.sku', {
                               'number': isolated('${offer['sku']}'),
@@ -515,24 +505,88 @@ class BrandScreen extends StatelessWidget {
       ),
   ];
 
-  Widget _role(BuildContext context, KnowDesk desk, Json role, {required bool isAlone}) {
+  /// What proves the role, country by country: amber for as long as nothing proves any that is in force. One alone stands
+  /// large, since the piece over it names the role and where it holds.
+  Widget _roles(BuildContext context, KnowDesk desk, Json one, Cuts? grip) {
+    String t(String key) => desk.strings('strategy.know.brand.$key');
+    final rights = rowsOf(one['rights']);
+    final inForce = [
+      for (final right in rights)
+        if (right['withdrawn_at'] == null) right,
+    ];
+    final isBare = inForce.isNotEmpty && inForce.every((right) => right['is_proven'] != true);
+    // One whose days are over is not what the piece over it says we are: it keeps its name.
+    final alone = switch (rights) {
+      [final only] when only['withdrawn_at'] == null && only['role'] == one['role'] => only,
+      _ => null,
+    };
+
+    return Tile(
+      block: isBare ? (hues) => hues.amber : null,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(grip, child: Text(t('roles'), style: context.type.titleSmall)),
+          if (rights.isEmpty)
+            ProseText(t('noRoles'))
+          else ...[
+            if (alone != null) ...[
+              ProseText(t(_standing(alone)), style: context.type.titleLarge),
+              _roleSays(context, desk, alone),
+            ] else
+              for (final role in rights) _role(context, desk, role),
+            ProseText(t('rolesNote'), style: context.type.bodySmall),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  static String _standing(Json role) => role['withdrawn_at'] != null
+      ? 'isWithdrawn'
+      : role['is_proven'] == true
+      ? 'isProven'
+      : role['has_lapsed'] == true
+      ? 'hasLapsed'
+      : 'notProven';
+
+  /// One of several by its role and country, open where nothing proves it.
+  Widget _role(BuildContext context, KnowDesk desk, Json role) {
+    final (strings, words) = (desk.strings, desk.words);
+    String t(String key) => strings('strategy.know.brand.$key');
+    final (isProven, isOver) = (role['is_proven'] == true, role['withdrawn_at'] != null);
+
+    return FoldRow(
+      name: words.together([
+        words.nameOf('roles', role['role']),
+        countryName(strings, role['country']) ?? t('everywhere'),
+      ]),
+      state: NewsMark(
+        t(_standing(role)),
+        news: isOver
+            ? News.calm
+            : isProven
+            ? News.good
+            : News.watch,
+      ),
+      // What nothing proves is read at once, with what was said of it.
+      isOpen: !isProven && !isOver,
+      within: (context) => _roleSays(context, desk, role),
+    );
+  }
+
+  /// Since when, by what paper and who said it.
+  Widget _roleSays(BuildContext context, KnowDesk desk, Json role) {
     final (strings, words) = (desk.strings, desk.words);
     final formats = formatsOf(context);
     String t(String key, [Map<String, Object?>? args]) => strings('strategy.know.brand.$key', args);
     String? day(Object? on) => on is String ? formats.date(on) : null;
     final (from, to) = (day(role['from']), day(role['to']));
     final (isProven, hasLapsed) = (role['is_proven'] == true, role['has_lapsed'] == true);
-    final isOver = role['withdrawn_at'] != null;
     final proof = mapOrNull(role['proof']);
     final open = desk.tap(context, proof?['link'] as String?);
 
-    final said = isOver
-        ? 'isWithdrawn'
-        : isProven
-        ? 'isProven'
-        : hasLapsed
-        ? 'hasLapsed'
-        : 'notProven';
     final lines = <String>[
       if (from != null || to != null)
         t(
@@ -559,27 +613,11 @@ class BrandScreen extends StatelessWidget {
       if (role['withdrawn_at'] case final String at) t('withdrawn', {'day': formats.dateTime(at)}),
     ];
 
-    return FoldRow(
-      name: words.together([
-        words.nameOf('roles', role['role']),
-        countryName(strings, role['country']) ?? t('everywhere'),
-      ]),
-      state: NewsMark(
-        t(said),
-        news: isOver
-            ? News.calm
-            : isProven
-            ? News.good
-            : News.watch,
-      ),
-      // What nothing proves is read at once, with what was said of it.
-      isOpen: isAlone || (!isProven && !isOver),
-      within: (context) => PartsBelow(spacing: Space.one, [
-        for (final line in lines) ProseText(line, style: context.type.bodySmall),
-        if (role['note'] case final String note) QuoteText(note),
-        if (open != null) LinkLine(t('openProof'), open),
-      ]),
-    );
+    return PartsBelow(spacing: Space.one, [
+      for (final line in lines) ProseText(line, style: context.type.bodySmall),
+      if (role['note'] case final String note) QuoteText(note),
+      if (open != null) LinkLine(t('openProof'), open),
+    ]);
   }
 }
 
@@ -612,12 +650,15 @@ class OfferScreen extends StatelessWidget {
         grip: grip,
       );
 
+      final isAsked = one['state'] == 'proposed' && words.mayDecide('offers');
+
       return [
         leading(
           context,
           (grip) => PriceLead(one, desk: desk, grip: grip),
-          one['state'] == 'proposed' && words.mayDecide('offers') ? asked : null,
+          isAsked ? asked : (grip) => PaidFor(one, desk: desk, grip: grip),
         ),
+        if (isAsked) PaidFor(one, desk: desk),
         if (openBrand != null)
           RowPanel(
             children: [

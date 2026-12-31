@@ -4,6 +4,51 @@
       "page": "^(OutlookScreen|WhatIfScreen|ReorderScreen|screens/BudgetsScreen)$",
       "what": "POST /analytics/query$|GET /customers/payment-behaviour\\?|GET /analytics/(metrics|dimensions)\\?",
       "why": "Not of this page: the places of the bar lie behind it, and the walk counted what sales and finance asked while they were built under it. The slow payers stand on the finance page and their question is asked when that part is come to."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^شهرية$|2026-(11-30|12-01|12-31) \"تجاوزت الموازنة\"",
+      "why": "A plan of a whole month is said by the name of the month, December 2026 or November 2026, where it stood as monthly with its first and its last day; a stretch that is no whole month keeps both days."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"النسخة اعتُمدت في\" is \\*-",
+      "why": "The day a version was approved is of this year and says no year beside its version."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"(ذكر Majlis Social example|وتيرة خطية ما تحقق من العام)",
+      "why": "What the estimate rests on was repeated under each figure it holds for; it stands once now, with the names of those figures, in the fold marked as an estimate."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "الشركات المعروضة",
+      "why": "On a tablet the company whose budgets these are is named and changed at the foot of the rail; the head keeps the days."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(على المسار|تحقَّقت|تجاوزت الموازنة)\"",
+      "why": "Beside on track and met as well the month is written by its name, where its first and last day stood."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "لا يُعرف ما نوع المصروف في من قيود هذه الفترة",
+      "why": "How many entries of the period have an unknown kind, and their sum, stood under each figure they touch; said once with the names of those figures where the estimate is opened."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"(المخطَّط|المتوقَّع حتى اليوم)\"$",
+      "why": "The plan and what was to be there by today are said once for each period, in the row that opens; the summary over the rows no longer says them a second time."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^1 \"النسخة اعتُمدت في\"$|\"(خطّي )?مضى من يوماً( من هذه الفترة)?\"$",
+      "why": "Which version holds and how many days are over is said once for a period, and not again under each of its figures."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^30 \"آخر يوماً\"$",
+      "why": "With large letters the days on show are a sign of a calendar in the head that is heard with its words, for the name of the page needs the room; pressed it opens the same choice."
     }
   ]
 }

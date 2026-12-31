@@ -310,6 +310,16 @@ class _RegisterState extends State<_Register> with Acts {
     );
   }
 
+  /// Nothing was ever recorded for this one company: the piece that leads says so, and there is neither a register to
+  /// narrow nor an amount to explain.
+  bool get _isBare =>
+      widget.cost != null &&
+      _found == _any &&
+      _filters.isEmpty &&
+      widget.view.isEmpty &&
+      rowsOf(widget.first['data']).isEmpty &&
+      hiddenIn(widget.first) == 0;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
@@ -335,7 +345,7 @@ class _RegisterState extends State<_Register> with Acts {
           ? [_lead(null)]
           : gripped(context, above: _lead, below: confirmed);
       final behind = [
-        if (widget.cost case final cost?)
+        if (widget.cost case final cost? when !_isBare)
           if (_found == _any)
             BehindTheCost(cost.$1, cost.$2, onOpen: _open, onCell: _showCell)
           else
@@ -359,14 +369,14 @@ class _RegisterState extends State<_Register> with Acts {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
-          children: [...top, _file(), ...behind],
+          children: [...top, if (!_isBare) _file(), ...behind],
         );
       }
 
       return Sides([
         ...top,
         if (hasLead && confirmed != null) Aside(confirmed(null)),
-        _file(),
+        if (!_isBare) _file(),
         for (final piece in behind) Aside(piece),
       ]);
     },
@@ -470,6 +480,7 @@ class _RegisterState extends State<_Register> with Acts {
     read.$1,
     read.$2,
     grip: grip,
+    nothing: _isBare ? Strings.of(context)('legal.risk.noneRecorded') : null,
     found: _foundPick(),
     onLate: () => _show(const {'passed': '1'}),
     onCell: _showCell,

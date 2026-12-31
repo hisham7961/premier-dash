@@ -31,8 +31,12 @@ class WhatTheyMayCost extends StatelessWidget {
     required this.found,
     required this.onLate,
     required this.onCell,
+    this.nothing,
     this.grip,
   });
+
+  /// What is said instead where no risk was ever recorded: neither an amount nor a grid has anything to show.
+  final String? nothing;
 
   /// `GET /legal/entities/{entity}/penalty-exposure` and its grid of the same days.
   final Json money;
@@ -55,6 +59,8 @@ class WhatTheyMayCost extends StatelessWidget {
         final late = _number(grid['overdue']);
         final proposed = _number(grid['proposed']);
         final sees = _seesMoney(money);
+        if (nothing case final words?) return _nothing(context, words, sees: sees);
+
         // The last of them stands at the foot, beside what grips into the piece.
         final keys = [
           if (late > 0)
@@ -114,6 +120,26 @@ class WhatTheyMayCost extends StatelessWidget {
       },
     ),
   );
+
+  /// The first sentence in large words, and under it what it does not mean.
+  Widget _nothing(BuildContext context, String words, {required bool sees}) {
+    final strings = Strings.of(context);
+    final end = words.indexOf('. ') + 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        Headline(strings('legal.risk.openRisks'), beside: found),
+        Text(end == 0 ? words : words.substring(0, end), style: FigureSize.high.style(context)),
+        SmallWords([
+          if (end > 0) words.substring(end + 1),
+          if (!sees) strings('legal.risk.moneyWithheld'),
+        ]),
+        if (grip case final grip?) AboveGrip(grip),
+      ],
+    );
+  }
 }
 
 /// A smaller figure of the piece, its name over it.

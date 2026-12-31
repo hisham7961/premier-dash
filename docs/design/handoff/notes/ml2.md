@@ -165,9 +165,18 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Not seen: GuardiansScreen on the first day, paused, late or to a reader; the others of this list on the first day. A guardian repeats its limits under each question.
 - `strategy`, `ml4`: `legal/expansion_words.dart` has two imports nobody uses (`flutter analyze`).
 
-**Closing, 31 December (after the last)**
+**Closing, 31 December (after the last)** Handed over: 53008954363 (also GuardiansScreen, GuardianScreen, ComplianceAreaScreen); 53001951713 was still running.
 - IndustriesScreen: what is recorded about a country is a row under its name (`DatedRecord(name:, says:)`), confirmed is said in its line and only what nobody checked has a mark. SourceScreen, SourcesScreen: a text is brought as a file or as words from one switch (`Segments`), `Pick` is gone. Joined words go on small (`amidLine`), but never `howCompared`, which may begin with a name.
 - `searched_list.dart`, `compliance_evidence.dart`, `market_pieces.dart`, `legal_rates.dart`, `legal_basis.dart`, `paper_pieces.dart` draw no line between rows any more (`clothes.md` named seven pages for it). Other files of the centre still do: `grep -rn "Divider()" mobile/lib/ui/screens/legal`.
 - "Decided" and "Announced" (`legal.change.feed.*`) are the two folded lines "changed texts already decided" and "announced, not in force yet" on SourcesScreen; nothing is lost.
 - The two outlines of `work_rows.dart` are gone. strategy/look/ChangeRow was seen on `/strategy/watched/4`.
 - Reasons written for ComplianceEntryScreen, ComplianceRequirementScreen, ComplianceAreaScreen, ComplianceScreen, IndustriesScreen, JurisdictionsScreen: `still.mjs legal '^(…)$' --phone` names what is left of each. To look at first: on the entry the labels "مزوّد التوقيع", "الإذن", "السبب" to a reader; on the area the codes PAY-1 and STK-1 after the choice of country; on IndustriesScreen two POSTs of the form that records an activity, which the tour no longer sends.
+
+**The last rests, 31 December (evening)**
+- Every line of the fetched proofs has its reason on ScenarioScreen, SimulatorScreen, DiscoveryScreen, EntitiesScreen, legal/GovernanceScreen, legal/ProductsScreen, GuardrailPolicyScreen, MonitoringScreen, RulesScreen, WriteRuleScreen, ChangeScreen, legal/SourcesScreen and legal/SourceScreen: each was opened first. `still.mjs legal --phone` still names lines on ComplianceEntryScreen, ComplianceScreen, IndustryCoverageScreen, TextScreen, PackScreen and one or two on five others.
+- Large letters are a part of the corner and no value of their own: `ar-light-360-1.5`. `SCALE` is only how large the picture is, which is why earlier looks saw no change.
+- A changed text is `/legal/sources/changes/1` (`/legal/changes/1` is no page of the app). The rules a kept run rests on: `/legal/simulator/1` with `TAP='متى احتُسب|آخرها في|استند إلى'`.
+- MonitoringScreen: subjects nobody looked at yet are one line a rhythm that opens on them (`_never`), unless they are too few for it. GovernanceScreen: `CompanyLine` is the first line of the black piece, as on EntitiesScreen. GuardrailPolicyScreen: its name and what it does stand below only where they would change.
+- Digits beside a sign in Arabic: the line keeps room for dots under them, so the sign goes on their baseline (`WidgetSpan`, `aboveBaseline`, in `CountedWays`).
+- "What it does" twice in the form that writes a policy was mended before; its last act is on lime now.
+- Left: GuardianScreen repeats "found something", "not looked yet" and the limits under each question. Meant: one group for each outcome with the outcome in its name, those that found something open, the others a line of names that opens. GuardiansScreen says "nothing open" and the purpose in every row of a guardian without incidents: those go into one line of names. IncidentScreen was not opened.

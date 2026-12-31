@@ -248,7 +248,7 @@
     },
     {
       "page": "^DiscoveryScreen$",
-      "what": "figure: [0-9]+ .(تنطبق|غير معروف|القواعد المعتمدة من موضوعاً)",
+      "what": "^[0-9]+ \"(تنطبق|Apply|Not known|Approved rules|No approved rule|لا قاعدة معتمدة|غير معروف|القواعد المعتمدة من موضوعاً)",
       "why": "The counts of a place, a company or an activity stand in its band, each on its own part of it, and are said with their names to whoever hears the page; under the name of a place stands how many subjects have approved rules."
     },
     {
@@ -523,6 +523,251 @@
       "page": "^ComplianceScreen$",
       "what": "^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية)\" \\(button\\)|^الأنشطة$",
       "why": "The neighbouring pages stand by their groups in the sheet that opens from the name of the group at the head, and no row of them over the dates."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "A word that passes at the foot when a scenario about another company than the chosen one is opened (of_entity.dart says it still) and is gone after some seconds: one walk reads it, the next does not."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^محاكاة$",
+      "why": "That the figure is simulated is the pill at the foot of the black piece, beside the figure; it opens on the sentence that says from what it was worked out."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "متى احتُسب 29|مرات آخرها في وفق قواعد|times last on under the rules of|وفق قواعد 28 ديسمبر 2026",
+      "why": "The runs lie behind one line, \"When it was worked out\", which says the last day; opened, each run is a row with its hour, how often it ran and the day of its rules, and leads to what it said."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"عرض هذه الدفعات على التدفق النقدي\" to /CashFlowScreen|^GET /analytics/cash-flow\\?.*legal_scenario=",
+      "why": "The way to the cash flow stands at the foot of \"What it would cost, and when\", under the payments it speaks of, once that line is opened; seen on scenario 3."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^(Adopted as the plan|Sales|Not available|Where no figure is given, part of it is not known\\. What is missing is listed below\\.)$",
+      "why": "In English as in Arabic: the plan is said by the teal piece with who agreed and when, lines without a figure are named once in the sentence that begins with \"Not known\", and what is missing is named on the page."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"Change the question\"$",
+      "why": "To change the question stands once, on the amber piece that says what is not known yet, or with what was supposed where nothing is missing."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^GET /legal/entities/3/crossings\\?.*per_page=1&",
+      "why": "The page across borders asks for its list by page=1 now, with the same days and companies; it is a request of that page, which is opened from here through the sheet of all pages."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^GET /legal/simulations/3/runs\\?",
+      "why": "The runs of a scenario are asked for when its line \"When it was worked out\" is opened, and no longer with every scenario somebody looks into."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^\"(Cross-border & expansion|Simulator)\" is \"Cross-border & expansion Simulator\"",
+      "why": "The centre and the page are one pill now and are read together; it opens the sheet of all pages."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "Worked out (on|o…)|without \"(worked out on|adopted as the plan)|\"Six people in Dubai from March",
+      "why": "The day a scenario was worked out is said once over the list where all share it and in the row where it differs; what waits, what cannot be worked out and what is the plan stand in pieces of their own above the list."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^\"What if\" is \"What if For prices",
+      "why": "The row says under its name what the other calculator is for."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "برج التحكم|حالة الالتزام|\"ما ينطبق علينا\"|Control tower|Compliance status|\"What applies\"|/legal/(control-tower|status)",
+      "why": "The three pages of the overview were a row of chips; they stand in the sheet the pill at the head opens (Overview), by the same names, and each asks for its own answer when it is opened."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "without \"(kuwait holding|states americas|last gone through)|^\"Cedarline (Retail|Logistics) Company W\\.L\\.L\\. Last gone through",
+      "why": "A row says its counts in its band and its subjects under its name; that nothing was gone through yet is said once over the rows by company, since it is true of all of them."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "(الشركات المعروضة|Companies shown) Cedarline Medical Supplies",
+      "why": "How many companies are shown is on the button of the companies at the head, read out with their names."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "A word that passes at the foot when a company other than the chosen one is opened (of_entity.dart says it still) and is gone after some seconds: one walk reads it, the next does not."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"كل الشركات\" is |^\"كل الشركات\" to /CompaniesScreen",
+      "why": "One row near the foot, \"كل الشركات\", with how many are registered and how many are planned under it; the two rows of counts that led to the same page went into it."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"الحوكمة\" to |entities/1/(governance-standing|authorities)\\?",
+      "why": "The governance is the row \"القرارات\" of its record part by part, and stands by its name in the sheet of all pages; what it asks for is asked when it is opened."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"إضافة شركة\" to |^\"الإدخال من ملف .*\" to /EntityFileScreen|^\"من يمكنه فتحه .*\" to /EntityAccessScreen|entities/3/(facts/from-file|access)\\?|entities/7/(onboarding|facts)\\?",
+      "why": "The last piece of the page has the four rows \"كل الشركات\", \"إضافة شركة\", \"الإدخال من ملف\" and \"من يمكنه فتحه\", and above it the company whose entry was begun; all seen, and each asks when it is opened."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^the link to /(CompanyLifeScreen|CompanyDayScreen|TaxReconciliationScreen) was called|entities/3/(changes|establishments)\\?",
+      "why": "The rows for its life and for a day of it say their name alone, for the page behind them says the rest; a tax that cannot be told stands under \"لماذا لا تظهر بعض الأرقام\" with its days before its state."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^1 \"يحتاج هذا الرقم إلى بيانات غير متوفرة",
+      "why": "The 1 is the day of \"1 يناير 2026\", which stands with the figure it belongs to and no longer under the sentence on what Odoo cannot tell."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^25000 KWD \"سجلها قسماً قسماً\"$",
+      "why": "What is read from the own books of the company is a violet piece with a name of its own, twice in it and once in what its books say, and no longer under the heading of its record."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "\" now, without \".*(before|التسجيل قبل|يبا)|^\"(Vitalis|Orion|NordMed|Crescent|Zenith) .* now",
+      "why": "The rule nearly every market of these products rests on is said once under the list (Rule: Registration before marketing), and in a row only where it is another; the first product stands on the amber piece with its markets under it."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "to /(IndustriesScreen|ComplianceScreen)$|^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية)\" |^\"Products & markets\" is ",
+      "why": "The pages of the group were a row of chips; they stand in the sheet the pill at the head opens, by the same names and with what each is for."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^\"90 (يوماً|days)\"",
+      "why": "The days it is tried over stand once, on the piece \"What it would have done\", with 90 chosen as before; seen on policies 2 and 4."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "(لم يُفحص بعد|Not looked at yet) ",
+      "why": "Subjects nobody has looked at differ in their rhythm alone: under \"Not looked at yet\" a line for each rhythm names them and opens on them, and the day each rhythm comes round next is in the black piece, at the end of its line of dots."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \".*(والقادم في|next on)\"",
+      "why": "The day a rhythm comes round next stands once, at the end of its line of dots in the black piece, and no longer in every subject."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^0 \"(من أصل تُتابَع|Out of that are watched)\"",
+      "why": "Before the first look nobody knows whether there is anything to find: the piece says \"Not known\", out of 16 that are watched, and never a nought."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^(ما يُتابَع|What is watched)$",
+      "why": "The list has the name of what is true of its rows: \"What it found\", \"What it could not see\", \"Nothing found\" or \"Not looked at yet\"."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^\"(التقويم والموافقات|المتابعة|التقويم|أعمالي|الموافقات|Calendar & approvals|Monitoring)\" ",
+      "why": "The group and the page in it are one pill at the head and are read together; it opens the sheet of all pages, where the others of the group stand by the same names."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "without \"(الكيان القانوني|legal entity)\"",
+      "why": "The company is chosen under the title of the page, where its name needs no label."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^the link to /SubjectScreen was called",
+      "why": "A subject is called by its name; that it was not looked at yet and how often it is due stand over it, once for all of them."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^7 \"(الخطوة من|Step of)\"",
+      "why": "Six steps instead of seven: what the rule looks at is asked in the step on whom it holds for, where the answer is used, and its line in the last step says it."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^GET /legal/(rule-versions/134|packs/64/versions/38)\\?|^2027 \"|^(مدة حفظ السجلات|How long records are kept|صحّحها|Put it right)$",
+      "why": "The tour of the release before came to this page by correcting rule 134 of pack 64, and now by a new rule of pack 147: the words are those of that rule. Correcting one opens the page as before, with its name, its kind and the version it goes into on the black piece; seen on rule 132."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\"",
+      "why": "A subject opens on its places and closes by the same press on its row; there is no longer list to be cut back."
+    },
+    {
+      "page": "^RulesScreen$",
+      "what": "^\"(المصادر الرسمية|الدول والأماكن|Official sources|Countries & places)\"|^\"Rules\" is \"Jurisdictions & rules\"",
+      "why": "The three pages of the group were a row of chips; they stand in the sheet the pill at the head opens (Jurisdictions & rules), each with what it is for."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(# مصادر قُرئت في موعدها|# sources were read on time)$|\"(مصادر قُرئت في موعدها|sources were read on time)\"",
+      "why": "The count leads the page as the large figure under its name, \"Read on time\", out of the seven that are watched, over the lane of each of them."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(قارنه شخص # من #|Compared by a person # of #)$",
+      "why": "Under each country the two counts are figures with their name beneath, \"Compared by a person\", and no longer a sentence."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "(آخر قراءة في|Last read on)|\" now, without \"(read on time|last on|read( last)?|not watched|لا يراقب|.*آخر قراءة|.*قرئ)|لا يُراقَب\"|قُرئ في موعده|لم يُقرأ (في موعده|قط)",
+      "why": "A source says the day it was last read at the end of its row, or Never; that one was read on time is the usual state and has no word, and that a source without a day is watched by nobody is said once over the list."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(تنتظر|أُعلنت|حُسمت|Waiting|Announced|Decided)\"",
+      "why": "What waits stands on the lime piece at once; what was announced and what was decided are the two folded lines \"Changed texts announced, not in force yet\" and \"Changed texts already decided\", instead of three chips that swapped one list."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(نصوص تغيّرت مكتب|Changed texts Example)",
+      "why": "The changed text that waits is the lime piece: its source, what changed, since when, whom it concerns and by when, with one button that opens it."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(قواعد سارية على نص لم يقارنه أحد تبقى|Rules in force on a text nobody has compared They)",
+      "why": "A folded line of that name says whose texts they are; its sentence on what to do stands in it, over the sources."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^\"(القواعد|المصادر الرسمية|الدول والأماكن|Rules|Official sources|Countries & places)\"|^(الدول والأماكن|Countries & places)$|^GET /legal/packs(/in-hand)?\\?",
+      "why": "The three pages of the group were a row of chips; they stand in the sheet the pill at the head opens, by the same names, and the rules ask for their packs when they are opened."
+    },
+    {
+      "page": "^legal/SourcesScreen$",
+      "what": "^(أبوظبي|عجمان|دبي|الفجيرة|الشارقة|البحرين|العراق|عُمان|سوريا|ديلاوير|نيوجيرسي|رأس الخيمة|أم القيوين|قطر|لبنان|الأردن|مصر|تركيا)$",
+      "why": "The places without a source of their own are named in one line, joined by commas, under \"البلدان والأماكن\", and are no longer a mark each."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(عن هذا المصدر|About this source) |^\"(صحّح|Correct)\"|^(لغة النص|وزن الاستشهاد به|يجوز حفظ نسخة من نصه|العنوان على الشبكة|Language of the text|What a citation from it weighs|A copy of its text may be kept|Web address|https://tax\\.example\\.gov/\\S+)$",
+      "why": "What the source is lies behind one line, \"About this source\", which says its language and its weight; opened it has the four facts, the address and the button that corrects them. Seen on sources 113 and 119."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(أحضر النص|Bring the text)\"|^\"(28 ديسمبر 2026، 23:04|28 Dec 2026, 23:04) |^(23:04|2026-12-28) \"(النصوص المسجَّلة|Texts on record)\"|^\"(النسخ الواردة|Copies that came in) ",
+      "why": "The copies that came in lie behind one line of that name with the hour of the last; opened, each is a row with its hour and how it came, and the button that brings a text stands under them."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"(ما عُثر عليه من تغييرات|Changes found in it) |^the link to /ChangeScreen was called",
+      "why": "The change that waits is the lime piece of the page: what changed, when it was found, whom it concerns, with whom and by when, and the button \"Read\" that opens it."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^2026-01-01 \"(يسري من|Applies from)\"|^يسري من #$",
+      "why": "The first day of a text stands under its name as \"From 1 January 2026\"."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^(قراءته|Reading it)$",
+      "why": "The piece is called \"How it is looked after\" and begins with whether it may be quoted; whether the platform may read it follows under \"Over the network\"."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^\"اقرأ\" to /TextScreen$|^GET /legal/sources/119/texts/10\\?",
+      "why": "The button \"Read\" stands with each text on record, first of the three acts under it; the text is asked for when it is opened."
     }
   ]
 }

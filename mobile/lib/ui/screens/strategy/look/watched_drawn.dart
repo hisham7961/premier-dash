@@ -197,8 +197,11 @@ class WatchedRow extends StatelessWidget {
       state: tellsState ? stateNews(context, 'stands', item['stands'], usual: 'fresh') : null,
       about: [
         words.line([words.said(item['kind']), if (withList) words.name(item['list'])]),
-        words.line([words.seen(item), if (stood.isLookedAt) words.next(item)]),
-        if (tellsTrouble) ?words.trouble(item),
+        words.line([
+          words.seen(item, inRow: true),
+          if (stood.isLookedAt) words.next(item, inRow: true),
+        ]),
+        if (tellsTrouble) ?words.trouble(item, inRow: true),
         if (stood.isLookedAt && mapOf(item['last'])['asked_at'] == null) words('coverage.notTried'),
       ].where((one) => one.isNotEmpty).join('\n'),
       beneath: switch (days) {
@@ -356,7 +359,7 @@ class ListBoard extends StatelessWidget {
                     if (mapOrNull(one['owner']) case final owner?)
                       words('watch.ownedBy', {'name': words.name(owner)}),
                   ]),
-                  if (words.moment(one['changed_at']) case final moment?)
+                  if (words.momentInRow(one['changed_at']) case final moment?)
                     words('watch.lastChange', {'when': moment}),
                   if (one['paused_because'] != null)
                     words('watch.pausedBecause', {'because': isolated('${one['paused_because']}')}),

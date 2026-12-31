@@ -410,7 +410,7 @@ class _Rival extends StatelessWidget {
     final seen = [
       if (items > 0) line('items', countOf(context, items)),
       if (changes > 0) line('changes', countOf(context, changes)),
-      if (dayOf(context, one['last_read_at']) case final day?)
+      if (dayInRow(context, one['last_read_at']) case final day?)
         line('read', day)
       else if ((pages ?? 0) > 0)
         line('read', t('neverRead')),
