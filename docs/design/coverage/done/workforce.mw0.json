@@ -556,6 +556,29 @@
       "phonepart:DayHead": "New: the number of the day large, with weekday and month in the quiet beside it, so that no row repeats its date."
     }
   },
+  "phone:TrailScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who did what in this office, and when?",
+      "leads": "How many acts there are, and a line of dots for everybody who did them over the days they were done on",
+      "why": "A list that named the same colleague, the same day and the same minute in every row became a drawing and a diary: the drawing narrows the rows by a press on a person or on a day, the rows stand under the number of their day, whoever did several things in a row is named once with the face, and the same act done to several is said once. Six acts or fewer are told on black without a drawing."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TrailScore": {
+        "words": "A dot for each act on the line of whoever did it, the oldest day at the left; a name or a day pressed keeps its acts, pressed again it lets go",
+        "looked": "mw0 pressed a name and the 30th on /workforce/trail?office=1"
+      },
+      "phonepart:TrailDays": {
+        "words": "Day, person, act: each is written once and holds what follows; the hour stands at the end and only where it changes",
+        "looked": "mw0 saw it with 284 acts and as the lead of a young office"
+      }
+    }
+  },
   "phone:WorkScreen": {
     "rethought": {
       "by": "mw0",
