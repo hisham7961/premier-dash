@@ -108,6 +108,52 @@
       }
     }
   },
+  "phone:ContractTextScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How far did this contract come, and what is the one thing to do about it now?",
+      "leads": "The name over three wide stretches, writing, approval, signature, the one it stands on lit; what holds it back grips in with its one act, on lime only where this reader can take that step.",
+      "why": "State, open places, links and all acts stood in one block and the next act in a bar at the foot; now the step stands with its reason, changing the words stands under the words, and contract, template, paper, filled places and approval are one part at the end."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ContractWords": "The clauses are read in one language at a time on one ground; only a clause that waits, unwritten or in a model's words, has a ground of its own with its acts, and older versions are folded with their count.",
+      "phonesheet:Clause._askModel": "Asked from the clause itself; what the model is told and not told stands over the one field."
+    }
+  },
+  "phone:ContractTextsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which contracts are being written, how far is each, and which one can I go on with?",
+      "leads": "Three large counts, being written, at approval, to be signed, each over its own stretch of the ways of the drafts beneath; the draft this reader can go on with grips in on lime.",
+      "why": "Two lists of the same rows became one way of three stretches for the drafts and a quieter list of templates; kind, language and template are said once under the drafts that share them, and a reader without the right to write gets what waits for approval on a usual piece."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:ContractTextsScreen._begin": "Beginning a draft asks for the contract and the template; its name and its language are folded, since both have an answer already. A template asks for its kind and language first."
+    }
+  },
+  "phone:ContractWritingScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which clause still wants my words, and what does a change do to the approval?",
+      "leads": "A mark for each clause, whole, open or missing, with the open places by name as they are typed away; the first clause that lacks something is open on lime beneath.",
+      "why": "All clauses stood open with four fields each, one endless form; now one is written at a time, the others are rows with their heading and how they begin, and the next one is a press under the fields."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phone:CorrespondenceScreen": {
     "rethought": {
       "by": "ml3",
