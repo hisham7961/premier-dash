@@ -44,5 +44,35 @@
       "by": "mn1",
       "on": "2026-12-31"
     }
+  },
+  "phone:PriceRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did we say of our prices, where does it hold, and does one of it wait for somebody?",
+      "leads": "the rules in force, a lane for each store: its least prices as dots, how far a price may differ along one line",
+      "why": "Three lists by state became two pieces by matter, least prices in money and shares a price may differ by, each with the act that says one more at its foot. The rule that waits grips into the lead on lime with its reason and the way to its approval; the store is narrowed by a press on its lane; why, who and the end of a rule lie under its row, those that are over in one fold."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StoresOfRules": {
+        "words": "every rule in force set out by the store it is about, full where it holds and an outline where it is only asked for",
+        "looked": "drawn on the phone with rules given by hand, a lane pressed and let go"
+      }
+    }
+  },
+  "phonepart:Stretches": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
   }
 }
