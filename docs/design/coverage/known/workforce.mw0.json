@@ -172,6 +172,91 @@
       "page": "^workforce/ops/TowerScreen$",
       "what": "^(Yousef \\(AI employee\\)|\\S+ \"(Khalid|Layan) AI employee for (a day|days)\"|the link to /ScheduleScreen was called )",
       "why": "A row says who and since when after the cause of it; that it is an AI employee is seen at the square face, and the whole row is the way to the page."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^(اكتمل|لم يكتمل شيء\\.|Finished|Nothing was finished\\.)$",
+      "why": "The sentence that leads the page begins with it (Nothing was finished), and the heading with an empty part under it is gone; what was finished stands as a part of its own on a day that has some."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\"(الطلبات والتوصيل|توقع النقد|المخزون وإعادة الطلب|التحليل المالي|نهاية اليوم|فتح مهمة|Orders and delivery|Cash forecast|Stock and reorder|Financial analysis|Open a task)[^\"]* \\d+ (ديسمبر|يناير|Dec|Jan) \\d{4}[،,] \\d\\d:\\d\\d ",
+      "why": "What the schedules bring tomorrow stands on the blue piece Tomorrow, each with its hour and its face; the date is that of the piece and not written again in each row."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\"(اليوم|The day|Day) \\d+ (ديسمبر|Dec) \\d{4}\" \\(button\\)$",
+      "why": "The day is the head of the black piece between the two arrows and opens the calendar when it is pressed; the box with a label around it is gone."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^(\"(عرض أقل|Show fewer)\" \\(button\\)|عرض أقل|Show fewer|32 \"(عرض الكل|لم يُنجز شيء المفتوح الآن ومنها متأخر|Show all)\")$",
+      "why": "The open work stands in groups by its state, each a fold with its number; one press opens all of them, and a group is closed where it was opened."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\"[^\"]+ (في الانتظار|مخطط له|قيد المراجعة|ينتظر عملاً آخر|يحتاج جواباً|يحتاج اعتماداً|متعثر|فشل|موقوف مؤقتاً|Queued|Planned|In review|Waits for other work|Needs an answer|Needs approval|Blocked|Failed|Paused)( (يستحق في|Due) [^\"]*)?\" is \"",
+      "why": "The state is the name of the group the row stands in, with its sign and its number; the row keeps the name, who has it and the day it is due, and a day that is over says that it is late."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\"[^\"]+ \\d+ (ديسمبر|يناير|Dec|Jan) \\d{4}[،,] \\d\\d:\\d\\d [^\"]+ (\\(موظف ذكاء اصطناعي\\)|\\(AI employee\\))\" is \"",
+      "why": "A time of tomorrow stands on the blue piece with its hour and its face; that it is an AI employee is heard with the face."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\\S+ \"(نهاية اليوم|عُدّت في|التحليل المالي|فتح مهمة|يستحق في|الاثنين)\"",
+      "why": "A date is said once, at the head of the day or of the piece Tomorrow; the rows under it say the hour, and the minute of the count stands at the foot of the page."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^(اختيار التاريخ|\"(الإلغاء|حسنًا)\" \\(button\\)|20\\d\\d \"(الثلاثاء|حسنًا|الإلغاء)\" stands under another name)",
+      "why": "The calendar is the one of the house and no longer that of the system: the same months and years, with Take this day and Cancel at its foot."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^the link to /(ScheduleScreen|OrderScreen) was called ",
+      "why": "The row is the same way to the same page; the state it is in is the name of its group, and the date of tomorrow that of its piece."
+    },
+    {
+      "page": "^(DayScreen|CountScreen|MineScreen|GiveWorkScreen|OrderScreen|OrganisationScreen)$",
+      "what": "^(العمل|المشاريع|المواعيد الدورية|النتائج)$",
+      "why": "The names of the other pages stood in a row of chips over this one; they stand in the sheet of all pages, which the button with the name of the centre opens."
+    },
+    {
+      "page": "^(DayScreen|CountScreen|MineScreen|GiveWorkScreen|OrderScreen|OrganisationScreen)$",
+      "what": "^\"(برج التحكم|العمل|Control tower|Work)\" is \"(مركز العمليات|Operations Center) |^\"عملي\" \\(button\\)$",
+      "why": "The chip of the page one is on is the button with the name of the centre and the page now, which opens the sheet of all pages."
+    },
+    {
+      "page": "^(DayScreen|CountScreen|MineScreen|GiveWorkScreen|OrderScreen|OrganisationScreen)$",
+      "what": "^GET /workforce/offices/\\d+/(playbooks|whom|views|tower/(approvals|quality)\\.for_you)\\?companies\\[\\]=\\d+(&per_page=3)?, by a press$",
+      "why": "A press on a chip of the row of pages opened another page, which asked this; the same page is opened from the sheet of all pages and asks the same."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^(0 \")?\"?(ينتظر جوابك|مسند إليك|اعتُذر عنه وعليك إسناده إلى غيره|متوقف وأنت المسؤول عنه|للمراجعة منك|Waits for your answer|Given to you|Declined, for you to give to somebody else|Stopped, and in your charge)( 0)?\"?( \\(button\\))?$",
+      "why": "Five chips asked to choose a kind, four of them with nothing behind it. What is asked of the reader stands on one page under the name of its kind, the most pressing first; a kind that has nothing is not named, and with none at all the page says that nothing waits."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^\"(للمراجعة منك|For you to review) \\d+\" \\(button\\)$",
+      "why": "The number leads the page with the faces of those whose results wait, and all of the rows stand under it without a choice before them."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^(لا أحد يسألك عن شيء\\.|Nobody asks you anything\\.)$",
+      "why": "A kind with nothing in it is not opened any more; with nothing at all the page says that nothing waits for the reader."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^(\"[^\"]+ (قيد المراجعة|In review) (تحتاج النتيجة إلى من يراجعها\\.|The result needs somebody to review it\\.)|the link to /OrderScreen was called )",
+      "why": "Each piece of work is a row under the name of its company, with who made it and since when; its state and its reason are those of the piece above, For you to review, and were the same in every row."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^\"(مراجعة النتيجة|Look at it|Review the result)\"$",
+      "why": "The button stands on the lime piece for the work that waits longest, and in the menu of every other row beside its other acts."
     }
   ],
   "renamed": [

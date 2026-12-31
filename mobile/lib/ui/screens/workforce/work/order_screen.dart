@@ -195,7 +195,8 @@ class _OrderScreenState extends State<OrderScreen> {
             ),
           for (final open in elsewhere) Aside(Act(t('elsewhere'), isWide: true, onPressed: open)),
           if (before.isNotEmpty ||
-              results.isEmpty && !byHand ||
+              // Before anybody has begun, that nothing came of it is said by the piece of the steps.
+              results.isEmpty && !byHand && (run != null || isClosed) ||
               (told['withheld'] as num? ?? 0) > 0)
             Aside(
               RowsCard(

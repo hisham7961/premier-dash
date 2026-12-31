@@ -517,7 +517,9 @@ class CountedRow extends StatelessWidget {
           since: row['since'] == null
               ? null
               : sinceSaid(context, row['since'], asOf, isAfter: true) ??
-                    opsSay(strings, 'list.since', {'when': momentOf(context, row['since'])}),
+                    opsSay(strings, 'list.since', {
+                      'when': formatsOf(context).momentInList(row['since'] as String?),
+                    }),
           children: [
             if (others.isNotEmpty)
               QuietLine(
