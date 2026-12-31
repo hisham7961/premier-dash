@@ -66,8 +66,9 @@ class WatchForms {
         builder: (context, choices) => AskSheet(
           title: title,
           action: action,
-          // What it is about decides; how it is watched is set as most are, and stands on one line.
-          usual: list == null ? _usual : const {},
+          // What it is about decides; how it is watched, and what each of it is set to, stands on one line.
+          usual: _usual,
+          waitsUnder: _rules,
           held: _held(list, choices),
           asks: (answers) =>
               _listAsks(answers, choices, isTheCenters: list?['is_the_centers'] == true),
@@ -81,6 +82,9 @@ class WatchForms {
     );
     if (isDone == true && page.mounted) await settledOn(page, done);
   });
+
+  /// The name of the fold: the same word as over them on the page of the list.
+  String get _rules => words('watch.rules');
 
   static const _usual = {
     'owner_id',

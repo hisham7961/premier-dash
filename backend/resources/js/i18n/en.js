@@ -12931,6 +12931,7 @@ export default {
         howCalculated: 'How is this calculated?',
     },
     look: {
+        station: { done: 'Done', now: 'Now', late: 'Needs attention', ahead: 'Not yet', unknown: 'Not known' },
         perOrder: 'Average order', lines: 'Lines', byLine: 'Sales by category', byCountry: 'Sales by country', byPerson: 'Sales by salesperson', activeByMonth: 'Active customers over time',
         noName: 'Unclassified', others: 'Others', betweenCompanies: 'Between the companies', beforeWas: 'Before', ours: 'Ours', owed: 'Owed', dot: 'One dot is {n}', times: 'Times the target', remains: 'Left of every 100 invoiced', collected: 'Collected',
         cash30: 'Course of cash, 30 days', lowest: 'Lowest expected balance', invoicedCollected: 'Invoiced and collected', invoiced: 'Invoiced', whereWent: 'Where every 100 went', cost: 'Cost', spent: 'Expenses', left: 'Kept as profit',

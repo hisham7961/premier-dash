@@ -342,3 +342,12 @@ class Again extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Act(words, sign: Signs.sync, onPressed: onPressed);
 }
+
+/// Words in which a number goes into the next line together with the word before it, and never alone.
+///
+/// A number set apart (`isolated`) is let go of by the space that should hold it: it loses its marks here, which a bare
+/// number does not need. Whatever else is set apart, a name or a day, stays as it is.
+String byItsNumber(String words) => words.replaceAllMapped(
+  RegExp('(?<=[^ ]) (?:[\u2066-\u2068]([0-9]+(?:[.,][0-9]+)*)\u2069|(?=[0-9]))'),
+  (its) => '\u00a0${its[1] ?? ''}',
+);

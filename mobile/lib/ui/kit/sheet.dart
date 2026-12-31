@@ -289,7 +289,8 @@ class _SheetHead extends StatelessWidget {
           child: Headline(
             title!,
             about: about,
-            style: context.type.titleLarge,
+            // A sentence of the server in the title would push what the sheet is for out of its first window.
+            style: title!.length > 60 ? context.type.titleMedium : context.type.titleLarge,
             beside: RoundAct(
               Signs.close,
               says: Strings.of(context)('app.close'),

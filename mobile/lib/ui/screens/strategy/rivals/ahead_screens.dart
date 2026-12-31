@@ -1040,7 +1040,7 @@ class RivalAnswerScreen extends StatelessWidget {
         day == null ? null : beside(strings, [words(name), dayOf(context, day)]);
     final tasks = rowsOf(one['tasks']);
 
-    final acts = reader.mayPrepare ? _acts(context, reader, state) : const <Widget>[];
+    final acts = reader.mayPrepare ? _acts(context, reader, state, said) : const <Widget>[];
     Widget lead([Cuts? grip]) => Tile(
       rank: Rank.lead,
       grip: grip,
@@ -1133,7 +1133,7 @@ class RivalAnswerScreen extends StatelessWidget {
     ];
   }
 
-  List<Widget> _acts(BuildContext context, RivalReader reader, String state) {
+  List<Widget> _acts(BuildContext context, RivalReader reader, String state, String? about) {
     String t(String key) => rivalSays(context, 'answers.$key');
     PageAct move(
       String to,
@@ -1144,6 +1144,7 @@ class RivalAnswerScreen extends StatelessWidget {
       Json held = const {},
     }) => actAsking(
       t(label),
+      about: about,
       body: t(note),
       danger: danger,
       held: held,

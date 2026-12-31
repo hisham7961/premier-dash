@@ -57,3 +57,7 @@ Your lines are `mobile:…` in `docs/design/coverage/phone.md`; `done/CENTER.KEY
 - what the decision rests on stands in the piece itself, as the page of the thing shows it (what was found, where, how sure, what follows from it; of an approval what is approved and for whom), and the page is one press away;
 - the page of the thing has it still, and so has every place where the release before had it.
 Who judges holds the piece beside the page of the thing for this. Each such place is named in the hand-in, for the owner is told of them (`FOR_THE_REPORT.md`).
+
+**Two things the judges of the law name for every page of the app** (31 December, 15:25):
+- a page that asks several questions says of an answer that did not come *which* it was: `AsyncSection(called: …)` with the name of the piece; without it every piece shows the same full error;
+- a nought leads only where something was counted. Where nothing was ever read, `LeadWord` says that it is not known yet, and the first day of a house (`pd_first`) is where that is seen.

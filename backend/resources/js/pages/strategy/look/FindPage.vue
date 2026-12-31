@@ -116,7 +116,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
         </template>
         <template #beside="{ grips }">
           <Tile :rank="isWaiting && mayDecide ? 'signal' : null" :title="word('answer')" :wide="12" :grips="grips">
-            <div class="answer">
+            <div class="decided">
               <p class="answer__state">{{ said(one.decision, locale) }}</p>
               <p v-if="one.decided_by">{{ isolateFigures(word('decidedBy', { name: one.decided_by.name, day: day(one.decided_at) })) }}</p>
               <p v-if="one.decided_because"><bdi dir="auto"><q>{{ one.decided_because }}</q></bdi></p>
@@ -162,9 +162,9 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
 
 <style scoped>
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.answer { display: grid; gap: var(--space-2); align-content: start; }
-.answer p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.answer .answer__state { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.decided { display: grid; gap: var(--space-2); align-content: start; }
+.decided p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.decided .answer__state { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .about { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .about div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
 .about dd { margin: 0; font-weight: var(--weight-figure); }

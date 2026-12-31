@@ -21,6 +21,9 @@ const Map<String, String> peoplePhoneEn = {
   'workforce.phone.people.people.here': 'Here now',
   'workforce.phone.people.people.former': 'Former',
   'workforce.phone.people.people.note': 'People with an account and rights of their own. Whether they are there is what they said themselves.',
+  'workforce.phone.people.people.allOfThem': 'All of them:',
+  'workforce.phone.people.people.you': 'You',
+  'workforce.phone.people.people.youNotSaid': 'You have not said whether you are there.',
   'workforce.phone.people.people.none': 'No colleague was taken into this office yet.',
   'workforce.phone.people.people.noneFound':
       'No colleague is in the department you chose. Show the whole office to see the others.',
@@ -62,6 +65,16 @@ const Map<String, String> peoplePhoneEn = {
   'workforce.phone.people.person.successorHint':
       'Employees they answer for, departments and colleagues. Needed where there are any.',
   'workforce.phone.people.person.left': 'The membership was ended.',
+  'workforce.phone.people.organisation.whoCould':
+      'Whoever leads it works in it. Press the one you choose.',
+  'workforce.phone.people.organisation.team': 'Who works in it',
+  'workforce.phone.people.organisation.withThem': 'The rest of the team',
+  'workforce.phone.people.organisation.moveHere':
+      'They are moved into this department from their own page.',
+  'workforce.phone.people.organisation.besideThem': 'Nobody stands over them either',
+  'workforce.phone.people.organisation.formerMany': '{n} worked here before',
+  'workforce.phone.people.organisation.formerManyOne': 'One worked here before',
+  'workforce.phone.people.organisation.beneath': 'Departments under it',
   'workforce.phone.people.organisation.departments': 'Departments',
   'workforce.phone.people.organisation.note':
       'Each stands under the one it belongs to. The owner stands over all of them.',
@@ -245,6 +258,9 @@ const Map<String, String> peoplePhoneAr = {
   'workforce.phone.people.people.former': 'السابقون',
   'workforce.phone.people.people.note':
       'أشخاص لهم حساباتهم وصلاحياتهم. وجودهم هو ما قالوه بأنفسهم.',
+  'workforce.phone.people.people.allOfThem': 'كلهم:',
+  'workforce.phone.people.people.you': 'أنت',
+  'workforce.phone.people.people.youNotSaid': 'لم تقل بعد هل أنت موجود.',
   'workforce.phone.people.people.none': 'لم يُضم أي زميل إلى هذا المكتب بعد.',
   'workforce.phone.people.people.noneFound':
       'لا زميل في القسم الذي اخترته. اعرض المكتب كله لترى الآخرين.',
@@ -289,6 +305,15 @@ const Map<String, String> peoplePhoneAr = {
   'workforce.phone.people.person.successorHint':
       'الموظفون الذين هو مسؤول عنهم والأقسام والزملاء. يلزم حيث يوجد شيء منها.',
   'workforce.phone.people.person.left': 'أُنهيت العضوية.',
+  'workforce.phone.people.organisation.whoCould': 'يقوده من يعمل فيه. اضغط من تختاره.',
+  'workforce.phone.people.organisation.team': 'من يعمل فيه',
+  'workforce.phone.people.organisation.withThem': 'بقية الفريق',
+  'workforce.phone.people.organisation.moveHere': 'يُنقل الموظف إلى هذا القسم من صفحته.',
+  'workforce.phone.people.organisation.besideThem': 'ولا أحد فوق هؤلاء أيضاً',
+  'workforce.phone.people.organisation.formerMany': '{n} عملوا هنا سابقاً',
+  'workforce.phone.people.organisation.formerManyOne': 'واحد عمل هنا سابقاً',
+  'workforce.phone.people.organisation.formerManyTwo': 'اثنان عملا هنا سابقاً',
+  'workforce.phone.people.organisation.beneath': 'أقسام تتبعه',
   'workforce.phone.people.organisation.departments': 'الأقسام',
   'workforce.phone.people.organisation.note': 'كل قسم تحت القسم الذي يتبعه، والمالك فوقها جميعاً.',
   'workforce.phone.people.organisation.none': 'لم يُفتح أي قسم في هذا المكتب بعد.',

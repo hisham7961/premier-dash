@@ -263,6 +263,8 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 :is(.reg__head--tall, .reg__head--blocks):not(.is-wide) .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
 
 .reg__head--corner .reg__lead { grid-template: 'held drawing' auto 'second drawing' auto / minmax(180px, 220px) minmax(0, 1fr); min-block-size: 292px; }
+/* Where nothing waits in its corner it is as high as what it draws: few dots make a low head. */
+.is-wide.reg__head--corner:not(.reg__head--waits, .reg__head--kept, :has(.reg__second)) .reg__lead { min-block-size: 208px; }
 .reg__head--corner .reg__held { grid-area: held; }
 .reg__head--corner .reg__drawing { grid-area: drawing; }
 .reg__head--corner .reg__second { grid-area: second; align-self: end; }

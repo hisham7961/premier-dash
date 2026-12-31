@@ -381,12 +381,19 @@ class DecidedLead extends StatelessWidget {
     if (mapOf(mapOf(act['meeting'])['represented'])['percentage'] case final share?) {
       final said = shareText(share) ?? '';
       final name = strings('legal.decision.meeting.represented');
+      final places = RegExp(r'\.(\d*[1-9])').firstMatch('$share')?[1]?.length ?? 0;
 
       return [
         _named(
           context,
           name,
-          Digits(Decimal.tryParse('$share'), unit: '%', style: FigureSize.hero.style(context)),
+          // Kept with six places; as many are written as say something.
+          Digits(
+            Decimal.tryParse('$share'),
+            unit: '%',
+            decimals: places,
+            style: FigureSize.hero.style(context),
+          ),
         ),
         InHue((hues) => hues.orchid, child: ShareDots(_amount(share) ?? 0, says: '$name: $said')),
       ];

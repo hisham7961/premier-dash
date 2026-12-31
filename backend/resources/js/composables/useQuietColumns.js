@@ -16,12 +16,12 @@ import { useI18n } from '../i18n/index.js';
 /** Under this many rows a column is read cell by cell, and a line under them would cost more than it spares. */
 const FEW = 3;
 
-/** @param {() => object[]} columns @param {() => object[]} rows */
-export function useQuietColumns(columns, rows) {
+/** @param {() => object[]} columns @param {() => object[]} rows @param {{ least?: number }} how from how many rows on: two are enough for a day all of them share. */
+export function useQuietColumns(columns, rows, { least = FEW } = {}) {
     const { t } = useI18n();
     const grid = computed(() => {
         const all = columns();
-        if (rows().length < FEW) return { columns: all, forAll: [], usual: {} };
+        if (rows().length < least) return { columns: all, forAll: [], usual: {} };
 
         return sameForAll(all, rows(), {
             of: (row, key) => all.find((column) => column.key === key).of?.(row) ?? null,

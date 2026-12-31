@@ -62,16 +62,18 @@ class CostRulesScreen extends StatelessWidget {
     },
   );
 
+  static String _called(Strings strings, Json rule) => [
+    saidTitle(strings, {'title': rule['about']}),
+    if (rule['project'] != null) '${mapOf(rule['project'])['name']}',
+  ].join(' · ');
+
   static Widget _rule(BuildContext context, Json rule, _Acts? acts) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => techWord(strings, key, args);
     String day(String key) => dayIn(context, rule[key]);
 
     return RowTile(
-      title: [
-        saidTitle(strings, {'title': rule['about']}),
-        if (rule['project'] != null) '${mapOf(rule['project'])['name']}',
-      ].join(' · '),
+      title: _called(strings, rule),
       chips: [stateChip(strings, rule)],
       lines: [
         if (rule['divided_by'] != null)
@@ -193,6 +195,7 @@ class _Acts {
   PageAct end(Json rule) => askAct(
     _t('end'),
     title: _t('endTitle'),
+    record: CostRulesScreen._called(strings, rule),
     body: _t('endCostMeans'),
     danger: true,
     asks: () async =>

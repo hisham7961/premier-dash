@@ -64,7 +64,7 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
       </details>
     </section>
     <template v-if="$slots.margin" #margin><slot name="margin" /></template>
-    <template v-if="rounded.length > 0" #foot><p class="rounded">{{ rounded.join(' ') }}</p></template>
+    <template v-if="rounded.length > 0" #foot><p class="to-places">{{ rounded.join(' ') }}</p></template>
   </Sheet>
 </template>
 
@@ -80,5 +80,5 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
 .part__steps, .part__memos { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .part__memos { gap: var(--space-2); }
 .part__noughts summary { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.rounded { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.to-places { margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

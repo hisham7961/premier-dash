@@ -462,7 +462,9 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
 
     // Where a question may be answered with nothing, that is an answer too, and no failure.
     if (result.hasValue || (result.state == LoadState.ready && null is T)) {
+      // As high as what it says: a sheet that waits for its choices stands at the foot of the window, its act under the thumb.
       return Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (result.isStale) ...[
@@ -516,6 +518,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [

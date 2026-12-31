@@ -58,6 +58,18 @@ Iterable<String> written(WidgetTester tester) => tester
 void main() {
   setUpAll(loadTestFonts);
 
+  test('a number stays with the word before it, set apart or not', () {
+    expect(byItsNumber('Version ${isolated('3')}, 1 March'), 'Version\u00a03,\u00a01 March');
+    expect(byItsNumber('مسودة ${isolated('1,204.5')}'), 'مسودة\u00a01,204.5');
+    // What begins the words has nothing to go with, and what is no bare number keeps its marks.
+    expect(byItsNumber('${isolated('3')} days'), '${isolated('3')} days');
+    expect(byItsNumber('Due ${isolated('3 March')}'), 'Due ${isolated('3 March')}');
+    expect(
+      byItsNumber('Under ${isolated('Order ${isolated('7')}')}'),
+      'Under ${isolated('Order\u00a07')}',
+    );
+  });
+
   group('a figure', () {
     testWidgets('runs from the old to the new, never from zero, and is told once', (tester) async {
       await tester.show(host(Figure(money('1000'))));
