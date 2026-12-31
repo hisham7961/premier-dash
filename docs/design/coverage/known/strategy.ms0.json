@@ -1692,6 +1692,209 @@
       "page": "^SessionScreen$",
       "what": "^\"(غرفة العمليات الاستراتيجية|War room)\" is \"(الإدارة التنفيذية غرفة العمليات الاستراتيجية|Executive management War room)\" now",
       "why": "The button at the head of a meeting says the group with the war room it belongs to, and opens the sheet of all pages where the war room is chosen."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(اجتماع الصباح: إجابات الموجز، وما تريد السؤال عنه بعدها\\.|The morning meeting: the answers of the brief, and whatever you want to ask on\\.)$",
+      "why": "The sentence about the page is the one the frame says under its name in the sheet of all pages; the brief and its six questions stand first in its place."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(يجيب المساعد من سجلات هذه الشركة بقدر ما هي متاحة لك|The assistant answers from the records of this company, as far as they are open to you|السؤال بالصوت غير ممكن هنا، إذ لا يوجد نموذج مُعد للاستماع|Asking by voice is not possible here: no model that hears is set up)\\.$",
+      "why": "Where the assistant is not set up the block says that alone: whence it answers and that it cannot hear stand there again as soon as a question can be asked at all (_Talk in meeting_screen.dart)."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(لم يُرصد عنهم جديد، ولم يمكن فحص كل شيء\\.|لم يُرصد عنهم جديد في هذه الأيام\\.|لم يُعثر على فرصة جديدة في هذه الأيام\\.|لا ينقص هذا الموجز شيء\\.|هذا ما عُثر عليه\\.|هذا ما تحرك فيها\\.|هذا الموجز لا يعرف كل شيء، أو يستند إلى ما تغيّر بعد كتابته\\.|النمو|العمليات|الجودة والأدلة|السوق والمنافسون|Nothing new was seen of them, and not everything could be looked at\\.|This is what was found\\.|This is what moved\\.|This brief does not know everything, or rests on something that changed since\\.|Growth|Operations|Quality and evidence|Market and competitors)$",
+      "why": "What each of the six questions is answered with, and by whom, opens under its sign on the black piece, one press or one stroke away; opened for all six."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(لم يتمكن من قول شيء عن هذه الأيام: المنافسون\\.|# أقسام أخرى لم تتمكن من قول شيء عن هذه الأيام\\.|عدم ذكر شيء عنها لا يعني أن شيئاً لم يحدث\\.|Could not say anything of these days: Competitors\\.|# more parts could not say anything of these days\\.|That nothing is told of them does not mean that nothing happened\\.)$|^3 \"(أقسام أخرى لم تتمكن من قول شيء عن هذه الأيام|more parts could not say anything of these days)\"",
+      "why": "What the brief could not say stands under the last of the six questions, What evidence is missing, word for word, behind its sign."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(8|9|3) \"(في الموجز نقاط أخرى|more points stand in the brief)\"",
+      "why": "How many more points the brief holds is said at the foot of each answer once all its points are in sight, and drawn as outlines over its sign."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(\\S+|2026-12-14 UTC|15:00 UTC) \"(فجوة جديدة في السوق|New gap in the market|صيدليات عُمان|Pharmacies in Oman|Skin advice by video|ستة أصناف لصيدليات عُمان|Six articles for pharmacies in Oman|الكويت تغيّرت المتطلبات|عُمان تغيّرت المتطلبات|تغيّر ما يقوله ملف الشركة|متأخر (Invoiced sales|Gross profit) in a month|Behind Invoiced sales in a month|لم يشترِ Crescent Wellness|Crescent Wellness has bought|مشتريات مريم العنزي|مريم العنزي buys|يُتوقع نفاد النقد|(في )?old cedarline example|حرج|مرتفع|High|Critical)[^\"]*\"( stands under another name|$)",
+      "why": "A point of an answer stands with its day and how grave it is under the question it belongs to; the six questions lie behind their signs, so a point that answers two of them is counted once in what is open."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(تابع: |Follow up: )?(فجوة جديدة في السوق: |New gap in the market: |صيدليات عُمان: |Pharmacies in Oman: |Skin advice by video: |ستة أصناف لصيدليات عُمان: |Six articles for pharmacies in Oman: |تغيّر ما يقوله ملف الشركة: |The company profile says something else now: |الكويت: تغيّرت|عُمان: تغيّرت|Kuwait: what the law|Oman: what the law|متأخر: |Behind: |في old\\.cedarline\\.example|old\\.cedarline\\.example|يُتوقع نفاد النقد|Cash is forecast|لم يشترِ |Medora Polyclinic has|Crescent Wellness has|مشتريات مريم|مريم العنزي buys)[^\"]*\"( \\(button\\)$| is |$)",
+      "why": "A point is a row that opens under its question: the way to its page and Follow up stand in it, one press away; the questions themselves lie behind the six signs."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(ما أولويات اليوم؟|أين وصلت الخطط؟) [^\"]*\"( \\(button\\)$| is | to /strategy/plans/PlanScreen)",
+      "why": "A question of the meeting is its sign with its name for whoever hears it, and its points open beneath; the way to a plan stands in the point that speaks of it."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(اجتماعات سابقة |Earlier meetings )?(الموجز الأسبوعي، من|Weekly brief, 21|حدث حرج، من|Critical event, 23)[^\"]*\" is ",
+      "why": "The meeting says its brief and since when it is open at the head of the black piece, and the paper beside it opens the brief; an earlier meeting is a row with its name and its end alone, for the heading over it is said once."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^2026-12-27 \"(فجوة جديدة في السوق Vitalis|New gap in the market Vitalis)",
+      "why": "The day of a gap in the market stands in its row under What opportunities there are."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^GET /(strategy/companies/1/(research(/(runs|searches))?|finds|markets(/choices)?|rival-comparisons|guard/incidents/11(/course)?|plans/1)|workforce/mine/who-works-on)\\?\\S*, by a press$",
+      "why": "The page behind a point of the brief asks this, and the way to it stands in the point as before, under its question; the walk opened the points of the first question alone and so never went there."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^POST /strategy/companies/1/office/(meetings/2/end|briefs/71/report)\\?",
+      "why": "End the meeting and Make a file of the brief stand at the foot of the open meeting, on a piece of their own and with the reports: opened by hand, and a test holds what each sends."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"[^\"]*( (مرتفع|حرج|متوسط|High|Critical|Medium)( |$)|، بنقص 16|, down 16|15:00 (بالتوقيت|UTC)|7\\.250 KWD|ينتظر جوابك: |waits for your answer: |لم يكتب أحد الخيارات بعد: |مهمة لم تُسند إلى أحد: راقب|Next step is due: A shop|the Gulf |دول الخليج (يقدّم عرضاً على Mars|أعلن عن توسّع: A sec))[^\"]*\" is \"[^\"]*(، |, |\\.\\.\\.|…)",
+      "why": "A matter of the list is one row that opens: its name, and under it on one line with commas how grave it is, what it is and since when it waits; what to do and whom it is open to stand in the open row."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(عرض المزيد|Load more)$",
+      "why": "The matters after the first fifty come by themselves as the reader nears the end of the list, which says 50 of 131; the press stands there where a page failed."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(\"(عوامل التصفية|Filters)\" \\(button\\)|عوامل التصفية)$|^\"(درجة الخطورة|نوعه|المعروض)\" is \"(درجة الخطورة|نوعه|المعروض): |^\"تطبيق\" is \"",
+      "why": "The four questions the list is narrowed by (for whom, how grave, what it is, what is shown) stand over it as picks and take hold at once; no sheet and no Apply come between."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(\"(إجراءات|أتولاه|تأجيل|اطّلعت عليه|Actions|Take it)\"|\"تحويله إلى سؤال\" \\(button\\)|تحويله إلى سؤال|يُفتح سؤال عنه لتُوزن الخيارات\\. ويبقى الأمر نفسه منتظراً في مكانه\\.|يعود في ذلك اليوم، أو قبله إذا ازداد خطورة\\. لا يتغير إلا ما في قائمتك\\.|ملاحظة لنفسك|\"ملاحظة لنفسك\" \\(long text\\))$",
+      "why": "What can be done to a matter stands in its open row: Seen beside Actions, and in Actions putting it off (until when, a note to oneself) and making a question of it, with the sentences they had; each was opened by hand."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(اختيار التاريخ|\"(الإلغاء|حسنًا)\" \\(button\\)|20\\d\\d \"(الإلغاء|حسنًا)\" stands under another name: \"(إلغاء|اختر هذا اليوم)\")$",
+      "after": "حتى",
+      "why": "The day a matter is put off to is chosen in the calendar of the house: Choose this day and Cancel are its two presses."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"(الأمر نفسه: |يُتوقع نفاد النقد بحلول 1 يناير 2027 حرج الحالات)[^\"]*\" (to /(strategy/plans/PlanScreen|IncidentScreen)|is )",
+      "why": "The way to the page of a matter is Open in its opened row, and the same thing under another name is a link beneath it."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(\"لمن ما يخصني\"|\"(ما يخصني|متاح لمن يتولاه|(حقائق الملف التعريفي|أخرى|ما تجري متابعته|مراجعات الخطط) \\(\\d+\\))\") \\(button\\)$",
+      "why": "For whom and What it is are picks over the list; each opens a sheet with the same choices and their counts, Show all first."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^(\\d+ \"(حالات لم يتولّها أحد أكثر من|القرارات|تعارضات في الملف التعريفي|الخطوات التالية للفرص|حقائق الملف التعريفي|الملف التعريفي|أخرى|ما تجري متابعته|مراجعات الخطط|أوجه استخدام رأس المال|المنتجات والخدمات|مرشحون ينتظرون القرار|فجوات السوق|أسواق مقترحة|منتجات متطابقة|أعمال مستشار الاستراتيجية|الحالات|ملاحظات على الموقع|الاعتمادات|المهام|مهام بلا مسؤول)\"( stands under another name|$)|\"(نوعه )?(ملاحظات على الموقع|حالات لم يتولّها أحد|الاعتمادات|المهام|مهام بلا مسؤول|الخطوات التالية للفرص|الملف التعريفي|المنتجات والخدمات|مرشحون ينتظرون القرار|فجوات السوق|أسواق مقترحة|منتجات متطابقة|فرص لم يتولّها أحد|أعمال مستشار الاستراتيجية|الحالات|القرارات|أوجه استخدام رأس المال) \\((أكثر من )?\\d+\\)\"( is |$))",
+      "why": "Every kind of matter with how many of it wait is a line of the pick What it is over the list, where the release before had it in the sheet of the filters and in a second one behind it."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^GET /strategy/companies/1/inbox\\?companies\\[\\]=1&page=1&whose=all$",
+      "why": "The first page of what waits is asked once and serves the number at the top, its colours and the list under it."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^GET /(strategy/companies/1/(research(/(runs|searches))?|finds|markets(/choices)?|rival-comparisons|guard/incidents/11(/course)?|plans/1(/difference)?)|workforce/mine/who-works-on)\\?\\S*, by a press$",
+      "why": "This was asked by the page the walk came to from a row of the list (an incident, a plan) and from its row of pages (Research, Expansion); a row opens first now and leads there by its Open."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^PUT /strategy/companies/1/inbox/marks\\?companies\\[\\]=1 with \\{\"kind\":\"guard\\.incident\",\"note\":null,\"put_off_until\":null",
+      "why": "Seen stands in the opened row of the matter and sends the same mark; the walk pressed other rows first."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"(القرارات|Decisions|الحالات)\" is \"(لم يكتب أحد الخيارات بعد: |Nobody has written the options yet: |يُتوقع نفاد النقد بحلول)",
+      "why": "The page of the decisions, and that of the incidents, is chosen in the sheet of all pages behind the name of the group; the walk took the first row that holds the same word for it."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"يُتوقع نفاد النقد بحلول 1 يناير 2027 حرج الحالات [^\"]*\" to /IncidentScreen$|^\"نوعه الحالات \\(2\\)\" \\(button\\)$|^\"لمن\" is \"لمن: لمن\" now$",
+      "why": "The row opens and leads to its incident by Open, which is on lime; What it is and For whom are the picks over the list, and one that is set says what to beside its name."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"حتى\" is \"Do we buy the bottles nearby\\?",
+      "why": "Until when is the first field of the sheet Put off, opened by Actions in the row of the matter; the walk took a row of the questions for it, which says until when that one is put off."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^GET /strategy/companies/1/(office/tower|objectives|guard/(incidents|remedies))\\?\\S*, by a press$",
+      "why": "The tower, the goals and the incidents asked this when the walk pressed them in the row of pages; each is a line in the sheet of all pages and asks it there."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^\"(الخيارات والاختيار|المجلس|العمل والنتيجة|السجل|Options and choice|Board|Work and outcome|History)\" \\(button\\)$",
+      "why": "The four parts of a decision lie one under another on its page: what the board concluded in the blue piece, the options and the choice, work and outcome, and How it came here with its meetings, its versions and all that happened; opened on decisions 2 and 3."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(إبقاء الأمور كما هي خيار قائم دائماً|Leaving things as they are is always one of them)\\.$",
+      "why": "Leaving things as they are stands in every list of options as a row of its own with an outline for its light, so the sentence that announced it went."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(المال|احتماله وأثره|How likely, how grave|لم يُذكر أي هدف|None was named|The rent goes up \\((الاحتمال|likely): .*)$|^\\d \"How likely how grave\"",
+      "why": "An option opens to its account: the money as its cases in figures, what can go wrong with how likely and how grave it is beside its name, and what nobody named in one line at the end; option A counter inside a pharmacy was opened."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(الخيار المختار|السبب)$",
+      "why": "What was chosen leads the page in the largest letters with the reason straight under it."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(الافتراض الذي لا يسنده شيء يقلل الثقة في كل توصية\\.|An assumption nobody backed makes every recommendation less sure\\.|وزن كل معيار|ما هو مفترض|What is assumed)$",
+      "why": "What is assumed is a fold with its count where anything was written, and carries that warning where one of them has nothing under it; without any, and with the usual weights, one line behind the question says both."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(القياس، الخطوة # من #|توقف عند: الاعتماد|Stopped at: Approval)$|^7 \"القياس الخطوة من\"",
+      "why": "The seven steps are drawn under what was chosen, lit as far as it came, with its state and the step in words: Outcome measured, step 7 of 7; Turned down, step 3 of 7, which is the approval."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^\"(القرارات|Decisions)\" is \"(الإدارة التنفيذية القرارات|Executive management Decisions)\" now$",
+      "why": "The button at the head says the group with the page the decision belongs to and opens the sheet of all pages, where Decisions is chosen."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^\"(المطلوب حسمه السؤال|What is asked Question) [^\"]*\"( is \"(ما يستند إليه|What it rests on)\" now| \\(link\\))$",
+      "why": "What it rests on is a row behind the question of its own and leads where it led; the question stands at the head and how things stand above that row."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(متوسط|معتمدة)$",
+      "why": "How grave the question is stands beside its kind under its name with its light, and the state of a version begins the line under its number in the fold Versions."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^تم الحفظ\\.$",
+      "after": "التحقق الآن",
+      "why": "Checking keeps nothing a reader has to be told of: what the check found stands at once in place of the press, whether the answer is another today and what changed."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(سبب أهميته الآن|\"(من يتولاه Owner|درجة الخطورة متوسط|يُحسم قبل|حفظ)\" \\(button\\)|\"سبب أهميته الآن\" \\(long text\\))$",
+      "after": "تغيير من يتولاه وموعده",
+      "why": "The sheet asks the same four things in the same order, who holds it, how grave, by when and why it matters, with Save; opened by hand on decision 3, where the walk did not come."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^POST /strategy/companies/1/decisions/2/reopen\\?|^GET /strategy/companies/1/decisions/people\\?",
+      "why": "Open again stands at the foot of a closed decision with the piece on the question, and in What comes next where it was turned down; the sheet asks its reason and sends it, and who may hold a decision is asked by the sheet that changes it."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^GET /strategy/companies/1/board-sessions\\?companies\\[\\]=1&page=1, by a press$",
+      "why": "The war room asked this when it was pressed in the row of pages; it is a line of the sheet of all pages now."
     }
   ]
 }
