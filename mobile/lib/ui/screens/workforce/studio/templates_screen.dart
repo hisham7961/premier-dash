@@ -57,6 +57,18 @@ Json _called(Json answers) => {
   },
 };
 
+/// Closes a template, or offers it again.
+PageAct _turn(Strings strings, StudioRepository studio, Json told, String way) => askAct(
+  _say(strings, '$way.act'),
+  title: _say(strings, '$way.title', {'name': isolated(ownWords(strings, told, 'title') ?? '')}),
+  body: _say(strings, '$way.body'),
+  danger: way == 'close',
+  asks: () async =>
+      (_) => const <FormAsk>[],
+  send: (_) => studio.turnTemplate(idOf(told['id']), idOf(told['lock_version']), way),
+  done: _say(strings, '$way.done'),
+);
+
 class TemplatesScreen extends StatefulWidget {
   const TemplatesScreen({super.key, required this.auth, required this.filters});
 
@@ -156,8 +168,17 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
         else ...[
           LedPair(
             above: (grip) => _lead(context, first, templates.length, grip, page(first)),
-            below: (grip) =>
-                _withIt(context, first, templates.length, grip, make: make, to: to, office: office),
+            below: (grip) => _isClosed
+                ? _shut(context, studio, first, grip)
+                : _withIt(
+                    context,
+                    first,
+                    templates.length,
+                    grip,
+                    make: make,
+                    to: to,
+                    office: office,
+                  ),
           ),
           if (templates.length > 1)
             RowPanel(
@@ -167,7 +188,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
                   EntryRow(
                     name: ownWords(strings, one, 'title') ?? '',
                     about: ownWords(strings, one, 'about'),
-                    under: _of(context, one),
+                    under: _isClosed ? _closedOn(context, one) : _of(context, one),
                     goesOn: true,
                     onTap: page(one),
                   ),
@@ -185,7 +206,8 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     return beside(strings, [
       ownWords(strings, one['department']),
       if ((one['version'] as num? ?? 1) > 1) _say(strings, 'version', {'n': one['version']}),
-      _say(strings, 'changed', {'when': dayOf(context, one['changed_at'])}),
+      if (one['closed_at'] == null)
+        _say(strings, 'changed', {'when': dayOf(context, one['changed_at'])}),
     ]);
   }
 
@@ -226,6 +248,33 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
     );
   }
 
+  static String _closedOn(BuildContext context, Json one) =>
+      _say(Strings.of(context), 'isClosed', {'when': dayOf(context, one['closed_at'])});
+
+  /// One that is offered no more: since when, who still works by it, and the way back.
+  Widget _shut(BuildContext context, StudioRepository studio, Json one, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Text(_say(strings, 'closed'), style: context.type.headlineSmall),
+            ),
+            ProseText(_closedOn(context, one)),
+            if (listOfActs(one).contains('reopen'))
+              ActBar(first: _turn(strings, studio, one, 'reopen'), firm: false),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Begins somebody with it. Another template is written from here as well.
   Widget _withIt(
     BuildContext context,
@@ -252,9 +301,7 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
             BesideGrip(
               grip,
               child: Text(
-                _isClosed
-                    ? _say(strings, 'closed')
-                    : strings.plural('workforce.studio.templatesHere', count),
+                strings.plural('workforce.studio.templatesHere', count),
                 style: context.type.headlineSmall,
               ),
             ),
@@ -550,6 +597,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
   Widget _fits(BuildContext context, StudioRepository studio, int office, Json told, Cuts? grip) {
     final strings = Strings.of(context);
     final (may, here) = (listOfActs(told), mapOf(told['here']));
+    final isShut = told['closed_at'] != null;
     final begin = may.contains('begin')
         ? wayTo(
             context,
@@ -575,7 +623,9 @@ class _TemplateScreenState extends State<TemplateScreen> {
             BesideGrip(
               grip,
               child: Text(
-                RoleStands.isWhole(here)
+                isShut
+                    ? _say(strings, 'closed')
+                    : RoleStands.isWhole(here)
                     ? strings('workforce.phone.studio.allHere')
                     : RoleStands.lacks(here)
                     ? strings('workforce.phone.studio.lacks')
@@ -583,13 +633,13 @@ class _TemplateScreenState extends State<TemplateScreen> {
                 style: context.type.headlineSmall,
               ),
             ),
+            if (isShut)
+              ProseText(_say(strings, 'isClosed', {'when': dayOf(context, told['closed_at'])})),
             RoleStands(
               here,
               isTold: false,
               tap: (link) => anywhere(context, link, auth: widget.auth, filters: widget.filters),
             ),
-            if (told['closed_at'] != null)
-              ProseText(_say(strings, 'isClosed', {'when': dayOf(context, told['closed_at'])})),
             if (begin != null || others.isNotEmpty)
               ActBar(
                 first: begin == null
@@ -636,16 +686,5 @@ class _TemplateScreenState extends State<TemplateScreen> {
     send: (answers) =>
         studio.changeTemplate(widget.template, idOf(told['lock_version']), _called(answers)),
     done: _say(strings, 'isSaved'),
-  );
-
-  PageAct _turn(Strings strings, StudioRepository studio, Json told, String way) => askAct(
-    _say(strings, '$way.act'),
-    title: _say(strings, '$way.title', {'name': isolated(ownWords(strings, told, 'title') ?? '')}),
-    body: _say(strings, '$way.body'),
-    danger: way == 'close',
-    asks: () async =>
-        (_) => const <FormAsk>[],
-    send: (_) => studio.turnTemplate(widget.template, idOf(told['lock_version']), way),
-    done: _say(strings, '$way.done'),
   );
 }
