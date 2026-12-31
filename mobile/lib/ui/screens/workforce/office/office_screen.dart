@@ -167,8 +167,8 @@ class _OfficeState extends State<_Office> with TickerProviderStateMixin, Widgets
   @override
   Widget build(BuildContext context) => AsyncSection<OfficePicture>(
     key: ValueKey(_beginning),
-    rows: 8,
-    panel: true,
+    // The picture has its place, in the shape it comes in, before anybody is in it.
+    shape: const Shape(height: 380, radius: Corner.tile),
     load: _session.begin,
     builder: (context, _) {
       final picture = _session.picture;
