@@ -32,6 +32,7 @@ import '../strategy_links.dart';
 import '../strategy_page.dart';
 import 'finds_drawn.dart';
 import 'look_words.dart';
+import 'watched_drawn.dart' show WatchedRow;
 
 class FindsScreen extends StatefulWidget {
   const FindsScreen({super.key, required this.auth, required this.filters, this.at = const {}});
@@ -153,15 +154,8 @@ class _FindsScreenState extends State<FindsScreen> with NamedByItsList {
                 : (grip) => BestThatWaits(
                     waiting.first,
                     others: waiting.length - 1,
-                    repository: repository,
                     may: may,
                     onOpen: open(waiting.first),
-                    onAnswered: (code) => setState(
-                      () => _found[whose]?[idOf(waiting.first['id'])] = {
-                        ...waiting.first,
-                        'decision': {'code': code},
-                      },
-                    ),
                     grip: grip,
                   ),
           ),
@@ -501,7 +495,17 @@ class FindScreen extends StatelessWidget {
               figureText: words.count(followed.length),
               within: (_) => PartsBelow(spacing: 0, [
                 for (final item in followed)
-                  WatchedTile(item, auth: auth, filters: filters, withList: true),
+                  WatchedRow(
+                    item,
+                    words: words,
+                    withList: true,
+                    onTap: centerTap(
+                      context,
+                      '/strategy/watched/${item['id']}',
+                      auth: auth,
+                      filters: filters,
+                    ),
+                  ),
               ]),
             ),
           FoldRow(

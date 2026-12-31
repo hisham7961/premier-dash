@@ -292,15 +292,18 @@ void main() {
 
     await page.tap('Cosmetics');
     _inOrder(page, [
+      'No licence on record',
+      // The two as lanes over the same days, then the one that is missing with its step, then what is on record.
+      'On the licence',
+      'In practice',
       'On the licence',
       'No licence that names it is recorded.',
       'Record its licence',
-      'In practice',
+      'On record',
       'Carried on',
-      'Confirmed',
-      'Since 1 Jan 2026',
-      'Licence SYN-1',
+      'Since 1 Jan 2026, Confirmed\nLicence SYN-1',
     ]);
+    expect(page.times('No licence that names it is recorded.'), 1);
     expect(page.says('Record that it is carried on'), isFalse);
   });
 
@@ -682,7 +685,7 @@ void main() {
           opened.lines.where((line) => RegExp('[A-Za-z]{2}').hasMatch(line)).toSet(),
           switch (name) {
             'the business' => {'أرقامه من دفاتر First Trading.'},
-            'an activity' => {'مرخَّص باسم Cosmetics', 'Licence SYN-1'},
+            'an activity' => {'مرخَّص باسم Cosmetics', 'منذ 1 يناير 2026، مؤكَّد\nLicence SYN-1'},
             _ => isEmpty,
           },
         );

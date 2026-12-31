@@ -38,6 +38,20 @@
       "on": "2026-12-31"
     }
   },
+  "phone:CoverageScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "How much of what I follow is really seen?",
+      "leads": "How many were seen on time of all that is followed, over a line of marks for each standing",
+      "why": "The six counts became lines of marks, and a touch on one is the filter that stood as a strip of tabs; what nobody can open grips into it on lime with Look now; last success and next visit became a lane of days; what is only suggested or rests stands apart, what it took is folded, and the two ways out share one panel"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:EffectScreen": {
     "rethought": {
       "by": "ms1",
@@ -271,6 +285,47 @@
       }
     }
   },
+  "phone:WatchedScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What is this thing now, what was it before, and are we still looking at it?",
+      "leads": "What the last visit read, large, with every step the amount took between our visits and hatched from the last visit to now",
+      "why": "The head card, the pairs of now and before, the changes and the twelve facts were five boxes one under the other; now the value with its steps leads, when we look grips into it with the one act on lime, one product takes one line, and how it is followed is folded with its rhythm said"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:WatchlistScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What is on this list, and when was each thing last seen?",
+      "leads": "The followed things on their days up to now, calm until the next visit was due and amber since",
+      "why": "The list and its things were two cards and are one piece with the acts at its foot; the first suggestion is answered beside it on lime, the others under it; the ten rules and what is no longer followed are folds, with the pages read of those allowed in sight"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:WatchlistsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is everything on my lists looked at, and what moved outside?",
+      "leads": "Each list with a mark for every thing on it by how that stands",
+      "why": "Four lines of figures under each list became its marks; the list the center fills waits on lime with its number instead of a second panel; pages read are one fold for all lists; a change shows the step of its price and opens what it rests on under itself"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:strategy/fetch/SiteScreen": {
     "rethought": {
       "by": "ms1",
@@ -447,7 +502,18 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "The first find nobody has answered stands on lime with its reasons and both answers, instead of a chip in the fourth line of a row; whoever may only read sees it on a quiet ground without them"
+      "why": "The best find nobody has answered stands on lime with all that speaks for it and against it, weak and trial included, and one act that opens its page; Confirm and Refuse stand on that page alone, where a disagreement is known"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CannotBeSeen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first thing nobody can open stands beside the count of what is seen, with what became of the last try and Look now; a reader who may only look sees it in coral with the way to its page"
     },
     "seen": {
       "by": "ms1",
@@ -459,6 +525,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Prices that moved, day after day, hanging or standing as far as they moved, told by the finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DaysOver": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first day and now stand once over or under all lanes of a page, from the left in both languages, so that no row repeats its scale"
     },
     "seen": {
       "by": "ms1",
@@ -542,6 +619,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FoundByFit": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Every find is a ball on the line from what does not fit to what fits altogether, and its fill is what was said to it; the strength that is chosen below lights its own and lets the others step back"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FoundPlaces": {
     "rethought": {
       "by": "ms1",
@@ -602,6 +690,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "New: the piece that leads research. It keeps the run by its number, so that a new one beginning does not move what the finger chose; where nothing was looked for it says so in large words"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ListBoard": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The lists of somebody on one black piece, each with the marks of its things from the worst on, so that a list with gaps shows before it is opened"
     },
     "seen": {
       "by": "ms1",
@@ -795,6 +894,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SeenSteps": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A price that is looked at now and then moves in steps, so it is drawn as steps on the days of our visits; after the last visit nothing is known, and that is hatched; a finger names the day and the price"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SentWords": {
     "rethought": {
       "by": "ms1",
@@ -811,6 +921,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "New: what was the last of five lines in a row is now the matter that waits, the first by its name with the visit asked for there, up to three more under it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:StandLines": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A standing to a line with a mark for each thing in it: the count is seen before it is read, and the line is wide enough for a thumb to choose it"
     },
     "seen": {
       "by": "ms1",
@@ -839,6 +960,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StoodMarks": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A mark for each thing on a list, from what is worst on, shows a list with gaps before it is opened, where three counts in a sentence stood"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:VerdictMark": {
     "rethought": {
       "by": "ms1",
@@ -855,6 +987,28 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WatchedLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The value now stands at the size of a lead over its own steps; what else the page says of the same product stands with it, and every other product has one line with its price at the end"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WatchedRow": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The row of a followed thing in place of the tile with chips: its standing is the mark in front, its last visit a lane of days, and seen on time has no word"
     },
     "seen": {
       "by": "ms1",
@@ -888,6 +1042,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Name, price and stock of one thing were three rows and are one with the price at its end; source and day are said once where all share them, and two values that disagree stand beside each other"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhenWeLook": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "How it stands, the last and the next visit, why it is suggested and what may be done were spread over a chip, two boxes and a row of facts; they are one piece, lime where this reader can act and in the hue of the standing where they can not"
     },
     "seen": {
       "by": "ms1",

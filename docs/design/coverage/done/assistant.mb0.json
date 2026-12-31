@@ -1,4 +1,46 @@
 {
+  "phone:AssistantScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What can I ask about my business, and what did I ask before?",
+      "leads": "Four questions on black, each in the colour of its matter, whose streams run down into the one lime act",
+      "why": "It was a slogan, a paragraph and a button. The questions of the web came in and each opens the box with its words in it; the conversation of last grips into the black piece; the others say their hour or day at the end of the row and no longer carry the same mark each; the paragraph went to the foot. Where nothing can be asked the streams are dots and the reason grips in on amber."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:AttachmentSheet": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which files is my question about, and what was read out of each?",
+      "leads": "The file nothing was read from, then the one with a warning, before those that are in order",
+      "why": "The names stand where the page begins in Arabic too and are heavier than what was read out of them; the rules between the files went, room parts them; what is wrong stays under its own file."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PageCertainty": "Under the file whose words came out of a picture, page by page how sure the reading is; it stands as it did"
+    }
+  },
+  "phone:ConversationScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What is the answer, and what does it rest on?",
+      "leads": "The first figure of the answer at the size of a lead, on the colour of its matter, with how it moved",
+      "why": "It was a chat of bubbles with a report before the answer. The question is the heading now, the figure leads, the second figure grips in beside it, whole reports come after all that was said, and the records lie behind one press. The box is one line while somebody reads and opens when somebody writes; a new one begins with the four questions running into it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:NotificationsScreen": {
     "rethought": {
       "by": "mb0",
@@ -14,6 +56,113 @@
     "with": {
       "phonepart:NoticeWords": "One not read has a heavier name; the word stands beside a warning, a critical one and good news alone, and under a day the row says its hour",
       "phonepart:WaitingAlerts": "It stands as it did, before the rows, since a quiet list without it reads as a quiet business; it was not drawn anew"
+    }
+  },
+  "phoneform:assistant_screen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A single line with file, voice and the lime act beside it while an answer is read, and the whole width with these under it as soon as somebody writes; an example only fills it and is never sent by itself",
+      "question": "What do I want to know?",
+      "leads": "The words of the question, over their whole width while somebody writes"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AnswerBlockView": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A table draws its first measured column as a bar under each name, hatched for an estimate, without rules between the rows; the places and the currency of every figure are quiet, and how it moved is a triangle and a sign apart from it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AnswerTurn": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Drawn as something that is read: the question as heading, the first figure on a block of its matter, the second gripping in, then words, rows, notes, whole reports, what it was read from behind one press, and last who answered and when"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AttachmentBar": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The files of the question stay over the box as chips that are ticked there, with one line that counts them and names the one nothing could be read from; it stands as it did over the new box"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RecordingBar": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "It was a thin pink line with a dot. It is a coral block with a large clock and columns that rise with the voice, and stopping is a whole button with its words where only a small sign was"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TranscriptNote": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "One quiet line directly over the words that were heard, amber where another language was heard than the one chosen; it was looked at over the new box and stands as it did"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ConversationScreen._manage": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The three dots beside the chips and the line under them both open the files of this conversation; ticking one there changes the chips behind the sheet at once",
+      "question": "What lies in this conversation, and what goes with my next question?",
+      "leads": "The count each question may carry, then the files that want attention"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:assistant.delete": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Do I really want this conversation gone?",
+      "leads": "What will be done, over the question the conversation began with",
+      "why": "The window has a title now and names the conversation by its first question, since the page lies under it; the sentence that nothing brings it back follows"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:assistant.fileRemoveAsk": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "It names the file it deletes and says that it is gone for good; it opens after the sheet of files has closed, and stands as it did",
+      "question": "Is this the file that is to go?",
+      "leads": "The name of the file within the one sentence that asks"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
     }
   }
 }

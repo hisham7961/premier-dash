@@ -1,4 +1,27 @@
 {
+  "phone:CallMeetingScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do we have to settle, who sits down at it, and when does it begin?",
+      "leads": "A table on the black piece: the subject and the aim are written on it, and whoever is asked in sits round it",
+      "why": "Two steps of form fields became one page: the words lie on the table, a press on a face seats somebody and a press at the table lets them go, each AI employee brings a line for its question, the day is one of the next seven with its hour, and when it begins and with how many stands over the one lime button; kind, agenda, records and limits are folded with the usual kind said"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:call_meeting": {
+        "words": "Subject and aim on the table, the questions of the employees under the faces, now or later, what is kept, and the rest in one fold",
+        "looked": "mw0 filled it in both languages and grounds, with one, three and seven at the table, now and on a day"
+      },
+      "phonepart:MeetingTable": {
+        "words": "Six places from the first moment, taken one after the other: a square ring for an AI employee and a round one for a colleague, with the subject lying between the two sides",
+        "looked": "mw0 seated and unseated by a press on the faces, on the phone, the tablet and with large letters"
+      }
+    }
+  },
   "phone:CountScreen": {
     "rethought": {
       "by": "mw0",
@@ -164,6 +187,84 @@
       "phonepart:DuePick": {
         "words": "Seven days from today by the clock of the office, left to right, with the chosen day in words above them",
         "looked": "mw0 chose a Sunday and took it away again by the cross"
+      }
+    }
+  },
+  "phone:MeetingScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "How does this meeting stand, what came of it, and what of that is for me to decide or to do?",
+      "leads": "The table with its subject, aim, state and hours lying on it and everybody who was asked in sitting round it, a whole ring for who came",
+      "why": "Heading, state, hours and the list of who took part became one drawing; one piece grips into it by how the meeting stands: a decision this reader may take on lime, the short telling once it ended, the open questions while it runs, the agenda before it begins, and what stands there is not told again below; decisions and who does what come before the talk, parts with nothing in them are one piece, and what all have done alike is said once"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PointOfMinutes": "The words of a point are set as its name, and who, when and how it stands follow under them, with the answers behind a line",
+      "phonepart:PointsCard": "One part of the minutes as a panel, or as the coloured piece at the table where it is what counts now",
+      "phonepart:OnTheTableEdge": {
+        "words": "Teal for what runs or came of it, lime only where this reader is asked for a yes or a no",
+        "looked": "mw0 opened meetings 1, 4 and 5 with it on teal; the lime one is held by the tests, the example has no decision that waits"
+      },
+      "phonepart:RecordCard": "What people said and what the employees found in the order it came, each under a face; without any it is named among the empty parts",
+      "phonepart:WhoTookPart": "Only those are listed of whom more is known than the table shows: their hours, whether their words are kept, what they were asked",
+      "phonepart:MeetingLead": {
+        "words": "Kind over the table, state and hours on it, and at its foot who called it, what it is about and who confirmed the minutes",
+        "looked": "mw0 opened an ended, a planned, a running, an asked for and a called off meeting"
+      }
+    }
+  },
+  "phone:MeetingsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Is a meeting on now, which one is next, and what was held?",
+      "leads": "The meeting that is on, or the next one, as a sky table on black with a seat looking out from under it for everybody asked in; under Held the day of the last one at the largest size.",
+      "why": "Three grey rows of six lines each became a table that leads, a piece on amber for what was asked for and has no hour yet gripping into it, and the others under the number of their day. How many take part is drawn as round and square seats, a planned meeting no longer says so in its row, who called all of them is said once, and the search moved under what leads."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TableOfSeats": {
+        "words": "The table with its seats, whole while it is on and rings while it is planned",
+        "looked": "mw0 opened /workforce/meetings as owner and as workforce_colleague"
+      },
+      "phonepart:Seats": {
+        "words": "Round for a colleague, square for an AI employee, counted before they are read",
+        "looked": "mw0 opened ?part=past, where three people and two employees sat"
+      },
+      "phonepart:SeatsInWords": {
+        "words": "The seats of a row with their number in words beside them",
+        "looked": "mw0 opened ?part=past and ?q= with a word that finds one"
+      },
+      "phonepart:MeetingDays": {
+        "words": "Rows under the number and weekday of their day, what most of them agree on said once",
+        "looked": "mw0 opened both parts and a search"
+      }
+    }
+  },
+  "phone:MessageScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What does this message say, about what, and what became of it?",
+      "leads": "The words themselves, written large on black under the face of whoever wrote them; what a request became grips into them on teal.",
+      "why": "The subject stood in a card of its own and the words in small print among their data; now one paper holds what it is about, who wrote to whom and the words, the work it became stands beside it as a piece with its state and day, and what else was written in the same talk follows. It is the opened message that leads, and not always the oldest."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MessageWhole": "The opened one is a paper on black, the others of the talk are the same thing small and white; who was told is folded and says how many inboxes.",
+      "phonepart:BecameWork": {
+        "words": "Work on teal, with its stage, its day and what came of it",
+        "looked": "mw0 opened message 5 as workforce_chief"
       }
     }
   },
@@ -396,6 +497,25 @@
       }
     }
   },
+  "phone:workforce/talk/MessagesScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who has written to me, and which of it asks something of me?",
+      "leads": "How many are unread at the largest size on black beside the faces of whoever wrote them, and gripping into it on lime the newest one that asks something of the reader.",
+      "why": "A flat list in which every message began with what it is about, louder than its own words, became an inbox: faces and the count first, then what is asked, then the rest under their days, each with the face of its writer (of its receiver among the sent) and the words as the name of the row. What it is about still opens with one press, under the words."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MessageDays": {
+        "words": "One ground of messages under the heads of their days",
+        "looked": "mw0 opened the inbox and ?box=sent as workforce_chief"
+      }
+    }
+  },
   "phonepart:ColleagueRow": {
     "rethought": {
       "by": "mw0",
@@ -539,6 +659,39 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MeetingTable": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Whoever takes part sits round what the meeting is about: a whole ring for who came, a thin one for who was only asked in, so that nobody reads a list to know who is missing."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MessageRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "It begins with a face and with its own words; a bead marks what is new, amber what asks something, the hour is enough under the head of its day."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MessagesAbout": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Under a piece of work or a meeting the same rows stand in one tile with the writing at their foot, and leave out what they are about."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:OrderRow": {
     "rethought": {
       "by": "mw0",
@@ -667,6 +820,32 @@
       "why": "Each question of who takes over says under it how much goes with the answer, and what is left open is folded, since it may wait.",
       "question": "Who takes over what this person has in hand, answers for and reviews?",
       "leads": "One question for each of the three they have any of, with how many pieces of work go over with the answer."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:meeting.parts.write": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do I want to put into the minutes, and as what?",
+      "leads": "What is kept of it, and then the kind it is written down as",
+      "why": "The kind comes first since it changes what is asked: a thing to do brings who and by when, a decision where it belongs; it was looked at over the new page and keeps its order"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:write_message.writeMessage": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The words come directly after the receiver, then the kind with the day a request wants, and only then what it is about; pointing to records stays folded at the end.",
+      "question": "To whom do I write, and what do I say?",
+      "leads": "Whom it goes to, and directly under it the words."
     },
     "seen": {
       "by": "mw0",

@@ -18,7 +18,7 @@
 
 **Settled for what was found**
 - What was said to a find is a `Verdict` (`saidTo`): a full teal ball yes, a sky ring waits, hatched no. Everywhere the same.
-- The lead of the finds holds all that came so far (`_found`), whatever the list under it is narrowed to; a strength that is chosen lights its balls. The best that waits is answered on lime there (`BestThatWaits`), by the same addresses as on its own page.
+- The lead of the finds holds all that came so far (`_found`), whatever the list under it is narrowed to; a strength that is chosen lights its balls. The best that waits stands on lime there (`BestThatWaits`) and leads to its page.
 - A place found several times is one row that opens (`FoundPlaces`); what speaks against all of a group is said once over it.
 - `ScoreCard` can lead a page: `rank`, `grip`, `about`, `measure`, `foot`. Its inks come from the ground it stands on.
 - What `CenterList` narrows by outside itself stands between the lead and the list (`kit.Choice` in a `Wrap`), so that an empty list keeps the way back.
@@ -29,7 +29,21 @@
 - `stateNews(context, of, state, usual:)` in `look_words.dart` is the mark of a state for a row (`stateChips` for the pages of before). `figureText` of a row runs from left to right: words with a figure ("1 من 40") go into `figure: Text(...)`.
 - A sentence with a count and a fixed word ("1 finds") stands in `WayOfRun` as on the web.
 
-**Next:** CoverageScreen, WatchlistsScreen, WatchlistScreen, WatchedScreen (`look/watch_screens.dart`, `WatchedTile` and `ChangeTile` in `look_words.dart`), neither read nor begun. Web: `pages/strategy/look/CoveragePage.vue` and its neighbours.
+**Stands as well:** CoverageScreen, WatchlistsScreen, WatchlistScreen (`look/watch_screens.dart`, drawn in `look/watched_drawn.dart`; `Stood`, `StoodMark`, `SeenLane` in `parts/charts.dart`).
+
+**Settled for what is followed**
+- How a thing stands is a `Stood` with one mark everywhere: full teal on time, amber clock late, coral cross out of reach, amber bars held, hatched never seen, blue plus suggested, bare ring at rest. `worstFirst` is the order.
+- `WatchedRow` with `days` has its lane (last visit, calm until the next was due, amber since); without them it rests and has none. `StandLines` counts and narrows on CoverageScreen, `StoodMarks` stand for a list.
+- What nobody can open is asked again on CoverageScreen as well ("Look now", the address, right and conditions of WatchedScreen): the owner is to be told of it. Coral for whoever may only read.
+- `ChangeRow` is a change: its step (`stepOf`) in sight, what it rests on and the way to the thing under it. `ChangeTile` of `look_words.dart` is left for WatchedScreen alone and goes with it.
+
+**Stands as well:** WatchedScreen (`look/watch_screens.dart`, drawn in `look/watched_one.dart`; `SeenSteps` in `parts/charts.dart`).
+
+**Settled for one followed thing**
+- `CourseOf` takes the steps out of the history: only what is of the same matter, product, currency and place, and only where the page still says it. Where nothing moved, `SeenLane` stands under the value. A change whose step the lead draws has none in its row (`ChangeRow(tellsStep: false)`).
+- `WhenWeLook` is lime only where something is wrong or suggested and this reader has a step here; otherwise it has the hue of the standing, amber where the list rests, and then it leads to the list.
+- One product is one line with its price at the end; what stood before is said only where it was another.
+- The best that waits on FindsScreen has one act, "Look at it and answer", and leads to the find; Confirm and Refuse stand on FindScreen alone (settled by the lead).
 
 **Settled for the ways to the web and what is left out**
 - The ways are one drawing (`WebWays`): those that cost nothing first, the ready ones run together into the pages and sites. The finger chooses one, the line over it opens its row below (`ReadsUnder` in `parts/reads_under.dart`, the same for the profile).
@@ -69,8 +83,8 @@
 - What a page asks besides its record goes through `AskedBeside` (`parts/asked_beside.dart`): its place is kept while it comes, says so with "again" where it failed, and is not there where it is closed.
 - Two answers that wait to be settled are said on the closed line of "Who they are to us".
 
-**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile. KEPT, not asked for yet: strategy/fetch/SourcesScreen, ExclusionsScreen.
+**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile. 52996545664 runs, nobody has read its words: SourcesScreen, ExclusionsScreen, FindsScreen, FindScreen, ResearchScreen, ResearchRunScreen, CoverageScreen, WatchlistsScreen, WatchlistScreen. Expect of the last three: the sentence under the name of the page, chips of a list, last success/next visit as facts, the tabs of Coverage, `ChangeTile` rows whose days are under a press.
 
-**Not yet:** CoverageScreen, WatchedScreen, WatchlistScreen, WatchlistsScreen are as they were; the words of the proofs that run are to be worked through. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
+**Not yet:** the words of the proofs that ran (52985620181, 52996545664, and the one of WatchedScreen) are to be worked through; no reasons are written for the pages in them. Expect of WatchedScreen: last seen as a fact (now in When we look), the box of changes where there are none (one line under the value), now and before that are the same, the facts of How it is followed and the searches under a press. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
-**To look at:** `/strategy/research`, `/strategy/research/runs/3`, `/strategy/sources`, `/strategy/exclusions` (also `AS=onlooker`), `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.
+**To look at:** `/strategy/watched/4` (a step), `/1` (suggested), `/6` (closed), `/7` (a search), `/8` (rests), `/9` (its list is paused), `/strategy/research`, `/strategy/research/runs/3`, `/strategy/sources`, `/strategy/exclusions` (also `AS=onlooker`), `/strategy/knowledge`, `?tab=waiting`, `?tab=waiting&state=conflicts`, `?tab=version`, `?fact=33` (waits), `?fact=1` (holds), `?version=2`; `/strategy/portfolio/compare?entities=1%2C2%2C3%2C4` (a comma ends a page for `drawn.sh`; `&span=own&from=2026-12-01&to=2027-01-31` is refused), `/strategy/competitors`, `/strategy/competitors/2`, `/strategy/competitors/1?tab=items&item=5` (a match nobody checked), `/strategy/comparisons?offer=offer:1`, `/strategy/changes?change=16`, `/strategy/changes?view=answers&response=2`.

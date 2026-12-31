@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/strategy/look_repository.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -143,31 +142,26 @@ class _FoundByFitState extends State<FoundByFit> {
   }
 }
 
-/// The one that fits best of those nobody has answered, with both answers under the thumb.
+/// The one that fits best of those nobody has answered: what speaks for it and against it, and the way to its page, where it is answered.
 class BestThatWaits extends StatelessWidget {
   const BestThatWaits(
     this.one, {
     super.key,
     required this.others,
-    required this.repository,
     required this.may,
-    required this.onAnswered,
     this.onOpen,
     this.grip,
   });
 
   final Json one;
   final int others;
-  final LookRepository repository;
   final bool may;
-  final void Function(String code) onAnswered;
   final VoidCallback? onOpen;
   final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final words = LookWords(context);
-    final id = idOf(one['id']);
     final fit = pointsText(words.strings, one['relevance']);
 
     return Tile(
@@ -193,34 +187,27 @@ class BestThatWaits extends StatelessWidget {
             style: context.type.bodySmall,
           ),
           if (sentencesOf(words.strings, one['why']) case final why when why.isNotEmpty)
-            ProseText(why.take(2).join(' ')),
-          if (may)
-            ActBar(
-              isEven: true,
-              first: doesAtOnce(words('find.confirm'), words('find.confirmed'), () async {
-                await repository.decide(id, 'confirm');
-                onAnswered('confirmed');
-              }),
-              others: [
-                asksFirst(
-                  words('find.reject'),
-                  title: words('find.rejectTitle', {'name': words.name(one)}),
-                  body: words('find.rejectNote'),
-                  done: words('find.rejected'),
-                  danger: true,
-                  asks: (context, _) => [whyAsk(context)],
-                  send: (sent) async {
-                    await repository.decide(id, 'reject', sent);
-                    onAnswered('rejected');
-                  },
-                ),
-              ],
-            ),
+            ProseText(why.join(' ')),
+          if (sentencesOf(words.strings, one['against']) case final against when against.isNotEmpty)
+            ProseText(words('finds.against', {'why': against.join(' ')})),
+          if (codeOf(one['strength']) == 'weak') ProseText(words('finds.weak')),
+          if (one['is_exploratory'] == true) ProseText(words('exploratory')),
           if (onOpen case final open?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: WordLink.on(words.strings('strategy.phone.look.speaks'), onPressed: open),
-            ),
+            // The answer is given on the page of the find: whether its values disagree and what it may be the same as is known there alone.
+            may
+                ? ActBar(
+                    first: PageAct.taking(
+                      words.strings('strategy.phone.look.answerIt'),
+                      (_) async => open(),
+                    ),
+                  )
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: WordLink.on(
+                      words.strings('strategy.phone.look.speaks'),
+                      onPressed: open,
+                    ),
+                  ),
           if (others > 0)
             Text(
               words.strings.plural('strategy.phone.know.moreWait', others),

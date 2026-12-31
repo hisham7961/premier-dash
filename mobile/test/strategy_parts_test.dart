@@ -13,6 +13,7 @@ import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/facts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/figures.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/narrowed.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/narrowing.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/score.dart';
@@ -706,5 +707,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('second'), findsOneWidget);
     expect(find.text('first'), findsNothing);
+  });
+
+  testWidgets('short answers of a filter lie in sight, a few long names are a field that opens', (
+    tester,
+  ) async {
+    final names = [
+      for (final one in ['serum', 'cream', 'shampoo', 'fluid', 'collagen'])
+        'An invented $one with a long name, 50 ml',
+    ];
+    late Strings strings;
+    await draw(
+      tester,
+      Builder(
+        builder: (context) {
+          strings = Strings.of(context);
+
+          return FormSheet(
+            title: 'Filters',
+            action: 'Apply',
+            send: (answers) async => answers,
+            asks: (_) => askedInSight(strings, [
+              FormAsk.choice('offer', 'Offer', [for (final name in names) (name, name, null)]),
+              const FormAsk.choice('kind', 'Kind', [('a', 'Country', null), ('b', 'Niche', null)]),
+            ]),
+          );
+        },
+      ),
+    );
+
+    expect(find.widgetWithText(Choice, 'Country'), findsOneWidget);
+    expect(find.widgetWithText(Choice, 'Niche'), findsOneWidget);
+    expect(find.text(names.first), findsNothing);
+
+    await tester.tap(find.text('Show everything').first);
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsWidgets);
+    }
   });
 }

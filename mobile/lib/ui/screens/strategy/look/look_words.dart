@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/api_client.dart';
 import '../../../../core/formats.dart';
 import '../../../../core/money.dart';
-import '../../../../data/strategy/look_repository.dart';
 import '../../../../data/strategy/strategy_desk.dart';
 import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
@@ -19,7 +18,6 @@ import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' show NewsMark;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -28,8 +26,6 @@ import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/searched_list.dart' show PagedRowsState;
 import '../parts/said.dart';
-import '../parts/statement.dart';
-import '../strategy_links.dart';
 
 /// Who may do what on these pages.
 const maySeeSources = 'strategy.view_sources';
@@ -204,9 +200,18 @@ class LookWords {
         last['reason'] == null &&
         !const {'cannot', 'stale', 'held'}.contains(stands);
     if (asked == null || asked == seen || wasSeen) return null;
+
+    return tried(item);
+  }
+
+  /// The last try with what became of it, or null before the first.
+  String? tried(Json item) {
+    final last = mapOf(item['last']);
     final came = said(last['reason']) ?? said(last['came_to']);
 
-    return came == null ? null : this('item.tried', {'when': moment(asked), 'what': came});
+    return last['asked_at'] == null || came == null
+        ? null
+        : this('item.tried', {'when': moment(last['asked_at']), 'what': came});
   }
 }
 
@@ -406,120 +411,4 @@ class _WhileUnderWayState extends State<WhileUnderWay> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
-/// Something that is followed: how it stands, when it was seen, and when it is looked at next. What only
-/// was suggested says why.
-class WatchedTile extends StatelessWidget {
-  const WatchedTile(
-    this.item, {
-    super.key,
-    required this.auth,
-    required this.filters,
-    this.withList = false,
-    this.acts,
-  });
-
-  final Json item;
-  final AuthController auth;
-  final FiltersController filters;
-
-  /// With the name of its list, where the rows are of several.
-  final bool withList;
-  final Widget? acts;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final isSuggested = codeOf(item['stands']) == 'suggested';
-
-    return RowTile(
-      title: isolated('${item['name']}'),
-      chips: stateChips(context, 'stands', item['stands']),
-      onTap: centerTap(context, '/strategy/watched/${item['id']}', auth: auth, filters: filters),
-      lines: isSuggested
-          ? [words.said(item['kind']), ...sentencesOf(words.strings, item['because'])]
-          : [
-              words.line([
-                words.said(item['kind']),
-                if (withList) words.name(item['list']),
-                if (words.moment(item['changed_at']) case final moment?)
-                  words('item.changed', {'when': moment}),
-              ]),
-              words.line([words.seen(item), words.next(item)]),
-              words.trouble(item),
-            ],
-      children: [?acts],
-    );
-  }
-}
-
-/// What changed: the sentence, how much it weighs, when it was seen, and what it rests on.
-class ChangeTile extends StatelessWidget {
-  const ChangeTile(
-    this.change, {
-    super.key,
-    required this.repository,
-    required this.auth,
-    required this.filters,
-    this.leads = true,
-  });
-
-  final Json change;
-  final LookRepository repository;
-  final AuthController auth;
-  final FiltersController filters;
-
-  /// With the way to what it changed at. On its own page that would lead nowhere.
-  final bool leads;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = LookWords(context);
-    final strings = words.strings;
-    final sentence = sentenceOf(strings, change['said']) ?? words.said(change['kind']) ?? '';
-    final names = listOf(change['names']);
-
-    return RowTile(
-      title: sentence,
-      chips: stateChips(context, 'weight', change['weight']),
-      onTap: leads
-          ? centerTap(
-              context,
-              '/strategy/watched/${change['item_id']}',
-              auth: auth,
-              filters: filters,
-            )
-          : null,
-      lines: [
-        if (leads && change['item'] != null)
-          words('changes.at', {
-            'name': isolated('${change['item']}'),
-            'kind': words.said(change['watched']) ?? '',
-          }),
-        words.line([
-          if (words.day(change['published_on']) case final day?)
-            words('changes.published', {'day': day}),
-          if (words.day(change['happened_on']) case final day?)
-            words('changes.happened', {'day': day}),
-          words('changes.observed', {'when': words.moment(change['observed_at'])}),
-          if (words.moment(change['seen_before_at']) case final moment?)
-            words('changes.before', {'when': moment}),
-        ]),
-        if (names.length > 1) words('changes.names', {'names': words.names(names)}),
-      ],
-      children: [
-        for (final doubt in rowsOf(change['doubts']))
-          if (words.said(doubt) case final said?) ProseText(said),
-        LinkLine(
-          strings('strategy.parts.evidence.open'),
-          () => showEvidence(
-            context,
-            load: () => repository.evidenceOf(idOf(change['id'])),
-            what: sentence,
-          ),
-        ),
-      ],
-    );
-  }
 }

@@ -2623,3 +2623,313 @@ class _Bead extends Painted {
     }
   }
 }
+
+/// How a followed thing stands, from what is worst to what is well, and then what nobody is to look at now.
+enum Stood {
+  cannot,
+  held,
+  stale,
+  unseen,
+  fresh,
+  suggested,
+  rests;
+
+  static Stood of(String? code) => switch (code) {
+    'cannot' => cannot,
+    'held' => held,
+    'stale' => stale,
+    'not_seen_yet' => unseen,
+    'fresh' => fresh,
+    'suggested' => suggested,
+    _ => rests,
+  };
+
+  /// Nothing is late where nobody is to look.
+  bool get isLookedAt => index < suggested.index;
+
+  HueStep? hueIn(Spectrum hues) => switch (this) {
+    cannot => hues.coral,
+    held || stale => hues.amber,
+    unseen || suggested => hues.sky,
+    fresh => hues.teal,
+    rests => null,
+  };
+}
+
+/// How one thing stands, as a shape: a full ball seen on time, the hand of a clock late, a cross where nobody comes in, two bars held back,
+/// hatched never seen, a plus where it asks to be followed, and a bare ring at rest.
+class StoodMark extends StatelessWidget {
+  const StoodMark(this.stood, {super.key, this.size = 20});
+
+  final Stood stood;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size), painter: _StoodMark(stood, context)),
+  );
+}
+
+class _StoodMark extends Painted {
+  _StoodMark(this.stood, super.context);
+
+  final Stood stood;
+
+  @override
+  List<Object?> get drawn => [stood];
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      _stood(this, canvas, size.center(Offset.zero), size.width / 2, stood);
+}
+
+void _stood(Painted on, Canvas canvas, Offset middle, double radius, Stood stood) {
+  final hue = stood.hueIn(on.hues);
+  final round = Rect.fromCircle(center: middle, radius: radius);
+  if (stood == Stood.fresh) {
+    canvas.drawCircle(middle, radius, Paint()..shader = hue!.run().createShader(round));
+    return;
+  }
+  if (stood == Stood.unseen) {
+    on.notYet(canvas, RRect.fromRectAndRadius(round, Radius.circular(radius)), color: hue?.hue);
+    return;
+  }
+  final pen = Paint()
+    ..color = hue?.hue ?? on.shades.text3
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeWidth = radius / 4.5;
+  canvas.drawCircle(middle, radius * 0.88, pen);
+  final reach = radius * 0.34;
+  Offset to(double across, double down) => middle + Offset(across * reach, down * reach);
+  final strokes = switch (stood) {
+    Stood.cannot => [(to(-1, -1), to(1, 1)), (to(1, -1), to(-1, 1))],
+    Stood.held => [(to(-0.7, -1), to(-0.7, 1)), (to(0.7, -1), to(0.7, 1))],
+    Stood.stale => [(middle, to(0, -1.5)), (middle, to(1.1, 0.7))],
+    Stood.suggested => [(to(0, -1.1), to(0, 1.1)), (to(-1.1, 0), to(1.1, 0))],
+    _ => const <(Offset, Offset)>[],
+  };
+  for (final (from, end) in strokes) {
+    canvas.drawLine(from, end, pen);
+  }
+}
+
+/// When one thing was last seen, up to now at the right: a mark on the day of the last visit, calm from there until the next was due, amber
+/// since. Hatched all along where it was never seen; what rests has its mark and nothing after it. Time runs from the left.
+class SeenLane extends StatelessWidget {
+  const SeenLane({
+    super.key,
+    required this.stood,
+    required this.from,
+    required this.now,
+    this.seen,
+    this.due,
+  });
+
+  final Stood stood;
+
+  /// The first day all lanes of a page begin at.
+  final DateTime from;
+  final DateTime now;
+  final DateTime? seen;
+  final DateTime? due;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: const Size(double.infinity, 16), painter: _SeenLane(this, context)),
+  );
+}
+
+class _SeenLane extends Painted {
+  _SeenLane(this.of, super.context);
+
+  final SeenLane of;
+
+  @override
+  List<Object?> get drawn => [of.stood, of.from, of.now, of.seen, of.due];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const high = 6.0;
+    final middle = size.height / 2;
+    final all = math.max(1, of.now.difference(of.from).inMinutes);
+    double at(DateTime day) =>
+        (day.difference(of.from).inMinutes / all).clamp(0.0, 1.0) * (size.width - high) + high / 2;
+    RRect run(double from, double to, [double tall = high]) => RRect.fromLTRBR(
+      from,
+      middle - tall / 2,
+      math.max(from, to),
+      middle + tall / 2,
+      Radius.circular(tall / 2),
+    );
+    canvas.drawRRect(run(0, size.width), Paint()..color = hues.track);
+    final seen = of.seen;
+    if (seen == null) {
+      if (of.stood.isLookedAt) {
+        notYet(canvas, run(0, size.width, high + 4), color: of.stood.hueIn(hues)?.hue);
+      }
+      return;
+    }
+    final start = at(seen);
+    if (of.stood.isLookedAt) {
+      final isLate = of.stood != Stood.fresh && of.due != null;
+      final due = isLate ? math.max(start, at(of.due!)) : size.width;
+      if (isLate) {
+        canvas.drawRRect(run(due - high / 2, size.width), Paint()..color = hues.amber.hue);
+      }
+      final calm = run(start, due);
+      canvas.drawRRect(calm, Paint()..shader = hues.teal.run().createShader(calm.outerRect));
+    }
+    final radius = middle - 1;
+    canvas.drawCircle(
+      Offset(start.clamp(radius, size.width - radius), middle),
+      radius,
+      Paint()..color = of.stood.isLookedAt ? hues.teal.lit : shades.text3,
+    );
+  }
+}
+
+/// What an amount was from one visit to the next: a step on the day a visit found it changed, up to the last visit. From there to now it is
+/// hatched, for nobody has looked. A finger on it says the step that stood then. Time runs from the left.
+class SeenSteps extends StatefulWidget {
+  const SeenSteps(
+    this.steps, {
+    super.key,
+    required this.seen,
+    required this.now,
+    required this.says,
+  });
+
+  /// The day, the amount, how it is written, and how it is told under a finger.
+  final List<(DateTime, double, String, String)> steps;
+  final DateTime seen;
+  final DateTime now;
+  final String says;
+
+  @override
+  State<SeenSteps> createState() => _SeenStepsState();
+}
+
+class _SeenStepsState extends State<SeenSteps> {
+  int? _held;
+
+  void _hold(double at, double width) {
+    final from = widget.steps.first.$1;
+    final day = from.add(widget.now.difference(from) * (at / width).clamp(0.0, 1.0));
+    final held = widget.steps.lastIndexWhere((one) => !one.$1.isAfter(day));
+    if (math.max(0, held) != _held) setState(() => _held = math.max(0, held));
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.says,
+    child: LayoutBuilder(
+      builder: (context, room) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (press) => _hold(press.localPosition.dx, room.maxWidth),
+        onHorizontalDragUpdate: (drag) => _hold(drag.localPosition.dx, room.maxWidth),
+        onHorizontalDragEnd: (_) => setState(() => _held = null),
+        child: CustomPaint(
+          size: Size(room.maxWidth, 132),
+          painter: _SeenSteps(widget, _held, context),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SeenSteps extends Painted {
+  _SeenSteps(this.of, this.held, super.context);
+
+  final SeenSteps of;
+  final int? held;
+
+  @override
+  List<Object?> get drawn => [...of.steps, of.seen, of.now, held];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const edge = 9.0;
+    final from = of.steps.first.$1;
+    final all = math.max(1, of.now.difference(from).inMinutes);
+    double x(DateTime day) =>
+        edge + (day.difference(from).inMinutes / all).clamp(0.0, 1.0) * (size.width - edge * 2);
+    final amounts = [for (final one in of.steps) one.$2];
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    final (top, foot) = (line + 20, size.height - 26);
+    double y(double amount) =>
+        high == low ? (top + foot) / 2 : foot - (amount - low) / (high - low) * (foot - top);
+
+    final seen = x(of.seen);
+    if (size.width - seen > edge + 4) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(
+          seen,
+          line + 6,
+          size.width,
+          size.height,
+          const Radius.circular(Corner.mark),
+        ),
+      );
+    }
+    final path = Path()..moveTo(x(from), y(of.steps.first.$2));
+    for (final (at, one) in of.steps.indexed) {
+      final end = at + 1 < of.steps.length ? x(of.steps[at + 1].$1) : seen;
+      path
+        ..lineTo(x(one.$1), y(one.$2))
+        ..lineTo(end, y(one.$2));
+    }
+    final under = Path.from(path)
+      ..lineTo(seen, size.height)
+      ..lineTo(x(from), size.height)
+      ..close();
+    canvas
+      ..drawPath(under, Paint()..color = own.hue.withValues(alpha: 0.18))
+      ..drawPath(
+        path,
+        Paint()
+          ..color = own.hue
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 5,
+      );
+    // What it is now stands over the drawing at the size of the page; here stand those before it, as far as they have room.
+    var free = double.negativeInfinity;
+    for (final (at, one) in of.steps.indexed) {
+      final place = Offset(x(one.$1), y(one.$2));
+      canvas.drawCircle(place, at == held ? 9 : 7, Paint()..color = own.lit);
+      // The line comes down to what fell, so its words begin after it.
+      final start = place.dx + (at > 0 && one.$2 < of.steps[at - 1].$2 ? Space.two : -7);
+      if (held != null || at == of.steps.length - 1 || start < free) continue;
+      if (start + widthOf(one.$3) > seen) continue;
+      free =
+          start +
+          words(
+            canvas,
+            one.$3,
+            Offset(start, place.dy - line - 11),
+            align: TextAlign.left,
+            color: shades.text,
+            isStrong: true,
+          ) +
+          Space.two;
+    }
+    final last = Offset(seen, y(of.steps.last.$2));
+    canvas
+      ..drawCircle(last, 8, Paint()..color = shades.tile)
+      ..drawCircle(
+        last,
+        8,
+        Paint()
+          ..color = shades.text
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+    if (held case final at?) {
+      final one = of.steps[at];
+      bubble(canvas, one.$4, Offset(x(one.$1), y(one.$2) - 9), widest: size.width);
+    }
+  }
+}

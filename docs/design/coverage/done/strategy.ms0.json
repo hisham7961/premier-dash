@@ -1021,7 +1021,7 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "Where one is in the centre stands in one pill under the title and opens the other pages of it; the mark for later and the search have their own round places beside it."
+      "why": "Turning the centre on and off is one act for all of it and one for each company: the state is a large word with who set it and when, a teal piece says how many of the companies work, and each company has a switch at the end of its row in place of a worded button. A press asks for the reason first."
     },
     "seen": {
       "by": "ms0",
@@ -1609,6 +1609,17 @@
       "words": "A quiet line at the foot of a panel, such as that a target is wanted and a forecast worked out; it takes no box and no sign."
     }
   },
+  "phonepart:PaperBehind": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What the money of a way comes out of lies folded in four rows of its own piece: its amounts with a light for how each is known, its months, what would change it most, how it is worked out. On a tablet it stands beside the figures, where half the window had stayed empty."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PaperKept": {
     "rethought": {
       "by": "ms0",
@@ -1709,16 +1720,11 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "The ways are rows and the pressed one brings up its cash, its figures from worst to best and what lies behind them."
+      "why": "The ways are rows, and the pressed one brings up its cash month by month and its figures from the worst case to the best; what lies behind them is a piece of its own and follows the same press."
     },
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-ms0",
-      "on": "2026-12-31",
-      "words": "Doing nothing stands as an outline beside the chosen way in teal with its cash at the end; the way that is pressed brings its own months and figures."
     }
   },
   "phonepart:PapersInTime": {
@@ -2467,9 +2473,9 @@
     "rethought": {
       "by": "ms0",
       "on": "2026-12-31",
-      "why": "What does not fit among the first three picks of a list is asked together here, only those nobody has set, so the line over the rows stays one line. Read in the source, for its pick lies beyond the edge of the line and was not pressed.",
-      "question": "What else can this list be narrowed by?",
-      "leads": "The filters nobody has set yet"
+      "why": "Every question of the list stands in one sheet behind the sign beside the search, set or not: the answers of a short one lie in sight as pills, many or long ones are a field that opens. Unasked, a question says what the list shows then.",
+      "question": "What else can this list be narrowed by, and what is it narrowed by now?",
+      "leads": "All questions of the list with what each is set to"
     },
     "seen": {
       "by": "ms0",
