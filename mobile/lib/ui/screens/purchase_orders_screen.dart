@@ -704,7 +704,9 @@ class _Order extends StatelessWidget {
               Text(
                 formats.facts([
                   strings('purchases.supplier'),
-                  formats.dayInList(data['date_order'] as String?),
+                  // The day beside the supplier says whose it is: the order's, not how long they have delivered.
+                  if (data['date_order'] case final String day)
+                    '${amidLine(strings('purchases.did.ordered'))} ${formats.dayInList(day)}',
                 ]),
                 style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
               ),

@@ -52,7 +52,11 @@ class HowFarBack extends StatelessWidget {
                       way: Directionality.of(context),
                       children: [
                         Text(one.name, style: context.type.bodyMedium),
-                        Text(said(one.days), style: context.type.titleSmall),
+                        Text(
+                          said(one.days),
+                          textAlign: TextAlign.end,
+                          style: context.type.titleSmall,
+                        ),
                       ],
                     ),
                     // Days run from left to right in both languages, so every bar ends at today, on the right.
