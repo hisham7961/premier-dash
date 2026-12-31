@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 36936,
-    "web_count": 34007,
+    "count": 36937,
+    "web_count": 34008,
     "handset_count": 22822,
     "keys": [
         "abc.bandCount",
@@ -16964,6 +16964,7 @@
         "legal.onADay.notFormed",
         "legal.onADay.notYet",
         "legal.onADay.notYetBody",
+        "legal.onADay.other",
         "legal.onADay.ownersUnknown",
         "legal.onADay.sections.activities",
         "legal.onADay.sections.capital",

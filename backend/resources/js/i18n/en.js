@@ -4348,6 +4348,7 @@ export default {
             band: 'The company as it stood on {on}. This is not today, and nothing here can be changed.',
             day: 'Day',
             today: 'Show it as it is today',
+            other: 'Another day',
             turning: 'Days something happened to it',
             notYet: 'This day has not come yet',
             notYetBody: 'Choose today or an earlier day.',
