@@ -53,7 +53,13 @@
 - Meant: whose books these are stands in the corner of the lead; the sentence about the report centre and its formats stands once, at the foot of the last list; a report that cannot be run says why under its name.
 - Not seen: a role to which none of them is open, a report that cannot be run (only in the test), a reader.
 
+**Stands:** TaxLedgerScreen (`/legal/tax-ledger?entity=1` and `3` as the invented world has it, nothing known; every company by `TAP='شركة خط الأرز لتجارة|legal.frame.everyCompany'`). Taxes with figures, payments, a penalty, a claim and a late tax are answers by hand: `node /tmp/premier-v4/tmp/shots/ml1/ledger.mjs`, then `SHOT_GIVE="/entities/1/tax-settlements=…/ledger-owed.json,/entities/1/tax-lateness=…/ledger-late.json"` where the app starts; a tax opens with `TAP='11,400'`. `tax_in_ledger.dart` holds one tax with all that is on record of it (`TaxInLedger`, `RecordsOfTax`), `LedgerByTax` in `models/tax_ledger.dart` puts them in order and gives each its records, as the web does.
+- An act at one more place: the payment of the tax that leads is recorded on the lime piece with the same sheet as in its row.
+- Meant: what all taxes agree on (their kind, the reason nothing is known) is said once; where nothing was paid the amount due is not said beside the same amount left; payments, changes and refunds lie under their tax, those of no tax in the list under "On record for other taxes".
+- Over every company the count of what is not known goes first where nobody is known to owe anything.
+- Not seen in the running app: a reader (the test has one), an earlier day (`as_of`), the first day to pay over every company, a paid part of the tax that leads (`Parts`; the test has it).
+
 **Paid:** legal_tax_standing_test.dart opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses their acts. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
 
-**Next:** every page of this part stands. The proofs named in the last hand-in are to be read.
+**Next:** TaxRegisterScreen (`/legal/tax-ledger/credits`), TaxWorkingsScreen and TaxWorkingScreen (`/legal/tax-position/workings`), TaxReconciliationScreen, TaxMattersScreen. The proofs named in the last hand-in are to be read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run.
 - What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.
