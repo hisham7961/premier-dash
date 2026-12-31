@@ -5227,7 +5227,6 @@
 {"id":"phonepart:LatelyChanged","kind":"part","name":"LatelyChanged","file":"screens/strategy/rivals/rivals_changed.dart","center":"strategy","within":"phone:RivalsScreen","why":"no press led to it","met":false,"on":["RivalsScreen"]},
 {"id":"phonepart:PairLane","kind":"part","name":"PairLane","file":"screens/strategy/rivals/rivals_changed.dart","center":"strategy","why":"no press led to it","met":false,"onPages":7},
 {"id":"phonepart:PricesBesideOurs","kind":"part","name":"PricesBesideOurs","file":"screens/strategy/rivals/rivals_changed.dart","center":"strategy","why":"no press led to it","met":false,"on":["RivalScreen","RivalItemScreen"]},
-{"id":"phonepart:AtStart","kind":"part","name":"AtStart","file":"screens/strategy/rivals/rivals_changed.dart","center":"strategy","why":"no press led to it","met":false,"onPages":7},
 {"id":"phonepart:ChangesInTime","kind":"part","name":"ChangesInTime","file":"screens/strategy/rivals/rivals_changed.dart","center":"strategy","why":"no press led to it","met":false,"on":["RivalChangesScreen","EffectScreen","RivalAnswerScreen"]},
 {"id":"phonepart:PlaceMark","kind":"part","name":"PlaceMark","file":"screens/strategy/rivals/rivals_drawn.dart","center":"strategy","within":"phone:RivalsScreen","why":"no press led to it","met":false,"on":["RivalsScreen"]},
 {"id":"phonepart:FromOurs","kind":"part","name":"FromOurs","file":"screens/strategy/rivals/rivals_drawn.dart","center":"strategy","why":"no press led to it","met":false,"onPages":7},

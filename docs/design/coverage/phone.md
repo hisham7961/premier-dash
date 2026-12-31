@@ -588,14 +588,14 @@ Counts of everything are in `web.md`.
 | | `phonepart:AsksForAYes`*, `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:DaysOfWork`*, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
 | r···j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
 | | `phoneform:workspace_screen` | form | in it | |
-| r···· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
-| r···· | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
+| r···j | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
+| r···j | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···· | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
 | ····· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
 | ····· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
 | ····· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
-| r···· | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
+| r···j | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:InViewLine`*, `phonepart:Vessel`*, `phonepart:Lengths`*, `phonepart:MonthsRun`* | part | in it | |
 | rs··j | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
@@ -621,11 +621,11 @@ Counts of everything are in `web.md`.
 | r···· | `phone:strategy/know/VersionScreen` | screen | screens/strategy/know/knowledge_screen.dart |  |
 | r···j | `phone:strategy/know/OnboardingScreen` | screen | screens/strategy/know/onboarding_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:strategy.know.onboarding.purposeHint` | sheet | in it | |
-| r···· | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, refused, waiting |
-| r···· | `phone:BrandScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
-| r···· | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
-| r···· | `phone:AssetsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
-| r···· | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
+| r···j | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, refused, waiting |
+| r···j | `phone:BrandScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
+| r···j | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
+| r···j | `phone:AssetsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
+| r···j | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
 | r···· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty, waiting |
 | r···· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
@@ -679,12 +679,12 @@ Counts of everything are in `web.md`.
 | ····· | `phone:strategy/presence/SiteScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
 | r···· | `phone:RivalChangesScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
 | r···· | `phone:EffectScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
-| r···· | `phone:RivalAnswerScreen` | screen | screens/strategy/rivals/ahead_screens.dart, not reached: no address and no press led to it | empty |
-| r···· | `phone:strategy/rivals/CompareScreen` | screen | screens/strategy/rivals/compare_screen.dart | empty, refused |
+| r···j | `phone:RivalAnswerScreen` | screen | screens/strategy/rivals/ahead_screens.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:strategy/rivals/CompareScreen` | screen | screens/strategy/rivals/compare_screen.dart | empty, refused |
 | | `phonesheet:strategy.phone.rivals.price`, `phonesheet:phone.choose`, `phonesheet:differences` | sheet | in it | |
-| r···· | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
-| r···· | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
-| r···· | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty, refused |
+| r···j | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
+| r···j | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
+| r···j | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty, refused |
 | | `phonepart:LatelyChanged`*, `phonepart:PlaceMark`* | part | in it | |
 | r···j | `phone:StrategySettingsScreen` | screen | screens/strategy/settings_screen.dart | empty |
 | r···j | `phone:strategy/spend/BudgetScreen` | screen | screens/strategy/spend/budget_screen.dart | empty, waiting |

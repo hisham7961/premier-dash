@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 999 | 679 |
-| A flow in bands (`flow`) | 49 | 1550 | 1033 |
+| Ruled paper (`paper`) | 190 | 999 | 680 |
+| A flow in bands (`flow`) | 49 | 1550 | 1034 |
 | A heading that states the finding (`finding`) | 85 | 139 | 100 |
-| Any of the three | 324 | 1826 of 3791 | 1188 |
+| Any of the three | 324 | 1826 of 3790 | 1189 |
 
 ## Where mending reaches furthest
 
@@ -754,7 +754,7 @@ Built of the new parts, and not finished:
 
 And 98 that wait for their redesign.
 
-## Strategy (278 of 395 lines)
+## Strategy (278 of 394 lines)
 
 Built of the new parts, and not finished:
 
@@ -978,9 +978,10 @@ Built of the new parts, and not finished:
 - `phonepart:ChangeList`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phonepart:OutlookList`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:EffectFigures`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonepart:PriceLine`: paper ×1, flow ×2; first screens/legal/searched_list.dart:762
 - `phonepart:ChangesInTime`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 
-And 57 that wait for their redesign.
+And 56 that wait for their redesign.
 
 ## AI workforce and virtual office (158 of 293 lines)
 
