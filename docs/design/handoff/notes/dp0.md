@@ -100,3 +100,6 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `tools/t.sh` runs the tests of the main checkout unless `T_DIR` names the backend of the tree: count the tests it says it ran.
 - `enterprise.commerce` in proof 52814014852 has seven lines without a reason (the freshness words of the audit in a narrow window in English, returned nought after the channel), `workforce.approvals` in 52782814556 one window of the owner in which nothing of the page was found, its header neither.
 - `SegmentedTabs` takes `false` as a value; `HeatGrid` has the whole name over its row in a hand. Both were settled before and seen again.
+- Judged on 31 December: all 29 lines of `dp0`. The first day was looked at in both houses on twelve pages. In the second house the server of the pages must begin with an empty cache (`php artisan cache:clear`), or every centre says it is off.
+- `dev.sh KEY PORT stop` ends the servers of that key on every port, the one under `phone.sh` too.
+- Still without a reason in `enterprise.commerce`: the hours of "As of" and "Last read" that are a day now, and returned nought after the channel.
