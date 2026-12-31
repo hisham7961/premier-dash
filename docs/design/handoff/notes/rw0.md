@@ -39,6 +39,7 @@ Mended after that judge (1 January, Kuwait):
 - Seen and right as they stand: the windows change, ask_for_yes and older of a project (`/projects/5`), a lesson in an approval (`/approvals/399`), the two reasons for «مسح الكل» on people and performance.
 
 What is left:
+- RUN 53047259851 (1 January, Kuwait): costs, performance, people, exercises, rooms, work, schedules, approvals.one after the mends above; read it instead of the runs before for these. On costs the words 0.0 % and Nearest its end stand under another name while nothing is used.
 - RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
 - RUN 53044843120 (1 January, Kuwait): rooms.versions, exercises, lesson, lessons, work, approvals, approvals.one, employee, academyEmployee, tower and costs.lines after the judge's mends; read it instead of 53035178047 for these.
 - RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
