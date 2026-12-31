@@ -2370,6 +2370,77 @@
       "page": "^strategy/office/OfficeScreen$",
       "what": "في الموجز نقاط أخرى|في الموجز نقطة أخرى",
       "why": "How many points more the brief has stands under Show all of the question that is chosen, one question at a time; the walk opened the first alone."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "without \"(سجلات ا\"|[^\"]*(كما ورد|الأهداف والحدود|آخر من المركز|As it says|Goals and limits|part of the center))",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "A fact stands under the name of its part, Goals and limits or Another part of the center, which every row said once more before; the row itself keeps what is said, its day and where it was read. That it was told in words needs no word of its own beside the words."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^(كما ورد|As it says)$",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "As it says stood where a fact has no figure. A fact told in words is its own name now and nothing stands in the place of a figure; one that nobody knows still says so."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"?(عرض الكل \\(80\\)|عرض أقل|Show all \\(80\\)|Show less)\"?( |$)",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "The eighty facts lie in the folds of their parts with the number of each, and Show all stands inside a part that is long: Another part of the center, 67. Closing the fold is what Show less did."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"[^\"]*\" is \"(جزء آخر من المركز|Another part of the center) 67\" now",
+      "after": "^(الحقائق|Facts)$",
+      "why": "The new competitors, the change of the profile and the opportunity that was turned down are among the 67 facts of Another part of the center, found under Show all of that fold, whose name carries their number."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(ما هو غير معروف|What is not known)[^\"]*\" is \"[^\"]* 5\" now",
+      "after": "^(النقاط المفتوحة|Open points)$",
+      "why": "The five things that are not known stand in a fold that carries their number, and the first of them stands on the lime with the act that gives it to somebody; the sentences opened with the list before."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(ما رصده المركز أو أقسامه، والأيام التي يتعلق بها\\.|What the center or its parts observed)",
+      "after": "^(على ماذا تقوم|What it rests on)$",
+      "why": "What signs are is said in the fold that holds them, above the first. This opportunity has none, and its row says that: no sign, a person wrote it down."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(المقيس|Measured)$",
+      "after": "^(العمل والنتيجة|Work and outcome)$",
+      "why": "Measured stood over a column in which every day said Not yet. The word stands under the figure of a day that was measured; a day still to come says Not yet in that place."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(الأسباب والقرارات كما كُتبت في يومها\\.|Reasons and decisions as they were written on the day\\.)$",
+      "after": "^(العمل والنتيجة|Work and outcome)$",
+      "why": "What the reviews hold is said above the first of them. Here nobody has looked back yet, and that sentence stands in its place in the fold What was agreed and what came of it."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"(عرض الكل \\(22\\)|عرض أقل|Show all \\(22\\)|Show less)\" ",
+      "after": "^(على ماذا تقوم|What it rests on)( |$)",
+      "why": "The 22 things the law wants first are a fold of their own under the law of the country, with their number on it and Show all inside; closing the fold is what Show less did."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"(دراسات الجدوى|Feasibility papers) [^\"]*Oman with one partner[^\"]*\" is \"Oman with one partner",
+      "after": "^(دراسات الجدوى|Feasibility papers)$",
+      "why": "The paper is a row of its own under the name of the part: its name first, then its version, whether what was asked for is reached, and the money it needs. That each version stays as it was written is said once under the name of the part."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^2026-11-17 \"(تم|Done)\" stands under another name: \"Owner\"",
+      "after": "^(عرض المزيد|Load more)$",
+      "why": "The day of a piece of work stands beside who asked for it, and that it was done is the hue of its mark and the word of the state over it, no longer a word before the day."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^POST /strategy/companies/1/board-sessions/4/words\\?companies\\[\\]=1 sends .*\"voice\":\"finance\"\\} and sent .*\"voice\":\"strategy\"",
+      "why": "Each of the eight voices has Put it into words inside its fold and sends its own name. The voices that speak for an option stand first now, so the first one that is opened is finance and no longer strategy."
     }
   ]
 }
