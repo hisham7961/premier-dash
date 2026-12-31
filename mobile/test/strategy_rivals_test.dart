@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
@@ -110,6 +111,18 @@ const _everyPage = <(String, Map<String, String>)>[
   ('strategy.rivalsChanges', {'outlook': '3'}),
   ('strategy.rivalsChanges', {'response': '1'}),
 ];
+
+/// Opens every row that holds something under itself, as a hand would, from the last to the first.
+Future<void> _unfold(WidgetTester tester, LegalScreen screen) async {
+  for (var at = find.byType(FoldRow).evaluate().length - 1; at >= 0; at--) {
+    final head = find
+        .descendant(of: find.byType(FoldRow).at(at), matching: find.byType(InkWell))
+        .first;
+    await tester.ensureVisible(head);
+    await tester.tap(head);
+    await screen.settle();
+  }
+}
 
 void main() {
   group('every page', () {
@@ -241,7 +254,7 @@ void main() {
       final asked = screen.asked.firstWhere((one) => one.path == '$_at/rival-changes');
       expect(asked.query, allOf(containsPair('weight', 'material'), containsPair('per_page', '3')));
       expect(
-        screen.lines.indexOf('What weighed most at them lately'),
+        screen.lines.indexOf('What changed at them'),
         inExclusiveRange(0, screen.lines.indexOf('Whom the company follows')),
       );
     });
@@ -345,11 +358,15 @@ void main() {
         answers: {'$_at/rival-comparisons': answer},
       );
 
+      // Over the offers each distance once, and under its offer again with what limits it.
+      final led = screen.times('% below ours') + screen.times('% above ours');
+      expect(led, 2);
+      await _unfold(tester, screen);
       expect(screen.lines, contains('10% below ours'));
       expect(screen.lines, contains('The two prices hold in different countries.'));
       expect(screen.lines, contains('One price includes tax and the other does not.'));
       // Two of four compare: two distances, whatever the prices say.
-      expect(screen.times('% below ours') + screen.times('% above ours'), 2);
+      expect(screen.times('% below ours') + screen.times('% above ours'), led + 2);
       expect(screen.says('Shown: 1 of 4 offers of ours and 4 of 4 competitors.'), isTrue);
     });
 
@@ -369,6 +386,7 @@ void main() {
         'strategy.rivalsCompare',
         answers: {'$_at/rival-comparisons': answer},
       );
+      await _unfold(tester, screen);
       expect(screen.times('Nothing that matches it is known at: '), 1);
       expect(besideOneAnother(tester), 2);
     });
@@ -386,6 +404,7 @@ void main() {
         'strategy.rivalsCompare',
         answers: {'$_at/rival-comparisons': answer},
       );
+      await _unfold(tester, screen);
       expect(screen.lines, contains('The profile states no price.'));
       expect(screen.says('Stated on'), isFalse);
     });
@@ -395,6 +414,7 @@ void main() {
     ) async {
       final screen = await _open(tester, 'strategy.rivalsCompare', at: const {'rivals': '1,2'});
       expect(screen.asked.last.query, {'rivals[0]': '1', 'rivals[1]': '2', 'price': 'list'});
+      await screen.tap('List price');
       await screen.tap('Price of an offer');
       expect(screen.asked.last.query, containsPair('price', 'offer'));
     });
@@ -438,7 +458,7 @@ void main() {
           'PUT $_at/rival-matches': {'data': <String, dynamic>{}},
         },
       );
-      await tester.tap(find.widgetWithText(OutlinedButton, 'The same'));
+      await tester.tap(find.widgetWithText(FilledButton, 'The same'));
       await screen.settle();
       expect(_sent(screen).single.body, {'offer': 'offer.shampoo', 'item': 6, 'verdict': 'exact'});
     });
@@ -462,7 +482,14 @@ void main() {
     ) async {
       final screen = await _open(tester, 'strategy.rivalsChanges', at: const {'view': 'ahead'});
       expect(screen.says('What has come or was replaced is listed apart'), isTrue);
-      expect(screen.lines, containsAll(['Forecast', 'Assumption', 'To watch']));
+      await _unfold(tester, screen);
+      // The kind begins the line under its name, with the days it is expected on after it.
+      for (final kind in const ['Forecast', 'Assumption', 'To watch']) {
+        expect(
+          screen.lines.where((line) => line == kind || line.startsWith('$kind, ')),
+          isNotEmpty,
+        );
+      }
       // What is not known enough yet carries no confidence of its own.
       expect(screen.times('Confidence:'), 3);
     });
@@ -514,6 +541,7 @@ void main() {
           ),
         },
       );
+      await _unfold(tester, screen);
       await screen.tap('Choose this');
       await screen.tap('Choose this');
       // Without a reason and a day nothing is sent.

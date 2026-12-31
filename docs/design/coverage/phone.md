@@ -552,7 +552,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 
-## Strategy (120 lines, 82 surfaces within them)
+## Strategy (120 lines, 85 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -660,14 +660,15 @@ Counts of everything are in `web.md`.
 | ····· | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
 | ····· | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
 | ····· | `phone:strategy/presence/SiteScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
-| ····· | `phone:RivalChangesScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
-| ····· | `phone:EffectScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
-| ····· | `phone:RivalAnswerScreen` | screen | screens/strategy/rivals/ahead_screens.dart, not reached: no address and no press led to it | empty |
-| ····· | `phone:strategy/rivals/CompareScreen` | screen | screens/strategy/rivals/compare_screen.dart | empty, refused |
-| | `phonesheet:phone.choose`, `phonesheet:differences` | sheet | in it | |
-| ····· | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
-| ····· | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
-| ····· | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty |
+| r···· | `phone:RivalChangesScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
+| r···· | `phone:EffectScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
+| r···· | `phone:RivalAnswerScreen` | screen | screens/strategy/rivals/ahead_screens.dart, not reached: no address and no press led to it | empty |
+| r···· | `phone:strategy/rivals/CompareScreen` | screen | screens/strategy/rivals/compare_screen.dart | empty, refused |
+| | `phonesheet:strategy.phone.rivals.price`, `phonesheet:phone.choose`, `phonesheet:differences` | sheet | in it | |
+| r···· | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
+| r···· | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
+| r···· | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty, refused |
+| | `phonepart:LatelyChanged`*, `phonepart:PlaceMark`* | part | in it | |
 | r···j | `phone:StrategySettingsScreen` | screen | screens/strategy/settings_screen.dart | empty |
 | r···j | `phone:strategy/spend/BudgetScreen` | screen | screens/strategy/spend/budget_screen.dart | empty, waiting |
 | | `phonesheet:Title`, `phonesheet:advice.acceptTitle`*, `phonesheet:still.pauseBody` | sheet | in it | |
@@ -695,9 +696,9 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 97 pages |  |
-| ····· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 97 pages |  |
+| rs··· | `phonesheet:legal.view.everything` | sheet | screens/strategy/parts/listing.dart, on 97 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
-| ····· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
+| rs··· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 52 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:ViewBar.setState` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |

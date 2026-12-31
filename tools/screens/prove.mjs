@@ -10,6 +10,7 @@
  *   node tools/screens/prove.mjs --self-test                  whether what is taken off a page is found
  *
  *   --steps=pressed,windows,states,readers   these alone (`outside` as well, for legal)      --go-on       keep what a run that was stopped has already
+ *   --walk            with --phone --before: only walk through the release before, which says where each of its pages is, for whichever center asks
  *   --tree=FOLDER     the tree to prove, this one if none is named; its web files are built (`npm run build`)
  *   --dry             writes nothing into `docs`, as for a trial over another tree
  *   --home=FOLDER     where `proof.json` lies and the pictures go, PROOF_HOME unless said otherwise
@@ -99,10 +100,10 @@ const freePort = () => new Promise((done) => { const server = createServer().lis
 let child = null;
 const minutes = () => Math.round((performance.now() - began) / 6000) / 10;
 const began = performance.now();
-async function tour(out, tree, database, only, { corners, more }, extra = []) {
+async function tour(out, tree, database, only, { corners, more, pictures = true }, extra = []) {
     mkdirSync(out, { recursive: true });
     const port = await freePort();
-    child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens', IT.script), `--serve=${port}`, '--says', '--pictures', '--go-on', `--workers=${flags.workers ?? 2}`, ...(only ? [`--only=${only}`] : []), `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...IT.more, ...more, ...extra], {
+    child = spawn('nice', ['-n', '5', 'node', join(OWN, 'tools/screens', IT.script), `--serve=${port}`, '--says', ...(pictures ? ['--pictures'] : []), '--go-on', `--workers=${flags.workers ?? 2}`, ...(only ? [`--only=${only}`] : []), `--corners=${corners}`, ...(set.now ? [`--now=${set.now}`] : []), ...IT.more, ...more, ...extra], {
         stdio: ['ignore', 'pipe', 'pipe'], detached: true,
         env: { ...process.env, TOUR_TREE: tree, DB_DATABASE: database, SHOT_TOKENS: set.tokens, SHOT_DIR: out, ...(set.playwright ? { PLAYWRIGHT_PATH: set.playwright } : {}) },
     });
@@ -146,14 +147,18 @@ if (!flags.after && HAS_BEFORE) {
     const list = join(BEFORE, 'gone-through.json');
     const through = () => (existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : {});
     const wentThrough = (step, some) => { const had = through(); mkdirSync(BEFORE, { recursive: true }); writeFileSync(list, JSON.stringify({ ...had, [step]: [...new Set([...(had[step] ?? []), ...some])].sort() })); };
-    // Which addresses and which rows lead to a page of the app is known once all of it was walked through.
-    if (PHONE && !through().walked) { await tour(BEFORE, set.before, base, null, { corners: STEPS.pressed.corners, more: ['--press=pages'] }); wentThrough('walked', ['the whole app']); }
+    // Which addresses and which rows lead to a page of the app is known once all of it was walked through. That is the same for every center, and a page is
+    // seen when it is asked for: the walk keeps no pictures.
+    if (PHONE && !through().walked) { await tour(BEFORE, set.before, base, null, { corners: STEPS.pressed.corners, more: ['--press=pages'], pictures: false }); wentThrough('walked', ['the whole app']); }
+    if (flags.walk) { console.log(`The app as it was is walked through, ${minutes()} minutes.`); process.exit(0); }
     for (const one of steps) {
         const told = existsSync(join(BEFORE, 'says')) ? toldIn(BEFORE) : [];
         const own = one === 'pressed' ? new Set(told.filter((record) => !record.look && `${record.reader} ${record.language} ${record.width}` === IT.first).map(({ name }) => name)) : new Set();
         const lacking = [...names].filter((name) => (one !== 'outside' || OUTSIDE.test(name)) && !own.has(name) && !through()[one]?.includes(name));
         if (lacking.length === 0) continue;
-        const known = PHONE ? told.filter(({ name }) => lacking.includes(name)) : [];
+        // Of two records of a kind the walk goes through one whole, and which one is chance. What only the other leads to is found where the repository knows it.
+        const met = new Set(told.map(({ name }) => name));
+        const known = PHONE ? [...told, ...keptBefore('phone').filter(({ name }) => !met.has(name))].filter(({ name }) => lacking.includes(name)) : [];
         if (!PHONE || known.length > 0) await tour(BEFORE, set.before, base, PHONE ? waysTo(known) : anyOf(lacking), STEPS[one]);
         wentThrough(one, lacking);
     }
@@ -177,12 +182,17 @@ if (!flags.compare) {
         const now = toldIn(AFTER).filter(({ reader, language, width }) => `${reader} ${language} ${width}` !== IT.first);
         const open = comparedAll(before, now, { renamed, reasons, fits: (one) => names.has(one.name) && now.some((other) => other.reader === one.reader && other.language === one.language && other.width === one.width && other.address === one.address) })
             .filter(({ gone, changed, less }) => gone.length + changed.length + less.length > 0);
-        for (const some of Map.groupBy(open, ({ reader, language, width }) => `${reader} ${language} ${width}`).values()) {
-            const [{ reader, language, width }] = some;
-            const those = now.filter((one) => one.reader === reader && one.language === language && one.width === width);
-            const again = those.filter((one, at) => some.some(({ address, page }) => address === one.address || (page === 'frame' && at === 0)));
+        // The windows of one reader are gone through together, so that a page that takes long keeps no machine waiting. Nothing else of them is opened.
+        for (const [reader, some] of Map.groupBy(open, (one) => one.reader)) {
+            const windows = Map.groupBy(some, ({ language, width }) => `${language}-light-${width}`);
+            const again = [...windows.values()].flatMap((mine) => {
+                const [{ language, width }] = mine;
+
+                return now.filter((one) => one.reader === reader && one.language === language && one.width === width)
+                    .filter((one, at) => mine.some(({ address, page }) => address === one.address || (page === 'frame' && at === 0)));
+            });
             for (const one of again) rmSync(join(AFTER, 'says', `${fileName(one)}.json`), { force: true });
-            await tour(AFTER, TREE, copy, waysTo(again), { corners: `${language}-light-${width}`, more: [...(PHONE ? [] : ['--press', '--judged']), `--as=${reader}`] }, extra);
+            await tour(AFTER, TREE, copy, waysTo(again), { corners: [...windows.keys()].join(','), more: [...(PHONE ? [] : ['--press', '--judged']), '--go-on=all', `--as=${reader}`] }, extra);
         }
     }
     drop(copy);
