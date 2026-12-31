@@ -189,6 +189,9 @@ class _Dealt extends StatelessWidget {
                   ),
                 ),
             ]),
+            // Nobody is found here by a name that looks alike: who is on the list was put there by somebody.
+            if (inLanguage(strings, meta['note'], meta['note_ar']) case final note?)
+              ProseText(note, style: context.type.bodySmall),
             AboveGrip(
               grip,
               child: act == null
