@@ -73,7 +73,7 @@ const owner = computed(() => (props.whose && asTyped(props.title ?? '').includes
    Nobody presses it: in a row of its own it is as tall as its words. */
 @media (max-width: 640px) {
     .trail:has(.trail__whose) { flex-grow: 1; margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)); }
-    .trail__whose { flex: 1 1 7rem; min-inline-size: 0; min-block-size: 0; line-height: var(--leading-head); }
+    .trail__whose { flex: 1 1 6rem; min-inline-size: 0; min-block-size: 0; line-height: var(--leading-head); }
     /* What kind of record it is stands beside the way back, and whose it is has the next line whole: two lines and not three. */
     .head:has(> .head__subtitle--brief):not(:has(> .head__side :not(.acts))) > .trail:has(.trail__whose) {
         display: contents;
