@@ -329,7 +329,7 @@ class _FileState extends State<_File> with Acts {
           ('about', mapOf(file['source'])['name'] as String?),
           ('holds', nameOf(strings, file['kind'])),
           ('format', nameOf(strings, file['format'])),
-          ('days', daysOf(context, file)),
+          ('days', daysHeld(context, file)),
           ('account', file['account'] as String?),
           ('brought', file['looked'] == null ? null : who(file['looked'])),
           ('taken', file['taken'] == null ? null : who(file['taken'])),
@@ -355,7 +355,7 @@ class _FileState extends State<_File> with Acts {
           RowTile(
             title: '${_t('statement')} ${isolated('${one['statement'] ?? at + 1}')}',
             lines: [
-              daysOf(context, one),
+              daysHeld(context, one),
               for (final which in const ['opening', 'closing'])
                 if (one[which] != null) '${_t(which)}: ${balance(one[which], one['currency'])}',
               together(strings, [

@@ -7,6 +7,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show inLanguage;
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -34,12 +35,26 @@ StateChip stateChip(Strings strings, Map<String, dynamic> file) => StateChip(
   _signals[mapOf(file['state'])['key']] ?? Signal.none,
 );
 
-/// The days it covers, or null where it names none.
-String? daysOf(BuildContext context, Map<String, dynamic> file) {
+NewsMark stateMark(Strings strings, Map<String, dynamic> file) => NewsMark(
+  nameOf(strings, file['state']) ?? '',
+  news: switch (mapOf(file['state'])['key']) {
+    'looked' => News.signal,
+    'stopped' => News.critical,
+    'taken' => News.good,
+    _ => News.calm,
+  },
+);
+
+/// The days it covers, or null where it names none. In a list the year that runs is left out.
+String? daysHeld(BuildContext context, Map<String, dynamic> file, {bool isInList = false}) {
   final from = file['from'] as String?;
   final to = file['to'] as String?;
   if (from == null || to == null) return null;
   final formats = formatsOf(context);
 
-  return isolated((from == to ? null : formats.range(from, to)) ?? formats.date(from));
+  final days = isInList ? formats.rangeInList(from, to) : formats.range(from, to);
+
+  return isolated(
+    (from == to ? null : days) ?? (isInList ? formats.dayInList(from) : formats.date(from)),
+  );
 }
