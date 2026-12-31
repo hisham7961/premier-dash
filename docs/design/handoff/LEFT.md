@@ -83,7 +83,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
 - `dl2`: eight reasons of `known/legal.dl2.json` (102, 106, 112, 114, 116, 117, 119, 124), one of `legal.ml2.json` and two of `legal.rl0.json` say `"what": "."`: each names the press after which it holds, and wants the lines a proof names once it is taken out (`still.mjs`).
-- `LegalTrail` with the kind of a record beside the way back was seen at 390 on a decision of the strategy, a result of the workforce and a structure of the consolidation (one line, nothing wider than the page), and not on a record of the companies' centre.
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
 - Of what `rl0.tsv` (run 52982148812) names, these stay as they are: long tables and lists of one narrow column (`filings/forms/3`, `filings/taxonomies/1`, `industries`), the one line of a company without dates or credits on its band (`controls`, `technology`, `tax-ledger/credits`, `other-taxes/withholding`), and pieces under half (`calendar`, `products/recalls`, `guardrails/decisions/70`). The others were mended.
 
