@@ -151,7 +151,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Headline` | part | kit/tile.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Gripping` | part | kit/tile.dart, on 218 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:BesideGrip` | part | kit/tile.dart, on 406 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:AboveGrip` | part | kit/tile.dart, on 174 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:AboveGrip` | part | kit/tile.dart, on 177 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:screens/SecretField` | part | screens/access_pieces.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:CodeField` | part | screens/access_pieces.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AuthenticatorKey` | part | screens/access_pieces.dart, on 3 pages, not reached: no press led to it |  |
@@ -272,7 +272,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:AuditRowTile` | part | screens/legal/audit_pieces.dart, on 8 pages |  |
 | ····· | `phonepart:legal/audit_pieces/Counted` | part | screens/legal/audit_pieces.dart, on 8 pages |  |
 | ····· | `phonepart:AuditFact` | part | screens/legal/audit_pieces.dart, on 3 pages |  |
-| ····· | `phonepart:legal/FactValue` | part | screens/legal/audit_pieces.dart, on 75 pages |  |
+| ····· | `phonepart:legal/FactValue` | part | screens/legal/audit_pieces.dart, on 72 pages |  |
 | ····· | `phonepart:AuditNote` | part | screens/legal/audit_pieces.dart, on 10 pages |  |
 | ····· | `phonepart:AuditNotes` | part | screens/legal/audit_pieces.dart, on 8 pages |  |
 | ····· | `phonepart:legal/SeverityChip` | part | screens/legal/audit_pieces.dart, on 140 pages, not reached: no press led to it |  |
@@ -661,7 +661,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:WorkTurn` | part | screens/legal/work_rows.dart, on 6 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:WorkInTurn` | part | screens/legal/work_rows.dart, on 2 pages, not reached: no press led to it |  |
 
-## Strategy (200 lines, 0 surfaces within them)
+## Strategy (203 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -724,13 +724,13 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:AssetLead` | part | screens/strategy/know/assets_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WhoseItIs` | part | screens/strategy/know/assets_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LookAgain` | part | screens/strategy/know/assets_drawn.dart, on 5 pages, not reached: no press led to it |  |
-| ····· | `phonepart:CarriedLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
-| ····· | `phonepart:UnprovenRoles` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:CarriedLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:UnprovenRoles` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:FirstAsked` | part | screens/strategy/know/brands_drawn.dart, on 6 pages, not reached: no press led to it |  |
-| ····· | `phonepart:CountryMarks` | part | screens/strategy/know/brands_drawn.dart, on 6 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:CountryMarks` | part | screens/strategy/know/brands_drawn.dart, on 6 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RestOfRecord` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
-| ····· | `phonepart:RoleLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
-| ····· | `phonepart:PriceLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:RoleLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:PriceLead` | part | screens/strategy/know/brands_drawn.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:FactList` | part | screens/strategy/know/fact_screen.dart, on 3 pages, not reached: no press led to it |  |
 | ····· | `phonepart:FactsCard` | part | screens/strategy/know/know_parts.dart |  |
 | ····· | `phonepart:ChangeHistory` | part | screens/strategy/know/know_parts.dart, on 6 pages |  |
@@ -805,12 +805,12 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:FitField` | part | screens/strategy/parts/charts.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:VerdictMark` | part | screens/strategy/parts/charts.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RunPiles` | part | screens/strategy/parts/charts.dart, on 2 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Beads` | part | screens/strategy/parts/charts.dart, on 6 pages, not reached: no press led to it |  |
-| ····· | `phonepart:StoodMark` | part | screens/strategy/parts/charts.dart, on 12 pages, not reached: no press led to it |  |
-| ····· | `phonepart:SeenLane` | part | screens/strategy/parts/charts.dart, on 12 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Beads` | part | screens/strategy/parts/charts.dart, on 9 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:StoodMark` | part | screens/strategy/parts/charts.dart, on 12 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:SeenLane` | part | screens/strategy/parts/charts.dart, on 12 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SeenSteps` | part | screens/strategy/parts/charts.dart, on 4 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:CompareCards` | part | screens/strategy/parts/compare.dart, on 16 pages |  |
-| rs··j | `phonepart:strategy/parts/FactValue` | part | screens/strategy/parts/facts.dart, on 75 pages |  |
+| rs··j | `phonepart:CompareCards` | part | screens/strategy/parts/compare.dart, on 13 pages |  |
+| rs··j | `phonepart:strategy/parts/FactValue` | part | screens/strategy/parts/facts.dart, on 72 pages |  |
 | ····· | `phonepart:CenterFigure` | part | screens/strategy/parts/figures.dart, on 25 pages |  |
 | ····· | `phonepart:FormerAnswers` | part | screens/strategy/parts/former.dart, on 11 pages |  |
 | ····· | `phonepart:LawQuestion` | part | screens/strategy/parts/law_link.dart, on 5 pages |  |
@@ -832,7 +832,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Coverage` | part | screens/strategy/parts/said.dart, on 79 pages |  |
 | rs··j | `phonepart:RegionNotes` | part | screens/strategy/parts/said.dart, on 10 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ScoreCard` | part | screens/strategy/parts/score.dart, on 16 pages |  |
-| ····· | `phonepart:StageBar` | part | screens/strategy/parts/standing_of.dart, on 4 pages |  |
+| rs··· | `phonepart:StageBar` | part | screens/strategy/parts/standing_of.dart, on 4 pages |  |
 | ····· | `phonepart:LawCard` | part | screens/strategy/parts/standing_of.dart, on 17 pages |  |
 | ····· | `phonepart:StatementTile` | part | screens/strategy/parts/statement.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:EvidenceList` | part | screens/strategy/parts/statement.dart, on 53 pages |  |
@@ -853,12 +853,15 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:FindingList` | part | screens/strategy/presence/finding_pieces.dart, on 2 pages |  |
 | ····· | `phonepart:DecidedNote` | part | screens/strategy/presence/presence_words.dart, on 5 pages |  |
 | ····· | `phonepart:Facts` | part | screens/strategy/presence/presence_words.dart, on 10 pages |  |
-| ····· | `phonepart:ChangeList` | part | screens/strategy/rivals/ahead_screens.dart, on 5 pages |  |
-| ····· | `phonepart:OutlookList` | part | screens/strategy/rivals/ahead_screens.dart, on 5 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:ChangeList` | part | screens/strategy/rivals/ahead_screens.dart, on 5 pages |  |
+| rs··· | `phonepart:OutlookList` | part | screens/strategy/rivals/ahead_screens.dart, on 5 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:EffectFigures` | part | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··· | `phonepart:RivalPrice` | part | screens/strategy/rivals/rival_words.dart, on 3 pages |  |
 | rs··· | `phonepart:PriceLine` | part | screens/strategy/rivals/rival_words.dart, on 3 pages |  |
 | rs··j | `phonepart:strategy/rivals/MatchTile` | part | screens/strategy/rivals/rival_words.dart, on 4 pages |  |
+| ····· | `phonepart:AheadLead` | part | screens/strategy/rivals/rivals_ahead.dart, on 3 pages, not reached: no press led to it |  |
+| ····· | `phonepart:WatchFirst` | part | screens/strategy/rivals/rivals_ahead.dart, on 3 pages, not reached: no press led to it |  |
+| ····· | `phonepart:AnswerDue` | part | screens/strategy/rivals/rivals_ahead.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PairLane` | part | screens/strategy/rivals/rivals_changed.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PricesBesideOurs` | part | screens/strategy/rivals/rivals_changed.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ChangesInTime` | part | screens/strategy/rivals/rivals_changed.dart, on 3 pages, not reached: no press led to it |  |
@@ -885,7 +888,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:ExerciseForm` | part | screens/workforce/academy/exercise_form.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:GiveRemark` | part | screens/workforce/academy/give_remark.dart, on 2 pages |  |
 | ····· | `phonepart:LedList` | part | screens/workforce/academy/led_list.dart, on 3 pages |  |
-| rs··j | `phonepart:LedPair` | part | screens/workforce/academy/led_list.dart, on 31 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:LedPair` | part | screens/workforce/academy/led_list.dart, on 34 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:InFoot` | part | screens/workforce/academy/led_list.dart, on 37 pages, not reached: no press led to it |  |
 | ····· | `phonepart:LessonFigures` | part | screens/workforce/academy/lesson_told.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:LessonThread` | part | screens/workforce/academy/lesson_told.dart, on 2 pages, not reached: no press led to it |  |
