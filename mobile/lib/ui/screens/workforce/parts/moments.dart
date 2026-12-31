@@ -130,20 +130,22 @@ class EventLine extends StatelessWidget {
       );
     }
 
+    String when(int index) => isOfItsDay
+        ? isolated(formatsOf(context).time(rows[index]['at'] as String?))
+        : momentInRow(context, rows[index]['at']);
+    // What happened in the same minute stands under it once.
+    bool isWithBefore(int index) => when(index) == when(index - 1);
+
     return FewRows([
-      for (final event in rows)
+      for (final (index, event) in rows.indexed)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: EdgeInsets.fromLTRB(16, index > 0 && isWithBefore(index) ? 0 : 10, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              ProseText(
-                isOfItsDay
-                    ? isolated(formatsOf(context).time(event['at'] as String?))
-                    : momentInRow(context, event['at']),
-                style: theme.bodySmall,
-              ),
+              if (index == 0 || !isWithBefore(index))
+                ProseText(when(index), style: theme.bodySmall),
               ProseText(_says(strings, event), style: theme.bodyMedium),
               if (_movedTo(event) case (final of, final state))
                 StateMark(of, state, why: event['why']),

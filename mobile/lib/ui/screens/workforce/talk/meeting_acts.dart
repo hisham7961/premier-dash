@@ -208,17 +208,15 @@ PageAct layAct(Strings strings, TalkRepository talk, Json meeting) {
       page,
       FormSheet(
         title: talkSay(strings, 'meeting.parts.write'),
-        body: talkSay(
-          strings,
-          'meeting.${meeting['keeps_words'] == true ? 'writeKept' : 'writeGone'}',
-        ),
-        head: [QuietLine(heardHere(strings))],
         action: t('send'),
+        // What becomes of it, and that nobody listens, is said where it is sent.
+        follows: [
+          talkSay(strings, 'meeting.${meeting['keeps_words'] == true ? 'writeKept' : 'writeGone'}'),
+          heardHere(strings),
+        ].join('\n'),
         held: const {'kind': 'said', 'belongs_to': 'here'},
         asks: (said) => [
-          FormAsk.choice('kind', t('kind'), [
-            for (final kind in pointKinds) (kind, t('kinds.$kind'), null),
-          ], required: true),
+          kindAsk('kind', t('kind'), [for (final kind in pointKinds) (kind, t('kinds.$kind'))]),
           FormAsk.words('words', t('asks.${said['kind'] ?? 'said'}'), required: true, lines: 3),
           if (said['kind'] == 'action') ...[
             pickAsk(

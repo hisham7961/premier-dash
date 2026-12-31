@@ -893,6 +893,51 @@
       "page": "^workforce/office/OfficeScreen$",
       "what": "^\"?(يعملون|Working)\"?( \\(button\\))?$",
       "why": "The state is called busy now: it holds a colleague who said they are busy, whom the count of those at work above it leaves out."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^منذ البداية$",
+      "why": "Over the parts of what the work cost, 'since the beginning' stands only where something was spent; where nothing was, one line says that nothing was paid for it."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^هذا أقصى ما يأخذه كل تشغيل\\.$",
+      "why": "The limit of a single run is one line under the name of the work it belongs to and begins with the words for one run, so that no second sentence has to say it."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^بقي # \\.$",
+      "why": "A limit nothing was used of yet is told as nought of the whole; what is left is the whole, and is said again as soon as something is used."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^أجزاؤه$",
+      "why": "A part this work waits for stood in two lists and stands once, under the heading that says both: it waits for these parts of it. Parts it does not wait for keep the old heading."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"العروض المحفوظة\" \\(button\\)$",
+      "why": "While something is being written, what would lead to another list is not offered beside it; the kept views are opened from the head of every page of the centre."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"(عرض الكل \\(31\\)|عرض أقل)\" \\(button\\)$",
+      "why": "Who can do it is chosen in a sheet that lists all of them, with a search and the employees apart from the colleagues; nothing of it is folded."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^هذه كلها، وعددها # \\.$",
+      "why": "The count leads the page in one figure and its rows stand under it. As long as some are missing a button for more stands at the foot; where there is none, these are all."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^باختصار$",
+      "why": "The short answer was a list of sentences with the figures of the parts in them; the first figure leads the page and each other one stands in the part of the skill that found it."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^العملة: (KWD|غير معروف)$",
+      "why": "A column that only repeats the currency of the amount beside it is left to the amount, which is written with its currency."
     }
   ],
   "renamed": [
