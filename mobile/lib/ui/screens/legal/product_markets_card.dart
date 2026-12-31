@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../theme/tokens.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -77,7 +78,7 @@ class _ProductMarketsCardState extends State<ProductMarketsCard> {
                     ),
                   ),
                 for (final (index, file) in files.indexed) ...[
-                  if (index > 0) const Divider(),
+                  if (index > 0) const SizedBox(height: Space.two),
                   MarketRow(
                     file,
                     entity: false,

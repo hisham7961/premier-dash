@@ -15,9 +15,8 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart' show LeadsOn, SmallWords;
-import 'paper_pieces.dart';
 import 'risk_words.dart' show amountIn;
-import 'tax_pieces.dart' show TaxDesk, remarksOf;
+import 'tax_pieces.dart' show TaxDesk;
 
 /// An amount of a document or a credit inside a sentence, to the last place it was kept in.
 String keptAmount(Strings strings, Object? value, Object? currency) {
@@ -63,21 +62,23 @@ List<Widget> proofOf(BuildContext context, TaxDesk desk, Json credit) {
 
   return [
     if (paper != null && paper['withheld'] != true)
-      LinkText(titleOf(strings, paper) ?? '', onTap: desk.desk.intoPaper(context, paper['id'])),
+      LeadsOn(titleOf(strings, paper) ?? '', desk.desk.intoPaper(context, paper['id'])),
     if (documents.isNotEmpty)
-      FoldedPart(
-        title: strings.plural('legal.taxEntry.credits.documents', documents.length),
-        inset: 0,
-        children: [
-          for (final one in documents)
-            DocumentHeldBack(
-              name: '${one['name']}',
-              on: '${one['on']}',
-              tax: one['tax'],
-              income: one['income'],
-              currency: '${credit['currency']}',
-            ),
-        ],
+      FoldRow(
+        name: strings.plural('legal.taxEntry.credits.documents', documents.length),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final one in documents)
+              DocumentHeldBack(
+                name: '${one['name']}',
+                on: '${one['on']}',
+                tax: one['tax'],
+                income: one['income'],
+                currency: '${credit['currency']}',
+              ),
+          ],
+        ),
       ),
   ];
 }
@@ -108,16 +109,15 @@ class DocumentHeldBack extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.only(bottom: Space.two),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
         children: [
-          FigureRow(
-            start: Text(named(name), style: Theme.of(context).textTheme.titleSmall),
-            end: MoneyText(tax, currency: currency),
+          EntryRow(
+            name: name,
+            figure: MoneyText(tax, currency: currency),
           ),
-          ...remarksOf(context, [
+          SmallWords([
             isolated(formatsOf(context).date(on)),
             ...lines,
             strings('legal.taxEntry.credits.ofIncome', {

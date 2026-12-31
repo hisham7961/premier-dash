@@ -310,7 +310,13 @@ class _ViewBarState extends State<ViewBar> with Acts {
       );
     }
 
+    final asked = switch (widget.asks) {
+      final asks? when _isSeveral || _open != null => asks(context),
+      _ => null,
+    };
     final cells = [
+      // Which page is read is chosen more often than of whom.
+      if (asked != null && asked.length > 1) asked.first,
       ChoiceCell(
         label: strings('strategy.web.view.company'),
         value: companiesInView(
@@ -332,10 +338,7 @@ class _ViewBarState extends State<ViewBar> with Acts {
               )
             : null,
       ),
-      if (widget.asks case final asks? when _isSeveral || _open != null)
-        ...asks(context)
-      else
-        ?narrowed,
+      if (asked != null) ...(asked.length > 1 ? asked.skip(1) : asked) else ?narrowed,
       ?saved,
     ];
 

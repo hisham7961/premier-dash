@@ -770,6 +770,35 @@ void main() {
       expect(screen.lines.where((line) => line.endsWith('+114.3%')), hasLength(2));
     });
 
+    testWidgets('under way can be told as done while nobody has taken the incident', (
+      tester,
+    ) async {
+      final way = {
+        for (final one in _remedies())
+          if (one['state'] == 'measured') ...one,
+        'state': 'underway',
+        'state_said': _said('Under way'),
+        'started_on': '2026-12-01',
+        'done_on': null,
+        'result': null,
+      };
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({
+            'state': 'open',
+            'holder': null,
+            'remedies': [way],
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('I take it'));
+      expect(find.text('It is done'), findsOneWidget);
+    });
+
     test('tell how far the incident came by the work that goes on', () {
       Map<String, dynamic> with_(List<String> states) => {
         'remedies': [

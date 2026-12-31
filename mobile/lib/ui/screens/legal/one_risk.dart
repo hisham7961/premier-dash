@@ -507,14 +507,14 @@ List<Widget> closingTold(BuildContext context, OneRisk one) {
   ];
 }
 
-/// What is wrong, and how grave and how likely that is: the one place it has on the grid of the register.
+/// What is wrong, and how grave and how likely that is: the one place it has on the grid of the register, whose rows and
+/// columns stand in the same order.
 class RiskPlace extends StatelessWidget {
   const RiskPlace(this.one, {super.key});
 
   final OneRisk one;
 
   static const _down = ['critical', 'high', 'medium', 'low'];
-  static const _across = ['rare', 'unlikely', 'possible', 'likely', 'almost_certain'];
 
   @override
   Widget build(BuildContext context) {
@@ -598,7 +598,7 @@ class RiskPlace extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: Space.one,
             children: [
-              for (final likelihood in _across)
+              for (final likelihood in likelihoods)
                 SizedBox.square(
                   dimension: 26,
                   child: DecoratedBox(
