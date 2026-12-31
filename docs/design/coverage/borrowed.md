@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 998 | 676 |
+| Ruled paper (`paper`) | 190 | 999 | 677 |
 | A flow in bands (`flow`) | 49 | 1550 | 1032 |
 | A heading that states the finding (`finding`) | 85 | 139 | 100 |
-| Any of the three | 324 | 1825 of 3792 | 1185 |
+| Any of the three | 324 | 1826 of 3791 | 1186 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (470 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (470 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (268 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (269 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (252 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -460,7 +460,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (384 of 842 lines)
+## Legal and compliance (385 of 841 lines)
 
 Built of the new parts, and not finished:
 
@@ -653,6 +653,7 @@ Built of the new parts, and not finished:
 - `phone:ExecutiveReviewsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:legal/ExpansionScreen`: paper ×1; first kit/rows.dart:158
 - `phone:ExpansionStudyScreen`: paper ×2; first screens/legal/paper_pieces.dart:851
+- `phone:ExpansionSubjectScreen`: paper ×1; first kit/rows.dart:158
 - `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:334
 - `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:GuardrailPolicyScreen`: paper ×2, flow ×2; first kit/rows.dart:158
