@@ -76,7 +76,7 @@ function linesOf(two) {
     return [
         ...floors.added.map((id) => ({ key: id, floor: id, said: word('floorAdded', { name: nameOf(id) }) })), ...floors.removed.map((id) => ({ key: id, floor: id, said: word('floorRemoved', { name: nameOf(id) }) })),
         ...building.map((what) => ({ key: what, said: word(`building.${what}`) })).filter(({ said }) => Boolean(said)),
-        ...rooms.map((one) => ({ key: one.room, room: one.room, floor: floorOf(one.room), said: `${nameOf(one.room)}: ${formatList(one.changes.map((change) => word(`change.${change}`)), locale.value)}${one.desks.from !== one.desks.to ? `, ${word('desks', { from: formatNumber(one.desks.from ?? 0), to: formatNumber(one.desks.to ?? 0) })}` : ''}` })),
+        ...rooms.map((one) => ({ key: one.room, room: one.room, floor: floorOf(one.room), name: nameOf(one.room), said: `${formatList(one.changes.map((change) => word(`change.${change}`)), locale.value)}${one.desks.from !== one.desks.to ? `, ${word('desks', { from: formatNumber(one.desks.from ?? 0), to: formatNumber(one.desks.to ?? 0) })}` : ''}` })).map((one) => ({ ...one, said: `${one.name}: ${one.said}`, what: one.said })),
     ];
 }
 const lines = computed(() => linesOf(told.value));
@@ -179,7 +179,7 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
           <ResourceState :resource="compared" :rows="3">
               <p v-if="lines.length === 0">{{ word('same') }}</p>
               <ul v-else class="lines">
-                <li v-for="line in lines" :key="line.key"><button v-if="line.floor" type="button" class="lines__one" :aria-pressed="line.room ? asked === line.room : undefined" @click="go(line)">{{ isolateFigures(line.said) }}</button><p v-else class="lines__one">{{ isolateFigures(line.said) }}</p></li>
+                <li v-for="line in lines" :key="line.key"><component :is="line.floor ? 'button' : 'p'" :type="line.floor ? 'button' : undefined" class="lines__one" :aria-pressed="line.floor && line.room ? asked === line.room : undefined" @click="line.floor && go(line)"><template v-if="line.name"><b>{{ line.name }}<span class="sr-only">: </span></b>{{ isolateFigures(line.what) }}</template><template v-else>{{ isolateFigures(line.said) }}</template></component></li>
               </ul>
           </ResourceState>
         </div>
@@ -234,13 +234,20 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
 .compare__side { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
 .compare__side p, .compare__two p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .compare__two header { min-block-size: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.compare__side .lines { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
 .lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .lines__one { width: 100%; padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); text-align: start; color: var(--text); background: var(--control); border: 0; border-radius: var(--corner-small); overflow-wrap: anywhere; }
 button.lines__one { cursor: pointer; }
 button.lines__one:hover { background: var(--control-lit); }
 .lines__one[aria-pressed='true'], button.lines__one[aria-pressed='true']:hover { color: var(--on-bone); background: var(--bone); }
 .lines__one:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+/* Under both plans each room is a row: its name, and beside it in what it differs. */
+.compare__side .lines { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 var(--space-7); }
+.compare__side .lines li { border-block-start: 1px solid var(--line); }
+.compare__side .lines__one { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: var(--space-3); block-size: 100%; min-block-size: 40px; padding: var(--space-2); background: none; }
+.compare__side .lines__one > b { font-weight: var(--weight-name); }
+.compare__side .lines__one:not(:has(b)) { grid-template-columns: minmax(0, 1fr); font-weight: var(--weight-name); }
+.compare__side button.lines__one:hover { background: var(--control); }
+.compare__side button.lines__one[aria-pressed='true'], .compare__side button.lines__one[aria-pressed='true']:hover { background: var(--bone); }
 .lines--on .lines__one, .lines--on button.lines__one:hover { color: var(--hq-ink); background: var(--hq-plate); }
 .lines--on p.lines__one { padding: 0; color: inherit; background: none; }
 .lines--on .lines__one[aria-pressed='true'], .lines--on button.lines__one[aria-pressed='true']:hover { color: var(--bone); background: var(--hq-on-day); }
