@@ -4056,7 +4056,8 @@ const Map<String, String> _en = {
   'legal.redaction.removed': 'Taken out',
   'legal.redaction.choose': 'Choose what to take out',
   // The web says to mark words, which on a phone begins with holding one.
-  'legal.redaction.hold': 'Press and hold a word in the text to mark it, then pull either end to mark more. Or type the words here.',
+  'legal.redaction.hold':
+      'Press and hold a word in the text to mark it, then pull either end to mark more.',
   'legal.redaction.kind': 'What it is',
   'legal.redaction.takeSelected': 'Take these words out',
   'legal.redaction.typed': 'Or type the words',
@@ -8111,6 +8112,9 @@ const Map<String, String> _en = {
   // its measured error and what a projection is not all have to fit on a phone too.
   'outlook.title': 'Outlook',
   'outlook.intro': 'One figure extended forward — with the method used, how wrong it has been, and what a projection is not.',
+  'outlook.between': 'Between {low} and {high}.',
+  'outlook.howSure': 'How far to lean on it',
+  'outlook.aboutTheLine': 'What to know of this line',
   'outlook.figure': 'Figure',
   'outlook.bucket': 'Bucket by',
   'outlook.horizon': 'How far ahead',
@@ -11536,6 +11540,7 @@ const Map<String, String> _en = {
   'reorder.yourReferenceHint': 'Such as the number the order has where you placed it.',
   'reorder.onlyThis': 'Only the product you came for is listed.',
   'reorder.showAll': 'Show every suggestion',
+  'reorder.worthOrdering': 'Worth ordering now',
   'reorder.asked': 'Products examined: {n}',
   'reorder.found': 'Suggestions: {n}',
   'reorder.actionable': 'Actionable: {n}',
@@ -19721,7 +19726,8 @@ const Map<String, String> _ar = {
   'legal.redaction.asCopied': 'عرضها كما ستُقرأ في النسخة',
   'legal.redaction.removed': 'محذوف',
   'legal.redaction.choose': 'اختر ما يُحذف',
-  'legal.redaction.hold': 'اضغط مطولاً على كلمة في النص لتحديدها، ثم اسحب أحد طرفيها لتحديد المزيد. أو اكتب الكلمات هنا.',
+  'legal.redaction.hold':
+      'اضغط مطولاً على كلمة في النص لتحديدها، ثم اسحب أحد طرفيها لتحديد المزيد.',
   'legal.redaction.kind': 'نوعه',
   'legal.redaction.takeSelected': 'حذف هذه الكلمات',
   'legal.redaction.typed': 'أو اكتب الكلمات',
@@ -24081,6 +24087,9 @@ const Map<String, String> _ar = {
   // نظرة مستقبلية — شاشة الإسقاط.
   'outlook.title': 'نظرة مستقبلية',
   'outlook.intro': 'رقم واحد ممتدّاً إلى الأمام — ومعه الطريقة المستخدمة، ومقدار خطئها المقيس، وما لا يعنيه الإسقاط.',
+  'outlook.between': 'بين {low} و{high}.',
+  'outlook.howSure': 'إلى أي حد يُعتمد عليه',
+  'outlook.aboutTheLine': 'ما يلزم معرفته عن هذا الخط',
   'outlook.figure': 'الرقم',
   'outlook.bucket': 'التجميع الزمني',
   'outlook.horizon': 'إلى أي مدى',
@@ -27711,6 +27720,7 @@ const Map<String, String> _ar = {
   'reorder.yourReferenceHint': 'مثل رقم الطلب في المكان الذي أصدرته منه.',
   'reorder.onlyThis': 'لا يظهر هنا إلا المنتج الذي جئت من أجله.',
   'reorder.showAll': 'اعرض كل الاقتراحات',
+  'reorder.worthOrdering': 'تستحق الطلب الآن',
   'reorder.asked': 'المنتجات المفحوصة: {n}',
   'reorder.found': 'الاقتراحات: {n}',
   'reorder.actionable': 'القابل للتنفيذ: {n}',

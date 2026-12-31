@@ -9,10 +9,11 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' as duty show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
@@ -46,18 +47,55 @@ class BrokenRule extends StatelessWidget {
         risk['determining_document'] != null;
     String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
 
-    return Panel(
+    final acts = mayChange
+        ? ActRow([
+            if (rule != null)
+              RecordAct(strings('legal.risk.rule.again'), () async {
+                await risksOf(desk).nameRule(idOf(risk['id']));
+
+                return true;
+              }),
+            RecordAct.asking(
+              strings(rule == null ? 'legal.risk.rule.name' : 'legal.risk.rule.change'),
+              () => RuleSheet(desk: desk, risk: risk),
+            ),
+          ])
+        : null;
+    if (rule == null) {
+      return RowPanel(
+        children: [
+          EntryRow(
+            name: strings('legal.risk.ruleBroken'),
+            about: strings('legal.risk.rule.none'),
+            beneath: acts,
+          ),
+        ],
+      );
+    }
+
+    return RowPanel(
       title: strings('legal.risk.ruleBroken'),
-      note: rule == null ? strings('legal.risk.rule.none') : null,
-      rows: [
-        if (rule != null) ...[
-          PanelRow(
+      foot: acts,
+      children: [
+        FoldRow(
+          name: named(titleOf(strings, rule) ?? '${rule['rule_key']}'),
+          about: rule['is_approved'] == true
+              ? strings('legal.risk.rule.outcome.${answer ?? 'unchecked'}')
+              : strings('legal.risk.rule.notApproved'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              Text(
-                named(titleOf(strings, rule) ?? '${rule['rule_key']}'),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              ProseText(
+              if (wasDecided) ProseText(strings('legal.risk.rule.decidedElsewhere'), style: small),
+              if (mapOrNull(about['trace']) case final trace?) ConditionLines([trace]),
+              SmallWords([
+                if (answer != null)
+                  [
+                    strings('legal.risk.rule.readOn.${about['on_because']}', {
+                      'date': day(about['on']),
+                    }),
+                    strings('legal.risk.rule.checkedOn', {'date': day(about['checked_at'])}),
+                  ].join(' '),
                 [
                   strings('legal.risk.rule.version', {
                     'version': isolated('${rule['rule_version_label']}'),
@@ -66,48 +104,11 @@ class BrokenRule extends StatelessWidget {
                   if (risk['source_locator'] case final where?)
                     strings('legal.risk.rule.locator', {'where': named(where)}),
                 ].join(' '),
-                style: small,
-              ),
+              ]),
             ],
           ),
-          PanelRow(
-            children: [
-              Text(
-                rule['is_approved'] == true
-                    ? strings('legal.risk.rule.outcome.${answer ?? 'unchecked'}')
-                    : strings('legal.risk.rule.notApproved'),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              if (wasDecided) ProseText(strings('legal.risk.rule.decidedElsewhere'), style: small),
-              if (mapOrNull(about['trace']) case final trace?) ConditionLines([trace]),
-              if (answer != null)
-                ProseText(
-                  [
-                    strings('legal.risk.rule.readOn.${about['on_because']}', {
-                      'date': day(about['on']),
-                    }),
-                    strings('legal.risk.rule.checkedOn', {'date': day(about['checked_at'])}),
-                  ].join(' '),
-                  style: small,
-                ),
-            ],
-          ),
-        ],
+        ),
       ],
-      foot: mayChange
-          ? ActRow([
-              if (rule != null)
-                RecordAct(strings('legal.risk.rule.again'), () async {
-                  await risksOf(desk).nameRule(idOf(risk['id']));
-
-                  return true;
-                }),
-              RecordAct.asking(
-                strings(rule == null ? 'legal.risk.rule.name' : 'legal.risk.rule.change'),
-                () => RuleSheet(desk: desk, risk: risk),
-              ),
-            ])
-          : null,
     );
   }
 }

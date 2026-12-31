@@ -129,7 +129,11 @@ class StandingLead extends StatelessWidget {
               ),
             if (about != null) Text(isolated(about), style: context.type.bodyMedium),
             AsyncSection<Json?>(
-              load: () => staff.performance(idOf(one['id'])),
+              // Without a number to ask by, the piece stands without what was measured.
+              load: () async => switch (int.tryParse('${one['id']}')) {
+                final int id => staff.performance(id),
+                _ => null,
+              },
               beside: one,
               shape: const Shape(height: 148, radius: Corner.small),
               builder: (context, told) {

@@ -267,6 +267,7 @@ void main() {
       await screen.tap('Look for something');
       await screen.tap('What to look for');
       await screen.tap('Competitor');
+      await screen.tap('What can be added later');
       await screen.tap('Set other limits');
       await screen.enter('Searches', '3');
       await screen.tap('Show the words');
@@ -476,6 +477,17 @@ void main() {
         },
       );
 
+      await screen.tap('Words that were sent');
+      final kept = (centerAnswer('research-searches')['data'] as List).cast<Map<String, dynamic>>();
+      expect(
+        screen.lines,
+        contains('Not answered'),
+        reason: 'it is said before anything is opened',
+      );
+      for (final at in const [0, 1]) {
+        await screen.tap('${kept[at]['words']}');
+      }
+
       expect(screen.lines, contains('Answered. 0 hits'));
       expect(screen.says('Paid: 0.005 USD'), isTrue);
       expect(screen.lines, contains('Not answered. It did not answer in time.'));
@@ -489,6 +501,23 @@ void main() {
       expect(screen.lines, contains('Not enough is known to say how well it fits.'));
       expect(screen.lines.where((line) => line.contains(': 0 of 100')), isEmpty);
       expect(screen.lines, contains('All (4)'));
+    });
+
+    testWidgets('the best that waits is answered where it stands, and only by who may', (
+      tester,
+    ) async {
+      var screen = await _open(
+        tester,
+        'finds',
+        answers: {'POST $_at/finds/1/confirm': centerAnswer('finds-one')},
+      );
+      expect(screen.lines, contains('Waits for your answer'));
+      await screen.tap('Confirm');
+      expect(screen.sent, ['POST $_at/finds/1/confirm']);
+
+      screen = await _open(tester, 'finds', permissions: const ['strategy.view']);
+      expect(screen.lines, isNot(contains('Confirm')));
+      expect(screen.lines, isNot(contains('Refuse')));
     });
 
     testWidgets('a strength is asked for with the rest as it was chosen', (tester) async {

@@ -18,6 +18,7 @@ import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/score.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/standing_of.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/statement.dart';
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart' show money, unavailable;
 import 'strategy_screen.dart' show centerAnswer;
@@ -292,6 +293,51 @@ void main() {
       expect(says(tester, 'Part of what it rests on is not open to you.'), isTrue);
     },
   );
+
+  testWidgets('how all of a side are known is said once over them, and by each where they differ', (
+    tester,
+  ) async {
+    Future<int> times(List<String> standings) async {
+      await draw(
+        tester,
+        EvidenceList({
+          'rows': [
+            for (final (at, one) in standings.indexed)
+              {
+                ..._evidence,
+                'id': 70 + at,
+                'standing': one,
+                'quote': null,
+                'said': said('Line $at'),
+              },
+          ],
+        }, key: UniqueKey()),
+      );
+
+      return _lines(tester).where((line) => line.contains('Seen on a public page')).length;
+    }
+
+    expect(await times(['observed_public', 'observed_public', 'observed_public']), 1);
+    expect(await times(['observed_public', 'owner_stated', 'observed_public']), 2);
+  });
+
+  testWidgets('a part that waited for its answer is as high as what it says', (tester) async {
+    await draw(
+      tester,
+      SizedBox(
+        height: 900,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AsyncSection<String>(
+            load: () async => 'x',
+            builder: (_, _) => const SizedBox(height: 200),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(AsyncSection<String>)).height, 200);
+  });
 
   testWidgets('evidence names its day or its days inside the sentence', (tester) async {
     for (final (locale, to, sentence) in const [

@@ -190,7 +190,7 @@ class _RulesState extends State<_Rules> {
               child: Blank(
                 sign: Signs.map,
                 title: strings(widget.viewed ? 'legal.view.nothing' : 'legal.law.nothingOnRecord'),
-                act: hand.isEmpty ? bring : null,
+                act: hand.isEmpty && bring != null ? IntrinsicWidth(child: bring) : null,
               ),
             ),
           if (below != null)

@@ -177,6 +177,7 @@ class FindingScreen extends StatelessWidget {
             first: actAsking(
               t('setAside'),
               title: t('setAsideTitle'),
+              about: said,
               body: t('setAsideBody'),
               done: t('wasSetAside'),
               asks: (_) => [reasonAsked(strings)],

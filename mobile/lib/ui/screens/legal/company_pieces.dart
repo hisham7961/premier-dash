@@ -255,20 +255,8 @@ class RecordPanel extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => rows.isEmpty && earlier.isEmpty
-      ? RowPanel(
-          children: [
-            if (note case final said?)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.three),
-                child: ProseText(
-                  said,
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                ),
-              ),
-            line(),
-          ],
-        )
+  Widget build(BuildContext context) => isBare
+      ? RowPanel(children: [line()])
       : RowPanel(
           title: title,
           about: note,
