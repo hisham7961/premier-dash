@@ -59,6 +59,71 @@
       "page": "^workforce\\.approvals$",
       "what": "^(ما في هذه الصفحة بانتظار قرارك في الأعلى\\.|What stands on this page waits for you, above\\.)$",
       "why": "It stood where a page of the list was empty because all of its requests wait for the reader. What waits leads the page, counted by center with the oldest on lime; the sentence comes back wherever a page of the list is empty for that reason."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^0 \"(منجزة وسُحبت لنظرة ثانية|تناقضات|تعذّر الحكم|لم يُجتز|تنتظرك أنت|Finished, drawn for a second look|Contradictions|Could not decide|Did not hold|Waiting for you)\"|^(منجزة وسُحبت لنظرة ثانية|تناقضات|تعذّر الحكم|Finished, drawn for a second look|Contradictions|Could not decide)$|\"(منجزة وسُحبت لنظرة ثانية|تناقضات|تعذّر الحكم|تنتظرك أنت|Finished, drawn for a second look|Contradictions|Could not decide|Waiting for you) 0\"|^(تنتظرك أنت|Waiting for you)$",
+      "why": "A kind or a verdict of which there is none takes no cell. The lead says why its results wait, after its name where all wait for one reason and as a count each where they do not; the band of verdicts has a part for each that was given; the checks say in one sentence that all of them held."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^(قبل أن تُعتمد|Before they count|Before it counts|قبل اعتمادها)$|\"(قبل أن تُعتمد|Before they count)( \\d+)?\"",
+      "why": "What waits before it counts stood in a cell of its own beside the same number. That all of them wait for that reason follows the name of the lead now; where the reasons differ each comes back with its count."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^(التالي للمراجعة|To be reviewed next|ما ينتظرك أولاً، ثم الأقدم انتظاراً\\.|Yours first, then the longest waiting\\.|ينتظر|Waits for|Waits for you|زميل|Colleague|موظف ذكاء اصطناعي|AI employee|بانتظار المراجعة|Waiting for review|أنجزه|Done by|تتطلبها درجة المخاطرة|Its risk asks for it)$",
+      "why": "The list of ten is a desk for each reviewer: whose turn it is stands beside the count, the work that waits longest under the name, the reader's own desk first. Every face on a desk is one result, says its work, who did it and when it was asked for, and opens its review."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "\"(طُلبت في|Asked for on)\"",
+      "why": "When each was asked for is said of the face under the pointer or the keyboard and in its name read aloud, and stands on its review; the oldest of all is told under the lead."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^(محلل|محللة|المديرة|المدير|كبير|مراقب|مراقبة|البيانات|المنتجات|التجارة|المالية|العمليات)( |$)|^((Chief|Senior|AI|Customer|Cash Flow|Financial|Inventory) [A-Za-z ]*(Officer|Analyst|Monitor)|Commercial|Data and AI|Products and procurement)$",
+      "why": "The title and the department of whoever did a result were under each name of the list. They stand on the review the face opens and on the page of that employee."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "to /workforce/(employees|people)/\\d+",
+      "why": "A face on a desk opens the result that waits, where whoever did it and whoever looks are named and lead to their own pages. The list of ten had both links in each row, for five people again and again."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "to /workforce/quality/reviews\\?state=waiting$|\"(more waits|more wait)\"",
+      "why": "All that wait are on the desks now, up to fifty; the way to the rest comes back beyond that, and the part Reviews stands over the page."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "\"(عرض الكل \\(\\d+\\)|عرض أقل|Show all \\(?\\d+\\)?|Show less)\"|^\\d+ \"(عرض الكل|Show all)\"",
+      "why": "The checks are dots in one row and all of them open at once behind Checks that held, so there is no second press to see the others."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "the column \"(لم يُجتز|Did not hold)\"",
+      "why": "With no check that failed the column was nought in every row; one sentence says that every check held. A check that did not hold stands by name in a table over them with how often."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "the column \"(الخلل|المرات|Fault|Times)\"",
+      "why": "What was found is a list: how often as the large figure, the fault beside it and a dot for each time, which need no heads."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^(الفحوص|Checks)$",
+      "why": "The name of the piece goes on with over how many results in which days, on the same line: Checks over 40 results of the last 30 days."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "\"(المقر الافتراضي|إدارة القوى العاملة|مركز العمليات|التعلّم والأداء|Virtual Headquarters|Workforce Management|Operations Center|Learning and Performance)\" to /workforce/(office|employees|tower|academy)$|(البحث في هذا المكتب|Search this office)",
+      "why": "Pressed as this reader: Governance and Control at the head of the row of pages opens the whole center, with the pages of every group and the field that searches the office over them."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "\"name\":\"Written by the tour to be compared\"",
+      "why": "The star beside the search keeps the view of this page. It was pressed there in the English window and in the narrow ones; in this one window the tour was at another address by then."
     }
   ]
 }

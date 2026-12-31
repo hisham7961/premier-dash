@@ -58,7 +58,7 @@ const change = () => dialog.ask(read.asked({
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.quality.pages.rules')" :subtitle="word('subtitle')">
+  <WorkforcePage parted :title="t('workforce.quality.pages.rules')" :subtitle="word('subtitle')">
     <template v-if="now?.may.includes('change')" #actions><UiButton @click="change">{{ word('change') }}</UiButton></template>
     <QualityTabs />
     <ResourceState :resource="rules" :rows="8">

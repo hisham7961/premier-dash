@@ -81,7 +81,7 @@ const groups = computed(() => [...Map.groupBy(rows.value, ({ state }) => state.c
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.quality.pages.reviews')" :subtitle="word('subtitle')">
+  <WorkforcePage parted :title="t('workforce.quality.pages.reviews')" :subtitle="word('subtitle')">
     <QualityTabs />
     <NothingYet v-if="list.isFirst.value" shape="rows" :text="word('none')"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
     <Register v-else :label="t('workforce.quality.pages.reviews')" :noun="t('workforce.quality.pages.reviews')" :held="meta?.total ?? null" :exception="exception" :drawn="drawnOf" opening="across" :coming="isComing || drawing.data.value === null" :stands="372" :lenses="lenses" :on="filters.state || 'all'" @lens="choose">

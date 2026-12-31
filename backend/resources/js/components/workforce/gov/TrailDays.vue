@@ -24,7 +24,7 @@ const days = computed(() => [...Map.groupBy(props.entries, ({ day }) => day).ent
       <h2><strong class="num">{{ one.number }}</strong><span>{{ one.month }}</span></h2>
       <div class="day__runs">
         <div v-for="run in one.runs" :key="run.some[0].id" class="run">
-          <p class="run__who"><WhoFace v-if="run.who.face" :who="run.who.face" :size="28" /><strong><bdi>{{ run.who.name }}</bdi></strong></p>
+          <p class="run__who"><WhoFace v-if="run.who.face" :who="run.who.face" :size="32" /><strong><bdi>{{ run.who.name }}</bdi></strong></p>
           <ol>
             <li v-for="(act, n) in run.some" :key="act.id" @mouseenter="$emit('point', act.id)" @focusin="$emit('point', act.id)">
               <time class="num" :class="{ 'sr-only': n > 0 && run.some[n - 1].clock === act.clock }" :datetime="act.at">{{ act.clock }}</time>

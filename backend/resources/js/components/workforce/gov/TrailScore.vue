@@ -29,10 +29,10 @@ const days = computed(() => [...Map.groupBy(acts.value, ({ day }) => day).entrie
       <component
         :is="lane.who.id ? 'button' : 'span'" class="score__who" :type="lane.who.id ? 'button' : null" :aria-pressed="lane.who.id ? String(chosen === lane.who.key) : null"
         @click="lane.who.id && $emit('choose', chosen === lane.who.key ? '' : lane.who.key)"
-      ><WhoFace v-if="lane.who.face" :who="lane.who.face" :size="24" /><bdi>{{ lane.who.name }}</bdi></component>
+      ><WhoFace v-if="lane.who.face" :who="lane.who.face" :size="32" /><bdi>{{ lane.who.name }}</bdi></component>
       <span class="score__line" aria-hidden="true"><i v-for="one in lane.some" :key="one.id" :class="{ 'is-lit': one.id === lit }" :style="{ gridColumn: one.at }" /></span>
     </div>
-    <div class="score__lane score__foot" aria-hidden="true"><div class="score__days"><span v-for="one in days" :key="one.day" :class="{ 'is-narrow': one.many * 12 < entries.length }" :style="{ flexGrow: one.many }"><bdi>{{ one.short }}</bdi></span></div></div>
+    <div class="score__lane score__foot" aria-hidden="true"><div class="score__days"><span v-for="one in days" :key="one.day" :class="{ 'is-narrow': one.many * 12 < entries.length, 'is-short': one.many * 6 < entries.length }" :style="{ flexGrow: one.many }"><bdi>{{ one.short }}</bdi></span></div></div>
   </div>
 </template>
 
@@ -55,5 +55,7 @@ button.score__who:hover bdi, .score__who[aria-pressed='true'] bdi { text-decorat
     .score__lane { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .score__line { block-size: 16px; }
     .score__days { grid-column: 1; }
+    .score__days > span { overflow: visible; }
+    .score__days > .is-short bdi { visibility: hidden; }
 }
 </style>
