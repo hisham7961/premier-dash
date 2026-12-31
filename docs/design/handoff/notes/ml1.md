@@ -39,8 +39,21 @@
 - A large Arabic day in a `FittedBox` measures some points too narrow and drops its year: it takes no-break spaces, `softWrap: false` and `overflow: TextOverflow.visible`.
 - Not seen in the running app, only in tests: books that are not chosen, books closed to the reader, a stage with nothing in it. The sheet that opens a filing (`openFilingSheet` in `filing_acts.dart`) stands as it was and was only looked at.
 
-**Next:** FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun.
-- FilingScreen: `FilingStairs(standingOf(one), said: {place of the step: who and when})` is made for its lead and has a readout under the finger for `said`; that readout was not seen yet. The web puts the one next thing to do on the signal beside it (`nextOf`), with the number of the authority once it was handed in, and the facts of the return in a block of their own.
-- FilingAdjustmentsScreen: the web draws the books as a post with what is put back on one side and what is left out on the other, the act of each under its side, and the first place nobody settled on lime.
-- FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.
-- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) was not read.
+**Stands:** FilingScreen (`/legal/filings/5` a draft, `/4` one whose approval fell, `/3` handed in, `/2` accepted, `/1` rejected and replaced; `?view=authority`, `documents` or `signing` opens that part; `AS=reader` sees no lime): `filing_lead.dart` holds the lead (the word, the five steps with who took each) and what grips into it (the day, or the number of the authority, with the next act). The act left the foot of the screen for the lime piece.
+- Meant: the choice of four parts is gone. What it needs and what it says stand one after the other; documents, signing, the authority (with sending and versions) and the facts fold in `_Kept`, which comes before what the filing says where an address names a part or an answer has to be read. A part of the form that holds settled words alone is one line that opens (`_isPlain`). What the filing has already is one line under what it still needs.
+- `FilingStairs(grip:, atRest:)`: what is read under the steps keeps clear of the corner; the steps themselves run the whole width.
+- Sending is asked about only once the part of the authority is opened, as it was when that part was chosen.
+- Not seen in the running app, only in tests: a decision that waits for this reader, one sent back, an answer nobody could take for a decision, one the legal officer opened, a register that is off. The sheets that make a document and hand one in stand as they were.
+
+**Stands:** FilingAdjustmentsScreen (`/legal/filings/adjustments?entity=1` with nothing in the running quarter and two places without a rule; `TAP='The year 2026'` in English one donation without a rule; `entity=4` a planned company without books): `either_way.dart` holds the drawing (`EitherWay`), `places_of_profit.dart` the places. One with a rule nobody answered and one that is settled are answers by hand: `node /tmp/premier-v4/tmp/shots/ml1/adj.mjs`, then `SHOT_GIVE="/entities/2/tax-adjustments=…/adj-open.json,/entities/3/tax-adjustments=…/adj-done.json"` where the app starts.
+- An act at one more place: what the lime piece names is recorded there with the same sheet as in its row (an unanswered rule, or the figure the rule of a place asks for). Where nobody but an approved rule helps, the piece is amber and has no act. Unlike the web the first one this reader can answer goes before one that waits for somebody else.
+- Not seen in the running app, only in tests: what the law at home makes of a profit taxed abroad, a reader.
+
+**Stands:** FilingReportsScreen (`/legal/filings/reports?entity=1` with Odoo's books, `entity=6` a company with its own, `entity=4` a planned one without; the sheet by `TAP='تركيب تقرير'`): the drafts of returns lie as sheets in one folder (`FiledPaper` of the kit), hatched along their edge because making one files nothing; the statements grip in, or the working papers where there are none.
+- Meant: whose books these are stands in the corner of the lead; the sentence about the report centre and its formats stands once, at the foot of the last list; a report that cannot be run says why under its name.
+- Not seen: a role to which none of them is open, a report that cannot be run (only in the test), a reader.
+
+**Owed first (the lead, 20:36):** one test each that opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses what the release before could press there; not begun. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
+
+**Next:** every page of this part stands. The proofs named in the last hand-in are to be read.
+- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.

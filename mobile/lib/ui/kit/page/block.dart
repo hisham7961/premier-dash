@@ -91,10 +91,13 @@ class Block extends StatelessWidget {
 
 /// The hue of a mark beside its name.
 class HueMark extends StatelessWidget {
-  const HueMark(this.hue, {super.key, this.size = 13});
+  const HueMark(this.hue, {super.key, this.size = usual});
 
   final HueStep Function(Spectrum hues) hue;
   final double size;
+
+  /// As wide as it stands in front of a row.
+  static const double usual = 13;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(

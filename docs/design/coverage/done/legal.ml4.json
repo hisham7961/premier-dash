@@ -661,6 +661,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CostBudget": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Where no budget is set that is the answer in large words, with what was spent and the act that sets one; with one, what is left leads over how much of the year is gone. What the sum still to be paid rests on runs under its row over the whole line, no longer squeezed beside the figure."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CostText": {
     "rethought": {
       "by": "ml4",
@@ -689,10 +700,14 @@
     }
   },
   "phonepart:Exchange": {
-    "judged": {
-      "by": "judge-ml4",
+    "rethought": {
+      "by": "ml4",
       "on": "2026-12-31",
-      "words": "Two sides over and under one band of days, each matter as long as it was open, with a stem for today and a short key; it stays legible at 360 with large letters."
+      "why": "What one side asked stands over the band of the engagement and what the other asked under it, on the same days, so whose turn it is shows without reading two lists. Seen on the engagement and the start of the portal."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
     }
   },
   "phonepart:FindList": {

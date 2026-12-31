@@ -9,7 +9,14 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({ order: { type: Object, required: true } });
 
 const { t } = useI18n();
-const groups = computed(() => [['parent', props.order.parent ? [props.order.parent] : []], ['needs', props.order.needs], ['children', props.order.children], ['holds_up', props.order.holds_up]].filter(([, rows]) => rows.length > 0));
+/** A part that this work also waits for stands once, under a name that says both. */
+const groups = computed(() => {
+    const { parent, needs, children, holds_up } = props.order;
+    const both = children.filter(({ id }) => needs.some((one) => one.id === id));
+    const apart = (rows) => rows.filter(({ id }) => !both.some((one) => one.id === id));
+
+    return [['parent', parent ? [parent] : []], ['awaited', both], ['needs', apart(needs)], ['children', apart(children)], ['holds_up', holds_up]].filter(([, rows]) => rows.length > 0);
+});
 const told = (one) => ({ ...one, noSteps: one.steps_known === null, ...(one.is_closed_to_you ? { title: t('workforce.work.closedTitle') } : {}) });
 </script>
 

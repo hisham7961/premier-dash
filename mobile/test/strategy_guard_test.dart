@@ -748,6 +748,28 @@ void main() {
       expect(screen.lines, contains('Open the decision center'));
     });
 
+    testWidgets('whose result is known lead with it once nothing else waits', (tester) async {
+      final measured = [
+        for (final one in _remedies())
+          if (one['state'] == 'measured') one,
+      ];
+      expect(measured, isNotEmpty);
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({'state': 'taken', 'remedies': measured}),
+        },
+      );
+
+      expect(screen.lines, isNot(contains('Nothing waits for you now')));
+      // Once where it leads and once with the work, whose heading it shares.
+      expect(find.text('What came of it'), findsNWidgets(2));
+      expect(find.text('It worked'), findsNWidgets(2));
+      expect(screen.lines.where((line) => line.endsWith('+114.3%')), hasLength(2));
+    });
+
     test('tell how far the incident came by the work that goes on', () {
       Map<String, dynamic> with_(List<String> states) => {
         'remedies': [

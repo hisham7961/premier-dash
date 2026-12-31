@@ -319,3 +319,19 @@
 - BriefingScreen, BriefingsScreen, AccountabilityScreen, AnalysesScreen, AnalysisScreen, PlansScreen and OnboardingScreen were walked as well (20:14): nothing lost, reasons written. The "line between rows" of `clothes.md`: in the mandate of the adviser it was ruled paper and is gone; two lines are the calendar of the system; the four of the tower were not found.
 - `ScopePick` says a value that begins with its own name once ("As of: today").
 - Still open for the next hand: the walk of PlanScreen, DecisionScreen, OfficeScreen, BudgetScreen (`/tmp/claude-0/both-c.log`, begun before the last changes) and the lines of 53029318206.
+
+**The four pages that were left, and the way to press** (31 December, 20:25 to 20:45)
+
+- OfficeScreen, BudgetScreen, BriefScreen and DecisionScreen were laid beside the release before; no save is lost, every line has its reason. The words of a decision that 53029318206 names as gone (always an option, what the work is) were put back after it began.
+- BudgetScreen had lost that something failed this month, over the fold "Copies, tries and failures": it says "Failures: 2" again where there are any, a test holds it. `Measure.brief` (kit) writes no more places at a mark than its measure has: 0.0150, not 0.015000.
+- DecisionScreen: who turned it down and why stands before what can be done about it.
+- `TAP` takes the words alone (no `text:`), a name of a country is set apart by isolates: press the line under it. `'/strategy/plans/1?entity=1' TAP='معروف جزئياً|التكاليف المعروفة|المرتبط بها' HEIGHT=4200` opens the law, its known costs and what is linked; `/strategy` with `TAP='7|غير'` the tower over seven days with what is not known.
+- PlanScreen: of its 120 lines in 53029318206 those of the phone that were looked for stand on the page behind the folds of the law and of what is linked; the rest wait for the walk that goes through forms in steps.
+- English of the server, PHP: "1 things keep customers out." (`strategy_presence.php`, critical) has no word for one.
+
+**The judge, once more** (31 December, 20:40 to 21:05)
+
+- Pressed by hand to its form or its answer: PlanScreen end, hand in (`/strategy/plans/4?entity=1`), put into words, look now; BriefScreen and OfficeScreen follow up and take it on (`TAP='حرج|تابع'`); DecisionScreen open again (`/strategy/decisions/2`, `3`). Each save is held by a test, the count of a goal (`plans/ID/readings`) since now.
+- PipelineScreen: the search words of a link narrow the list, the next rows come by themselves, and the order is a pick with its three answers; "Highest priority" is what holds until another is asked for, where "Show all" stood.
+- The seven lines without a judge have one. The first day of DecisionsScreen keeps its empty list with its picks.
+- The proof of all pages by the walk that goes through forms in steps is asked with this hand-over; nothing older counts for what is lost.

@@ -26,6 +26,18 @@ String momentOf(BuildContext context, Object? at, [Object? there]) => isolated(s
 /// A day as it was written down. It is a day of the office, whichever clock this phone keeps.
 String dayOf(BuildContext context, Object? on) => isolated(formatsOf(context).date(on as String?));
 
+/// [momentOf] in a row of a list, where the year that runs would say the same in every row.
+String momentInRow(BuildContext context, Object? at, [Object? there]) => isolated(switch (there) {
+  final String wall when wall.isNotEmpty => formatsOf(
+    context,
+  ).dateTimeThere('$wall:00Z', isInList: true),
+  _ => formatsOf(context).momentInList(at as String?),
+});
+
+/// [dayOf] in a row of a list.
+String dayInRow(BuildContext context, Object? on) =>
+    isolated(formatsOf(context).dayInList(on as String?));
+
 /// Only the moments that are known, and in words when they are too old.
 class SinceWhen extends StatelessWidget {
   const SinceWhen({
@@ -118,20 +130,22 @@ class EventLine extends StatelessWidget {
       );
     }
 
+    String when(int index) => isOfItsDay
+        ? isolated(formatsOf(context).time(rows[index]['at'] as String?))
+        : momentInRow(context, rows[index]['at']);
+    // What happened in the same minute stands under it once.
+    bool isWithBefore(int index) => when(index) == when(index - 1);
+
     return FewRows([
-      for (final event in rows)
+      for (final (index, event) in rows.indexed)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: EdgeInsets.fromLTRB(16, index > 0 && isWithBefore(index) ? 0 : 10, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              ProseText(
-                isOfItsDay
-                    ? isolated(formatsOf(context).time(event['at'] as String?))
-                    : momentOf(context, event['at']),
-                style: theme.bodySmall,
-              ),
+              if (index == 0 || !isWithBefore(index))
+                ProseText(when(index), style: theme.bodySmall),
               ProseText(_says(strings, event), style: theme.bodyMedium),
               if (_movedTo(event) case (final of, final state))
                 StateMark(of, state, why: event['why']),

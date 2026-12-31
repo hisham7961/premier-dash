@@ -12633,6 +12633,7 @@ const Map<String, String> _en = {
   'legal.products.one.code': 'Code {code}',
   'legal.products.one.markets': 'Markets',
   'legal.products.one.marketsNone': 'No market file yet, so this product is not recorded anywhere. That is not permission to sell it.',
+  'legal.products.one.openAnother': 'Open another market file',
   'legal.products.one.openFile': 'Open a market file',
   'legal.products.one.openFileIntro':
       'One file for each market, entity and role. The product stays in Odoo and is not copied.',
@@ -15257,6 +15258,7 @@ const Map<String, String> _en = {
   'legal.filing.steps.at.bad': 'rejected',
   'legal.filing.what': 'Filing',
   'legal.filing.period': 'Period',
+  'legal.filing.one': 'Filing',
   'legal.filing.authority': 'Authority',
   'legal.filing.dueOn': 'Due on',
   'legal.filing.due': 'Due',
@@ -28951,6 +28953,7 @@ const Map<String, String> _ar = {
   'legal.products.one.markets': 'الأسواق',
   'legal.products.one.marketsNone':
       'لا يوجد ملف سوق بعد، فالمنتج غير مدوَّن في أي مكان، وليس ذلك إذناً ببيعه.',
+  'legal.products.one.openAnother': 'فتح ملف سوق آخر',
   'legal.products.one.openFile': 'فتح ملف سوق',
   'legal.products.one.openFileIntro': 'ملف واحد لكل سوق وكيان ودور. يبقى المنتج في أودو ولا يُنسخ.',
   'legal.products.one.composition': 'التركيبة',
@@ -31730,6 +31733,7 @@ const Map<String, String> _ar = {
   'legal.filing.steps.at.bad': 'مرفوض',
   'legal.filing.what': 'الإقرار',
   'legal.filing.period': 'الفترة',
+  'legal.filing.one': 'إقرار',
   'legal.filing.authority': 'الجهة',
   'legal.filing.dueOn': 'موعده',
   'legal.filing.due': 'الموعد',

@@ -25,6 +25,20 @@ const _areas = [
   'data',
 ];
 
+/// A new one is written in three parts, in the order it is thought of.
+enum ProcedurePart {
+  whatItIs(['title', 'summary', 'because'], needs: ['title', 'because']),
+  howItsDone(['text', 'legal_document_id', 'steps']),
+  whoReads(['owner_id', 'area', 'needs', 'process', 'keeps_months'], needs: ['owner_id']);
+
+  const ProcedurePart(this.asks, {this.needs = const []});
+
+  final List<String> asks;
+
+  /// Without these it is not kept.
+  final List<String> needs;
+}
+
 class ProcedureForm {
   const ProcedureForm(this.strings, this.keep);
 
@@ -109,37 +123,33 @@ class ProcedureForm {
     ],
   };
 
-  PageAct begin({required void Function(int id) then}) {
-    int? made;
+  /// What one part of a new procedure asks.
+  List<FormAsk> of(ProcedurePart part, Json offered) {
+    List<FormAsk> only(List<FormAsk> asks) => [
+      for (final ask in asks)
+        if (part.asks.contains(ask.name)) ask,
+    ];
 
-    return askAct(
-      _t('begin'),
-      title: _t('pages.write'),
-      body: _t('writeSays'),
-      action: _t('keepDraft'),
-      held: const {'kind': 'procedure'},
-      asks: () async {
-        final offered = await keep.procedureChoices();
+    return switch (part) {
+      ProcedurePart.whatItIs => [
+        FormAsk.choice('kind', _t('kind'), [
+          for (final kind in _kinds) (kind, _t('procedureKinds.$kind'), _t('kindMeans.$kind')),
+        ], required: true),
+        ...only(_says(const {})),
+      ],
+      ProcedurePart.howItsDone => only(_says(offered)),
+      ProcedurePart.whoReads => _about(offered),
+    };
+  }
 
-        return (_) => [
-          FormAsk.choice('kind', _t('kind'), [
-            for (final kind in _kinds) (kind, _t('procedureKinds.$kind'), null),
-          ], required: true),
-          ..._says(offered),
-          ..._about(offered),
-        ];
-      },
-      send: (answers) async {
-        final its = await keep.beginProcedure({'needs': <Object>[], ..._whole(saidIn(answers))});
-        made = idOf(its['id']);
-      },
-      done: _t('draftKept'),
-      after: () => then(made!),
-    );
+  Future<int> begin(Json said) async {
+    final its = await keep.beginProcedure({'needs': <Object>[], ..._whole(saidIn(said))});
+
+    return idOf(its['id']);
   }
 
   /// Its [draft], or another version that begins with what [from] says.
-  PageAct write(Json procedure, Json? from, {Json? draft}) {
+  PageAct write(Json procedure, Json? from, {Json? draft, String? label}) {
     final its = draft ?? from;
     final paper = mapOf(its?['paper']);
     final held = <String, dynamic>{
@@ -151,9 +161,12 @@ class ProcedureForm {
     };
 
     return askAct(
-      _t(draft == null ? 'newVersion' : 'changeDraft'),
+      label ?? _t(draft == null ? 'newVersion' : 'changeDraft'),
+      title: _t(draft == null ? 'newVersion' : 'changeDraft'),
+      record: isolated('${procedure['title']}'),
       body: _t('writeSays'),
       action: _t('keepDraft'),
+      mayWait: const {'summary', 'legal_document_id'},
       held: held,
       asks: () async {
         final offered = await keep.procedureChoices();
@@ -183,7 +196,9 @@ class ProcedureForm {
     return askAct(
       _t('changeAbout'),
       title: _t('aboutTitle'),
+      record: isolated('${procedure['title']}'),
       body: _t('aboutMeans'),
+      mayWait: const {'process', 'keeps_months'},
       action: _t('keep'),
       held: held,
       asks: () async {

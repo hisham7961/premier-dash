@@ -58,6 +58,10 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
   final _view = GlobalKey<AsyncViewState<_Answer>>();
   final _plans = GlobalKey<Plans>();
 
+  /// The statement that was worked out last. The sheet of the choices stays open over the page, and says of a choice
+  /// what the server says of it.
+  final _latest = ValueNotifier<CashStatement?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +71,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
   @override
   void dispose() {
     widget.filters.removeListener(_reload);
+    _latest.dispose();
     super.dispose();
   }
 
@@ -92,6 +97,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
         scenario: _scenario.isEmpty ? null : _scenario,
         legalScenario: supposing,
       );
+      if (mounted) _latest.value = plan;
 
       return (plan: plan, refused: null);
     } on ApiException catch (cause) {
@@ -120,6 +126,7 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
           builder: (context, answer, state) => switch (answer) {
             (plan: final plan?, refused: _) => _Body(
               plan: plan,
+              latest: _latest,
               horizon: _horizon,
               basis: _basis.isEmpty ? (plan.basis ?? '') : _basis,
               scenario: _scenario.isEmpty ? (plan.scenario ?? '') : _scenario,
@@ -157,6 +164,7 @@ typedef _Answer = ({CashStatement? plan, ApiException? refused});
 class _Body extends StatelessWidget {
   const _Body({
     required this.plan,
+    required this.latest,
     required this.horizon,
     required this.basis,
     required this.scenario,
@@ -170,6 +178,9 @@ class _Body extends StatelessWidget {
   });
 
   final CashStatement plan;
+
+  /// What was worked out last, for the sheet that stays open while the page is worked out again.
+  final ValueNotifier<CashStatement?> latest;
   final int horizon;
   final String basis;
   final String scenario;
@@ -335,88 +346,96 @@ class _Body extends StatelessWidget {
       context,
       title: Strings.of(context)('cashFlow.ways'),
       fits: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, turn) {
-          final strings = Strings.of(context);
-          final arabic = strings.isArabic;
-          final presets = plan.horizonPresets.isEmpty
-              ? const [30, 60, 90, 180]
-              : plan.horizonPresets;
-          Widget named(String name, Widget choice, [String? about]) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              Text(name, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
-              choice,
-              if (about != null && about.isNotEmpty)
-                ProseText(
-                  about,
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
-            ],
-          );
+      builder: (context) => ListenableBuilder(
+        listenable: latest,
+        builder: (context, _) => StatefulBuilder(
+          builder: (context, turn) {
+            final strings = Strings.of(context);
+            final arabic = strings.isArabic;
+            final plan = latest.value ?? this.plan;
+            final presets = plan.horizonPresets.isEmpty
+                ? const [30, 60, 90, 180]
+                : plan.horizonPresets;
+            Widget named(String name, Widget choice, [String? about]) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(name, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
+                choice,
+                if (about != null && about.isNotEmpty)
+                  ProseText(
+                    about,
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
+              ],
+            );
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.five,
-            children: [
-              named(
-                strings('cashFlow.horizonLabel'),
-                Segments<int>(
-                  isWide: true,
-                  choices: [for (final one in presets) (one, strings.plural('cashFlow.days', one))],
-                  chosen: days,
-                  onChoose: (value) {
-                    turn(() => days = value);
-                    onHorizon(value);
-                  },
-                ),
-              ),
-              if (plan.bases.length > 1)
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.five,
+              children: [
                 named(
-                  strings('cashFlow.basisLabel'),
-                  Segments<String>(
+                  strings('cashFlow.horizonLabel'),
+                  Segments<int>(
                     isWide: true,
-                    choices: [for (final key in plan.bases) (key, strings('cashFlow.basis.$key'))],
-                    chosen: counts,
+                    choices: [
+                      for (final one in presets) (one, strings.plural('cashFlow.days', one)),
+                    ],
+                    chosen: days,
                     onChoose: (value) {
-                      turn(() => counts = value);
-                      onBasis(value);
+                      turn(() => days = value);
+                      onHorizon(value);
                     },
                   ),
-                  // The server's sentence is about the basis of the statement that is here.
-                  counts == plan.basis ? plan.basisMeaning(arabic) : null,
                 ),
-              // A scenario moves an *expected* settlement date, so on the confirmed basis, which takes each
-              // document's own, all of them give the same balances. It is offered where it does something, and
-              // where it does not the reader is told why.
-              if (plan.scenarios.length > 1)
-                named(
-                  strings('cashFlow.scenarioLabel'),
-                  counts != 'expected'
-                      ? ProseText(
-                          strings('cashFlow.scenarioNotApplied'),
-                          style: context.type.bodySmall,
-                        )
-                      : Segments<String>(
-                          isWide: true,
-                          choices: [
-                            for (final key in plan.scenarios)
-                              (key, strings('cashFlow.scenario.$key')),
-                          ],
-                          chosen: how,
-                          onChoose: (value) {
-                            turn(() => how = value);
-                            onScenario(value);
-                          },
-                        ),
-                  counts == 'expected' && how == plan.scenario
-                      ? plan.scenarioMeaning(arabic)
-                      : null,
-                ),
-            ],
-          );
-        },
+                if (plan.bases.length > 1)
+                  named(
+                    strings('cashFlow.basisLabel'),
+                    Segments<String>(
+                      isWide: true,
+                      choices: [
+                        for (final key in plan.bases) (key, strings('cashFlow.basis.$key')),
+                      ],
+                      chosen: counts,
+                      onChoose: (value) {
+                        turn(() => counts = value);
+                        onBasis(value);
+                      },
+                    ),
+                    // The server's sentence is about the basis of the statement that is here.
+                    counts == plan.basis ? plan.basisMeaning(arabic) : null,
+                  ),
+                // A scenario moves an *expected* settlement date, so on the confirmed basis, which takes each
+                // document's own, all of them give the same balances. It is offered where it does something, and
+                // where it does not the reader is told why.
+                if (plan.scenarios.length > 1)
+                  named(
+                    strings('cashFlow.scenarioLabel'),
+                    counts != 'expected'
+                        ? ProseText(
+                            strings('cashFlow.scenarioNotApplied'),
+                            style: context.type.bodySmall,
+                          )
+                        : Segments<String>(
+                            isWide: true,
+                            choices: [
+                              for (final key in plan.scenarios)
+                                (key, strings('cashFlow.scenario.$key')),
+                            ],
+                            chosen: how,
+                            onChoose: (value) {
+                              turn(() => how = value);
+                              onScenario(value);
+                            },
+                          ),
+                    counts == 'expected' && how == plan.scenario
+                        ? plan.scenarioMeaning(arabic)
+                        : null,
+                  ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

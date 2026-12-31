@@ -8,17 +8,18 @@ export default {
     old: 'The connection was lost, so this may have moved on.', again: 'Ask again',
     withheld: 'Some of the work you see people at is not yours to read. Their state is shown, and what it is about is not.',
     beingBuilt: 'The house of this office is being built. It stands here within a few minutes.',
+    firstDesk: { title: 'Nobody works here yet', what: 'The rooms are ready. The first AI employee takes the first desk.', waits: 'The rooms are ready. An employee is taken in by whoever leads this office.' },
     nobodyYet: 'Nobody works in this office yet. The first AI employee gets a desk, and the house with it.', toStudio: 'Take in an AI employee',
     may: { arrange: 'Arrange the rooms', meet: 'Meetings' },
 
     standings: {
-        working: 'Working', meeting: 'In a meeting', reviewing: 'Reviewing', waiting: 'Waiting for someone', queued: 'Work is queued', available: 'Available', done: 'Done',
+        working: 'Busy', meeting: 'In a meeting', reviewing: 'Reviewing', waiting: 'Waiting for someone', queued: 'Work is queued', available: 'Available', done: 'Done',
         still: 'Stopped', failed: 'Failed', unknown: 'Not known', away: 'Off',
     },
     counts: { label: 'How everybody stands', nobody: 'Nobody stands like this now.' },
     legend: {
         open: 'Legend', title: 'What the signs mean', more: 'What else you see', close: 'Close',
-        working: 'A step of a task is being done now.', meeting: 'Sits with others in a meeting that is being held.', reviewing: 'Reads somebody else’s result and will say whether it passes.',
+        working: 'A step of a task is being done now, or a colleague said they are busy.', meeting: 'Sits with others in a meeting that is being held.', reviewing: 'Reads somebody else’s result and will say whether it passes.',
         waiting: 'Cannot go on until somebody answers or approves.', queued: 'Has been given work that has not begun.', available: 'Has nothing in hand. Work can be given.', done: 'Finished a task a short while ago.',
         still: 'Was paused by somebody, is stopping, or is held up by a rule.', failed: 'A task ended without a result. The panel says why.', unknown: 'Was not heard of for longer than it should take.', away: 'Is not at work: switched off, or a colleague who is away.',
         seen: {
