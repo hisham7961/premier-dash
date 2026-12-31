@@ -509,8 +509,6 @@ class _FindListState extends State<FindList> {
     });
   }
 
-  Widget _note(ThemeData theme) => ProseText(widget.note ?? '', style: theme.textTheme.bodySmall);
-
   /// The answer first, and under it one panel: its name with how many there are, what narrows it, and the rows.
   Widget _led(BuildContext context) => AsyncSection<Json>(
     load: () => widget.ask({...widget.start, 'page': 1}),
@@ -615,73 +613,63 @@ class _FindListState extends State<FindList> {
   Widget build(BuildContext context) {
     if (widget.lead != null) return _led(context);
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final small = context.type.bodySmall;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        if (widget.segments case (final name, final values)?)
-          Segments<String>(
-            choices: [for (final (value, words) in values) (value, words)],
-            chosen: _narrowed[name] ?? '',
-            onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
-          ),
-        if (widget.hint case final hint?)
-          SearchField(
-            label: strings('app.search'),
-            hint: hint,
-            value: _narrowed['search'] ?? '',
-            onChanged: (words) => _narrow({..._narrowed, 'search': words}),
-          ),
-        if (widget.filters != null)
-          NarrowedBy(
-            said: {
-              for (final MapEntry(key: name, :value) in _narrowed.entries)
-                name: ?widget.said?.call(name, value, _whole),
-            },
-            onMore: _more,
-            onDrop: (name) => _narrow({..._narrowed, name: ''}),
-          ),
-        AsyncSection<Json>(
-          key: ValueKey(_narrowed.toString()),
-          load: _first,
-          rows: 5,
-          builder: (context, answer) {
-            final meta = mapOf(answer['meta']);
-            final empty = listOf(answer['data']).isEmpty;
-            final total = (meta['total'] as num?)?.toInt() ?? 0;
+    // The rows keep their own room at the edges, so the piece gives it to what stands over them alone.
+    Widget inset(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four),
+      child: child,
+    );
 
-            return Card(
-              clipBehavior: Clip.antiAlias,
-              child: Column(
+    final picks = [
+      if (widget.hint case final hint?)
+        FindPick(
+          term: _narrowed['search'] ?? '',
+          says: hint,
+          onFind: (words) => _narrow({..._narrowed, 'search': words}),
+        ),
+      if (widget.filters != null) ..._filterPicks(strings),
+    ];
+
+    return Tile(
+      padding: const EdgeInsets.symmetric(vertical: Space.four),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (widget.title case final title?) inset(Headline(title)),
+          if (widget.segments case (final name, final values)?)
+            inset(
+              Segments<String>(
+                choices: values,
+                chosen: _narrowed[name] ?? '',
+                onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
+              ),
+            ),
+          // The choices stand whatever becomes of the rows: whoever narrowed them to nothing widens them here.
+          if (picks.isNotEmpty) inset(ScopeLine(picks)),
+          AsyncSection<Json>(
+            key: ValueKey(_narrowed.toString()),
+            load: _first,
+            rows: 5,
+            builder: (context, answer) {
+              final meta = mapOf(answer['meta']);
+              final empty = listOf(answer['data']).isEmpty;
+              final total = (meta['total'] as num?)?.toInt() ?? 0;
+
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.title != null || !empty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 3,
-                        children: [
-                          if (widget.title case final title?)
-                            FigureRow(
-                              start: Semantics(
-                                header: true,
-                                child: Text(title, style: theme.textTheme.titleMedium),
-                              ),
-                              end: empty
-                                  ? const SizedBox.shrink()
-                                  : Text(
-                                      isolated(formatsOf(context).count(total)),
-                                      style: theme.textTheme.bodyMedium,
-                                    ),
-                            ),
-                          if (widget.note != null && !empty) _note(theme),
-                          // A number alone says nothing without a title to stand beside.
-                          if (widget.title == null)
-                            Text(recorded(strings, total), style: theme.textTheme.bodySmall),
-                        ],
+                  if (!empty)
+                    inset(
+                      ProseText(
+                        [
+                          widget.title == null
+                              ? recorded(strings, total)
+                              : strings.plural('list.count', total),
+                          ?widget.note,
+                        ].join('\n'),
+                        style: small,
                       ),
                     ),
                   PagedRows(
@@ -691,16 +679,47 @@ class _FindListState extends State<FindList> {
                     notes: (_) => widget.notes?.call(meta) ?? const [],
                     empty: ProseText(
                       widget.whyNone?.call(meta) ?? widget.none(_narrowed),
-                      style: theme.textTheme.bodyMedium,
+                      style: context.type.bodyMedium,
                     ),
                   ),
                 ],
-              ),
-            );
-          },
-        ),
-      ],
+              );
+            },
+          ),
+        ],
+      ),
     );
+  }
+
+  /// What the rows are narrowed by, and the way to the rest. One question of yes and no is answered in its place, and
+  /// asks for no sheet.
+  List<Widget> _filterPicks(Strings strings) {
+    if (widget.filters!(_whole) case [final one] when one.isSwitch) {
+      return [
+        Choice(
+          one.label,
+          isOn: _narrowed[one.name] == '1',
+          onChange: (isOn) => _narrow({..._narrowed, one.name: isOn ? '1' : ''}),
+        ),
+      ];
+    }
+
+    return [
+      for (final MapEntry(key: name, :value) in _narrowed.entries)
+        if (widget.said?.call(name, value, _whole) case final words?)
+          ScopePick(
+            label: words,
+            value: words,
+            onTap: _more,
+            onClear: () => _narrow({..._narrowed, name: ''}),
+          ),
+      ScopePick(
+        label: strings('filters.title'),
+        value: strings('filters.title'),
+        sign: Signs.tune,
+        onTap: _more,
+      ),
+    ];
   }
 }
 
