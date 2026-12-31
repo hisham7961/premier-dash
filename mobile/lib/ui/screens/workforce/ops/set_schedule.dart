@@ -248,7 +248,9 @@ class _QuestionsState extends State<_Questions> {
     if (_top.currentContext case final top? when top.mounted) {
       // The sentence is seen again with each question under it.
       final page = Scrollable.of(top).position;
-      if (page.pixels > page.minScrollExtent) {
+      if (MediaQuery.disableAnimationsOf(top)) {
+        page.jumpTo(page.minScrollExtent);
+      } else if (page.pixels > page.minScrollExtent) {
         await page.animateTo(page.minScrollExtent, duration: Time.quick, curve: spring);
       }
     }

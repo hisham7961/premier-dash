@@ -191,7 +191,6 @@ class _TimesOfItState extends State<TimesOfIt> {
                         overflow: TextOverflow.visible,
                         style: small.copyWith(
                           color: time == told ? context.shades.text : context.shades.text3,
-                          fontWeight: time == told ? FontWeight.w700 : null,
                         ),
                       ),
                     ),
