@@ -1349,6 +1349,16 @@ jobs:
           path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
           key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
 
+      # Which address, which row of the menu and which press leads to each page of that release is found by a walk of half an hour
+      # through the whole app, and is the same for every part.
+      - name: Where the pages of the app were
+        id: walk
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/home/before-phone
+          key: proof-walk-${{ env.BEFORE }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -1390,6 +1400,20 @@ jobs:
             tools/screens/proof/tree.sh "$RUNNER_TEMP/before" "$RUNNER_TEMP/world"
           fi
           wait "$here"; wait "$home"
+
+      - name: The app as it was, walked through once for all
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true' && steps.walk.outputs.cache-hit != 'true'
+        env:
+          PROOF_HOME: ${{ runner.temp }}/home
+          TOUR_SERVER_LOG: ${{ runner.temp }}/server.log
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --workers=4 --phone --before --walk
+
+      - name: Keep the walk for every other part
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true' && steps.walk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/home/before-phone
+          key: ${{ steps.walk.outputs.cache-primary-key }}
 
       - name: The pages as they were
         if: steps.before.outputs.cache-hit != 'true'

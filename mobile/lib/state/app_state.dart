@@ -178,6 +178,9 @@ class AuthController extends ChangeNotifier {
   String? serverBase;
   String? _twoFactorChallenge;
   String? lastError;
+
+  /// Which of the fields that were sent [lastError] is about, where the server said so.
+  String? lastErrorAt;
   bool busy = false;
 
   /// Set when the server refused this build, or this build out-ran the server. Holds the
@@ -875,7 +878,7 @@ class AuthController extends ChangeNotifier {
     required String confirmation,
   }) async {
     busy = true;
-    lastError = null;
+    lastError = lastErrorAt = null;
     notifyListeners();
     try {
       await auth.changePassword(current: current, next: next, confirmation: confirmation);
@@ -883,6 +886,7 @@ class AuthController extends ChangeNotifier {
       return true;
     } on ApiException catch (error) {
       lastError = error.errors.values.firstOrNull?.firstOrNull ?? error.message;
+      lastErrorAt = error.errors.keys.firstOrNull;
       return false;
     } finally {
       busy = false;

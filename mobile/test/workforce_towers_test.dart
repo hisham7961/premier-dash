@@ -50,6 +50,7 @@ void main() {
     offices: workforceOffices(offices: offices),
     answers: {
       ...kept('ops'),
+      '$office/now': kept('office')['$office/now']!,
       for (final key in const ['schedules.stopped', 'schedules.proposed'])
         '$office/tower/$key': kept('ops')['$office/tower/work.stuck']!,
       '/workforce/offices/22/tower/work.stuck': kept('ops')['$office/tower/work.stuck']!,
@@ -162,7 +163,8 @@ void main() {
     expect(screen.lines, isNot(contains('${second['name']}')));
 
     await screen.tap('Load more');
-    expect(screen.lines.where((line) => line == '${first['name']}'), hasLength(1));
+    // Once beside the others in what leads, and once over what is its own.
+    expect(screen.lines.where((line) => line == '${first['name']}'), hasLength(2));
     expect(screen.lines, contains('${second['name']}'));
     expect(screen.says('Load more'), isFalse);
   });

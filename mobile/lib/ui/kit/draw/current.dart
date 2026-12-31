@@ -18,8 +18,17 @@ import '../light.dart';
 ///
 /// It comes in once while the app is open and stands whole on every page after that, so that the first page, the lock and
 /// the door follow each other without the letter being written anew.
+///
+/// Where somebody is under way, or the way is shut, it says so by how far it has come ([reach]): what it has not reached yet
+/// stands there in threads as thin as a hair. Where two sides do not fit each other the letter [isCut].
 class HouseCurrent extends StatelessWidget {
-  const HouseCurrent({super.key, this.beneath = EdgeInsetsDirectional.zero, this.aside = 0.24});
+  const HouseCurrent({
+    super.key,
+    this.beneath = EdgeInsetsDirectional.zero,
+    this.aside = 0.24,
+    this.reach = 1,
+    this.isCut = false,
+  });
 
   /// What of it lies under what is asked: the foot on a phone, the end of the line in a wide window.
   final EdgeInsetsDirectional beneath;
@@ -27,7 +36,17 @@ class HouseCurrent extends StatelessWidget {
   /// How far from the middle towards the end of the line the letter stands, as a part of the width: words stand at the start.
   final double aside;
 
+  /// How much of its way it has come: a third to where the letter begins, whichever way it is written, a half for the letter,
+  /// and the rest to where it leaves.
+  final double reach;
+
+  /// Its head no longer stands on its stem.
+  final bool isCut;
+
   static bool _hasCome = false;
+
+  /// Where the page before left it, from where it goes on.
+  static double _stood = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -40,19 +59,30 @@ class HouseCurrent extends StatelessWidget {
         shown: shown,
         beneath: beneath.resolve(Directionality.of(context)),
         aside: aside,
+        isCut: isCut,
       ),
     );
 
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: _hasCome
-            ? drawn(1)
+            ? TweenAnimationBuilder<double>(
+                tween: Tween(begin: _stood, end: reach),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 480),
+                curve: spring,
+                builder: (_, at, _) => drawn(_stood = at),
+              )
             : Once(
                 within: const Duration(milliseconds: 1500),
                 builder: (_, done) {
-                  if (done == 1) _hasCome = true;
+                  if (done == 1) {
+                    _hasCome = true;
+                    _stood = reach;
+                  }
 
-                  return drawn(done);
+                  return drawn(done * reach);
                 },
               ),
       ),
@@ -73,6 +103,7 @@ class _Current extends CustomPainter {
     required this.shown,
     required this.beneath,
     required this.aside,
+    required this.isCut,
   });
 
   final Spectrum hues;
@@ -81,6 +112,7 @@ class _Current extends CustomPainter {
   final double shown;
   final EdgeInsets beneath;
   final double aside;
+  final bool isCut;
 
   static const int _threads = 15;
 
@@ -156,9 +188,24 @@ class _Current extends CustomPainter {
     final own = beneath.deflateRect(Offset.zero & size);
     // Lower than this it would be a knot and no letter: the keyboard is up.
     if (own.width < 120 || own.height < 190) return;
+    if (!isCut) return _write(canvas, size, Offset.zero & size);
+
+    // Under the bowl, and as far aside as half of its stem is wide.
+    final (_, band, _, _, yc) = _way(size);
+    final at = yc + band * 1.15 + band * 0.62;
+    _write(canvas, size, Rect.fromLTRB(0, at + band * 0.09, size.width, size.height));
     canvas
       ..save()
-      ..clipRect(Offset.zero & size);
+      ..translate((isRight ? 1 : -1) * band * 0.46, -band * 0.09);
+    _write(canvas, size, Rect.fromLTRB(-size.width, -size.height, size.width * 2, at));
+    canvas.restore();
+  }
+
+  void _write(Canvas canvas, Size size, Rect within) {
+    canvas
+      ..save()
+      ..clipRect(within);
+    final own = beneath.deflateRect(Offset.zero & size);
 
     Color of(HueStep step) => isLight ? step.to : step.hue;
     // What each thread is before it is one with the rest: sold, in hand, outside, in order, people, late, goods, running.
@@ -202,6 +249,23 @@ class _Current extends CustomPainter {
     final (points, band, unit, xs, yc) = _way(size);
     // Each point is as far along as whoever reads this way comes to it.
     double along(int i) => (isRight ? i : points.length - 1 - i) / points.length;
+    // The letter lies between these two, and before and after it the threads lie loose.
+    final going = points.indexWhere((p) => p.part == _Part.going);
+    final stem = points.indexWhere((p) => p.part == _Part.stem);
+    final (first, last) = isRight ? (along(stem), along(going)) : (along(going), along(stem));
+    final come = shown < 0.33
+        ? first * shown / 0.33
+        : shown < 0.83
+        ? first + (last - first) * (shown - 0.33) / 0.5
+        : last + (1 - last) * (shown - 0.83) / 0.17;
+    // What it has reached ends round, as water does that comes on.
+    bool isIn(int n, int i) {
+      if (shown >= 1) return true;
+      final off = (n + 0.5) / _threads * 2 - 1;
+
+      return along(i) <= come - off * off * band * 0.42 / math.max(3, unit * 6) / points.length;
+    }
+
     final thread = band / _threads;
     final wide = math.min(size.height * 0.5, band * (own.width < 600 ? 2.1 : 4.4));
 
@@ -236,9 +300,9 @@ class _Current extends CustomPainter {
       for (var n = 0; n < _threads; n++) {
         final seen = [
           for (var i = first; i < until; i++)
-            if (along(i) <= shown) i,
+            if (isIn(n, i)) i,
         ];
-        if (seen.length < 3) return;
+        if (seen.length < 3) continue;
         final (near, far) = (<Offset>[], <Offset>[]);
         for (final (k, i) in seen.indexed) {
           final at = place(n, i);
@@ -273,13 +337,14 @@ class _Current extends CustomPainter {
     void run(int first, int until) {
       for (var n = 0; n < _threads; n++) {
         for (var i = first; i < until - 1; i += _run) {
-          if (along(i) > shown) continue;
           final last = math.min(until - 1, i + _run);
-          final path = Path()..moveTo(place(n, i).dx, place(n, i).dy);
           // A little further than its end, so that no seam shows.
-          for (var j = i + 1; j <= math.min(until - 1, last + 1); j++) {
-            path.lineTo(place(n, j).dx, place(n, j).dy);
-          }
+          final seen = [
+            for (var j = i; j <= math.min(until - 1, last + 1); j++)
+              if (isIn(n, j)) place(n, j),
+          ];
+          if (seen.length < 2) continue;
+          final path = Path()..addPolygon(seen, false);
           canvas.drawPath(
             path,
             Paint()
@@ -297,7 +362,7 @@ class _Current extends CustomPainter {
         final light = Path();
         var isDown = false;
         for (var i = first; i < until; i++) {
-          if (points[i].spread > 0.5 || along(i) > shown) {
+          if (points[i].spread > 0.5 || !isIn(n, i)) {
             isDown = false;
             continue;
           }
@@ -324,14 +389,30 @@ class _Current extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft),
     );
 
-    final stem = points.indexWhere((p) => p.part == _Part.stem);
     final behind = points.indexWhere((p) => p.part == _Part.behind);
+
+    // What it has not reached yet.
+    if (shown < 1) {
+      for (var n = 0; n < _threads; n++) {
+        final hair = Path()..moveTo(place(n, 0).dx, place(n, 0).dy);
+        for (var i = 1; i < points.length; i++) {
+          hair.lineTo(place(n, i).dx, place(n, i).dy);
+        }
+        canvas.drawPath(
+          hair,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..color = hues.mute.hue.withValues(alpha: isLight ? 0.5 : 0.42),
+        );
+      }
+    }
 
     // Its shade on what lies beneath, before anything of it.
     final letter = Path();
     var isDown = false;
     for (var i = stem; i < behind; i++) {
-      if (along(i) > shown) continue;
+      if (along(i) > come) continue;
       final at = Offset(points[i].x + unit * 6, points[i].y + unit * 26);
       isDown ? letter.lineTo(at.dx, at.dy) : letter.moveTo(at.dx, at.dy);
       isDown = true;
@@ -344,10 +425,10 @@ class _Current extends CustomPainter {
     );
 
     // What passes behind comes first, then the letter over it with its shade.
-    final going = points.indexWhere((p) => p.part == _Part.going);
     loose(math.max(0, going - 3), points.length);
     run(behind - 2, going);
-    if (along(behind) <= shown) {
+    final over = points.indexWhere((p) => p.part == _Part.stem && p.y <= yc + band * 1.15);
+    if (isIn(_threads ~/ 2, over)) {
       shade(
         Path()
           ..moveTo(xs, yc + band * 0.55)
@@ -369,5 +450,6 @@ class _Current extends CustomPainter {
       old.isLight != isLight ||
       old.hues != hues ||
       old.beneath != beneath ||
-      old.aside != aside;
+      old.aside != aside ||
+      old.isCut != isCut;
 }

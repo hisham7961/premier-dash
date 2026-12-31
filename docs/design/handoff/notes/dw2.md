@@ -197,3 +197,11 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 - `part:marks/OpenThreads`: dotted threads run out from the reader and end open, one for each kind nothing was said of; none where the pieces stack
 
 **Settled.** `memory` and `schedules` name no piece half empty (`room.mjs`, 31 December). The open lines of `memory` and `assistant` against 52941885469 want reasons and no mend: the form of `memory` sends every field, and the lines of `assistant` belong to pages the tour went on to.
+
+## 31 December, the closing
+
+**Stands now.** `performance.advice` with nothing advised says over which days it counted and that nothing was carried out (both were lost). `quality`: what the checks came to stands large beside their dots. `quality.item` and every result: sources stand beside each other where there is room (`ResultBasis`). `quality.rules`: the tongue reaches 64. `memory`: no line between the groups of rows.
+
+**Reasons.** Every line that `still.mjs workforce` names for the pages of this piece has its reason, but those of `performance.advice` that came back to the page after the proof. Save of the quiet hours, of a kept view and End on `/workforce/memory/11` were pressed in the browser: each sends what it sent. The first figure called late on `memory`, `memoryItem`, `quality.rules`, `health` and `schedules` is excused in their lines.
+
+**Settled.** `quality.item` beside a long result ("About this review", 46%) and the log of `trail` at 1920 (45%) stay under half empty and as they are: a log is read down in one order, and the piece is as high as the result. `ComingLine`, `DivisionPart`, its window and `WaitingForMoney` were looked at; all five open lines have their words and want a judge.

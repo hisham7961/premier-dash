@@ -15,8 +15,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/papers.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
+import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
