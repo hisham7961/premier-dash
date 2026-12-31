@@ -1,0 +1,29 @@
+{
+  "phone:legal/ProductsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which papers of my products have run out or soon will, and what is open against a product?",
+      "leads": "How many papers already ran out, each on one line of days with today through all of them",
+      "why": "The count of products with a file led and said nothing to act on. What ran out now leads as a drawing whose lines open their file, open recalls and reports of harm grip into it on coral, the files stand as dots by their state, and the list says once what a product without a file means."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PapersAlong": {
+        "words": "Rows of text with a date became one line of days: what is over lies left of today, what is to come right of it.",
+        "looked": "seen in Arabic and English on the list of products"
+      },
+      "phonepart:BesideAnswers": {
+        "words": "The second figure stands small beside the one that leads, and takes its own line in large letters.",
+        "looked": "seen beside the count of what ran out"
+      },
+      "phonepart:CountedWays": {
+        "words": "Two rows of a menu became two counts on coral, each of them the way to its list.",
+        "looked": "seen on the piece of what is open"
+      }
+    }
+  }
+}
