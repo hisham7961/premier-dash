@@ -171,6 +171,7 @@ const purposes = <String, String>{
   'enterprise.authority': 'enterprise.trust.authoritySays',
   'enterprise.connectors': 'enterprise.builder.list.says',
   'enterprise.events': 'enterprise.hub.subtitle',
+  'enterprise.price_rules': 'enterprise.commerce.subtitle',
   'enterprise.plans': 'enterprise.keep.plansSay',
   'enterprise.matches': 'enterprise.links.subtitle',
   'enterprise.budgets': 'enterprise.plan.subtitle',
