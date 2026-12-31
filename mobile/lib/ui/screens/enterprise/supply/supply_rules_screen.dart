@@ -591,19 +591,39 @@ class _ReckonedState extends State<_Reckoned> {
   );
 }
 
-/// What was counted against what the books say, as two bars on one scale.
+/// What was counted against what the books say: each in words, with its bar under it on one scale.
 Widget _face(BuildContext context, Json one) {
   final strings = Strings.of(context);
+  final [counted, booked] = [
+    for (final key in const ['counted', 'in_books'])
+      (double.tryParse('${one[key]}') ?? 0).clamp(0.0, double.infinity),
+  ];
+  final most = math.max(counted, booked);
+  List<Widget> line(String words, double value, StretchLook look) => [
+    Text(words, style: context.type.bodyMedium),
+    if (most > 0) Stretches([(from: 0, to: value / most, look: look, hue: (hues) => hues.amber)]),
+  ];
 
-  return WasNow(
-    now: double.tryParse('${one['counted']}') ?? 0,
-    was: double.tryParse('${one['in_books']}') ?? 0,
-    nowSays: _say(strings, 'counted', {
-      'n': _count(context, one['counted']),
-      'day': isolated(formatsOf(context).date('${one['counted_on']}')),
-    }),
-    wasSays: _say(strings, 'booked', {'n': _count(context, one['in_books'])}),
-    names: ('', ''),
+  return Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        ...line(
+          _say(strings, 'counted', {
+            'n': _count(context, one['counted']),
+            'day': isolated(formatsOf(context).date('${one['counted_on']}')),
+          }),
+          counted,
+          StretchLook.whole,
+        ),
+        ...line(
+          _say(strings, 'booked', {'n': _count(context, one['in_books'])}),
+          booked,
+          StretchLook.outline,
+        ),
+      ],
+    ),
   );
 }
 
