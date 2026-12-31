@@ -447,8 +447,9 @@ void main() {
         },
       },
     );
-    expect(page.reads([en('legal.adviser.vouch.title'), 'A signature rests on it.']), isTrue);
-    expect(page.says(en('legal.adviser.vouch.none')), isTrue);
+    // What is missing stands under its name, and why it matters at the foot.
+    expect(page.reads([en('legal.adviser.vouch.title'), en('legal.adviser.vouch.none')]), isTrue);
+    expect(page.says('A signature rests on it.'), isTrue);
     expect(page.times(linked), 1);
     expect(page.lines, isNot(contains(en('legal.adviser.vouch.takeBack'))));
 
@@ -538,8 +539,11 @@ void main() {
         (line) => line.contains(en('legal.adviser.vouch.missing')),
       );
       expect(page.times(en('legal.adviser.vouch.missing')), 1);
-      expect(missing, greaterThan(page.lines.indexOf('Salem Example')));
-      expect(missing, lessThan(page.lines.indexOf('Hana Example')));
+      // The step an account stands on is the head over those who stand on it.
+      final invited = page.lines.indexOf(en('legal.adviser.signs.invited'));
+      expect(missing, greaterThan(page.lines.indexOf('Noor Example')));
+      expect(page.lines.indexOf('Salem Example'), allOf(greaterThan(missing), lessThan(invited)));
+      expect(page.lines.indexOf('Hana Example'), greaterThan(invited));
     },
   );
 

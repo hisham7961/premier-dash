@@ -172,9 +172,9 @@ amounts they see there, the server decides for each.
 | `/legal/products/:id` | `ProductMarketsPage.vue` | `product_markets_screen.dart` | `legal.view` |
 | `/legal/products/files/:file` | `ProductFilePage.vue` | `product_file_screen.dart` | `legal.view` |
 | `/legal/products/recalls` | `ProductRecallsPage.vue` | `product_cases_screen.dart` | `legal.view` |
-| `/legal/products/recalls/:recall` | `ProductRecallPage.vue` | `product_cases_screen.dart` | `legal.view` |
+| `/legal/products/recalls/:recall` | `ProductRecallPage.vue` | `product_recall_screen.dart` | `legal.view` |
 | `/legal/products/reports` | `ProductReportsPage.vue` | `product_cases_screen.dart` | `legal.view` |
-| `/legal/products/reports/:report` | `ProductReportPage.vue` | `product_cases_screen.dart` | `legal.view` |
+| `/legal/products/reports/:report` | `ProductReportPage.vue` | `product_report_screen.dart` | `legal.view` |
 | `/legal/products/parties` | `ProductPartiesPage.vue` | `product_makers_screen.dart` | `legal.view` |
 | `/legal/technology` | `ComplianceWorkspacePage.vue` | `compliance_screen.dart` | `legal.view` |
 | `/legal/technology/:module` | `ComplianceModulePage.vue` | `compliance_area_screen.dart` | `legal.view` |

@@ -8,7 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -36,7 +36,7 @@ class RulePairs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
-    title: Strings.of(context)('legal.law.pairs'),
+    called: Strings.of(context)('legal.law.pairs'),
     load: () => desk.rules.pairs(subject),
     builder: (context, answer) {
       final strings = Strings.of(context);
@@ -44,11 +44,11 @@ class RulePairs extends StatelessWidget {
       final mayRaise = desk.keepsSources && rules.length > 1;
       if (found.isEmpty && !mayRaise) return const SizedBox.shrink();
 
-      return Panel(
+      return RowPanel(
         title: strings('legal.law.pairs'),
-        note: strings('legal.law.pairsNote'),
-        rows: [for (final pair in found) _pair(context, strings, pair)],
+        about: strings('legal.law.pairsNote'),
         foot: mayRaise ? ActRow([_raise(strings)], done: done) : null,
+        children: [for (final pair in found) _pair(context, strings, pair)],
       );
     },
   );
@@ -125,47 +125,39 @@ class RulePairs extends StatelessWidget {
     quiet: quiet,
   );
 
+  /// Two rules that may be one: whether they are, on what ground and who said so, and the answer while it waits.
   Widget _pair(BuildContext context, Strings strings, Json pair) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
     final approval = mapOrNull(pair['approval']);
+    final waits = pair['status'] == 'pending';
 
-    return PanelRow(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FigureRow(
-          start: Text(
-            strings('legal.law.pairOf', {
-              'one': named(titleIn(strings, mapOf(pair['canonical_rule']))),
-              'other': named(titleIn(strings, mapOf(pair['candidate_rule']))),
-            }),
-            style: theme.textTheme.bodyLarge,
-          ),
-          end: StatusChip(
+        EntryRow(
+          name: strings('legal.law.pairOf', {
+            'one': named(titleIn(strings, mapOf(pair['canonical_rule']))),
+            'other': named(titleIn(strings, mapOf(pair['candidate_rule']))),
+          }),
+          state: NewsMark(
             strings('legal.law.pair_${pair['status']}'),
-            tone: switch (pair['status']) {
-              'approved' => colors.positive,
-              'pending' => colors.warning,
-              _ => null,
-            },
+            news: waits ? News.watch : News.calm,
           ),
+          about: [
+            if (pair['basis'] case final String basis) isolated(basis),
+            inTurn([
+              pair['raised_by'] == null
+                  ? strings('legal.law.raisedByModel')
+                  : strings('legal.law.raisedBy', {'name': named(pair['raised_by'])}),
+              if (pair['decided_by'] != null)
+                strings('legal.law.byOn', {
+                  'name': named(pair['decided_by']),
+                  'date': isolated(formatsOf(context).dateTime('${pair['decided_at'] ?? ''}')),
+                }),
+            ]),
+            if (pair['decision_note'] case final String note) isolated(note),
+          ].join('\n'),
         ),
-        if (pair['basis'] case final String basis) QuoteText(basis),
-        ProseText(
-          inTurn([
-            pair['raised_by'] == null
-                ? strings('legal.law.raisedByModel')
-                : strings('legal.law.raisedBy', {'name': named(pair['raised_by'])}),
-            if (pair['decided_by'] != null)
-              strings('legal.law.byOn', {
-                'name': named(pair['decided_by']),
-                'date': isolated(formatsOf(context).dateTime('${pair['decided_at'] ?? ''}')),
-              }),
-          ]),
-          style: theme.textTheme.bodySmall,
-        ),
-        if (pair['decision_note'] case final String note)
-          ProseText(isolated(note), style: theme.textTheme.bodySmall),
-        if (pair['status'] == 'pending')
+        if (waits)
           ApprovalStep(
             auth: desk.auth,
             filters: desk.filters,

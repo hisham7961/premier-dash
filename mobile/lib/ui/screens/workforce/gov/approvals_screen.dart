@@ -10,14 +10,12 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../kit/kit.dart' show RowSides, Signs;
+import '../../../kit/kit.dart' show RowPanel, Signs, Space;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
-import '../../legal/compliance_pieces.dart' show RowsCard;
 import '../../legal/legal_links.dart' show legalLink;
 import '../../strategy/parts/listing.dart' show CenterList;
-import '../../strategy/parts/words.dart' show countOf;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/faced_row.dart';
 import '../parts/moments.dart';
@@ -26,6 +24,7 @@ import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'gov_words.dart';
+import 'waiting_for_me.dart';
 
 class OfficeApprovalsScreen extends StatelessWidget {
   const OfficeApprovalsScreen({
@@ -46,48 +45,32 @@ class OfficeApprovalsScreen extends StatelessWidget {
     page: 'workforce.approvals',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, office) {
       final strings = Strings.of(context);
       final gov = GovRepository(office.desk);
       String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'approvals.$key', args);
-      Widget row(Json one) => RowSides(
-        18,
-        child: RequestRow(
-          one,
-          onOpen: one['answered_here'] == true
-              ? workforceLink(
-                  context,
-                  '/workforce/approvals/${one['id']}?office=${office.desk.office}',
-                  auth: auth,
-                  filters: filters,
-                )
-              : legalLink(context, one['to'] as String?, auth: auth, filters: filters),
-        ),
-      );
+      VoidCallback? open(Json one) => one['answered_here'] == true
+          ? workforceLink(
+              context,
+              '/workforce/approvals/${one['id']}?office=${office.desk.office}',
+              auth: auth,
+              filters: filters,
+            )
+          : legalLink(context, one['to'] as String?, auth: auth, filters: filters);
 
       return [
         AsyncSection<Json>(
-          rows: 3,
+          called: t('mine'),
+          rows: 5,
+          panel: true,
           load: gov.mine,
-          builder: (context, answer) {
-            final rows = rowsOf(answer['data']);
-            final beyond = (mapOf(answer['meta'])['total'] as int? ?? rows.length) - rows.length;
-
-            return RowsCard(
-              title: t('mine'),
-              empty: t('mineNone'),
-              most: 10,
-              rows: [for (final one in rows) row(one)],
-              foot: [
-                if (beyond > 0)
-                  QuietLine(
-                    beyond == 1 ? t('beyondOne') : t('beyond', {'n': countOf(context, beyond)}),
-                  ),
-              ],
-            );
-          },
+          builder: (context, answer) => WaitingForMe(
+            rowsOf(answer['data']),
+            total: (mapOf(answer['meta'])['total'] as num?)?.toInt(),
+            open: open,
+          ),
         ),
-        QuietLine(t('othersNote')),
         CenterList(
           title: t('others'),
           start: start,
@@ -98,25 +81,64 @@ class OfficeApprovalsScreen extends StatelessWidget {
                 (center, t('of.$center'), null),
             ]),
           ],
-          ask: (narrowed, page) async {
-            final answer = await gov.approvals(narrowed, page);
-
-            // What waits for the reader stands above already.
-            return {
-              ...answer,
-              'data': [
-                for (final one in rowsOf(answer['data']))
-                  if (one['waits_for_you'] != true) one,
-              ],
-              'some': rowsOf(answer['data']).isNotEmpty,
-            };
-          },
+          ask: (narrowed, page) => _others(gov, narrowed, page),
           none: (narrowed, {required isNarrowed}) => t(isNarrowed ? 'noneOfThese' : 'othersNone'),
-          row: row,
+          row: (one) => RequestRow(one, onOpen: open(one)),
+          leads: (context, rows, about) {
+            final status = usualOf([for (final one in rows) one['status']]);
+            final asker = usualOf([for (final one in rows) mapOf(one['asked_by'])['id']]);
+            final who = Somebody.from(
+              rows.where((one) => mapOf(one['asked_by'])['id'] == asker).firstOrNull?['asked_by'],
+            );
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                // The server counts those that wait for the reader among them.
+                about.line(isCounted: false),
+                QuietLine(t('othersNote')),
+                RowPanel(
+                  children: [
+                    if (status != null || asker != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.three),
+                        child: UsualLine([
+                          if (status != null) stateWord(strings, StateOf.approval, status),
+                          if (asker != null && who != null) isolated(who.name(strings)),
+                        ]),
+                      ),
+                    for (final one in rows)
+                      RequestRow(one, usualStatus: status, usualAsker: asker, onOpen: open(one)),
+                  ],
+                ),
+              ],
+            );
+          },
         ),
       ];
     },
   );
+}
+
+/// A page of all requests without those that wait for the reader, which stand above already. Where a page holds nothing
+/// else the next one is read, or the reader would be told that there is nothing.
+Future<Json> _others(GovRepository gov, Map<String, String> narrowed, int page) async {
+  for (var at = page; ; at++) {
+    final answer = await gov.approvals(narrowed, at);
+    final meta = mapOf(answer['meta']);
+    final rows = [
+      for (final one in rowsOf(answer['data']))
+        if (one['waits_for_you'] != true) one,
+    ];
+    if (rows.isEmpty && at < (meta['last_page'] as num? ?? 1)) continue;
+
+    return {
+      ...answer,
+      'data': rows,
+      if (rows.isEmpty) 'meta': {...meta, 'total': 0},
+    };
+  }
 }
 
 /// One request in a list: what it is, what kind, who asked, until when, and why the reader does not decide it.
@@ -127,6 +149,7 @@ class RequestRow extends StatelessWidget {
     required this.onOpen,
     this.usualStatus,
     this.usualAsker,
+    this.isOfItsKind = false,
   });
 
   final Json request;
@@ -138,6 +161,9 @@ class RequestRow extends StatelessWidget {
   /// The id of whoever asked for nearly all of them.
   final Object? usualAsker;
 
+  /// It stands under the name of what is asked and the center: what differs is who asked, and when.
+  final bool isOfItsKind;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -148,13 +174,17 @@ class RequestRow extends StatelessWidget {
     final waits = request['status'] == 'pending';
 
     return FacedRow(
-      name: isolated(requestCalled(strings, request)),
+      name: isOfItsKind
+          ? request['asked_at'] == null
+                ? strings('workforce.parts.nobody')
+                : momentOf(context, request['asked_at'])
+          : isolated(requestCalled(strings, request)),
       who: isUsual ? null : by,
-      sign: Signs.checked,
+      sign: isUsual ? null : Signs.checked,
       onTap: onOpen,
       states: [
         if (request['status'] != usualStatus) StateMark(StateOf.approval, request['status']),
-        if (request['answered_here'] != true)
+        if (request['answered_here'] != true && !isOfItsKind)
           Text(
             govSay(strings, 'approvals.of.${request['of']}'),
             style: Theme.of(context).textTheme.bodySmall,
@@ -164,7 +194,7 @@ class RequestRow extends StatelessWidget {
         if (request['title'] != null) nameIn(strings, request['operation']),
         together(strings, [
           if (!isUsual) by == null ? strings('workforce.parts.nobody') : isolated(by.name(strings)),
-          if (request['asked_at'] case final at?) part('asked', at),
+          if (request['asked_at'] case final at? when !isOfItsKind) part('asked', at),
         ]),
         if (waits)
           if (request['expires_at'] case final at?) part('until', at),
