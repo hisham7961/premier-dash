@@ -1182,6 +1182,67 @@
       "page": "^ActivityScreen$",
       "what": "POST /legal/entities/\\d+/activities\\?companies\\[\\]=1 sends .*\"kind\":\"licensed_activity\"",
       "why": "The walk left the fold 'What can be added later' shut, so the issuer, the classification and what it was checked against were empty and are not sent; written in, they are."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^2027-01-\\d\\d \"(Dates Example holiday|Dates |المواعيد العنوان محجوب|المواعيد )",
+      "why": "A month under Dates opens from its line, and each of its days stands there once as a large number with the day of the week and how far off it is, over what falls on it; the month itself says the year. The days of the next weeks are pressed in the calendar above as well."
+    },
+    {
+      "page": "^CompanyLawSearchScreen$",
+      "what": "^\"الموضوع .*\" is ",
+      "why": "A chosen subject stands by its own name on the pick it was chosen from; the word Subject heads the sheet."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^2026 \"(مراجعة التزام|طُلب منك التدخل)[^\"]*\"$|^(20|0)% \"(Amounts|What nobody can tell yet|By company|ما لا يمكن معرفته بعد)\"$|^4 \"الكويت مخالَفة متأخرة\"$",
+      "why": "The share of a place or a company stands once, at the end of its row, and how many of a company are late when its row is opened; the year belongs to the line of the duty it speaks of."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"2 licences run out within 90 days\\. ",
+      "why": "The company they all belong to is named once at the head of the list, and the two licences are rows under the sentence."
+    },
+    {
+      "page": "^(ExecutiveReviewsScreen|LegalHistoryScreen|legal/CaseScreen)$",
+      "what": "^203[789] \"(الإلغاء|حسنًا)\"$",
+      "why": "Years in the picker of the day, which rolls to its own height; every year is still in it."
+    },
+    {
+      "page": "^(ExecutiveReviewsScreen|StatusScreen|WhatAppliesScreen)$",
+      "what": "^\"(أعمالي|حالة الالتزام)\" to /(InboxScreen|StatusScreen)$",
+      "why": "The pages of the centre are in the list the row of pages opens, by their groups, with My work and Compliance status among them."
+    },
+    {
+      "page": "^(LegalHistoryScreen|OutsideScreen|WhatAppliesScreen)$",
+      "what": "^\"عبر الحدود\" is ",
+      "why": "In the list of pages each one says under its name what it is for."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^2 \"are due later\" stands under another name",
+      "why": "What is due later has a head of its own in the list with its number."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "\"(On day of every month|On every year|Next on|Last turn on|to be done by asked by)",
+      "why": "Recurring work is a fold with its count: each row says its rhythm and its hour, and opens on the next day, what is to be done, Change and Remove. A task says its last day on opening; at the end of its row stands how far off that is."
+    },
+    {
+      "page": "^InboxScreen$",
+      "what": "^\"خلال 7 أيام البضائع المرتجعة",
+      "why": "A task says how far its day is and the day itself, where the frame of seven days was said on each row."
+    },
+    {
+      "page": "^RisksScreen$",
+      "what": "^0 \"(شمل النظر|تجاوزت موعدها القانوني)|^(غرامات قد تُفرض|شمل النظر # مخاطرة مفتوحة)$",
+      "why": "This entity has nothing on record: the page says so once, and that it does not mean nothing is wrong there, instead of a nought and Not available in each of five figures. With a risk on record all of them stand."
+    },
+    {
+      "page": "^legal/CaseScreen$",
+      "what": ".",
+      "after": "^نوع القضية",
+      "why": "The draft is corrected as before from Correct the draft, and the kind of a case is the first choice of the same form with the same six kinds; on this case the walk pressed Record what happened next, which stands first, and did not come to the form. legal_cases_test holds the case, and case_acts.dart the form."
     }
   ]
 }
