@@ -442,6 +442,7 @@ class SessionScreen extends StatelessWidget {
     page: 'strategy.boardSession',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
 
