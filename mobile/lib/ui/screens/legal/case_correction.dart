@@ -13,7 +13,7 @@ import 'act_sheet.dart';
 import 'case_acts.dart';
 import 'choosing.dart';
 import 'common_asks.dart' show Asking, keptAs;
-import 'form_asks.dart' show bothAsks, placeChoices;
+import 'form_asks.dart' show placeChoices;
 import 'paper_pieces.dart';
 
 /// What the form offers: the places, the authorities of every place, and who can be given a case.
@@ -94,25 +94,21 @@ class CaseCorrection extends StatelessWidget {
       FormAsk.day('hearing_on', strings('legal.case.move.hearingOn'), hint: word('hearingHint')),
       FormAsk.day('action_deadline', strings('legal.case.form.deadline')),
       if (answers['kind'] == 'corrected') ...[
-        if (one['masked'] != true) ...[
-          ...bothAsks(strings, 'title', strings('legal.case.form.title'), required: true),
-          ...bothAsks(
-            strings,
-            'description',
-            strings('legal.case.form.about'),
-            required: true,
-            lines: 3,
-          ),
-          FormAsk.words('counterparty', strings('legal.case.form.counterparty')),
-          FormAsk.words('reference', strings('legal.case.reference')),
-        ],
-        FormAsk.day('filed_on', strings('legal.case.move.filedOn')),
+        if (one['masked'] != true) caseWords(strings).first,
         FormAsk.choice(
           'posture',
           strings('legal.case.side'),
           asking.named(sides, 'legal.risk.casePosture'),
           required: true,
         ),
+        if (one['masked'] != true)
+          FormAsk.words('counterparty', strings('legal.case.form.counterparty')),
+        pickAsk('responsible_user_id', strings('legal.risk.form.responsible'), choices: people),
+        if (one['masked'] != true) ...[
+          ...caseWords(strings).skip(1),
+          FormAsk.words('reference', strings('legal.case.reference')),
+        ],
+        FormAsk.day('filed_on', strings('legal.case.move.filedOn')),
         FormAsk.choice(
           'forum',
           strings('legal.case.form.forum'),
@@ -130,13 +126,14 @@ class CaseCorrection extends StatelessWidget {
           ),
           FormAsk.words('forum_name', strings('legal.case.form.forumName')),
         ],
-        pickAsk('responsible_user_id', strings('legal.risk.form.responsible'), choices: people),
       ],
     ];
 
     return AskSheet(
       title: word('title'),
-      body: word('body'),
+      about: caseName(strings, one),
+      follows: word('body'),
+      folds: caseFolds(strings),
       action: strings('app.save'),
       held: held,
       // An authority of one place is none of another.
