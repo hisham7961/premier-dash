@@ -117,7 +117,8 @@ class _ShortListState extends State<ShortList> {
 
   @override
   Widget build(BuildContext context) {
-    final all = _isWhole || widget.rows.length <= widget.first + 1;
+    final isLong = widget.rows.length > widget.first + 1;
+    final all = _isWhole || !isLong;
 
     return Unfold(
       child: Column(
@@ -131,6 +132,14 @@ class _ShortListState extends State<ShortList> {
               child: WordLink(
                 widget.says ?? Strings.of(context)('statistics.showAll', {'n': widget.rows.length}),
                 onPressed: () => setState(() => _isWhole = true),
+              ),
+            )
+          else if (isLong)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                Strings.of(context)('legal.compliance.showFewer'),
+                onPressed: () => setState(() => _isWhole = false),
               ),
             ),
         ],

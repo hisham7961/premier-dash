@@ -49,6 +49,59 @@
       "page": "^SalesScreen$",
       "what": "^\\*-12-(08|16|24) \"المسار\"$",
       "why": "The line of days says other days at its foot, as many as its width holds, and today. Every day is read under the finger and in the table behind the sign beside the drawing."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\d+ \"[^\"]+\" stands under another name: \"ما الذي يحرّكها\"",
+      "why": "The place of a row in the ranking is the numeral at its head, 1 to 10, under the title of the ranking, which asks what moves the sales; whoever hears the page has it first in the name of the row."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^-?[\\d.]+%? \"[^\"]+\"",
+      "after": "^(التجميع حسب العميل|الترتيب حسب الإيراد \\(حسب أوامر البيع\\))( > |$)",
+      "why": "The picks of the ranking stand in the order of its sentence and its direction is reached first, so the walk had turned it to the lowest first before it asked for products or for the number of orders. The same two questions went out with the direction asc; with the highest first the same rows stand with their figure and their change."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(Vitalis|Crescent|NordMed|Zenith|Orion) [A-Z][^\"]+$",
+      "after": "^(التجميع حسب العميل|الترتيب حسب الإيراد \\(حسب أوامر البيع\\))( > |$)",
+      "why": "Products that lead the ranking when the highest stands first. The walk had pressed the lowest first before it grouped by product, so the other end of the same list of 76 was on the page."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(405 \"HTTP\"|HTTP #)$",
+      "after": "^تصدير( > CSV)?$",
+      "why": "A file that could not be made says in words that the request was not completed and may succeed when tried again. The number of the protocol said nothing to the reader."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "/analytics/query/export sends",
+      "why": "The file is asked for with the length the ranking has on the page. Five rows had been picked in the walk before; the five lengths stand in the sheet of the order under Count, and the walk had left it at ten."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"(الطلبات المؤكدة|متوسط الطلب) [^\"]*كيف يُحتسب هذا الرقم؟",
+      "why": "The box round the figure was one button that read out figure and change together. The figure is read as text now, and the question mark beside it alone opens how it is counted, with the same sheet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"الشركات المعروضة: ",
+      "why": "The companies stand behind their sign in the head, which opens the list of companies with the one shown marked; its name stands on the page under the title."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^[24] \"جديد\"",
+      "why": "New stands beside a product that sold nothing the period before. The walk read the number of orders with the lowest first, where fewer such products stand among the ten."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^the link to /RecordDetailScreen was called \"S\\d+",
+      "why": "The first way to an order is now the one that has waited longest to be invoiced, by the name of its customer and its day, above the list; every order of the list opens the same page from its own row."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^30 \"(Crescent Saline Spray|Orion Nitrile Glove) Sachets\" stands under another name|^76 \"عرض من حسب",
+      "why": "The sentence under the ranking says how many of the 76 stand there, by what and from which end; the walk had the lowest first when it asked for products, so the same sentence says that end. Thirty is part of the name of a product written with its pack."
     }
   ]
 }

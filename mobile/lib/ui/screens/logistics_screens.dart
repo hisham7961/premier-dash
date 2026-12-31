@@ -216,6 +216,7 @@ class _CameInLead extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => lead(null),
+      missedSays: strings('state.error'),
       failed: (context, missed) => lead(null, missed: missed),
       builder: (context, found) => lead(found, isComing: found == null),
     );

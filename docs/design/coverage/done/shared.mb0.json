@@ -294,6 +294,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Missed": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A further answer that failed kept its place empty or took the whole piece down with it; now one line says the rest did not load or that there is no connection, and the press beside it asks for that answer alone."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MoneyText": {
     "rethought": {
       "by": "mb0",

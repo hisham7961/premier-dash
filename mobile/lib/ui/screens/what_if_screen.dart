@@ -373,7 +373,9 @@ class _Answer extends StatelessWidget {
       return [
         Headline(strings('whatIf.resultTitle')),
         const SizedBox(height: Space.two),
-        Again(said, onPressed: onAgain),
+        Text(said, style: context.type.titleMedium),
+        const SizedBox(height: Space.three),
+        Again(strings('app.retry'), onPressed: onAgain),
       ];
     }
 
