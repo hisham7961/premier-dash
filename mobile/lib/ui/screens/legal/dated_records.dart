@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart';
+import '../../kit/mark.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
@@ -20,6 +21,16 @@ import 'paper_pieces.dart';
   {'provenance': 'ai_proposed'} => (words: strings('legal.shared.suggested'), signal: Signal.info),
   _ => (words: strings('legal.shared.stated'), signal: Signal.warning),
 };
+
+/// How far a record can be relied on: the usual, that somebody checked it, belongs into its quiet line, and anything less is
+/// news beside its name.
+({String? quiet, NewsMark? news}) reliedOn(Strings strings, Json record) {
+  final (:words, :signal) = provenanceOf(strings, record);
+
+  return signal == Signal.positive
+      ? (quiet: words, news: null)
+      : (quiet: null, news: NewsMark(words, news: signal == Signal.info ? News.calm : News.watch));
+}
 
 /// "Since 1 January 2025", or the days it began and stopped. Empty where neither is on record.
 String periodOf(BuildContext context, Json record) {

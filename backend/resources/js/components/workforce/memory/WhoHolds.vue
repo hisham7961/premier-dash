@@ -37,6 +37,8 @@ const layers = computed(() => LAYERS.map((one) => ({ ...one, holds: props.counts
 const days = computed(() => props.items.map((one) => one.observed_on).filter(Boolean).sort());
 const last = computed(() => [props.today, days.value.at(-1)].filter(Boolean).sort().at(-1) ?? null);
 
+const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value), formatDate(one.observed_on, locale.value)], locale.value);
+
 /** Each bead on its day, moved no further than keeps it apart from the next one; more than its arch has room for are left to the figure beside it. */
 const beads = computed(() => {
     const [from, to] = [Date.parse(days.value[0]), Date.parse(last.value)];
@@ -52,13 +54,12 @@ const beads = computed(() => {
 
         return its.map((one, i) => {
             const turn = Math.PI * (1 - at[i]);
-            return { one, key, hue, waits: one.state === 'proposed', x: MIDDLE + radius * Math.cos(turn), y: FOOT - radius * Math.sin(turn), r: Math.min(11, gap * room * 0.42) };
+            return { one, key, hue, waits: one.state === 'proposed', says: says(one), x: MIDDLE + radius * Math.cos(turn), y: FOOT - radius * Math.sin(turn), r: Math.min(11, gap * room * 0.42) };
         });
     });
 });
 const inUse = computed(() => beads.value.filter(({ waits }) => !waits).length);
 const told = computed(() => beads.value.find(({ one }) => one.id === near.value)?.one ?? null);
-const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value), formatDate(one.observed_on, locale.value)], locale.value);
 </script>
 
 <template>
@@ -76,7 +77,7 @@ const says = (one) => inOneLine([calledOf(one, t), placeOf(one, t, locale.value)
       </ul>
       <figure class="who__drawn" @mouseleave="near = null">
         <div class="who__arches">
-          <Arches v-model:near="near" :arches="layers" :beads="beads" :chosen="layer" :wide="WIDE" :foot="FOOT" />
+          <Arches v-model:near="near" :label="word('drawn')" :arches="layers" :beads="beads" :chosen="layer" :wide="WIDE" :foot="FOOT" />
           <p class="who__all"><FigureText :value="total" kind="count" /><span>{{ word('inUse') }}</span></p>
         </div>
         <p v-if="days.length > 0" class="who__days" aria-hidden="true"><bdi>{{ isolateFigures(formatDate(days[0], locale)) }}</bdi><bdi>{{ last === today ? t('workforce.cost.limits.today') : formatDate(last, locale) }}</bdi></p>

@@ -63,9 +63,11 @@ const last = computed(() => {
 
     return { ...told, word: t(`workforce.parts.states.turn.${told.key}`), why, isKnown: why === props.toldWhy, day: formatDate(one.slot, locale.value) };
 });
-/** What it became: its work or its project, by name where this reader may know it. */
+/** A way that stands beside how the schedule stands is not given again beside its last time. */
+const waysOfLast = computed(() => (props.schedule.last?.ways ?? []).filter((way) => !(props.schedule.ways ?? []).some((one) => JSON.stringify(one) === JSON.stringify(way))));
+/** What it became: its work or its project, by name where this reader may know it. One that is called as the schedule is shows how it stands and leads there. */
 const became = computed(() => ['order', 'project'].map((of) => ({ of, one: props.schedule.last?.[of] })).filter(({ one }) => one).map(({ of, one }) => (one.title === null
-    ? { of, name: t('workforce.ops.list.closed') } : { of, name: one.title, to: hereOf(one.to), state: one.stage ?? one.state })));
+    ? { of, name: t('workforce.ops.list.closed') } : { of, name: one.title, to: hereOf(one.to), state: one.stage ?? one.state, isCalledSo: Boolean(one.stage ?? one.state) && one.title === name.value })));
 /** What brings it on is here, the rest on its page. */
 const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => ['turn_on', 'go_on', 'pause'].includes(act)) : []));
 </script>
@@ -76,7 +78,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
       <span>{{ isolateFigures(grouped ? whose : rhythmOf(schedule, t, locale)) }}</span>
       <p v-if="stands !== 'on' || schedule.waits" class="turn__whole"><StateMark of="schedule" :state="stands" :why="whyOf(schedule, locale)" /></p>
       <WaysOut :ways="schedule.ways" />
-      <span v-for="one in became" :key="one.of" class="turn__whole turn__became"><OpenableName :to="one.to"><bdi>{{ one.name }}</bdi></OpenableName> <StateMark v-if="one.state" :of="one.of" :state="one.state" /></span>
+      <span v-for="one in became" :key="one.of" class="turn__whole turn__became"><OpenableName :to="one.to"><bdi :class="{ 'sr-only': one.isCalledSo }">{{ one.name }}</bdi><StateMark v-if="one.isCalledSo" :of="one.of" :state="one.state" /></OpenableName> <StateMark v-if="one.state && !one.isCalledSo" :of="one.of" :state="one.state" /></span>
     </template>
     <template #end>
       <dl class="turn__times">
@@ -89,7 +91,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
           <dd v-if="last" :class="{ 'sr-only': lastIsUsual }">
             <span class="turn__came" :class="`is-${last.tone}`"><UiIcon :name="last.icon" :size="15" />{{ last.word }}</span>
             <small v-if="last.why" :class="{ 'sr-only': last.isKnown }">{{ isolateFigures(last.why) }}</small>
-            <WaysOut :ways="schedule.last.ways" />
+            <WaysOut :ways="waysOfLast" />
             <small>{{ isolateFigures(last.day) }}</small>
             <small v-if="schedule.missed_in_a_row > 1" :class="{ 'sr-only': toldTimes === schedule.missed_in_a_row }">{{ isolateFigures(tn('workforce.ops.schedules.missedInARow', schedule.missed_in_a_row)) }}</small>
           </dd>

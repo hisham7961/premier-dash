@@ -20,6 +20,7 @@ import PageComing from '../../../components/layout/PageComing.vue';
 import ScheduleForm from '../../../components/workforce/ops/ScheduleForm.vue';
 import ScheduleRow from '../../../components/workforce/ops/ScheduleRow.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
+import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import ToTurnOn from '../../../components/workforce/ops/ToTurnOn.vue';
 import TablePager from '../../../components/TablePager.vue';
@@ -28,8 +29,11 @@ import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
-import { asWritten, saidIn } from '../../../lib/bilingual.js';
+import { asWritten, comma, saidIn } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../../components/figureText.js';
 import { theUsual } from '../../../lib/sameForAll.js';
+import { toldAs } from '../../../lib/workforce/states.js';
 import { isInAHand } from '../../../composables/useFillsDown.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useScheduleActs } from '../../../composables/useScheduleActs.js';
@@ -64,7 +68,14 @@ const isPhone = isInAHand();
 const usualWhy = computed(() => (isWhole.value && rows.value.length > 1 ? theUsual(rows.value.filter(({ last }) => last?.why).map(({ last }) => asWritten(saidIn(last.why, locale.value)))) : null));
 /** How often in a row all of those missed, where it is the same: told beside the drawing too. */
 const toldTimes = computed(() => (isWhole.value && missed.value.length > 1 && new Set(missed.value.map((one) => one.missed_in_a_row)).size === 1 ? missed.value[0].missed_in_a_row : null));
-const groups = computed(() => ['day', 'workday', 'week', 'month', 'quarter'].map((every) => ({ every, some: rows.value.filter((one) => one.every === every) })).filter(({ some }) => some.length > 0));
+/** What came of the last time, and when that was. What went wrong is no usual thing: it stays with each row. */
+const lastOf = ({ last }) => (last && toldAs('turn', last.came_to).tone !== 'danger' ? JSON.stringify([last.came_to, last.slot]) : null);
+/** Schedules that come as often as each other often had the same last time: it is said once under them, and a row says only another. */
+const groups = computed(() => ['day', 'workday', 'week', 'month', 'quarter'].map((every) => {
+    const some = rows.value.filter((one) => one.every === every), key = some.length < 4 ? null : theUsual(some.map(lastOf));
+
+    return { every, some, key, last: key === null ? null : some.find((one) => lastOf(one) === key).last, isAll: some.every((one) => lastOf(one) === key) };
+}).filter(({ some }) => some.length > 0));
 const lit = ref(null);
 
 const fits = ref(null);
@@ -95,14 +106,15 @@ const { opening } = acts.dialog;
           <template v-if="beside" #beside="{ grips }">
             <MissedTimes v-if="beside === 'missed'" :missed="missed" :grips="grips" />
             <NextOnes v-else-if="beside === 'next'" :schedules="rows" :grips="grips" />
-            <ToTurnOn v-else :proposed="proposed" :opening="opening" :grips="grips" @act="acts.act" />
+            <ToTurnOn v-else :proposed="proposed" :off-days="meta.off_days" :opening="opening" :grips="grips" @act="acts.act" />
           </template>
-          <ToTurnOn v-if="missed.length > 0 && proposed.length > 0" :proposed="proposed" :opening="opening" @act="acts.act" />
+          <ToTurnOn v-if="missed.length > 0 && proposed.length > 0" low :proposed="proposed" :opening="opening" @act="acts.act" />
         </Gripping>
         <FilterBar v-if="isPhone && !filters.state" class="narrow narrow--under"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
         <div class="groups" :class="{ 'groups--two': groups.length > 1 }">
-          <Tile v-for="{ every, some } in groups" :key="every" :wide="12" :title="t(`workforce.ops.form.rhythm.${every}`)">
-            <LineRows><ScheduleRow v-for="one in some" :key="one.id" :schedule="one" grouped offers :told-why="usualWhy" :told-times="toldTimes" :opening="opening" @act="(what) => acts.act(what, one)" @mouseenter="lit = one.id" @mouseleave="lit = null" /></LineRows>
+          <Tile v-for="{ every, some, key, last, isAll } in groups" :key="every" :wide="12" :title="t(`workforce.ops.form.rhythm.${every}`)">
+            <LineRows><ScheduleRow v-for="one in some" :key="one.id" :schedule="one" grouped offers :last-is-usual="key !== null && lastOf(one) === key" :told-why="usualWhy" :told-times="toldTimes" :opening="opening" @act="(what) => acts.act(what, one)" @mouseenter="lit = one.id" @mouseleave="lit = null" /></LineRows>
+            <p v-if="last" class="usual">{{ word('last') }}{{ comma(locale) }}{{ isolateFigures(formatDate(last.slot, locale)) }}. {{ t(`workforce.ops.list.${isAll ? 'eachIs' : 'mostAre'}`) }} <StateMark of="turn" :state="last.came_to" /></p>
           </Tile>
         </div>
         <TablePager v-if="meta && meta.total > meta.per_page" :meta="meta" :per-page-options="[25, 50, 100]" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
@@ -120,6 +132,7 @@ const { opening } = acts.dialog;
 .narrow--under { margin-block-end: var(--space-3); }
 .first { margin-block-end: var(--space-3); }
 .groups { display: grid; gap: var(--space-3); align-items: start; }
+.usual { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .note { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 1360px) {
     .groups--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

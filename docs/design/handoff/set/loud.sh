@@ -10,6 +10,8 @@ key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/[dm][a-z][0-9]' | h
   told=$S/told/$key.$(md5sum < "$note" | cut -c1-8); mkdir -p $S/told
   [ -e "$told" ] || { : > "$told"; echo "FROM THE LEAD (this script is the one way to reach you; it is said once):"; cat "$note"; echo; }
 done
+# Tests that run in an app that is up want no compiler of their own, and so no room for one.
+case "$*" in *near-phone.py*|*"phone.sh "*" tests "*) [ -n "$key" ] && kill -0 "$(cat /tmp/premier-v4/tmp/phone/$key/pid 2>/dev/null)" 2>/dev/null && ROOM=${ROOM:-700};; esac
 # Looking for errors in the app takes some seconds and does not stand behind tests that take minutes: two of it go beside the three.
 case "$*" in "flutter analyze"*|"dart analyze"*) of=grep; most=2;; *) of='grep -v'; most=${LOUD:-3};; esac
 for i in $(seq 1 50); do

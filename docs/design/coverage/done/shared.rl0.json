@@ -8,6 +8,11 @@
     "seen": {
       "by": "rl0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Opened in Record a letter, wide in Arabic and at 390 in English: a search, three papers as rows with their kind, and a press that shows all 31. Which paper is meant is seen without opening a menu, and the act below stays in reach."
     }
   },
   "part:legal/entity/BookDays": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "rl0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "First and last day stand at the end of the row of parts over the checks of a holding with books of its own, and as two equal boxes under it at 390. They belong to the figures under them and take no block."
     }
   },
   "part:legal/letters/ProofFields": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "rl0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "All three ways were pressed in the window of a letter: the file, the paper on file and the receipt with number, issuer and day in one row. The sentence about a kept document is gone where only a receipt is given."
     }
   },
   "tabs:ProofFields.modelValue.from": {
@@ -44,6 +59,11 @@
       "by": "rl0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Three pills over one place, the chosen one filled; each was pressed, and only what belongs to it is drawn under it, while direction, kind and authority stand where they stood. They have one row at 390 as well."
+    }
   }
 }

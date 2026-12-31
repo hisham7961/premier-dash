@@ -500,6 +500,26 @@ class BesideGrip extends StatelessWidget {
   };
 }
 
+/// What stands at the foot of an upper piece beside the head that grips into it: no wider than that foot, and at least as high, so that
+/// nothing over it comes to lie in the corner that is taken out. Without words of its own it keeps the room alone.
+class AboveGrip extends StatelessWidget {
+  const AboveGrip(this.grip, {super.key, this.child});
+
+  final Cuts? grip;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => switch (grip?.bottomEnd) {
+    null => child ?? const SizedBox.shrink(),
+    final notch => Container(
+      constraints: BoxConstraints(minHeight: notch.height - Tile.room.bottom),
+      alignment: AlignmentDirectional.topStart,
+      padding: EdgeInsetsDirectional.only(end: notch.width - Tile.room.right + Space.two),
+      child: child,
+    ),
+  };
+}
+
 class _Hooked extends MultiChildRenderObjectWidget {
   const _Hooked({required this.overlap, required super.children});
 

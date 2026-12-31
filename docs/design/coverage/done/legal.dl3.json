@@ -1763,30 +1763,33 @@
   },
   "web:legal.decision": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What was decided, from when, and is it proven?",
       "leads": "One head: the decision with its kind, the day it takes effect and how it stands; the papers and the decisions near it in the row under it.",
       "why": "The name, the day and the standing were read in three places; one piece holds them, and what the decision changed follows at once. Where the authority has not entered it, its answer is written down where that is said. Each act names the decision, or the answer of the authority, that it is done to."
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.dividend.payment.add": {
         "words": "A payment of a dividend: to whom, on which day, what reached them, the tax held back and the reference of the bank.",
         "looked": "dl3, in the browser at 1440 in English: on the decision that pays a dividend."
       },
-      "dialog:legal.dividend.payment.back": "A payment written down by mistake, named with whom it went to, its day and its amount, is taken back with the reason and stays on record.",
+      "dialog:legal.dividend.payment.back": {
+        "words": "A payment written down by mistake, named with whom it went to, its day and its amount, is taken back with the reason and stays on record.",
+        "looked": "rl0 on 31 December: opened on the dividend for 2025, whose answer was given one payment; the window names the owner and the day it was paid, and asks why."
+      },
       "part:legal/governance/DividendSection": "What was paid of a dividend against what was decided.",
       "part:legal/governance/MeetingSection": "The meeting it was decided at.",
       "part:legal/governance/ProofSection": "What the authority did, with its papers."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "A day in large figures says from when, under the name of the decision; a draft says what it would decide, and an authority that has not answered is asked for on the lime."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The day it was taken is the largest thing on it, with its facts in two columns that fill the piece, and beside it what the record is worth in law before anything may replace or withdraw it. The company stands whole beside the way back in a hand."
     }
   },
   "web:legal.document": {
@@ -1890,15 +1893,15 @@
   },
   "web:legal.entity": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "Who is this company, what runs out first, and what does its record lack?",
       "leads": "What runs out first on a line of days; what the record lacks stands on the signal with its act, and who owns it and who may sign beside.",
       "why": "Each part of the record opens with an answer of its own. Where a tile names the owners, the capital, the directors or the banks, the rows under it add only since when, who checked it and the acts; and every form names the record, the entry or the month it is about."
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:StatementsSection.which": "The three statements of the entries are tabs over one sheet, as before.",
@@ -1919,18 +1922,27 @@
       },
       "dialog:legal.books.complete.expect": "What a month has to hold to count as complete: an entry to an account or a paper of its balance, how often, and from which month.",
       "dialog:legal.books.complete.noLonger": "An expectation of the books ends from a month on, with the reason; what was expected, and how often, is named over it.",
-      "dialog:legal.books.hand.*": "The steps of an entry on its way into the books, each asked once with what follows and under the name and the amount of the entry it is about.",
+      "dialog:legal.books.hand.*": {
+        "words": "The steps of an entry on its way into the books, each asked once with what follows and under the name and the amount of the entry it is about.",
+        "looked": "rl0 on 31 December in English at 1440: on the money of the holding, Approve, Mark as reviewed, Send back, Hand in and Discard were each opened from the row of an entry; each names it with its amount."
+      },
       "dialog:legal.books.add": "A file of entries is added to the books: the file, the period it covers and where it came from.",
       "dialog:legal.books.hand.hand-in": "Handing a prepared entry in for review is asked once; from then on another person looks at it.",
       "dialog:legal.books.close.*": {
         "words": "An entry or a file that never counted is discarded; the question says that a typed draft is deleted and a file stays on record as discarded.",
         "looked": "dl3, in the browser at 1440 in English: discard, on the books of the third company."
       },
-      "dialog:legal.books.complete.*": "Under a month, which the form names: a balance entered from a paper, which has to be in the archive, a note of something missing, and the approval of the month.",
+      "dialog:legal.books.complete.*": {
+        "words": "Under a month, which the form names: a balance entered from a paper, which has to be in the archive, a note of something missing, and the approval of the month.",
+        "looked": "rl0 on 31 December in English at 1440: Enter a balance from a paper and Note something missing were opened under December 2026, which both name."
+      },
       "dialog:legal.books.entry.add": "One entry by hand: its day, its amount, the account it goes to and the one it comes from; what it was for and its paper stand behind one line.",
       "dialog:legal.books.entry.reverse": "An approved entry, named with its day and its amount, is reversed by a second entry, with the day and the reason.",
       "dialog:legal.books.months.quiet": "Somebody says that nothing was booked from one month to another, with the paper that shows it.",
-      "dialog:legal.books.months.takeBack": "The word that nothing was booked in the months named here is taken back with the reason, and they are unknown again.",
+      "dialog:legal.books.months.takeBack": {
+        "words": "The word that nothing was booked in the months named here is taken back with the reason, and they are unknown again.",
+        "looked": "rl0 on 31 December: opened under May 2026, for which the answer was given a word that nothing was booked; the window names the days it covers and asks why."
+      },
       "dialog:legal.owners.transfer.title@OwnershipPart": {
         "words": "Where no decision to transfer a share is on record, the question says that a share changes hands by a decision and offers to write it down.",
         "looked": "dl3, in the browser at 1440 in English: from the ownership of the first company, which has no such decision."
@@ -1989,9 +2001,9 @@
       "part:legal/entity/YearOfMonths": "The year as twelve months, the one that is open marked."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The licence that ends first stands over a line of days, six missing things sit on lime with their act, and each of the seven parts opens on an answer and not on a form."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Opened after its last changes: the licence that runs out on 26 January leads over all days to come, six missing entries are named on lime with the one act that begins them, owners and signatories stand beside. At 390 its kind and number stay on the line of the way back, and Ask about this keeps its own place."
     }
   },
   "web:legal.entity-access": {
@@ -2030,6 +2042,11 @@
     },
     "with": {
       "part:legal/entity/TurningDays": "Each day opens the company as it stood then and lights its mark on the years; what a reader may not see is named by its kind alone."
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Eight bare dates under an empty box became a line of the years with what happened on each day, any other day asked for beside it. On 30 June the company answers with one word, active, over the span of its life, its owners on orchid and who could sign up to how much. Seen for a company with eight days and for one with three, at 390 as well; its box is called by the word for a date in Arabic, and no longer by the one for today."
     }
   },
   "web:legal.entity-file": {

@@ -1298,14 +1298,14 @@ void main() {
     ]);
     _inOrder(page, [
       'What does not agree',
-      '3,000.000',
       'INV/SYN/51',
-      'Not found',
+      '3,000.000',
+      'The other side: not found',
       'Nothing like it was found on the other side.',
-      '1,980.000',
       'INV/SYN/52',
-      '1,890.000',
+      '1,980.000',
       'BILL/SYN/72',
+      '1,890.000',
       'The amounts differ.',
       'One quotes the other’s number',
     ]);
@@ -1419,12 +1419,14 @@ void main() {
     _inOrder(page, [
       'Related parties on the register',
       '1',
-      '1 of them has not been checked against a document.',
       'Second Trading FZ',
-      'Stated, not confirmed',
       'Common ownership',
       'Sold',
       '3,150.000',
+      'Who has not been checked',
+      '1 of them has not been checked against a document.',
+      'Second Trading FZ',
+      'Stated, not confirmed',
     ]);
     expect(
       page.says('No two entities are linked, so each ledger is shown from one side only.'),
@@ -1454,7 +1456,7 @@ void main() {
     );
 
     var page = await _open(tester, _partiesPage, asked('pending'));
-    _inOrder(page, ['First and Second', 'Agree the balances', 'Waiting for approval']);
+    _inOrder(page, ['First and Second', 'Waiting for approval', 'Agree the balances']);
     expect(page.says('Put in force'), isFalse);
 
     page = await _open(tester, _partiesPage, {

@@ -61,6 +61,62 @@
       "page": "legal.risks",
       "what": "^\"a row\" to /legal/risks/\\d+\\?back=",
       "why": "A row is opened by the name of the risk, with the same way back to the register as it was filtered."
+    },
+    {
+      "page": "^legal\\.officer$",
+      "what": "^يحق له # من أصل # في القائمة الأولى|^It may do # of the # things on the first list|^9 \"(يحق له من أصل|It may do of the things)",
+      "why": "The drawing under the hour says it as three figures: how many of these things it does alone, how many it may not do here and how many always take a person."
+    },
+    {
+      "page": "^legal\\.officer$",
+      "what": "^(الجولات|Runs)$|^the column \"(بدأت|كيف انتهت|Started|How it ended)\" of the table \"(الجولات|Runs)\"|\"(بدأت|Started)\" stands under another name",
+      "why": "The only run there was is told by the piece Last run, with its day, its end and what it left; the table of the runs comes with the second one."
+    },
+    {
+      "page": "^legal\\.officer$",
+      "what": "^(متى يعمل|When it works)$",
+      "why": "Where it works for the company the heading leads the page; for one it does not work for, the page says that in its first line instead."
+    },
+    {
+      "page": "^legal\\.officer$",
+      "what": "^(تغيير ما يحق له|يعمل من الآن بصلاحيتك أنت\\.|\"حفظ\" \\(button\\))$",
+      "after": "^تغيير",
+      "why": "The window of Change has its title, the sentence on whose authority it works and Save beside each other at its foot; opened by hand on 31 December in both languages."
+    },
+    {
+      "page": "^legal\\.officer$",
+      "what": "^\"(معرفة القوانين المحفوظة والبحث عمّا ينقصها|متابعة تغيّرات القانون|قراءة نتائج التدقيق|حصر الواجبات والمخاطر|إضافة أعمال إلى قائمة المهام|تجهيز الإقرارات كمسودات|صياغة مسودات العقود والخطابات والردود|اقتراح ما يعالج النقص|متابعة الواجب كلما تقدّم العمل عليه|كم مرة \\*|في أي ساعة \\*)\"",
+      "why": "Each stands once in the list of the page and once as a box in the window of Change; the tour counted the window in one release and not in the other."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^Nothing has been recorded for this entity yet\\. That is not the same as nothing being wrong\\.$",
+      "why": "The two sentences are the head and the line of the window in which nothing is recorded yet, each on its own."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "^\"More filters\" is \"Filters\" now$",
+      "why": "In a hand the one button opens every menu, those that stood in the row as well, so it is called by all of them."
+    },
+    {
+      "page": "^legal\\.workspace$",
+      "what": "^\"(ما موقفها النظامي؟|ما الضرائب المستحقة؟|ما الناقص؟|ما الذي يستدعي الانتباه؟|Where does it stand\\?|What tax is due\\?|What is missing\\?|What should worry me\\?)\" \\(button\\)$",
+      "why": "With the assistant switched off these buttons could not be pressed; each question is the heading over its answer from the record now, and a button again as soon as the assistant is on."
+    },
+    {
+      "page": "^legal\\.workspace$",
+      "what": "^\"(صياغة عقد|اسأل|Draft a contract|Ask)\" \\(button\\)$|^\"(اسأل عن الالتزامات أو الضرائب|Ask about duties, tax, documents)",
+      "why": "The place to write was closed as long as the assistant is off; one line says that and why in its place, and the box with its acts stands there once it is on."
+    },
+    {
+      "page": "^legal\\.workspace$",
+      "what": "^مراجعات المسؤولين$|^يمرّ المختصون على كيان واحد بالترتيب",
+      "why": "Whoever may not ask is led to the reviews, where the heading stands with the count of them and the sentence is the note under the list."
+    },
+    {
+      "page": "^legal\\.entity-day$",
+      "what": "^\"اليوم\" \\((date|day)\\)|\"اليوم\" (stands under another name|is \"التاريخ\" now)",
+      "why": "The box for the day is called التاريخ in Arabic: the word it had before is also the one for today, and it stood over a day long past."
     }
   ],
   "renamed": [

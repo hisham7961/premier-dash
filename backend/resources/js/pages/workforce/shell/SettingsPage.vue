@@ -4,12 +4,12 @@
  * them are turned on. It is read while the center is off, because here is where it is turned on.
  */
 import { computed } from 'vue';
+import DoorMark from '../../../components/marks/DoorMark.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OfficeDoors from '../../../components/workforce/gov/OfficeDoors.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
-import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -97,8 +97,13 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
       <Gripping :wide="8" :reach="150" :rows="[260, 150]" :beside-first="!isOn" :fills="!hasMore">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('offices')" :grips="grips">
-            <p v-if="!isOn" class="waits">{{ word('waits') }}</p>
-            <StateBlock v-if="rows.length === 0" state="empty" depth="line" stays :title="word('none')" />
+            <p v-if="!isOn && rows.length > 0" class="waits">{{ word('waits') }}</p>
+            <!-- No company yet that could have one: the corridor as a plan, and what is missing under it. -->
+            <div v-if="rows.length === 0" class="none">
+              <div class="none__doors" aria-hidden="true"><DoorMark v-for="n in 4" :key="n" state="none" /></div>
+              <p class="none__says">{{ word('none') }}</p>
+              <p v-if="!isOn" class="none__waits">{{ word('waits') }}</p>
+            </div>
             <OfficeDoors v-else :offices="opened.length > 0 ? opened : planned" :label="word('offices')">
               <template #act="{ office }">
                 <UiButton v-if="isOn && office.may.includes('open')" size="sm" variant="primary" :aria-label="calledBy(word('open'), office.called)" @click="openFor(office)">{{ word('open') }}</UiButton>
@@ -141,6 +146,11 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
 .whole { display: flex; flex: 1; flex-direction: column; align-items: start; gap: var(--space-3); }
 .whole p, .waits { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .waits { margin-block-end: var(--space-4); color: var(--text-2); }
+.none { display: grid; gap: var(--space-2); }
+.none__doors { display: grid; grid-template-columns: repeat(4, minmax(0, 156px)); gap: var(--space-5); margin-block-end: var(--space-5); }
+.none p { margin: 0; }
+.none__says { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); text-wrap: balance; }
+.none__waits { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .whole__state { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .whole > :last-child:not(p) { margin-block-start: auto; }
 .links { display: grid; margin: 0; padding: 0; list-style: none; }

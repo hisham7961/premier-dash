@@ -11,6 +11,7 @@ import { answeredGroups, isAnswered } from '../../../lib/legalExpansion.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const props = defineProps({
     /** `data` of a comparison. */
@@ -30,13 +31,14 @@ const cellsOf = (group) => group.rows.flatMap((row) => places.value.map(({ id })
 /*
  * Whether it can be done at all is read first, and so is any part in which a place refuses. The other
  * parts are folded, and each says how much it holds and how many of its answers nobody has given. A comparison
- * that is short is open whole.
+ * that is short is open whole. In a hand the first part is folded as well: how each place answers it stands in the head of the page.
  */
 const SHORT = 8;
 const isShort = computed(() => groups.value.reduce((sum, { rows }) => sum + rows.length, 0) <= SHORT);
+const narrow = useNarrow();
 const turned = ref({});
 const isOpen = (group) => turned.value[group.key]
-    ?? (isShort.value || group === groups.value[0] || cellsOf(group).some((cell) => cell?.for_this_study?.outcome === 'not_permitted'));
+    ?? (isShort.value || (group === groups.value[0] && !narrow.value) || cellsOf(group).some((cell) => cell?.for_this_study?.outcome === 'not_permitted'));
 const turn = (group) => { turned.value = { ...turned.value, [group.key]: !isOpen(group) }; };
 /** A place without an answer in a whole part says so once, beside all of its rows. */
 const isBare = (group, place) => group.rows.length > 1 && group.rows.every((row) => !isAnswered(row.cells[place.id]));

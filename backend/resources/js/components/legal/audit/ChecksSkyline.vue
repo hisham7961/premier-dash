@@ -13,6 +13,8 @@ import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
+    /** It has the width of the page to itself: half as high, or most of the piece is empty over its low end. */
+    low: { type: Boolean, default: false },
     checks: { type: Array, required: true },
     /** How many it found: what is open now, or what one run named. */
     of: { type: Function, required: true },
@@ -51,7 +53,7 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 <template>
   <div class="skyline">
     <!-- The rows under it lead to the same pages by name: these are for the pointer. -->
-    <div class="skyline__columns" aria-hidden="true">
+    <div class="skyline__columns" :class="{ 'skyline__columns--low': low }" aria-hidden="true">
       <component :is="leads(column) ? RouterLink : 'span'" v-for="column in columns" :key="column.check.check" v-bind="leads(column) ? { to: to(column.check), tabindex: -1 } : {}" class="skyline__one" :class="{ 'is-highest': column.high === 1 }" :title="titled(column)"><b v-if="column.said">{{ column.said }}</b><i :class="[`is-${column.is}`, { hatched: column.is === 'notMade' }]" :style="{ blockSize: `max(18px, ${column.high * 100}%)` }" /></component>
     </div>
     <ul class="skyline__key"><li v-for="one in key" :key="one.is"><i :class="[`is-${one.is}`, { hatched: one.is === 'notMade' }]" aria-hidden="true" />{{ t(SAID[one.is]) }} <b>{{ isolateFigures(number(one.n)) }}</b></li></ul>
@@ -76,6 +78,7 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 .skyline__key li { display: flex; align-items: center; gap: var(--space-2); }
 .skyline__key b { font-weight: var(--weight-name); color: var(--text); }
 .skyline__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); }
+@media (min-width: 641px) { .skyline__columns--low { flex-basis: 110px; min-block-size: 110px; } }
 /* The columns are narrower there than their figures: the highest says its own. */
 @media (max-width: 640px) { .skyline__columns { flex-basis: 150px; min-block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
 

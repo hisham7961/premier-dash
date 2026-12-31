@@ -40,6 +40,8 @@ const isOver = (one) => Date.parse(one.at) < Date.now();
 const pressed = ref(null);
 /** The first day with something still to come, until another is pressed. */
 const chosen = computed(() => calendar.value.find(({ day }) => day === pressed.value) ?? calendar.value.find(({ times }) => times.some((one) => !isOver(one))) ?? calendar.value.find(({ times }) => times.length > 0) ?? null);
+/** A day with little to it is told larger, so that its piece is as full as the week beside it. */
+const isFew = computed(() => chosen.value.times.length <= 3);
 </script>
 
 <template>
@@ -68,12 +70,12 @@ const chosen = computed(() => calendar.value.find(({ day }) => day === pressed.v
       <template #beside="{ grips }">
         <Tile hue="sky" :title="chosen.day === today ? t('workforce.ops.day.today') : weekday(chosen.day)" :period="isolateFigures(dateOf(chosen.day))" :grips="grips">
           <p v-if="chosen.times.length === 0" class="told__none">{{ word('none') }}</p>
-          <ol v-else class="told">
+          <ol v-else class="told" :class="{ 'told--few': isFew }">
             <li v-for="{ hour, some } in chosen.hours" :key="hour">
               <time class="num">{{ hour }}</time>
               <ul>
                 <li v-for="one in some" :key="one.schedule">
-                  <WhoFace v-if="one.who" :who="one.who" :size="28" /><i v-else class="told__nobody" aria-hidden="true"><UiIcon name="reports" :size="15" /></i>
+                  <WhoFace v-if="one.who" v-bind="{ who: one.who, size: isFew ? 48 : 28 }" /><i v-else class="told__nobody" aria-hidden="true"><UiIcon name="reports" :size="15" /></i>
                   <p><OpenableName :to="`/workforce/schedules/${one.schedule}`"><bdi>{{ eachItsWay(saidIn(one.names, locale)) }}</bdi></OpenableName> <small><bdi>{{ one.who ? inLocale(one.who, 'name', locale) : word('summary') }}</bdi></small></p>
                 </li>
               </ul>
@@ -114,6 +116,11 @@ const chosen = computed(() => calendar.value.find(({ day }) => day === pressed.v
 .told p { margin: 0; min-inline-size: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .told small { font-size: var(--type-1); font-weight: var(--weight-text); }
 .told__nobody { flex: none; display: grid; place-items: center; inline-size: 28px; block-size: 28px; border: 1px solid currentColor; border-radius: var(--corner-pill); }
+.told--few { gap: var(--space-6); }
+.told--few time { font-size: var(--type-6); }
+.told--few p { font-size: var(--type-3); }
+.told--few small { display: block; }
+.told--few .told__nobody { inline-size: 48px; block-size: 48px; }
 @container ahead (max-width: 619px) {
     .ahead__days { gap: var(--space-1); }
     .ahead__day { align-items: center; min-block-size: 168px; padding: var(--space-2) 0; border-radius: var(--corner-small); text-align: center; }
