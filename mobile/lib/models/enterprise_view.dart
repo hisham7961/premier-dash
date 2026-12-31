@@ -412,7 +412,8 @@ class TableBlock extends ViewBlock {
       ],
       page = _count(raw['page']),
       pages = _count(raw['pages']),
-      all = _count(raw['all']),
+      // A list that has no pages does not say how many there are: those it holds are all of them.
+      all = raw['all'] == null ? _rows(raw, 'rows').length : _count(raw['all']),
       sums = {
         for (final MapEntry(:key, :value) in mapOf(raw['sums']).entries) key: ?figureOf(value),
       } {
