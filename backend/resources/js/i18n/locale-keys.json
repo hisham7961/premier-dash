@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37420,
+    "count": 37422,
     "web_count": 34230,
-    "handset_count": 23282,
+    "handset_count": 23284,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -10749,6 +10749,7 @@
         "legal.case.chain",
         "legal.case.chainAlone",
         "legal.case.chainNote",
+        "legal.case.contest.next",
         "legal.case.contest.save",
         "legal.case.contest.title",
         "legal.case.contestDecision.appeal",
@@ -10812,6 +10813,7 @@
         "legal.case.move.document",
         "legal.case.move.filedOn",
         "legal.case.move.hearingOn",
+        "legal.case.move.next",
         "legal.case.move.save",
         "legal.case.move.stage",
         "legal.case.move.summary",

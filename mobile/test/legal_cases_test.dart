@@ -160,10 +160,7 @@ void main() {
   ) async {
     final page = await _case(tester, oneCase());
 
-    expect(
-      page.reads(['Violation', 'Notice of the late return', 'Decided', '23 Oct 2026']),
-      isTrue,
-    );
+    expect(page.reads(['Violation', 'Notice of the late return', 'Decided, 23 Oct 2026']), isTrue);
     expect(page.reads(['Penalty', 'The return went in late', '4,500.000']), isTrue);
     expect(page.reads(['Objection', 'Objection to the amount']), isTrue);
     expect(page.says('Appeal, This case'), isTrue);

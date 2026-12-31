@@ -360,6 +360,38 @@
       }
     }
   },
+  "phone:legal/CaseScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "By when must this case be answered, or how did it end, and what do we do next?",
+      "leads": "While it runs, how far off its last day is, over the stages it has come through; once decided, the words of the decision",
+      "why": "The step that follows left the bar at the foot and grips into the day on lime; the whole matter is one line of time, whole as far as it is decided and broken where it is open, and the numbers of the case moved out of the black piece into one of their own"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CaseCorrection": {
+        "words": "Moves a day or puts right what is wrong; it stands beside the facts it changes. Its fields wear the shared form of the law",
+        "looked": "Opened by ml0 on the appeal that is lodged, in English and dark"
+      },
+      "phonepart:CasePapers": {
+        "words": "Each paper with why it is privileged and who said so, lifted on its own row; what the mark means is said once beneath",
+        "looked": "Seen by ml0 with the advice of counsel on the claim, and with none on the appeal; its sheet was opened"
+      },
+      "phonepart:CaseFine": "Unchanged since the risk; it follows the decision it was set in, before the course of the matter",
+      "phonepart:CaseStep": {
+        "words": "Lime only where this reader may take the step, and not on a decision that has been contested already: there the act stands with the matter",
+        "looked": "Its sheet was opened by ml0 on the appeal; a reader sees no lime"
+      },
+      "phonepart:WholeMatter": {
+        "words": "Violation, penalty, objection and appeal along one line, each a way to its own page but the one on screen",
+        "looked": "Seen by ml0 from its first and its last step, and as a case that stands alone"
+      }
+    }
+  },
   "phone:legal/CasesScreen": {
     "rethought": {
       "by": "ml0",
