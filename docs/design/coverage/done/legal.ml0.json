@@ -184,6 +184,19 @@
       "phonepart:NarrowedTo": "What the list is narrowed to, and the way back to all of it"
     }
   },
+  "phone:LawSearchScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Does it look for the law by itself, and how much of what a day may take has today taken?",
+      "leads": "On or off in one word, over a bar for each limit of a day with what today has taken of it",
+      "why": "Nine lines of names and numbers were one list; the four that are used up in a day are bars on the black piece with the act to change them, the named sites grip into it, and who named a site and where it begins opens under its line. The other limits are pairs, and the three ways on are rows."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:LegalHistoryScreen": {
     "rethought": {
       "by": "ml0",
