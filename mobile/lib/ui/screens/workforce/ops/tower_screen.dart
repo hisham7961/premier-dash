@@ -440,12 +440,7 @@ class _WrongNow extends StatelessWidget {
                 spacing: Space.two,
                 children: [
                   const Icon(Signs.alert, size: 20),
-                  Expanded(
-                    child: Text(
-                      words,
-                      style: context.type.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                  Expanded(child: Text(words, style: context.type.titleSmall)),
                 ],
               ),
             if (keys.isNotEmpty) CountGrid(keys, counts, tap: tap),

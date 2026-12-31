@@ -579,7 +579,7 @@ class DueWay extends StatelessWidget {
                   alignment: Alignment(where * 2 - 1, -1),
                   child: Text(
                     strings('legal.when.today'),
-                    style: small?.copyWith(color: context.shades.text, fontWeight: FontWeight.w600),
+                    style: small?.copyWith(color: context.shades.text),
                   ),
                 ),
                 if (where < 0.7 && last != today)
@@ -690,7 +690,6 @@ class DayEdge extends StatelessWidget {
                   : weekdayOf(day, strings.locale.languageCode, short: true),
               style: context.type.bodySmall?.copyWith(
                 color: isToday ? context.shades.text : context.shades.text2,
-                fontWeight: isToday ? FontWeight.w600 : null,
               ),
             ),
           ],
