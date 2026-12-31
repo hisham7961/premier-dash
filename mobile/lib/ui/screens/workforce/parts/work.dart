@@ -51,6 +51,7 @@ class OrderRow extends StatelessWidget {
     this.usualStage,
     this.usualWhy,
     this.since,
+    this.end,
     this.children = const [],
   });
 
@@ -69,6 +70,9 @@ class OrderRow extends StatelessWidget {
   /// How long it has been so, in words.
   final String? since;
 
+  /// At the end of the row: what else can be done about it.
+  final Widget? end;
+
   /// What else is said or can be done in it, beneath everything.
   final List<Widget> children;
 
@@ -85,6 +89,7 @@ class OrderRow extends StatelessWidget {
       who: isOwn ? null : who,
       onTap: tap?.call(order['to'] as String?),
       isQuiet: isOver,
+      end: end,
       states: [
         if (order['stage'] != usualStage)
           StateMark(order['of'] == 'task' ? StateOf.task : StateOf.order, order['stage']),

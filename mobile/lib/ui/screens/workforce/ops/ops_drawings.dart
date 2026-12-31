@@ -11,6 +11,7 @@ import '../../../../models/json.dart' show mapOf;
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
+import '../../../widgets/office_time.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart' show signalColor;
 import '../parts/moments.dart' show dayOf;
@@ -405,14 +406,17 @@ class WaitsSince extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final small = context.type.bodySmall?.copyWith(color: context.shades.text3);
+    // The days are those of the office.
+    final clock = OfficeTime.of(context);
+    final first = clock.there(since.first);
     int at(DateTime day) =>
         DateTime(
           day.year,
           day.month,
           day.day,
-        ).difference(DateTime(since.first.year, since.first.month, since.first.day)).inHours ~/
+        ).difference(DateTime.utc(first.year, first.month, first.day)).inHours ~/
         24;
-    final days = at(now.toLocal()) + 1;
+    final days = at(clock.there(now)) + 1;
 
     return LayoutBuilder(
       builder: (context, room) {
@@ -421,7 +425,7 @@ class WaitsSince extends StatelessWidget {
         final columns = (days / perColumn).ceil();
         final heights = List.filled(columns, 0);
         for (final one in since) {
-          heights[(at(one.toLocal()) ~/ perColumn).clamp(0, columns - 1)]++;
+          heights[(at(clock.there(one)) ~/ perColumn).clamp(0, columns - 1)]++;
         }
         final top = heights.reduce((a, b) => a > b ? a : b);
         final each = _each.firstWhere((n) => top / n <= 12, orElse: () => _each.last);

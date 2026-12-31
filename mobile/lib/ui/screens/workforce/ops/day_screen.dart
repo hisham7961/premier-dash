@@ -144,7 +144,7 @@ class _Told extends StatelessWidget {
   final Cuts? grip;
 
   @override
-  Widget build(BuildContext context) => Tile(
+  Widget build(BuildContext page) => Tile(
     rank: Rank.lead,
     grip: grip,
     child: Builder(
@@ -183,8 +183,9 @@ class _Told extends StatelessWidget {
               );
 
         Future<void> choose() async {
+          // From the page and not from the ink it stands on, so that the calendar is as light as the page is.
           final chosen = await pickDay(
-            context,
+            page,
             title: t('which'),
             opensOn: DateTime.parse('${on}T00:00:00Z'),
             first: DateTime.parse('${first}T00:00:00Z'),

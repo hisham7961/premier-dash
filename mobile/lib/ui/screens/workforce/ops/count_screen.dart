@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/office_time.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -353,7 +354,10 @@ class _Counted extends StatelessWidget {
               WaitsSince(
                 days,
                 now: now,
-                starts: dayOf(context, days.first.toIso8601String().substring(0, 10)),
+                starts: dayOf(
+                  context,
+                  OfficeTime.of(context).there(days.first).toIso8601String().substring(0, 10),
+                ),
                 hue: hue(context.hues),
               ),
             Text(
