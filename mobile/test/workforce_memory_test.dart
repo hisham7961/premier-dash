@@ -3,8 +3,10 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/item_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/memory_screen.dart';
@@ -431,7 +433,8 @@ void main() {
   group('common knowledge', () {
     testWidgets('a new version is not sent without its day', (tester) async {
       final screen = await common(tester);
-      await screen.actOnRow('Propose a new version');
+      await screen.tap('Turnover of stock');
+      await screen.tap('Propose a new version');
       await screen.tap('Send for approval');
       // Without its day it is not sent.
       expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
@@ -442,10 +445,89 @@ void main() {
         tester,
         answers: {'POST /workforce/center/public-knowledge/33/decision': _done},
       );
+      await screen.tap('In use');
       await screen.tap('Waiting');
-      await screen.actOnRow('Approve');
+      expect(screen.asked.last.query, containsPair('state', 'proposed'));
+      await screen.tap('Approve');
       await screen.tap('Approve');
       expect(sent(screen, 'POST'), {'agrees': true});
+    });
+
+    testWidgets('what waits stands with all a decision rests on, and is refused there', (
+      tester,
+    ) async {
+      final screen = await common(
+        tester,
+        answers: {'POST /workforce/center/public-knowledge/33/decision': _done},
+      );
+      expect(screen.says('It is to take the place of one in use.'), isTrue);
+      expect(screen.says('Source: Official gazette'), isTrue);
+      await screen.tap('Refuse');
+      expect(screen.says('No office is told it.'), isTrue);
+      await screen.tap('Refuse');
+      expect(sent(screen, 'POST'), {'agrees': false});
+    });
+
+    testWidgets('each list is asked for once when the page opens', (tester) async {
+      final screen = await common(tester);
+      expect(
+        [
+          for (final one in screen.asked)
+            if (one.path == '/workforce/center/public-knowledge') one.query['state'],
+        ],
+        [null, 'proposed'],
+      );
+    });
+
+    testWidgets('a reader who may only read is asked for no answer', (tester) async {
+      final waiting = rowsOf(publicWaiting['data']).single;
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': (Asked asked) => asked.query['state'] == 'proposed'
+              ? {
+                  ...publicWaiting,
+                  'data': [
+                    {...waiting, 'title': 'Rest at noon', 'may': <String>[]},
+                  ],
+                }
+              : publicKnowledge,
+        },
+      );
+      expect(screen.says('Approve'), isFalse);
+      await screen.tap('Rest at noon');
+      expect(screen.says('It is to take the place of one in use.'), isTrue);
+      expect(screen.says('Approve'), isFalse);
+    });
+
+    testWidgets('nothing common yet leaves every other list in reach', (tester) async {
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': {
+            'data': const <Object>[],
+            'meta': {...mapOf(publicKnowledge['meta']), 'total': 0},
+          },
+        },
+      );
+      expect(screen.lines.where((line) => line.startsWith('Nothing is common yet.')), isNotEmpty);
+      await screen.tap('In use');
+      await screen.tap('Withdrawn');
+      expect(screen.says('Nothing was withdrawn.'), isTrue);
+      expect(screen.asked.last.query, containsPair('state', 'withdrawn'));
+    });
+
+    testWidgets('what is in use stands where what waits could not be read', (tester) async {
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': (Asked asked) => asked.query['state'] == 'proposed'
+              ? throw http.ClientException('No connection')
+              : publicKnowledge,
+        },
+      );
+      expect(screen.says('Turnover of stock'), isTrue);
+      expect(screen.says('Try again'), isTrue);
     });
 
     testWidgets('tells that its last day is over', (tester) async {

@@ -215,7 +215,8 @@ class _SubjectState extends State<_Subject> {
                       MediaQuery.withClampedTextScaling(
                         maxScaleFactor: 1.25,
                         child: Text(
-                          isolated(formats.date(since)),
+                          // Alone in its line it is not set apart: at this size the sign for that moves it off the edge.
+                          formats.date(since),
                           // The day of a long month stays in one line.
                           style:
                               (formats.date(since).length > 12 ? FigureSize.high : FigureSize.lead)
@@ -262,14 +263,18 @@ class _SubjectState extends State<_Subject> {
     );
   }
 
-  /// A bead on the first day of each version up to today, a ring on one that is still to begin. Null where fewer than two
-  /// days are known.
+  /// A bead on the first day of each version that came into force, a ring on one that is still to begin. One being written
+  /// whose day has passed never began, and has neither. Null where fewer than two days are known.
   Widget? _days(Strings strings) {
     final formats = formatsOf(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final starts = [for (final one in _versions) ?DateTime.tryParse('${one['effective_from']}')]
-      ..sort();
+    final starts = [
+      for (final one in _versions)
+        if (DateTime.tryParse('${one['effective_from']}') case final day?
+            when day.isAfter(today) || const {'active', 'superseded'}.contains(one['status']))
+          day,
+    ]..sort();
     if (starts.isEmpty) return null;
     final from = starts.first;
     final to = starts.last.isAfter(today) ? starts.last : today;

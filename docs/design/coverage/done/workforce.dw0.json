@@ -233,35 +233,31 @@
       "on": "2026-12-31",
       "question": "What waits for my word, from which center, and what do I decide first?",
       "leads": "How many wait for this reader on ink, a dot for each by the center it comes from; the oldest of them grips in on lime with Decide",
-      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request with its state, so each stands once."
+      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request. That the days are those of the oldest is written once over them, so a center keeps one line in a hand."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "web:workforce.approvals.one": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What exactly do I say yes to",
+      "leads": "What is asked, line by line, with the answer beside it on lime",
+      "why": "The acts stand beside what is asked and say what a yes brings about. A long list of permissions is read down two columns in a hand too, so the answer comes sooner; for a lesson the facts of the request stand under the answer and what came of it is a plain piece; what a first version costs stands with the rest of the request."
     },
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "62 wait, 41 of them for the legal center as a dot each, the oldest on lime with Decide; the list goes on with the other 57, and All requests turns it into 200 with their states, named so."
-    }
-  },
-  "web:workforce.approvals.one": {
-    "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "What exactly do I say yes to",
-      "leads": "What is asked, line by line, with the answer beside it on lime",
-      "why": "The acts stand beside what is asked and say what a yes brings about; the limits stand under them and no longer below the page"
-    },
-    "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again with 401: what exactly is asked and for whom on ink, what a yes brings about on lime right over Approve and Refuse, the limits under it; no name is said twice."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the words of what is asked and not by a figure; the first figure is that of the lesson under them"
+      }
+    ]
   },
   "web:workforce.ask": {
     "rethought": {
@@ -813,20 +809,15 @@
   },
   "web:workforce.tower": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Is anything wrong in the office, and what is being worked on right now?",
       "leads": "The open work on its way through the office, a disc a piece of work at the station where it stands, with the faces of whoever has it there; what waits for the reader grips into it on lime.",
-      "why": "Before, eleven tiles gave eleven counts of equal weight. Now one drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days."
+      "why": "Eleven tiles gave eleven counts of equal weight. One drawing says where the work stands and who has it, what is wrong is one coral block, and the next times stand along their days. In a hand the discs stand under the name and the faces at the end of the same line, so the way is a third shorter and nothing moves when the faces come."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "39 open over eight stations, a disc a piece, with the faces that hold them; the release before had three columns of words. Coral says what is wrong, lime what I decide. As a colleague with nothing waiting the coral takes the lime's place."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.tower.count": {

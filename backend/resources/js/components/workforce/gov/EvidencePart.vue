@@ -2,6 +2,7 @@
 /*
  * What a request rests on. For a version its test, for work what it read and what it made so far, for
  * permissions what they are for. Where nothing was tested or nothing is there yet, that is what is said.
+ * A lesson is told in full under it, so here stands what is known of the request itself, with the way to the lesson.
  */
 import { computed } from 'vue';
 import FactList from '../../legal/FactList.vue';
@@ -15,7 +16,11 @@ import { namesOf, sentenceOf } from '../../../lib/workforce/gov.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ request: { type: Object, required: true } });
+const props = defineProps({
+    request: { type: Object, required: true },
+    /** What is known of the request, where the piece says that in place of evidence told elsewhere on the page. */
+    told: { type: Array, default: null },
+});
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.gov.evidence.${key}`, values);
@@ -59,8 +64,9 @@ const way = computed(() => (about.value?.kind === 'work' ? { to: `/workforce/wor
 </script>
 
 <template>
-  <WorkforceRegion v-if="about" :title="word('title')">
+  <WorkforceRegion v-if="about" :title="told ? t('workforce.gov.approval.facts') : word('title')">
     <div class="rests">
+      <FactList v-if="told" :facts="told" />
       <FactList v-if="facts.length > 0" :facts="facts" />
       <p v-if="about.kind === 'work' && Number(about.limits?.money) > 0" class="rests__money"><span>{{ word('atMost') }}</span> <MoneyText :value="about.limits.money" :currency="about.limits.currency" /></p>
       <div v-if="missing.length > 0" class="rests__missing"><p>{{ word('missing') }}</p><ul><li v-for="one in missing" :key="one">{{ isolateFigures(one) }}</li></ul></div>

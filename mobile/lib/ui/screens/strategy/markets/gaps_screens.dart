@@ -11,12 +11,15 @@ import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
+import '../know/brands_drawn.dart' show leading;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show EvidenceList;
+import '../parts/words.dart' show PartsBelow;
+import 'gaps_drawn.dart';
 import 'market_desk.dart';
 import 'markets_screens.dart' show typed;
 
@@ -34,7 +37,7 @@ class GapsScreen extends StatelessWidget {
     page: 'strategy.gaps',
     auth: auth,
     filters: filters,
-    parts: (context, desk) => [ProseText(desk.t('gaps.subtitle')), _Gaps(desk, start: start)],
+    parts: (context, desk) => [_Gaps(desk, start: start)],
   );
 }
 
@@ -75,55 +78,62 @@ class _GapsState extends State<_Gaps> {
   Widget build(BuildContext context) {
     final desk = _desk;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (desk.mayJudge) ActBar(firm: false, first: _enter(desk)),
-        CenterList(
-          title: desk.t('gaps.title'),
-          search: desk.t('gaps.search'),
-          start: widget.start,
-          filters: [
-            if (_markets.isNotEmpty) FormAsk.choice('of', desk.t('form.market'), _markets),
-            FormAsk.choice('state', desk.t('entries.state'), desk.options('gap_states')),
-            FormAsk.choice('kind', desk.t('form.gapKind'), desk.options('gap_kinds')),
-            if (desk.offersWith(widget.start['offer']) case final offers when offers.isNotEmpty)
-              FormAsk.choice('offer', desk.t('form.offer'), offers),
-          ],
-          ask: _ask,
-          none: (_, {required isNarrowed}) =>
-              nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('gaps.none')),
-          notes: (answer) => [
-            desk.t('gaps.note'),
-            if (mapOf(answer['meta'])['withheld'] == true)
-              desk.strings('strategy.parts.region.withheld'),
-          ],
-          row: (one) => _row(context, desk, one),
-        ),
+    return CenterList(
+      title: '',
+      search: desk.t('gaps.search'),
+      start: widget.start,
+      filters: [
+        if (_markets.isNotEmpty) FormAsk.choice('of', desk.t('form.market'), _markets),
+        FormAsk.choice('state', desk.t('entries.state'), desk.options('gap_states')),
+        FormAsk.choice('kind', desk.t('form.gapKind'), desk.options('gap_kinds')),
+        if (desk.offersWith(widget.start['offer']) case final offers when offers.isNotEmpty)
+          FormAsk.choice('offer', desk.t('form.offer'), offers),
       ],
+      ask: _ask,
+      counted: (_, total) => desk.many('market.gaps', total),
+      none: (_, {required isNarrowed}) =>
+          nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('gaps.none')),
+      act: desk.mayJudge ? ActBar(firm: false, first: _enter(desk)) : null,
+      firstStep: (_) => desk.mayJudge ? ActBar(first: _enter(desk)) : const SizedBox.shrink(),
+      notes: (answer) => [
+        desk.t('gaps.note'),
+        if (mapOf(answer['meta'])['withheld'] == true)
+          desk.strings('strategy.parts.region.withheld'),
+      ],
+      row: (one) => GapRow(one, desk: desk, said: const {}),
+      leads: (context, rows, about) => _pieces(
+        context,
+        rows,
+        about.line(),
+        isWhole: about.meta['total'] == rows.length,
+        narrow: (kind) => about.narrow({...about.filters, 'kind': kind}),
+      ),
     );
   }
 
-  Widget _row(BuildContext context, MarketDesk desk, Json one) {
-    String first(String side) =>
-        sentencesOf(desk.strings, one[side]).firstOrNull ?? desk.t('gap.${side}Unknown');
+  /// Every kind of gap in its lane leads, and the first nobody has judged waits beside it. Under the one line of the list
+  /// the gaps stand by their kind, which says once what all of them share.
+  Widget _pieces(
+    BuildContext context,
+    List<Json> rows,
+    Widget line, {
+    required bool isWhole,
+    required void Function(String kind) narrow,
+  }) {
+    final desk = _desk;
+    final kinds = gapsByKind(rows);
+    final waiting = rows.where((one) => wordOf(one['state']) == 'suggested').firstOrNull;
 
-    return RowTile(
-      title: isolated(gapName(desk, one)),
-      chips: [desk.state(one['state'])],
-      lines: [
-        desk.formats.facts([
-          desk.label(one['kind']),
-          if (one['market'] != null) desk.name(one['market']),
-        ]),
-        desk.says(desk.t('gap.asked'), first('asked')),
-        // What speaks against it stands in the list as well, as large as what speaks for it.
-        desk.says(desk.t('gap.against'), first('against')),
-        desk.says(desk.t('gaps.lastSeen'), desk.day(one['last_seen_on'])),
-      ],
-      onTap: desk.tap(context, '/strategy/gaps?gap=${one['id']}'),
-    );
+    return PartsBelow(spacing: Space.two, [
+      if (rows.isNotEmpty)
+        leading(
+          context,
+          (grip) => GapLanes(kinds, desk: desk, isWhole: isWhole, onKind: narrow, grip: grip),
+          waiting == null ? null : (grip) => FirstGap(waiting, desk: desk, grip: grip),
+        ),
+      line,
+      for (final some in kinds.values) GapsOfKind(some, desk: desk),
+    ]);
   }
 
   PageAct _enter(MarketDesk desk) => askingAct(
@@ -173,9 +183,6 @@ class _GapsState extends State<_Gaps> {
     },
   );
 }
-
-String gapName(MarketDesk desk, Json one) =>
-    inLanguage(desk.strings, one['subject'], one['subject_ar']) ?? '';
 
 class GapScreen extends StatelessWidget {
   const GapScreen({super.key, required this.auth, required this.filters, required this.id});
