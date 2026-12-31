@@ -39,7 +39,7 @@ const isKnown = computed(() => props.step.amount?.value != null);
 </template>
 
 <style scoped>
-.step { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(9rem, auto); gap: var(--space-1) var(--space-5); align-items: start; min-width: 0; }
+.step { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) minmax(13.5rem, auto); gap: var(--space-1) var(--space-5); align-items: start; min-width: 0; }
 .step p { margin: 0; }
 .step__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text); }
 .step__name span { font-weight: var(--weight-text); color: var(--text-2); }

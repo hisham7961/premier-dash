@@ -224,6 +224,8 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 }
 /* On a phone the words lead and the drawing lies over the outline, whole, and as high as there is room. */
 @media (max-width: 899px) {
+    /* It stands in place of a whole page and brings the edges the body of a page would have given it. */
+    :is(.shell__content, .center__page) > .stateblock { margin: var(--space-2) var(--space-4) 0; }
     .stateblock.state--whole { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) 'shape' minmax(72px, 0.9fr) / minmax(0, 1fr); gap: 0; padding: var(--space-6) var(--space-5) 0; }
     .stateblock.state--opens { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) / minmax(0, 1fr); padding-block-end: var(--space-4); }
     .state--whole > .state__over { inset-block-start: var(--space-3); inset-inline-start: var(--space-5); font-size: var(--type-1); }

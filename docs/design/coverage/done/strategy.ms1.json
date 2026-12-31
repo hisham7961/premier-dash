@@ -10,6 +10,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "One large door with what the last visit found beside it, for a page that reads and for one that is gone; there the reading again grips in on lime. Whose it is became one sentence, ten facts one fold. An address that is not there says so."
     }
   },
   "phone:AssetsScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Three of six could be opened, and six doors show which: ajar in teal, crossed in coral. The first closed one is read again from the lime under them; names and search words have no door and stay in the list."
     }
   },
   "phone:BrandScreen": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Our role in large words with the country as an outline where nothing proves it, then the role by country open with its missing proof, and seven products of which five are in sight. On the tablet the two lists stand beside each other."
     }
   },
   "phone:CoverageScreen": {
@@ -165,6 +180,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "What is asked stands large with its country and day; what was really paid lies under a rule on the same black piece and says when it is not linked to the books. Twelve facts of once a year are one fold."
     }
   },
   "phone:ReadPageScreen": {
@@ -178,6 +198,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The name the page gives itself over a course from the first reading to the last visit, both days written at their ends; the technical state that opened it before lies in the two folds."
     }
   },
   "phone:ResearchRunScreen": {
@@ -218,7 +243,12 @@
       "by": "ms1",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The chosen answer, its three steps and a line of days for chosen, done and looked at, each with what was said that day; the day to look again stands once, on lime, over both answers. The sheet for carrying it out names what it is about."
+    }
   },
   "phone:RivalChangesScreen": {
     "rethought": {
@@ -246,7 +276,12 @@
       "by": "ms1",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The distance to our price is the largest thing on it. A price that never moved is told in one sentence now, without three equal columns, and so the question whether it is the same as ours reaches the first window on lime."
+    }
   },
   "phone:RivalScreen": {
     "rethought": {
@@ -260,7 +295,12 @@
       "by": "ms1",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "What they did last leads in a sentence with two price bars, their prices hang from our line below it, and six tabs of before are six folds with counts. One nobody saw change says so in one line. The comparison is led to from one place since this look."
+    }
   },
   "phone:RivalsScreen": {
     "rethought": {
@@ -283,6 +323,24 @@
         "words": "The number a competitor has in the drawing, before their row",
         "looked": "ms1 drew the list of competitors and looked at the first four rows"
       }
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The nearest competitor stands by name and score over a half ring of numbered balls round us; the last price they moved grips in on lime with both prices drawn, and the list begins under it. Read in both languages, dark, at 360 with large letters and on the tablet."
+    }
+  },
+  "phone:WatchedScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What is this thing now, what was it before, and are we still looking at it?",
+      "leads": "What the last visit read, large, with every step the amount took between our visits and hatched from the last visit to now",
+      "why": "The head card, the pairs of now and before, the changes and the twelve facts were five boxes one under the other; now the value with its steps leads, when we look grips into it with the one act on lime, one product takes one line, and how it is followed is folded with its rhythm said"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phone:WatchlistScreen": {
@@ -324,6 +382,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Five of seven visits succeeded, over stones on their days. The days between the first and the last are kept now, so the gap of four days is seen and the drawing fills its piece. What the site wants of us grips in on amber."
     }
   },
   "phone:strategy/fetch/SourcesScreen": {
@@ -395,6 +458,11 @@
         "words": "Eighteen months that were and those to come on forty points of height, left to right in Arabic as well",
         "looked": "ms1 saw it under the shut company in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Two companies as two violet vessels on one measure, the pressed one ringed and read out in full below; nine chips and a grey box of names gave way to two picks. At 360 with large letters the names wrap and nothing is cut."
     }
   },
   "phone:strategy/know/BrandsScreen": {
@@ -408,6 +476,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Seventeen products as rings in the hue of our role, empty because no paper proves one; amber says that in a single sentence now. Among the products the first that was found is asked on lime with both answers and how many more wait."
     }
   },
   "phone:strategy/know/VersionScreen": {
@@ -439,6 +512,11 @@
       "phonesheet:strategy.phone.rivals.price": "List price or price of an offer, chosen with one press",
       "phonesheet:phone.choose": "Offers and competitors are chosen from the line over the lead",
       "phonesheet:differences": "What limits a comparison and what merely differs, read over the offer it is about"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "All pairs hang from one line for our price, the farthest under ours in large figures; what nobody checked is paler and says it. The second part opens with the one pair that waits for a yes."
     }
   },
   "phonepart:AssetLead": {
@@ -450,17 +528,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
-    }
-  },
-  "phonepart:AtStart": {
-    "rethought": {
-      "by": "ms1",
-      "on": "2026-12-31",
-      "why": "A way on stands where the reader begins instead of in the middle of its piece"
     },
-    "seen": {
-      "by": "ms1",
-      "on": "2026-12-31"
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The door is as high as the words of the last visit beside it, and the address breaks at its slashes instead of inside a word."
     }
   },
   "phonepart:Barred": {
@@ -489,7 +561,18 @@
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
-      "why": "The first find nobody has answered stands on lime with its reasons and both answers, instead of a chip in the fourth line of a row; whoever may only read sees it on a quiet ground without them"
+      "why": "The best find nobody has answered stands on lime with all that speaks for it and against it, weak and trial included, and one act that opens its page; Confirm and Refuse stand on that page alone, where a disagreement is known"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:CannotBeSeen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first thing nobody can open stands beside the count of what is seen, with what became of the last try and Look now; a reader who may only look sees it in coral with the way to its page"
     },
     "seen": {
       "by": "ms1",
@@ -501,6 +584,22 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Prices that moved, day after day, hanging or standing as far as they moved, told by the finger"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Nine moves from November to December: fallen prices hang in coral, risen ones stand in teal, the pressed one is bright and its sentence stands over the drawing."
+    }
+  },
+  "phonepart:DaysOver": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first day and now stand once over or under all lanes of a page, from the left in both languages, so that no row repeats its scale"
     },
     "seen": {
       "by": "ms1",
@@ -527,6 +626,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Six doors in one row on the tablet, four and two on the phone, three by three with large letters, each with its name under it in two lines."
     }
   },
   "phonepart:EffectFigures": {
@@ -560,6 +664,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Do we sell this, with the category, the code and why it was found, and yes and no equally wide under the thumb; forty-nine more are counted under it."
     }
   },
   "phonepart:FitField": {
@@ -578,6 +687,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The reasons were a paragraph under the score and are lines with a plus or a minus, so that both sides are seen without reading"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FoundByFit": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Every find is a ball on the line from what does not fit to what fits altogether, and its fill is what was said to it; the strength that is chosen below lights its own and lets the others step back"
     },
     "seen": {
       "by": "ms1",
@@ -604,6 +724,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The words of the distance come before the bar, large for the first pair of a page and small for those after it."
     }
   },
   "phonepart:KnownFor": {
@@ -670,6 +795,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Stands only where the place cannot be opened; says before the press that no password is ever needed, and has the one lime act of the record."
     }
   },
   "phonepart:Moves": {
@@ -681,6 +811,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Columns under and over one line with only the first and the last day written; it is not turned round in Arabic."
     }
   },
   "phonepart:NearUs": {
@@ -692,6 +827,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "A half ring with us at its foot; the numbers in the balls are the same that stand before the names in the list, and the nearest is the brightest."
     }
   },
   "phonepart:PageCourse": {
@@ -703,6 +843,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "A teal bar from the first knot to an open ring at our last visit, running from left to right in Arabic as well, with both days written under its ends."
     }
   },
   "phonepart:PairLane": {
@@ -714,6 +859,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Ours is the white line in the middle; coral runs out before it when they are cheaper, teal behind it when dearer, and both amounts stand under it for the same measure."
     }
   },
   "phonepart:PartsDrawn": {
@@ -769,6 +919,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The price now over the price before, each bar with its kind written in it and its amount outside; it keeps its contrast on black and on lime."
     }
   },
   "phonepart:PricesBesideOurs": {
@@ -780,6 +935,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Two of their products on one scale under one name, each leading to its item, and the way to the whole comparison as the last line."
     }
   },
   "phonepart:ProfileVersions": {
@@ -802,6 +962,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Belonging, evidence and history as three rows with their counts, the same on a brand, a product and a place."
     }
   },
   "phonepart:RivalPrice": {
@@ -848,6 +1013,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SeenSteps": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A price that is looked at now and then moves in steps, so it is drawn as steps on the days of our visits; after the last visit nothing is known, and that is hatched; a finger names the day and the price"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:SentWords": {
     "rethought": {
       "by": "ms1",
@@ -868,6 +1044,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "The first closed place with its day and one press to read it again; the two others are rows that lead to their record, all on the one lime of the page."
     }
   },
   "phonepart:StandLines": {
@@ -903,6 +1084,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StoodMarks": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A mark for each thing on a list, from what is worst on, shows a list with gaps before it is opened, where three counts in a sentence stood"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:VerdictMark": {
     "rethought": {
       "by": "ms1",
@@ -919,6 +1111,22 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "A stone for each visit, piled on its day, low and grey where nothing was asked; empty days are a bare line, and the day under the finger is told in words. Seen with one day and with six."
+    }
+  },
+  "phonepart:WatchedLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The value now stands at the size of a lead over its own steps; what else the page says of the same product stands with it, and every other product has one line with its price at the end"
     },
     "seen": {
       "by": "ms1",
@@ -969,6 +1177,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:WhenWeLook": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "How it stands, the last and the next visit, why it is suggested and what may be done were spread over a chip, two boxes and a row of facts; they are one piece, lime where this reader can act and in the hue of the standing where they can not"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WhoseItIs": {
     "rethought": {
       "by": "ms1",
@@ -978,6 +1197,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "One sentence in the words of the company that also says that nothing else shows it yet, in place of three labels."
     }
   },
   "phonepart:WordsItMayUse": {
@@ -1000,6 +1224,11 @@
     "seen": {
       "by": "ms1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms1",
+      "on": "2026-12-31",
+      "words": "Both names, what speaks for the pair and how sure it is, with the likely answer as the dark button; one that was settled says who did it and when."
     }
   },
   "phonesheet:makeTitle": {

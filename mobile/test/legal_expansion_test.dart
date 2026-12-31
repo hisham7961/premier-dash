@@ -1002,9 +1002,12 @@ void main() {
   testWidgets('an answer says why, what it rests on and where it was read', (tester) async {
     final page = await _opened(tester, subject: 'foreign_ownership');
 
-    expect(page.reads(['Above the limit', 'The intended 100% is above the 49% limit.']), isTrue);
     expect(
-      page.reads(['What was found', 'Up to 49% without a licence for more.', 'Read in']),
+      page.reads(['Kuwait', 'Above the limit', 'The intended 100% is above the 49% limit.']),
+      isTrue,
+    );
+    expect(
+      page.reads(['What was found', 'Kuwait', 'Up to 49% without a licence for more.', 'Read in']),
       isTrue,
     );
     expect(page.says('Example schedule, page 4'), isTrue);
@@ -1030,11 +1033,14 @@ void main() {
       page.reads([
         '1,900.00',
         'No exchange rate is on file for 24 Aug 2026, so it is shown as quoted.',
-        'Closing through an agent.',
         'Not checked by an expert',
       ]),
       isTrue,
     );
+    expect(page.reads(['What was found', 'Dubai', 'Closing through an agent.']), isTrue);
+    // A place nobody looked into is named with the reason, and handed over to whoever may write it down.
+    expect(page.reads(['Kuwait', 'Nobody has looked this up']), isTrue);
+    expect(page.reads(['What to find out first', 'Kuwait', 'Record what was found']), isTrue);
     expect(page.says('A long generic sentence.'), isFalse);
   });
 
@@ -1048,6 +1054,68 @@ void main() {
       page.says('One more requirement concerns markets this study does not name: Iran.'),
       isTrue,
     );
+  });
+
+  testWidgets('the way out is told step by step and in days, and a risk with how bad it is', (
+    tester,
+  ) async {
+    final comparison = _comparison()['data'] as Map<String, dynamic>;
+    final subjects = comparison['dimensions'] as List<dynamic>;
+    final page = await _opened(
+      tester,
+      subject: 'dissolution',
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            for (final one in subjects)
+              if ((one as Map<String, dynamic>)['dimension'] != 'dissolution')
+                one
+              else
+                _row(
+                  'dissolution',
+                  'cost',
+                  'money',
+                  _found('dissolution', 'The register strikes it off.', {
+                    'steps': [
+                      {
+                        'label': 'Appoint a liquidator',
+                        'label_ar': 'تعيين مصفٍّ',
+                        'days': 10,
+                        'as_of': '2026-08-24',
+                        'cost': money('350.000'),
+                      },
+                      {
+                        'label': 'Notice to the creditors',
+                        'label_ar': 'إخطار الدائنين',
+                        'days': null,
+                        'as_of': '2026-08-24',
+                        'cost': unavailable('not_yet_measured'),
+                      },
+                    ],
+                    'breakdown': {'total': unavailable('not_yet_measured'), 'items': <Json>[]},
+                    'risks': [
+                      {
+                        'severity': 'critical',
+                        'category_label': 'Licensing',
+                        'category_label_ar': 'الترخيص',
+                        'statement': 'Selling before the permit.',
+                        'statement_ar': 'البيع قبل التصريح.',
+                        'source_locator': 'Example guide, page 43',
+                      },
+                    ],
+                  }),
+                  _cell('dissolution'),
+                ),
+          ],
+        }),
+      },
+    );
+
+    expect(page.reads(['1', 'Appoint a liquidator', '350.000']), isTrue);
+    expect(page.says('10 days, read on 24 Aug 2026'), isTrue);
+    expect(page.reads(['2', 'Notice to the creditors', 'Cost not known']), isTrue);
+    expect(page.reads(['Critical', 'Licensing', 'Selling before the permit.']), isTrue);
+    expect(page.says('Example guide, page 43'), isTrue);
   });
 
   // ─── What was found ───
@@ -1126,6 +1194,7 @@ void main() {
     await page.tap('Banking');
     await page.enter('What was found, in English', 'A resident manager is asked for.');
     await page.enter('What was found, in Arabic', 'يُطلب مدير مقيم.');
+    await page.tap('What can be added later');
     await page.tap('Add an assumption');
     await page.enter('It assumes that, in English', 'One owner.');
     await page.enter('It assumes that, in Arabic', 'مالك واحد.');
@@ -1183,7 +1252,7 @@ void main() {
       },
     );
     expect(
-      page.reads(['Assumes', 'No licence for more.', 'Read in', 'Example schedule, page 4']),
+      page.reads(['Assumes: No licence for more.', 'Read in: Example schedule, page 4']),
       isTrue,
     );
     expect(

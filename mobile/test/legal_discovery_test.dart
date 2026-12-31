@@ -192,4 +192,58 @@ void main() {
     expect(page.driftingFigures(), isEmpty);
     expect(clippedIn(tester, find.byType(DiscoveryScreen)), isEmpty);
   });
+
+  testWidgets(
+    'for one company, what no rule knows is said once for all the duties that wait for it',
+    (tester) async {
+      Json duty(int id, String title, String answer, {List<Json> missing = const []}) => {
+        'id': id,
+        'title': {'en': title, 'ar': title},
+        'topic': {'key': 'employment'},
+        'place': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
+        'period_key': '2026',
+        'due_on': answer == 'yes' ? '2026-12-30' : null,
+        'answer': answer,
+        'because': {'en': 'Why $title.', 'ar': 'Why $title.'},
+        'missing': missing,
+        'rules': const <Json>[],
+      };
+      const staff = {
+        'called': {'en': 'Number of employees', 'ar': 'عدد الموظفين'},
+        'why': {'en': 'Nobody has recorded this.', 'ar': 'لم يسجله أحد.'},
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.discovery,
+        page: (auth, filters) => WhatAppliesScreen(auth: auth, filters: filters),
+        answers: {
+          '/legal/discovery/1': {
+            'data': {
+              'company': {..._first, 'is_planned': false},
+              'today': '2026-12-31',
+              'counts': _counts(yes: 1, unknown: 2),
+              'topics': const <Json>[],
+              'pass': null,
+              'not_worked_out': const <Json>[],
+              'unspoken': const {'places': <Json>[]},
+              'rows': [
+                duty(1, 'File the return', 'yes'),
+                duty(2, 'Report the staff', 'unknown', missing: const [staff]),
+                duty(3, 'Insure the staff', 'unknown', missing: const [staff]),
+              ],
+            },
+            'meta': const {'total': 3, 'current_page': 1, 'last_page': 1},
+          },
+        },
+      );
+      final name = page.lines.where((line) => line.contains('mployees')).toList();
+      expect(name, hasLength(1), reason: 'two duties wait for the same thing');
+      expect(page.says('Why File the return.'), isFalse);
+      expect(page.says('Kuwait, 2026, no date'), isTrue);
+
+      await page.tap('File the return');
+      expect(page.says('Why File the return.'), isTrue);
+      expect(page.lines, contains(en('legal.applies.toDuty')));
+    },
+  );
 }

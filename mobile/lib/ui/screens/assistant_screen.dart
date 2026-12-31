@@ -1132,10 +1132,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Future<void> _manage() async {
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final strings = Strings.of(context);
+    await openSheet<void>(
+      context,
+      title: strings('assistant.filesTitle'),
+      about: strings('assistant.filesHint', {'n': '${_limits.perQuestion}'}),
+      fits: true,
       builder: (sheet) => StatefulBuilder(
         builder: (_, redraw) => AttachmentSheet(
           files: _files,
