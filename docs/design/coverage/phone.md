@@ -874,7 +874,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:DuePick._other` | picker | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 
-## Enterprise center (V7) (62 lines, 21 surfaces within them)
+## Enterprise center (V7) (62 lines, 23 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -936,7 +936,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:enterprise/ties/CasesScreen` | screen | screens/enterprise/ties/cases_screen.dart | empty |
 | ····· | `phone:MoneyScreen` | screen | screens/enterprise/ties/money_screen.dart | empty |
 | | `phoneform:money_screen` | form | in it | |
-| ····· | `phone:TolerancesScreen` | screen | screens/enterprise/ties/tolerances_screen.dart | waiting |
+| r···· | `phone:TolerancesScreen` | screen | screens/enterprise/ties/tolerances_screen.dart | empty, waiting |
+| | `phonepart:Gates`*, `phonepart:OneOrTwo`* | part | in it | |
 | ····· | `phone:WayScreen` | screen | screens/enterprise/ties/way_screen.dart | empty |
 | ····· | `phone:AlertScreen` | screen | screens/enterprise/tower/alert_screen.dart |  |
 | ····· | `phone:enterprise/tower/RequestScreen` | screen | screens/enterprise/tower/request_screen.dart, not reached: no address and no press led to it | empty, waiting |
