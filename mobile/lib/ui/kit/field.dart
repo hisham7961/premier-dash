@@ -109,6 +109,21 @@ class _FindFieldState extends State<FindField> {
   }
 }
 
+/// How much room is left in a field that has an end, once four fifths of it are written: nobody is stopped within a word without
+/// being told. It is given to the field as its `buildCounter`.
+Widget? roomLeft(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => maxLength == null || currentLength * 5 < maxLength * 4
+    ? null
+    : Text(
+        MaterialLocalizations.of(context)
+            .remainingTextFieldCharacterCount(maxLength - currentLength),
+        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+      );
+
 /// A field with its name above it and what it asks beneath. The name stays where it is while the person writes.
 class NamedField extends StatelessWidget {
   const NamedField(

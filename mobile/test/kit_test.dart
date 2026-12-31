@@ -548,6 +548,28 @@ void main() {
     expect(find.text('Companies'), findsNothing);
   });
 
+  testWidgets('a field that has an end says how much room is left once little of it is', (
+    tester,
+  ) async {
+    for (final (locale, left) in const [
+      ('en', '19 characters remaining'),
+      ('ar', '19 حرفًا متبقيًا'),
+    ]) {
+      await tester.show(
+        host(
+          const NamedField('Name', child: TextField(maxLength: 120, buildCounter: roomLeft)),
+          locale: locale,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'a' * 95);
+      await tester.pump();
+      expect(find.byType(Text), findsOneWidget, reason: 'its name alone, while there is room');
+      await tester.enterText(find.byType(TextField), 'a' * 101);
+      await tester.pump();
+      expect(find.text(left), findsOneWidget);
+    }
+  });
+
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
     (tester) async {
@@ -614,6 +636,23 @@ void main() {
       expect(tester.getSize(find.byType(Wrap)).width, tester.getSize(find.text('Begin')).width);
     },
   );
+
+  testWidgets('a step without a day of its own is its words alone, and says that it is to come', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        const TimeLine([
+          Happening('3 October 2026', 'Opened'),
+          Happening('', 'Answered'),
+          Happening('', 'Decided', isNotYet: true),
+        ]),
+      ),
+    );
+
+    final said = [for (final one in tester.widgetList<Text>(find.byType(Text))) one.data];
+    expect(said, ['3 October 2026', 'Opened', 'Answered', 'لم يحدث بعد', 'Decided']);
+  });
 
   testWidgets('a quiet act beside the cut corner is words that begin where the text begins', (
     tester,

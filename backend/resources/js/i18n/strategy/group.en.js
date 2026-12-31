@@ -76,7 +76,7 @@ export default {
         subtitle: 'The same days for every company, each in the currency of its own books.', caption: 'Figures side by side',
         days: 'Days', spans: { year: 'Last twelve whole months', quarter: 'Last three whole months', month: 'Last whole month', own: 'Other days' }, from: 'From', to: 'To', show: 'Show',
         did: 'How they did', figures: { ledger_revenue: 'Revenue', net_profit: 'Profit', net_margin: 'Profit of each 100 in revenue', cash: 'Cash', receivables: 'Owed to them', payables: 'Owed by them' },
-        marginNote: 'Each company\'s own. There is none of all together.', was: 'was', beforeDays: 'Compared with {days}.',
+        marginNote: 'Each company\'s own. There is none of all together.', was: 'was', forEach: 'For each of them:', chooseDays: 'Choose other days', beforeDays: 'Compared with {days}.',
         ahead: 'What they expect', aheadNote: 'Each company\'s own past carried on. It does not know what you plan.', figure: 'Figure', howFar: 'How far', months: { one: 'One month', other: '{n} months' },
         expect: 'About {amount} in {month}', expectBetween: 'About {amount} in {month}, most likely between {low} and {high}', until: 'Known up to {day}', notAhead: 'Its past does not carry far enough yet.',
         doubted: { one: 'One of the months it rests on is itself an estimate: {basis}', other: '{n} of the months it rests on are themselves estimates: {basis}' },

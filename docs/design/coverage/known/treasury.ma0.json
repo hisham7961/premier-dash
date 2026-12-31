@@ -82,6 +82,11 @@
       "page": "^CashFlowScreen$",
       "what": "^\\d{4}-\\d\\d-\\d\\d \"يتحقق في\"|^\"خطّط لمبلغ\"",
       "why": "The figures of thirty days change under the sheet they are chosen in, where the walk does not read them: the page says the day of its lowest cash for days as for weeks, and planning an amount stands on it once whatever is chosen."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "\"(?:من إلى|تحت الصفر|From to|Under nought|Below zero)\" stands under another name: \"(?:السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)\"$",
+      "why": "Where the plan goes by days, each day has the name of its weekday beside it, and that is the nearest word to it."
     }
   ]
 }
