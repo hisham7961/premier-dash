@@ -249,6 +249,9 @@ class _Business extends StatelessWidget {
   Widget _does(BuildContext context, Json scope, List<Json> rows, Cuts? grip) {
     final strings = Strings.of(context);
     final onlyShown = rowsOf(mapOf(scope['dashboard'])['only_on_the_dashboard']);
+    final nothing = strings('legal.industries.bringsNothing');
+    // What most of them agree on is said once over them, and a row speaks where it differs.
+    final isUsual = rows.where((one) => whatItBrings(strings, one) == nothing).length > 2;
 
     return Tile(
       grip: grip,
@@ -262,7 +265,12 @@ class _Business extends StatelessWidget {
             ),
             if (rows.isEmpty)
               ProseText(strings(viewed ? 'legal.view.nothing' : 'legal.industries.doesNothing')),
-            for (final one in rows) _activity(context, one),
+            if (isUsual)
+              ProseText(
+                strings('legal.governance.unlessSaid', {'state': nothing}),
+                style: context.type.bodySmall,
+              ),
+            for (final one in rows) _activity(context, one, unsaid: isUsual ? nothing : null),
             if (onlyShown.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: Space.two),
@@ -283,9 +291,10 @@ class _Business extends StatelessWidget {
     );
   }
 
-  /// One activity: how it stands, unless that is [isSaid] over it, and what it brings.
-  Widget _activity(BuildContext context, Json one, {bool isSaid = false}) {
+  /// One activity: how it stands, unless that is [isSaid] over it, and what it brings, unless that is [unsaid].
+  Widget _activity(BuildContext context, Json one, {bool isSaid = false, String? unsaid}) {
     final strings = Strings.of(context);
+    final brings = whatItBrings(strings, one);
     final standing = strings('legal.industries.standing.${one['standing']}');
     final news = switch (activitySignal(one['standing'])) {
       Signal.warning => News.watch,
@@ -294,7 +303,7 @@ class _Business extends StatelessWidget {
 
     return EntryRow(
       name: isolated(labelled(strings, one)),
-      about: whatItBrings(strings, one),
+      about: brings == unsaid ? null : brings,
       state: isSaid ? null : NewsMark(standing, news: news),
       goesOn: true,
       onTap: () => openAndReturn(
