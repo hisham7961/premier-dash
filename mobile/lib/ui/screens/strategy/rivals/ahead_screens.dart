@@ -33,7 +33,6 @@ import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import '../parts/statement.dart';
-import '../../workforce/academy/led_list.dart' show LedPair;
 import '../strategy_page.dart';
 import 'rival_words.dart';
 import 'rivals_ahead.dart';
@@ -265,20 +264,19 @@ class OutlookList extends StatelessWidget {
               _kind(context, kind, some, isTold: rival == null && kind == AheadLead.toldOf(rows)),
           ]);
           if (rival != null) return list;
+          Widget watch(Cuts? grip) => WatchFirst(
+            first!,
+            act: _Watch(first, reader: reader, isLed: true),
+            grip: grip,
+          );
 
           return Sides.led([
             if (first == null)
               lead(null)
+            else if (Gripping.isFor(context))
+              Gripping(above: lead, below: watch)
             else
-              LedPair(
-                isBeside: true,
-                above: lead,
-                below: (grip) => WatchFirst(
-                  first,
-                  act: _Watch(first, reader: reader, isLed: true),
-                  grip: grip,
-                ),
-              ),
+              PartsBelow(spacing: Space.two, [lead(null), watch(null)]),
             list,
           ]);
         },
