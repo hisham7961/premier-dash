@@ -3,6 +3,7 @@
  * What the reader asked of everybody who works for them, on threads that run out from the reader: each wish as its sentence, where it holds, when it was
  * said, and its two acts. Where nothing was said yet the threads end open.
  */
+import OpenThreads from '../../marks/OpenThreads.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import WhoFace from '../shared/WhoFace.vue';
@@ -16,6 +17,8 @@ defineProps({
     wishes: { type: Array, required: true },
     /** How many are kept, and how many there is room for: `{ n, most, says }`. */
     room: { type: Object, default: null },
+    /** How many kinds nothing was said of: so many threads end open. */
+    unsaid: { type: Number, default: 0 },
     grips: { type: Object, default: () => ({}) },
 });
 const emit = defineEmits(['change', 'remove']);
@@ -29,6 +32,7 @@ const auth = useAuthStore();
     <p v-if="room && room.n >= room.most" class="kept__full">{{ isolateFigures(room.says) }}</p>
     <div class="kept">
       <WhoFace class="kept__me" :who="{ being: 'human', name: auth.user?.name ?? '' }" :size="72" />
+      <OpenThreads v-if="wishes.length === 0 && unsaid > 0" class="kept__threads" :n="unsaid" hue="orchid" />
       <div v-if="wishes.length === 0" class="kept__none">
         <p>{{ word('none') }}</p>
         <slot />
@@ -52,7 +56,10 @@ const auth = useAuthStore();
 </template>
 
 <style scoped>
-.kept { container: kept / inline-size; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; flex: 1 1 auto; }
+.kept__threads { position: absolute; inset-block: 80px 0; inset-inline-start: 36px; inline-size: calc(100% - 36px + var(--space-5)); block-size: calc(100% - 80px); }
+/* Stacked, the piece is as low as its words and has no room to draw in. */
+.gripping:not(.is-gripping) .kept__threads { display: none; }
+.kept { position: relative; container: kept / inline-size; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; flex: 1 1 auto; }
 .kept p { margin: 0; overflow-wrap: anywhere; }
 .kept__me { grid-area: 1 / 1; position: relative; z-index: 1; }
 /* The rows lie under the face too, so that a thread can run down from it; what is over the first of them is cut off. */
@@ -67,7 +74,7 @@ const auth = useAuthStore();
 .kept .is-few .kept__text { font-size: var(--type-5); }
 .kept__where { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block-start: var(--space-1) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .kept__acts { grid-column: 3; grid-row: 1 / span 3; display: flex; gap: var(--space-1); align-self: center; margin-inline-start: var(--space-4); }
-.kept__none { grid-column: 2; display: grid; gap: var(--space-4); justify-items: start; margin-inline-start: var(--space-5); }
+.kept__none { position: relative; grid-column: 2; display: grid; gap: var(--space-4); justify-items: start; margin-inline-start: var(--space-5); }
 .kept__none p { max-inline-size: 40ch; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .kept__full { margin: 0 0 var(--space-5); font-size: var(--type-2); line-height: var(--leading-body); color: var(--amber-ink); }
 .kept__room { display: flex; align-items: center; gap: var(--space-4); margin: 0; font-size: var(--type-1); color: var(--text-2); }
