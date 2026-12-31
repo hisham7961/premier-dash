@@ -1660,20 +1660,15 @@
   },
   "web:strategy.guard": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Is anybody watching, is one of them behind, and where do I begin?",
       "leads": "The count of what is open, and a lane for each guardian from its last look over now to its next, with a dot for each thing it found",
-      "why": "The table of guardians became lanes on one scale of time; late is said once; fourteen links became one incident on lime with what follows from it behind a count; those that are off stand together and data that are all up to date are one sentence"
+      "why": "The table of guardians became lanes on one scale of time; late is said once; fourteen links became one incident on lime with what follows from it behind a count; those that are off stand together and data that are all up to date are one sentence. What a guardian is for stands beside its lane and what is told of it, so that a row is as high as its words and the data beside the lanes fill their block."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "The 66 open add up now lane by lane, with the two the supplier guardian left behind standing at its name among those that are off. Seen as somebody who may read the strategy alone: 29 of them, the other 37 told as held back, no lime, and a lane without any says nothing that you may see. Server failure, 1920 and 390 as well."
+      "by": "rs0",
+      "on": "2026-12-31"
     }
   },
   "web:strategy.guardian": {
