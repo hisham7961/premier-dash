@@ -78,8 +78,9 @@ class _ModelsScreenState extends State<ModelsScreen> {
       mostDays: meta['most_days'],
       grip: grip,
     );
-    if (MediaQuery.sizeOf(context).width >= Sides.window)
+    if (MediaQuery.sizeOf(context).width >= Sides.window) {
       return Sides([lead(null), Aside(told(null))]);
+    }
 
     return Gripping.isFor(context)
         ? Gripping(above: lead, below: told)

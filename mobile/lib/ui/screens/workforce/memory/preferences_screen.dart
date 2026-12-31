@@ -9,8 +9,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
@@ -20,6 +20,7 @@ import '../studio/step_asks.dart' show ownWords;
 import '../workforce_page.dart';
 import 'memory_acts.dart' show among;
 import 'memory_words.dart';
+import 'wishes.dart';
 
 const _everywhere = 'everywhere';
 
@@ -52,6 +53,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.preferences',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -59,7 +61,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       final mine = PreferencesRepository(subject.desk);
 
       return [
-        QuietLine(memorySay(Strings.of(context), 'preferences.subtitle')),
         AsyncSection<Json>(
           load: mine.all,
           rows: 5,
@@ -77,63 +78,76 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     final (all, meta) = (rowsOf(answer['data']), mapOf(answer['meta']));
     final most = (meta['at_most'] as num? ?? 0).toInt();
     final isFull = all.length >= most;
-    final oneOf = listOf(meta['one_of']);
+    final (kinds, oneOf) = (listOf(meta['kinds']), listOf(meta['one_of']));
     String? nameOf(Object? id) =>
         ownWords(strings, _offices.where((one) => one['id'] == id).firstOrNull);
-    bool isOver(Json one) =>
-        oneOf.contains(one['kind']) &&
-        all.any((other) => other['office_id'] == null && other['kind'] == one['kind']);
+    // By what they are about, in the order of the server; what holds everywhere before the word for one office.
+    final ordered = [
+      for (final kind in {...kinds, ...all.map((one) => one['kind'])})
+        for (final isEverywhere in const [true, false])
+          ...all.where((one) => one['kind'] == kind && (one['office_id'] == null) == isEverywhere),
+    ];
+    final unsaid = [...kinds.where((kind) => !all.any((one) => one['kind'] == kind))];
+    // Where something was said of each, those that may be said several times.
+    final toSay = unsaid.isEmpty ? [...kinds.where((one) => !oneOf.contains(one))] : unsaid;
+
+    Widget lead(Cuts? grip) => WishesKept(
+      [
+        for (final one in ordered)
+          (
+            one: one,
+            text: _textOf(strings, one),
+            where: switch ((one['office_id'], nameOf(one['office_id']))) {
+              (null, _) => word('everywhere'),
+              (_, final name?) => word('of', {'office': isolated(name)}),
+              _ => word('closed'),
+            },
+            isFirst:
+                one['office_id'] != null &&
+                oneOf.contains(one['kind']) &&
+                all.any((other) => other['office_id'] == null && other['kind'] == one['kind']),
+            change: one['office_id'] == null || nameOf(one['office_id']) != null
+                ? _say(strings, mine, meta, of: one)
+                : null,
+            remove: _drop(strings, mine, one),
+          ),
+      ],
+      reader: widget.auth.user?.name ?? '',
+      room: (all.length, most),
+      unsaid: unsaid.length,
+      grip: grip,
+    );
+    Widget open(Cuts? grip) => WishesOpen(
+      toSay,
+      isUnsaid: unsaid.isNotEmpty,
+      onSay: (kind) => _say(strings, mine, meta, about: kind).form!(context),
+      grip: grip,
+    );
+    final hasMore = !isFull && toSay.isNotEmpty;
 
     return SaysItsActs(
       _foot,
       acts: [if (!isFull) _say(strings, mine, meta)],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (all.isEmpty) StateBlock(state: LoadState.empty, title: word('none')),
-          // What holds everywhere first, then office by office.
-          for (final office in {null, ...all.map((one) => one['office_id'])})
-            if ([...all.where((one) => one['office_id'] == office)] case final these
-                when these.isNotEmpty)
-              RowsCard(
-                title: switch ((office, nameOf(office))) {
-                  (null, _) => word('everywhere'),
-                  (_, final name?) => word('of', {'office': isolated(name)}),
-                  _ => word('closed'),
-                },
-                note: office != null && these.any(isOver) ? word('more') : null,
-                rows: [
-                  for (final one in these)
-                    RowTile(
-                      title: word('kinds.${one['kind']}'),
-                      acts: [
-                        if (office == null || nameOf(office) != null)
-                          _say(strings, mine, meta, of: one),
-                        _drop(strings, mine, one),
-                      ],
-                      children: [
-                        ProseText(
-                          one['kind'] == 'language'
-                              ? memorySay(strings, 'preview.languages.${one['text']}')
-                              : isolated('${one['text']}'),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-          if (all.isNotEmpty)
-            QuietLine(
-              isFull
-                  ? word('full', {'most': most})
-                  : word('count', {'n': all.length, 'most': most}),
+      child: !hasMore
+          ? lead(null)
+          : MediaQuery.sizeOf(context).width >= Sides.window
+          ? Sides([lead(null), Aside(open(null))])
+          : Gripping.isFor(context)
+          ? Gripping(above: lead, below: open)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [lead(null), open(null)],
             ),
-        ],
-      ),
     );
   }
 
-  PageAct _say(Strings strings, PreferencesRepository mine, Json meta, {Json? of}) {
+  String _textOf(Strings strings, Json one) => one['kind'] == 'language'
+      ? memorySay(strings, 'preview.languages.${one['text']}')
+      : '${one['text']}';
+
+  /// Something new is said, of the kind it is [about] where that was pressed, or [of] one that was said.
+  PageAct _say(Strings strings, PreferencesRepository mine, Json meta, {Json? of, Object? about}) {
     String word(String key) => memorySay(strings, 'preferences.$key');
     final isLanguage = of?['kind'] == 'language';
     final oneOf = listOf(meta['one_of']);
@@ -144,7 +158,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       about: of?['id'],
       action: word('save'),
       held: {
-        'kind': of?['kind'],
+        'kind': of?['kind'] ?? about,
         'office': '${of?['office_id'] ?? _everywhere}',
         isLanguage ? 'language' : 'text': of?['text'],
       },
@@ -198,9 +212,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     return askAct(
       word('remove'),
       title: word('removeTitle'),
-      record: one['kind'] == 'language'
-          ? memorySay(strings, 'preview.languages.${one['text']}')
-          : isolated('${one['text']}'),
+      record: [
+        word('kinds.${one['kind']}'),
+        isolated(_textOf(strings, one)),
+      ].join(strings.isArabic ? '، ' : ', '),
       body: word('removeBody'),
       danger: true,
       asks: () async =>
