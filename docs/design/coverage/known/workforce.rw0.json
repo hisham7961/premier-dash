@@ -110,6 +110,16 @@
       "page": "^workforce\\.results\\.item$",
       "what": "^82921 \"(القيمة|Value)\"",
       "why": "Operating expenses, with and without depreciation, come to the same amount in this result and stood both in the table of its figures; the first is the figure that leads the result now, the second keeps its line under its own name, read on result 28 in both releases"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^\"(رنا|وفاء)\" to /workforce/employees/(19|25)\\?|^\"عرض المراجعة\" to /workforce/quality/reviews/25\\?|^\"كيف يشتري هؤلاء العملاء\" to /workforce/work/11\\?|^GET /workforce/offices/1/figures/d(19|25)\\?|^29 \"عرض الكل\"",
+      "why": "Pressed by hand on the ground floor: Rana and Wafaa each open in the panel beside the plan, Rana with her review 25, her finished work 11 and Show all (29), and both ask the server for their figures; the tour pressed others in this one window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^مديرة المالية$",
+      "why": "The title of Huda stands under her name in the list of the management view, read there by hand; the plan names who sits in a room and how they stand"
     }
   ],
   "faults": [
@@ -118,6 +128,12 @@
       "kind": "language",
       "what": "Practice (Olive|Laurel) Soap",
       "why": "The registered names of two products of the practice company the server invents for the exercise; it writes them in one language alone, and no page may turn a name into another"
+    },
+    {
+      "page": "^workforce\\.academyEmployee$",
+      "kind": "language",
+      "what": "Practice soap for harbour hotels",
+      "why": "The title of a paper the server invents for the practice company, written in English alone; no page may turn a title into another"
     }
   ]
 }
