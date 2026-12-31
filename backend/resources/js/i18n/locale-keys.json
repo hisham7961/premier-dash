@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37538,
-    "web_count": 34257,
+    "count": 37540,
+    "web_count": 34259,
     "handset_count": 23602,
     "keys": [
         "abc.bandCount",
@@ -35928,7 +35928,9 @@
         "workforce.quality.pages.rules",
         "workforce.quality.performance.allWhole",
         "workforce.quality.performance.counted",
+        "workforce.quality.performance.countedSays",
         "workforce.quality.performance.days",
+        "workforce.quality.performance.fellShort",
         "workforce.quality.performance.fewer",
         "workforce.quality.performance.free",
         "workforce.quality.performance.how",

@@ -591,22 +591,18 @@
   },
   "web:workforce.performance": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Whose work did not come out as it should have, and in what?",
-      "leads": "One table on ink of everybody by every measure they share, each cell as full as its share, so that what is not whole is the bright one",
-      "why": "Twenty-three blocks of eight figures each became one table with a column a measure; the tasks that lie with each left it for a piece of their own, those of whom nothing was counted are faces in one row, what cannot be said is folded by name, and the days are chosen in the bar."
+      "leads": "Each employee whose work fell short with only the measures that are not whole, as large counts over broad bars, and everybody with nothing short as a face under them",
+      "why": "The answer was seven bright cells among two hundred dim ones on a page of 2,170 px; now those seven stand alone on ink beside what lies on each table, and the table of every measure is folded under them for whoever looks something up. The page is 1,360 px. In a hand every name keeps only what fell short, as it was."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [],
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "Held against 23 blocks of eight figures in the release before: in the table the eye stops at five bright cells and two amber ones among some two hundred dim ones. At 390 each name has only the bars that fell short, or Nothing fell short, and the last 90 days are chosen at the end of the row of its two pages, under them at 360"
-    }
+    "with": {}
   },
   "web:workforce.performance.item": {
     "rethought": {

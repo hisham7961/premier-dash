@@ -14,6 +14,10 @@ What stands:
 - `shared/OrderRow`: a reason that says what the state says (`SAID_BY_STATE`, by the key the server sends) is only heard; a new pair is added there and nowhere else. The page of the work says it always.
 - `work.item`: parts that are also waited for stand once (`awaited`); nobody began, or a run without a step, is a line in the lead; with nothing hanging on it the trail takes the wide column.
 - `mine`: kinds with nothing are named in one line at the foot, each still to be pressed. `employee`: portrait 320 and the state large.
+- `performance`: on a desk `quality/FellShort` leads, each employee with only the measures that are not whole and the others as faces under them; the whole table is folded under it (`MeasuresOfAll`, before those of whom nothing was counted: a test reads that order). In a hand the list with every employee leads as before. `asCell` (`lib/workforce/quality.js`) says how one measure is drawn, for both.
+- `performance.item`: what there is none of is one paragraph under the facts.
+- `exercises`: question and answer face to face, the act in the bar (in a hand at the end of the list while a draft waits), what has to be known one piece. `feedback`: the result stands on the orchid piece, the four things a remark can become are pressed on the lime and open the answer with that chosen.
+- `settings`: two doors a row in a hand (`gov/OfficeDoors`). `costs.lines`, `costs.budgets` and the dialogs approve and set a budget were looked at and stand unchanged.
 
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
@@ -21,4 +25,4 @@ What is left:
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
 - RUN 53032712794 (31 December): quality.item, results.item, approvals, people, skills, as they stand now. Nobody has worked through its words.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
-- Looked at on a sheet at 1440 in the dark and not changed in this round: settings, performance, performance.item, costs.lines, costs.budgets, feedback, exercises. Not begun: what the frame takes at 390, and the pages named in the hand-in.
+- Not begun: what the frame takes at 390, and the pages named in the hand-in.
