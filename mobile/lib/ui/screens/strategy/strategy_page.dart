@@ -207,6 +207,7 @@ class _StrategyPageState extends State<StrategyPage> {
             load: _companies,
             rows: 4,
             panel: true,
+            isFrame: true,
             builder: _within,
           ),
   );

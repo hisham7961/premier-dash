@@ -20,7 +20,7 @@ const columns = computed(() => [
 ]);
 const figures = computed(() => props.result.figures.map((one, at) => ({ ...one, id: `${one.part}-${one.key}-${at}` })));
 /** Without the columns nobody knows a row of, whose reason stands over the table, and those that repeat the currency of its amounts. */
-const tables = computed(() => props.result.tables.map((table) => tableOf(table, locale.value, props.result.unknown ?? [])));
+const tables = computed(() => props.result.tables.map((table) => tableOf(table, locale.value, props.result.unknown ?? [], word('estimated'))));
 </script>
 
 <template>

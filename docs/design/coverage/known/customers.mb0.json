@@ -88,6 +88,41 @@
       "what": "^\"كل الفواتير المسجّلة\" is \"الفواتير\" now$|^\"Every invoice on file\" \\(button\\)$",
       "after": "^folded$",
       "why": "Every invoice on file is what the products are read over when they open, and says so as the choice that stands. The other one, the chosen period, is the one that can be pressed."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"(Orion Wellness Hawalli|Cedarline Trading FZ-LLC)[^\"]* 0 طلب",
+      "why": "The same row opens the same customer: who has no order reads no orders, what is owed stands after it, and nothing owed is not said."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^0 \"مفقودون\" stands under another name",
+      "why": "The segments without anybody are named once in a line at the foot of the drawing, nobody in: new, potential loyal, lost, instead of a row with two noughts each."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^POST /analytics/query$|^GET /customers/payment-behaviour\\?",
+      "why": "These two are asked by the page of the money that the walk came from, not by the customers; it still asks for both, the second in the piece of those who pay late."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^GET /customers\\?.*view=(active|with_orders), by a press$",
+      "why": "The same question goes out from the pick of the customers: its sheet holds all seven views with what each leaves out, and the walk pressed every one of them there."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^GET /customers/1:\\d+\\?.*by a press$",
+      "why": "The walk opened a customer out of the segments here as well, the first of the segment that may be lost instead of the first of the best: the same page of a customer."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^(31|60) \"يوماً\"$",
+      "why": "Of the ages of a debt only those that hold something stand under the bar; an age with nought in it is not listed. A reader sees more than 90 days here and no 31 to 60."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^(1 \"وحدة غير معروفة\"|30 \"Medora Antigen Kit Sachets\")$",
+      "why": "How much of a product was bought stands in its row under Products, and that its unit is not known is said once for all of them; the two are still told, once instead of twice."
     }
   ]
 }

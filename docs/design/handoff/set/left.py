@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # left.py [FILE|PART…] [--page=PATTERN] [--all] : what whole.md names and nobody has given a reason for, said once for all windows it is missing in.
-# FILE is a whole.md; PART a folder under /tmp/premier-v4/tmp/design/away/found; nothing: every part there. --all does not shorten long groups.
+# FILE is a whole.md; PART a folder under /tmp/premier-v4/tmp/design/away/found; nothing: every part there. --all does not shorten long groups. --words reads what the first window alone said.
 # What lies under one heading, or came after one press, stands together: such a group usually wants one reason or one mend.
 import collections, os, re, sys
-A = '/tmp/premier-v4/tmp/design/away/found'
+A = '/tmp/premier-v4/tmp/design/%s/found' % ('words' if '--words' in sys.argv else 'away')
 flags = [a for a in sys.argv[1:] if a.startswith('--')]; names = [a for a in sys.argv[1:] if not a.startswith('--')]
 page = next((re.compile(a[7:]) for a in flags if a.startswith('--page=')), None); whole = '--all' in flags
 files = [n if os.path.isfile(n) else f'{A}/{n}/whole.md' for n in names] or sorted(f'{A}/{d}/whole.md' for d in os.listdir(A))

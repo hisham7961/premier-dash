@@ -387,19 +387,19 @@ class NarrowedBy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 6,
+    spacing: Space.two,
+    runSpacing: Space.one,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-        ),
-        onPressed: onMore,
-        icon: const Icon(Signs.tune, size: 18),
-        label: Text(Strings.of(context)('filters.title')),
-      ),
+      // Once something is chosen the choices say what the button is for, and take the room of its word.
+      if (said.isEmpty)
+        OutlinedButton.icon(
+          onPressed: onMore,
+          icon: const Icon(Signs.tune, size: 18),
+          label: Text(Strings.of(context)('filters.title')),
+        )
+      else
+        RoundAct(Signs.tune, says: Strings.of(context)('filters.title'), onPressed: onMore),
       for (final MapEntry(key: name, value: words) in said.entries)
         InputChip(
           label: ProseText(words),

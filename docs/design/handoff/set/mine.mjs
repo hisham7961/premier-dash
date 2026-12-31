@@ -16,7 +16,7 @@ const { register, standing } = await import(pathToFileURL(join(root, 'docs/desig
 const lines = standing(await register(root));
 const folder = join(root, 'docs/design/coverage/done'), wrote = new Map();
 for (const name of readdirSync(folder).filter((one) => one.endsWith('.json'))) for (const id of Object.keys(JSON.parse(readFileSync(join(folder, name), 'utf8')))) wrote.set(id, name.split('.').at(-2));
-const ORDER = ['dc0', 'df0', 'dl0', 'dl1', 'dl2', 'dl3', 'dl4', 'ds0', 'ds1', 'ds2', 'dw0', 'dw1', 'dw2', 'dn1', 'dn2', 'dn3', 'dg0', 'dt0', 'de0', 'dp0', 'ma0', 'mb0', 'mc0', 'mc1', 'ml0', 'ml1', 'ml2', 'ml3', 'ml4', 'ms0', 'ms1', 'ms2', 'ms3', 'mw0', 'mw1', 'mw2', 'mn0', 'mn1'];
+const ORDER = ['dc0', 'df0', 'dl0', 'dl1', 'dl2', 'dl3', 'dl4', 'ds0', 'ds1', 'ds2', 'dw0', 'dw1', 'dw2', 'dn1', 'dn2', 'dn3', 'dg0', 'dt0', 'de0', 'dp0', 'ma0', 'mb0', 'mc0', 'mc1', 'ml0', 'ml1', 'ml2', 'ml3', 'ml4', 'ms0', 'ms1', 'ms2', 'ms3', 'mw0', 'mw1', 'mw2', 'mn0', 'mn1', 'mn2'];
 const CENTRES = { l: 'legal', s: 'strategy', w: 'workforce', n: 'enterprise' };
 const isPage = (one) => ['page', 'screen'].includes(one.kind);
 const plain = (id) => id.replace(/^(web|phone):/, '');

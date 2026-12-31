@@ -567,6 +567,7 @@ class RequestScreen extends StatelessWidget {
     page: 'strategy.request',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final words = BoardWords(context);
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
