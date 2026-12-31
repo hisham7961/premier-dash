@@ -69,16 +69,19 @@ const sizeOf = (row) => (row.amount === null ? null : Math.abs(Number(row.amount
 const amounts = computed(() => {
     const share = inView(rows.value, sizeOf, (row) => row.currency);
 
-    return rows.value.filter((row) => share(row) !== null).map((row) => ({ id: row.id, share: share(row), said: called(row) ?? said(row) })).sort((a, b) => b.share - a.share);
+    return rows.value.filter((row) => share(row) !== null).map((row) => ({ id: row.id, share: share(row), row, said: called(row) ?? said(row) })).sort((a, b) => b.share - a.share);
 });
 /** How much of what the last run looked at is still open. Of a year the server sends both over the days of that year. */
 const reach = computed(() => (state.value === 'open' && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
+
+/** The day all of them in view were first found on, where it is one: said once over them and no column. */
+const foundOnce = computed(() => saidByAll(rows.value, (row) => formatDate(row.first_seen_at, locale.value)));
 
 const columns = computed(() => [
     { key: 'record', label: t(naming.value), primary: true, prose: true },
     ...(!months.value && rows.value.some((row) => row.date !== null) ? [{ key: 'date', label: t('legal.audit.col.date'), nowrap: true }] : []),
     ...(rows.value.some((row) => row.amount !== null) ? [{ key: 'amount', label: t('legal.audit.col.amount'), numeric: true, share: inView(rows.value, sizeOf, (row) => row.currency), hue: 'amber' }] : []),
-    { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true },
+    ...(foundOnce.value === null ? [{ key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true }] : []),
 ]);
 
 /* An account stands under every year it was found in, and its amount is that of the latest. */
@@ -90,7 +93,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 <template>
   <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')" whose :within="{ query: address }">
     <RecordState :resource="resource" :title="t('legal.audit.check.notHere')" :body="t('legal.audit.check.notHereBody')">
-      <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="[200, 170]">
+      <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="amounts.length > 1 || reach !== null ? [200, 170] : [140, 120]">
         <template #lead="{ grips }">
           <Tile rank="lead" :grips="grips" :title="t(`legal.audit.state.${state}`)">
             <p class="lead big">{{ formatNumber(meta.total, { locale }) }}</p>
@@ -100,7 +103,13 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
               <StatusChip tone="neutral" :label="t(`legal.audit.confidence.${about.confidence}`)" />
             </p>
             <!-- The amounts of the findings in view, the largest as high as the drawing. -->
-            <div v-if="amounts.length > 1" class="amounts push" aria-hidden="true"><i v-for="one in amounts" :key="one.id" :title="one.said" :style="{ blockSize: `${Math.max(4, one.share * 100)}%` }" /></div>
+            <div v-if="amounts.length > 1" class="sizes push">
+              <div class="amounts" aria-hidden="true" :style="{ inlineSize: `min(100%, ${amounts.length * 124}px)` }"><i v-for="one in amounts" :key="one.id" :title="one.said" :style="{ blockSize: `${Math.max(4, one.share * 100)}%` }" /></div>
+              <p class="largest">
+                <span>{{ t('legal.audit.check.largest') }}</span>
+                <strong><MoneyText :value="amounts[0].row.amount" :currency="amounts[0].row.currency" :decimals="amounts[0].row.currency_decimals" /></strong>
+              </p>
+            </div>
             <template v-else-if="reach !== null">
               <!-- What the band is of: the open ones among all the last run looked at. -->
               <p class="reach__key push"><span><i class="is-open" aria-hidden="true" />{{ isolateFigures(`${formatNumber(meta.total, { locale })} ${t('legal.audit.state.open')}`) }}</span><span><i aria-hidden="true" />{{ isolateFigures(t('legal.audit.examined', { n: formatNumber(meta.looked_at.examined, { locale }) })) }}</span></p>
@@ -137,6 +146,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
           <template #cell-amount="{ row }"><MoneyText v-if="row.amount !== null" :value="row.amount" :currency="row.currency" :decimals="row.currency_decimals" /><template v-else>—</template></template>
           <template #cell-first="{ row }">{{ formatDate(row.first_seen_at, locale) }}</template>
         </DataTable>
+        <NoteLine v-if="foundOnce" :notes="[isolateFigures(t('legal.frame.sameForAll', { name: t('legal.audit.col.firstFound'), value: foundOnce }))]" />
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       </Tile>
 
@@ -152,7 +162,11 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .push { margin-block-start: auto; }
-.amounts { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 150px; padding-block-start: var(--space-4); }
+/* The largest is as high as the drawing, and its amount stands beside it. */
+.sizes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-5); padding-block-start: var(--space-4); }
+.amounts { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 134px; }
+.largest { flex: 1 1 10rem; display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+.largest strong { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); color: var(--text); }
 .amounts i { flex: 1; max-inline-size: 120px; border-radius: var(--corner-mark); background: var(--amber-fill); }
 .reach { flex: 1 1 44px; min-block-size: 44px; max-block-size: 120px; overflow: hidden; border-radius: var(--corner-small); background: var(--sky-hue); }
 .reach i { display: block; block-size: 100%; background: var(--amber-hue); }
