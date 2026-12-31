@@ -60,8 +60,14 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Reorder: bands are `Choice` on the black piece, `_First` is lime only where this reader has a step. The invented world has no suggestions: `SHOT_GIVE=/analytics/reorder=/tmp/premier-v4/tmp/shots/mb0/reorder.json` where `phone.sh KEY PORT` starts it.
 - Not looked at in pictures: these three empty, refused, waiting and offline; the reorder list for one product alone or for a reader who decides nothing; a budget still under way.
 
+## What if and the notices: what stands
+- `WhatIfScreen` (`what_if_levers.dart`): the levers are tracks, and letting go of one is the question (same address and body as "Run the scenario" sent). One at nought is not sent, but for the volume beside a price. The pictures' client answers no `POST`: to see an answer let `/what-if` through in `isQuestion` of `mobile/test/live_app.dart` for as long as you look, never committed; so the walk sees no answer either, before or now.
+- `BusinessQuestions` stands after the levers; what each question works with is read on its own page.
+- `NotificationsScreen`: the rows of a page are sorted by when they came and stand under their day (`NoticeWords(isUnderDay: true)`); the points over the days are of the rows read so far. `WaitingAlerts` was not drawn anew nor seen: the invented world has none.
+- Not looked at in pictures: both waiting, refused and offline; a reader who may not see the profit; notices all read; one that waits for an answer.
+
 ## What is left
-- `WhatIfScreen`, `AssistantScreen`, `ConversationScreen`, `NotificationsScreen` are not begun. The assistant is off in the invented world ("not checked since the last change"), so an answer wants `SHOT_GIVE`.
+- `AssistantScreen`, `ConversationScreen` are not begun. The assistant is off in the invented world ("not checked since the last change"), so an answer wants `SHOT_GIVE`.
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.

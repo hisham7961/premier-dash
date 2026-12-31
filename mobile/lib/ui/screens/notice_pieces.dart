@@ -118,9 +118,18 @@ Future<void> openNotice(
 
 /// What a notice says, how serious it is, when it was written, and who has taken it on.
 class NoticeWords extends StatelessWidget {
-  const NoticeWords(this.row, {super.key, required this.takeOn, required this.onTaken});
+  const NoticeWords(
+    this.row, {
+    super.key,
+    this.isUnderDay = false,
+    required this.takeOn,
+    required this.onTaken,
+  });
 
   final Json row;
+
+  /// It stands under the day it came on, and says the hour alone.
+  final bool isUnderDay;
 
   /// Reading a notice is not answering it. A matter that waits for somebody says so until one of
   /// those who were told takes it on, and then says who.
@@ -149,19 +158,21 @@ class NoticeWords extends StatelessWidget {
               child: Text(
                 noticeSays(strings, row, 'title'),
                 style: text.titleMedium?.copyWith(
-                  fontWeight: unread ? FontWeight.w500 : FontWeight.w500,
+                  fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ),
-            StatusChip(
-              strings('notifications.severity.$severity'),
-              tone: switch (severity) {
-                'danger' => colors.negative,
-                'warning' => colors.warning,
-                'success' => colors.positive,
-                _ => colors.info,
-              },
-            ),
+            // For information is the usual one and has no word.
+            if (severity != 'info')
+              StatusChip(
+                strings('notifications.severity.$severity'),
+                tone: switch (severity) {
+                  'danger' => colors.negative,
+                  'warning' => colors.warning,
+                  'success' => colors.positive,
+                  _ => colors.info,
+                },
+              ),
           ],
         ),
         ProseText(noticeSays(strings, row, 'body'), style: text.bodyMedium),
@@ -186,7 +197,11 @@ class NoticeWords extends StatelessWidget {
         Text(
           together(strings, [
             if (unread) strings('notifications.isUnread'),
-            isolated(formats.dateTime('${row['created_at']}')),
+            isolated(
+              isUnderDay
+                  ? formats.time('${row['created_at']}')
+                  : formats.dateTime('${row['created_at']}'),
+            ),
           ]),
           style: text.bodySmall?.copyWith(color: colors.subtle),
         ),

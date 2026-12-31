@@ -1787,6 +1787,7 @@ const Map<String, String> _en = {
   'legal.when.ahead': 'In {n} days',
   'legal.when.aheadOne': 'In 1 day',
   'legal.when.today': 'Today',
+  'notifications.allRead': 'All of them are read',
   'notifications.isUnread': 'Unread',
   'notifications.rules': 'Alert rules',
   'notifications.rulesHint':
@@ -17295,6 +17296,7 @@ const Map<String, String> _ar = {
   'legal.when.aheadTwo': 'بعد يومين',
   'legal.when.aheadZero': 'اليوم',
   'legal.when.today': 'اليوم',
+  'notifications.allRead': 'قُرئت كلها',
   'notifications.isUnread': 'غير مقروء',
   'notifications.rules': 'قواعد التنبيه',
   'notifications.rulesHint': 'اختر التنبيهات التي تصلك. وما ليس له حدّ يخبرك بكل حالة.',
