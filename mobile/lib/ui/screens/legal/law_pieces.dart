@@ -246,7 +246,11 @@ class DifferenceLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String side(Object? words) {
-      final said = together(strings, [for (final one in rowsOf(words)) saidOf(strings, one)]);
+      // Each set apart: a source written in Latin letters keeps its own order in an Arabic line.
+      final said = together(strings, [
+        for (final one in rowsOf(words))
+          if (saidOf(strings, one) case final own?) isolated(own),
+      ]);
 
       return said.isEmpty ? strings('legal.law.saidNothing') : said;
     }
