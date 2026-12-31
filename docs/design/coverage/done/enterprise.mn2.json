@@ -28,6 +28,20 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    }
+  },
+  "phonepart:SocketMark": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A state said in words on every row became one mark: filled can be connected, a ring is plugged in, an outline is not there; the gaps of a provider use the same outline."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:WhatItAsks": {
