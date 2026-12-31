@@ -124,7 +124,7 @@ const releaseTitle = computed(() => t(isReleased.value ? 'legal.room.release.aga
 const release = () => ({
     title: releaseTitle.value,
     body: tn('legal.room.release.body', unreleased.value.length, { recipient: asWritten(room.value.recipient), purpose: asWritten(room.value.purpose), date: day(room.value.until) }),
-    action: t(meta.value.agrees_alone ? 'legal.room.release.act' : 'legal.room.release.ask'),
+    action: t(!meta.value.agrees_alone ? 'legal.room.release.ask' : isReleased.value ? 'legal.room.release.again' : 'legal.room.release.act'),
     said: '',
     send: () => api.release(entityId.value, id.value, {}),
     after: isReleased.value ? released('legal.room.release.added') : released('legal.room.release.done', 'legal.room.release.waits'),
