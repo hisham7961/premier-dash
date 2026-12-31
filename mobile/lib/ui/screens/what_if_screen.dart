@@ -139,6 +139,8 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
       _failure = null;
     });
 
+    // Where nothing of the server's says why, the page does.
+    final notDone = Strings.of(context)('whatIf.failed');
     String? failure;
     WhatIfResult? result;
     try {
@@ -149,7 +151,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     } on ApiException catch (cause) {
       failure = cause.message;
     } catch (cause) {
-      failure = '$cause';
+      failure = notDone;
     }
     if (!mounted || asked != _simulated) return;
     // What was worked out before a refusal is not what was asked for.
@@ -181,10 +183,8 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: switch ((catalogue, _catalogueFailure)) {
-        (_, final Object failure) => StateBlock(
-          state: LoadState.error,
-          title: strings('whatIf.failed'),
-          body: '$failure',
+        (_, final Object failure) => StateBlock.ofFailure(
+          failure,
           onRetry: () async {
             setState(() => _catalogueFailure = null);
             await _loadLevers();

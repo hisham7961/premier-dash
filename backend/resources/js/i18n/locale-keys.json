@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37494,
+    "count": 37495,
     "web_count": 34241,
-    "handset_count": 23495,
+    "handset_count": 23496,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -31687,6 +31687,7 @@
         "suppliers.recentOrders",
         "suppliers.recentPayments",
         "suppliers.scopeNote",
+        "suppliers.scopeTitle",
         "suppliers.searchPlaceholder",
         "suppliers.title",
         "suppliers.toDate",

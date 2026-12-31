@@ -638,6 +638,25 @@ class StateBlock extends StatelessWidget {
     this.isLine = false,
   });
 
+  /// What stands where a page that asks by itself had [thrown] instead of an answer: refused, without a connection, turned
+  /// off or failed, each in its own words, and no name of the code. [title] says what did not come where it only failed.
+  factory StateBlock.ofFailure(
+    Object thrown, {
+    String? title,
+    required Future<void> Function() onRetry,
+  }) {
+    final cause =
+        refusalIn(thrown) ?? ApiException(status: 500, code: 'client', message: '$thrown');
+    final state = const Loadable<Object>().failed(cause).state;
+
+    return StateBlock(
+      state: state,
+      title: state == LoadState.error ? title : null,
+      body: cause.whyClosed,
+      onRetry: onRetry,
+    );
+  }
+
   final LoadState state;
   final Future<void> Function()? onRetry;
   final String? title;
