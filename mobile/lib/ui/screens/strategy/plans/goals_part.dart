@@ -625,9 +625,16 @@ class NoPlans extends StatelessWidget {
 
     return Tile(
       rank: Rank.lead,
-      onOpen: open == null ? null : (_) => open(),
-      openSays: say(context, 'toPlans'),
-      child: Builder(builder: (context) => LargeSentence(words, style: context.type.headlineSmall)),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.four,
+          children: [
+            LargeSentence(words, style: context.type.headlineSmall),
+            if (open != null) Act(say(context, 'toPlans'), kind: ActKind.main, onPressed: open),
+          ],
+        ),
+      ),
     );
   }
 }
