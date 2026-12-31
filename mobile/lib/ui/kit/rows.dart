@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import '../widgets/primitives.dart' show isolated;
 import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -231,6 +232,9 @@ class EntryRow extends StatelessWidget {
   /// Shows that something opens, for a list in which some rows do and some do not.
   final bool goesOn;
 
+  /// Arabic words that nobody has set apart yet.
+  static final _startsBare = RegExp('^[^\u2066-\u2069]*[\u0600-\u06ff]');
+
   static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
   @override
@@ -239,7 +243,8 @@ class EntryRow extends StatelessWidget {
     final figures = switch ((figure, figureText)) {
       (final own?, _) => own,
       (_, final text?) => Text(
-        text,
+        // It is set from left to right, so the words of an Arabic day keep the order of their own language.
+        _startsBare.hasMatch(text) ? isolated(text) : text,
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
@@ -406,6 +411,8 @@ class _RenderNameAndFigure extends RenderBox
     if (figure > wide * 0.62 || room <= 0) return null;
 
     final name = firstChild!.getMaxIntrinsicWidth(double.infinity);
+    // A name of two lines, or what is said under it, keeps some four tenths of the line.
+    if (name > room && room < wide * 0.42) return null;
 
     return name <= room * 2 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room
         ? figure

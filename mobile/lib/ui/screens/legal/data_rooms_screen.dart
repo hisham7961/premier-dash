@@ -74,7 +74,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.form},
-      floatingAction: MainButton(
+      mainAct: MainButton(
         strings('legal.room.make.title'),
         () => _desk == null || _rooms?.currentState?.value == null ? null : () => _make(context),
       ),

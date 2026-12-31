@@ -17,6 +17,8 @@ void main() {
     WidgetTester tester, {
     List<FormAsk> asks = const [FormAsk.words('title', 'Title')],
     String? Function(String name, Json answers)? wrong,
+    Json held = const {},
+    List<AskFold> folds = const [],
   }) async {
     answered = 'nothing yet';
     await tester.pumpWidget(
@@ -39,6 +41,8 @@ void main() {
                   action: 'Open it',
                   asks: (_) => asks,
                   wrong: wrong,
+                  held: held,
+                  folds: folds,
                   send: (answers) async => answers['title'],
                 ),
               ),
@@ -57,6 +61,45 @@ void main() {
     await tester.tapAt(const Offset(200, 10));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a fold says what it holds, and never hides what is needed or wrong', (tester) async {
+    await open(
+      tester,
+      asks: const [
+        FormAsk.words('title', 'Title', required: true),
+        FormAsk.words('other', 'Title, in Arabic', required: true),
+        FormAsk.words('plan', 'Plan'),
+        FormAsk.words('sure', 'How sure'),
+        FormAsk.words('why', 'Why', required: true),
+      ],
+      held: {'title': 'Late', 'other': 'متأخر', 'sure': '80'},
+      folds: const [
+        (name: 'Its words', asks: {'other', 'why'}),
+        (name: 'The rest', asks: {'plan', 'sure'}),
+      ],
+    );
+
+    // What has to be answered and is not stands in sight, whatever fold names it.
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.textContaining('Title, in Arabic: '), findsOneWidget);
+    expect(find.textContaining('How sure: '), findsOneWidget);
+    expect(find.textContaining('Plan'), findsOneWidget);
+
+    await tester.tap(find.text('Its words'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), '');
+    await tester.enterText(find.byType(TextField).last, 'It was wrong');
+    await tester.tap(find.text('Its words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open it'));
+    await tester.pumpAndSettle();
+    expect(answered, 'nothing yet');
+    expect(
+      find.byType(TextField),
+      findsNWidgets(3),
+      reason: 'the fold with what is missing opened',
+    );
+  });
 
   testWidgets('a number goes as the server reads it, and words go as they were typed', (
     tester,
