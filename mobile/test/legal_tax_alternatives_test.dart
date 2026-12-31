@@ -108,6 +108,7 @@ void main() {
     final page = await open(tester, two);
 
     expect(page.says('2 to review'), isTrue);
+    expect(page.says('Nothing here is guaranteed.'), isTrue);
     expect(
       find.descendant(
         of: find.byWidgetPredicate((it) => it is Tile && it.rank == Rank.signal),
