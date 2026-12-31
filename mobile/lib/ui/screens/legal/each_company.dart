@@ -92,6 +92,7 @@ class EachCompany extends StatefulWidget {
     this.drawn,
     this.without,
     this.rank = Rank.lead,
+    this.grip,
   });
 
   /// What came with the list: `companies` and `turned_off_for`.
@@ -118,6 +119,9 @@ class EachCompany extends StatefulWidget {
 
   /// What it is on its page: the piece that leads, unless another one does.
   final Rank rank;
+
+  /// The corner taken out of its head, where what stands over it grips in.
+  final Cuts? grip;
 
   @override
   State<EachCompany> createState() => _EachCompanyState();
@@ -171,19 +175,28 @@ class _EachCompanyState extends State<EachCompany> with Acts {
     return LayoutBuilder(
       builder: (context, room) {
         final isWindow = room.maxWidth >= Bento.from;
+        final name = widget.title ?? strings('legal.frame.eachCompany');
+        final column = isDrawn || isWindow || having.isEmpty
+            ? null
+            : _Column(widget.figures.first.label);
 
         return Tile(
-          title: widget.title ?? strings('legal.frame.eachCompany'),
-          about: strings('legal.frame.eachCompanyNote'),
+          title: widget.grip == null ? name : null,
+          about: widget.grip == null ? strings('legal.frame.eachCompanyNote') : null,
           rank: widget.rank,
+          grip: widget.grip,
           // What the figure at the end of each row counts is said once, over all of them.
-          beside: isDrawn || isWindow || having.isEmpty
-              ? null
-              : _Column(widget.figures.first.label),
+          beside: widget.grip == null ? column : null,
           child: Builder(
             builder: (context) => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Beside the foot that grips in there is room for the name alone.
+                if (widget.grip != null) ...[
+                  BesideGrip(widget.grip, child: Headline(name)),
+                  const SizedBox(height: Space.two),
+                  ?column,
+                ],
                 if (isWindow)
                   _beside(context, having, scale, room.maxWidth)
                 else
