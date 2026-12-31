@@ -69,7 +69,8 @@ const LINKS = { work: 'full', wait: 'open' };
 .agreed__times i { inline-size: 100%; block-size: 12px; }
 .agreed__times i > * { block-size: 100%; }
 
-.agreed--down { grid-template-columns: minmax(0, 1fr) calc(var(--lanes) * 40px); gap: 0; }
+/* However broad the place is, the times stay beside the steps they are for. */
+.agreed--down { grid-template-columns: minmax(0, 18rem) calc(var(--lanes) * 40px); justify-content: start; gap: 0; }
 .agreed--down ol { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(52px, 1fr); }
 .agreed--down ol li { grid-template-columns: var(--bead) minmax(0, 1fr); align-items: start; justify-items: start; gap: var(--space-3); padding: 0; text-align: start; }
 .agreed--down .agreed__link { inset-block-start: calc(var(--bead) + 3px); inset-inline-start: calc(var(--bead) / 2 - 5px); inline-size: 10px; block-size: calc(100% - var(--bead) - 6px); }

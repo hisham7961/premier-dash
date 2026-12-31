@@ -99,6 +99,7 @@ export default {
     chanceOnly: 'Only where chance decided who was left out, a difference can be put down to what was changed.',
     notRead: 'Not read yet',
     notCompared: 'Not compared',
+    nothingTriedShows: 'Who was left out and how, and what was seen, is then kept here. Nothing is changed from here.',
     nothingTried: 'Nothing was tried yet. Say what you want to know and what would show it, then carry it out at the platform.',
     noneFits: 'No experiment is in this state.',
     showAll: 'Show all',
