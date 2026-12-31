@@ -218,3 +218,76 @@ def more(piece_):
     ], judge=[
         ('the screens that were changed; and every line `mine.mjs rp0` names as wanting a judge', ''),
     ])
+
+    # Taken up again on 31 December: what LEAD.md names as open. Each says only what is left of it.
+    PATCH = ' What the one before you had open is committed in your tree already (`git log -3 --stat`); it was never tested as a whole, so begin with `near.mjs` or `near-phone.py` over it.'
+    piece_('dn3', 'enterprise', 8520, 'the records that people write (29 pages)', say=brief('dn3') + E + ' Four parts of six stand (`notes/dn3.md`).', runs=[
+        '52873173431: project_plans, project_plan, processes, budgets, budget', '52865607375: creative_themes, supply_rules, cost_rules (read in part, see the notes)', '52860782310: experiments, experiment', '52855949301: improvement, improvement.new, leak, price_rules',
+    ], left=[
+        '`creative_themes`: the choice "All creatives", the word "Not said", the columns of the account and the theme for a reader who may not write; `cost_rules`: "Holds", what "End" is called, what the form sends, the code `cloud_hours` a person reads: each held against the release before, back on the page or given its reason',
+        '`budgets`: its first figure stands at 396 of 844 on a phone, and it moves by 0.026 when the outlook comes',
+        'the widths 768, 1180 and 1280, an answer that fails and one that is refused, for the pages of the first four parts',
+        '`BudgetsPage`, `tech/PlansPage`, `AgreementsPage`: a sentence given to the slot of `NothingYet` belongs into `means`',
+    ], parts=[
+        ('`agreements`, `agreement`, `things_we_need`, `plans`, `plan`', 'The agreements and one agreement are built, `things_we_need` (`keep/HangsOnPage`) and `plans` (`keep/PlansPage` with `BackInTime`, `ThingRow`, `WithoutIt`) had begun.' + PATCH + ' The guards still name `HoldingStairs`, `TermRows` and `TermDays`: put right what they say. Then see these pages through to their end, and `plan` with them.'),
+        ('`procedure`, `procedure.new`, `procedure.writing`, and whatever page of the centre has no line in any file of `done/`', 'Then hold the parts of the piece beside each other: a rule, a plan and an agreement look like one house, and yet each like what it is.'),
+    ], judge=[
+        ('`improvement`, `improvement.new`, `leak`, `price_rules`, `experiments`, `experiment`, `creative_themes`, `supply_rules`, `cost_rules`, `processes`', ''),
+        ('`project_plans`, `project_plan`, `budgets`, `budget`, `agreements`, `agreement`, `things_we_need`, `plans`, `plan`, `procedure`, `procedure.new`, `procedure.writing`', ''),
+    ])
+    piece_('dw2', 'workforce', 8518, 'costs, quality, memory, projects, schedules and the rules (26 pages)', say=brief('dw2') + W + ' All eight parts are built (`notes/dw2.md`), none is judged.', runs=[
+        '52875915689: assistant', '52867873769: memoryItem, preferences, publicKnowledge', '52862220943: memory', '52856827936: models, performance, performance.item, performance.advice', '52850622980: the four pages of quality',
+    ], left=[
+        '`memoryItem`: a short sentence leaves the middle of the black lead empty; `preferences`: "Take back" breaks into two lines at 1440 in English; `publicKnowledge`: its first figure stands at 677 of 844 on a phone, and a tab with nothing in it says "Nothing fits what is chosen" where no filter is set',
+        '`quality.rules` is 3,870 long at 390; `assistant` with six kinds waiting leaves the foot of its lead partly empty; `settings` says "On" under every office although all are',
+    ], parts=[
+        ('every line `mine.mjs dw2` names as wanting words or a look: the shell of the centre (`OfficeBar`, `OfficeSheet`, `KeptViews`, `ClosedOffice`, `HeldNote`, `WorkforceNav`, `WorkforceCenter`, `LeadTile`, `ResultCard`, `ReviewNote`), the parts, tabs, filters and forms of `memory`, the five windows of `useGovernanceActs`', 'The pages stand; what stands in them has no words yet.' + PATCH + ' Look at each where it lives, mend what is not of the language of `SYSTEM.md`, and say why it is as it is. Then the five proofs nobody has read, with a reason or a mend for each thing they name on `quality`, `models`, `performance.advice`, `memory`, `memoryItem`, `preferences`, `publicKnowledge`, `governance`, `assistant`.'),
+    ], judge=[
+        ('`projects`, `projects.item`, `schedules`, `schedules.item`, `health`, `costs`, `costs.budgets`, `costs.lines`, `costs.load`, the shell of the centre, and what stands in all of them', ''),
+        ('`quality`, `quality.item`, `quality.reviews`, `quality.rules`, `performance`, `performance.item`, `performance.advice`, `models`, `memory`, `memoryItem`, `preferences`, `publicKnowledge`, `governance`, `emergency`, `trail`, `settings`, `assistant`, and what stands in all of them', ''),
+    ])
+    piece_('dp0', 'shared', 8521, 'what all pages share, what is printed, and what is sent', say=brief('dp0') + ' It is built, judged and mended twice (`notes/dp0.md`); its last judge had begun and handed nothing in.', runs=[
+        '52873343473: read by nobody', '52862708376: read in part', '52814014852: seven lines of `enterprise.commerce` without a reason',
+    ], left=[
+        'the registers of compliance as pdf are 1,010 points wide where A4 lying has 842; `BooksAudit.export` as pdf is about a hundred sheets: what a reader needs on paper leads, and the rest is said to stand in the workbook only if the release before did so; no line of any paper is lost',
+    ], judge=[
+        ('every line `mine.mjs dp0` names as wanting a judge (some thirty: parts of `components/**`, windows, papers and files, `SheetFoot.askToLeave` of the app), and the state of a first day in ten pages of five centres, in both houses (`first-day.sh`)', 'Open each file as it is drawn: the PDF page by page, the sheet, the letter without its pictures. For the sheet of the app: `phone.sh`, any form of the law with something typed in it.'),
+    ])
+    piece_('rl0', 'legal', 8552, 'what is left of the law', say=R('rl0') + 'Its first part stands (`notes/rl0.md`), its second had begun.', runs=[
+        '52869511329: workspace, risks, officer',
+    ], left=[
+        '`workspace` at 390 in Arabic light moves by 0.064 while it comes: the matters under the questions stand at 656 first and at 539 then; `officer` moves by 0.024 at 390 in Arabic',
+        '`workspace`, `risks` and `officer` were not looked at as `reader` or `preparer`',
+    ], parts=[
+        ('everything else in your section of LEFT.md that `notes/rl0.md` does not name as done, and every line `mine.mjs rl0` names as wanting words or a look', ''),
+    ], judge=[
+        ('`workspace`, `risks`, `officer`; the pages that were changed (`notes/rl0.md` names them); and every line `mine.mjs rl0` names as wanting a judge', ''),
+    ])
+    piece_('ml2', 'legal', 8535, 'the app: rules, what keeps them, and what would happen if (29 screens)', phone=True, say=P('ml2') + 'The web of these pages is of `dl2`. Twenty screens have passed (`notes/ml2.md`); the others went back twice, because the old page stood there in new colours.', runs=[
+        '52865360591', '52853477448', '52812239178', '52805825577', '52781415258', '52837070990', '52821654307',
+    ], parts=[
+        ('SimulatorScreen, ScenarioScreen, ScenarioCompareScreen, ComplianceRunScreen', 'All four are thought anew.' + PATCH + ' `legal_simulator_test.dart` still looks for the pages of before in sixteen of its tests: hold it to what the pages say now, every single thing it asked still asked, nothing taken out. Then see the four pages through to their end: seen, their words, their proof.'),
+        ('ComplianceEntryScreen, ComplianceRequirementScreen, GovernanceScreen, ComplianceAreaScreen with ComplianceRecordPage and the panels under it', 'The form, the record, the requirement and the governance had begun. What each is meant to lead with stands in the notes and in the list "Judged on 31 December" there.'),
+        ('every line `mine.mjs ml2` names as wanting words or a look, and the proofs nobody has worked through', 'With what LEFT.md and the notes name: the empty state and the first day of DiscoveryScreen (it has no test of its own: it gets one), PresenceScreen on a tablet and with several countries, RulesScreen for the adviser from outside.'),
+    ], judge=[
+        ('SimulatorScreen, ScenarioScreen, ScenarioCompareScreen, ComplianceRunScreen, ComplianceEntryScreen, ComplianceRequirementScreen, GovernanceScreen, ComplianceAreaScreen, ComplianceRecordPage, and every other line `mine.mjs ml2` names as wanting a judge', 'They went back twice. Hold each against its page on the web (`dl2`) and against the notes.'),
+    ])
+    piece_('ml3', 'legal', 8536, 'the app: the companies, their papers and their contracts (30 screens)', phone=True, say=P('ml3') + 'The web of these pages is of `dl3`. The companies, their days and their books stand (`notes/ml3.md`).', runs=['52870284097', '52866154983'], left=[
+        'still as before inside the pages of a company: `MonthsPanel`, `BooksPanel`, `HandPanel`, `CompletePanel`, `MonthEvidence`, `StatementsPanel`, `BooksRightsPart`, `EntrySheet`, `BankRequests`, `BooksFootprint`, `DividendsPanel`; in the violet block of a company that is not on Odoo the amounts are hard to read',
+        'a licence that ends after 409 days has the amber of one that ends after 25, as the server sends no limit: the first of them alone has the colour',
+    ], parts=[
+        ('EntityAccessScreen, EntityFileScreen, RelatedPartiesScreen, RelatedPartyScreen, OnboardingScreen, OnboardingStepsScreen', 'They are thought anew.' + PATCH + ' With them four files of tests (`legal_cross_border_test`, `legal_entity_access_test`, `legal_entity_file_test`, `legal_onboarding_test`). See the six through to their end, then the panels named as still as before, which stand in the pages of the parts before you.'),
+        ('DocumentsScreen, DocumentScreen, RecordPage, DecisionScreen, LetterScreen, WritingScreen, CorrespondenceScreen', ''),
+        ('AgreementsScreen, AgreementScreen, ContractTextsScreen, ContractTextScreen, ContractWritingScreen, RedactedCopyScreen, DataRoomsScreen, DataRoomScreen', ''),
+    ], judge=[
+        ('EntitiesScreen, EntitiesComparedScreen, CompaniesScreen, CompanyPage, CompanyDayScreen, CompanyLifeScreen, CompanyPartScreen, BookScreen, MonthScreen, EntityAccessScreen, EntityFileScreen, RelatedPartiesScreen, RelatedPartyScreen, OnboardingScreen, OnboardingStepsScreen', ''),
+        ('DocumentsScreen, DocumentScreen, RecordPage, DecisionScreen, LetterScreen, WritingScreen, CorrespondenceScreen, AgreementsScreen, AgreementScreen, ContractTextsScreen, ContractTextScreen, ContractWritingScreen, RedactedCopyScreen, DataRoomsScreen, DataRoomScreen', ''),
+    ])
+    piece_('ms0', 'strategy', 8538, 'the app: the front rooms of the strategy, its board and its plans (28 screens)', phone=True, say=P('ms0') + 'The web of these pages is of `ds0`, of the four below `ds2`. Twenty-four screens have passed (`notes/ms0.md`).', runs=[
+        '52873988417', '52839894303', '52824424309', '52806520546', '52794309837',
+    ], parts=[
+        ('PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen', 'PipelineScreen is thought anew with `chance_way.dart`, the other three are not.' + PATCH + ' What each is to lead with stands in the notes under "Not thought anew yet".'),
+        ('every line `mine.mjs ms0` names as wanting words or a look: the shared parts of the strategy in the app (`CenterSwitch`, `CenterList`, `CenterTabs`, `RecordSection`, `ConfidenceNote`, `EvidenceList`, `ScoreCard`, `WaysOut`, `Calculation`, `SideTile` and the others, some forty-five)', 'Each stands on many screens of `ms1` and `ms2` as well, which are built after you: look at each in place, bring it into the language of `SYSTEM.md` where it is of the old one, so that those who come after you find it right, and say why it is as it is. A part no screen will need once those pieces are built is named in the notes, not polished. Then the proofs nobody has worked through.'),
+    ], judge=[
+        ('PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen, `MarkField`, `LessonRows`, `OutcomeFacts`, and every other line `mine.mjs ms0` names as wanting a judge', ''),
+    ])
