@@ -18,6 +18,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { openPage } from '../testing/openPage.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,6 +86,21 @@ test('the dashboard draws that series under its heading, the same in its table, 
     assert.ok(drawing, 'the page no longer draws the course it shapes');
     assert.match(source, /const courseTable = computed\([\s\S]*?rows: course\.value\.map\(/);
     assert.match(source.slice(drawing.index), /<MetricNotes[^>]*?:metrics="\['confirmed_orders'/s);
+});
+
+test('opened, the dashboard says every day of that series with its own amount, and a day nobody measured is no nought', async () => {
+    const home = JSON.parse(readFileSync(new URL('../../../../tools/screens/fixtures/dashboard.json', import.meta.url), 'utf8'));
+    Object.assign(home.data.trend, { points: [
+        { bucket: '2026-12-01 00:00:00', value: '57182.706', count: 3, state: 'ok' },
+        { bucket: '2026-12-02 00:00:00', value: null, count: 0, state: 'unavailable', reason: 'missing_rate' },
+        { bucket: '2026-12-03 00:00:00', value: '0.000', count: 0, state: 'ok' },
+    ] });
+    const page = await openPage('/', { answers: { '/dashboard': home }, otherwise: () => new Response('{}', { status: 500 }) });
+    try {
+        assert.match(page.text(), /Order value over time\nPeriod\nValue\nDec 1, 2026\n57,182\.706 KWD\nDec 2, 2026\nNot available\nDec 3, 2026\n0\.000 KWD\n/);
+    } finally {
+        page.close();
+    }
 });
 
 test('the dashboard trend card is not headed as revenue', () => {
