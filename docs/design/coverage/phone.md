@@ -892,7 +892,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 64 surfaces within them)
+## Enterprise center (V7) (62 lines, 66 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -928,9 +928,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:FilesScreen` | screen | screens/enterprise/files/files_screen.dart | empty, sending, refused |
 | | `phonesheet:source.open`, `phonesheet:bring.title` | sheet | in it | |
 | ····· | `phone:EventScreen` | screen | screens/enterprise/hub/event_screen.dart | empty |
-| | `phonepart:TurnTile` | part | in it | |
-| ····· | `phone:EventsScreen` | screen | screens/enterprise/hub/events_screen.dart | empty |
-| | `phonepart:EventTile`, `phonepart:HubHealth` | part | in it | |
+| | `phonepart:FactOf`, `phonepart:TurnTile` | part | in it | |
+| r···· | `phone:EventsScreen` | screen | screens/enterprise/hub/events_screen.dart | empty |
+| | `phonepart:EventDays`*, `phonepart:EventRow`*, `phonepart:HubHealth` | part | in it | |
 | ····· | `phone:FollowsScreen` | screen | screens/enterprise/hub/follows_screen.dart | empty |
 | ····· | `phone:enterprise/hub/MessagesScreen` | screen | screens/enterprise/hub/messages_screen.dart | empty, refused |
 | | `phonepart:DoorTile`* | part | in it | |

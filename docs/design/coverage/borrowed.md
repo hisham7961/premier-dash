@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 175 | 961 | 741 |
-| A flow in bands (`flow`) | 57 | 2332 | 1676 |
+| A flow in bands (`flow`) | 57 | 2331 | 1677 |
 | A heading that states the finding (`finding`) | 89 | 159 | 120 |
-| Any of the three | 321 | 2412 of 3888 | 1711 |
+| Any of the three | 321 | 2411 of 3887 | 1712 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1261 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1261 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1260 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1260 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:167`: a line between one row and the next (397 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -91,8 +91,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1261 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1261 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1260 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1260 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1535,7 +1535,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (195 of 278 lines)
+## Enterprise center (V7) (194 of 277 lines)
 
 Built of the new parts, and not finished:
 
@@ -1614,6 +1614,7 @@ Built of the new parts, and not finished:
 - `phone:SeenPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/connect/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:EventsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1678,7 +1679,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 57 that wait for their redesign.
+And 55 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
