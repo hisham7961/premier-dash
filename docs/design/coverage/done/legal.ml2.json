@@ -757,6 +757,17 @@
       "words": "Operations with the same outcome share a lane, so six warnings are one line with six names and the policy behind them; one of a single operation goes straight to why, one of several unfolds."
     }
   },
+  "phonepart:AnswerRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The question is small over its answer, which is the largest line; what the rules read lies folded under it, and an answer that wants a person says so beside the question and names whose it is to settle."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ApprovalChip": {
     "rethought": {
       "by": "ml2",
@@ -868,7 +879,7 @@
     "rethought": {
       "by": "ml2",
       "on": "2026-12-31",
-      "why": "A day is told with how far it is, both unbroken in one line: coral once it has passed, amber within thirty days, and without a distance where nothing waits for it any more."
+      "why": "A day is told with how far it is, both unbroken in one line: coral once it has passed, amber within thirty days, no distance where nothing waits for it any more, and its year only where that is not the one that runs."
     },
     "seen": {
       "by": "ml2",
@@ -1134,6 +1145,17 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "What a look found in one line a matter with its number, and that it is new; a matter that could not be looked at has its sign on amber."
+    }
+  },
+  "phonepart:NarrowedBy": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Before anything is chosen the button has its word; afterwards it is a sign alone, and what was chosen stands beside it, each choice whole and with its own way out."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:OptionalPart": {

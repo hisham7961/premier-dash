@@ -174,13 +174,15 @@ def more(piece_):
         ('CostScreen, BudgetsScreen, CostLinesScreen, LoadScreen, ProjectsScreen, ProjectScreen, PlanVersionScreen, AskScreen, SchedulesScreen, ScheduleScreen, SetScheduleScreen, HealthScreen', ''),
         ('QualityScreen, ReviewsScreen, ReviewScreen, QualityRulesScreen, PerformanceScreen, PerformanceOfScreen, AdviceScreen, ModelsScreen, MemoryScreen, MemoryItemScreen, PreferencesScreen, PublicKnowledgeScreen', ''),
     ])
-    piece('mn0', 'enterprise', 8544, 'the app: the areas of the connected companies, what is connected and what came in (33 screens)', phone=True, say=P('mn0') + 'The web of these pages is of `dn1` and `dn2`.', parts=[
-        ('EnterprisePage, AreaScreen, ViewPage with its hundred and two views, KeptScenarioScreen | QuestionScreen, AlertScreen, RequestScreen, WeightsScreen, EnterpriseSettingsScreen', 'On a tablet (834, 1024) the front rooms of the centre stand in two columns and not in one: what leads and waits on one side, the rest beside it.'),
-        ('AccountScreen, CatalogueScreen, SeenPage, ConnectScreen, HoldersScreen, HostsScreen, KeepingScreen | ProviderScreen, SourceScreen, StopsScreen, ConnectorsScreen, VersionScreen', ''),
-        ('AuthorityScreen, ConflictScreen, QuestionsScreen, MatchScreen, MatchesScreen, ThingScreen | EventScreen, EventsScreen, FollowsScreen, MessagesScreen, FileScreen, FilesScreen', ''),
+    piece('mn0', 'enterprise', 8544, 'the app: the areas of the connected companies and what is asked of them (15 screens)', phone=True, say=P('mn0') + 'The web of these pages is of `dn1` and `dn2`.', parts=[
+        ('EnterprisePage, AreaScreen, EnterpriseSettingsScreen | ViewPage with its hundred and two views | KeptScenarioScreen, QuestionScreen, AlertScreen, RequestScreen, WeightsScreen | AuthorityScreen, ConflictScreen, QuestionsScreen, MatchScreen, MatchesScreen, ThingScreen', 'On a tablet (834, 1024) the front rooms of the centre stand in two columns and not in one: what leads and waits on one side, the rest beside it.'),
     ], judge=[
-        ('EnterprisePage, AreaScreen, ViewPage with every view, KeptScenarioScreen, QuestionScreen, AlertScreen, RequestScreen, WeightsScreen, EnterpriseSettingsScreen', ''),
-        ('the other 24', ''),
+        ('EnterprisePage, AreaScreen, EnterpriseSettingsScreen, ViewPage with every view, KeptScenarioScreen, QuestionScreen, AlertScreen, RequestScreen, WeightsScreen, AuthorityScreen, ConflictScreen, QuestionsScreen, MatchScreen, MatchesScreen, ThingScreen', ''),
+    ])
+    piece('mn2', 'enterprise', 8548, 'the app: what is connected to the companies and what came in (18 screens)', phone=True, say=P('mn2') + 'The web of these pages is of `dn1` and `dn2`.', parts=[
+        ('ConnectScreen, ProviderScreen, CatalogueScreen, AccountScreen, SeenPage | HoldersScreen, HostsScreen, KeepingScreen, StopsScreen, enterprise/connect/SourceScreen | EventsScreen, EventScreen, FollowsScreen, enterprise/hub/MessagesScreen | FilesScreen, FileScreen, ConnectorsScreen, enterprise/builder/VersionScreen', ''),
+    ], judge=[
+        ('ConnectScreen, ProviderScreen, CatalogueScreen, AccountScreen, SeenPage, HoldersScreen, HostsScreen, KeepingScreen, StopsScreen, enterprise/connect/SourceScreen, EventsScreen, EventScreen, FollowsScreen, enterprise/hub/MessagesScreen, FilesScreen, FileScreen, ConnectorsScreen, enterprise/builder/VersionScreen', ''),
     ])
     piece('mn1', 'enterprise', 8545, 'the app: what people write about the connected companies (27 screens)', phone=True, say=P('mn1') + 'The web of these pages is of `dn3`, and for the way of money and the accounts of `dn2`.', parts=[
         ('BeginImprovementScreen, ImprovementScreen, LeakScreen, PriceRulesScreen, HangsOnScreen, keep/PlanScreen, keep/PlansScreen | ProcedureScreen, WriteProcedureScreen, ExperimentScreen, ExperimentsScreen, ThemesScreen, ProcessesScreen', ''),

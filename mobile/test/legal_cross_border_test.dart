@@ -1245,6 +1245,39 @@ void main() {
     );
   });
 
+  testWidgets('what has a kind is counted among all, narrows the rows, and the first without one '
+      'waits only for whoever may say it', (tester) async {
+    const path = '$_crossings/classifications';
+    final said = {
+      'id': 3,
+      'kind': 'goods',
+      'basis': 'A bottled product.',
+      'legal_source_version_id': null,
+      'provenance': 'asserted',
+      'is_confirmed': false,
+      'effective_from': '2026-01-01',
+      'effective_to': null,
+    };
+    final answers = {
+      path: _kinds([
+        _sold(null),
+        {..._sold(said), 'product_id': 10, 'name': 'Synthetic Wash'},
+      ]),
+    };
+
+    final page = await _open(tester, _soldPage, answers);
+    _inOrder(page, ['Products with a kind on record', '1 of 2', 'With a kind', 'Without one']);
+    // What nobody confirmed stands open on what it rests on.
+    _inOrder(page, ['Synthetic Wash', 'Stated, not confirmed', 'No accepted text cited']);
+    expect(find.text('Classify'), findsWidgets);
+    await page.tap('Without one');
+    expect(page.asked.last.query['only'], 'unclassified');
+
+    final reader = await _open(tester, _soldPage, answers, permissions: const ['legal.view']);
+    expect(find.text('Classify'), findsNothing);
+    expect(reader.lines, contains('Not classified'));
+  });
+
   // ─── Who is there ───
 
   testWidgets('a rule indicates exposure and never says that there is an establishment', (

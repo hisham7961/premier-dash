@@ -73,12 +73,14 @@ PageAct askForYes(
   Strings strings, {
   required Object? today,
   required Future<void> Function(Json said) send,
+  String? record,
 }) {
   String t(String key) => keepSay(strings, key);
 
   return askAct(
     t('askDo'),
     title: t('askTitle'),
+    record: record,
     body: t('askMeans'),
     held: {'from': today},
     asks: () async =>
@@ -184,8 +186,10 @@ class PlanForm {
 
   String _t(String key) => keepSay(strings, key);
 
+  /// What a plan may be kept without: it stands folded, with what it is set to.
+  static const _mayWait = {'says', 'loses_at_most_minutes', 'papers'};
+
   List<FormAsk> _says(Json offered) => [
-    FormAsk.words('says', _t('says'), hint: _t('saysHint'), lines: 4),
     linesAsk(
       'steps',
       _t('steps'),
@@ -199,10 +203,11 @@ class PlanForm {
       said: (line) => ('${line['text'] ?? ''}', line['who'] as String?),
     ),
     FormAsk.words('back_within_minutes', _t('backWithin'), hint: _t('aimHint'), number: true),
+    noteAsk('because', _t('whyWritten')),
     FormAsk.words('loses_at_most_minutes', _t('losesAtMost'), hint: _t('losesHint'), number: true),
+    FormAsk.words('says', _t('says'), hint: _t('saysHint'), lines: 4),
     if (papersIn(offered) case final papers when papers.isNotEmpty)
       severalAsk('papers', _t('papers'), papers),
-    noteAsk('because', _t('whyWritten')),
   ];
 
   /// A plan for one of [things], or for [thing] where the reader came from it.
@@ -211,6 +216,7 @@ class PlanForm {
     title: _t('planTitle'),
     body: _t('planMeans'),
     action: _t('keepDraft'),
+    mayWait: _mayWait,
     held: {'essential_id': ?thing?.toString()},
     asks: () async {
       final offered = await keep.choices();
@@ -240,8 +246,10 @@ class PlanForm {
 
     return askAct(
       _t(isDraft ? 'changeDraft' : 'newVersion'),
+      record: isolated('${plan['name']}'),
       body: _t('planMeans'),
       action: _t('keepDraft'),
+      mayWait: _mayWait,
       held: held,
       asks: () async {
         final offered = await keep.choices();

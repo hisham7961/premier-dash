@@ -3,6 +3,8 @@
 # held against the release before. Nothing of it runs here, so go on with the next page meanwhile.
 #   proof.sh KEY 'PAGES'      takes the design branch into wt/KEY, joins wt/KEY into the design branch, pushes, dispatches; prints RUN
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
+#                             Where all of them are of the app, each is pressed through in the first window alone: what is lost is known within a quarter of an hour (told.sh RUN, then still.mjs, writes.mjs, left.py with --words). With WINDOWS=all before
+#                             it every window, state and reader is opened, as for pages of the web: once for a piece, when it is done.
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof
 #   proof.sh --kept KEY       asks now for the pages of KEY that were kept: fewer than eight screens of the app (four pages of the web) wait for the next hand-over (kept.py)
@@ -24,11 +26,12 @@ if [ "${1:-}" = --wait ]; then
 fi
 ask() {
   since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
-  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
+  local windows=${WINDOWS:-first} word; for word in $pages; do [[ $word == phone/* ]] || windows=${WINDOWS:-all}; done
+  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" -f "inputs[windows]=$windows" || exit 2
   # A run is called by what was asked, so nobody waits for another's.
   for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
   mkdir -p $S/tmp/design; echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
-  echo "RUN ${run:-not found: look with gh api $R/actions/runs}  $pages"
+  echo "RUN ${run:-not found: look with gh api $R/actions/runs}  $pages  (windows: $windows)"
 }
 if [ "${1:-}" = --kept ]; then
   key=$2; pages=$(python3 $T/kept.py "$key" --now); [ -n "$pages" ] || { echo "Nothing of $key is kept: every page that was handed over has its proof."; exit 0; }

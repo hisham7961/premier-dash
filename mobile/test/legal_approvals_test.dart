@@ -29,6 +29,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/approval_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/request_words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -155,6 +156,7 @@ class _Client extends http.BaseClient {
                   ...(queue['data'] as List).first as Map<String, dynamic>,
                   'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
                   'summary': [
+                    if (!withheld) ...?((queue['data'] as List).first as Map)['states'] as List?,
                     if (!withheld)
                       {
                         'label': {'en': 'What it states', 'ar': 'ما تنصّ عليه'},
@@ -367,6 +369,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('rate: 5'), findsWidgets);
     });
+
+    testWidgets(
+      'a request that says only what kind of thing it is about is called as in the list',
+      (tester) async {
+        await open(
+          tester,
+          _queue([
+            {
+              ..._row(),
+              'about': {'en': 'FY2026-Q2', 'ar': 'FY2026-Q2'},
+              'states': [
+                {
+                  'label': {'en': 'About', 'ar': 'بشأن'},
+                  'kind': 'text',
+                  'text': {'en': 'Quarter', 'ar': 'ربع سنة'},
+                },
+              ],
+            },
+          ]),
+        );
+        final sheet = find.byType(ApprovalSheet);
+        await tester.tap(find.text('Read and decide'));
+        await tester.pumpAndSettle();
+
+        final own = find.descendant(of: sheet, matching: find.textContaining('FY2026-Q2'));
+        final kind = find.descendant(of: sheet, matching: find.text('Quarter'));
+        expect(own, findsOneWidget);
+        expect(kind, findsOneWidget);
+        expect(tester.getTopLeft(own).dy, lessThan(tester.getTopLeft(kind).dy));
+      },
+    );
 
     testWidgets('its history says in words why an attempt was turned down', (tester) async {
       await open(tester, _queue([_row()]));

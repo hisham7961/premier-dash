@@ -25,3 +25,13 @@
 **Stands:** TreatyScreen (`/legal/cross-border/treaties/1`; a version opens with `TAP='Example 2020'`): `RatesOverVersions` draws a band for each payment under the same terms, at most three versions, days from left to right in both languages.
 - Meant: withdrawing lies in the fold of the version in force; the steps of the version that waits stand on lime and not again in its fold; relief and note are folded in the form of a version.
 - Not seen in the running app, only in tests: no treaty at all, a version that was checked and one whose approval waits, a withdrawn one. Not seen at all: a treaty without a version, several countries with a treaty, more than twelve nobody looked at, a page without a country.
+
+**Stands:** ThresholdsScreen (`/legal/thresholds?entity=3` as the invented world has it, nothing compared): `limit_pieces.dart` holds `WayToLimit`, the way gone towards a limit, large on the lead and small in every other row. A limit that was passed, one near and one with sales nobody can place are answers by hand: `node tmp/shots/ml1/give.mjs`, then start the app with `SHOT_GIVE="/entities/1/thresholds=…/limits.json,/entities/1/thresholds/forecast=…/limits-forecast.json"` and draw `/legal/thresholds?entity=1`.
+- Meant: lime only for whoever has `tax.manage_registrations`, and not where the company is registered already; “Under the limit” has no word, its share says it; the rule pack stands in "How these figures are worked out"; the way to the registrations stands in the second piece.
+- Not seen in the running app, only in tests: limits left out, no limit at all, a figure withheld, books in another currency, a projection that failed.
+
+**Stands:** SupplyKindsScreen (its address is `/legal/cross-border/classifications?entity=1`; the sheet by `TAP='تصنيف'`): the lead comes from the first answer of the list itself (`FindList(lead:)`), so the question that asked for one row alone is gone. `AS=reader` sees no act and no lime.
+- An act in one more place: the first product without a kind is classified on the lime piece with the same sheet as in the rows; its own row says "Not classified" for as long.
+- Not seen: nothing sold at all, more than 240 products (then a hundred dots), the search with no match.
+
+**Next:** FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun. The answers of the pages of the web are in `docs/design/pages/legal.md`, lines 188 to 192.

@@ -82,8 +82,8 @@ class ScopePick extends StatelessWidget {
               // An icon alone is named by its tooltip, as every other button of that kind is.
               label: isBare
                   ? null
-                  : value == label
-                  ? label // Not set yet, it shows its own name: nobody hears it twice.
+                  : value == label || value.startsWith('$label:')
+                  ? value // It shows its own name already: nobody hears it twice.
                   : '$label: $value',
               onTap: onTap,
               child: Tooltip(

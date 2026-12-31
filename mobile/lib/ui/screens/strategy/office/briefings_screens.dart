@@ -353,6 +353,7 @@ class BriefScreen extends StatelessWidget {
     page: 'strategy.brief',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficeDesk(auth: auth, filters: filters, subject: subject);
 

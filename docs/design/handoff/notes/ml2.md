@@ -220,3 +220,12 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Seen without a change: DiscoveryScreen, EntitiesScreen, GovernanceScreen, IndustriesScreen, SimulatorScreen, PresenceScreen (Arabic light 390, large letters at 360, English dark tablet), ComplianceRunScreen, WriteRuleScreen (Arabic light 390).
 - New in the proof: the sheet of filters on ProductsScreen is gone (one switch), "Line by line. Nothing is ranked.", "Look again on", the count of a list has its word.
 - On GovernanceScreen the decision chosen on black stands again in the list under it.
+
+**The parts of the days, 31 December (night)**
+- DateDue: the day without the year that runs, then how far off it is. Seen on `/legal/filings?entity=1` (passed, near, settled) and under "Required, and held" on `/legal/controls/licences_permits?entity=1`; Arabic, English, large letters. The rows of dates on the areas, their registers, every company and MonitoringScreen write their day the same way. A test that reads such a day asks `Formats('en').dayInList`, or it fails on New Year's Day (`_listed` in `legal_monitoring_test.dart`).
+- MonitoringScreen: a finding is its words with the figure at the end of the line (`_Counted` in `look_pieces.dart`); where everything found is new, that is said once over the list, else under the finding ("3 of them new"). "x: n, all new" stands now only on the page of one look (`findingLine`).
+- NarrowedBy: with nothing chosen a button with its word; with something chosen a round sign (its name is still "Filters" to whoever hears it), so that a choice stands on the same line. Look: `/legal/sources` with `TAP='filters.title|legal.source.place|United Arab Emirates|filters.apply'`.
+- ApprovalChip of an earlier wording is in the picture: `/legal/documents/contracts/1?entity=1`, Arabic, `TAP='عن النسخة'`, HEIGHT=1900: amber under "about version 1". It wants its judge.
+- `isFrame: true` stands in the frames of the strategy and the workforce as well: offline is said once there. Not drawn offline.
+- GovernanceScreen: the decision on the black piece is chosen by the finger on the drawing, so it stays in the list under it, or the list would move at every touch.
+- New lines in the proof: the years of this year's days in rows, ": 1, all new" of the findings, the word "Filters" after something was chosen.
