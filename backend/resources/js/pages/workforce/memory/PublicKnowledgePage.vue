@@ -58,7 +58,7 @@ const reading = ref(null);
 /** In a small window it stands over the shelves, and comes into sight. */
 watch(picked, async () => { await nextTick(); const at = reading.value?.$el?.getBoundingClientRect?.(); if (at && at.top < 0) reading.value.$el.scrollIntoView({ block: 'start', behavior: glide() }); });
 const isComing = computed(() => asksWaiting.value && waits.isLoading.value && waits.data.value === null && rows.value.length === 0);
-const nothing = computed(() => word(isNarrowed.value ? 'noneSo' : state.value === 'approved' ? 'none' : state.value === 'proposed' ? 'noneWaiting' : 'noneSo'));
+const nothing = computed(() => word(isNarrowed.value ? 'noneSo' : state.value === 'approved' ? 'none' : state.value === 'proposed' ? 'noneWaiting' : `noneOf.${state.value}`));
 
 const propose = (one = null) => dialog.ask({
     title: word('formTitle'), body: [word('formBody'), one && word('replaces')].filter(Boolean).join(' '), action: word('send'), said: word('sent'), size: 'lg',

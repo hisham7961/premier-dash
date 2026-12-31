@@ -37,7 +37,7 @@ const day = (value) => formatDate(value, locale.value);
 const tones = { waiting: 'warning', in_force: 'positive', refused: 'danger' };
 
 const amounts = computed(() => ['month', 'day', 'run'].filter((window) => props.budget.money[window] !== null)
-    .map((window) => say('amount', { amount: written(props.budget.money[window], props.budget.currency, locale.value), window: t(`workforce.cost.windows.${window}`) })));
+    .map((window) => ({ amount: written(props.budget.money[window], props.budget.currency, locale.value), window: t(`workforce.cost.windows.${window}`) })));
 const lines = computed(() => {
     const one = props.budget;
     const pays = one.paid_sources.map((source) => asWritten(inLocale(source, 'name', locale.value)));
@@ -66,12 +66,12 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 
 <template>
   <component :is="plain ? 'div' : 'li'" class="budget" :class="{ 'budget--told': told, 'budget--named': named }">
-    <p v-if="told" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
+    <p v-if="told" class="budget__amount"><span v-for="{ amount, window } in amounts" :key="window">{{ amount }} <small>{{ window }}</small></span></p>
     <div v-if="!named" class="budget__head">
       <strong><bdi>{{ inLocale(budget, 'name', locale) }}</bdi></strong>
       <StatusChip v-if="!told" :tone="tones[budget.state] ?? 'neutral'" :label="say(`states.${budget.state}`)" />
     </div>
-    <p v-if="!told" class="budget__amount"><span v-for="line in amounts" :key="line">{{ line }}</span></p>
+    <p v-if="!told" class="budget__amount"><span v-for="{ amount, window } in amounts" :key="window">{{ amount }} <small>{{ window }}</small></span></p>
     <p v-if="share !== null" class="budget__share">
       <span class="budget__bar" aria-hidden="true"><Stretch look="inked" :round="7" :style="{ inlineSize: `max(6px, ${share}%)` }" /></span>
       {{ isolateFigures(say('ofOffice', { amount: written(budget.in_dollars.month, 'USD', locale, 2), limit: written(office, 'USD', locale, 2) })) }}
@@ -94,6 +94,7 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 .budget--told :is(.budget__lines, .budget__who) { color: inherit; }
 .budget p { margin: 0; }
 .budget__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--type-2); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.budget__amount small { font-size: inherit; }
 .budget .budget__amount { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block: var(--space-1) var(--space-2); font-size: var(--type-4); line-height: var(--leading-head); font-weight: 400; font-variant-numeric: tabular-nums; }
 .budget__lines { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .budget .budget__share { inline-size: 100%; margin-block: var(--space-4) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
@@ -104,6 +105,7 @@ const acts = computed(() => (props.plain ? [] : [...props.budget.may, ...(props.
 .budget__who { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .budget__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
 .budget--told:only-child:not(.budget--named) { display: flex; flex: 1 1 auto; flex-direction: column; align-items: start; }
+.budget--told:only-child:not(.budget--named) .budget__amount small { font-size: var(--type-3); font-weight: var(--weight-name); white-space: nowrap; }
 .budget--told:only-child:not(.budget--named) .budget__amount { margin-block: 0 var(--space-1); font-size: var(--type-6); font-weight: var(--weight-figure); }
 .budget--told:only-child:not(.budget--named) .budget__acts { margin-block-start: auto; padding-block-start: var(--space-5); }
 </style>
