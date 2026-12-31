@@ -157,7 +157,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:197`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:185`: "{n} waiting" (1 lines)
-- finding, `screens/legal/company_books.dart:499`: "{n} entries" (1 lines)
+- finding, `screens/legal/company_books.dart:502`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:124`: "This day has not come yet" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:182`: "Nothing is on record yet." (1 lines)
 - finding, `screens/legal/company_months.dart:342`: "{n} entries" (2 lines)
@@ -575,7 +575,7 @@ Built of the new parts, and not finished:
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:ChangeScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:158
 - `phone:CompaniesScreen`: flow ×2; first kit/draw/drawing.dart:519
-- `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:499
+- `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:502
 - `phone:CompanyDayScreen`: finding ×2, paper ×1, flow ×2; first screens/legal/company_day_screen.dart:124
 - `phone:CompanyLifeScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:MonthScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:342
