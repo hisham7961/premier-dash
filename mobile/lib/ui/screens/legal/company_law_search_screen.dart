@@ -3,25 +3,28 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../data/law_search_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
+import '../../../models/executive_reviews.dart' show countedOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show RowTile;
+import 'area_pieces.dart' show SmallWords, gripped;
+import 'compliance_pieces.dart' show LeadWord;
 import 'form_asks.dart' show pickAsk, picked;
 import 'jurisdiction_screen.dart';
 import 'law_search_screen.dart' show choicesOfPlaces, placesOnRecord;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
-import 'place_walks.dart' show choicesOfSubjects, searchTone;
+import 'place_walks.dart' show choicesOfSubjects;
 import 'searched_list.dart';
 
 /// What one company wants looked for on its own account, and what was asked for on it. No other company
@@ -83,116 +86,216 @@ class _Company extends StatelessWidget {
   Json get _meta => mapOf(answer['meta']);
   LawSearchRepository get _api => LawSearchRepository(desk.auth.api);
 
+  bool get _isOn => _wants['is_on'] == true;
+  bool get _mayAsk => _meta['may_ask'] == true && _isOn;
+  List<Json> get _askedFor => rowsOf(mapOf(answer['data'])['asked_for']);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      ...gripped(
+        context,
+        above: (grip) => _lead(context, grip),
+        below: _mayAsk ? (grip) => _next(context, grip) : null,
+      ),
+      if (_askedFor.isNotEmpty) _asked(context) else if (!_mayAsk) _noneAsked(context),
+    ],
+  );
+
+  /// What of the law is looked for on its account: a field for each subject, whole where it is one of those.
+  Widget _lead(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     String w(String key, [Map<String, Object?>? args]) =>
         strings('legal.lawSearch.company.$key', args);
-    final subjects = {for (final one in rowsOf(_meta['subjects'])) one['code']: one};
+    final formats = formatsOf(context);
+    final subjects = rowsOf(_meta['subjects']);
+    final chosen = [for (final code in listOf(_wants['topics'])) '$code'];
+    final names = {for (final one in subjects) '${one['code']}': saidOf(strings, one)};
     final known = {for (final place in places) idOf(place['id']): place};
 
     String listed(List<String?> ones, String all) =>
         ones.isEmpty ? w(all) : together(strings, ones);
 
-    final wanted = [
-      ('search', w(_wants['is_on'] == true ? 'yes' : 'no')),
-      ('pay', w(_wants['may_pay'] == true ? 'payYes' : 'payNo')),
-      (
-        'topics',
-        listed([
-          for (final code in listOf(_wants['topics'])) saidOf(strings, subjects[code]) ?? '$code',
-        ], 'everyTopic'),
-      ),
-      (
-        'languages',
-        listed([
-          for (final code in listOf(_wants['languages'])) languageName(strings, code),
-        ], 'everyLanguage'),
-      ),
-      (
-        'leftOut',
-        listed([
-          for (final id in listOf(_wants['left_out_places']))
-            isolated(nameOf(strings, known[idOf(id)]) ?? '$id'),
-        ], 'noneLeftOut'),
-      ),
-      if (_wants['updated_by'] != null)
-        (
-          'changed',
-          w('changedBy', {
-            'name': named(_wants['updated_by']),
-            'when': isolated(formatsOf(context).dateTime(_wants['updated_at'] as String?)),
-          }),
-        ),
-    ];
+    final changed = _wants['updated_by'] == null
+        ? null
+        : countedOf(
+            strings,
+            w('changed'),
+            w('changedBy', {
+              'name': named(_wants['updated_by']),
+              'when': isolated(formats.dateTime(_wants['updated_at'] as String?)),
+            }),
+          );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        Panel(
-          title: desk.entityName(strings),
-          note: w('note'),
-          rows: [
-            for (final (label, value) in wanted)
-              PanelRow(
+    return Tile(
+      title: w('search'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (_isOn && chosen.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(w(label), style: text.bodySmall),
-                  ProseText(value, style: text.bodyLarge),
+                  Digits(Decimal.tryParse(chosen.length), style: FigureSize.lead.style(context)),
+                  ProseText(
+                    w('ofTopics', {'all': formats.count(subjects.length)}),
+                    style: context.type.bodySmall,
+                  ),
                 ],
+              )
+            else
+              LeadWord(_isOn ? w('everyTopic') : strings('legal.lawSearch.rules.off')),
+            if (!_isOn) ProseText(w('no'), style: context.type.bodyMedium),
+            if (subjects.isNotEmpty)
+              InHue(
+                (hues) => _isOn ? hues.sky : hues.petrol,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    ExcludeSemantics(
+                      child: HeldFields([
+                        for (final code in names.keys)
+                          _isOn && (chosen.isEmpty || chosen.contains(code))
+                              ? Held.inForce
+                              : Held.nothing,
+                      ]),
+                    ),
+                    if (chosen.isNotEmpty)
+                      ProseText(
+                        together(strings, [for (final code in chosen) names[code] ?? code]),
+                        style: context.type.bodySmall,
+                      ),
+                  ],
+                ),
               ),
-          ],
-          foot: ActRow([
-            if (_meta['may_ask'] == true && _wants['is_on'] == true)
-              RecordAct.asking(w('ask'), () => _ask(strings)),
+            Pairs([
+              (
+                w('languages'),
+                listed([
+                  for (final code in listOf(_wants['languages'])) languageName(strings, code),
+                ], 'everyLanguage'),
+              ),
+              (
+                w('leftOut'),
+                listed([
+                  for (final id in listOf(_wants['left_out_places']))
+                    isolated(nameOf(strings, known[idOf(id)]) ?? '$id'),
+                ], 'noneLeftOut'),
+              ),
+              (w('pay'), w(_wants['may_pay'] == true ? 'payYes' : 'payNo')),
+            ]),
+            SmallWords([w('note'), changed]),
             if (_meta['may_change'] == true)
-              RecordAct.asking(w('change'), () => _prefer(strings), quiet: true),
-          ], done: (_) => SectionedPage.refresh(context)),
+              AboveGrip(
+                grip,
+                child: ActRow([
+                  RecordAct.asking(w('change'), () => _prefer(strings), quiet: _isOn),
+                ], done: (_) => SectionedPage.refresh(context)),
+              )
+            else if (grip != null)
+              AboveGrip(grip),
+          ],
         ),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: PagedRows(
-            first: {'data': mapOf(answer['data'])['asked_for'], 'meta': _meta},
-            page: (page) async {
-              final next = await _api.ofCompany(entity, page: page);
+      ),
+    );
+  }
 
-              return {'data': mapOf(next['data'])['asked_for'], 'meta': next['meta']};
-            },
-            head: (_) => Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-              child: Semantics(header: true, child: Text(w('asked'), style: text.titleMedium)),
+  /// The one act of the page: a place searched now, on this company's account.
+  Widget _next(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    String w(String key, [Map<String, Object?>? args]) =>
+        strings('legal.lawSearch.company.$key', args);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Headline(w(_askedFor.isEmpty ? 'nothingAsked' : 'another')),
+              ),
             ),
-            row: (one) => _errand(context, strings, one),
-            empty: ProseText(w('nothingAsked')),
-          ),
+            ProseText(
+              w('askBody', {'name': named(desk.entityName(strings))}),
+              style: context.type.bodySmall,
+            ),
+            ActRow([
+              RecordAct.asking(w('ask'), () => _ask(strings), primary: true),
+            ], done: (_) => SectionedPage.refresh(context)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _noneAsked(BuildContext context) => Tile(
+    rank: Rank.quiet,
+    child: ProseText(
+      Strings.of(context)('legal.lawSearch.company.nothingAsked'),
+      style: context.type.bodySmall,
+    ),
+  );
+
+  Widget _asked(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RowPanel(
+      title: strings('legal.lawSearch.company.asked'),
+      children: [
+        PagedRows(
+          first: {'data': mapOf(answer['data'])['asked_for'], 'meta': _meta},
+          page: (page) async {
+            final next = await _api.ofCompany(entity, page: page);
+
+            return {'data': mapOf(next['data'])['asked_for'], 'meta': next['meta']};
+          },
+          row: (one) => _errand(context, strings, one),
         ),
       ],
     );
   }
 
+  /// The place, what of it, and who asked when. How it stands is said while it is not over as it should be.
   Widget _errand(BuildContext context, Strings strings, Json one) {
     final state = mapOrNull(one['state']);
     final place = mapOrNull(one['jurisdiction']);
+    final topic = saidOf(strings, one['topic_name']);
+    final about = [
+      if (place != null) topic,
+      amidLine(strings('legal.lawSearch.company.kinds.${one['kind']}')),
+    ];
 
-    return RowTile(
-      title: together(strings, [
-        if (place != null) isolated(nameOf(strings, place) ?? ''),
-        saidOf(strings, one['topic_name']),
-      ]),
-      chips: [
-        if (state != null)
-          StatusChip(saidOf(strings, state) ?? '', tone: searchTone(context, state['code'])),
-      ],
-      lines: [
-        strings('legal.lawSearch.company.kinds.${one['kind']}'),
+    return EntryRow(
+      name: place == null ? topic ?? '' : isolated(nameOf(strings, place) ?? ''),
+      about: [
+        together(strings, about),
         strings('legal.lawSearch.company.${one['by_officer'] == true ? 'byOfficer' : 'askedBy'}', {
           'name': one['asked_by'] == null
               ? strings('legal.source.somebody')
               : named(one['asked_by']),
           'when': isolated(formatsOf(context).dateTime(one['asked_at'] as String?)),
         }),
-      ],
+      ].join('\n'),
+      state: state == null || state['code'] == 'done'
+          ? null
+          : NewsMark(
+              saidOf(strings, state) ?? '',
+              news: state['code'] == 'stopped' ? News.watch : News.calm,
+            ),
+      goesOn: place != null,
       onTap: place == null
           ? null
           : () => openPage<void>(
