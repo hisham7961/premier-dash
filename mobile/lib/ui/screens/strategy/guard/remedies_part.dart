@@ -30,12 +30,21 @@ const _steps = ['waiting', 'approved', 'underway', 'done', 'measured'];
 
 /// What was chosen: the step each is at, who does it, what can be done now, and what came of it.
 class RemedyWork extends StatelessWidget {
-  const RemedyWork(this.remedies, {super.key, required this.desk, this.told});
+  const RemedyWork(
+    this.remedies, {
+    super.key,
+    required this.desk,
+    this.told,
+    this.isActedAbove = true,
+  });
 
   final List<Json> remedies;
 
   /// The one that is told above already, with who does it, by when and its next step: here it says the rest.
   final Object? told;
+
+  /// Whether what can be done about that one stands above with it, or here since something else comes first there.
+  final bool isActedAbove;
   final GuardDesk desk;
 
   String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
@@ -61,7 +70,7 @@ class RemedyWork extends StatelessWidget {
     final result = mapOrNull(one['result']);
     final hasNoMeasure = one['measure'] == null && one['done_on'] != null;
     final isTold = told != null && one['id'] == told;
-    final acts = isTold ? const <PageAct>[] : workActs(context, desk, one);
+    final acts = isTold && isActedAbove ? const <PageAct>[] : workActs(context, desk, one);
 
     return RowTile(
       title: sentence(context, one['name']) ?? '',
