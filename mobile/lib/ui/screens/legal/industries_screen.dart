@@ -48,6 +48,7 @@ class IndustriesScreen extends StatelessWidget {
       AsyncSection<Json>(
         load: () => IndustriesRepository(auth.api).scope(subject.entityId, subject.view),
         rows: 6,
+        panel: true,
         builder: (context, answer) => _Business(
           answer,
           entity: subject.entityId,
