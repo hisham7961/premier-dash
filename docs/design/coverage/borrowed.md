@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 175 | 961 | 741 |
-| A flow in bands (`flow`) | 57 | 2331 | 1677 |
-| A heading that states the finding (`finding`) | 89 | 159 | 120 |
-| Any of the three | 321 | 2411 of 3887 | 1712 |
+| Ruled paper (`paper`) | 174 | 963 | 744 |
+| A flow in bands (`flow`) | 57 | 2332 | 1681 |
+| A heading that states the finding (`finding`) | 90 | 160 | 121 |
+| Any of the three | 321 | 2412 of 3888 | 1716 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1260 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1260 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1261 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1261 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (397 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (400 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -91,8 +91,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1260 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1260 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1261 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1261 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -181,13 +181,14 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
+- finding, `screens/legal/pricing_files_screen.dart:182`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:222`: "Limits this business is not held against" (1 lines)
-- finding, `screens/purchase_orders_screen.dart:878`: "Your role does not include supplier pricing." (2 lines)
+- finding, `screens/purchase_orders_screen.dart:881`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
@@ -496,7 +497,7 @@ Built of the new parts, and not finished:
 - `part:records/PurchaseOrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:PurchaseOrdersScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:878
+- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:881
 - `phone:SuppliersScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SupplierDetailScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:deliveries.allKinds`: flow ×2; first kit/draw/drawing.dart:528
@@ -542,7 +543,7 @@ Built of the new parts, and not finished:
 
 And 47 that wait for their redesign.
 
-## Legal and compliance (535 of 849 lines)
+## Legal and compliance (536 of 850 lines)
 
 Built of the new parts, and not finished:
 
@@ -692,6 +693,7 @@ Built of the new parts, and not finished:
 - `part:legal/products/CaseList`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/CaseWork`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:AccountRolesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:FormSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ActivityScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:legal/ReviewScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -788,6 +790,8 @@ Built of the new parts, and not finished:
 - `phone:PortalReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PricingFileScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:182
 - `phone:ProductRecallsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -941,6 +945,7 @@ Built of the new parts, and not finished:
 - `phonepart:ClosedHouse`: finding ×1, flow ×2; first screens/legal/portal_pieces.dart:248
 - `phonepart:AskedRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WishRow`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PriceInRange`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CaseWay`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CaseNext`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CaseFollows`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -973,7 +978,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:528
 
-And 109 that wait for their redesign.
+And 106 that wait for their redesign.
 
 ## Strategy (385 of 429 lines)
 

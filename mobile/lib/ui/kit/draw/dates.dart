@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/strings.dart';
 import '../kit.dart';
 
 /// One of [DueDays]: what it is, how far off its day is, and that in words.
@@ -20,7 +21,7 @@ class DueDay {
 
 /// A bead for everything that has a day, stood on each other where the days are the same: what has passed on coral left of
 /// today, what comes within a month on amber, and what is further off quiet. The finger names those of a day; before it is
-/// there the next one is named, or the last that passed where nothing is still to come.
+/// there the next one is named, or, called that, the last that passed where nothing is still to come.
 class DueDays extends StatefulWidget {
   const DueDays(
     this.each, {
@@ -94,6 +95,11 @@ class _DueDaysState extends State<DueDays> {
           final rest = taken.firstWhere((at) => at >= now, orElse: () => taken.last);
           final at = places.containsKey(_chosen) ? _chosen! : rest;
           final named = places[at]!;
+          final when =
+              '${named.first.says.characters.first.toUpperCase()}'
+              '${named.first.says.characters.skip(1)}';
+          // Under another answer, days that all have passed are not read as how late the whole is.
+          final isLast = !widget.leads && !places.containsKey(_chosen) && at < now;
           final high = places.values.fold(1, (most, one) => math.max(most, one.length));
 
           return Column(
@@ -109,8 +115,9 @@ class _DueDaysState extends State<DueDays> {
                       children: [
                         Text(
                           // As the first word of the piece, it begins as a sentence does.
-                          '${named.first.says.characters.first.toUpperCase()}'
-                          '${named.first.says.characters.skip(1)}',
+                          isLast
+                              ? Strings.of(context)('kit.lastDue', {'when': named.first.says})
+                              : when,
                           style: widget.leads ? FigureSize.high.words(context) : type.titleSmall,
                         ),
                         Text(
