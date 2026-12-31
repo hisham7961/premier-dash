@@ -2,6 +2,8 @@
 library;
 
 const Map<String, String> centerPhoneEn = {
+  'enterprise.center.phone.begun': 'Begun, not finished',
+  'enterprise.center.phone.whole': '{ready} of {all} can be connected',
   'enterprise.center.phone.otherwise': 'Without an account of a provider',
   'enterprise.center.phone.looked': 'The provider answered.',
   'enterprise.center.phone.tried': 'The first page came.',
@@ -16,6 +18,8 @@ const Map<String, String> centerPhoneEn = {
 };
 
 const Map<String, String> centerPhoneAr = {
+  'enterprise.center.phone.begun': 'بدأ ربطه ولم يكتمل',
+  'enterprise.center.phone.whole': '{ready} من {all} يمكن ربطها',
   'enterprise.center.phone.otherwise': 'من دون حساب لدى مزود',
   'enterprise.center.phone.looked': 'أجاب المزود.',
   'enterprise.center.phone.tried': 'وصلت الصفحة الأولى.',
