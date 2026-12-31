@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37408,
+    "count": 37409,
     "web_count": 34230,
-    "handset_count": 23237,
+    "handset_count": 23238,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -19179,6 +19179,7 @@
         "legal.risk.titleWithheld",
         "legal.risk.unassigned",
         "legal.risk.undecided",
+        "legal.risk.usual",
         "legal.risk.withheld",
         "legal.risk.work.add",
         "legal.risk.work.afterTheLaw",

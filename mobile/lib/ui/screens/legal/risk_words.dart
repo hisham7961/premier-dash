@@ -63,6 +63,33 @@ String whereAndWhen(Strings strings, Json risk) {
       : strings('legal.risk.foundIn', {'place': place, 'date': date});
 }
 
+/// A risk by its title, or that its title names somebody this reader may not see.
+String riskTitle(Strings strings, Json risk) => switch (titleOf(strings, risk)) {
+  null => strings('legal.risk.titleWithheld'),
+  final title => written(title),
+};
+
+/// The day the law gives a risk, and that it has gone where the server says so.
+String? deadlineWords(Strings strings, Json risk) => risk['statutory_deadline'] == null
+    ? null
+    : together(strings, [
+        '${strings('legal.risk.deadline')}: '
+            '${isolated(Formats(strings.locale.languageCode).date('${risk['statutory_deadline']}'))}',
+        if (risk['is_overdue'] == true) strings('legal.risk.passed'),
+      ]);
+
+/// What one risk costs, or null where nobody has an amount for it or this reader may not see it.
+Metric? penaltyOf(Json risk) =>
+    risk['exposure_withheld'] == true || mapOf(risk['penalty'])['currency'] == null
+    ? null
+    : Metric.from(mapOf(risk['penalty'])['figure']);
+
+/// What the amount rests on. One worked out from a rule carries the mark of an estimate already; the others need a word.
+String? basisWords(Strings strings, Json risk) => switch (mapOf(risk['penalty'])['basis']) {
+  null || 'expected' => null,
+  final basis => strings('legal.risk.penaltyBasis.$basis'),
+};
+
 /// A figure inside a sentence of ours. One known only between two bounds shows both.
 String amountIn(Strings strings, Object? metric) {
   final figure = metric is Metric ? metric : Metric.from(metric);
