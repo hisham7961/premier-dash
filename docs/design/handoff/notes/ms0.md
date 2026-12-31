@@ -306,3 +306,5 @@
 - RequestScreen: an answered request is led by its answer on its hue (`/strategy/decisions/requests/315`, `321`, `324`; `331` waits). A code of the machine ("strategy_decision:2:1") is not said any more.
 - `RequestLine` (all centres): words written in the other language run the way they read.
 - CenterSwitch, both centres: on a tablet the companies stand beside the lead. `Formats.rangeInList`: two days without the year that runs; never join two `dayInList`, in Arabic the days change places.
+- BriefScreen was walked at last (its number changes with the world: two briefs, `/strategy/briefings/71?entity=2` and `73?entity=1`): nothing is lost; what it asks less for is the pages of the group. In `proof.sh` InitiativesScreen is called without its folder, HealthScreen with it.
+- 53029318206 proves all sixteen as they stand now, RequestScreen with them.
