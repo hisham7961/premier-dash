@@ -201,7 +201,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.text('Leave without saving'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Keep writing'));
       await tester.pumpAndSettle();
       expect(find.text('What kind of contract is it?'), findsOneWidget);
     });

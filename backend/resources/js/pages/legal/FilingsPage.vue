@@ -68,7 +68,7 @@ const each = computed(() => [
     { key: 'total', label: t('legal.filing.onRecord') },
 ]);
 
-const none = computed(() => rows.value.length === 0 && !filters.status);
+const none = computed(() => rows.value.length === 0 && !filters.value.status);
 /** Filings are kept with the books: some of this entity's may be there and not be this reader's. */
 const closed = computed(() => answers(meta.value).some(({ books_closed: count = 0 }) => count > 0));
 const several = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
@@ -83,7 +83,7 @@ const stages = computed(() => [
     ...(meta.value?.statuses ?? []).map((row) => ({ value: row.key, label: said(row, 'label') })),
 ]);
 /** How many stand where, counted only where the whole register is in this answer. */
-const standings = computed(() => (filters.status || !(meta.value?.last_page === 1) ? [] : (meta.value.statuses ?? [])
+const standings = computed(() => (filters.value.status || !(meta.value?.last_page === 1) ? [] : (meta.value.statuses ?? [])
     .map((one) => ({ key: one.key, label: said(one, 'label'), count: rows.value.filter(({ status }) => status === one.key).length }))
     .filter(({ count }) => count > 0)));
 const under = (row) => [

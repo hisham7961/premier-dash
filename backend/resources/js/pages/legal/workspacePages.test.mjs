@@ -96,8 +96,19 @@ test('in Arabic a review keeps every amount and its sign in place', async () => 
 
 /* ── An answer about the entity ──────────────────────────────────────────────────────── */
 
+/** What is on record of the company the questions are about. */
+const report = {
+    today: '2026-12-21', counts: { applicable: 3, compliant: 1, non_compliant: 1, at_risk: 0, under_review: 0, pending: 1, unknown: 2 },
+    rows: [
+        { id: 4, topic: 'value_added_tax', title: said('Sales tax return'), jurisdiction: { name: 'Kuwait', name_ar: 'الكويت' }, period_key: '2026-Q3', due_on: '2026-10-30', status: 'non_compliant' },
+        { id: 5, topic: 'value_added_tax', title: said('Sales tax return'), jurisdiction: { name: 'Kuwait', name_ar: 'الكويت' }, period_key: '2026-Q2', due_on: '2026-07-30', status: 'compliant' },
+        { id: 6, topic: 'licensing', title: said('Trade licence'), jurisdiction: { name: 'Kuwait', name_ar: 'الكويت' }, period_key: '2026', due_on: '2026-02-01', status: 'pending' },
+    ],
+    missing: { pieces_missing: 1, obligations_unknown: 2, items: [{ stops: 'applicability', input: 'sold', called: said('Taxable turnover') }] },
+};
 const asking = (over = {}) => ({
-    [`${ENTITY}/memory`]: { data: [], meta: {} }, '/ai/status': { data: { ready: true, blockers: [] } }, ...over,
+    [`${ENTITY}/memory`]: { data: [], meta: {} }, '/ai/status': { data: { ready: true, blockers: [] } },
+    '/legal/status/1': { data: report }, [`${ENTITY}/risks`]: { data: [], meta: { open: 7, critical: 1, always_shown: [{ id: 9, title: 'A return went in late', title_ar: 'إقرار متأخر' }] } }, ...over,
 });
 const answered = (readings) => ({
     data: {
@@ -159,9 +170,29 @@ test('an assistant that cannot be asked says why, and takes no question', async 
     const closed = asking({ '/ai/status': { data: { ready: false, blockers: ['No model is approved for use yet.'] } } });
 
     await visit('/legal/workspace?entity=1', closed, {}, (page) => {
-        // Why nothing can be typed is said over the box, under whom the page asks about.
-        inOrder(page.text(), 'Ask about First Trading Company W.L.L.', 'The assistant is not switched on yet', 'No model is approved for use yet.', 'Ask about duties, tax, documents or risks');
-        assert.deepEqual(page.all('textarea').map((field) => field.props.disabled), [true]);
+        // Why nothing can be typed is said where one would type, and nothing there takes a word.
+        inOrder(page.text(), 'Ask about First Trading Company W.L.L.', 'The assistant is not switched on yet', 'No model is approved for use yet.');
+        assert.deepEqual(page.all('textarea').filter((field) => field.props.disabled !== true), []);
+        assert.ok(!page.all('button').some((button) => button.text() === 'Ask'));
+    });
+});
+
+test('before the first question the page says what is on record of what would be asked', async () => {
+    await visit('/legal/workspace?entity=1', asking(), {}, (page) => {
+        inOrder(
+            page.text(), 'of the 3 duties that apply are shown to be met', 'Oct 2026', 'Sales tax return', 'Kuwait', 'thing nobody has recorded', 'Taxable turnover',
+            'Until then nobody can say whether 2 duties apply.', 'open risks', '1 is critical:', 'A return went in late',
+        );
+        assert.equal(page.all('textarea').length, 1);
+    });
+});
+
+test('whoever may not read the duties or the risks is not told a figure of them', async () => {
+    const shut = () => new Response(JSON.stringify({ error: 'forbidden', message: 'Not for you.' }), { status: 403 });
+
+    await visit('/legal/workspace?entity=1', asking({ '/legal/status/1': shut, [`${ENTITY}/risks`]: shut }), {}, (page) => {
+        assert.doesNotMatch(page.text(), /open risks|shown to be met|nobody has recorded/);
+        assert.equal(page.all('textarea').length, 1);
     });
 });
 

@@ -16,7 +16,7 @@ import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -282,68 +282,79 @@ class _OnboardingScreenState extends State<OnboardingScreen> with Acts {
 
 /// The companies somebody began to enter and did not finish, each going on where it was left.
 class BegunCompanies extends StatelessWidget {
-  const BegunCompanies(this.start, {super.key, required this.auth, required this.filters});
+  const BegunCompanies(
+    this.start, {
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.rank = Rank.usual,
+    this.grip,
+  });
 
   /// The answer of `GET /legal/onboarding`.
   final Json start;
   final AuthController auth;
   final FiltersController filters;
+  final Rank rank;
+  final Cuts? grip;
 
   static List<Json> _of(Json start) => rowsOf(mapOf(start['data'])['unfinished']);
 
   static bool areIn(Json start) => _of(start).isNotEmpty;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
+  Widget build(BuildContext context) => Tile(
+    rank: rank,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final formats = formatsOf(context);
 
-    return Panel(
-      title: strings('legal.onboarding.unfinished'),
-      rows: [
-        for (final one in _of(start))
-          Semantics(
-            onTapHint: strings('legal.onboarding.continue'),
-            child: PanelRow(
-              onTap: () => openAndReturn(
-                context,
-                OnboardingStepsScreen.of(auth, filters, idOf(mapOf(one['entity'])['id'])),
-              ),
-              children: [
-                Text(
-                  isolated(legalEntityName(strings, mapOf(one['entity']))),
-                  style: theme.textTheme.titleSmall,
-                ),
-                ProseText(
-                  [
-                    strings('legal.onboarding.gone', {
-                      'n': formats.count(countOf(one['gone_through'])),
-                      'all': formats.count(countOf(one['parts'])),
-                    }),
-                    switch (mapOrNull(one['next'])) {
-                      final next? => strings('legal.onboarding.next', {
-                        'part': named(nameOf(strings, next) ?? ''),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.onboarding.unfinished'))),
+            for (final one in _of(start))
+              Semantics(
+                onTapHint: strings('legal.onboarding.continue'),
+                child: EntryRow(
+                  name: isolated(legalEntityName(strings, mapOf(one['entity']))),
+                  about: [
+                    [
+                      strings('legal.onboarding.gone', {
+                        'n': formats.count(countOf(one['gone_through'])),
+                        'all': formats.count(countOf(one['parts'])),
                       }),
-                      null => strings('legal.onboarding.onlyFinish'),
-                    },
-                  ].join(' '),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                if (one['started_by'] case final String who)
-                  ProseText(
-                    strings('legal.onboarding.last', {
-                      'who': named(who),
-                      'on': formats.date('${one['last_at']}'),
-                    }),
-                    style: theme.textTheme.bodySmall,
+                      switch (mapOrNull(one['next'])) {
+                        final next? => strings('legal.onboarding.next', {
+                          'part': named(nameOf(strings, next) ?? ''),
+                        }),
+                        null => strings('legal.onboarding.onlyFinish'),
+                      },
+                    ].join(' '),
+                    if (one['started_by'] case final String who)
+                      strings('legal.onboarding.last', {
+                        'who': named(who),
+                        'on': formats.date('${one['last_at']}'),
+                      }),
+                  ].join('\n'),
+                  beneath: AskedMarks([
+                    for (var n = 0; n < countOf(one['parts']); n++)
+                      n < countOf(one['gone_through']) ? Asked.held : Asked.missing,
+                  ]),
+                  goesOn: true,
+                  onTap: () => openAndReturn(
+                    context,
+                    OnboardingStepsScreen.of(auth, filters, idOf(mapOf(one['entity'])['id'])),
                   ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// Who the company might already be. A question, and whoever enters it may go on.

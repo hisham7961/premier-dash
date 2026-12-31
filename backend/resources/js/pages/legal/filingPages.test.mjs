@@ -107,6 +107,16 @@ test('the register narrows to one stage, and what is next stays where it is', as
     });
 });
 
+test('a stage at which no filing stands keeps the register and the choice of the stage', async () => {
+    await visit('/legal/filings', { '/legal/filings': ({ query }) => register(query.get('status') === 'rejected' ? [] : [row(1, 'draft')], { next: row(1, 'draft') }) }, {}, async (page) => {
+        await page.fill('Where it stands', 'rejected');
+        inOrder(page.text(), 'Every filing', 'No filing stands there now.');
+        assert.doesNotMatch(page.text(), /No filing has been opened for this entity yet/);
+        await page.fill('Where it stands', '');
+        inOrder(page.text(), 'Every filing', 'October to December 2098');
+    });
+});
+
 test('books the reader has not chosen are named, and nothing is said to be missing', async () => {
     const text = await visit('/legal/filings', { '/legal/filings': register([], { books_not_shown: ['Second Trading'] }) }, { permissions: ['legal.view'] });
     assert.match(text, /No filing has been opened for this entity yet/);

@@ -1,7 +1,7 @@
 /* What waits for an approval, one request, what employees may do, what rests, and the trail, as their readers meet them. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { byLevel, whyNotOf } from '../../../lib/workforce/gov.js';
+import { byLevel, whyNotOf, stepsOf } from '../../../lib/workforce/gov.js';
 import { openPage } from '../../../testing/openPage.mjs';
 import { lesson } from '../../../testing/workforceAcademy.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
@@ -130,6 +130,18 @@ test('levels say what is done when asked and what is begun by itself, and what n
     page.close();
     const [read, meet] = [{ key: 'read', from: 1, by_itself_from: 2 }, { key: 'meet', from: 2, by_itself_from: null }];
     assert.deepEqual([1, 2].map((level) => byLevel([read, meet], level)), [{ asked: [read], itself: [] }, { asked: [meet], itself: [read] }]);
+    const lead = { key: 'lead', from: 4, by_itself_from: 4 };
+    assert.deepEqual(stepsOf([meet, read, lead]), [{ from: 4, itself: 4, acts: [lead] }, { from: 1, itself: 2, acts: [read] }, { from: 2, itself: null, acts: [meet] }]);
+});
+
+test('an act a rule narrows says so on its step, and what only a part of the office is kept from is not said to be forbidden to all', async () => {
+    const page = await open('/workforce/governance');
+    says(page, /Open a task, Only with an approval/, /Read figures, Forbidden in part/, /What no AI employee ever does/, /Rules that ended/);
+    page.close();
+    const plain = await open('/workforce/governance', { '/governance': governance({ policies: [], policies_before: [], grants: [] }) });
+    says(plain, /no rules of its own/, /Nothing is lent now/, /Add a rule/, /Ask for permissions/);
+    saysNot(plain, /Forbidden/);
+    plain.close();
 });
 
 test('a rule is set with what the server offers, and ended with a reason', async () => {

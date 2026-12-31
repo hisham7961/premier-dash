@@ -25,6 +25,9 @@ export function placeOf(item, t, locale) {
 /** What stands in the place of a title where the words are not told. */
 export const calledOf = (item, t) => item.about ?? t(`workforce.memory.list.${item.withheld === 'forgotten' ? 'removed' : 'closed'}`);
 
+/** What a reader has to know before relying on it, the one that matters most: it waits, was corrected, is out of date or reads like an order. Null where nothing stands between. */
+export const whatStandsBetween = (item) => (item.state === 'proposed' ? 'waits' : item.replaced_by_id !== null ? 'replaced' : item.out_of_date ? 'late' : item.flags.length > 0 && !item.withheld ? 'flagged' : null);
+
 /**
  * What is known in the order it was told, with what contradicts one another side by side.
  *

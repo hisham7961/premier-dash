@@ -4,20 +4,18 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/money.dart';
 import '../../../data/company_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'company_words.dart';
-import 'law_pieces.dart' show unlessGone;
+import 'law_pieces.dart' show IfAny, unlessGone;
 import 'legal_page.dart';
 import 'paper_pieces.dart';
 
@@ -155,7 +153,7 @@ class CompanyPage<T> extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
               child: Text(
                 isolated(desk.name(strings)),
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text3),
               ),
             ),
             AsyncSection<T?>(
@@ -164,11 +162,7 @@ class CompanyPage<T> extends StatelessWidget {
               builder: (context, read) => read == null
                   ? Padding(
                       padding: const EdgeInsets.symmetric(vertical: 28),
-                      child: StateBlock(
-                        state: LoadState.empty,
-                        title: notFound!.title,
-                        body: notFound!.body,
-                      ),
+                      child: Blank(title: notFound!.title, body: notFound!.body),
                     )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,6 +177,10 @@ class CompanyPage<T> extends StatelessWidget {
   }
 }
 
+/// The rows of a [Panel] keep their own distance from its edge, those of a [RowPanel] stand in the room the panel has.
+double _edge(BuildContext context) =>
+    context.findAncestorWidgetOfExactType<Panel>() == null ? 0 : Tile.room.left;
+
 /// Words that stand where a list would, because there is nothing in it or it is withheld.
 class SaidInstead extends StatelessWidget {
   const SaidInstead(this.words, {super.key});
@@ -190,14 +188,9 @@ class SaidInstead extends StatelessWidget {
   final String words;
 
   @override
-  Widget build(BuildContext context) => PanelRow(
-    children: [
-      ProseText(
-        words,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: PremierColors.of(context).muted),
-      ),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: _edge(context), vertical: Space.two),
+    child: ProseText(words, style: context.type.bodyMedium?.copyWith(color: context.shades.text3)),
   );
 }
 
@@ -239,71 +232,88 @@ class RecordPanel extends StatelessWidget {
   final List<RecordAct?> more;
   final Future<void> Function()? onWritten;
 
-  @override
-  Widget build(BuildContext context) {
-    // The button says no more than "Add", so whoever does not see the card is told whose it is.
-    final offered = [foot, if (rows.isNotEmpty) ...more].nonNulls.toList();
-    final add = offered.isEmpty
-        ? null
-        : Semantics(
-            container: true,
-            label: title,
-            child: ActRow(offered, done: (_) async => onWritten?.call()),
-          );
+  /// There is nothing in it and nothing to say of it, so it is one line among others of which that is true.
+  bool get isBare => rows.isEmpty && earlier.isEmpty && note == null;
 
-    return Panel(
-      title: title,
-      note: note,
-      rows: [
-        if (rows.isEmpty)
-          if (add == null)
-            SaidInstead(empty)
-          else
-            PanelRow(
-              children: [
-                FigureRow(
-                  start: Text(
-                    empty,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: PremierColors.of(context).muted),
-                  ),
-                  end: IntrinsicWidth(child: add),
+  // The button says no more than "Add", so whoever does not see the piece is told whose it is.
+  Widget? _add(List<RecordAct> offered) => offered.isEmpty
+      ? null
+      : Semantics(
+          container: true,
+          label: title,
+          child: ActRow(offered, done: (_) async => onWritten?.call()),
+        );
+
+  /// The same as one line: what it is called, that there is none, and the way to write one down.
+  Widget line() => EntryRow(
+    name: title,
+    about: empty,
+    figure: switch (_add([?foot])) {
+      final add? => IntrinsicWidth(child: add),
+      null => null,
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) => rows.isEmpty && earlier.isEmpty
+      ? RowPanel(
+          children: [
+            if (note case final said?)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.three),
+                child: ProseText(
+                  said,
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
                 ),
-              ],
+              ),
+            line(),
+          ],
+        )
+      : RowPanel(
+          title: title,
+          about: note,
+          foot: switch (_add([foot, if (rows.isNotEmpty) ...more].nonNulls.toList())) {
+            final add? => Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: add,
             ),
-        for (final row in rows)
-          RecordFold(
-            row,
-            said: said?.call(row),
-            acts: acts?.call(row).nonNulls.toList() ?? const [],
-            onWritten: onWritten,
-          ),
-        if (earlier.isNotEmpty) _Earlier(earlier),
-      ],
-      foot: rows.isEmpty ? null : add,
-    );
-  }
+            null => null,
+          },
+          children: [
+            if (rows.isEmpty) SaidInstead(empty),
+            for (final row in rows)
+              RecordFold(
+                row,
+                said: said?.call(row),
+                acts: acts?.call(row).nonNulls.toList() ?? const [],
+                onWritten: onWritten,
+              ),
+            if (earlier.isNotEmpty)
+              FoldRow(
+                name: Strings.of(context).plural('legal.record.earlier', earlier.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final row in earlier) RecordFold(row)],
+                ),
+              ),
+          ],
+        );
 }
 
-class _Earlier extends StatelessWidget {
-  const _Earlier(this.rows);
+/// Panels of which some hold nothing: those that hold something as they are, and the others as lines of one piece after them.
+List<Widget> bareTogether(List<Widget> panels) {
+  final bare = [
+    for (final panel in panels)
+      if (panel is RecordPanel && panel.isBare) panel,
+  ];
 
-  final List<RecordRow> rows;
-
-  @override
-  Widget build(BuildContext context) => ExpansionTile(
-    shape: const Border(),
-    collapsedShape: const Border(),
-    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-    childrenPadding: EdgeInsets.zero,
-    title: Text(
-      Strings.of(context).plural('legal.record.earlier', rows.length),
-      style: Theme.of(context).textTheme.bodyMedium,
-    ),
-    children: [
-      for (final row in rows) ...[const Divider(), RecordFold(row)],
-    ],
-  );
+  return bare.length < 2
+      ? panels
+      : [
+          for (final panel in panels)
+            if (!bare.contains(panel)) panel,
+          RowPanel(children: [for (final panel in bare) panel.line()]),
+        ];
 }
 
 /// One record behind the line that names it: what it says, who says so, and what may be done.
@@ -317,46 +327,61 @@ class RecordFold extends StatelessWidget {
   final List<RecordAct> acts;
   final Future<void> Function()? onWritten;
 
+  /// Somebody checked it: that is how a record is meant to stand, and who it was is told inside.
+  static NewsMark? stateOf(Standing? standing) => switch (standing) {
+    null || (label: _, mark: Mark.good) => null,
+    (:final label, mark: Mark.bad) => NewsMark(label, news: News.critical),
+    (:final label, mark: Mark.warning) => NewsMark(label, news: News.watch),
+    (:final label, mark: _) => NewsMark(label, news: News.calm),
+  };
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final name = FigureRow(
-      start: Text(isolated(row.name), style: theme.textTheme.titleSmall),
-      end: switch (row.aside) {
-        final words? => Text(isolated(words), style: theme.textTheme.titleSmall),
-        null => const SizedBox.shrink(),
-      },
-    );
-    final about = FigureRow(
-      start: ProseText(row.about ?? '', style: theme.textTheme.bodySmall),
-      end: switch (row.standing) {
-        final standing? => StandingChip(standing),
-        null => const SizedBox.shrink(),
-      },
-    );
+    final strings = Strings.of(context);
+    final aside = row.aside;
+    // A share, a day or a number stands at the end. A word that tells what somebody is stands with the rest that is told.
+    final isFigure = aside != null && aside.length < 16 && aside.contains(RegExp('[0-9]'));
+    final about = [
+      if (aside != null && !isFigure) isolated(aside),
+      ?row.about?.ifAny,
+    ].join(strings.isArabic ? '، ' : ', ').ifAny;
+    final figure = isFigure ? Text(isolated(aside), style: EntryRow.figureStyle(context)) : null;
+    final state = stateOf(row.standing);
+
+    Widget placed(Widget child) => switch (_edge(context)) {
+      0 => child,
+      final edge => Padding(
+        padding: EdgeInsets.symmetric(horizontal: edge),
+        child: child,
+      ),
+    };
 
     // There is no more to it for this reader, so it offers nothing to open.
-    if (row.lines.isEmpty && acts.isEmpty && said == null) return PanelRow(children: [name, about]);
+    if (row.lines.isEmpty && acts.isEmpty && said == null) {
+      return placed(EntryRow(name: isolated(row.name), about: about, figure: figure, state: state));
+    }
 
-    return ExpansionTile(
-      initiallyExpanded: said != null,
-      shape: const Border(),
-      collapsedShape: const Border(),
-      tilePadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 12, 4),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: name,
-      subtitle: Padding(padding: const EdgeInsets.only(top: 3), child: about),
-      children: [
-        ?said,
-        for (final line in row.lines)
-          if (line.value case final value? when value.isNotEmpty) Fact(line.label, isolated(value)),
-        if (acts.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: ActRow(acts, done: (_) async => onWritten?.call()),
-          ),
-      ],
+    return placed(
+      FoldRow(
+        name: isolated(row.name),
+        about: about,
+        figure: figure,
+        state: state,
+        isOpen: said != null,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            ?said,
+            Pairs([
+              for (final line in row.lines)
+                if (line.value case final value? when value.isNotEmpty)
+                  (line.label, isolated(value)),
+            ]),
+            if (acts.isNotEmpty) ActRow(acts, done: (_) async => onWritten?.call()),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -369,11 +394,9 @@ class LackLines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: Space.three,
       children: [
         for (final lack in lacks)
           Column(
@@ -382,119 +405,11 @@ class LackLines extends StatelessWidget {
             children: [
               Text(
                 formatsOf(context).list([for (final name in lack.names) isolated(name)]),
-                style: theme.textTheme.titleSmall,
+                style: context.type.titleSmall,
               ),
-              ProseText(lack.why, style: theme.textTheme.bodyMedium),
+              ProseText(lack.why, style: context.type.bodyMedium),
             ],
           ),
-      ],
-    );
-  }
-}
-
-/// How much of a company its recorded owners account for, class by class, said and then drawn.
-class HoldingsPanel extends StatelessWidget {
-  const HoldingsPanel(this.register, {super.key, this.rows = const [], this.title, this.unknown});
-
-  /// The answer of `/legal/entities/{id}/ownership`.
-  final Json register;
-
-  /// Under the bars: the owners by name, where the page has no list of them of its own.
-  final List<Widget> rows;
-
-  /// What it is called, and what it says where nobody recorded an owner, on a page of an earlier day.
-  final String? title;
-  final String? unknown;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final classes = rowsOf(register['classes']);
-    final instead = register['withheld'] == true
-        ? strings('legal.owners.withheld')
-        : register['state'] == 'unknown' || classes.isEmpty
-        ? unknown ?? strings('legal.owners.unknown')
-        : null;
-
-    return Panel(
-      title: title ?? strings('legal.owners.title'),
-      rows: [
-        if (instead != null)
-          SaidInstead(instead)
-        else
-          for (final one in classes)
-            PanelRow(children: [_Holding(one, isNamed: classes.length > 1)]),
-        ...rows,
-      ],
-    );
-  }
-}
-
-class _Holding extends StatelessWidget {
-  const _Holding(this.one, {required this.isNamed});
-
-  final Json one;
-  final bool isNamed;
-
-  static int _parts(Object? share) {
-    final hundredths = Decimal.tryParse('${share ?? ''}')?.roundTo(2);
-
-    return hundredths == null ? 0 : int.parse(hundredths.digits.isEmpty ? '0' : hundredths.digits);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final wrong = one['state'] == 'over_one_hundred';
-    final said = strings('legal.owners.${one['state']}', {
-      'known': shareText(one['total']),
-      'rest': shareText(one['unknown']),
-    });
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        if (isNamed)
-          Text(
-            isolated('${one['class'] ?? strings('legal.owners.noClass')}'),
-            style: theme.textTheme.titleSmall,
-          ),
-        ProseText(
-          said,
-          style: theme.textTheme.bodyLarge?.copyWith(color: wrong ? colors.negative : null),
-        ),
-        // The part nobody recorded is drawn as well: a bar that ended at what is known would read
-        // as the whole.
-        ExcludeSemantics(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Corner.pill),
-            child: Row(
-              spacing: 2,
-              children: [
-                for (final (index, fact) in bySize(rowsOf(one['holders'])).indexed)
-                  if (_parts(mapOf(fact['value'])['percentage']) case final width when width > 0)
-                    Expanded(
-                      flex: width,
-                      child: Container(
-                        height: 10,
-                        color: (wrong ? colors.negative : colors.brand).withValues(
-                          alpha: index.isEven ? 1 : 0.7,
-                        ),
-                      ),
-                    ),
-                if (one['state'] == 'incomplete')
-                  if (_parts(one['unknown']) case final width when width > 0)
-                    Expanded(
-                      flex: width,
-                      child: Container(height: 10, color: colors.muted.withValues(alpha: 0.22)),
-                    ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

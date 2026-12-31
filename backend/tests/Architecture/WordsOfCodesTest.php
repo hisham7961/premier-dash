@@ -153,6 +153,8 @@ final class WordsOfCodesTest extends TestCase
         'legal.modules',
         'legal.taxEntry.*.',
         'legal.taxLedger.tabs',
+        // What the officer does alone, may not do here, and what takes a person.
+        'legal.officer.gate',
         'legal.filing.*.notProven',
         'legal.filing.*.one',
         // The five steps of a filing and where each stands, out of `lib/filings.js`.

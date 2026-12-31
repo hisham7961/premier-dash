@@ -406,24 +406,28 @@ class DifferenceRows extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FewRows([
-          for (final one in changes)
-            RowTile(
-              title: words
-                  .of(
-                    mapOrNull(one['after']) ?? mapOrNull(one['before']) ?? const {},
-                    section: one['section'],
-                  )
-                  .title,
-              chips: [
-                StateChip(
-                  t('what.${one['what']}'),
-                  one['what'] == 'added' ? Signal.positive : Signal.none,
-                ),
-              ],
-              lines: says(one),
-            ),
-        ], most: 12),
+        FewRows(
+          [
+            for (final one in changes)
+              RowTile(
+                title: words
+                    .of(
+                      mapOrNull(one['after']) ?? mapOrNull(one['before']) ?? const {},
+                      section: one['section'],
+                    )
+                    .title,
+                chips: [
+                  StateChip(
+                    t('what.${one['what']}'),
+                    one['what'] == 'added' ? Signal.positive : Signal.none,
+                  ),
+                ],
+                lines: says(one),
+              ),
+          ],
+          most: 12,
+          isUnderHead: false,
+        ),
         if (isHidden || changes.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),

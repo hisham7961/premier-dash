@@ -6483,7 +6483,6 @@ export default {
                 unsaved: 'You have changes that are not saved.',
                 title: 'Write the answer',
                 titleOwn: 'Write the letter',
-                leave: 'Leave without saving what you changed?',
                 sources: 'What it rests on',
                 type: 'Kind of paragraph',
                 about: 'What is missing',
@@ -9107,6 +9106,19 @@ export default {
                 notHere: 'This conversation is not here',
                 notHereBody: 'It may have been deleted, or it is somebody else’s.',
             },
+            open: {
+                title: 'What stands open',
+                met: { one: 'of the 1 duty that applies is shown to be met', other: 'of the {n} duties that apply are shown to be met' },
+                noDuty: 'No duty that applies is on record',
+                noTax: 'No open tax duty with a day is on record',
+                missing: { one: 'thing nobody has recorded', other: 'things nobody has recorded' },
+                undecided: { one: 'Until then nobody can say whether 1 duty applies.', other: 'Until then nobody can say whether {n} duties apply.' },
+                nothingMissing: 'Nothing a rule asks about is missing',
+                notKnown: 'Not known while no duty is on record',
+                risks: { one: 'open risk', other: 'open risks' },
+                critical: { one: '1 is critical:', other: '{n} are critical, first:' },
+                noRisk: 'No open risk is on record',
+            },
             earlier: {
                 title: 'Asked before',
                 none: 'Nothing has been asked about this entity yet.',
@@ -9232,6 +9244,11 @@ export default {
                 weekday: 'On which day',
                 hour: 'At what hour',
                 hourHint: 'By the clock where the entity is.',
+            },
+            // What its list comes to here, beside the threads through the gate.
+            gate: {
+                does: 'it does alone', mayNot: 'it may not do here', person: { one: 'always takes a person', other: 'always take a person' },
+                waits: { one: 'waits for a decision', other: 'wait for a decision' },
             },
             last: {
                 label: 'Last run',
