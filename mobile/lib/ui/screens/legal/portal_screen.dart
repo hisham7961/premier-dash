@@ -212,10 +212,7 @@ class _Start extends StatelessWidget {
           title: chosenAbove ? purpose : nameOf(strings, engagement['entity']) ?? '',
           lines: [fieldAndDays(context, engagement), if (!chosenAbove) isolated(purpose)],
         ),
-        if (start.isEmpty)
-          EngagementStanding(engagement, forTheAdviser: true)
-        else
-          ..._standing(context),
+        if (start.isEmpty) EngagementStanding(engagement) else ..._standing(context),
       ],
     );
   }
