@@ -12,11 +12,8 @@ import '../../../models/papers.dart' show amidLines, named, together;
 import '../../kit/kit.dart';
 import 'area_pieces.dart';
 
-/// On which side of the border a part of an amount lies.
-enum Lies { abroad, unplaced, home }
-
 /// One country's part of an amount.
-class Crossed {
+class Crossed implements LiesSomewhere {
   const Crossed({
     required this.name,
     required this.side,
@@ -26,6 +23,7 @@ class Crossed {
   });
 
   final String name;
+  @override
   final Lies side;
   final Metric amount;
 
@@ -64,10 +62,6 @@ class AcrossBorder extends StatefulWidget {
 }
 
 class _AcrossBorderState extends State<AcrossBorder> {
-  static const double _whole = 44;
-  static const double _neck = 34;
-  static const double _countries = 52;
-
   int? _touched;
 
   @override
@@ -102,7 +96,7 @@ class _AcrossBorderState extends State<AcrossBorder> {
 
             void touch(Offset at) {
               final along = isTurned ? wide - at.dx : at.dx;
-              final (parts, spans) = widens && at.dy > _whole + _neck / 2
+              final (parts, spans) = widens && at.dy > BorderDrawing.whole + BorderDrawing.neck / 2
                   ? (abroad, below)
                   : (drawn, above);
               var hit = spans.indexWhere((span) => along <= span.$2);
@@ -118,20 +112,21 @@ class _AcrossBorderState extends State<AcrossBorder> {
               onHorizontalDragUpdate: (details) => touch(details.localPosition),
               child: ExcludeSemantics(
                 child: SizedBox(
-                  height: _whole + (widens ? _neck + _countries : 0),
-                  child: CustomPaint(
-                    painter: _Border(
-                      drawn: drawn,
-                      abroad: abroad,
-                      above: above,
-                      below: below,
-                      touched: _touched == null ? null : read,
-                      isTurned: isTurned,
-                      sky: sky,
-                      unplaced: context.hues.amber.hue,
-                      home: shades.text.withValues(alpha: .2),
-                      water: shades.text,
-                    ),
+                  height:
+                      BorderDrawing.whole +
+                      (widens ? BorderDrawing.neck + BorderDrawing.countries : 0),
+                  child: BorderDrawing(
+                    drawn: drawn,
+                    abroad: abroad,
+                    above: above,
+                    below: below,
+                    touched: _touched == null ? null : read,
+                    isTurned: isTurned,
+                    sky: sky,
+                    unplaced: context.hues.amber.hue,
+                    home: shades.text.withValues(alpha: .2),
+                    water: shades.text,
+
                     child: named == null
                         ? null
                         : Stack(
@@ -140,7 +135,7 @@ class _AcrossBorderState extends State<AcrossBorder> {
                                 start: above[named].$1 + Space.three,
                                 width: above[named].$2 - above[named].$1 - Space.three * 2,
                                 top: 0,
-                                height: _whole,
+                                height: BorderDrawing.whole,
                                 child: Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: MediaQuery.withClampedTextScaling(
@@ -221,9 +216,6 @@ class _AcrossBorderState extends State<AcrossBorder> {
   }
 }
 
-/// How strongly the hue of the world outside stands in each country's part, from the first to the last.
-double shadeOf(int index) => const [1.0, .7, .48, .34][math.min(index, 3)];
-
 /// A part by its name, which a finger may press where the part itself is thin.
 class _Name extends StatelessWidget {
   const _Name(this.part, {required this.shade, required this.isRead, required this.onTap});
@@ -270,128 +262,6 @@ class _Name extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _Border extends CustomPainter {
-  const _Border({
-    required this.drawn,
-    required this.abroad,
-    required this.above,
-    required this.below,
-    required this.touched,
-    required this.isTurned,
-    required this.sky,
-    required this.unplaced,
-    required this.home,
-    required this.water,
-  });
-
-  final List<Crossed> drawn;
-  final List<Crossed> abroad;
-  final List<(double, double)> above;
-  final List<(double, double)> below;
-  final Crossed? touched;
-  final bool isTurned;
-  final HueStep sky;
-  final Color unplaced;
-  final Color home;
-  final Color water;
-
-  /// The parts beside the one that is read step back.
-  double _strength(Crossed one) => touched == null || identical(touched, one) ? 1 : .38;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (isTurned) {
-      canvas
-        ..translate(size.width, 0)
-        ..scale(-1, 1);
-    }
-    const whole = _AcrossBorderState._whole;
-    const neck = _AcrossBorderState._neck;
-
-    for (final (index, one) in drawn.indexed) {
-      final (from, to) = above[index];
-      final area = RRect.fromLTRBR(
-        from,
-        0,
-        to,
-        whole,
-        Radius.circular(math.min(12, (to - from) / 2)),
-      );
-      final color = switch (one.side) {
-        Lies.abroad => sky.hue.withValues(alpha: shadeOf(abroad.indexOf(one))),
-        Lies.unplaced => unplaced,
-        Lies.home => home,
-      };
-      if (one.side == Lies.unplaced) {
-        hatch(canvas, area, color: color.withValues(alpha: _strength(one)));
-      } else {
-        canvas.drawRRect(area, Paint()..color = color.withValues(alpha: color.a * _strength(one)));
-      }
-    }
-    if (abroad.isEmpty) return;
-
-    // Out of what went over the border into the countries, each its own water.
-    const top = whole + 3;
-    const foot = whole + neck - 3;
-    const middle = (top + foot) / 2;
-    for (final (index, one) in abroad.indexed) {
-      final (a, b) = above[index];
-      final (from, to) = below[index];
-      final flow = Path()
-        ..moveTo(a, top)
-        ..cubicTo(a, middle, from, middle, from, foot)
-        ..lineTo(to, foot)
-        ..cubicTo(to, middle, b, middle, b, top)
-        ..close();
-      final strength = shadeOf(index) * _strength(one);
-      canvas.drawPath(
-        flow,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              sky.hue.withValues(alpha: .7 * strength),
-              sky.hue.withValues(alpha: .16 * strength),
-            ],
-          ).createShader(Rect.fromLTRB(0, top, size.width, foot)),
-      );
-      final threads = math.min(5, (to - from) ~/ 26);
-      for (var thread = 1; thread <= threads; thread++) {
-        final share = thread / (threads + 1);
-        final (start, end) = (a + (b - a) * share, from + (to - from) * share);
-        canvas.drawPath(
-          Path()
-            ..moveTo(start, top)
-            ..cubicTo(start, middle, end, middle, end, foot),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1
-            ..color = water.withValues(alpha: .3 * _strength(one)),
-        );
-      }
-      canvas.drawRRect(
-        RRect.fromLTRBR(
-          from,
-          whole + neck,
-          to,
-          size.height,
-          Radius.circular(math.min(14, (to - from) / 2)),
-        ),
-        Paint()..color = sky.hue.withValues(alpha: strength),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Border old) =>
-      old.touched != touched ||
-      old.drawn.length != drawn.length ||
-      old.isTurned != isTurned ||
-      old.sky != sky ||
-      old.home != home;
 }
 
 /// One way something went, by its name and figure over its length.
