@@ -230,7 +230,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 245 surfaces within them)
+## Legal and compliance (206 lines, 244 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -339,7 +339,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phone:LoadedSheet` | sheet | screens/legal/duty_pieces.dart, not reached: its screen was not opened | empty, refused |
 | r···· | `phone:DutyScreen` | screen | screens/legal/duty_screen.dart | empty, sending, refused |
 | r···· | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty |
-| | `phonepart:Exchange`*, `phonepart:AssignedPart` | part | in it | |
+| | `phonepart:AssignedPart` | part | in it | |
 | r···· | `phone:EntitiesComparedScreen` | screen | screens/legal/entities_compared_screen.dart | empty, sending, refused |
 | r···· | `phone:EntitiesScreen` | screen | screens/legal/entities_screen.dart | empty |
 | | `phonepart:CompanyOverview`* | part | in it | |
@@ -429,9 +429,9 @@ Counts of everything are in `web.md`.
 | | `phonetabs:RecordPage.build` | tabs | in it | |
 | | `phonepart:TurningWords`* | part | in it | |
 | ····· | `phone:_PlaceSheet` | sheet | screens/legal/place_acts.dart, not reached: its screen was not opened | empty |
-| ····· | `phone:PortalScreen` | screen | screens/legal/portal_screen.dart | empty, refused |
+| r···· | `phone:PortalScreen` | screen | screens/legal/portal_screen.dart | empty, refused |
 | ····· | `phone:PortalReportsScreen` | screen | screens/legal/portal_screen.dart, not reached: no address and no press led to it |  |
-| ····· | `phone:PortalPartScreen` | screen | screens/legal/portal_screen.dart | empty |
+| r···· | `phone:PortalPartScreen` | screen | screens/legal/portal_screen.dart | empty |
 | r···j | `phone:legal/PresenceScreen` | screen | screens/legal/presence_screen.dart | empty, refused, waiting |
 | ····· | `phone:PricingFileScreen` | screen | screens/legal/pricing_file_screen.dart | empty |
 | ····· | `phone:PricingFilesScreen` | screen | screens/legal/pricing_files_screen.dart | empty |
@@ -544,7 +544,6 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:legal.dividend.payment.add` | sheet | screens/legal/decision_dividend.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:LetterPart.Column` | sheet | screens/legal/letter_parts.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:WritingScreen._cite` | sheet | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
-| ····· | `phonesheet:Start.t` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 191 pages |  |
@@ -562,8 +561,9 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:StatementsPanel._OverDays` | filter | screens/legal/own_books.dart, on 4 pages |  |
 | ····· | `phonetabs:PortalScreen.ListenableBuilder` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonetabs:PortalReportsScreen.build` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
-| ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
+| ····· | `phonetabs:PortalPartScreen.Doing` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:LetterPart.ActRow` | gone | screens/legal/letter_parts.dart |  |
+| ····· | `phonesheet:Start.t` | gone | screens/legal/portal_screen.dart |  |
 
 ## Strategy (120 lines, 96 surfaces within them)
 

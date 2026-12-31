@@ -136,10 +136,7 @@ List<Widget> wishesAsked(
   String day(Object? on) => isolated(formats.date('${on ?? ''}'));
   Widget open_(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: WordLink.on(
-      strings('legal.portal.requests.close'),
-      onPressed: () => onOpen(first),
-    ),
+    child: WordLink.on(strings('legal.portal.requests.close'), onPressed: () => onOpen(first)),
   );
 
   Widget asked(Cuts? grip, {required bool isFirst}) => InkWell(
