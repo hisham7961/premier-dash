@@ -424,7 +424,8 @@ class LogByDay extends StatelessWidget {
             about: together(strings, [
               nameOf(strings, run.first['area_label']),
               if (run.first['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
-              if (!isTheirs || run.first['by'] != adviser) named(run.first['by'] ?? strings('legal.frame.byItself')),
+              if (!isTheirs || run.first['by'] != adviser)
+                named(run.first['by'] ?? strings('legal.frame.byItself')),
               if (run.length > 1) strings.plural('legal.scenario.runs.times', run.length),
               for (final hour in {for (final row in run) formats.time('${row['at'] ?? ''}')})
                 isolated(hour),

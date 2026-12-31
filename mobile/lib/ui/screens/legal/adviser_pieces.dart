@@ -328,6 +328,7 @@ class LogTile extends StatelessWidget {
     );
   }
 }
+
 /// What was done, page after page. It is asked for once somebody opens it.
 class LogPart extends StatelessWidget {
   const LogPart({super.key, required this.load, required this.row, this.together});
