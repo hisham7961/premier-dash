@@ -55,6 +55,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
     page: 'strategy.decision',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = BoardDesk(auth: widget.auth, filters: widget.filters, subject: subject);
 
