@@ -138,7 +138,7 @@ class _OrderScreenState extends State<OrderScreen> {
       mapOrNull(told['run']),
     );
     final steps = rowsOf(run?['steps']);
-    final (said, trail) = (rowsOf(order['said']), rowsOf(order['trail']));
+    final trail = rowsOf(order['trail']);
     final elsewhere = [for (final link in rowsOf(order['links'])) ?tap(link['to'] as String?)];
     final last = _lastOf(results);
     final came = results.where((one) => last != null && idOf(one['id']) == last).firstOrNull;
@@ -148,6 +148,26 @@ class _OrderScreenState extends State<OrderScreen> {
     ];
     final asks = mapOf(order['waits_for'])['what'] == 'answer';
     final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    // The question that is open stands where it is answered, by whom and since when over it.
+    final open = asks
+        ? rowsOf(order['said'])
+              .where((one) => one['kind'] == 'question' && one['open'] == null)
+              .where((one) => one['said'] == mapOf(order['waits_for'])['asked'])
+              .lastOrNull
+        : null;
+    final said = [
+      for (final one in rowsOf(order['said']))
+        if (open == null || one['id'] != open['id']) one,
+    ];
+    final withheld = (told['withheld'] as num? ?? 0).toInt();
+    final isEmpty = results.isEmpty && !byHand && (run != null || isClosed) && withheld == 0;
+    // What is not there yet is a line each under what was asked, no piece of its own.
+    final asked = [
+      if (!isClosed) FoldRow(name: workPhone(strings, 'asked'), within: (_) => AimOfIt(order)),
+      if (isEmpty) EntryRow(name: t('results'), about: t('noResults')),
+      if ((run != null || !byHand) && steps.isEmpty)
+        EntryRow(name: t('steps'), about: t('stepsNone')),
+    ];
 
     Widget lead([Cuts? grip]) => _Stands(told, order, tap: tap, grip: grip);
     final Widget Function([Cuts? grip])? second = asks
@@ -185,19 +205,9 @@ class _OrderScreenState extends State<OrderScreen> {
             ?second?.call(),
           ],
           if (asks && came != null) _Came(came, open: tap(came['to'] as String?)),
-          if (!isClosed)
-            Aside(
-              RowPanel(
-                children: [
-                  FoldRow(name: workPhone(strings, 'asked'), within: (_) => AimOfIt(order)),
-                ],
-              ),
-            ),
+          if (asked.isNotEmpty) Aside(RowPanel(children: asked)),
           for (final open in elsewhere) Aside(Act(t('elsewhere'), isWide: true, onPressed: open)),
-          if (before.isNotEmpty ||
-              // Before anybody has begun, that nothing came of it is said by the piece of the steps.
-              results.isEmpty && !byHand && (run != null || isClosed) ||
-              (told['withheld'] as num? ?? 0) > 0)
+          if (before.isNotEmpty || withheld > 0)
             Aside(
               RowsCard(
                 title: t('results'),
@@ -205,15 +215,10 @@ class _OrderScreenState extends State<OrderScreen> {
                 most: 4,
                 rows: [for (final one in before) ResultRow(one, tap: tap, isOwn: true)],
                 foot: [
-                  if ((told['withheld'] as num? ?? 0) > 0)
+                  if (withheld > 0)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                      child: QuietLine(
-                        strings.plural(
-                          'workforce.work.results.withheld',
-                          (told['withheld'] as num).toInt(),
-                        ),
-                      ),
+                      child: QuietLine(strings.plural('workforce.work.results.withheld', withheld)),
                     ),
                 ],
               ),
@@ -222,13 +227,7 @@ class _OrderScreenState extends State<OrderScreen> {
             GiveRemark(AcademyRepository(office.desk), order: widget.order, result: last),
           if (results.isNotEmpty && !isClosed)
             WorkQuality(work, order: widget.order, auth: widget.auth, filters: widget.filters),
-          if (run != null || !byHand)
-            Aside(
-              Tile(
-                title: t('steps'),
-                child: steps.isEmpty ? QuietLine(t('stepsNone')) : RunSteps(steps),
-              ),
-            ),
+          if (steps.isNotEmpty) Aside(Tile(title: t('steps'), child: RunSteps(steps))),
           if (runs.length > 1)
             Aside(
               RowPanel(

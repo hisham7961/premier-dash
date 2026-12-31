@@ -185,6 +185,7 @@ class EmployeesList extends StatelessWidget {
                         onTap: _open(context, row),
                         usual: usual,
                         doing: row['_doing'] as String?,
+                        isOfDepartment: department != null,
                       ),
                     if (usual.level != null)
                       Padding(

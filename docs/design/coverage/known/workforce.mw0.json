@@ -637,6 +637,47 @@
       "page": "^workforce/office/OfficeScreen$",
       "what": "^/workforce(\\?office=1)?$",
       "why": "The walk came back to the first page of the workforce over a chip in the row of pages, which is the sheet of all pages now."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^(الاجتماعات|\"المقر الافتراضي\" to /workforce/office/OfficeScreen|\"الغرف والمقاعد\" to /RoomsScreen|\"(الغرف والمقاعد|الهيكل التنظيمي)\" \\(button\\)|\"المقر الافتراضي\")$",
+      "why": "The office, its rooms and the meetings stood as chips over this page; each is a name in the sheet of all pages, which the button with the name of the centre opens at the same place."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^\"(المقر الافتراضي|الهيكل التنظيمي)\" is \"المقر الافتراضي الهيكل التنظيمي\" now$",
+      "why": "The two chips are one button now, which names the centre and the page one is on and opens the sheet of all pages."
+    },
+    {
+      "page": "^(OrganisationScreen|DepartmentScreen)$",
+      "what": "^GET /workforce/offices/\\d+/layout\\?companies\\[\\]=1, by a press$",
+      "why": "The chip of the rooms opened their page, which asks this; the same page is opened from the sheet of all pages and asks it there."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^GET /workforce/offices/\\d+/orders\\?companies\\[\\]=1&per_page=6&stage=open&who=d\\d+, by a press$",
+      "why": "A press on whoever leads opened their page, which asked this for the work in hand; the face of the lead opens the same page, and the work in hand comes with it."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^(الأقسام|كل قسم تحت القسم الذي يتبعه، والمالك فوقها جميعاً\\.|\"(فتح أقسام|إضافة قسم خاص بنا)\" \\(button\\)|\"العمليات يقوده سلطان، .*\" \\(button\\)|\"(المالية|التجارة) يقوده .*)$",
+      "after": "الهيكل التنظيمي$",
+      "why": "A chip over the department led to the page of the organisation, and the tour told that page here; it is opened by the way back or from the sheet of all pages, and holds the departments, who leads them and both acts."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"طارق السحابي زميل، المدير العام، المكتب التنفيذي لم يذكر هل هو موجود مدير\" is \"زميل طارق السحابي",
+      "why": "The row of a colleague leaves out the department, which is the title of the page they stand on; title, word and part are said as before."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"البحث بالاسم أو المسمى\" \\(text\\)$",
+      "why": "The search of the employees of a department is a pill beside state and kind; where eight or fewer work there all three open with the press on the filters at the foot of the team."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"هلا موظف ذكاء اصطناعي، مساعدة شخصية، المكتب التنفيذي نشط المستوى 2\" is \"موظف ذكاء اصطناعي هلا",
+      "why": "The row says who she is, her title, her work and her level; the department is the title of the page she stands on."
     }
   ],
   "renamed": [
