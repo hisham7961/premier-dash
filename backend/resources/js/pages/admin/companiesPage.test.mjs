@@ -29,6 +29,8 @@ test('each company can be taken out and brought back, and what was chosen is sen
 
     await open({ ...patch(1), ...patch(2) }, {}, async (page) => {
         assert.match(page.text(), /1 company is taken out/, 'one that is out says so');
+        assert.match(page.text(), /First Trading(?:(?!Hidden in Premier)[\s\S])*Second Trading[\s\S]*Hidden in Premier/, 'and which one it is');
+        assert.equal(page.text().split('Hidden in Premier').length - 1, 1, 'one that is shown does not say it');
 
         await page.click('Edit: First Trading');
         assert.doesNotMatch(page.text(), says.en, 'the question stands only where one that is shown is taken out');
