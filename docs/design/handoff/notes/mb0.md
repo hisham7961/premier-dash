@@ -71,13 +71,18 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - `AnswerTurn` (also in `ask_sheet.dart` and the workspace of the law): question as heading, first figure of the first `figures` block on the colour of `matterOf(sources)`, second one beside the grip, whole reports last, sources in one `FoldRow`. `models/answer_figure.dart` reads figures as `lib/answerFigure.js` does.
 - The box is one line while nobody writes; the caution under it stays, a test holds it.
 - An answer in pictures: `SHOT_GIVE="/ai/status=D/status.json,/ai/conversations=D/list.json,/ai/conversations/5=D/c5.json,/ai/conversations/6=D/c6.json,/ai/capabilities=D/caps.json"` with D `/tmp/premier-v4/tmp/shots/mb0/assist` (made from `tools/screens/fixtures`). The voice, the sheet of files: `flutter test --update-goldens --name 'assistant' test/screen_shots.dart`, pictures in `mobile/test/shots`.
-- Not looked at in pictures: under way ("Reading the figures…"), refused, failed and offline; the sheet over a record and the workspace of the law with the new turn; `AnswerOffer` was not drawn anew.
+- Not looked at in pictures: under way ("Reading the figures…"), refused, failed and offline; the workspace of the law with the new turn.
 - To expect as gone in a proof: the marks of the rows, the chips of the sources (now rows in the fold "Read from"), the full placeholder while a conversation is read ("Ask on…").
 
 ## Judged (31 December, late): the frame, the way in, the assistant and the notices
 - Mended then: the seam in the stem of the letter (`kit/draw/current.dart`), both sides of `UpdateScreen` on one height, the devices of `SecondFactorScreen` (act at the end, `formats.momentInList`), the files of a conversation (`openSheet`, acts on the row), unread as a point before the hour, `ProseText` keeps the full stop of a Latin sentence in an Arabic page.
-- Left without a judge: `_AskSheet`, `AnswerOffer`, `LegalBasis`, `InRecovery` (the later steps of the way back), and the general parts of `widgets/`. How they are opened: the round sign on the first piece of the home page; an answer in the workspace of the law; a link that was accepted.
+- Left without a judge: the general parts of `widgets/`.
 - What the walk of the release before counted as asked by the assistant and the notices was asked by the places of the bar behind them (`known/assistant.mb0.json`).
+
+## Judged (31 December, night): the sheet over a page, and what stands in an answer
+- `AnswerOffer`, `LegalBasis`, `InRecovery` and the sign of the headquarters have their judge. `_AskSheet` was laid anew by the judge and **wants another judge**: as high as its questions until one is asked, then four fifths; `_toAnswer` goes to the head of the question, or to the answer where the question fills the sheet; a refusal stands over the box.
+- To look at it: `phone.sh mb0 draw tab:0 … TAP='tip:ask.open|What should worry me?|wait:10'` (`TAP='ask.open|…'` with large letters and on a tablet), with `/ai/capabilities` and `/ai/conversations/ask` (from `tools/screens/fixtures/ai-ask-ar.json`) in `SHOT_GIVE`, and `/ask` let through in `isQuestion` of `live_app.dart` for as long as you look. `InRecovery`: `start:signedOut` with `auth.lastError = 'inRecovery'` set in `live_pages.dart`, never committed.
+- Not looked at: an offer while it is being made or refused, the sheet over a customer or an order, `InRecovery` at the second step.
 
 ## Judged (31 December, evening): sales, customers, stock, supply, forecasts
 - Brought back: the button of a scenario and a lever at nought; "Ordered, not yet received" within the period of the purchases (`_awaitsReceipt`). The stock says what over its rows did not come and asks again (`_readHeadAgain`), keeps the place of the batch past its day, and waits for no warehouse where there is none. The sources of an answer stand open, of more than four the first three.

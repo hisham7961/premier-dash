@@ -14,9 +14,8 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'adviser_pieces.dart' show engagementsOf;
 import 'legal_links.dart';
@@ -134,119 +133,107 @@ class _AnswerOfferState extends State<AnswerOffer> with Acts, AutomaticKeepAlive
     if (entity == null) return const SizedBox.shrink();
 
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
     final formats = formatsOf(context);
     final offer = widget.offer;
     final (from, to) = (_asked['from'], _asked['to']);
     final about = '${offer['about'] ?? ''}';
+    final isWork = _employee != null;
+    final holds = [for (final part in listOf(offer['holds'])) ?saidOf(strings, part)];
+    final open = _drafted == null ? null : _open(context);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(Corner.inner),
-        border: Border.all(color: PremierColors.of(context).subtle.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            strings(switch ((_drafted == null, _employee == null)) {
-              (true, true) => 'assistant.offer.kicker',
-              (true, false) => 'assistant.offer.asWork',
-              (false, true) => 'assistant.offer.drafted',
-              (false, false) => 'assistant.offer.given',
+    // A line and no box: what is offered belongs to the answer it stands in, and several of them are read as a list.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        const SizedBox(height: Space.three),
+        if (_drafted == null)
+          Text(strings(isWork ? 'assistant.offer.asWork' : 'assistant.offer.kicker'), style: quiet)
+        else
+          NewsMark(
+            strings(isWork ? 'assistant.offer.given' : 'assistant.offer.drafted'),
+            news: News.good,
+            isQuiet: true,
+          ),
+        Text(
+          isWork ? isolated('${_asked['question'] ?? ''}') : saidOf(strings, offer['label']) ?? '',
+          style: context.type.titleMedium,
+        ),
+        if (about.isNotEmpty) Text(isolated(about), style: quiet),
+        if (from is String && to is String)
+          ProseText(
+            strings('assistant.offer.period', {
+              'from': named(formats.date(from)),
+              'to': named(formats.date(to)),
             }),
-            style: small,
+            style: quiet,
           ),
-          Text(
-            _employee == null
-                ? saidOf(strings, offer['label']) ?? ''
-                : isolated('${_asked['question'] ?? ''}'),
-            style: theme.textTheme.titleMedium,
-          ),
-          if (about.isNotEmpty) Text(isolated(about), style: small),
-          if (from is String && to is String)
-            ProseText(
-              strings('assistant.offer.period', {
-                'from': named(formats.date(from)),
-                'to': named(formats.date(to)),
-              }),
-              style: small,
-            ),
-          const SizedBox(height: 8),
-          for (final part in listOf(offer['holds']))
+        if (holds.isNotEmpty) ...[
+          const SizedBox(height: Space.two),
+          for (final part in holds)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 3),
+              padding: const EdgeInsets.only(bottom: Space.one),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
                 children: [
-                  Text('•  ', style: theme.textTheme.bodyMedium),
-                  Expanded(
-                    child: ProseText(
-                      saidOf(strings, part) ?? '',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
+                  ExcludeSemantics(child: Text('•', style: quiet)),
+                  Expanded(child: ProseText(part, style: context.type.bodyMedium)),
                 ],
               ),
             ),
-          const SizedBox(height: 8),
-          if (offer['can_make'] != true)
-            ProseText(saidOf(strings, offer['why_not']) ?? '', style: theme.textTheme.bodyMedium)
-          else if (_drafted != null)
-            _open(context) == null
-                ? ProseText(
-                    strings(
-                      _employee == null ? 'strategy.cso.phone.drafted' : 'assistant.offer.given',
-                    ),
-                  )
-                : LinkText(
-                    strings(
-                      _employee == null
-                          ? 'strategy.cso.phone.openDraft'
-                          : 'assistant.offer.openWork',
-                    ),
-                    onTap: _open(context),
-                  )
-          else
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                  onPressed: busy
-                      ? null
-                      : () => switch (_employee) {
-                          final employee? => _give(entity, employee),
-                          _ when _opensAt == null => _make(entity),
-                          _ => _draft(entity),
-                        },
-                  child: busy
-                      ? const PressedMark()
-                      : Text(
-                          strings(switch (_address?[2]) {
-                            _ when _employee != null => 'assistant.offer.giveWork',
-                            'advisor-packs' => 'assistant.offer.make',
-                            'contract-texts' => 'legal.contractText.begin.draftDo',
-                            _ => 'assistant.offer.draft',
-                          }),
-                        ),
-                ),
-                if (_made)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(strings('assistant.offer.made'), style: theme.textTheme.bodyMedium),
-                  ),
-              ],
-            ),
-          if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
         ],
-      ),
+        const SizedBox(height: Space.two),
+        if (offer['can_make'] != true)
+          ProseText(saidOf(strings, offer['why_not']) ?? '', style: quiet)
+        else if (_drafted != null)
+          // Where the act stood its result is opened. A reader to whom that page is closed has read above that it is made.
+          open == null
+              ? const SizedBox.shrink()
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(
+                    strings(isWork ? 'assistant.offer.openWork' : 'strategy.cso.phone.openDraft'),
+                    after: Signs.goOn,
+                    onPressed: open,
+                  ),
+                )
+        else
+          Wrap(
+            spacing: Space.three,
+            runSpacing: Space.two,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Act(
+                strings(switch (_address?[2]) {
+                  _ when isWork => 'assistant.offer.giveWork',
+                  'advisor-packs' => 'assistant.offer.make',
+                  'contract-texts' => 'legal.contractText.begin.draftDo',
+                  _ => 'assistant.offer.draft',
+                }),
+                isUnderWay: busy,
+                onPressed: () => switch (_employee) {
+                  final employee? => _give(entity, employee),
+                  _ when _opensAt == null => _make(entity),
+                  _ => _draft(entity),
+                },
+              ),
+              if (_made)
+                Semantics(
+                  liveRegion: true,
+                  child: NewsMark(
+                    strings('assistant.offer.made'),
+                    news: News.good,
+                    isQuiet: true,
+                    size: TypeStep.one,
+                  ),
+                ),
+            ],
+          ),
+        if (refusals.isNotEmpty) ...[const SizedBox(height: Space.two), RefusalNote(refusals)],
+        const SizedBox(height: Space.two),
+      ],
     );
   }
 }

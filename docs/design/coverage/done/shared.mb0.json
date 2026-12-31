@@ -1,4 +1,20 @@
 {
+  "phonepart:AnswerOffer": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What an answer offers stood in a grey frame of its own for each; now each is an entry of the answer under a hairline, its act on a ground so that it reads as a press, and once it is made a tick says so and the way to it stands where the act stood."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three in one answer, with an answer by hand: a file that can be made, a draft that is made, a contract this reader may not begin. Name, what it holds and act read as one entry each, in both languages and grounds, at 360 with large letters and beside the list on a tablet. The boxes of before were mended by the judge."
+    }
+  },
   "phonepart:ItemPlaces": {
     "rethought": {
       "by": "mb0",
@@ -8,6 +24,22 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:LegalBasis": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "How sure a legal answer is, that nobody reviewed it and whose it is stand on one quiet line, and what it stands on folds under them as a row of the kit; the two rules and the heading that outweighed the answer are gone."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Closed, doubt comes first, in amber, before who wrote it and whose it is; open, two readings with their law, what was assumed and what is missing, and a reading that rests on no record says so in every field. Held at 360 with large letters and on a tablet. Its head was mended by the judge."
     }
   },
   "phonepart:RankingPanel": {
@@ -41,6 +73,22 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:office/SignMark": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "How somebody in the headquarters stands has a disc of its own drawing, nine in all, the same over the heads, in the counts, in the plan and in the lists, so that it is told without its hue; it keeps a pale rim on a dark ground and over a picture."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "All nine drawn beside each other on white and on black: clock, target, bars, cross, tick, broken, whole and dotted ring and the full disc cannot be taken for one another in grey. In the lists of the headquarters it stands before its word in both languages."
     }
   },
   "phonesheet:list.scopeTitle": {

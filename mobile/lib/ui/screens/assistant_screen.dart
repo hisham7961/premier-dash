@@ -118,6 +118,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
           Gripping(
             above: (grip) => _lead(isReady: isReady, grip: grip),
             below: below,
+            // The way to ask comes before what was asked, in a wide window too.
+            isBeside: false,
             share: 0.42,
             deep: 66,
           )
@@ -1953,15 +1955,9 @@ class _LeadingFigure extends StatelessWidget {
                 isLarge: true,
               ),
             ),
-            AboveGrip(
-              grip,
-              child: said.moved == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.only(top: Space.two),
-                      child: _Moved(said),
-                    ),
-            ),
+            // The commas of a long figure reach below its line, so the piece beneath keeps off it.
+            const SizedBox(height: Space.two),
+            AboveGrip(grip, child: said.moved == null ? null : _Moved(said)),
           ],
         ),
       ),
