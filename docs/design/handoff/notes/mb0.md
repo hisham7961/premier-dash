@@ -179,3 +179,11 @@ The map of the app offers somebody from outside their notices and their settings
 - `CodeField` is heard by its own name, as one line of digits; before, the name was a group beside a nameless field of several lines. `NamedField(saysItsName: true)` is for a child that is heard by that name itself.
 - Six digits pasted at once are sent at once: what stood in the field was read at the first change and not when it opened, so a whole code was taken for one that was there already. A whole code pasted over one that was refused is sent as well. Held by `code_field_test.dart`.
 - Seen: signing in, the second step and the password that must be changed, filled, refused and being sent, a refusal about the account over the recovery code, at 360 with 1.5 and on a tablet.
+
+## Judged (31 December, 20:38 to the end): the whole piece once more
+- Every page that had gone back once passed, among them `ReorderScreen` and `_AskSheet` by a judge who did not build them; `PaymentCard`, `SegmentCard`, `InRecovery`, `AnswerOffer`, `LegalBasis`, `StreamedQuestions`, `Streams` and `ConcentrationScreen` as well. Seen at 390 in both languages and grounds; the assistant, the notices, reorder, the way in, stock and outlook also at 360 with 1.5 or on a tablet.
+- Mended: reorder in large letters puts its caution after what is decided (`lead` and `next` are one piece where they cannot grip); a question of the assistant stands on the edge of its answer; the notices are counted as alerts (`notifications.counted`).
+- For whoever has the kit (`rp0`): `Basis` folded reads "Estimate: Actual", which contradicts itself; the days of `OutlookScreen`'s unusual periods carry the year in every row.
+- Without a judge, left to `rp0`: the general parts of `widgets/` and the kit, `TitleOfWhom`, `InSight`, `PaperSlip`, `PaperMarks`, `Missed`, `SecretField`.
+- The reasons in `known/` were read against the pages; no proof begun since 20:02 had come back. RUN 53033008004 and RUN 53034729420 say whether they still hold: `told.sh`, then `still.mjs … --phone --words` and `writes.mjs`.
+- To see: `tmp/shots/mb0/mini.sh OUT WIDTH NAME…` lays small pictures in one row; the second factor opens with `HEIGHT=2400 menu:app.settings TAP=secondFactor.settingsTitle`, segments with `menu:nav.customers TAP=Segments`, concentration is `menu:nav.abc`.
