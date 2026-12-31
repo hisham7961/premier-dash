@@ -369,10 +369,10 @@ class AssetLead extends StatelessWidget {
               PartsBelow(spacing: 0, [
                 Semantics(
                   header: true,
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: SelectableText(
-                      words.nameOfAsset(one),
+                  // Whole, and to be taken along.
+                  child: SelectionArea(
+                    child: Text(
+                      isolated('${one['address'] ?? words.nameOfAsset(one)}'),
                       style: context.type.titleMedium,
                       textAlign: readersEdge(context),
                     ),

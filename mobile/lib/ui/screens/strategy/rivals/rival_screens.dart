@@ -143,12 +143,14 @@ class _RivalScreenState extends State<RivalScreen> {
     final fit = pointsText(strings, mapOf(rival['fit'])['value']);
     final items = shareOf(rival['items']) ?? 0;
     final pages = rowsOf(rival['pages']);
+    final disputed = listOf(mapOf(rival['terms'])['disputed']);
     final range = _tab == 'prices' || _tab == 'offers' ? _tab : 'items';
     FoldRow fold(
       String tab,
       String name, {
       String? about,
       String? figure,
+      NewsMark? state,
       required WidgetBuilder within,
     }) {
       final isOpen = _tab == tab || (tab == 'items' && range != 'items');
@@ -157,6 +159,7 @@ class _RivalScreenState extends State<RivalScreen> {
         key: ValueKey('$tab $isOpen ${isOpen ? _start : ''}'),
         name: name,
         about: about,
+        state: state,
         figureText: figure,
         isOpen: isOpen,
         within: within,
@@ -221,6 +224,17 @@ class _RivalScreenState extends State<RivalScreen> {
               codedOf(strings, rival['kind']),
               if (rival['scope'] case final String scope) isolated(scope),
             ]),
+            // Two answers that wait to be settled are known before anything is opened.
+            state: disputed.isEmpty
+                ? null
+                : NewsMark(
+                    rivalSays(context, 'overview.twoAnswers', {
+                      'said': beside(strings, [
+                        for (final term in disputed) _answersOn(strings, rival, '$term'),
+                      ]),
+                    }),
+                    news: News.watch,
+                  ),
             within: (context) => _Who(rival, reader: reader),
           ),
           fold(

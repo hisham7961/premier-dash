@@ -400,8 +400,6 @@ void main() {
       final screen = await _open(tester, 'strategy.brand', at: const {'brand': '1'});
 
       expect(screen.lines, contains('Dune Rose'));
-      // What was said of one role lies under it.
-      await screen.tap('Distributor, United Arab Emirates');
       expect(screen.says('Agreed by phone in October'), isTrue);
       expect(screen.lines, contains('No proof named'));
       expect(screen.lines, contains('Not proven'));
@@ -505,7 +503,6 @@ void main() {
           'POST $_at/assets/1/look': {'data': <String, dynamic>{}},
         },
       );
-      await screen.tap('Where it belongs');
       expect(screen.says('https://www.dunerose.example/kw/'), isTrue);
 
       await screen.tap('Actions');

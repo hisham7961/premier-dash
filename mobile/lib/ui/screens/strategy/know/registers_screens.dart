@@ -567,7 +567,8 @@ class BrandScreen extends StatelessWidget {
             ? News.good
             : News.watch,
       ),
-      isOpen: isAlone,
+      // What nothing proves is read at once, with what was said of it.
+      isOpen: isAlone || (!isProven && !isOver),
       within: (context) => PartsBelow(spacing: Space.one, [
         for (final line in lines) ProseText(line, style: context.type.bodySmall),
         if (role['note'] case final String note) QuoteText(note),
@@ -901,7 +902,8 @@ class AssetScreen extends StatelessWidget {
               ),
             ],
             if (one['address'] case final String address) ...[
-              (t('address'), isolated(address)),
+              // The lead of a place that is visited says its address itself.
+              if (look == null) (t('address'), isolated(address)),
               (t('called'), words.named(one)),
             ],
             (t('groups.role'), words.nameOf('asset_roles', one['role'])),
