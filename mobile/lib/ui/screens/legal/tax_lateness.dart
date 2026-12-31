@@ -1,7 +1,8 @@
 /// What the approved rules could charge for a return or a tax that is late, a rule at a time.
 ///
-/// Two rules on one delay are often alternatives, so they are not added up. What an authority has
-/// charged is a fact and what a rule could charge is an estimate, and each says which it is.
+/// Two rules on one delay are often alternatives, so they are not added up: the most that one of them
+/// comes to leads. What an authority has charged is a fact and what a rule could charge is an
+/// estimate, and each says which it is.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,14 +11,17 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
+import '../../widgets/primitives.dart' show isolated;
+import '../../widgets/supposed_figures.dart';
 import 'act_sheet.dart';
-import 'paper_pieces.dart';
+import 'area_pieces.dart';
 import 'risk_words.dart' show termsInWords;
 import 'tax_pieces.dart';
+
+/// One charge for being late: by whom or which rule, how it is called, what it comes to.
+typedef _Cost = ({String name, String word, Metric figure, bool isCharged, List<String?> said});
 
 class LatenessPanels extends StatelessWidget {
   const LatenessPanels(this.answer, {super.key});
@@ -34,6 +38,8 @@ class LatenessPanels extends StatelessWidget {
 
     final meta = mapOf(answer['meta']);
     final word = inLanguage(strings, data['label'], data['label_ar']) ?? '';
+    final costs = [for (final tax in late) (tax, _costsOf(context, tax, word))];
+    final most = _most([for (final (_, all) in costs) ...all]);
 
     // Every row says whether it is a charge or what a rule could charge.
     return SupposedFigures(
@@ -41,23 +47,34 @@ class LatenessPanels extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          for (final tax in late)
-            Panel(
-              title: strings('legal.taxLedger.late.title'),
-              // The kind is of the tax that is late, and not of what a rule could charge for it.
-              note: together(strings, [
-                taxAndPlace(strings, tax),
-                inLanguage(strings, mapOf(tax['kind'])['label'], mapOf(tax['kind'])['label_ar']),
-              ]),
-              rows: [
-                for (final charge in rowsOf(tax['charged_by_an_authority'])) _Imposed(charge),
-                for (final delay in rowsOf(tax['delays']))
-                  if (rowsOf(delay['charges']) case final charges when charges.isNotEmpty)
-                    for (final rule in charges) _Charge(delay, rule, word)
-                  else
-                    _NoCharge(delay),
-              ],
+          Tile(
+            title: strings('legal.taxLedger.late.title'),
+            block: (hues) => hues.coral,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  if (most != null) Figure(most.figure, size: FigureSize.lead),
+                  for (final (index, (tax, all)) in costs.indexed)
+                    FoldRow(
+                      name: taxAndPlace(strings, tax),
+                      about: [
+                        // The kind is of the tax that is late, and not of what a rule could charge
+                        // for it.
+                        ?inLanguage(
+                          strings,
+                          mapOf(tax['kind'])['label'],
+                          mapOf(tax['kind'])['label_ar'],
+                        ),
+                      ].join(),
+                      isOpen: index == 0,
+                      within: (context) => _Late(tax, all),
+                    ),
+                ],
+              ),
             ),
+          ),
           ExplainNotes([
             inLanguage(strings, meta['note'], meta['note_ar']),
             for (final tax in late)
@@ -71,113 +88,109 @@ class LatenessPanels extends StatelessWidget {
       ),
     );
   }
-}
 
-/// A rule that would charge for this delay, and what it comes to so far.
-class _Charge extends StatelessWidget {
-  const _Charge(this.delay, this.rule, this.word);
+  /// What an authority charged before what a rule could, and of each the most that is known.
+  static _Cost? _most(List<_Cost> all) {
+    double size(_Cost one) => double.parse('${one.figure.highDecimal ?? one.figure.decimal ?? 0}');
+    final known =
+        [
+          for (final one in all)
+            if (one.figure.isAvailable || one.figure.isRange) one,
+        ]..sort(
+          (a, b) =>
+              a.isCharged == b.isCharged ? size(b).compareTo(size(a)) : (a.isCharged ? -1 : 1),
+        );
 
-  final Json delay;
-  final Json rule;
-
-  /// What an amount no authority has charged is called.
-  final String word;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final colors = PremierColors.of(context);
-    final figure = Metric.from(rule['figure']);
-    final waits = [
-      for (final gap in rowsOf(rule['waiting_for']))
-        inLanguage(strings, gap['label'], gap['label_ar']) ??
-            inLanguage(strings, gap['text'], gap['text_ar']) ??
-            '${gap['input']}',
-    ];
-
-    return PanelRow(
-      children: [
-        ProseText(titleOf(strings, rule) ?? '', style: Theme.of(context).textTheme.bodyLarge),
-        FigureRow(
-          start: StatusChip(word, tone: colors.warning),
-          end: MetricText(figure, strong: true),
-        ),
-        ...remarksOf(context, [
-          strings('legal.taxLedger.late.since', {
-            'what': inLanguage(strings, delay['label'], delay['label_ar']),
-            'days': strings.plural('legal.shared.days', (delay['days_late'] as num?)?.toInt() ?? 0),
-            'since': isolated(formats.date('${delay['since']}')),
-            'until': isolated(formats.date('${delay['until']}')),
-          }),
-          termsInWords(strings, mapOrNull(rule['terms'])),
-          if (rule['reached_the_cap'] != 'no') strings('legal.taxLedger.late.reachedCap'),
-          if (waits.isNotEmpty)
-            strings('legal.taxLedger.late.cannotSay', {'what': formats.list(waits)}),
-          figure.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-        ]),
-      ],
-    );
+    return known.firstOrNull;
   }
 }
 
-/// It is late, and no approved rule says what that costs. That is not nothing.
-class _NoCharge extends StatelessWidget {
-  const _NoCharge(this.delay);
+String? _refusal(Strings strings, Metric figure) =>
+    figure.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));
 
-  final Json delay;
+/// [word] is what an amount no authority has charged is called.
+List<_Cost> _costsOf(BuildContext context, Json tax, String word) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: ProseText(
-            inLanguage(strings, delay['label'], delay['label_ar']) ?? '',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          end: Text(
-            strings.plural('legal.shared.days', (delay['days_late'] as num?)?.toInt() ?? 0),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+  return [
+    for (final charge in rowsOf(tax['charged_by_an_authority']))
+      if (Metric.from(charge['figure']) case final figure)
+        (
+          name: inLanguage(strings, charge['label'], charge['label_ar']) ?? '',
+          word: strings('legal.taxLedger.late.imposed'),
+          figure: figure,
+          isCharged: true,
+          said: [_refusal(strings, figure)],
         ),
-        ...remarksOf(context, [
-          Metric.from(delay['why_none'])
-              .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-        ]),
-      ],
-    );
-  }
+    for (final delay in rowsOf(tax['delays']))
+      for (final rule in rowsOf(delay['charges']))
+        if ((
+              Metric.from(rule['figure']),
+              [
+                for (final gap in rowsOf(rule['waiting_for']))
+                  inLanguage(strings, gap['label'], gap['label_ar']) ??
+                      inLanguage(strings, gap['text'], gap['text_ar']) ??
+                      '${gap['input']}',
+              ],
+            )
+            case (final figure, final waits))
+          (
+            name: titleOf(strings, rule) ?? '',
+            word: word,
+            figure: figure,
+            isCharged: false,
+            said: [
+              strings('legal.taxLedger.late.since', {
+                'what': inLanguage(strings, delay['label'], delay['label_ar']),
+                'days': strings.plural(
+                  'legal.shared.days',
+                  (delay['days_late'] as num?)?.toInt() ?? 0,
+                ),
+                'since': isolated(formats.date('${delay['since']}')),
+                'until': isolated(formats.date('${delay['until']}')),
+              }),
+              termsInWords(strings, mapOrNull(rule['terms'])),
+              if (rule['reached_the_cap'] != 'no') strings('legal.taxLedger.late.reachedCap'),
+              if (waits.isNotEmpty)
+                strings('legal.taxLedger.late.cannotSay', {'what': formats.list(waits)}),
+              _refusal(strings, figure),
+            ],
+          ),
+  ];
 }
 
-class _Imposed extends StatelessWidget {
-  const _Imposed(this.charge);
+/// What being late with one tax costs: each charge with what it rests on, and each delay no approved
+/// rule says the cost of. That is not nothing.
+class _Late extends StatelessWidget {
+  const _Late(this.tax, this.costs);
 
-  final Json charge;
+  final Json tax;
+  final List<_Cost> costs;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final figure = Metric.from(charge['figure']);
 
-    return PanelRow(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        ProseText(
-          inLanguage(strings, charge['label'], charge['label_ar']) ?? '',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        FigureRow(
-          start: StatusChip(
-            strings('legal.taxLedger.late.imposed'),
-            tone: PremierColors.of(context).negative,
-          ),
-          end: MetricText(figure, strong: true),
-        ),
-        ...remarksOf(context, [
-          figure.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-        ]),
+        for (final one in costs) ...[
+          EntryRow(name: one.name, about: one.word, figure: Figure(one.figure)),
+          SmallWords(one.said),
+        ],
+        for (final delay in rowsOf(tax['delays']))
+          if (rowsOf(delay['charges']).isEmpty) ...[
+            EntryRow(
+              name: inLanguage(strings, delay['label'], delay['label_ar']) ?? '',
+              figureText: strings.plural(
+                'legal.shared.days',
+                (delay['days_late'] as num?)?.toInt() ?? 0,
+              ),
+            ),
+            SmallWords([_refusal(strings, Metric.from(delay['why_none']))]),
+          ],
       ],
     );
   }

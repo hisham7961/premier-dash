@@ -123,6 +123,55 @@
       "page": "^CustomerDetailScreen$",
       "what": "^(1 \"وحدة غير معروفة\"|30 \"Medora Antigen Kit Sachets\")$",
       "why": "How much of a product was bought stands in its row under Products, and that its unit is not known is said once for all of them; the two are still told, once instead of twice."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"عملاء شريحة لا يمكن خسارتهم .+\" \\(button\\)$",
+      "after": "^الشرائح$",
+      "why": "The customers of a segment stand under one heading that names it, Customers in and the segment, so a row says the person alone: name, since when, value and orders. The press leads to the same customer."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\\S+( (KWD|SAR|AED|USD))? \"(الهاتف|من إلى|أكثر من وحتى|الدرجة|حداثة وتكرار|أول طلب|آخر طلب|قيمة الطلبات منذ البداية|الرصيد المستحق|يوماً|أكثر من يوماً|يوماً بعد الاستحقاق|متأخرة|أحدث الطلبات|إشعار دائن|مبيعات الفترة المفوترة|المحصّل في الفترة|R?INV 20\\d\\d \\d+|CUST IN 20\\d\\d \\d+)\"( is |$| stands under another name: )",
+      "why": "The two walks opened two customers, Pearl Bay Hospital before and another now, so every figure under these names is of somebody else. Pearl Bay Hospital was opened by hand: her telephone, first and last order, what she owes by age, the three scores with their bounds, earliest, latest and median of her days, on time and late, orders, invoices and credit notes all stand there."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "\"[A-Za-z0-9 .-]+ (\\d+ ?ct|\\d+ ?ml|Sachets|Paediatric|Medium|Adult|Large|Caps)\"$|^\\S+ \"(وحدة غير معروفة|من الإنفاق|الإجمالي)\"( is |$)|^(Vitalis|Medora|NordMed|Orion|Crescent|Zenith) [A-Za-z0-9 -]+$",
+      "after": "^folded$",
+      "why": "What Pearl Bay Hospital bought. The other customer who was opened this time bought other things. Each product keeps its name, worth, share, number, quantity and last day; that no unit of these quantities is known is said once at their foot."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^(pearl\\.bay\\.hospital@example\\.invalid|Pearl Bay Hospital|الأوفياء|الهاتف|أكثر من # وحتى #)$",
+      "why": "Of the customer the walk opened before, who has a telephone, is loyal and stands between two bounds in frequency. The one it opened now has an address alone and is above every bound; the words stand on the page of the first."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\"S01\\d{5} \\d+ .+ (KWD|SAR|USD|AED)\" \\(button\\)$|^\"RINV/20\\d\\d/\\d+ إشعار دائن، .+\" is \"RINV/",
+      "why": "Orders and credit notes of Pearl Bay Hospital, where the walk opened another customer this time. Hers are rows under Orders and under Invoices, each leading to its paper."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^لا يوجد بعدُ بند فاتورة لهذا العميل يسمّي منتجاً\\.$",
+      "after": "المدة المختارة",
+      "why": "The customer opened now bought something in the chosen days and Pearl Bay Hospital did not. Where nothing was bought the same sentence stands under the two choices of the days."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\"\" \\(long text\\)$",
+      "after": "^اسأل عن هذا$",
+      "why": "What was written stays in the field when the question could not be sent, as before. The field has a name for whoever hears it now, the customer the question is about, and had none."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\\S+( KWD)? \"(وحدة غير معروفة|من الإنفاق|الإجمالي)\"( is \\S+ now| stands under another name: .+)?$|^30 \"(Crescent|Medora) Collagen Sachet Sachets\"$",
+      "why": "Quantities, shares and the total of what Pearl Bay Hospital bought; the walk opened another customer this time. Each product of hers has its quantity by name, its share and its day, and the unit that is not known is said once at their foot."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^POST /ai/conversations/ask\\?companies\\[\\]=1 sends .*\"id\":\"1:1046\"|^GET /customers/1:1028(\\?|/products\\?)|^GET /customers/payment-behaviour\\?companies\\[\\]=1$|^POST /analytics/query$",
+      "why": "The same questions of the server, asked of the customer that was opened: 1:1028 before and 1:1046 now. The slow payers and the figures of sales belong to the finance page the walk came over, whose parts ask when they are come to."
     }
   ]
 }

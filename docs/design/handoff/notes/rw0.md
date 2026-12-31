@@ -26,6 +26,7 @@ To look at what the invented world does not have (a third look with two results,
 
 What is left:
 - RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
+- RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
 - RUN 53035178047 (31 December): workforce, office, lessons, lesson, approvals.one, work, work.item, employee, mine, tower, as they stand now. Nobody has worked through its words.
 - RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item and «مسح الكل» on people after the office was chosen.
 - RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.

@@ -178,6 +178,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
                 talk: _isForAll(one) && (widget.auth.user?.can('workforce.use_ai') ?? false)
                     ? TalkWith(
                         widget.id,
+                        one: one,
                         office: subject,
                         auth: widget.auth,
                         filters: widget.filters,
@@ -259,7 +260,7 @@ class _Record extends StatelessWidget {
         parts,
         // Each part asks for itself, so that one that fails or is closed never takes the page with it.
         ...switch (part) {
-          'talk' => [Tile(rank: Rank.lead, child: WhoseHead(one)), talk!],
+          'talk' => [talk!],
           'terms' => _terms(context, strings),
           'learned' => [
             HeldLead(one, staff: staff, tap: tap),

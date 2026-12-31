@@ -1,9 +1,13 @@
 /// What is agreed on how work runs in a company on the phone, its targets, and what somebody thinks is behind it.
 library;
 
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ops/agreed_work.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ops/processes_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/ops/way_agreed.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 
 import 'enterprise_screen.dart';
 import 'legal_screen.dart';
@@ -224,6 +228,58 @@ void main() {
       'thought': 'Too few cars',
       'test': 'One more car',
     });
+  });
+
+  testWidgets('a change that waits says what it would change, and how that is now', (tester) async {
+    final screen = await _open(
+      tester,
+      answers: {
+        '$_at/agreements': _told({
+          'processes': [
+            _process({
+              'waits': _version({
+                'id': 5,
+                'approved_by': null,
+                'said': [
+                  {
+                    'label': 'agreed_times',
+                    'lines': ['The whole case: 20 hours'],
+                  },
+                ],
+              }),
+            }),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('What it would change'), isTrue);
+    expect(screen.says('The whole case: 20 hours'), isTrue);
+    expect(screen.says('Now: '), isTrue);
+    expect(screen.says('Propose a change'), isFalse);
+  });
+
+  test('the road has each step with its part, and the longest time first', () {
+    final its = _process({
+      'steps': [_word('in', 'In'), _word('made', 'Made'), _word('out', 'Out')],
+    });
+    final way = AgreedWay.of(
+      const Strings(Locale('en')),
+      its,
+      _version({
+        'definition': {
+          'agreed': [
+            {'from': 'in', 'to': 'made', 'hours': '5', 'in': 'working_hours'},
+            {'from': '*', 'to': '*', 'hours': '24', 'in': 'hours'},
+            {'from': 'gone', 'to': 'out', 'hours': '3', 'in': 'hours'},
+          ],
+          'is': {'in>made': 'wait'},
+          'optional': ['made'],
+        },
+      }),
+    );
+    expect(way.steps.map((one) => one.role), [StepRole.usual, StepRole.optional, StepRole.usual]);
+    expect(way.between, ['wait', null]);
+    expect(way.times.map((one) => (one.from, one.to, one.hours)), [(0, 2, '24'), (0, 1, '5')]);
   });
 
   test('what a form does not ask for stays as it was', () {

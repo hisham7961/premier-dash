@@ -45,6 +45,19 @@
       "on": "2026-12-31"
     }
   },
+  "part:workforce/office/FirstDesk": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Nobody works here yet: how does the first one get a desk?",
+      "leads": "Nobody works here yet, on lime, with Take in an AI employee",
+      "why": "A bar of counts, all of them nought, stood here. The house stands empty with its rooms now, and in the corner where the needs will come later one piece says what the rooms wait for, with the act that fills the first desk; in a hand it stands over the house"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "part:workforce/people/ColleagueBranch": {
     "rethought": {
       "by": "rw0",

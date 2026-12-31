@@ -117,7 +117,7 @@ function show(key) {
             <li v-if="!hasNow">{{ word('aim.none') }}<UiButton v-if="may" size="sm" variant="secondary" @click="aim(its)">{{ word('aim.act') }}</UiButton></li>
             <li v-if="thought.data.value && !hasOpen">{{ word('think.none') }}<UiButton v-if="may" size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></li>
           </ul>
-          <FoldedPart v-if="its.before.length > 0" class="under" :label="tn('enterprise.ops.before', its.before.length)"><Tile v-for="one in its.before" :key="one.id" class="earlier" :title="word('versionNo', { n: one.version })" :level="3" :wide="12"><AgreedVersion :version="one" class="words" /></Tile></FoldedPart>
+          <FoldedPart v-if="its.before.length > 0" class="under" :label="tn('enterprise.ops.before', its.before.length)"><Tile v-for="one in its.before" :key="one.id" class="earlier" :title="tn('enterprise.ops.versionOf', one.version)" :level="3" :wide="12"><AgreedVersion :version="one" class="words" /></Tile></FoldedPart>
         </template>
         <EveryProcess v-if="processes.length > 1" class="under" :processes="processes" :targets="data.targets ?? []" :thoughts="everyThought" :chosen="its?.key" @open="show" />
         <p v-if="data.closed > 0" class="means under">{{ tn('enterprise.ops.closed', data.closed) }}</p>

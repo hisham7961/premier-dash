@@ -551,6 +551,10 @@ class _StepMatrixState extends State<StepMatrix> {
             _ => (colors.heat[3], scheme.surfaceContainer),
           };
 
+    final press = held == 0
+        ? null
+        : () => setState(() => _chosen = _chosen == (across, up) ? null : (across, up));
+
     return Semantics(
       button: held > 0,
       selected: _chosen == (across, up),
@@ -560,6 +564,7 @@ class _StepMatrixState extends State<StepMatrix> {
         'across': widget.acrossSteps[across],
       }),
       excludeSemantics: true,
+      onTap: press,
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
@@ -570,9 +575,7 @@ class _StepMatrixState extends State<StepMatrix> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: held == 0
-              ? null
-              : () => setState(() => _chosen = _chosen == (across, up) ? null : (across, up)),
+          onTap: press,
           child: SizedBox(
             height: 48,
             child: Center(
