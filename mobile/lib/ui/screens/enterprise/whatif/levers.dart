@@ -280,9 +280,8 @@ class LeverRow extends StatelessWidget {
         ExcludeSemantics(child: Text(one.name, style: context.type.titleSmall)),
         ProseText(
           now.join(strings.isArabic ? '، ' : ', '),
-          style: context.type.bodySmall?.copyWith(
+          style: (isNeeded ? context.type.labelMedium : context.type.bodySmall)?.copyWith(
             color: isNeeded ? context.hues.amber.ink : shades.text2,
-            fontWeight: isNeeded ? FontWeight.w600 : null,
           ),
         ),
       ],
