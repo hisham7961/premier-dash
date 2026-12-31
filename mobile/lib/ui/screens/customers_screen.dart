@@ -527,7 +527,7 @@ class CustomerDetailScreen extends StatelessWidget {
       page: 'customer',
       child: Scaffold(
         appBar: HeadBar(
-          title: Text(title),
+          title: ScreenTitle(title),
           actions: [
             AskAboutButton(
               auth: auth,

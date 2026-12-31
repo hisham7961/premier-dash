@@ -1115,7 +1115,7 @@
       "why": "The same figure of the same country or paper: it stands under the name on its card, or under its own words in the papers on going in, and no longer under the heading above both."
     },
     {
-      "page": "^(FactScreen|AssetsScreen)$",
+      "page": "^(FactScreen|AssetsScreen|strategy/know/OnboardingScreen)$",
       "what": "^(\"(Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية)\" \\(button\\)|(Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية))$",
       "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
     },
@@ -1564,6 +1564,119 @@
       "page": "^(OpportunityScreen|strategy/chances/PapersScreen)$",
       "what": "^\"الفرص\" is \"الفرص والاستراتيجية( الفرص)?\" now",
       "why": "Opportunities was one of the pages in the row; the button in its place says the group and, on an opportunity, the page it belongs to, and opens the sheet with that page in it."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(ما الأنشطة التي تمارسها الشركة؟|ما العلامات التجارية التي تملكها أو تبيعها؟|ماذا تبيع؟|في أي دول تبيع، وأين تخطط للبيع؟|ما الذي تريد تحقيقه، ومتى؟|كيف تحقق الشركة دخلها؟|من يشتري منها؟|عبر أي قنوات تبيع؟|ما المواقع والمتاجر والحسابات الخاصة بها؟|لماذا يختارها العملاء؟|ما مستوى أسعارها مقارنة بالسوق؟|ما المبلغ المتاح للإنفاق على النمو؟|ما مستوى المخاطرة المقبول؟|ما الذي يجب استبعاده من كل خطة؟|بأي أسماء وكلمات أخرى تُعرف؟) محسوم|^\"(What does the company do|Which brands does it own or sell|What does it sell|In which countries does it sell, and where does it plan to|What does it want to reach, and by when|How does the company earn its money|Who buys from it|Through which channels does it sell|Which sites, shops and accounts are its own|Why do customers choose it|How do its prices compare with the market|How much may be spent on growth|How much risk is acceptable|What must stay out of every plan|Under which other names and words is it known)\\? Settled",
+      "why": "a settled question lies in the fold Settled, whose name says the state once for all fifteen and whose light stands at each; what was found beside it and waits for a word is said under its name and under the name of the fold"
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(أكّد ما تقوله السجلات، وأجب فقط عمّا لم يقله أحد|Confirm what the records say, and answer only what nobody has said yet)",
+      "why": "the sentence about the page went: the page asks one question at a time and says over it how many are settled; the purpose is the pick at the head of the rows, with the same choices"
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(ما الاسم الكامل للشركة؟ الهوية كل بحث وكل مقارنة يبدأ منها|What is the full name of the company\\? Identity Every search and every comparison)",
+      "why": "the question that is open stands on black with its group and what it is needed for, and what was found lies on lime under Is it so, with It is so, It is not so, Nobody knows and Later"
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^للتأكيد$",
+      "why": "the mark To confirm beside the row said the same as the line under its name, which counts the findings to confirm; the state is the amber light now"
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^(11|15) \"(عرض الكل|Show all)\"$|^\"Show all (11|15)\"$|^\"(عرض الكل|Show all) \\((11|15)\\)\" \\(button\\)$|^\"(عرض أقل|Show fewer)\" \\(button\\)$",
+      "why": "the open questions stand six at a time and the rest behind Show all (10), for one of them stands open over the rows; the fifteen settled ones are the fold Settled, which counts them and shows all of them at once"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "The serum of Tirazel|tirazel\\.example/serum|Tirazel Bright Serum|^GET /strategy/companies/\\d+/watched/3\\?|^5\\.75 KWD|^6\\.9 KWD|^2026-1[12]-(28|14) \"",
+      "why": "The tour opened another record: a page that is closed to us, where it was the serum of Tirazel. The serum was opened by hand: its name and its price now lead with the price before it, the step down is drawn over its days, the change stands under it and opens with both sightings, and the address stands selectable over Look now"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(سعر|لم يُشاهد منذ مدة طويلة|شوهد: # ، #|الآن وقبل|«قبل» هو ما كان قائماً حتى آخر تغيير\\.|قبل|التوفر|متوفر|الطريقة|آخر مشاهدة)$",
+      "why": "What was read of the serum, seen on the page of the serum by hand: Not seen for a long time and the day it was seen stand on lime, the figure before and what is in stock under the figure of now, the way it is followed in the fold How it is followed; the page the tour opened was never read"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(Not seen for too long|Now and before|Before is what stood there until the last change\\.|Before|Availability|in stock|Last seen)$|^18:00 \"(Last seen|Seen Seen before that|Last changed|شوهد|شوهد المشاهدة السابقة|آخر مشاهدة|آخر تغيير)\"|^24 \"(الزيارة القادمة|Next visit)|^(8|30) \"(الصفحات وعمليات البحث حتى الآن|pages and searches so far)",
+      "why": "What the serum told, read on its own page by hand: the day it was seen and the next visit on lime over Look now, the day before that inside the change, and Last changed, every 24 hours, 8 pages so far and 30 in a month in How it is followed. The page the tour opened now is closed to us and has none of it"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^اختيار التاريخ$|^\"(الإلغاء|حسنًا)\" \\(button\\)$|^203\\d \"(الإلغاء|حسنًا)\" stands under",
+      "after": "تأجيل",
+      "why": "The day a followed thing comes back on is picked in the calendar with the words of the app, Pick this day and Cancel, in place of those of the system; its years are the same list"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^\"قوائم المتابعة\" is \"معرفة السوق قوائم المتابعة\"",
+      "why": "The button of all pages names the group and the page this one belongs to"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^GET /strategy/companies/\\d+/presence(/score)?\\?",
+      "why": "Read by the page Brand score, which the tour pressed in the row of the group and which is opened out of the sheet of all pages now"
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(POST|PUT) /strategy/companies/\\d+/watched/3(/look|/state)?\\?",
+      "why": "The same address with the number of the other record the tour opened. Look now, Pause, Stop following and Correct were opened on the serum by hand and stand there as before"
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(بالنسبة إلى الشركة|نوع السوق|من يشتري|كيف ستبيع الشركة|مسح)\" \\(button\\)$|^\"لأي عرض\" is \"لأي عرض عرض الكل\"",
+      "after": "عوامل التصفية",
+      "why": "The sheet of filters shows these questions with their answers in sight, so none is a button that opens a list; Show all is the answer that clears one. The offer has long names and is the one field that opens, with what it is set to"
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "^(مدى سلامة وضع الشركة كما تقوله سجلاتها\\.|How sound the company is, out of what its records say\\.)$",
+      "why": "What the page is for is said under its name in the sheet of all pages and with the button that opens it, and no longer over the first figure"
+    },
+    {
+      "page": "^strategy/markets/ExpansionScreen$",
+      "what": "^\"(عُمان|الكويت) عدد السكان",
+      "after": "مقارنة",
+      "why": "The countries compared stand by name over the card, each pressed there, and the whole card is no button any more: its population, growth, size, rivals, days and cost stand on it with their sources, and the corner opens the country"
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^\"\\S+ (يُقرأ|Read) .*\" is|was called \"\\S+ (يُقرأ|Read) ",
+      "why": "That a site is read is the usual state: it has no word in the row, the green door before the name says it; stopped, excluded and in trouble still say so"
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^(خلاصة|Feed|Searched)$|^\"(التغطية والسعر وآخر الردود|Coverage, price and last answers)\" is",
+      "why": "The kind of a public list stands before its address in one line, Feed, and the open searches are called so in theirs. Every way to the web is a row that opens: whom it asks, languages and places, freshness, price, limits, last success and last error lie under its name"
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$|^\"(ابحث عن موقع|Find a site)\" \\(text\\)$",
+      "why": "The list of the sites is searched and narrowed in the line over it, each question a button of its own: Search, State of reading, Kind and In trouble"
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^\"(المصادر والبحث|Sources and research)\" is",
+      "why": "The button of all pages names the group and the page"
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^GET /(strategy/companies/\\d+/officer(/runs|/mandates)?|workforce/mine/who-works-on)\\?",
+      "why": "Read by the page of the officer, which the tour pressed in the row of the group; it is opened out of the sheet of all pages now"
+    },
+    {
+      "page": ".+",
+      "what": "^\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية|Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية|Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة|Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال|Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة|Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة|Research budget and use|ميزانية البحث واستخدامه|Settings and permissions|الإعدادات والصلاحيات|Sources and research|المصادر والبحث|Strategic workspace|مساحة العمل الاستراتيجية|Strategy adviser|مستشار الاستراتيجية)\" is \"\\1 [^\"]+\"",
+      "why": "In the sheet of all pages the page is called by its name with the one sentence of what it is for behind it, so whoever hears the row knows where it leads; the row of pages said the name alone."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^\"(تتعذر متابعته|Cannot be followed) \\(\\d+\\)\" is \"(عرض هذا فقط: تتعذر متابعته|Show only: Cannot be followed)\\. \\d+\"",
+      "why": "The standing that cannot be followed is a line of the black piece with its number at the end; a press on the line shows those alone, and its name says that it does."
     }
   ]
 }

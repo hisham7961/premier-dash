@@ -9,16 +9,13 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../legal/act_sheet.dart' show FormAsk;
-import '../../legal/compliance_pieces.dart' show RowTile;
 import '../../strategy/parts/listing.dart' show CenterList;
-import '../parts/moments.dart';
-import '../parts/states.dart';
-import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'gov_words.dart';
+import 'trail_days.dart';
 
 /// The page of what an entry is about, where it has one.
 String? pageOfEntry(Json? about) {
@@ -57,6 +54,7 @@ class _TrailScreenState extends State<TrailScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.trail',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
@@ -65,12 +63,12 @@ class _TrailScreenState extends State<TrailScreen> {
       String t(String key) => govSay(strings, 'trail.$key');
       final actions = [
         for (final key in {...listOf(_choices['actions']), ?widget.start['action']})
-          ('$key', _called(strings, key), null as String?),
+          ('$key', actCalled(strings, key), null as String?),
       ]..sort((one, other) => one.$2.compareTo(other.$2));
 
       return [
         CenterList(
-          title: govSay(strings, 'pages.trail'),
+          title: '',
           start: office.stillFor(widget.start),
           filters: [
             FormAsk.choice('action', t('action'), actions),
@@ -91,66 +89,76 @@ class _TrailScreenState extends State<TrailScreen> {
             return answer;
           },
           none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneOfThese' : 'none'),
-          row: (row) => _entry(context, office, row),
+          row: (row) => TrailDays([row], pageOf: (act) => _pageOf(context, office, act)),
+          leads: (context, rows, about) {
+            final total = (about.meta['total'] as num? ?? rows.length).toInt();
+            final days = TrailDays(
+              rows,
+              pageOf: (act) => _pageOf(context, office, act),
+              leads: about.filters.isEmpty && total <= _few,
+            );
+            // An office that has just begun: these few are read at one look, and nothing is drawn or searched of them.
+            if (days.leads) return days;
+
+            final (person, from, to) = (
+              about.filters['person'],
+              about.filters['from'],
+              about.filters['to'],
+            );
+            final day = from == to ? from : null;
+
+            return Sides([
+              Tile(
+                rank: Rank.lead,
+                title: t('acts'),
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      Figure(counted(total), kind: MetricKind.count, size: FigureSize.lead),
+                      TrailScore(
+                        rows,
+                        total: total,
+                        person: person,
+                        day: day,
+                        onPerson: (one) => about.narrow({'person': one == person ? '' : one}),
+                        onDay: (one) => about.narrow({
+                          'from': one == day ? '' : one,
+                          'to': one == day ? '' : one,
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Aside(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [about.line(isCounted: false), days],
+                ),
+              ),
+            ]);
+          },
         ),
       ];
     },
   );
 
-  static String _called(Strings strings, Object? action) =>
-      strings.or('admin.audit.actions.$action', govSay(strings, 'trail.another'));
+  /// Up to so many acts are told without a drawing over them.
+  static const int _few = 6;
 
-  Widget _entry(BuildContext context, OfficeSubject office, Json row) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => govSay(strings, 'trail.$key', args);
-    final about = mapOrNull(row['about']);
-    final to = pageOfEntry(about);
+  VoidCallback? _pageOf(BuildContext context, OfficeSubject office, Json act) {
+    final to = pageOfEntry(mapOrNull(act['about']));
 
-    return RowTile(
-      title: _called(strings, row['action']),
-      onTap: to == null
-          ? null
-          : workforceLink(
-              context,
-              '$to?office=${office.desk.office}',
-              auth: widget.auth,
-              filters: widget.filters,
-            ),
-      lines: [
-        together(strings, [
-          row['by'] == null ? t('platform') : nameOrNobody(strings, row['by']),
-          momentOf(context, row['at']),
-        ]),
-        if (about != null)
-          t('about', {
-            'kind': strings.or('workforce.gov.trail.kinds.${about['kind']}', t('record')),
-            'n': isolated('${about['id']}'),
-          }),
-        for (final one in rowsOf(row['said'])) '${t('said.${one['what']}')} ${_said(context, one)}',
-      ],
-    );
-  }
-
-  /// Names, or from what to what. A state is told in the words its pages use for it.
-  String _said(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    if (one['names'] != null) return namesIn(context, one['names']);
-    String? side(Object? value) {
-      if (value == null) return null;
-      if (one['what'] != 'state') return nameIn(strings, value) ?? isolated('$value');
-      final kind = StateOf.values.where((its) => its.name == one['of']).firstOrNull;
-
-      return kind == null
-          ? strings.or(
-              'workforce.parts.states.${one['of']}.$value',
-              strings('workforce.parts.states.figure.unknown'),
-            )
-          : stateWord(strings, kind, value);
-    }
-
-    final (from, to) = (side(one['from']), side(one['to']));
-    final now = to ?? govSay(strings, 'trail.nothing');
-
-    return from == null ? now : govSay(strings, 'trail.fromTo', {'from': from, 'to': now});
+    return to == null
+        ? null
+        : workforceLink(
+            context,
+            '$to?office=${office.desk.office}',
+            auth: widget.auth,
+            filters: widget.filters,
+          );
   }
 }

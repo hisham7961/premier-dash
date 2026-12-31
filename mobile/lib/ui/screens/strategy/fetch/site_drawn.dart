@@ -80,8 +80,8 @@ class _VisitsByDayState extends State<VisitsByDay> {
       }
 
       return [
-        for (final MapEntry(:key, :value) in counts.entries)
-          value == 1 ? key : '$key (${formats.count(value)})',
+        for (final (at, MapEntry(:key, :value)) in counts.entries.indexed)
+          '${at == 0 ? key : amidLine(key)}${value == 1 ? '' : ' (${formats.count(value)})'}',
       ].join(strings.isArabic ? '، ' : ', ');
     }
 

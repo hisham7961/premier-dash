@@ -116,6 +116,7 @@ class ItemPlaces extends StatelessWidget {
                         currency: value.currency,
                         decimals: moneyDecimals([value.currencyDecimals]),
                         style: context.type.titleSmall,
+                        mayFold: true,
                       )
                     : strings.or(
                         'stock.value.${value.unavailableReason}',

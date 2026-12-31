@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' show Json, named;
+import '../../../kit/field.dart' show NamedField;
+import '../../../kit/segments.dart' show Segments;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../legal/paper_pieces.dart' show shareDownload;
@@ -43,9 +45,24 @@ PageAct followUpAct(BuildContext context, Json brief, OfficeDesk desk, {Json? fa
       final people = await desk.repository.people();
 
       return (answers) => [
-        FormAsk.choice('how', t('how'), required: true, [
-          for (final one in const ['task', 'decision']) (one, t(one), null),
-        ]),
+        // Both stand in sight: which of the two it is decides everything that is asked after it.
+        FormAsk.own(
+          'how',
+          t('how'),
+          required: true,
+          (how, onChanged, wrong) => NamedField(
+            t('how'),
+            wrong: wrong,
+            child: Segments(
+              isWide: true,
+              choices: [
+                for (final one in const ['task', 'decision']) (one, t(one)),
+              ],
+              chosen: '${how ?? ''}',
+              onChoose: onChanged,
+            ),
+          ),
+        ),
         if (answers['how'] == 'task') ...[
           noteAsk('title', t('what')),
           noteAsk('detail', t('detail'), required: false),

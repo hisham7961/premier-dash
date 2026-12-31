@@ -6,6 +6,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Of every page
 
+- At 390 the bar of the law and of the contracts takes 0.042 to 0.048 of the 0.05 that may move on eight of nine pages measured (the last judge of `rl0`): its pills wrap when the names in them arrive. They keep one line, or the room of two, from the start; any small move of a page's own goes over the limit until then. `rh0`, together with the next line.
+- At 390 the name of a record that wraps pushes everything under the bar down when it arrives: 0.026 for two lines, 0.051 for three (`legal.rule`, `legal.entity`, just over the 0.05 allowed; from the last judge of `rl0`). The bar holds the room of two lines until the name is known, or the link that opens the page brings the name along. `rh0`, for the head of a record alone; measured with `standstill.mjs` before and after.
 - Named by the last judge of `dw2` (31 December, 14:29): a window that waits on the dark ground shows the bars of its loading shape hardly at all (`.skeleton` in `app.css`, seen on version 5 of a plan, `/workforce/projects/5`); a lighter step on a float would pass. `rh0`, with a look at three windows and three pages in the dark.
 - Proof 52975358576 names fifteen colours (`#5f626e`, `#961624` and others) and a gradient on `workforce.results.item`, spread over the bar and many shared parts at once: pictured while the ground was changing, as the judge reads it. See whether 52981838354 names them again; if it does, the walk waits for the ground to stand still before it looks at the colours.
 - `still.mjs` asked for a part of a page without the page itself (`costs.lines` without `costs`) names the links of the head as gone: ask for the pages of one part together.
@@ -78,7 +80,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
-- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
+- All its pages have passed (31 December); the eight that wanted a look after their shared parts changed (`approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`) had it at 18:00, and their pictures come with the proof. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
@@ -175,7 +177,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
-- The tests that changed after `402e946c1` (what stands before was read on 31 December): `legal_cross_border_test` and `legal_entity_access_test` first (the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name).
+- The tests that changed after `08b07c30f` (31 December, 17:25). What stands before was read: up to `402e946c1` in the morning, from there on all 124 lines in 90 tests (`checks.py 402e946c1 08b07c30f`); what had become looser was given back or is with its piece (`legal.redaction.subtitle`, `ml3`). Of `legal_cross_border_test` one more look: the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name.
 - With the last change of the invented world: a project whose plan waits for approval and has an older version, so that the three windows of `workforce.projects.item` open (`acts.ask_for_yes`, `acts.change`, `project.older`), each with a look and a judge.
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
 - `look/rights` over the last head; `set/empty.mjs` over all addresses with a house where little is written (the web), and the same with the app over `pd_second`; both dictionaries once more (`set/unsaid.mjs`, `set/unsaid-phone.py`: on 30 December every word that no code names any more is said in others).

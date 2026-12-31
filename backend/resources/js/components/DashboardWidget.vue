@@ -206,8 +206,8 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 .widget.is-chosen { box-shadow: inset 0 0 0 3px var(--signal); }
 /* While it is arranged, its handle and its buttons stand over its name, however narrow it is. */
 .is-arranged > :deep(.tile__head) { flex-wrap: wrap; gap: 0; }
-.is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; margin: 0; }
-.widget__tools { display: flex; inline-size: 100%; }
+.is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; min-inline-size: 0; margin: 0; }
+.widget__tools { display: flex; inline-size: 100%; min-inline-size: 0; }
 .widget__tools > :first-child { margin-inline-end: auto; }
 .widget__tool { display: grid; flex: 0 1 32px; place-items: center; inline-size: 32px; min-inline-size: 24px; block-size: 32px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: inherit; cursor: pointer; }
 .widget__tool:hover, .widget__tool[aria-pressed='true'] { background: color-mix(in srgb, currentColor 16%, transparent); }

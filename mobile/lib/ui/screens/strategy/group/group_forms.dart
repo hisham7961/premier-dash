@@ -243,6 +243,9 @@ Future<Json?> askForOrder(BuildContext context, {required Json held, required Js
             if ((mapOrNull(held['weights']) ?? weights)[one] case final weight?)
               'weight_$one': '$weight',
         },
+        // They have their usual value: what they are set to is said on the line they stand under.
+        usual: {for (final one in criteria) 'weight_$one'},
+        waitsUnder: told(context, 'capital.weighed'),
         asks: (_) => [
           FormAsk.words(
             'currency',
