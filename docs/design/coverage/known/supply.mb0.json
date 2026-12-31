@@ -34,6 +34,153 @@
       "page": "^PurchaseOrderDetailScreen$",
       "what": "^مرجع المورد$",
       "why": "The number a supplier gave the order stands in the details where there is one, and the order the walk opens now has none."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"[^\"]*\"( is \\*-\\d\\d-\\d\\d now)?$",
+      "why": "The day of an order stands in the quiet line of its row, as day and month where it is of this year and with the year where it is not. An order that is late says so and by how many days beside it."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^# (نتائج|نتيجة)$|^\\d+ \"(نتائج|نتيجة)\" stands under another name",
+      "why": "How many orders the period holds stands under the name of the list, counted as purchase orders and not as results, and once."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^\"P\\d+ (مؤكد|قيد الاعتماد|مغلق|مسودة) .+\" is \".+P\\d+.+\" now|^\"P\\d+ مؤكد .+ وصل مفوتر\" \\(button\\)$",
+      "why": "A row begins with the supplier, then its number, its day and what of it is still missing: part arrived, waiting for the bill. Confirmed, arrived and billed are the usual course and have no word; an order in any other state says so."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^ابحث برقم الأمر أو المورد أو مرجع المورد$|^\"ابحث برقم الأمر أو المورد أو مرجع المورد .+\" \\(text\\)$",
+      "why": "The search is one pick on the line over the rows, and its field stands in the sheet behind it, called by the number, the supplier or the supplier's reference. The sentence about commitments stands at the foot of the black piece."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^the link to /PurchaseOrderDetailScreen was called \"P\\d+ ",
+      "why": "An order opens from its row as before. The first one on the page now is the order that is late for longest, which is the one to ask about first, and the walk opens that one."
+    },
+    {
+      "page": "^PurchaseOrdersScreen$",
+      "what": "^\\S+ KWD \"مفوتر\" stands under another name",
+      "why": "The amount of an order stands at the end of its row under the name of its supplier. Billed, the word it was read after, is the usual course and is not said any more."
+    },
+    {
+      "page": "^(PurchaseOrdersScreen|SuppliersScreen)$",
+      "what": "^30 \"آخر يوماً\"$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"$",
+      "why": "The period and the company stand on their own presses in the head, and on a tablet the company at the foot of the bar at the side. The figures were read a second time from the signs of those presses."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^المرتبط به هو قيمة أوامر الشراء المؤكدة، وليس مبالغ مصروفة\\.$",
+      "why": "The same is said at the foot of the black piece in fewer words: what was ordered is a commitment, not money spent."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^# (نتائج|نتيجة)$|^\\d+ \"(نتائج|نتيجة)\" stands under another name",
+      "why": "How many suppliers there are is the figure on the black piece and is said once more in the words of the list, as suppliers and not as results."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^\".+ عدد الأوامر: \\d+ الرصيد المستحق .+\" \\(button\\)$|^\".+ عدد الأوامر: \\d+ الرصيد المستحق .+\" is \"",
+      "why": "A supplier is a row that opens as before: name, place and number of orders, what was ordered at the end, and under it what is owed to them. Its orders are counted in words, one purchase order, and what is owed is called theirs."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^\\S+( KWD)? \"(عدد الأوامر|الرصيد المستحق)\"",
+      "why": "The same figures stand in the row of their supplier: the number of orders in words behind the place, what was ordered at the end of the row, what is owed under it behind the word theirs."
+    },
+    {
+      "page": "^SuppliersScreen$",
+      "what": "^\"ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي .+\" \\(text\\)$",
+      "why": "The search is one pick on the line over the rows, and its field stands in the sheet behind it under the same name. Who the list holds is said by the pick beside it, only those ordered from."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^(إجمالي الطلبات|إجمالي الارتباطات|عدد الأوامر: #)$|^\\S+( KWD)? \"(إجمالي الطلبات|إجمالي الارتباطات|عدد الأوامر)\"",
+      "why": "All that was ever ordered stands on one line of its days, Ordered to date: the number of purchase orders, what they came to, the day of the first and today. The number of orders still to come is on the lime, in words, and of those not billed under their name."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^(المرتبط به|الفواتير|المدفوع) في الفترة$|^\\S+ KWD \"(المرتبط به|الفواتير|المدفوع) في الفترة\"",
+      "why": "What was ordered, billed and paid stand as three bars under one heading, In the period, with its days. The name of the period is said once over them and not in each name."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^(الرصيد المستحق|الارتباطات المفتوحة|مطلوب ولم يصل بعد)$|^\\S+ KWD \"(الرصيد المستحق|مطلوب ولم يصل بعد)\"",
+      "why": "These two lead the page under Between us: what is owed to them and what we ordered that is still to come, side by side as two pillars with their amounts. What arrived without a bill stands under the ages of what is owed."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^المرتبط به هو قيمة أوامر الشراء المؤكدة، وليس مبالغ مصروفة\\.$",
+      "why": "The same is said under what was ordered to date, in fewer words: what was ordered is a commitment, not money spent."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر طلب|أوامر الشراء|BILL [^\"]+)\"",
+      "why": "The day of an order stands in its row without the year where it is of this year. A bill says until when it is to be paid or since when it is late, and the day it was written where nothing of it is open; its bills are one press on, behind their name."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^(أوامر الشراء|فواتير الموردين|BILL/\\S+|لا يوجد سجل بعد\\.)$|^\\S+ (KWD|AED|EUR|SAR) \"(أوامر الشراء|BILL [^\"]+)\"",
+      "why": "Orders, bills and payments are three names over one list, and the one that is chosen is laid out. The orders stand open with their amounts, the bills and the payments, or that there are none yet, come with a press."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^\"P\\d+ \\d{1,2} \\S+ \\d{4} [\\d,.]+ (KWD|AED|EUR|SAR)\" (\\(button\\)|to /PurchaseOrderDetailScreen)$|^GET /purchase-orders/\\d+\\?companies\\[\\]=1, by a press$",
+      "why": "Every order of the supplier is a row that opens as before, and says beside its day whether it arrived in part or not yet."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^(1|30|31|60|61|90) \"(يوماً|أكثر من يوماً)\"$|^0 KWD \"يوماً\"$",
+      "why": "What is owed is laid out by age, and an age in which nothing is owed has no part of the bar and no line. The others say their days and their sum as before."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^GET /suppliers\\?.+&sort=committed",
+      "why": "The list of the suppliers asks this again when the walk turns it to those who are owed and back, before it opens one of them. The page of a supplier asks for its supplier alone."
+    },
+    {
+      "page": "^SupplierDetailScreen$",
+      "what": "^\"\" \\(long text\\)$",
+      "after": "^filled in$",
+      "why": "The field for a question in the sheet over the supplier is there and was written into and sent by this walk too, with the same question to the same address. Before, the tour took it down a second time without its name."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"[^\"]*\"( is \\S+ now)?$",
+      "why": "The day a movement was done or is due stands in the quiet line of its row, as day and month where it is of this year. One that is late says by how many days instead, which is counted from the day it was due."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^# (نتائج|نتيجة)$|^\\d+ \"نتيجة\" stands under another name",
+      "why": "How many movements there are stands under the name of the list, counted as deliveries and not as results, and each kind has its own number on the black piece."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^\"(OUT|INC|INT)\\d+/\\d+ (منفَّذ|جاهز|مؤكد|بالانتظار|مسودة|ملغى) .+\" is \"",
+      "why": "A row begins with whom the movement is for, then how late it is, its number, its kind and how far it is: ready, confirmed, or done with its day. Done says so by its day and has no mark. It opens as before."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^\\d+ \"متأخر (يوماً|أيام)\" is \\d+ now$|^\"(OUT|INC|INT)\\d+/\\d+ .+ متأخر .+\" \\(button\\)$",
+      "after": "^المتأخرة فقط$",
+      "why": "The late ones alone begin with the one that is late for longest, since that is the one to ask about; before they began with the newest of them. The list is the same and goes on as it is read."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^the link to /RecordDetailScreen was called \"(OUT|INC|INT)|^GET /deliveries/\\d+\\?companies\\[\\]=1, by a press$",
+      "why": "A movement opens from its row as before. The first one on the page now is the one that is late for longest, on the lime, and the walk opens that one."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^\"(تسليم|استلام|تحويل داخلي)\" is \"",
+      "why": "The kinds are three bars on the black piece, each a press that narrows the list to it, and one pick over the rows with the same three. They were three buttons in a row before."
+    },
+    {
+      "page": "^DeliveriesScreen$",
+      "what": "^GET /deliveries\\?companies\\[\\]=1&date_basis=scheduled&direction=desc&(kind=\\w+&)?late=1&",
+      "why": "The late ones are asked for as before, alone and by kind, with the one that is late for longest first: the same question with its direction turned round."
     }
   ]
 }

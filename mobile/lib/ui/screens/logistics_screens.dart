@@ -350,22 +350,30 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
               switch (strings.or('deliveries.kinds.${delivery.kind}', delivery.kind)) {
                 final kind => delivery.partner == null ? kind : amidLine(kind),
               },
-            delivery.completedAt != null
-                ? amidLine(
-                    strings('deliveries.completedOn', {
-                      'date': isolated(formats.dayInList(delivery.completedAt)),
-                    }),
-                  )
-                // A cancelled movement is not due on any date. Saying it is promises the reader something that
-                // is not going to happen.
-                : amidLine(
-                    strings(
-                      delivery.state == 'cancel'
-                          ? 'deliveries.wasScheduledFor'
-                          : 'deliveries.scheduledFor',
-                      {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+            // What is not done yet says whether it is ready to go. Where a mark on the row says it, or it is over,
+            // the line does not say it again.
+            if (delivery.completedAt == null &&
+                delivery.state != 'cancel' &&
+                (delivery.isLate || deliveryNews(delivery.state) == News.calm))
+              amidLine(strings.or('deliveries.states.${delivery.state}', delivery.state)),
+            // How many days late it is stands beside its name, and is counted from the day it was due.
+            if (!delivery.isLate || delivery.daysLate == null)
+              delivery.completedAt != null
+                  ? amidLine(
+                      strings('deliveries.completedOn', {
+                        'date': isolated(formats.dayInList(delivery.completedAt)),
+                      }),
+                    )
+                  // A cancelled movement is not due on any date. Saying it is promises the reader something that
+                  // is not going to happen.
+                  : amidLine(
+                      strings(
+                        delivery.state == 'cancel'
+                            ? 'deliveries.wasScheduledFor'
+                            : 'deliveries.scheduledFor',
+                        {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+                      ),
                     ),
-                  ),
           ]),
           state: delivery.isLate
               ? NewsMark(
@@ -602,6 +610,7 @@ class _KindBands extends StatelessWidget {
                     '${strings.isArabic ? '، ' : ', '}'
                     '${strings('deliveries.lateOf', {'n': formats.count(behind)})}',
                 excludeSemantics: true,
+                onTap: () => onKind(kind),
                 child: InkWell(
                   onTap: () => onKind(kind),
                   borderRadius: BorderRadius.circular(Corner.inner),
@@ -1636,6 +1645,7 @@ class _Shelves extends StatelessWidget {
                   if (one.held case final held?) formats.count(held),
                 ].join(strings.isArabic ? '، ' : ', '),
                 excludeSemantics: true,
+                onTap: () => onChoose(one.id),
                 child: RowTouch(
                   padding: const EdgeInsets.symmetric(vertical: Space.two),
                   onTap: () => onChoose(one.id),
