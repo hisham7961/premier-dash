@@ -523,6 +523,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PriceInRange": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "New: the range a study found is a whole band with a post where the tested price stands, in place of three figures in three rows"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RatesInForce": {
     "rethought": {
       "by": "ml1",

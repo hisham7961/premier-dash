@@ -108,6 +108,8 @@
 
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
+**Asked:** proof 53054109701 over TaxReconciliationScreen, TaxMattersScreen, TaxPositionScreen, AmountPartsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen; nobody has read it.
+
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
 **Next:** the pages of the last part (DealingsScreen, DealingRecordsScreen, both in `dealings_screen.dart`), then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
