@@ -27,6 +27,7 @@ const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.lastReadings': 'The last readings, the newest at the right',
   'enterprise.center.phone.everyRight': 'All {n}',
   'enterprise.center.phone.sensitiveOnes': 'Sensitive {n}',
+  'enterprise.center.phone.everyAccount': 'Every account',
 };
 
 const Map<String, String> centerPhoneAr = {
@@ -57,4 +58,5 @@ const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.lastReadings': 'آخر القراءات، وأحدثها إلى اليمين',
   'enterprise.center.phone.everyRight': 'الكل {n}',
   'enterprise.center.phone.sensitiveOnes': 'الحساسة {n}',
+  'enterprise.center.phone.everyAccount': 'كل الحسابات',
 };
