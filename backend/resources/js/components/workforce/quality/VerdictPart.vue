@@ -53,7 +53,7 @@ const whyNot = computed(() => props.review.why_not.map((one) => ({ text: one.en,
 <style scoped>
 .verdict { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; flex: 1 1 auto; font-size: var(--type-1); line-height: var(--leading-body); }
 .verdict p { margin: 0; }
-.verdict__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.verdict__state :deep(.chip) { white-space: normal; padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .verdict__state--given :deep(.chip) { font-size: var(--type-6); }
 .verdict__state--given :deep(svg) { inline-size: var(--space-5); block-size: var(--space-5); }
 .verdict__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
