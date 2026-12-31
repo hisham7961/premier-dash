@@ -10,6 +10,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Licence and practice are two lanes of the same years, hatched while nobody confirmed them, so a trade carried on without a licence is seen at once; confirming it is on lime, the rules it brings are by country."
     }
   },
   "phone:ApprovalsScreen": {
@@ -78,6 +83,11 @@
         "words": "The debts of each company stand on one ground without rules, each company opening on its own",
         "looked": "seen in the sheet that turns the tax registrations off"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "A dot for each of 101 kinds of decision, 64 of them always with two people, how often sixteen subjects are looked at as bars on sky and 26 parts on teal; what is set once a year lies in folds that say their number."
     }
   },
   "phone:CompanyLawSearchScreen": {
@@ -91,6 +101,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "A mark for each of the subjects searched for one company, its languages and left out places as pairs, a search of one place on lime, and the errand that stopped in a row that leads on."
     }
   },
   "phone:ControlTowerScreen": {
@@ -155,6 +170,11 @@
         "words": "What it shows, whose figures, who put it together and who opens it in one piece, with changing and deleting it",
         "looked": "at the foot of each report, beside it on the tablet"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "One figure of the report drawn by month with a readout under the thumb, the file on lime, the rows behind it opening on their other figures; a report without anything recorded says so and keeps its two acts."
     }
   },
   "phone:DutyScreen": {
@@ -231,6 +251,11 @@
         "words": "Each step stood open with its sentences, chips and links under each other; now a row has its number, who took it and a bead for each finding, and opens in its place.",
         "looked": "opened with the page itself, ml0"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Eleven kinds of findings as bars from the longest down, the twelve reasons it cannot be concluded on amber, seven numbered steps with a bead for each thing found, and the figures of a step two folds down whole, with why two are missing."
     }
   },
   "phone:ExecutiveReviewsScreen": {
@@ -247,6 +272,11 @@
     },
     "with": {
       "phonesheet:Reviews._ask": "Opened from the lime piece, no longer from a floating button: the period first and free to stay empty, then how far ahead with its usual 90 days, then the words of the specialists at No with what they cost."
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The last conclusion stands in large words over a bead for each thing found open and a ring for each that is not known, asking for the next review grips in on lime, the earlier ones are rows; a company never reviewed has the lime piece alone."
     }
   },
   "phone:FoundPagesScreen": {
@@ -260,6 +290,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The days two found texts begin to hold are drawn from today on, the one to be dealt with on lime with its own sentence and its address; set aside shows who did it and why, and a list longer than what was read says so."
     }
   },
   "phone:InboxScreen": {
@@ -300,6 +335,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "That the search works, with four limits of a day as bars of what was used, and the sites named for the law beside them, the one no law is read from marked; reads well at 360 with big letters."
     }
   },
   "phone:LegalHistoryScreen": {
@@ -320,6 +360,11 @@
         "words": "The thread of days itself: beads of the kinds on one line, equal lines after one another folded into the first of them.",
         "looked": "Seen under company 1 with a hundred lines on one day, under 2 and 4 with few, and with a kind pressed"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "228 records as dots in the hue of their kind under the word Today, five kinds to press, and one thread of the days beside it; thirteen records of the holding company and big letters at 360 stand as well."
     }
   },
   "phone:LegalPage": {
@@ -382,6 +427,11 @@
         "words": "Its steps from left to right, sky for what was made, teal for what moved on, amber rings for what was left undone; a press or a drag reads one step beneath",
         "looked": "ml0 pressed the eighth step in Arabic on the dark phone, and the test presses the last of four"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "What the run made and moved is a column of beads over each of its nine steps with a ring under those that left something undone, named on amber with their number, and every step opens in place."
     }
   },
   "phone:OutsideScreen": {
@@ -429,6 +479,11 @@
         "words": "Tells the page around it that the list is bare: large words on black, what the page is for in small ones under them",
         "looked": "ml0, with an answer by hand that holds no party, in both languages and on the tablet"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The ground of the makers, reports and recalls: the running certificate as a line of days, where the sites lie on sky, two makers as rows that open, and the act that adds one under the thumb at the foot."
     }
   },
   "phone:ReadySheet": {
@@ -471,6 +526,11 @@
       },
       "phonepart:RiskEvidence": "source, fingerprint and who filed it are said once under the pieces where all agree, on a piece where it differs",
       "phonepart:BrokenRule": "the rule with its answer in one line, which opens on its conditions and the day they were read; without a rule it is one row"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The penalty over the line of its days, coral from the legal deadline on, with the late task on lime under it; one lit square of twenty says how bad and how likely, and a withheld title stays withheld for a reader."
     }
   },
   "phone:RisksScreen": {
@@ -514,6 +574,11 @@
         "words": "Severity is said once over its rows; what most of them share is one sentence under the list",
         "looked": "ml0 read them for one company and for all"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Eighteen open risks in a square of severity and likelihood under the range they may cost, the one grave breach gripping in with its amount; a company with none on record now says so in large words, and a reader without amounts reads the count."
     }
   },
   "phone:StatusScreen": {
@@ -556,6 +621,11 @@
     "with": {
       "phonesheet:filters.title@what_applies_screen": "Two choices, whether it applies and the subject, opened from the line over the duties; what is chosen stands there with its way out",
       "phonepart:UncoveredSubjects": "Subjects without an approved rule follow the duties of this company, for they are no answer about any of them"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Sixteen of twenty-two duties as one band with its unknown part hatched, what the rules lack on amber with the way to record it; where only the first of a long list were read it now says how many."
     }
   },
   "phone:legal/CaseScreen": {
@@ -588,6 +658,11 @@
         "words": "Violation, penalty, objection and appeal along one line, each a way to its own page but the one on screen",
         "looked": "Seen by ml0 from its first and its last step, and as a case that stands alone"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "What was decided or how far off the last day is stands over seven stages, the next step on lime, and the whole matter runs as one thread from the notice over the penalty to the appeal, with this case marked in it."
     }
   },
   "phone:legal/CasesScreen": {
@@ -627,6 +702,11 @@
         "words": "Those that stand on coral are not said again; that nobody has a case is one sentence under all of them",
         "looked": "Seen by ml0 for one company and for every one"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The next day of any case in large words over all days on one line, the late claim on coral beside it, and in the file each case with its stages lit; the holding company without a case reads that in one piece."
     }
   },
   "phone:legal/OfficerScreen": {
@@ -658,6 +738,11 @@
         "words": "Waiting, taken up, declined and not needed any more as four folds, each asked for when it is opened, each row opening on its act and note.",
         "looked": "Opened on those that wait"
       }
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The hour it works on a strip of the day, its leave and the acts on it, then twenty-seven suggestions one after another on lime with take up, decline and the arrows; without leave it says it does not work and what letting it would mean."
     }
   },
   "phone:legal/WorkspaceScreen": {
@@ -691,6 +776,20 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "Five questions run on coloured threads into the box on lime; switched off the threads are dotted and what can be read without it takes the place of the box. An open conversation keeps question, answer and source under each other."
+    }
+  },
+  "phonepart:BeadKey": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The key of the two beads, open and not known, stands once over the seven steps and spares each of them a word."
+    }
+  },
+  "phonepart:CaseFileRow": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The case, who brought it against whom and where, its day at the end and its stages beneath, readable for two cases in half a phone."
     }
   },
   "phonepart:ConfirmedFindings": {
@@ -745,6 +844,13 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:FoundBead": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "A full bead for what is open and a ring for what is not known lead each finding of an opened step, and are named to whoever hears it."
     }
   },
   "phonepart:LeadPress": {
@@ -827,6 +933,13 @@
       "words": "In place is said in green under the thing the calendar needs from outside, with whom it comes from; read in the opened line at its foot."
     }
   },
+  "phonepart:StageOfCase": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Seven short bars with the present stage lit and named at the side: a draft and a lodged appeal are told apart in a list before a word is read."
+    }
+  },
   "phonepart:StepNumber": {
     "rethought": {
       "by": "ml0",
@@ -836,6 +949,11 @@
     "seen": {
       "by": "ml0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "The number of a step stands large and quiet before its name, so that nine steps of a run and seven of a review are counted without the word step."
     }
   },
   "phonepart:UncoveredPlaces": {
@@ -943,6 +1061,13 @@
       "by": "judge-ml0",
       "on": "2026-12-31",
       "words": "One matter at a time on lime with the two round presses for the one before and the next; stepped once in English, and the act changed from Open what it is about to Start with the matter."
+    }
+  },
+  "phonepart:legal/one_case/CaseLead": {
+    "judged": {
+      "by": "judge-ml0",
+      "on": "2026-12-31",
+      "words": "Decided in words or counted in days, over the stages: a passed day says so in coral, and at 360 with big letters it keeps its two lines."
     }
   },
   "phonesheet:add_duty.addDuty": {
