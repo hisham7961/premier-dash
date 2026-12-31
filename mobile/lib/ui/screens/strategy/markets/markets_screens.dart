@@ -8,8 +8,8 @@ import '../../../../core/money.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../kit/kit.dart' hide Choice, EntryRow;
 import '../../../kit/kit.dart' as kit;
+import '../../../kit/kit.dart' hide Choice, EntryRow;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -25,8 +25,8 @@ import '../parts/listing.dart';
 import '../parts/project.dart' show placesOfCurrency;
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
-import 'entry_parts.dart';
 import '../parts/words.dart' show PartsBelow;
+import 'entry_parts.dart';
 import 'market_desk.dart';
 import 'market_drawn.dart';
 import 'markets_drawn.dart';
@@ -247,7 +247,7 @@ class _MarketsState extends State<_Markets> {
       about: [
         ?aboutMarket(desk, one, saysRelation: true),
         if (isSuggested || state == 'gone') ...sentencesOf(desk.strings, one['because']),
-        if (isKnown(one) && !isOver) knownOf(desk, one),
+        if (isSuggested || isKnown(one) && !isOver) knownOf(desk, one),
       ].join('\n'),
       onTap: desk.tap(context, '/strategy/markets/${one['id']}'),
       goesOn: true,
@@ -376,14 +376,20 @@ class MarketScreen extends StatelessWidget {
             opens: (link) => link == null ? null : desk.tap(context, link),
           ),
           _Offers(desk, market: id),
-          RowPanel(
-            title: desk.t('market.entries'),
-            foot: desk.mayPrepare ? OnTheWeb(desk.t('phone.papersOnTheWeb')) : null,
-            children: [
-              if (rowsOf(one['entries']).isEmpty) ProseText(desk.t('market.noEntries')),
-              for (final entry in rowsOf(one['entries'])) EntryRow(desk, entry),
-            ],
-          ),
+          if (rowsOf(one['entries']) case final entries when entries.isNotEmpty)
+            EntryRows(
+              desk,
+              entries,
+              title: desk.t('market.entries'),
+              foot: desk.mayPrepare ? OnTheWeb(desk.t('phone.papersOnTheWeb')) : null,
+              isWithin: true,
+            )
+          else
+            RowPanel(
+              title: desk.t('market.entries'),
+              foot: desk.mayPrepare ? OnTheWeb(desk.t('phone.papersOnTheWeb')) : null,
+              children: [ProseText(desk.t('market.noEntries'))],
+            ),
           _words(context, desk),
           _about(context, desk, one),
         ]),

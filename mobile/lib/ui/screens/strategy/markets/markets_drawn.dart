@@ -41,10 +41,11 @@ String? aboutMarket(MarketDesk desk, Json one, {bool saysRelation = false}) {
   return words.isEmpty ? null : words.join('\n');
 }
 
-/// How much is known of a market, in words.
+/// How much is known of a market, in words. Of a suggestion it is said as well that no gap was found: whoever answers it
+/// weighs that somebody looked.
 String knownOf(MarketDesk desk, Json one) => desk.formats.facts([
   factsOf(one) == 0 ? desk.t('list.noFacts') : desk.many('list.known', factsOf(one)),
-  if (gapsOf(one) > 0) desk.many('market.gaps', gapsOf(one)),
+  if (gapsOf(one) > 0 || wordOf(one['state']) == 'suggested') desk.many('market.gaps', gapsOf(one)),
 ]);
 
 /// What leads: every followed market of which something is known, a lane each on one measure, those where the company
@@ -184,7 +185,7 @@ class WorthALook extends StatelessWidget {
         ])
           Text(line, style: context.type.bodySmall),
         for (final why in sentencesOf(desk.strings, one['because'])) ProseText(why),
-        if (isKnown(one)) Text(knownOf(desk, one), style: context.type.bodySmall),
+        Text(knownOf(desk, one), style: context.type.bodySmall),
         ProseText(desk.t('list.suggestedNote'), style: context.type.bodySmall),
         if (desk.mayFollow)
           ActBar(first: followMarket(desk, one), others: [setMarketAside(desk, one)]),

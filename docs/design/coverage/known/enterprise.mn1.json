@@ -29,6 +29,11 @@
       "page": "^enterprise/keep/PlansScreen$",
       "what": "^The day .* ليوم يغيب فيه",
       "why": "The row still opens its plan. Never tried and who answers are said once under the list since most plans share them, and the time to go on stands in the drawing."
+    },
+    {
+      "page": "^ThemesScreen$",
+      "what": "PUT /enterprise/companies/\\d+/creative-themes",
+      "why": "A word for a text goes to all its creatives in one request for each account; the list creatives was always a list, and any of them can be left out in the sheet."
     }
   ]
 }

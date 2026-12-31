@@ -172,6 +172,11 @@
       "page": "^CustomerDetailScreen$",
       "what": "^POST /ai/conversations/ask\\?companies\\[\\]=1 sends .*\"id\":\"1:1046\"|^GET /customers/1:1028(\\?|/products\\?)|^GET /customers/payment-behaviour\\?companies\\[\\]=1$|^POST /analytics/query$",
       "why": "The same questions of the server, asked of the customer that was opened: 1:1028 before and 1:1046 now. The slow payers and the figures of sales belong to the finance page the walk came over, whose parts ask when they are come to."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^GET /analytics/(metrics|dimensions)\\?companies\\[\\]=1&range=last_30_days",
+      "why": "What a ranking may be of and by, asked by the sales page behind this one. The list of customers makes nothing of either answer, before or now."
     }
   ]
 }

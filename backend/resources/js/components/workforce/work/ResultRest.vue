@@ -59,11 +59,10 @@ const hasRest = computed(() => ['sources', 'opened', 'coverage', 'assumptions'].
     <ResultPart v-if="shown" :title="choices.length > 1 ? word('parts') : shown.title" :figures="shown.figures" :tables="shown.tables" :sources="shown.sources" :reasons="result.unknown">
       <template v-if="choices.length > 1" #choice><SegmentedTabs :model-value="shown.key" :options="choices" :aria-label="word('parts')" @update:model-value="chosen = $event" /></template>
     </ResultPart>
-    <p v-if="result.figures.length === 0 && result.tables.length === 0" class="rest__none">{{ word('noFigures') }}</p>
     <div class="rest__end" :class="{ 'rest__end--two': $slots.beside }">
       <slot name="beside" />
       <div class="rest__side">
-        <WorkforceRegion v-if="hasRest" :title="word('basis')"><p v-if="result.sources.length === 0" class="rest__none">{{ word('noSources') }}</p><ResultBasis rest :result="rest" /></WorkforceRegion>
+        <WorkforceRegion v-if="hasRest" :title="word('basis')"><p v-if="result.figures.length === 0 && result.tables.length === 0" class="rest__none">{{ word('noFigures') }}</p><p v-if="result.sources.length === 0" class="rest__none">{{ word('noSources') }}</p><ResultBasis rest :result="rest" /></WorkforceRegion>
         <slot name="under" />
       </div>
     </div>
