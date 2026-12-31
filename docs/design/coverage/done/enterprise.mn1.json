@@ -1,4 +1,20 @@
 {
+  "phone:AccountsScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What can I use at each bank today, and what did the bank move that nobody explained?",
+      "leads": "What is free in every account, each over its length of what is booked, with the held part hatched",
+      "why": "Three tall cards with a statement each became one black piece; the first unexplained movement grips in on lime with its answer, what is held back stands over all accounts, and journals and acts open under each account."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:AccountCard": "It was the whole card of an account; now it is its row in the books, which opens to the sentence on both sums and to what may be done"
+    }
+  },
   "phone:BeginImprovementScreen": {
     "rethought": {
       "by": "mn1",
@@ -280,6 +296,37 @@
       "on": "2026-12-31"
     }
   },
+  "phone:WayScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Where did the money of this sale, payment or payout go, and has it reached the bank?",
+      "leads": "What reaches the company, or the amount of the record, over its stations on one thread",
+      "why": "Four lists that said the same records became one thread with a bead for each; the question or the difference grips into its foot, equal words of a sale stand together, and by what all are tied is said once."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:pages.way": {
+        "words": "All records of one kind, each leading to its own way, instead of 76 rows on the page",
+        "looked": "by hand: pressed the station of the four refunds of po-pay-5"
+      },
+      "phonepart:WayStations": {
+        "words": "Drawn in place of the list On the way: a ring where one came from, dots for many, a broken thread to what is asked",
+        "looked": "by hand on order 2424 and payout po-pay-5"
+      },
+      "phonepart:WayDisagrees": {
+        "words": "The difference of the case is the large figure on coral, and its record leads to the case",
+        "looked": "by hand on order 2424, where it grips in, and po-pay-5, where it follows the question"
+      },
+      "phonepart:SaleWords": {
+        "words": "Lengths on one measure in place of twelve rows; the words that agree share one figure, unknown ones are one line",
+        "looked": "by hand on order 2424"
+      }
+    }
+  },
   "phone:WriteProcedureScreen": {
     "rethought": {
       "by": "mn1",
@@ -503,11 +550,33 @@
       }
     }
   },
+  "phonepart:AskedTie": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "The two records that may be one hang on a broken thread with what speaks for it under them; the way of a record asks with the same piece as the case does"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CaseTile": {
     "rethought": {
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Its line of five things became lines of their own; the amount said twice and the reason most cases share are left to the figure and the lead"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FirstRows": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "A record can have fifty ties: the first four stand and one press shows the rest, so that what comes after them is in reach"
     },
     "seen": {
       "by": "mn1",
