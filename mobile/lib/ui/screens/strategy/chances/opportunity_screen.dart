@@ -294,6 +294,9 @@ class _Chance extends StatelessWidget {
     );
   }
 
+  /// A window lies over the page: it names what it is about, and then what will happen.
+  String _about([String? note]) => [isolated(desk.title(one)), ?note].join('\n');
+
   /// What it takes, sent for the stage it was read at.
   Future<Object?> _move(String to, [Json more = const {}]) async {
     await desk.repository.move(_id, _revision, {...more, 'to': to});
@@ -318,11 +321,13 @@ class _Chance extends StatelessWidget {
           : ended.contains(_stage) && to == 'qualify'
           ? t('again')
           : t('to', {'stage': desk.label(step['to'])}),
-      body: asksForAYes
-          ? t('yesNote')
-          : takesEvidence
-          ? t('doneNote')
-          : null,
+      body: _about(
+        asksForAYes
+            ? t('yesNote')
+            : takesEvidence
+            ? t('doneNote')
+            : null,
+      ),
       said: asksForAYes ? t('isAsked') : null,
       danger: to == 'rejected' || to == 'abandoned',
       reason: takesAReason,
@@ -355,7 +360,7 @@ class _Chance extends StatelessWidget {
   /// Every earlier stage is one act with a choice, and not a button each.
   PageAct _goBack(List<Json> back) => askingAct(
     desk.t('standing.back'),
-    body: desk.t('standing.backNote'),
+    body: _about(desk.t('standing.backNote')),
     reason: true,
     asks: (_) => [
       FormAsk.choice('to', desk.t('standing.backTo'), [
@@ -371,7 +376,7 @@ class _Chance extends StatelessWidget {
 
     return askingAct(
       t('join'),
-      body: t('joinNote'),
+      body: _about(t('joinNote')),
       action: t('joinDo'),
       said: t('joined'),
       reason: true,
@@ -401,7 +406,7 @@ class _Chance extends StatelessWidget {
 
     return askingAct(
       t('mandate'),
-      body: t('mandateNote'),
+      body: _about(t('mandateNote')),
       said: t('isAsked'),
       reason: true,
       asks: (answers) => [
@@ -556,7 +561,7 @@ class _Chance extends StatelessWidget {
                 isEven: true,
                 first: askingAct(
                   t('approve'),
-                  body: t('approveNote'),
+                  body: _about(t('approveNote')),
                   said: t('approved'),
                   asks: (_) => [FormAsk.words('note', desk.t('form.note'), lines: 2)],
                   send: (answers) => answer('approve', answers),
@@ -564,7 +569,7 @@ class _Chance extends StatelessWidget {
                 others: [
                   askingAct(
                     t('refuse'),
-                    body: t('refuseNote'),
+                    body: _about(t('refuseNote')),
                     said: t('refused'),
                     danger: true,
                     reason: true,
@@ -577,7 +582,7 @@ class _Chance extends StatelessWidget {
                 firm: false,
                 first: askingAct(
                   t('withdraw'),
-                  body: t('withdrawNote'),
+                  body: _about(t('withdrawNote')),
                   said: t('withdrawn'),
                   send: (_) async {
                     await desk.repository.withdraw(_id, move);

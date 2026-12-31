@@ -13,6 +13,7 @@ import '../parts/coded.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'chance_desk.dart';
+import 'paper_lead.dart' show FootBeside;
 
 int totalAt(Json stage) => (stage['total'] as num?)?.toInt() ?? 0;
 
@@ -110,8 +111,8 @@ class ChancesOnTheWay extends StatelessWidget {
                 ),
               // It stands in the foot, beside what grips into it.
               if (way.isNotEmpty && vacant != null)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
+                FootBeside(
+                  grip,
                   child: ProseText(desk.t('pipeline.vacant', {'stages': vacant}), style: quiet),
                 ),
             ],

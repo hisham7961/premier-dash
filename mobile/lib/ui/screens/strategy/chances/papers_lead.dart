@@ -16,6 +16,7 @@ import '../parts/coded.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'chance_desk.dart';
+import 'paper_lead.dart' show FootBeside;
 
 /// Waiting for a yes is azure, approved teal, written on after its approval amber. A draft is an outline.
 HueStep? hueOfPaper(Object? review, Spectrum hues) => switch (wordOf(review)) {
@@ -193,8 +194,8 @@ class _PapersInTimeState extends State<PapersInTime> {
                     ],
                   ),
                 ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: widget.grip?.bottomEnd?.width ?? 0),
+              FootBeside(
+                widget.grip,
                 child: ProseText(
                   held == null
                       ? beside(_desk.strings, [

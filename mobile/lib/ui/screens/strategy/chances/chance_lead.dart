@@ -17,7 +17,7 @@ import '../parts/figures.dart' show daysNamed;
 import '../parts/said.dart';
 import 'chance_desk.dart';
 import 'chance_way.dart' show StageRun;
-import 'paper_lead.dart' show hueOfBasis, inOneLine, lightsOf, quietly;
+import 'paper_lead.dart' show FootBeside, hueOfBasis, inOneLine, lightsOf, quietly;
 
 /// What it is on black, over the run of its twelve stages.
 class ChanceHead extends StatelessWidget {
@@ -89,24 +89,7 @@ class ChanceHead extends StatelessWidget {
                   LargeSentence(isolated(desk.title(one)), style: context.type.headlineMedium),
                 ],
               ),
-              if (at >= 0) ...[
-                StageRun(steps: journey, at: at, isStopped: isStopped),
-                Text(
-                  isStopped
-                      ? inOneLine(desk, [
-                          desk.label(one['stage']),
-                          desk.strings('strategy.parts.stage.stopped', {
-                            'stage': names[journey[at]] ?? journey[at],
-                          }),
-                        ])
-                      : desk.strings('strategy.parts.stage.at', {
-                          'stage': names[journey[at]] ?? journey[at],
-                          'n': desk.count(at + 1),
-                          'of': desk.count(journey.length),
-                        }),
-                  style: context.type.titleSmall,
-                ),
-              ],
+              if (at >= 0) StageRun(steps: journey, at: at, isStopped: isStopped),
               if (one['reopened'] == true) ProseText(t('reopened'), style: quiet),
               if (one['joined_to'] case final other?) ...[
                 ProseText(t('joinedTo')),
@@ -123,19 +106,41 @@ class ChanceHead extends StatelessWidget {
                 for (final line in stopped) NewsMark(line, news: News.critical),
               ],
               // It stands in the foot, beside what grips into it.
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
-                child: ProseText(
-                  score['value'] == null
-                      ? inOneLine(desk, [
-                          desk.t('priority.none'),
-                          if (score['coverage'] != null)
-                            desk.t('pipeline.known', {
-                              'share': shareText(score['coverage']) ?? desk.notKnown,
-                            }),
-                        ])
-                      : desk.priority(score),
-                  style: quiet,
+              FootBeside(
+                grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    if (at >= 0)
+                      Text(
+                        isStopped
+                            ? inOneLine(desk, [
+                                desk.label(one['stage']),
+                                desk.strings('strategy.parts.stage.stopped', {
+                                  'stage': names[journey[at]] ?? journey[at],
+                                }),
+                              ])
+                            : desk.strings('strategy.parts.stage.at', {
+                                'stage': names[journey[at]] ?? journey[at],
+                                'n': desk.count(at + 1),
+                                'of': desk.count(journey.length),
+                              }),
+                        style: context.type.titleSmall,
+                      ),
+                    ProseText(
+                      score['value'] == null
+                          ? inOneLine(desk, [
+                              desk.t('priority.none'),
+                              if (score['coverage'] != null)
+                                desk.t('pipeline.known', {
+                                  'share': shareText(score['coverage']) ?? desk.notKnown,
+                                }),
+                            ])
+                          : desk.priority(score),
+                      style: quiet,
+                    ),
+                  ],
                 ),
               ),
             ],

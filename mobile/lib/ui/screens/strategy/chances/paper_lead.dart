@@ -189,10 +189,7 @@ class PaperOutcome extends StatelessWidget {
         if (desk.sum(budget) case final of?)
           ProseText(desk.says(_t('budget'), of), style: context.type.titleSmall),
         // It stands in the foot, beside what grips into it.
-        Padding(
-          padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
-          child: ProseText(_t('neededNote'), style: quiet),
-        ),
+        FootBeside(grip, child: ProseText(_t('neededNote'), style: quiet)),
       ],
     );
   }
@@ -310,6 +307,26 @@ String? spanOfCases(ChanceDesk desk, Json way, String measure) {
           'low': worst ?? desk.notKnown,
           'high': best ?? desk.notKnown,
         });
+}
+
+/// The foot of a piece, beside what grips into it: never lower than the corner that is taken out, so that nothing over it
+/// lies behind that corner.
+class FootBeside extends StatelessWidget {
+  const FootBeside(this.grip, {super.key, required this.child});
+
+  final Cuts? grip;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => switch (grip?.bottomEnd) {
+    null => child,
+    final cut => Container(
+      constraints: BoxConstraints(minHeight: cut.height - Space.four),
+      padding: EdgeInsetsDirectional.only(end: cut.width),
+      alignment: AlignmentDirectional.topStart,
+      child: child,
+    ),
+  };
 }
 
 /// The lights of a list, one for each of its entries.
