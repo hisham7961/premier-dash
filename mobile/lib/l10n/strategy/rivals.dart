@@ -499,7 +499,7 @@ const Map<String, String> rivalsEn = {
   'strategy.rivals.phone.checked': 'Checked',
   'strategy.rivals.phone.level': 'Stayed at {first} from {from} to {to}.',
   'strategy.rivals.phone.line':
-      'From {first} in {from} to {last} in {to}. Lowest {low}, highest {high}.',
+      'From {first} on {from} to {last} on {to}. Lowest {low}, highest {high}.',
   'strategy.rivals.phone.whole': 'A whole number from {from} to {to}.',
   'strategy.rivals.phone.case': 'Work out another case',
   'strategy.rivals.phone.usual': 'Back to the usual cases',

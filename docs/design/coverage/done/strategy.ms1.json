@@ -1654,6 +1654,17 @@
       "words": "One sentence in the words of the company that also says that nothing else shows it yet, in place of three labels."
     }
   },
+  "phonepart:WithTheRest": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The rest of a list that came with its page: the first rows stand at once, the next page of them is asked for from its foot with how many there are in all, a row that moved between two pages stands once, and an act that reads the record again begins the list anew."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WordsItMayUse": {
     "rethought": {
       "by": "ms1",
