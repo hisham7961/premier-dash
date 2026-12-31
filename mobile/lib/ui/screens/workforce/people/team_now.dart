@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
@@ -21,6 +22,26 @@ List<Json> teamOf(Json? now) => [
   for (final one in rowsOf(now?['figures']))
     if (one['being'] == 'ai') one,
 ];
+
+/// Whatever a reader may not see, or cannot be had, is not there: the page stands without it.
+Future<Json?> ifOpen(Future<Json> Function() ask) async {
+  try {
+    return await ask();
+  } on ApiException {
+    return null;
+  }
+}
+
+/// What this reader may not see is not there. That it could not be had is another matter, and is said by the page.
+Future<Json?> ifMay(Future<Json> Function() ask) async {
+  try {
+    return await ask();
+  } on ApiException catch (cause) {
+    if (!cause.isForbidden) rethrow;
+
+    return null;
+  }
+}
 
 /// The one measure that says how good somebody's work was: what was right the first time, else the first that was
 /// counted. The web reads it the same way (`lib/workforce/quality.js`).
@@ -127,17 +148,24 @@ class TeamNow extends StatelessWidget {
 
 /// Somebody as a portrait over their name, for many who stand beside each other and are told apart by their faces.
 class Portrait extends StatelessWidget {
-  const Portrait(this.one, {super.key, required this.open});
+  const Portrait(this.one, {super.key, this.open, this.press, this.size = 44, this.lines = 1});
 
   final Json one;
-  final VoidCallback? Function(String? link) open;
+
+  /// The way to their own page, or [press] where a press does something else with them.
+  final VoidCallback? Function(String? link)? open;
+  final VoidCallback? press;
+  final double size;
+
+  /// How many lines the name may take: colleagues have two names and more.
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final who = Somebody.from(one);
     if (who == null) return const SizedBox.shrink();
-    final onTap = open(who.to);
+    final onTap = press ?? open?.call(who.to);
 
     return MergeSemantics(
       child: Semantics(
@@ -149,10 +177,10 @@ class Portrait extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 2,
             children: [
-              WhoFace(who, size: 44, isMarked: false),
+              WhoFace(who, size: size, isMarked: false),
               Text(
                 isolated(who.name(strings)),
-                maxLines: 1,
+                maxLines: lines,
                 overflow: TextOverflow.ellipsis,
                 style: context.type.bodySmall,
               ),
