@@ -114,7 +114,7 @@ class _PapersInTimeState extends State<PapersInTime> {
                 first == null
                     ? _desk.many('phone.papers.count', widget.papers.length)
                     : _desk.many('papers.lies', _daysOf(first)!),
-                style: FigureSize.lead.style(context),
+                style: FigureSize.lead.words(context),
               ),
               if (lanes.isNotEmpty)
                 Directionality(

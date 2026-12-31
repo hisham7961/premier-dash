@@ -153,7 +153,7 @@ class OutcomeDrawn extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: Space.two,
             children: [
-              Text(came, style: FigureSize.high.style(context)),
+              Text(came, style: FigureSize.high.words(context)),
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.one),
                 child: Text(words('outcome.after'), style: context.type.bodySmall),

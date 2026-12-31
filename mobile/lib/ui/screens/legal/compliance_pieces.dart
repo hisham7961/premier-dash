@@ -511,16 +511,8 @@ class LeadWord extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: Text(
-      words,
-      style: FigureSize.lead
-          .style(context)
-          .copyWith(height: Strings.of(context).isArabic ? _twoLinesOfArabic : null),
-    ),
+    child: Text(words, style: FigureSize.lead.words(context)),
   );
-
-  /// A second line of Arabic keeps its dots and its tanwin clear of what hangs from the first.
-  static const _twoLinesOfArabic = 1.35;
 }
 
 /// What a page is about and whose, over everything else on it.

@@ -116,10 +116,7 @@ class PaperLead extends PaperPart {
 
     // What is out of use, replaced or not signed yet says that before anything else.
     if (!active) {
-      return Text(
-        w('state.${paper['state']}'),
-        style: FigureSize.high.style(context).copyWith(height: 1.35),
-      );
+      return Text(w('state.${paper['state']}'), style: FigureSize.high.words(context));
     }
     if (_mayEnd) {
       return switch (days) {

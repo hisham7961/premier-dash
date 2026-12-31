@@ -109,6 +109,23 @@ void main() {
       expect(find.byType(EstimateMark), findsOneWidget);
     });
 
+    testWidgets('is large in words as well, and two lines of Arabic keep clear of each other', (
+      tester,
+    ) async {
+      double? high(FigureSize size, {required bool words}) {
+        final context = tester.element(find.byType(SizedBox).first);
+        return (words ? size.words(context) : size.style(context)).height;
+      }
+
+      await tester.show(host(const SizedBox()));
+      for (final size in [FigureSize.high, FigureSize.lead, FigureSize.hero]) {
+        expect(high(size, words: true), greaterThanOrEqualTo(1.3));
+        expect(high(size, words: false), lessThan(1.3));
+      }
+      await tester.show(host(const SizedBox(), locale: 'en'));
+      expect(high(FigureSize.lead, words: true), high(FigureSize.lead, words: false));
+    });
+
     test('is written with a dash and no unit where there is none', () {
       expect(const Digits(null, unit: '%').value, isNull);
       expect(Decimal.tryParse('x'), isNull);

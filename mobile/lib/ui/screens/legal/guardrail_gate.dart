@@ -67,7 +67,7 @@ class AtTheGate extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.four,
         children: [
-          Text(says, style: FigureSize.high.style(context)),
+          Text(says, style: FigureSize.high.words(context)),
           Gate(at, isTried: isTried, isPlan: isPlan),
           for (final (index, words) in because.nonNulls.where((one) => one.isNotEmpty).indexed)
             ProseText(
