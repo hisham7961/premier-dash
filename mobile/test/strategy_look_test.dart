@@ -523,26 +523,33 @@ void main() {
         },
       );
       final words = const Strings(Locale('en'));
-      final answer = screen.lines.indexOf('Confirm');
+      final act = screen.lines.indexOf('Look at it and answer');
       for (final key in const ['finds.weak', 'exploratory']) {
         final said = screen.lines.indexOf(words('strategy.look.$key'));
-        expect(said, inInclusiveRange(0, answer));
+        expect(said, inInclusiveRange(0, act));
       }
     });
 
-    testWidgets('the best that waits is answered where it stands, and only by who may', (
+    testWidgets('the best that waits is answered on its own page, and never on the list', (
       tester,
     ) async {
-      var screen = await _open(
-        tester,
-        'finds',
-        answers: {'POST $_at/finds/1/confirm': centerAnswer('finds-one')},
-      );
+      final screen = await _open(tester, 'finds');
       expect(screen.lines, contains('Waits for your answer'));
-      await screen.tap('Confirm');
-      expect(screen.sent, ['POST $_at/finds/1/confirm']);
+      expect(screen.lines, isNot(contains('Confirm')));
+      expect(screen.lines, isNot(contains('Refuse')));
 
-      screen = await _open(tester, 'finds', permissions: const ['strategy.view']);
+      await screen.tap('Look at it and answer');
+      expect(screen.sent, isEmpty);
+      expect(screen.timesRead('$_at/finds/1'), 1);
+      expect(screen.lines, contains('Confirm'));
+    });
+
+    testWidgets('who may not answer the best that waits is led to what speaks for it', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'finds', permissions: const ['strategy.view']);
+      expect(screen.lines, contains('What speaks for it and against it'));
+      expect(screen.lines, isNot(contains('Look at it and answer')));
       expect(screen.lines, isNot(contains('Confirm')));
       expect(screen.lines, isNot(contains('Refuse')));
     });
@@ -1204,6 +1211,23 @@ void main() {
 
       expect(screen.lines, containsAllInOrder(['1', 'seen on time of 3 followed']));
       expect(screen.says('Not tried yet'), isTrue);
+    });
+
+    testWidgets('the first nobody can open is looked at again from here, as from its own page', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'coverage',
+        answers: {'POST $_at/watched/6/look': (202, centerAnswer('watched-one'))},
+      );
+      await screen.tap('Look now');
+      expect(screen.sent, ['POST $_at/watched/6/look']);
+      expect(screen.lines, contains('It is looked at in a moment.'));
+
+      final reader = await _open(tester, 'coverage', permissions: const ['strategy.view']);
+      expect(reader.lines, contains('A shop that is gone'));
+      expect(reader.lines, isNot(contains('Look now')));
     });
 
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {
