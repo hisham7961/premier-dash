@@ -51,7 +51,7 @@ a page") and `BRIEF.md`:
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
 tree) lists the lines of the register that are a piece's and still want words, a look or a judge.
 
-**The machine does not come along**, and one command makes a new one ready: `SCRATCH=<scratchpad> bash docs/design/handoff/set/machine.sh KEY…` (a quarter of an hour; `SECOND.md` says more). Every account works on a machine of its own: `/tmp/premier-v4` with its trees, the
+**The machine does not come along**, and one command makes a new one ready: `SCRATCH=<scratchpad> bash docs/design/handoff/set/machine.sh KEY…` (three quarters of an hour, by itself; `SECOND.md` says more). Every account works on a machine of its own: `/tmp/premier-v4` with its trees, the
 invented world and the pictures is made anew each time, and the pictures of earlier proofs are fetched from the artifacts of
 the runs on GitHub. `docs/v7/RESUME_HERE.md` says how the folder is laid out, `tools/screens/README.md` how the world is made
 (some forty minutes; `tools/screens/proof/world.sh` wants no Docker if PostgreSQL answers at 127.0.0.1), and `set/` holds the
