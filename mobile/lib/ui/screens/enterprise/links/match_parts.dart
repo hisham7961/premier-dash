@@ -260,15 +260,20 @@ class ThingActs {
 
   String _t(String key, [Map<String, Object?>? args]) => linkSay(strings, key, args);
 
+  /// Which two an answer is about, for their page lies under the sheet.
+  String _both(Json match) => namesOf(strings, match).map(isolated).join(' / ');
+
   PageAct _asks(
     String key,
     String label, {
     String? title,
+    required String? record,
     List<FormAsk> more = const [],
     required Future<void> Function(Json answers) send,
   }) => askAct(
     label,
     title: title ?? _t('${key}Title'),
+    record: record,
     body: _t('${key}Means'),
     asks: () async =>
         (_) => [...more, noteAsk('why', _t('why'), hint: _t('whyHint'))],
@@ -276,17 +281,27 @@ class ThingActs {
     done: _t('answered'),
   );
 
-  PageAct yes(Json match) =>
-      _asks('yes', _t('yes'), send: (answers) => things.answer(match, _why(answers), yes: true));
+  PageAct yes(Json match) => _asks(
+    'yes',
+    _t('yes'),
+    record: _both(match),
+    send: (answers) => things.answer(match, _why(answers), yes: true),
+  );
 
-  PageAct no(Json match) =>
-      _asks('no', _t('no'), send: (answers) => things.answer(match, _why(answers), yes: false));
+  PageAct no(Json match) => _asks(
+    'no',
+    _t('no'),
+    record: _both(match),
+    send: (answers) => things.answer(match, _why(answers), yes: false),
+  );
 
   /// One answer to all of [matches].
   PageAct all(List<Json> matches, {required bool yes}) => _asks(
     yes ? 'yes' : 'no',
     _t(yes ? 'yes' : 'no'),
     title: strings.plural('enterprise.links.${yes ? 'yesTo' : 'noTo'}', matches.length),
+    // Its title counts them, and they stand by name in the piece it was opened from.
+    record: null,
     send: (answers) => things.answerAll(matches, _why(answers), yes: yes),
   );
 
@@ -296,6 +311,7 @@ class ThingActs {
     return _asks(
       'another',
       _t('another'),
+      record: _both(match),
       more: [pick],
       send: (answers) => things.another(match, idOf(found(answers)['id']), _why(answers)),
     );
@@ -307,6 +323,7 @@ class ThingActs {
     return _asks(
       'join',
       _t('joinWith'),
+      record: saidBy(strings, thing['name']),
       more: [pick],
       send: (answers) => things.join(thing, found(answers), _why(answers)),
     );
@@ -315,11 +332,16 @@ class ThingActs {
   PageAct split(Json thing, List<int> parts) => _asks(
     'split',
     _t('splitThese'),
+    record: saidBy(strings, thing['name']),
     send: (answers) => things.split(thing, parts, _why(answers)),
   );
 
-  PageAct undo(Json change) =>
-      _asks('undo', _t('undo'), send: (answers) => things.undo(change, _why(answers)));
+  PageAct undo(Json change) => _asks(
+    'undo',
+    _t('undo'),
+    record: saidBy(strings, mapOf(change['act'])['title']),
+    send: (answers) => things.undo(change, _why(answers)),
+  );
 
   /// Another thing of the kind, found by typing, with the state it was found in.
   (FormAsk, Json Function(Json answers)) _pick(String kind, Set<Object?> but) {
