@@ -122,8 +122,17 @@
 - `CompareCards` is as high as the card in view, on a phone and with several beside each other.
 - `FormSheet` and `AskSheet` take `usual:`, the names of what is set as most are: it stands folded with what each is set to. `asksFirst`, `askingAct` and `actAsking` take `about:` and `mayWait:`. No page but the lists of what is watched uses them yet. `askAct` cannot name its record under the title.
 - Named and not polished: `RecordHead` of `know/know_parts.dart`; `PartsBelow` (a column and no more, and the brands of ms1 use it); `WhileUnderWay` (draws nothing).
-- Not opened in a picture: the sheet of the rest of the filters, the sheets of `actAsking` and `asksFirst`, `ClosedCenter` for a centre that is off.
+- Not opened in a picture: `ClosedCenter` for a centre that is off.
 - `pd_ms0` holds three requests on `/enterprise/cases/tolerances?entity=1`, two to be answered by the owner, one of his own.
+
+**The last shared parts of the strategy** (31 December)
+
+- A list with more questions than its line holds has their sign beside the search; it opens all of them in one sheet. `askedInSight` (`parts/narrowing.dart`) lays the answers of a short question (up to eight) as `Choice` pills, a longer one stays a field that says what it is set to. Used by `CenterList` and `NarrowedAnswer`.
+- The `hint` of a filter names what the list shows unasked ("The newest first"); without one it is "Show everything" (`unnarrowed`).
+- `asksFirst` and `actAsking`: an act whose title does not name the thing gives `about:`; what may wait goes into `mayWait:`. The naming of a competitor and the change of a followed thing do so now.
+- `RecordHead` stays with FactScreen and AssetScreen until ms1 builds them; `PartsBelow` stays, a column; `WhileUnderWay` draws nothing.
+- For ms1: the grouping of the digital assets (`by`) wants a hint of its own ("Not grouped"), now it says "Show everything". For ms2: the five weights of the order of capital could stand folded (`usual:` with `waitsUnder:`), a word for the fold is wanted.
+- Look: `/strategy/assets` `TAP='tip:filters.title'`, `/strategy/competitors` `TAP='strategy.rivals.directory.name'`, `/strategy/portfolio/capital?entities=1%2C2` `TAP='strategy.group.capital.order'`.
 
 **Not joined and not proven yet:** everything after 5fb34baf5. `proof.sh` stops at two tests of `strategy_know_test.dart` that fail with the brands as ms1 joined them (f08dc9ea6): the note of a right to a brand lies in a closed fold, and the page asks for the brands twice, also where a link narrowed them. Both belong to ms1. Once they hold, hand over with
 `proof.sh ms0 'phone/enterprise:^(enterprise/ties/CasesScreen|enterprise/ties/CaseScreen|TolerancesScreen|WayScreen)$' 'phone/strategy:^(IncidentsScreen|WatchlistsScreen|strategy/markets/ExpansionScreen|PlansScreen|PortfolioScreen)$' 'phone/legal:^(DocumentsScreen)$'`
