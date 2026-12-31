@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 886 | 652 |
+| Ruled paper (`paper`) | 177 | 886 | 652 |
 | A flow in bands (`flow`) | 52 | 1574 | 1092 |
 | A heading that states the finding (`finding`) | 85 | 151 | 112 |
-| Any of the three | 313 | 1767 of 3822 | 1220 |
+| Any of the three | 314 | 1767 of 3823 | 1220 |
 
 ## Where mending reaches furthest
 
@@ -25,6 +25,7 @@ A place in a shared part goes from every surface at once.
 - flow, `lib/pieces.js:70`: a shape with edges that curve (39 lines)
 - paper, `components/AnswerTurn.vue:498`: .block-table--wide tr + tr has a line of its own (38 lines)
 - paper, `components/layout/StoryPart.vue:35`: .part--open::before lies on ruled paper (38 lines)
+- paper, `components/layout/StoryPart.vue:51`: .story--across .part--open::before lies on ruled paper (38 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - flow, `components/current/streams.js:31`: a shape with edges that curve (33 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
@@ -52,7 +53,6 @@ A place in a shared part goes from every surface at once.
 - paper, `components/workforce/cost/WaitingForMoney.vue:70`: .waits__rows li has a line of its own (22 lines)
 - paper, `components/workforce/gov/TrailDays.vue:45`: .day + .day has a line of its own (22 lines)
 - paper, `components/workforce/people/EmployeeHead.vue:74`: .head__lines > div + div has a line of its own (22 lines)
-- paper, `components/workforce/people/FellShort.vue:38`: .short li + li has a line of its own (22 lines)
 
 ## A flow, or a heading that states the finding
 
@@ -529,7 +529,7 @@ Built of the new parts, and not finished:
 - `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.expansionStudy`: paper ×3, flow ×1; first pages/legal/ExpansionStudyPage.vue:281
+- `web:legal.expansionStudy`: paper ×4, flow ×1; first pages/legal/ExpansionStudyPage.vue:281
 - `web:legal.scenario`: finding ×1, flow ×1; first pages/legal/ScenarioPage.vue:226
 - `web:legal.document`: paper ×4, flow ×1; first components/legal/documents/DocumentKeeping.vue:140
 - `web:legal.product`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -543,7 +543,7 @@ Built of the new parts, and not finished:
 - `web:legal.technology.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.discovery`: finding ×1, flow ×1; first pages/legal/DiscoveryPage.vue:105
-- `web:legal.calendar`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `web:legal.calendar`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:legal.inbox`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.settings`: paper ×2, flow ×1; first components/legal/WaitingChanges.vue:62
 - `web:legal.jurisdictions`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1000,8 +1000,8 @@ Built of the new parts, and not finished:
 
 - `web:workforce.studio.preview`: paper ×1, flow ×1; first components/workforce/studio/ActReach.vue:70
 - `web:workforce.studio.compare`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.studio.template`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
-- `web:workforce.studio.version`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.studio.template`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.studio.version`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.academyEmployee`: finding ×1, flow ×2; first pages/workforce/academy/AcademyEmployeePage.vue:96
 - `web:workforce.trial`: finding ×1, flow ×2; first pages/workforce/academy/TrialPage.vue:72
 - `web:workforce.quality.item`: paper ×2, flow ×2; first components/workforce/quality/ChecksPart.vue:33
@@ -1021,11 +1021,11 @@ Built of the new parts, and not finished:
 - `web:workforce.skill`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.tower.count`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.schedules.item`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:workforce.meetings.one`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.meetings.one`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.messages.one`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.memoryItem`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.projects.item`: paper ×2, flow ×3; first components/workforce/plan/MissingPart.vue:74
-- `web:workforce.approvals.one`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.approvals.one`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.performance.item`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.office`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1044,7 +1044,7 @@ Built of the new parts, and not finished:
 - `web:workforce.assistant`: paper ×3, flow ×2; first pages/workforce/talk/AssistantPage.vue:70
 - `web:workforce.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.academy`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
-- `web:workforce.lessons`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `web:workforce.lessons`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.preferences`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.publicKnowledge`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.ask`: paper ×3, flow ×2; first components/workforce/plan/MissingPart.vue:74
@@ -1234,7 +1234,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (622 of 1464 lines)
+## Between the centers (622 of 1465 lines)
 
 Built of the new parts, and not finished:
 
@@ -1311,7 +1311,7 @@ Built of the new parts, and not finished:
 - `dialog:BudgetsPage.act`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:file.title`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `dialog:workforce.cost.lines.billTitle`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:ApprovalPage.act`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `dialog:ApprovalPage.act`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `dialog:workforce.gov.emergency.liftTitle`: paper ×2, flow ×1; first components/workforce/gov/HoldRow.vue:66
 - `dialog:workforce.gov.emergency.turnOnTitle`: paper ×2, flow ×1; first components/workforce/gov/HoldRow.vue:66
 - `dialog:workforce.memory.preferences.changeTitle`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1326,8 +1326,8 @@ Built of the new parts, and not finished:
 - `dialog:workforce.shell.settings.openGroup`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.change.title@StudioPage`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.change.title@StudioPage~2`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:workforce.studio.templates.rename`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
-- `dialog:workforce.studio.templates.title`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `dialog:workforce.studio.templates.rename`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
+- `dialog:workforce.studio.templates.title`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `dialog:workforce.studio.templates.make`: flow ×1; first components/ui/FirstShape.vue:43
 - `steps:Waterfall`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `filter:DecisionList`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1369,8 +1369,8 @@ Built of the new parts, and not finished:
 - `filter:ComparePage@ComparePage~2`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:NewEmployeePage`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:PreviewPage`: paper ×1, flow ×1; first components/workforce/studio/ActReach.vue:70
-- `panel:TemplatePage`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
-- `panel:VersionPage`: paper ×1, flow ×1; first components/layout/StoryPart.vue:35
+- `panel:TemplatePage`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
+- `panel:VersionPage`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `filter:ResultsPage`: paper ×1, flow ×1; first pages/workforce/work/ResultsPage.vue:83
 - `part:center/CenterSwitch`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:charts/Bars`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
@@ -1390,7 +1390,7 @@ Built of the new parts, and not finished:
 - `part:layout/LeadArea`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:layout/NeedsYou`: paper ×1; first components/layout/NeedsYou.vue:116
 - `part:layout/PageComing`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:layout/StoryPart`: paper ×1; first components/layout/StoryPart.vue:35
+- `part:layout/StoryPart`: paper ×2; first components/layout/StoryPart.vue:35
 - `part:legal/LegalPage`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/CenterFigure`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `part:strategy/CenterRegion`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1467,8 +1467,8 @@ Built of the new parts, and not finished:
 - `part:strategy/spend/EveryCompany`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/spend/SpendSignal`: paper ×1; first components/layout/NeedsYou.vue:116
 - `part:workforce/WorkforceRegion`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/academy/LessonRead`: paper ×1; first components/layout/StoryPart.vue:35
-- `part:workforce/academy/LessonTold`: paper ×1; first components/layout/StoryPart.vue:35
+- `part:workforce/academy/LessonRead`: paper ×2; first components/layout/StoryPart.vue:35
+- `part:workforce/academy/LessonTold`: paper ×2; first components/layout/StoryPart.vue:35
 - `part:workforce/cost/SavingsPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/cost/WaitingForMoney`: paper ×1; first components/workforce/cost/WaitingForMoney.vue:70
 - `part:workforce/gov/PutToRest`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -1495,11 +1495,11 @@ Built of the new parts, and not finished:
 - `part:workforce/skills/SkillRead`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/studio/BeginWith`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/studio/ProposalsPart`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/studio/StepsBoard`: paper ×1; first components/layout/StoryPart.vue:35
+- `part:workforce/studio/StepsBoard`: paper ×2; first components/layout/StoryPart.vue:35
 - `part:workforce/talk/AssistantTalk`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
 - `part:workforce/talk/MessageReading`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/talk/PointList`: paper ×1; first components/layout/StoryPart.vue:35
-- `part:workforce/talk/RecordPart`: paper ×1; first components/layout/StoryPart.vue:35
+- `part:workforce/talk/PointList`: paper ×2; first components/layout/StoryPart.vue:35
+- `part:workforce/talk/RecordPart`: paper ×2; first components/layout/StoryPart.vue:35
 - `part:workforce/talk/WaitsForMe`: paper ×1; first components/workforce/talk/WaitsForMe.vue:31
 - `part:workforce/work/ResultLead`: paper ×1, flow ×2; first components/charts/ChartFrame.vue:152
 - `part:workforce/work/ResultPart`: flow ×1; first components/ui/FirstShape.vue:43
