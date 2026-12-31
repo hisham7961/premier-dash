@@ -541,21 +541,22 @@ void main() {
   });
 
   group('a result', () {
-    testWidgets('leads with its figure and its answer, then says whether it counts and what is not known', (
-      tester,
-    ) async {
-      final screen = await open(tester, _result);
-      final lines = screen.lines;
-      int at(String words) => lines.indexWhere((line) => line.contains(words));
+    testWidgets(
+      'leads with its figure and its answer, then says whether it counts and what is not known',
+      (tester) async {
+        final screen = await open(tester, _result);
+        final lines = screen.lines;
+        int at(String words) => lines.indexWhere((line) => line.contains(words));
 
-      expect(at('Net sales'), greaterThan(-1));
-      expect(at('Net sales'), lessThan(at('The margin fell by 2.4%.')));
-      expect(at('The margin fell by 2.4%.'), lessThan(at('Does it count')));
-      expect(at('Does it count'), lessThan(at('What is not known')));
-      expect(at('No cost is recorded.'), greaterThan(at('What is not known')));
-      expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
-      expect(screen.says('78 of 81 days'), isTrue);
-    });
+        expect(at('Net sales'), greaterThan(-1));
+        expect(at('Net sales'), lessThan(at('The margin fell by 2.4%.')));
+        expect(at('The margin fell by 2.4%.'), lessThan(at('Does it count')));
+        expect(at('Does it count'), lessThan(at('What is not known')));
+        expect(at('No cost is recorded.'), greaterThan(at('What is not known')));
+        expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
+        expect(screen.says('78 of 81 days'), isTrue);
+      },
+    );
 
     testWidgets(
       'names what it opened in the other centers, and what is closed is only said to be',

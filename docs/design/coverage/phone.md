@@ -706,7 +706,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:ViewBar.build` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (92 lines, 101 surfaces within them)
+## AI workforce and virtual office (92 lines, 107 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -834,7 +834,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:ActsMark`* | part | in it | |
 | r···· | `phone:OrderScreen` | screen | screens/workforce/work/order_screen.dart | empty |
 | | `phonepart:WorkIsHeld`*, `phonepart:AnswerHere`, `phonepart:RunSteps`*, `phonepart:RunsBefore`*, `phonepart:AroundIt`, `phonepart:SaidOfIt`, `phonepart:AimOfIt`*, `phonepart:StepBeads`* | part | in it | |
-| ····· | `phone:ResultScreen` | screen | screens/workforce/work/result_screen.dart | empty |
+| r···· | `phone:ResultScreen` | screen | screens/workforce/work/result_screen.dart | empty |
+| | `phonepart:ResultOpens`*, `phonepart:ResultCounts`*, `phonepart:ResultUntold`*, `phonepart:ResultSpeaks`*, `phonepart:ResultFolds`*, `phonepart:ResultPart`* | part | in it | |
 | ····· | `phone:ResultsScreen` | screen | screens/workforce/work/results_screen.dart | empty |
 | ····· | `phone:WorkScreen` | screen | screens/workforce/work/work_screen.dart | empty |
 | | `phonepart:WorkLine` | part | in it | |
