@@ -138,3 +138,12 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - One test changed: the count is found as its figure, its words and the one sentence that is heard.
 - To look: `/workforce/office?office=1` with `TAP='wait:10|…|wait:8'`, since the picture comes after the page: `الطابق الأرضي`, `ليان`, `كل المقرات`, `من في كل غرفة|المالية`, `tip:workforce.office.tools.plan`, `tip:workforce.office.tools.full`, `مفتاح العلامات`; `AS=workforce_colleague`. Nobody in it: `SHOT_GIVE=/offices/1/now=FILE.json` with `figures` empty.
 - Not seen in a picture: a meeting that is on, an answer grown old, a house being built, a round through the work, pictures that are missing (tests hold all but the look).
+
+**Judged on the evening of 31 December** (tower, day, my work, department, organisation, lists behind a number, one piece of work, giving work):
+
+- The tower has the numbers of the projects to decide and of the proposed schedules under the rows of what needs somebody: no other piece says them.
+- `ScheduleRow(usual:)` with `usualTimeOf` leaves out what most of the schedules say of their last time.
+- `CostOf` tells the limits under the name of whose they are; one nothing was used of is a line. Five pages have it.
+- `sinceSaid`, `dueTold` and the rows of requests write a day without the year (`momentInList`, `dayInList`).
+- A department of eight and fewer has the way to search and filters at the foot of its team (`key:seek`): whoever left it is listed only when narrowed by state.
+- OrderScreen goes back: work it waits for and its parts are the same rows told twice. `still.mjs` has open lines yet for GiveWorkScreen, OrderScreen and EmployeeScreen; the lines of CountScreen are of a walk that found the list still coming.
