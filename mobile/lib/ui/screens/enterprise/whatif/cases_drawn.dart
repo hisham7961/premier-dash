@@ -243,6 +243,11 @@ class CasesLead extends StatelessWidget {
               else
                 ProseText(whatIfSay(strings, 'notKnown'), style: FigureSize.lead.words(context)),
               if (line.hasCome && line.against.isNotEmpty) _against(context, line),
+              // With no other line there is no list of them under this, and what the cases are is said here.
+              if (cases.rest.isEmpty)
+                for (final said in [cases.title, cases.says])
+                  if (saidIn(strings, said) case final words when words.isNotEmpty)
+                    ProseText(words, style: quiet),
               if (line.isKnown) ...[
                 CaseLane(line, cases.scaleOf(line), high: 34),
                 _Ends(cases, line),

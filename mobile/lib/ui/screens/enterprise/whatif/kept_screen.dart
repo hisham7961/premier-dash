@@ -114,8 +114,6 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
 
   List<Doing> _doings(Strings strings, Json one) {
     if (one['is_open'] != true) return const [];
-    final decisions = rowsOf(one['decisions']);
-
     return [
       Doing(
         whatIfSay(strings, 'another'),
@@ -131,8 +129,6 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
           ),
         ),
       ),
-      if (decisions.isEmpty && (widget.auth.user?.can('strategy.view') ?? false))
-        Doing(whatIfSay(strings, 'board'), Signs.send, () => _board(one)),
       Doing(whatIfSay(strings, 'again'), Signs.sync, busy ? () {} : _again, isUnderWay: busy),
       if (one['is_mine'] == true)
         Doing(whatIfSay(strings, 'forget'), Signs.trash, _forget, harms: true),
@@ -193,7 +189,22 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
         ProseText(saidIn(strings, one['question']), style: quiet(context)),
       ],
     );
-    Widget foot() => Builder(builder: (context) => ProseText(whose, style: quiet(context)));
+    // What the board has to do with it stands on the answer itself: asking it, or the way to what it is asked.
+    final mayAsk =
+        one['is_open'] == true &&
+        rowsOf(one['decisions']).isEmpty &&
+        (widget.auth.user?.can('strategy.view') ?? false);
+    Widget foot() => Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.two,
+        children: [
+          ProseText(whose, style: quiet(context)),
+          if (mayAsk) Act(whatIfSay(strings, 'board'), onPressed: () => _board(one)),
+          for (final open in decisions) Act(whatIfSay(strings, 'decision'), onPressed: open),
+        ],
+      ),
+    );
     final head = cases == null
         ? (Cuts? grip) => Tile(
             rank: Rank.lead,
@@ -221,7 +232,7 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
       if (one['follows'] != null)
         whatIfSay(strings, 'followsOn', {'name': isolated('${mapOf(one['follows'])['name']}')}),
     ];
-    final Widget Function(Cuts?)? what = more.isEmpty && waits.isEmpty && decisions.isEmpty
+    final Widget Function(Cuts?)? what = more.isEmpty && waits.isEmpty
         ? null
         : (Cuts? grip) => Tile(
             grip: grip,
@@ -245,11 +256,6 @@ class _KeptScenarioScreenState extends State<KeptScenarioScreen> with Acts {
                       style: more.isEmpty
                           ? null
                           : context.type.bodySmall?.copyWith(color: context.shades.text2),
-                    ),
-                  for (final open in decisions)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: WordLink.on(whatIfSay(strings, 'decision'), onPressed: open),
                     ),
                 ],
               ),

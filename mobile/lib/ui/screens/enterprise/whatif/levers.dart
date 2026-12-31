@@ -261,8 +261,10 @@ class LeverRow extends StatelessWidget {
     final now = [
       if (one.value != null)
         '${one.label ?? whatIfSay(strings, 'now')}: ${one.value}'
-      else
-        ?isNeeded ? whatIfSay(strings, 'needed') : one.label,
+      else ...[
+        ?one.label,
+        if (isNeeded) amidLine(whatIfSay(strings, 'needed')),
+      ],
       if (one.day case final its? when its != day)
         amidLine(
           whatIfSay(strings, 'asOf', {
