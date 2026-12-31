@@ -248,7 +248,7 @@
     },
     {
       "page": "^DiscoveryScreen$",
-      "what": "figure: [0-9]+ .(تنطبق|غير معروف|القواعد المعتمدة من موضوعاً)",
+      "what": "^[0-9]+ \"(تنطبق|Apply|Not known|Approved rules|No approved rule|لا قاعدة معتمدة|غير معروف|القواعد المعتمدة من موضوعاً)",
       "why": "The counts of a place, a company or an activity stand in its band, each on its own part of it, and are said with their names to whoever hears the page; under the name of a place stands how many subjects have approved rules."
     },
     {
@@ -523,6 +523,111 @@
       "page": "^ComplianceScreen$",
       "what": "^\"(الأنشطة|المنتجات والأسواق|الرقمنة والتقنية)\" \\(button\\)|^الأنشطة$",
       "why": "The neighbouring pages stand by their groups in the sheet that opens from the name of the group at the head, and no row of them over the dates."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "A word that passes at the foot when a scenario about another company than the chosen one is opened (of_entity.dart says it still) and is gone after some seconds: one walk reads it, the next does not."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^محاكاة$",
+      "why": "That the figure is simulated is the pill at the foot of the black piece, beside the figure; it opens on the sentence that says from what it was worked out."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "متى احتُسب 29|مرات آخرها في وفق قواعد|times last on under the rules of|وفق قواعد 28 ديسمبر 2026",
+      "why": "The runs lie behind one line, \"When it was worked out\", which says the last day; opened, each run is a row with its hour, how often it ran and the day of its rules, and leads to what it said."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"عرض هذه الدفعات على التدفق النقدي\" to /CashFlowScreen|^GET /analytics/cash-flow\\?.*legal_scenario=",
+      "why": "The way to the cash flow stands at the foot of \"What it would cost, and when\", under the payments it speaks of, once that line is opened; seen on scenario 3."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^(Adopted as the plan|Sales|Not available|Where no figure is given, part of it is not known\\. What is missing is listed below\\.)$",
+      "why": "In English as in Arabic: the plan is said by the teal piece with who agreed and when, lines without a figure are named once in the sentence that begins with \"Not known\", and what is missing is named on the page."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^\"Change the question\"$",
+      "why": "To change the question stands once, on the amber piece that says what is not known yet, or with what was supposed where nothing is missing."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^GET /legal/entities/3/crossings\\?.*per_page=1&",
+      "why": "The page across borders asks for its list by page=1 now, with the same days and companies; it is a request of that page, which is opened from here through the sheet of all pages."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^GET /legal/simulations/3/runs\\?",
+      "why": "The runs of a scenario are asked for when its line \"When it was worked out\" is opened, and no longer with every scenario somebody looks into."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^\"(Cross-border & expansion|Simulator)\" is \"Cross-border & expansion Simulator\"",
+      "why": "The centre and the page are one pill now and are read together; it opens the sheet of all pages."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "Worked out (on|o…)|without \"(worked out on|adopted as the plan)|\"Six people in Dubai from March",
+      "why": "The day a scenario was worked out is said once over the list where all share it and in the row where it differs; what waits, what cannot be worked out and what is the plan stand in pieces of their own above the list."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "^\"What if\" is \"What if For prices",
+      "why": "The row says under its name what the other calculator is for."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "برج التحكم|حالة الالتزام|\"ما ينطبق علينا\"|Control tower|Compliance status|\"What applies\"|/legal/(control-tower|status)",
+      "why": "The three pages of the overview were a row of chips; they stand in the sheet the pill at the head opens (Overview), by the same names, and each asks for its own answer when it is opened."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "without \"(kuwait holding|states americas|last gone through)|^\"Cedarline (Retail|Logistics) Company W\\.L\\.L\\. Last gone through",
+      "why": "A row says its counts in its band and its subjects under its name; that nothing was gone through yet is said once over the rows by company, since it is true of all of them."
+    },
+    {
+      "page": "^DiscoveryScreen$",
+      "what": "(الشركات المعروضة|Companies shown) Cedarline Medical Supplies",
+      "why": "How many companies are shown is on the button of the companies at the head, read out with their names."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "A word that passes at the foot when a company other than the chosen one is opened (of_entity.dart says it still) and is gone after some seconds: one walk reads it, the next does not."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"كل الشركات\" is |^\"كل الشركات\" to /CompaniesScreen",
+      "why": "One row near the foot, \"كل الشركات\", with how many are registered and how many are planned under it; the two rows of counts that led to the same page went into it."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"الحوكمة\" to |entities/1/(governance-standing|authorities)\\?",
+      "why": "The governance is the row \"القرارات\" of its record part by part, and stands by its name in the sheet of all pages; what it asks for is asked when it is opened."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^\"إضافة شركة\" to |^\"الإدخال من ملف .*\" to /EntityFileScreen|^\"من يمكنه فتحه .*\" to /EntityAccessScreen|entities/3/(facts/from-file|access)\\?|entities/7/(onboarding|facts)\\?",
+      "why": "The last piece of the page has the four rows \"كل الشركات\", \"إضافة شركة\", \"الإدخال من ملف\" and \"من يمكنه فتحه\", and above it the company whose entry was begun; all seen, and each asks when it is opened."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^the link to /(CompanyLifeScreen|CompanyDayScreen|TaxReconciliationScreen) was called|entities/3/(changes|establishments)\\?",
+      "why": "The rows for its life and for a day of it say their name alone, for the page behind them says the rest; a tax that cannot be told stands under \"لماذا لا تظهر بعض الأرقام\" with its days before its state."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^1 \"يحتاج هذا الرقم إلى بيانات غير متوفرة",
+      "why": "The 1 is the day of \"1 يناير 2026\", which stands with the figure it belongs to and no longer under the sentence on what Odoo cannot tell."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^25000 KWD \"سجلها قسماً قسماً\"$",
+      "why": "What is read from the own books of the company is a violet piece with a name of its own, twice in it and once in what its books say, and no longer under the heading of its record."
     }
   ]
 }
