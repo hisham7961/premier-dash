@@ -1,4 +1,23 @@
 {
+  "phone:CostLinesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What was paid for this month, on which day, and which call has no bill yet?",
+      "leads": "The calls of the month on their days, each as high as what it came to, with the one nobody billed on lime gripping into them",
+      "why": "Eight lines a call became two: for what and by whom, with the amount; tokens, receipt, expected amount, the bill and the way to the work open under the row. Provider and kind of research are said once at the foot. Month and kind of amount were two boxes over the list and are two picks in one line; the days became a drawing whose press narrows the rows"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CallsOfMonth": {
+        "words": "Each call a block on its day, full, hatched or an outline by its kind; a press on a day narrows the rows to it",
+        "looked": "drawn on the page at 390, 360 with large letters and 820 by mw2"
+      }
+    }
+  },
   "phone:CostScreen": {
     "rethought": {
       "by": "mw2",
