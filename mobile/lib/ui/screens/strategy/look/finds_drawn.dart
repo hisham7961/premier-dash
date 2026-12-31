@@ -193,7 +193,11 @@ class BestThatWaits extends StatelessWidget {
             style: context.type.bodySmall,
           ),
           if (sentencesOf(words.strings, one['why']) case final why when why.isNotEmpty)
-            ProseText(why.take(2).join(' ')),
+            ProseText(why.join(' ')),
+          if (sentencesOf(words.strings, one['against']) case final against when against.isNotEmpty)
+            ProseText(words('finds.against', {'why': against.join(' ')})),
+          if (codeOf(one['strength']) == 'weak') ProseText(words('finds.weak')),
+          if (one['is_exploratory'] == true) ProseText(words('exploratory')),
           if (may)
             ActBar(
               isEven: true,
