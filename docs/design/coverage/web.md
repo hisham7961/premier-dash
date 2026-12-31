@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1374 | 2037 | 5 |
+| Parts | 1734 | 1379 | 2042 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2175 | 3848 | 42 |
+| All | 3516 | 2180 | 3853 | 42 |
 
 13 that the release before had and this one has not.
 
@@ -41,7 +41,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
 | Legal and compliance (`legal`) | 579 | 274 | 887 | 850 |
-| Strategy (`strategy`) | 77 | 137 | 284 | 404 |
+| Strategy (`strategy`) | 77 | 137 | 289 | 409 |
 | AI workforce and virtual office (`workforce`) | 72 | 107 | 299 | 310 |
 | Enterprise center (V7) (`enterprise`) | 229 | 71 | 236 | 267 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
