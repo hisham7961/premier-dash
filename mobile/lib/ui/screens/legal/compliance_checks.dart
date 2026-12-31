@@ -45,6 +45,7 @@ class ControlsPanel extends StatelessWidget {
       ]..sort((a, b) => _order(a.$2).compareTo(_order(b.$2)));
       final first = faults.firstOrNull;
       final unfinished = rows.where((row) => row['complete'] != true).length;
+      if (rows.isEmpty) return _first(context, mapOf(answer['meta']), words);
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,22 +65,9 @@ class ControlsPanel extends StatelessWidget {
                 ? null
                 : strings.plural('legal.compliance.control.unfinished', unfinished),
             beside: desk.mayWrite
-                ? addsTo(
-                    strings('legal.compliance.addTo'),
-                    () => desk.ask(
-                      context,
-                      title: strings('legal.compliance.control.add'),
-                      questions: controlQuestions(strings, words),
-                      save: (sent) => desk.repository.addControl({
-                        ...sent,
-                        'required_evidence': sent['required_evidence'] ?? const <String>[],
-                      }),
-                    ),
-                  )
+                ? addsTo(strings('legal.compliance.addTo'), () => _add(context, words))
                 : null,
             children: [
-              if (rows.isEmpty)
-                ProseText(strings('legal.compliance.control.none'), style: context.type.bodyMedium),
               for (final control in rows)
                 _Control(
                   desk,
@@ -95,6 +83,50 @@ class ControlsPanel extends StatelessWidget {
     },
   );
 
+  Future<void> _add(BuildContext context, Json words) {
+    final strings = Strings.of(context);
+
+    return desk.ask(
+      context,
+      title: strings('legal.compliance.control.add'),
+      questions: controlQuestions(strings, words),
+      save: (sent) => desk.repository.addControl({
+        ...sent,
+        'required_evidence': sent['required_evidence'] ?? const <String>[],
+      }),
+    );
+  }
+
+  /// Before the first check: that nobody knows whether anything works, what a check is, and the act that begins it.
+  Widget _first(BuildContext context, Json meta, Json words) {
+    final strings = Strings.of(context);
+    final share = Metric.from(meta['coverage']);
+
+    return PartLead(
+      title: strings('legal.compliance.control.working'),
+      answer: LeadWord(strings('legal.applies.columns.unknown')),
+      beneath: [
+        SmallWords([
+          share.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+          strings.plural('legal.compliance.control.openFaults', 0),
+        ]),
+        Builder(
+          builder: (context) =>
+              ProseText(strings('legal.compliance.control.none'), style: context.type.bodyMedium),
+        ),
+        if (desk.mayWrite)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(
+              strings('legal.compliance.control.add'),
+              kind: ActKind.main,
+              onPressed: () => _add(context, words),
+            ),
+          ),
+      ],
+    );
+  }
+
   /// Past its day first, then the nearest.
   static String _order(Json fault) =>
       '${fault['overdue'] == true ? 0 : 1}${fault['target_date'] ?? '9'}';
@@ -107,7 +139,7 @@ class ControlsPanel extends StatelessWidget {
     Object? lastOf(Json row) => rowsOf(row['tests']).firstOrNull?['result'];
     final failed = rows.where((row) => lastOf(row) == 'ineffective').length;
     final tested = rows.where((row) => lastOf(row) != null).length;
-    final isCounted = !share.isAvailable && rows.isNotEmpty;
+    final isCounted = !share.isAvailable;
     final lanes = [
       for (final isFailed in const [true, false])
         for (final row in rows)
@@ -134,8 +166,7 @@ class ControlsPanel extends StatelessWidget {
           if (isCounted) '${word('working')}: ${strings('metric.unavailable')}',
           if (!share.isAvailable)
             share.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
-          if (!isCounted && rows.isNotEmpty)
-            strings.plural('legal.compliance.control.defined', rows.length),
+          if (!isCounted) strings.plural('legal.compliance.control.defined', rows.length),
         ]),
         for (final row in lanes.take(6))
           Column(

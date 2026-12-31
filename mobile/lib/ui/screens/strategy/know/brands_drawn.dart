@@ -489,6 +489,8 @@ class PriceLead extends StatelessWidget {
               figure: {'metric': book['average']},
               kind: MetricKind.money,
             ),
+          // Why the two stand apart and are never set against each other.
+          ProseText(t('pricesNote'), style: context.type.bodySmall),
           if (one['state'] != 'proposed') registerActs(desk, 'offers', one),
           if (grip != null) AboveGrip(grip),
         ]),

@@ -614,7 +614,6 @@ class OfferScreen extends StatelessWidget {
           (grip) => PriceLead(one, desk: desk, grip: grip),
           one['state'] == 'proposed' && words.mayDecide('offers') ? asked : null,
         ),
-        ListNote(t('pricesNote')),
         if (openBrand != null)
           RowPanel(
             children: [
