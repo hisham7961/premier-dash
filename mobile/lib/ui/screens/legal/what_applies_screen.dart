@@ -293,8 +293,13 @@ class _CompanyState extends State<_Company> {
   Widget _lacking(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final waiting = <String, (Json, int)>{};
-    for (final duty in rowsOf(_all['data'])) {
-      if (duty['answer'] != 'unknown') continue;
+    final read = [
+      for (final duty in rowsOf(_all['data']))
+        if (duty['answer'] == 'unknown') duty,
+    ];
+    // The page holds the first of a long list: how many wait for each thing is known only where it holds all of them.
+    final isAll = read.length >= _of('unknown');
+    for (final duty in read) {
       for (final piece in rowsOf(duty['missing'])) {
         final name = pieceName(strings, piece);
         waiting[name] = (waiting[name]?.$1 ?? piece, (waiting[name]?.$2 ?? 0) + 1);
@@ -320,8 +325,15 @@ class _CompanyState extends State<_Company> {
             Figure(counted(_of('unknown')), kind: MetricKind.count, size: FigureSize.high),
             ShortList([
               for (final MapEntry(key: name, value: (piece, count)) in pieces)
-                _piece(context, strings, name, piece, count),
+                _piece(context, strings, name, piece, isAll ? count : 1),
             ], first: 3),
+            if (!isAll && pieces.isNotEmpty)
+              SmallWords([
+                strings('legal.inbox.firstOnly', {
+                  'shown': formatsOf(context).count(read.length),
+                  'total': formatsOf(context).count(_of('unknown')),
+                }),
+              ]),
             LeadsOn.more(strings('legal.applies.showUnknown'), () => _show('unknown')),
           ],
         ),
