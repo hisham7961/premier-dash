@@ -533,20 +533,15 @@
   },
   "web:workforce.mine": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "What do I do first?",
-      "leads": "What is asked of the reader, a row for each kind with how much there is and the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
-      "why": "Before, five tabs hid what was under four of them, and every row had the same weight and the same sentence. Now all kinds are seen at once, the first piece is done without opening anything, and what the others have in common is said once."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What is asked of me in all my offices, and what do I take first?",
+      "leads": "How much waits for the reader in each kind, large, with the faces of whoever waits; the first of it stands beside it on lime with its reason and its act.",
+      "why": "Four rows of nought stood around the one that counts. The kinds in which nothing waits are named together in one line at the foot, each still to be pressed, and where a single kind waits its figure and its faces take the piece."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Five things asked of me, four of them 0 and quiet, the 9 to review lit with the faces. The first stands on lime with its three acts; each row under it shows one, the rest behind a press, which was opened."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.office": {

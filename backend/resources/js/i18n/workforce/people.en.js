@@ -86,7 +86,7 @@ export default {
     load: { open: 'Open work', late: 'Late', in_review: 'In review', stuck: 'Stuck' },
     mine: {
         subtitle: 'What was given to you in your offices and what waits for your word. Tasks of law and strategy stand on the page of work.', none: 'Nothing waits for you.', group: { asks_you: 'Nobody asks you anything.', to_review: 'Nothing is there to be reviewed.', yours: 'Nothing is in your hands.', declined: 'Nothing was declined.', stands_still: 'Nothing stands still.' },
-        asked: 'Asked of you', first: 'Take this first', then: 'After it', accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
+        nothingIn: 'Nothing in:', asked: 'Asked of you', first: 'Take this first', then: 'After it', accepted: 'Accepted {when}', office: 'Office', more: 'Show {n}', of: '{n} of {of}', open: 'Open it',
     },
     act: {
         accept: 'Accept', decline: 'Decline', ask_back: 'Ask back', answer: 'Answer', attach: 'Add evidence', done_outside: 'Done outside', finish: 'Finish', reassign: 'Give to another', close: 'Close', more: 'Other steps',
