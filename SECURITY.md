@@ -273,8 +273,8 @@ letters and digits alone, and one in which a passage is still found is not kept.
 - **What a workbook claims to hold.** An `.xlsx` or an `.ods` says of itself how wide its rows are and how
   often a cell is repeated, and a small file can claim more than any sheet has. `App\Domain\Support\WorkbookClaims`
   asks for these numbers before the library that reads workbooks makes room for them, and refuses what no
-  workbook can hold. The library keeps to limits of its own as well (OpenSpout 4.33.2, which has the corrections of
-  GHSA-84qc-g7hh-cwgg, GHSA-7g7f-p94m-g5hm and GHSA-pq3h-25qj-3r5g). `composer audit` knows no exception.
+  workbook can hold. The library keeps to limits of its own as well (OpenSpout 4.33.3, which has the corrections of
+  GHSA-84qc-g7hh-cwgg, GHSA-7g7f-p94m-g5hm, GHSA-pq3h-25qj-3r5g and GHSA-2fvc-2hc6-3v92). `composer audit` knows no exception.
 - **Photographs and scans** are read on the server by two programs, started without a shell, in an empty
   folder of their own that is removed afterwards, with no key and no setting of the platform and with a
   limit on time and memory. What they read is told apart from text that was in the file, and no value is
