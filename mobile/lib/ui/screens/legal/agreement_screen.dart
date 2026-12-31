@@ -396,7 +396,9 @@ class _Paper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final whose = strings('legal.crossBorder.ledger.${paper['side']}');
+    final whose = paper['side'] == 'ours'
+        ? strings('legal.crossBorder.ledger.ours')
+        : strings('legal.crossBorder.ledger.theirs');
     final isWithheld = paper['withheld'] == true;
 
     return Column(

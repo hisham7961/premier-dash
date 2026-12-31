@@ -298,14 +298,10 @@ class _Lacking extends StatelessWidget {
               if (most.isNotEmpty)
                 InHue(
                   (hues) => hues.amber,
-                  child: Bars(
-                    [
-                      for (final one in most)
-                        Bar(_purpose(strings, one.key), Decimal.tryParse('${one.value}')),
-                    ],
-                    most: agreements.length.toDouble(),
-                    measure: const Measure(decimals: 0),
-                  ),
+                  child: Bars([
+                    for (final one in most)
+                      Bar(_purpose(strings, one.key), Decimal.tryParse('${one.value}')),
+                  ], most: agreements.length.toDouble()),
                 ),
             ],
             for (final note
