@@ -604,6 +604,32 @@
       "phonepart:WorkforceNav": "The pages of the matter stand in one row that also carries the marks of what is chosen."
     }
   },
+  "phone:workforce/gov/GovernanceScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What may an AI employee do by itself here, and where does it need a person?",
+      "leads": "The four levels as steps with how many work on each; the one stood on names its people, what they begin by themselves and what they do when asked",
+      "why": "Four folded rows of label and value became steps that are pressed, and an act that a rule narrows says so where the act stands. The rules grip in on amber, what they share is said once; what is lent stands on orchid by its days left, with who asked folded"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LevelsToStandOn": {
+        "words": "The steps of autonomy, opened on the highest at which anybody works",
+        "looked": "mw0: pressed Prepares in English dark and its Arabic name in light, the seventeen faces came"
+      },
+      "phonepart:Because": "What somebody wrote as a reason, in its own direction and at the edge where the reader begins",
+      "phonepart:RuleRow": "The act, then what holds for it with a shield or a bar, then why; whom it is for only where that is not everybody",
+      "phonepart:TimeLeft": {
+        "words": "A bar of the days that are left, and an empty outline while it was only asked for",
+        "looked": "mw0: seen as an outline on what waits for a decision"
+      },
+      "phonepart:GrantRow": "Who has it, what was lent and what for, how long still; who asked and gave it lies under one row that opens"
+    }
+  },
   "phone:workforce/ops/TowerScreen": {
     "rethought": {
       "by": "mw0",

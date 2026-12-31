@@ -41,6 +41,17 @@
       "page": "^EmergencyScreen$",
       "what": "^\\S* ?\"?(اختيار (قسم|موظف|مهمة)|Choose (a department|an employee|a task)|إيقاف الإنفاق مؤقتاً|Pause spending)\"?$",
       "why": "The word on the button became the round pause at the end of the same ground; it is called the same to whoever hears it, and the whole ground can be pressed."
+    },
+    {
+      "page": "GovernanceScreen$",
+      "what": "^(يعمل في هذا المستوى|Works at this level)$",
+      "why": "The faces stand directly under the level that was pressed; the words are heard with them."
+    },
+    {
+      "page": "GovernanceScreen$",
+      "what": "^(المكتب كله|The whole office|وضعها .+ في .+|Set by .+ on .+)$",
+      "under": "(قواعد هذا المكتب|Rules of this office)",
+      "why": "Whom a rule is for and who set it is the same in most rules and is said once at the foot of the amber piece; a rule that differs says it itself."
     }
   ]
 }
