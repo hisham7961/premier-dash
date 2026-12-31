@@ -10,6 +10,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/words.dart' show countOf;
 import '../cost/cost_words.dart' show amountSaid;
+import '../parts/moments.dart' show dayOf;
 
 String govSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('workforce.gov.$key', args);
@@ -46,7 +47,7 @@ String? whyNotIn(Strings strings, Json request) {
       : govSay(strings, 'approvals.takes', {'permission': isolated(lacks)});
 }
 
-/// One line of what is asked for, as text: a sentence, a number, a list or an amount. What it does not know is
+/// One line of what is asked for, as text: a sentence, a number, a day, a list or an amount. What it does not know is
 /// said to be nothing here, never nought.
 String askedValue(BuildContext context, Json line) {
   final strings = Strings.of(context);
@@ -58,6 +59,18 @@ String askedValue(BuildContext context, Json line) {
       line['amount'] == null
           ? nothing
           : amountSaid(context, line['amount'], line['currency'], digits: line['decimals'] as int?),
+    'day' => line['on'] == null ? nothing : dayOf(context, line['on']),
+    'days' => switch ((line['from'], line['to'])) {
+      (final Object from, final Object to) => strings('legal.record.heldBetween', {
+        'from': dayOf(context, from),
+        'to': dayOf(context, to),
+      }),
+      (final Object from, null) => strings('legal.approval.withNoEnd', {
+        'from': dayOf(context, from),
+      }),
+      (null, final Object to) => strings('legal.record.heldUntil', {'on': dayOf(context, to)}),
+      _ => nothing,
+    },
     'list' => switch ([
       for (final one in rowsOf(line['items'])) inLanguage(strings, one['en'], one['ar']) ?? '',
       if (line['more'] case final int more when more > 0)

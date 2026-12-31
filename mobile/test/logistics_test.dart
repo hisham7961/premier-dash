@@ -417,7 +417,9 @@ void main() {
 
       // 35 is Jebel Ali DC's id in the recorded answer. The picker sends the id, not the
       // name, so two warehouses called the same thing stay two warehouses.
-      expect(client.queriesFor('/inventory/balances').last['warehouse_id'], '35');
+      // What stands over the rows is asked for one row at a time, and is not what this holds.
+      final rows = client.queriesFor('/inventory/balances').where((one) => one['per_page'] != '1');
+      expect(rows.last['warehouse_id'], '35');
     });
 
     testWidgets('withheld valuation is said in words, not printed as zero', (tester) async {

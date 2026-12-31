@@ -89,6 +89,9 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
   String _term = '';
   var _lens = PurchaseLens.ofPeriod;
 
+  /// Of the orders of the period, those alone that have not come.
+  bool _awaitsReceipt = false;
+
   /// Which reading of the register what leads it belongs to: read again, both are asked for again.
   Object _reading = Object();
 
@@ -179,12 +182,19 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
       body: PagedList<PurchaseOrderRow>(
         // The key carries the global filters and both local ones, so moving any of them starts the list again
         // from page one rather than appending the new result under the old.
-        key: ValueKey('${widget.filters.signature}|$_term|${_lens.name}'),
+        key: ValueKey('${widget.filters.signature}|$_term|${_lens.name}|$_awaitsReceipt'),
         emptyText: strings(_lens.isOfAnyDay ? 'purchases.noneSuch' : 'purchases.empty'),
         counts: (context, total) => strings.plural('purchases.counted', total),
         order: strings(_lens.isOfAnyDay ? 'purchases.expectedFirst' : 'orders.latestFirst'),
         picks: [
           _lensPick(context),
+          // The other two views are of what has not come already, whenever it was ordered.
+          if (!_lens.isOfAnyDay)
+            Choice(
+              strings('suppliers.awaitingReceipt'),
+              isOn: _awaitsReceipt,
+              onChange: (value) => setState(() => _awaitsReceipt = value),
+            ),
           FindPick(term: _term, says: strings('purchases.searchPlaceholder'), onFind: _onSearch),
         ],
         // What an order is, and is not, stands in the foot of the piece that leads, where one does.
@@ -218,6 +228,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
             'per_page': 25,
             if (_term.isNotEmpty) 'search': _term,
             ..._lens.asked(widget.filters),
+            if (_awaitsReceipt && !_lens.isOfAnyDay) 'receipt_status': 'pending',
           });
         },
         // Whom the business is buying from leads. What has come and was billed is the usual course and has no word;

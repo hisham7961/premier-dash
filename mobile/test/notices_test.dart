@@ -106,7 +106,7 @@ void main() {
     );
     expect(page.says('2 unread'), isTrue);
     // The day stands once over all that came on it, and a row says the hour.
-    expect(page.times('22 Dec'), greaterThan(0));
+    expect(page.times('22 Dec'), 1);
     expect(page.times('11:15'), 2);
     expect(_heardAs('Unread'), 2);
 
