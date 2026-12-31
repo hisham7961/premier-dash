@@ -115,13 +115,15 @@ class TermsPanel extends StatelessWidget {
     this.terms, {
     super.key,
     required this.choices,
-    this.forTheAdviser = false,
+    this.isFolded = false,
     this.isLed = false,
   });
 
   final Json terms;
   final Json choices;
-  final bool forTheAdviser;
+
+  /// It lies in a fold that carries its name.
+  final bool isFolded;
 
   /// The field and the days lead the page already.
   final bool isLed;
@@ -157,8 +159,7 @@ class TermsPanel extends StatelessWidget {
     );
 
     return Tile(
-      // To the adviser it is told in a fold that carries its name.
-      title: forTheAdviser
+      title: isFolded
           ? null
           : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
       child: Column(
