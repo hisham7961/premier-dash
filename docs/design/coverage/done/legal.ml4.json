@@ -154,6 +154,33 @@
       "on": "2026-12-31"
     }
   },
+  "phone:legal/ExpansionScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which of the places we think of can we compare at all, and what holds the studies up?",
+      "leads": "How many of the places the studies ask about have reviewed rules, over a line for each place with a block for every study that asks about it, hatched where nobody has reviewed any",
+      "why": "The page began with a paragraph, a field of a choice and three rows of five grey lines. The places stand in front now, a line of them narrows the studies, and the place most studies wait for is on lime with the way to its page. The act that begins a study moved from over the list to the foot of the black piece"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PlacesAsked": {
+        "words": "The choice of a place was a field over the list; it is the drawing now, and the same choice with full names stays in the head of the rows",
+        "looked": "ml4, on /legal/expansion?entity=1 with a place pressed and let go, both languages and grounds, 360 with large letters where the name stands over its blocks, and a tablet"
+      },
+      "phonepart:PlaceBlock": {
+        "words": "One mark for a place in a study, large in the drawing and small in a row, so that hatched means the same in both",
+        "looked": "ml4, in the lead and in the rows of /legal/expansion?entity=1"
+      },
+      "phonepart:PlacesOf": {
+        "words": "The names of a study's places were a sentence; each has its mark now, and how many have no rules is said beneath only where some have none",
+        "looked": "ml4, in the three rows of /legal/expansion?entity=1"
+      }
+    }
+  },
   "phone:legal/ProductsScreen": {
     "rethought": {
       "by": "ml4",

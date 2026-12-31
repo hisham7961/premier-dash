@@ -572,12 +572,14 @@ void main() {
       page.reads([
         'Where to open next',
         'A company not yet formed',
-        'Kuwait, Dubai and Oman',
+        'Kuwait',
+        'Dubai',
+        'Oman',
         'one has no reviewed rules',
-        'Version 2',
       ]),
       isTrue,
     );
+    expect(page.says('Version 2'), isTrue);
     expect(
       page.reads([
         'The Levant company',
@@ -587,15 +589,28 @@ void main() {
       ]),
       isTrue,
     );
+    // What can be compared at all leads, and the place both of them wait for stands beside it.
+    expect(page.reads(['Places compared', '2 of 3', 'places with reviewed rules']), isTrue);
+    expect(
+      page.reads([
+        'No reviewed rules yet',
+        'Oman',
+        '2 studies wait for them: Where to open next and The Levant company',
+        'Open the place',
+      ]),
+      isTrue,
+    );
   });
 
   testWidgets('a place chosen in the list stays chosen in the study, and is let go in either', (
     tester,
   ) async {
     final page = await _list(tester);
+    // Once as a study of its own, and once among those that wait for Oman.
+    expect(page.times('The Levant company'), 2);
     await page.tap('Every place');
     await page.tap('Dubai (United Arab Emirates)');
-    expect(page.says('The Levant company'), isFalse);
+    expect(page.times('The Levant company'), 1);
 
     await page.tap('Where to open next');
     expect(page.says('In a free zone'), isTrue);
@@ -606,6 +621,28 @@ void main() {
     await page.tap('Dubai');
     await page.tap('Every place');
     expect(page.says('On the mainland'), isTrue);
+  });
+
+  testWidgets('a line of the drawing narrows the studies, and lets go of them again', (
+    tester,
+  ) async {
+    final page = await _list(tester);
+    final line = find.bySemanticsLabel('Dubai: 1 study, Reviewed rules on file');
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 1);
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 2);
+  });
+
+  testWidgets('who may not review a place is not sent to it from here', (tester) async {
+    final page = await _list(tester, permissions: const ['legal.view']);
+
+    expect(page.says('No reviewed rules yet'), isTrue);
+    expect(page.says('Open the place'), isFalse);
   });
 
   testWidgets('a new study is sent as the question it asks and nothing else, and then opened', (
