@@ -103,7 +103,27 @@ class OfficesWay extends StatelessWidget {
   /// Leads to the tower of one.
   final VoidCallback? Function(Json office) open;
 
-  static int _of(Json office, String key) => countIn(mapOf(office['counts']), key) ?? 0;
+  /// The open work whose station the answer over all offices leaves out: what is queued, waits for other work or is under
+  /// way. A piece of work stands at one station, so the open ones that stand at none of those told are these.
+  static const _rest = 'rest';
+
+  static int _of(Json office, String key) {
+    final counts = mapOf(office['counts']);
+    if (key != _rest) return countIn(counts, key) ?? 0;
+    final open = countIn(counts, 'work.open');
+    final told = {
+      for (final (key, _, _) in _stations)
+        if (key != 'work.done_today') key: countIn(counts, key),
+    };
+    const ends = ['work.needs_answer', 'work.needs_approval', 'work.in_review', 'work.stuck'];
+    if (open == null || ends.any((end) => told[end] == null)) return 0;
+    final rest = open - told.values.nonNulls.fold<int>(0, (sum, one) => sum + one);
+
+    return rest > 0 ? rest : 0;
+  }
+
+  static String _called(Strings strings, String key) =>
+      key == _rest ? opsPhone(strings, 'underWay') : opsSay(strings, 'tower.station.$key');
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +131,7 @@ class OfficesWay extends StatelessWidget {
     final stations = [
       for (final one in _stations)
         if (one.$1 != 'work.done_today') one,
+      (_rest, (Spectrum hues) => hues.mute, const <String>[]),
     ];
     final top = [
       for (final office in offices) stations.fold(0, (sum, one) => sum + _of(office, one.$1)),
@@ -185,7 +206,7 @@ class OfficesWay extends StatelessWidget {
                     spacing: 5,
                     children: [
                       _Disc(hue(context.hues).hue),
-                      Flexible(child: Text(opsSay(strings, 'tower.station.$key'), style: small)),
+                      Flexible(child: Text(_called(strings, key), style: small)),
                     ],
                   ),
               ],

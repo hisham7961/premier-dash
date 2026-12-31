@@ -4,14 +4,14 @@ The eight workers stopped at 01:25 UTC on 31 December because the week's use of 
 
 ## Two machines since 31 December, 11:45 UTC
 
-The owner asked for it to go much faster, without losing a function or a button, and for a session of its own for it. `SECOND.md` says which machine works on what, how both join into one branch, and how a new machine is made ready by one command (`set/machine.sh`, three quarters of an hour, most of it for the invented world). Eight workers at once stays the number over both together.
+The owner asked for it to go much faster, without losing a function or a button, then for a session of its own for it, and at 13:26 for more than one. `SECOND.md` says which of the four machines works on what, how all join into one branch, how a piece goes from one to another, and how a new machine is made ready by one command (`set/machine.sh`, three quarters of an hour, most of it for the invented world). Eight workers at once stays the number over all together, two on each machine: what they wait for is its processors.
 
 ## Taken up again on 31 December
 
 - **The pipeline.** 52927283015 named the library of tables, the library of web sockets and one test of the studio; all three are mended, and each part was asked for again and is green. 52936141730, the whole of it over `75a012064`, is green in every part; the next whole one is for the closing.
 - **The machine** stands again as `README.md` says. All commands of a session share about 14 GB: `set/swap.sh` gives six more on the disk, `set/swap.sh 6 swap2` six more again, and `set/before.sh` puts what draws the app beside the app of the release before.
 - **The patches** of `dn3 dw2 ml2 ml3 ms0` are taken in, each in the tree of its piece, in a commit that also deletes the patch. While a patch lies in `open/`, its piece has not been joined since. `mw1` is joined.
-- **The lanes** (`set/lane.sh`), one worker each: web `dn3 rn0`, `dw2 rw0`, `dp0 rh0`, `rl0 rs0`; app here `ml2 ml4`, `ml3 mn1`, `ms0 mn0`, and `rp0` last of all; on the second machine `mw0 mw2`, `mb0 mc0`, `ml0 ml1`, `ms1 ms2`.
+- **The lanes** (`set/lane.sh`), one worker each: the table in `SECOND.md` says which machine has which.
 - **The app decides when all of it is done.** Counted on 31 December at 10:45 UTC (`set/howfar.py`): 425 of 428 pages of the web are thought anew and 390 judged; of the 455 screens of the app 120 are thought anew and 101 judged. What is open: the law 97, the strategy 65, the connected companies 60, the workforce 54, everything else 59. Five to six screens an hour were joined on 30 and 31 December. The four processors are what everything waits for, so:
   - `set/first.py` runs beside the work and gives the programs of the app's trees four times what those of the web get;
   - the app that stands runs the nearest tests itself (`phonemain.py`, `near-phone.py`), without a second compiler; `proof.sh` asks them once more the strict way;

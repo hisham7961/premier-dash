@@ -21,8 +21,22 @@
 
 Every step of the way back, of stopping it and of the second factor with invented answers: `/tmp/premier-v4/tmp/shots/mb0/zz_shots.dart` copied to `mobile/test/`, then `phone.sh KEY tests test/zz_shots.dart` (not to be committed).
 
+## Trade: what stands, and how the next three were thought
+- `OrdersScreen` stands (`list_screens.dart`): the days on black, what waits to be invoiced on lime (`_OrdersAndWaiting`), the rows. `OrdersScreen(lens: OrderLens.…)` opens it on a part of itself; `toInvoice` is of any day, sends no `range` and offers no days in the head.
+- A lead of a `PagedList` may be a pair: the lower piece takes `Cuts(topStart: grip.topStart, bottomEnd: outer)` and so holds the rows as well.
+- The release before is `954a9be3a` (`wt/before`). There the web read `/orders` (also narrowed by `invoice_status` and `state`) and `/customers` with `sort` (`revenue`, `balance`, `last_order`, `name`, `orders`) and `view`; `/sales` read its own answer alone, so the sales page of the app may not ask for what waits to be invoiced.
+
+`SalesScreen`, `CustomersScreen` and `CustomerDetailScreen` stand.
+- Sales: `_Quotations` (lime) grips into the days, `_Orders` (violet) is the count with its dots and the average, the tax and the units are `FoldRow`. `RankingPanel` has two picks in sight and the order with the length of the list in one sheet behind the pick in its head. `TradingCalendar` is a month under its weekdays up to seven weeks and lies along its weeks above that.
+- Customers: `_byBalance` changes the bodies, the `sort` and the figure of the rows at once. The segments are the other side of the page, reached at the foot of the black piece, and the way back of the phone returns to the list first. `SegmentBars.hueOf` is the one table of hues for a segment, `mayBeLost` those that open first.
+- A customer: `_Overdue` copies the number (nothing calls or writes, by the word of the lead), `_Ordered` is the `LifeLine`, `_Papers` holds the four kinds of papers and asks for the products only when they are first looked at.
+- `tokens-first.json` does not lie on this machine, so the first day of a house was not looked at for these three; a period without trade was (`RANGE=yesterday`).
+
 ## What is left
+- `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
 
-Handed over: RUN 52967061111 (ShellScreen, LockScreen, LoginScreen). Not read yet.
+Handed over: RUN 52967061111 (ShellScreen, LockScreen, LoginScreen), still under way when this was written; RUN 52970117544 (the eight pages from the second factor to stopping a recovery). Neither is read yet. In the first, the pages of `Door` start at their top now where the letters are large, and only while somebody writes are they held at the foot.
+
+RUN 52972171945: `OrdersScreen`, not read yet. The two before it are not read either.

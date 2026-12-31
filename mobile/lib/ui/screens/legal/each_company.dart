@@ -90,9 +90,11 @@ class EachCompany extends StatefulWidget {
     this.instead,
     this.under,
     this.drawn,
+    this.isTold = false,
     this.without,
     this.rank = Rank.lead,
     this.grip,
+    this.below,
   });
 
   /// What came with the list: `companies` and `turned_off_for`.
@@ -114,6 +116,9 @@ class EachCompany extends StatefulWidget {
   /// then said in one line, and the row leads straight on.
   final Widget Function(Json counts)? drawn;
 
+  /// The drawing says its counts itself, so that no line repeats them.
+  final bool isTold;
+
   /// The name of the line of those with nothing.
   final String? without;
 
@@ -122,6 +127,9 @@ class EachCompany extends StatefulWidget {
 
   /// The corner taken out of its head, where what stands over it grips in.
   final Cuts? grip;
+
+  /// The corner taken out of its foot, where what stands under it grips in.
+  final Cuts? below;
 
   @override
   State<EachCompany> createState() => _EachCompanyState();
@@ -184,7 +192,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
           title: widget.grip == null ? name : null,
           about: widget.grip == null ? strings('legal.frame.eachCompanyNote') : null,
           rank: widget.rank,
-          grip: widget.grip,
+          grip: widget.grip ?? widget.below,
           // What the figure at the end of each row counts is said once, over all of them.
           beside: widget.grip == null ? column : null,
           child: Builder(
@@ -202,7 +210,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
                 else
                   for (final company in having) _row(context, company, scale),
                 if (without.isNotEmpty) _without(context, without),
-                ?note,
+                if (widget.below == null) ?note else AboveGrip(widget.below, child: note),
               ],
             ),
           ),
@@ -292,7 +300,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
     if (widget.drawn case final drawn?) {
       return EntryRow(
         name: name,
-        about: _inOneLine(company),
+        about: widget.isTold ? null : _inOneLine(company),
         beneath: drawn(mapOf(company['counts'])),
         goesOn: true,
         onTap: _opens(company),
@@ -351,7 +359,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
             ],
           ),
           if (widget.drawn case final drawn?) ...[
-            Text(_inOneLine(company), style: context.type.bodySmall),
+            if (!widget.isTold) Text(_inOneLine(company), style: context.type.bodySmall),
             drawn(mapOf(company['counts'])),
           ] else ...[
             Row(

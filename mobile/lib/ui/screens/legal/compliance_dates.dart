@@ -74,17 +74,7 @@ class DuesDrawn extends StatelessWidget {
       spacing: Space.two,
       children: [
         drawing,
-        if (grip == null)
-          ?more
-        else
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: FractionallySizedBox(
-              widthFactor: 0.46,
-              alignment: AlignmentDirectional.topStart,
-              child: more,
-            ),
-          ),
+        if (grip == null) ?more else AboveGrip(grip, child: more),
       ],
     );
   }

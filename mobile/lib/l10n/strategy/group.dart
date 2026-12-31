@@ -143,6 +143,7 @@ const Map<String, String> groupEn = {
   'strategy.group.planning.note': 'What is still missing in each profile.',
   'strategy.group.planning.ready': 'Everything planning needs is written down.',
   'strategy.group.planning.fill': 'Fill it in',
+  'strategy.group.compare.holds': 'In hand, and owed',
   'strategy.group.compare.model': 'Companies that earn with',
   'strategy.group.compare.everyModel': 'All of them',
   'strategy.group.compare.days': 'Days',
@@ -173,6 +174,7 @@ const Map<String, String> groupEn = {
   'strategy.group.compare.expect': 'About {amount} in {month}',
   'strategy.group.compare.expectBetween':
       'About {amount} in {month}, most likely between {low} and {high}',
+  'strategy.group.compare.between': 'Most likely between {low} and {high}',
   'strategy.group.compare.until': 'Known up to {day}',
   'strategy.group.compare.notAhead': 'Its past does not carry far enough yet.',
   'strategy.group.compare.doubted':
@@ -570,6 +572,7 @@ const Map<String, String> groupAr = {
   'strategy.group.planning.note': 'ما ينقص ملف كل شركة.',
   'strategy.group.planning.ready': 'كل ما يلزم للتخطيط مدوّن.',
   'strategy.group.planning.fill': 'استكمال الملف',
+  'strategy.group.compare.holds': 'ما بيدها وما عليها',
   'strategy.group.compare.model': 'مصدر الدخل',
   'strategy.group.compare.everyModel': 'كل الشركات',
   'strategy.group.compare.days': 'الأيام',
@@ -602,6 +605,7 @@ const Map<String, String> groupAr = {
   'strategy.group.compare.monthsFew': '{n} أشهر',
   'strategy.group.compare.expect': 'نحو {amount} في {month}',
   'strategy.group.compare.expectBetween': 'نحو {amount} في {month}، والأرجح بين {low} و{high}',
+  'strategy.group.compare.between': 'والأرجح بين {low} و{high}',
   'strategy.group.compare.until': 'المعروف حتى {day}',
   'strategy.group.compare.notAhead': 'لا يكفي ماضيها لذلك بعد.',
   'strategy.group.compare.doubted': '{n} شهر مما يستند إليه تقدير بحد ذاتها: {basis}',

@@ -33,6 +33,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
 import 'package:premier_dashboard/ui/kit/kit.dart'
     show RegisterLine, RoundAct, ScopePick, Signs, StateLine;
+import 'package:premier_dashboard/ui/screens/center/title_of_whom.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -367,6 +368,8 @@ class LegalScreen {
     // Its answer is not a line of the page — a test that asks what a page says while the server has
     // refused it would otherwise read the company the reader picked as a thing the page told them.
     for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) _bare(one.label),
+    for (final one in tester.widgetList<TitleOfWhom>(find.byType(TitleOfWhom)))
+      _bare(one.whose.label),
   ];
 
   bool says(String words) => lines.any((line) => line.contains(words));
@@ -405,6 +408,8 @@ class LegalScreen {
     (widget) =>
         widget is Text && _plain(widget) == label ||
         widget is ScopePick && widget.label == label ||
+        // Whose records are read stands under the name of the page, and is pressed there.
+        widget is Tooltip && (widget.message?.startsWith('$label: ') ?? false) ||
         // The bar writes the name of the place that is read, and draws the others by their signs.
         widget is PlaceKey && widget.place.name == label ||
         // A round button is a sign, and says what it does to whoever hears the page or rests on it.

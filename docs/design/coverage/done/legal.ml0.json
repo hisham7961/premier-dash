@@ -46,6 +46,57 @@
       "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
     }
   },
+  "phone:DutyScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Is this duty met, how long is there still or how long is it over, and what is wanted of me?",
+      "leads": "How far its day is over the time it has run, on black, with how it stands and the one thing asked of the reader gripping into it: coral where it is broken, lime where it waits for the reader",
+      "why": "Seven panels with a table of facts each became one lead and three things under it. The line of its life shows the period, the day and every piece of evidence where it fell. The evidence follows, a row each, its acts under a press. Which rule, how the day was counted, who holds it, what was judged and how the status came about are five lines that say what lies in them. In a window the folds stand beside the lead."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:LegalPage": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Whose records is this, for which period or country, and which page of the law is it?",
+      "leads": "The page itself: over it stand only its name with the company under it, and one row with the pages, the one choice the page takes and the search",
+      "why": "A row of choices, a note about the books and a second name of the page stood between the head and what the page says. The company went under the name, the period or the country beside the pages, and the sentence about whose books are read to the foot. What wants to be known before the figures, that a company is only planned or a register turned off, stays over the lead."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LegalNav": "One press with the group and the page it stands on; what was a second line of names is in its sheet",
+      "phonepart:RegisterAtRest": {
+        "words": "One line over the page: turned off since when, by whom, and what is owed nevertheless; the reason and every time before open under it",
+        "looked": "ml0 turned the tax ledger of one company off in the sample data and saw it closed in Arabic and light, open in English and dark"
+      },
+      "phonepart:WhatItNeeds": "The last line of a page, open only when pressed: each need with whether it is there, from whom it comes and what is so until then",
+      "phonepart:PeriodPick": {
+        "words": "The period stands beside the pages and opens a sheet of quarters and years, the chosen one filled",
+        "looked": "ml0 opened it on the tax position in Arabic and light"
+      }
+    }
+  },
+  "phone:LoadedSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The sheet that has to ask the server first comes up at once with its place kept, so that a press is answered before the answer is here",
+      "question": "Is what I pressed on its way?",
+      "leads": "Its own rows in the place they will have, and then the form that was asked for"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:StatusScreen": {
     "rethought": {
       "by": "ml0",
@@ -82,6 +133,74 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The old table became rows: a company has its name, the one count read over all of them as dots or on one scale, and what presses in a word and a shape; its other counts and the way to its own list open under it. In a window the companies stand beside each other with all of it. Those with nothing are one line of names."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LeadsOn": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The way onward from a piece is words with an arrow in the ink of that piece, at its foot, and no longer a button that weighs as much as what it says"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MissingPieces": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A tile of its own under the lead: each piece by its name, why it is wanted and the way to where it is told; the name of what it stops is no longer repeated in each"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NeedStanding": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A mark and a word under the name of the need, where a framed chip stood at the end of its line and pressed the name into two"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:UncoveredPlaces": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A place and its subjects in one sentence, inside the line that says how many there are; a place in which every subject has a rule is no longer named with nothing under it"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ViewPicker": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The country and the activity are one choice beside the pages and one sheet with two fields; a narrowed one stands filled and is taken back where it stands"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:add_duty.addDuty": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Name, place, subject and day come only for a duty no rule describes, so that the usual case is two answers and one press",
+      "question": "Which duty did the rules not find, and why does it apply?",
+      "leads": "Two fields, which duty and why, with the way to bring in a whole list over them"
     },
     "seen": {
       "by": "ml0",

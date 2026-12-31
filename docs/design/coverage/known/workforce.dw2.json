@@ -478,6 +478,42 @@
       "page": "^workforce\\.quality\\.reviews$",
       "what": "^GET /workforce/offices/\\d+/quality/reviews\\?.*page=2|^1 \"(صفحة من|Page of)\"",
       "why": "The way through the pages stands under the list wherever there are more than 25, and Next asked for the second page on the whole list; a list narrowed to fewer has one page and says none."
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^\"(إضافة حد|الأقصى في اليوم|الأقصى للتشغيل الواحد|عند استخدام أربعة أخماسها \\*|آخر يوم)\"",
+      "why": "The limits few set stand once in the window that asks for a budget and once in the one that changes it, folded with their usual value; the tour opened one of the two in this window and both in the English one."
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "costs/entries\\?companies\\[\\]=1&per_page=100, by a press|^\"Next\" is ",
+      "why": "The way through pages and how many a page holds stand under the calls once there are more than the twenty-five of one page; this office has fewer, so there is no next page to press."
+    },
+    {
+      "page": "^workforce\\.memoryItem$",
+      "what": "knowledge/11/(corrections|hold|forget)\\?",
+      "why": "Correct, Place a legal hold and Remove the text stand at the end of the row of pages and open their windows. The tour did not come to them in this one window; pressed by hand at 1440 each sent this very request."
+    },
+    {
+      "page": "^workforce\\.projects\\.item$",
+      "what": "^(منذ البداية|Since the beginning)$",
+      "under": "What it cost|ما كلّفه",
+      "why": "It names the span of an amount, and stands over the amount where there is one; for this project nothing was paid, and the sentence that says so has no span."
+    },
+    {
+      "page": "^workforce\\.projects\\.item$",
+      "what": "projects/4/plans\\?.*month_of_finance",
+      "why": "Change the plan has a box for each part of it now and sends the plan with whoever was chosen there; pressed by hand on this project it sent the same address, the version that was seen and the same playbook."
+    },
+    {
+      "page": "^workforce\\.projects\\.item$",
+      "what": "/messages\\?.*\"kind\":\"project\"",
+      "why": "Write a message names the project whose page it is pressed on: the tour pressed it on project 3 in one round and on project 4 in the other, and the words, the reader and the kind are the same."
+    },
+    {
+      "page": "^workforce\\.quality$",
+      "what": "^\"(العروض المحفوظة|المكتب)\" \\((button|choice)\\)",
+      "why": "The office is chosen in the first pill of the bar and the kept views are the star at the end of the row of pages, over this page as over every one of the center; the bar is read once for the pages it stands over."
     }
   ],
   "faults": [

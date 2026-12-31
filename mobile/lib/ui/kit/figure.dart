@@ -99,6 +99,8 @@ class Figure extends StatelessWidget {
           color: context.shades.text3,
           fontSize: math.min(TypeStep.two, type.fontSize ?? TypeStep.two),
           fontWeight: FontWeight.w400,
+          // Digits of a large size stand closer; these are words.
+          letterSpacing: 0,
         ),
       );
     }

@@ -135,7 +135,11 @@ class RecordPage<W> extends StatefulWidget {
     required this.notFound,
     required this.open,
     this.next,
+    this.hasSides = false,
   });
+
+  /// Its regions are laid in two columns (`Sides`) where the window has room for them.
+  final bool hasSides;
 
   /// The name of the list it is from. A record's own name does not fit in a bar and heads the page.
   final String title;
@@ -248,6 +252,7 @@ class RecordPageState<W> extends State<RecordPage<W>> {
             },
           ),
     body: SectionedPage(
+      padding: widget.hasSides ? pageRoom(context, hasSides: true) : null,
       child: AsyncSection<_Read<W>>(
         key: _section,
         load: _ask,
