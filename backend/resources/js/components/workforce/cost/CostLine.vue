@@ -63,6 +63,17 @@ const facts = computed(() => [
 .amount b { font-size: var(--type-3); font-weight: var(--weight-figure); color: var(--text); }
 .amount small { font-size: var(--type-1); color: var(--text-2); }
 .call { margin-inline: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+/* The amounts stand under each other at the end, and what may be done before them. */
+@container rows (min-width: 36rem) { .call > :deep(.one__end) { flex-direction: row-reverse; } }
+/* Where there is room a call is one line: for what, by whom and when. */
+@container rows (min-width: 56rem) {
+    .call { padding-block: var(--space-2); }
+    .call > :deep(.one__mark) { align-self: center; }
+    .call > :deep(.one__main) { display: grid; grid-template-columns: 34cqi minmax(0, 1fr); align-items: baseline; column-gap: var(--space-6); }
+    .call :deep(.one__under) { margin: 0; }
+    .call :deep(.one__under > :first-child) { min-inline-size: 24cqi; }
+    .call:has(.more[open]) > :deep(.one__mark) { align-self: start; }
+}
 .call:has(.more[open]) > :deep(.one__end) { align-self: start; }
 /* The last word of the line; opened, it takes a line of its own with what it tells. */
 .more[open] { flex: 1 1 100%; }
