@@ -369,6 +369,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FiledPaper": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "The drafts of returns became sheets lying over each other in one folder, hatched along the edge where making one files nothing, so that they read as papers and not as rows"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RatesInForce": {
     "rethought": {
       "by": "ml1",
