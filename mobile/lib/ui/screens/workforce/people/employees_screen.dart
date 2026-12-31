@@ -6,7 +6,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/workforce/office_repository.dart';
 import '../../../../data/workforce/quality_repository.dart';
 import '../../../../data/workforce/staff_repository.dart';
@@ -49,15 +48,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   /// The office as it stands, by the desk it was asked at. What leads asks for it, and the rows read the same answer.
   final _now = <Object, Future<Json?>>{};
 
-  /// Whatever a reader may not see, or cannot be had, is not there: the list stands without it.
-  static Future<Json?> _ifOpen(Future<Json> Function() ask) async {
-    try {
-      return await ask();
-    } on ApiException {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.employees',
@@ -66,7 +56,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     hasSides: true,
     regions: (context, subject) {
       final desk = subject.desk;
-      Future<Json?> now() => _ifOpen(OfficeRepository(desk).now);
+      Future<Json?> now() => ifOpen(OfficeRepository(desk).now);
       VoidCallback? open(String? link) =>
           workforceLink(context, link, auth: widget.auth, filters: widget.filters);
 
@@ -75,7 +65,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
           load: () => (
             _now['${desk.office}'] = now(),
             widget.auth.opensPage('workforce.performance')
-                ? _ifOpen(() => QualityRepository(desk).performance(null))
+                ? ifOpen(() => QualityRepository(desk).performance(null))
                 : Future<Json?>.value(),
           ).wait,
           shape: const LeadShape(),

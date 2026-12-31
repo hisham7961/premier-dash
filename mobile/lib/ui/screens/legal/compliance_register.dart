@@ -187,6 +187,7 @@ class _RegisterCardState extends State<RegisterCard> {
 
     return AsyncSection<Json>(
       key: _section,
+      called: said(strings, kind, 'plural'),
       initial: widget.first,
       load: () async {
         Future<Json> read({required bool withEnded}) => desk.repository.records(

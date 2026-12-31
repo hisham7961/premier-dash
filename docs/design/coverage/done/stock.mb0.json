@@ -11,5 +11,31 @@
       "by": "mb0",
       "on": "2026-12-31"
     }
+  },
+  "phone:StockScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Where does a product lie, how much of it is left, and which batch is past its day?",
+      "leads": "The warehouses as shelves, a box for each product on them; on the batches the days until the next one ends",
+      "why": "The three views left a sheet and stand on the black piece; the warehouses are pressed on their shelves and no longer picked from a list; the batch past its day was only found by opening the batches and lies on lime now. A row lost its four small labels: it says what is on hand and draws in one bar in which warehouse that is and what of it is reserved; its worth, its shelves and its counts open under it. A batch is led by its days and no more by its quantity."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:screens/ProductsScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What do we sell, at what price, and how much of that price does the cost take?",
+      "leads": "The dearest product by its price, over the first twenty-five as columns filled with what they cost",
+      "why": "It was a list of names and prices in the order of the alphabet. The cost, which the answer always carried for whoever may see it, is drawn into each price and stands under it; the dearest comes first and the order is one pick; the finger names each column and its product opens from there."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
   }
 }

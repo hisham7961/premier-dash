@@ -62,6 +62,16 @@ const Map<String, String> peoplePhoneEn = {
   'workforce.phone.people.person.successorHint':
       'Employees they answer for, departments and colleagues. Needed where there are any.',
   'workforce.phone.people.person.left': 'The membership was ended.',
+  'workforce.phone.people.organisation.whoCould':
+      'Whoever leads it works in it. Press the one you choose.',
+  'workforce.phone.people.organisation.team': 'Who works in it',
+  'workforce.phone.people.organisation.withThem': 'The rest of the team',
+  'workforce.phone.people.organisation.moveHere':
+      'They are moved into this department from their own page.',
+  'workforce.phone.people.organisation.besideThem': 'Nobody stands over them either',
+  'workforce.phone.people.organisation.formerMany': '{n} worked here before',
+  'workforce.phone.people.organisation.formerManyOne': 'One worked here before',
+  'workforce.phone.people.organisation.beneath': 'Departments under it',
   'workforce.phone.people.organisation.departments': 'Departments',
   'workforce.phone.people.organisation.note':
       'Each stands under the one it belongs to. The owner stands over all of them.',
@@ -289,6 +299,15 @@ const Map<String, String> peoplePhoneAr = {
   'workforce.phone.people.person.successorHint':
       'الموظفون الذين هو مسؤول عنهم والأقسام والزملاء. يلزم حيث يوجد شيء منها.',
   'workforce.phone.people.person.left': 'أُنهيت العضوية.',
+  'workforce.phone.people.organisation.whoCould': 'يقوده من يعمل فيه. اضغط من تختاره.',
+  'workforce.phone.people.organisation.team': 'من يعمل فيه',
+  'workforce.phone.people.organisation.withThem': 'بقية الفريق',
+  'workforce.phone.people.organisation.moveHere': 'يُنقل الموظف إلى هذا القسم من صفحته.',
+  'workforce.phone.people.organisation.besideThem': 'ولا أحد فوق هؤلاء أيضاً',
+  'workforce.phone.people.organisation.formerMany': '{n} عملوا هنا سابقاً',
+  'workforce.phone.people.organisation.formerManyOne': 'واحد عمل هنا سابقاً',
+  'workforce.phone.people.organisation.formerManyTwo': 'اثنان عملا هنا سابقاً',
+  'workforce.phone.people.organisation.beneath': 'أقسام تتبعه',
   'workforce.phone.people.organisation.departments': 'الأقسام',
   'workforce.phone.people.organisation.note': 'كل قسم تحت القسم الذي يتبعه، والمالك فوقها جميعاً.',
   'workforce.phone.people.organisation.none': 'لم يُفتح أي قسم في هذا المكتب بعد.',

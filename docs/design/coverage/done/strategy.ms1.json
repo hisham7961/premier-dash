@@ -52,6 +52,19 @@
     },
     "with": {}
   },
+  "phone:ExclusionsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What does research never open or suggest for us, and who said so and why?",
+      "leads": "Each name behind a hatched bar with its kind at the end, the reason and who gave it under it",
+      "why": "The act that stood over the list moved onto lime under it; what the profile rules out was taken out of the list and stands together, since it gives no reason for each and is changed in one place; what was let in again is a fold with its count"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:FactScreen": {
     "rethought": {
       "by": "ms1",
@@ -70,6 +83,32 @@
         "words": "Each matter is a piece of its own and the first one is asked on lime: which of them is so, with the answer under each source",
         "looked": "opened by the address of the statements where sources disagree, in both languages"
       }
+    }
+  },
+  "phone:FindScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Does it fit us, and what do we answer?",
+      "leads": "Its name and its fit on black: the figure beside the rose of its parts, hatched where nothing is known, the parts in a fold of the same piece",
+      "why": "The head and the score were two pieces and are one; the answer grips into it with yes and no in sight and names who gave it and why; what speaks for and against stands with its sign; what its pages say is one row for each thing with its price at the end, values that disagree beside each other; evidence, what is followed and the facts are folds with their count"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:FindsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What was found outside that is worth an answer?",
+      "leads": "Every find as a ball on the line from what does not fit to what fits altogether, full where somebody said yes, a ring where it waits, hatched where it was left out",
+      "why": "The paragraph and the button over the list are gone from the first window; the drawing leads, the best that waits is answered on lime with yes and no, a place found five times is one row that opens, and what speaks against all of a group is said once over it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phone:KnowPage": {
@@ -219,6 +258,25 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/fetch/SourcesScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is the web being read, by which ways, and what keeps one of them from working?",
+      "leads": "The seven ways side by side, the ready ones running together into the pages and sites they brought",
+      "why": "Seven cards of the same shape became one drawing the finger reads; the way that is not ready moved onto lime with its reason and its act; what each way costs and limits is folded under its name; the counts became three figures beside the press that stops all reading; what it never does is folded"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:sources_screens.askOfSite": {
+        "words": "Closing a site asks for its name and the reason under a line that says what stops",
+        "looked": "opened by Close a site on the phone in English and light, seen with its fields"
+      }
+    }
+  },
   "phone:strategy/group/CompareScreen": {
     "rethought": {
       "by": "ms1",
@@ -337,6 +395,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Barred": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The name itself carries the state: a hatched bar in place of a chip that would say the same in every row"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:BestThatWaits": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The first find nobody has answered stands on lime with its reasons and both answers, instead of a chip in the fourth line of a row; whoever may only read sees it on a quiet ground without them"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ChangesInTime": {
     "rethought": {
       "by": "ms1",
@@ -397,6 +477,39 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The first thing that was found and waits for a word, on lime under the thumb with its two answers, for a reader who may give one"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FitField": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: each find is a ball where its fit puts it, those nobody can judge stand apart at the beginning over a hatched base, and the finger reads the pile it holds"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ForAndAgainst": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The reasons were a paragraph under the score and are lines with a plus or a minus, so that both sides are seen without reading"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FoundPlaces": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Twenty-one rows of sentences became a row for each place under what its fit comes to; a place found several times opens to what it was found as and when"
     },
     "seen": {
       "by": "ms1",
@@ -513,6 +626,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Piles": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The parts of a profile as piles of their statements: how much each holds and where something is disputed is seen before a word is read"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PriceLine": {
     "rethought": {
       "by": "ms1",
@@ -601,11 +725,55 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Stone": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "One statement drawn in the hue of who says so, an outline until somebody confirmed it, in place of a chip of words on each row"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:VerdictMark": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "New: the same three marks as in the drawing stand before the rows, so that a row says what was answered without a word"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:VisitsByDay": {
     "rethought": {
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WebWays": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A drawing of its own for the phone: names do not fit over seven ways, so the finger chooses one and its name stands over them; ready, broken and off differ in shape as well as in hue"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhatPagesSay": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Name, price and stock of one thing were three rows and are one with the price at its end; source and day are said once where all share them, and two values that disagree stand beside each other"
     },
     "seen": {
       "by": "ms1",

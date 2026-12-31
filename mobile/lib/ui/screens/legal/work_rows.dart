@@ -556,20 +556,28 @@ class DuePosts extends StatelessWidget {
                                         _ => context.hues.sky.hue,
                                       },
                                 borderRadius: BorderRadius.circular(Corner.small),
-                                border: chosen == code
-                                    ? Border.all(color: context.shades.text, width: 1.5)
-                                    : null,
                               ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: Space.one),
-                      Text(
-                        words,
-                        textAlign: TextAlign.center,
-                        style: context.type.bodySmall?.copyWith(
-                          color: chosen == code ? context.shades.text : null,
+                      // The chosen one has its name on the ground of the ink, as every choice of the app.
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.two,
+                          vertical: Space.one,
+                        ),
+                        decoration: BoxDecoration(
+                          color: chosen == code ? context.shades.bone : null,
+                          borderRadius: BorderRadius.circular(Corner.inner),
+                        ),
+                        child: Text(
+                          words,
+                          textAlign: TextAlign.center,
+                          style: context.type.bodySmall?.copyWith(
+                            color: chosen == code ? context.shades.onBone : null,
+                          ),
                         ),
                       ),
                     ],
@@ -693,10 +701,7 @@ class StagesOnWay extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(Corner.pill),
-                          color: count != 0 ? context.hues.sky.hue : null,
-                          border: count != 0
-                              ? null
-                              : Border.all(color: context.shades.edge, width: 1.5),
+                          color: count != 0 ? context.hues.sky.hue : context.shades.up,
                         ),
                         child: count == null
                             ? Icon(Signs.check, size: 18, color: context.hues.sky.on)
