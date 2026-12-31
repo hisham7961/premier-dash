@@ -1,0 +1,15 @@
+{
+  "phone:OrdersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What came in on these days, and which orders did we never invoice?",
+      "leads": "The count of the confirmed orders over the columns of their days, and gripping into it on the signal how many wait to be invoiced since any day, with the one that has waited longest",
+      "why": "The page was a count over a list. What the business has not invoiced now stands in the first window between the days and the rows: its number, its oldest order with the way to it, and one press that turns the register to them, oldest first and without days. The other parts of the orders, quotations and cancelled ones, are one pick in the head of the rows, each drawn as one dot for each. A row says what has not been sent or invoiced yet and nothing where all is done, and a day of this year has no year."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  }
+}

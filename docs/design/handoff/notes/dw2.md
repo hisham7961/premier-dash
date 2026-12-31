@@ -205,3 +205,13 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 **Reasons.** Every line that `still.mjs workforce` names for the pages of this piece has its reason, but those of `performance.advice` that came back to the page after the proof. Save of the quiet hours, of a kept view and End on `/workforce/memory/11` were pressed in the browser: each sends what it sent. The first figure called late on `memory`, `memoryItem`, `quality.rules`, `health` and `schedules` is excused in their lines.
 
 **Settled.** `quality.item` beside a long result ("About this review", 46%) and the log of `trail` at 1920 (45%) stay under half empty and as they are: a log is read down in one order, and the piece is as high as the result. `ComingLine`, `DivisionPart`, its window and `WaitingForMoney` were looked at; all five open lines have their words and want a judge.
+
+## 31 December, the end of the closing
+
+**Stands now.** `memory` in an office that remembers nothing says it once as the lead, whichever of them is chosen, with Add something under it and what is kept elsewhere as a low piece (on a desk that sentence had no width: a `Tile` alone in a grid of one column made columns of its own; `.part` is a flex column). The log of reading at 390 names the first three of what was told and how many more there are, begins with the one it is narrowed to, and says "2 times" without a since where both were in one minute. `costs` of a group that spent nothing begins with its first budget as any office does, and `DivisionPart` names the companies there without a row of noughts; work done without a model is told there too where there is some. `settings`: the tongue reaches 64. `CostLine` at 390: the name of whoever paid is tall enough for a finger.
+
+**Shared.** `StateBlock` over the whole window: no row is lower than its words, so a title of two lines no longer runs over the upper edge where more stands under the piece.
+
+**How to look.** `pd_dw2` has a group now: `/workforce/costs?office=4` (nothing spent, not divided), `/workforce/memory?office=4` or `6` (nothing remembered). The seven reasons of `ClosedOffice` were seen by changing the answer of `workforce/center/offices` in the browser, `OfficeSheet` on `/workforce/work`.
+
+**Settled.** Correct, Place a legal hold and Remove the text on `/workforce/memory/11`, and Change the plan on `/workforce/projects/4`, were pressed: each sends what it sent before. The one fault of contrast in 52965276238 ("Lessons" in the row of pages) is the mark on its way under a name; at rest it stands under Memory (measured on both records, before and after a window). `still.mjs workforce` names only `performance.advice`, which stands in 52970685004.

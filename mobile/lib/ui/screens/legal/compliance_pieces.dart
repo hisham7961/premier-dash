@@ -471,9 +471,12 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
 /// What the record is called, on the black piece over what it answers, and under the name what it is and whose.
 class RecordName extends StatelessWidget {
-  const RecordName(this.name, {super.key, this.about = const []});
+  const RecordName(this.name, {super.key, this.about = const [], this.beneath});
 
   final String name;
+
+  /// A line of its own under what is said about it.
+  final String? beneath;
   final List<String?> about;
 
   @override
@@ -488,11 +491,8 @@ class RecordName extends StatelessWidget {
       spacing: Space.one,
       children: [
         Semantics(header: true, child: ProseText(name, style: context.type.titleLarge)),
-        if (words.isNotEmpty)
-          ProseText(
-            together(Strings.of(context), words),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-          ),
+        for (final line in [if (words.isNotEmpty) together(Strings.of(context), words), ?beneath])
+          ProseText(line, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
       ],
     );
   }
@@ -547,6 +547,7 @@ class RowsCard extends StatelessWidget {
     required this.title,
     this.note,
     this.action,
+    this.beside,
     this.head = const [],
     this.rows = const [],
     this.foot = const [],
@@ -568,6 +569,9 @@ class RowsCard extends StatelessWidget {
 
   /// One thing to do about the whole list, at the end of its heading.
   final (String, VoidCallback)? action;
+
+  /// A round button in the line of the heading, before that.
+  final Widget? beside;
 
   /// What stands between the heading and the first row.
   final List<Widget> head;
@@ -615,6 +619,7 @@ class RowsCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Headline(title)),
+                      ?beside,
                       if (action case (final words, final onTap)?) _EndButton(words, onTap),
                     ],
                   ),

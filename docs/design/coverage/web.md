@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 57 | 21 | 37 | 4 |
-| Filters and searches | 140 | 45 | 103 | 0 |
+| Filters and searches | 140 | 44 | 102 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 241 | 128 | 0 |
+| Phone sheets | 0 | 243 | 129 | 0 |
 | Phone pickers | 0 | 9 | 5 | 0 |
-| Parts | 1725 | 1041 | 1888 | 5 |
+| Parts | 1725 | 1052 | 1888 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 1860 | 3696 | 41 |
+| All | 3504 | 1872 | 3696 | 41 |
 
 8 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 48 | 182 | 192 |
+| Dashboard and analysis (`dashboard`) | 36 | 49 | 182 | 193 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,8 +40,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 9 | 2 | 17 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 292 | 794 | 827 |
-| Strategy (`strategy`) | 77 | 136 | 218 | 347 |
+| Legal and compliance (`legal`) | 579 | 291 | 796 | 826 |
+| Strategy (`strategy`) | 77 | 137 | 227 | 347 |
 | AI workforce and virtual office (`workforce`) | 72 | 111 | 181 | 270 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 188 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
