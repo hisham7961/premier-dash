@@ -485,6 +485,26 @@ void main() {
       expect(page.says('Who owns it is withheld.'), isTrue);
       page.inOrder(['Who may sign for it', 'Name withheld', 'May sign']);
     });
+
+    testWidgets('who may not sign yet is told so, with a name and without', (tester) async {
+      final coming = {
+        ...signer,
+        'state': 'not_yet',
+        'state_name': called('Not in force yet', 'لم يسرِ بعد'),
+      };
+      final named = await open(tester, recordOf(authorities: [coming]));
+      named.inOrder(['Who may sign for it', 'Example Director', 'Not in force yet', 'May sign']);
+
+      final withheld = await open(
+        tester,
+        recordOf(
+          authorities: [
+            {...coming, 'holder': null, 'role': null, 'scope': null, 'masked': true},
+          ],
+        ),
+      );
+      withheld.inOrder(['Who may sign for it', 'Name withheld', 'Not in force yet', 'May sign']);
+    });
   });
 
   group('What the page asks and offers', () {
