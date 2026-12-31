@@ -23,7 +23,8 @@ import TileGrid from '../../../components/layout/TileGrid.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { awaitsOf, hasEndedEarly, isCompared, stepsOf } from '../../../lib/enterprise/experiments.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, inOneLine } from '../../../lib/bilingual.js';
+import { sentenceIn } from '../../../components/figureText.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
@@ -47,13 +48,13 @@ const mayChange = computed(() => steps.value.includes('change') && awaitsOf(one.
 const number = (value, digits = 0) => formatNumber(value, { locale: locale.value, decimals: digits });
 const day = (value) => (value === null ? word('noDays') : formatDate(value, locale.value));
 const said = computed(() => one.value && inOneLine([
-    word(`states.${one.value.state}`), word('writtenBy', { name: one.value.written_by ?? word('somebody') }), one.value.read_at ? word('readBy', { name: one.value.read_by ?? word('somebody'), day: formatDate(one.value.read_at, locale.value) }) : null,
+    word(`states.${one.value.state}`), amidLine(word('writtenBy', { name: asWritten(one.value.written_by ?? word('somebody')) })), one.value.read_at ? word('readBy', { name: asWritten(one.value.read_by ?? word('somebody')), day: formatDate(one.value.read_at, locale.value) }) : null,
 ].filter(Boolean), locale.value));
 
 const seen = computed(() => {
     const its = one.value.measured;
 
-    return [['span', word('span'), word('fromToPoints', { from: number(its.from, 2), to: number(its.to, 2) })], ['lift', word('lift'), its.lift === null ? word('noLift') : word('ofAHundredMore', { by: number(its.lift, 1) })], ['extra', word('extra'), number(its.extra, 1)]];
+    return [['span', word('span'), sentenceIn(word('fromToPoints', { from: number(its.from, 2), to: number(its.to, 2) }), locale.value)], ['lift', word('lift'), its.lift === null ? word('noLift') : sentenceIn(word('ofAHundredMore', { by: number(its.lift, 1) }), locale.value)], ['extra', word('extra'), number(its.extra, 1)]];
 });
 // A plan written late, or without a share, may have been a draw: then it is not said that nobody was left out by chance.
 const NOT_SHOWN_TO_BE_DRAWN = { written_late: 'writtenLate', no_share: 'noShare' };

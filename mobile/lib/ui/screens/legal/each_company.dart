@@ -87,6 +87,7 @@ class EachCompany extends StatefulWidget {
     this.under,
     this.drawn,
     this.without,
+    this.rank = Rank.lead,
   });
 
   /// What came with the list: `companies` and `turned_off_for`.
@@ -110,6 +111,9 @@ class EachCompany extends StatefulWidget {
 
   /// The name of that line.
   final String? without;
+
+  /// What it is on its page where the counts are drawn: the piece that leads, unless another one does.
+  final Rank rank;
 
   @override
   State<EachCompany> createState() => _EachCompanyState();
@@ -203,7 +207,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
     return Tile(
       title: widget.title ?? strings('legal.frame.eachCompany'),
       about: strings('legal.frame.eachCompanyNote'),
-      rank: Rank.lead,
+      rank: widget.rank,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

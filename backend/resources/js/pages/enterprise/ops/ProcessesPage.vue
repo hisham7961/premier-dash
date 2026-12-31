@@ -72,7 +72,7 @@ function show(key) {
 <template>
   <EnterprisePage :title="word('pages.processes')" :purpose="word('subtitle')">
     <ResourceState :resource="told" page>
-      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[360]" @retry="again" /></template>
+      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[360, 0]" @retry="again" /></template>
       <NothingYet v-if="processes.length === 0" :text="word(data?.closed > 0 ? 'allClosed' : 'none')"><OpenableLink v-if="!data?.closed" to="/enterprise/integrations/files">{{ word('bring') }}</OpenableLink></NothingYet>
       <template v-else>
         <BarField :label="word('process')" for-id="processes-which"><UiSelect id="processes-which" :model-value="its?.key ?? ''" :options="choices" @update:model-value="set({ process: $event })" /></BarField>
