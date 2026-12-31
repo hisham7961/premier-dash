@@ -102,6 +102,19 @@ class _Day extends StatelessWidget {
 
     Widget lead([Cuts? grip]) => _Told(day, go: (day) => go(day, today), grip: grip);
     Widget next([Cuts? grip]) => _Next(day, isToday: isToday, tap: tap, grip: grip);
+    Widget failed([Cuts? grip]) => _Failed(day, tap: tap, grip: grip);
+    // That nothing was finished stands in the sentence of the day.
+    Widget finished([Cuts? grip]) => _Finished(day, isToday: isToday, tap: tap, grip: grip);
+    final after = mapOrNull(day['tomorrow']);
+    final hasNext =
+        isToday || rowsOf(after?['schedules']).isNotEmpty || rowsOf(after?['due']).isNotEmpty;
+    // Of a day that is over nothing is kept of the day after it, so what came of it is the first thing under it.
+    final [held, ...rest] = [
+      if (hasNext) next,
+      if (many('failed') > 0) failed,
+      if (many('finished') > 0) finished,
+      ([Cuts? grip]) => _OpenNow(day, tap: tap, grip: grip),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,17 +122,19 @@ class _Day extends StatelessWidget {
         if (isToday) const EachMinute(),
         OldNote(answer),
         Sides([
-          if (grips) Gripping(above: lead, below: next) else ...[lead(), next()],
-          if (many('failed') > 0) Aside(_Failed(day, tap: tap)),
-          // That nothing was finished stands in the sentence of the day.
-          if (many('finished') > 0) Aside(_Finished(day, isToday: isToday, tap: tap)),
-          Aside(_OpenNow(day, tap: tap)),
+          if (grips) Gripping(above: lead, below: held) else ...[lead(), held()],
+          for (final part in rest) Aside(part()),
         ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.five, Space.three, Space.five, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!hasNext)
+                QuietLine(
+                  '${opsSay(strings, 'day.next')}: '
+                  '${amidLine(saidIn(strings, day['why_no_tomorrow']) ?? opsSay(strings, 'day.noTomorrow'))}',
+                ),
               QuietLine(opsPhone(strings, 'countedAt', {'when': momentOf(context, day['as_of'])})),
               QuietLine(
                 opsSay(strings, 'schedules.clock', {'clock': clockName(strings, day['clock'])}),
@@ -198,48 +213,55 @@ class _Told extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Row(
-              spacing: Space.two,
-              children: [
-                RoundAct(
-                  Signs.back,
-                  says: t('before'),
-                  onPressed: on.compareTo(first) <= 0 ? null : () => go(dayFrom(on, -1)),
-                ),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    label: t('which'),
-                    child: InkWell(
-                      onTap: choose,
-                      borderRadius: BorderRadius.circular(Corner.inner),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 44),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              longDay(strings, on),
-                              textAlign: TextAlign.center,
-                              style: context.type.titleSmall,
+            // The days under it run from left to right in both languages, and so do the two ways through them.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                spacing: Space.two,
+                children: [
+                  RoundAct(
+                    Signs.back,
+                    says: t('before'),
+                    onPressed: on.compareTo(first) <= 0 ? null : () => go(dayFrom(on, -1)),
+                  ),
+                  Expanded(
+                    child: Directionality(
+                      textDirection: Directionality.of(context),
+                      child: Semantics(
+                        button: true,
+                        label: t('which'),
+                        child: InkWell(
+                          onTap: choose,
+                          borderRadius: BorderRadius.circular(Corner.inner),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  longDay(strings, on),
+                                  textAlign: TextAlign.center,
+                                  style: context.type.titleSmall,
+                                ),
+                                Text(
+                                  t(day['is_over'] == true ? 'over' : 'soFar'),
+                                  textAlign: TextAlign.center,
+                                  style: small,
+                                ),
+                              ],
                             ),
-                            Text(
-                              t(day['is_over'] == true ? 'over' : 'soFar'),
-                              textAlign: TextAlign.center,
-                              style: small,
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                RoundAct(
-                  Signs.onward,
-                  says: t('after'),
-                  onPressed: on == today ? null : () => go(dayFrom(on, 1)),
-                ),
-              ],
+                  RoundAct(
+                    Signs.onward,
+                    says: t('after'),
+                    onPressed: on == today ? null : () => go(dayFrom(on, 1)),
+                  ),
+                ],
+              ),
             ),
             Text(
               strings.isArabic
@@ -342,15 +364,17 @@ FacedRow _row(
 }
 
 class _Failed extends StatelessWidget {
-  const _Failed(this.day, {required this.tap});
+  const _Failed(this.day, {required this.tap, this.grip});
 
   final Json day;
   final Tap tap;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) => Tile(
     block: (hues) => hues.coral,
-    title: opsSay(Strings.of(context), 'day.failed'),
+    grip: grip,
+    title: grip == null ? opsSay(Strings.of(context), 'day.failed') : null,
     child: Builder(
       builder: (context) {
         final strings = Strings.of(context);
@@ -360,6 +384,8 @@ class _Failed extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (grip case final cut?)
+              BesideGrip(cut, child: Headline(opsSay(strings, 'day.failed'))),
             for (final row in rows)
               _row(
                 context,
@@ -384,11 +410,12 @@ class _Failed extends StatelessWidget {
 }
 
 class _Finished extends StatelessWidget {
-  const _Finished(this.day, {required this.isToday, required this.tap});
+  const _Finished(this.day, {required this.isToday, required this.tap, this.grip});
 
   final Json day;
   final bool isToday;
   final Tap tap;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -397,6 +424,7 @@ class _Finished extends StatelessWidget {
 
     return _Part(
       opsSay(strings, 'day.finished'),
+      grip: grip,
       beyond: (mapOf(day['counts'])['finished'] as num? ?? 0).toInt() - rows.length,
       // Only of today a number of the tower is the number of the day.
       all: isToday ? tap(listOfCount('work.done_today')) : null,
@@ -427,10 +455,11 @@ class _Finished extends StatelessWidget {
 /// The open work by its state, the state with the most of it first and open where it is the only one. A row under a
 /// state says who has it and until when, for the state stands over it.
 class _OpenNow extends StatelessWidget {
-  const _OpenNow(this.day, {required this.tap});
+  const _OpenNow(this.day, {required this.tap, this.grip});
 
   final Json day;
   final Tap tap;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -461,6 +490,7 @@ class _OpenNow extends StatelessWidget {
 
     return _Part(
       opsSay(strings, 'day.open'),
+      grip: grip,
       beyond: (mapOf(day['counts'])['open'] as num? ?? 0).toInt() - rows.length,
       all: rows.isEmpty ? null : tap(listOfCount('work.open')),
       children: [
@@ -490,7 +520,13 @@ class _OpenNow extends StatelessWidget {
 
 /// A part of the day: the rows that are told, how many more there are, and the way to all of them.
 class _Part extends StatelessWidget {
-  const _Part(this.title, {required this.beyond, required this.all, required this.children});
+  const _Part(
+    this.title, {
+    required this.beyond,
+    required this.all,
+    required this.children,
+    this.grip,
+  });
 
   final String title;
   final int beyond;
@@ -498,24 +534,35 @@ class _Part extends StatelessWidget {
   /// The list all of them stand in. Null where a list would count another day.
   final VoidCallback? all;
   final List<Widget> children;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final foot = beyond <= 0 && all == null
+        ? null
+        : Wrap(
+            spacing: Space.three,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (beyond > 0) Text(strings.plural('workforce.ops.list.more', beyond)),
+              if (all case final open?) WordLink(opsSay(strings, 'list.all'), onPressed: open),
+            ],
+          );
 
-    return RowPanel(
-      title: title,
-      foot: beyond <= 0 && all == null
-          ? null
-          : Wrap(
-              spacing: Space.three,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (beyond > 0) Text(strings.plural('workforce.ops.list.more', beyond)),
-                if (all case final open?) WordLink(opsSay(strings, 'list.all'), onPressed: open),
-              ],
-            ),
-      children: children,
-    );
+    return switch (grip) {
+      final cut? => Tile(
+        grip: cut,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(cut, child: Headline(title)),
+            ...children,
+            ?foot,
+          ],
+        ),
+      ),
+      _ => RowPanel(title: title, foot: foot, children: children),
+    };
   }
 }

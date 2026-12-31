@@ -821,6 +821,207 @@
       "page": "^EntitiesScreen$",
       "what": "^GET /legal/obligations/matrix\\?companies\\[\\]=1,",
       "why": "Only the page What applies asks this. The pages of the centre are opened from the pill at the head of the page of the companies, by the same names, where the release before had them as chips in a row."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(القالب|لا يوجد قالب معتمد لهذا النوع من العقود\\..*|إن تركته فارغاً أخذت اسم العقد.*)$|^\"(العقد في السجل .*|القالب|بدء المسودة)\" \\(button\\)$",
+      "after": "^صياغة عقد",
+      "why": "The same sheet opens from Draft a contract on the entry of a contract: the contract, its template, the line that no template of this kind is approved, and Begin the draft. Pressed by hand on record 12 of company 1; the walk had stopped there after seven presses. What the name becomes when it is left empty stands under its field, in What can be added later."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^GET /legal/entities/1/documents/[34](/download)?\\?",
+      "why": "The papers of an entry lie under the line Evidence, which says how many there are and opens on them. Download stands beside each there and asks for this very paper; opened by hand on records 3 and 1 of company 1."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(بدء خطوات|طلب مراجعة|ما الذي يُراجَع|تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.|يمكن حفظه الآن، ويبقى موصوفاً بأنه غير مكتمل إلى أن تُملأ هذه الحقول: .*)$|^\"(طلب مراجعة|بدء خطوات|بدء|تغيير الحالة إلى: (قيد المعالجة|مغلق)|أي مسار عمل|احتساب أيامه من|من يراجعه|قبل|ما الذي يُراجَع)\" \\((button|long text)\\)$",
+      "after": "^إجراءات",
+      "why": "Actions of a breach (record 24 of company 1) opens on the same four: ask for a review, begin steps, set to in progress, set to closed; pressed by hand. The walk presses the one Actions of the notices on that page and not the second of that name; on record 6 it went through the forms themselves."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^GET /legal/(entities/1/compliance-workflows\\?|tasks/people\\?area=privacy&companies\\[\\]=1&entity=1&kind=compliance_review)|^PATCH /legal/entities/1/compliance-records/24/status\\?companies\\[\\]=1 with \\{\"status\":\"in_progress\"\\}$",
+      "why": "Asked by Begin steps, Ask for a review and Set to in progress, which stand under Actions of the breach as before; the walk pressed the other Actions of that page, those of the notices, and not these."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2026-07-29 \"من\" stands under another name: \"سارٍ\"$|^2027-10-12 \"تجديد الإفصاح قبل\"$",
+      "why": "The day an entry holds from begins the line of its time under its standing, and the day it is to be renewed is said once, in the piece that grips, where the release before named it there and among the facts."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2027-03-21 \"المراجعة التالية بعد يوماً\"$",
+      "why": "The next review of an app of an account stands in its row as 21 March, in 79 days: the year everybody knows is left out of a list."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^(تطبيق|تطبيق واحد ضمن حساب\\..*|معرّف التطبيق|يمكن حفظه الآن، .*: تاريخ الاطلاع\\.|هذا الحقل مطلوب\\.|ما زال حقل مطلوب أعلاه فارغاً\\.)$|^\"(حالته في المتجر|تاريخ الاطلاع|يتضمن خصائص ذكاء اصطناعي|موجّه للأطفال|معرّف التطبيق)\" \\((button|text)\\)$|^\"(المراجعة التالية|المسؤول)\" is \"",
+      "after": "^إضافة",
+      "why": "Add beside Apps on the account of a developer (record 32 of company 1) opens the same form of an app with its number, its day and its two questions; opened by hand. The walk named the presses behind it by the row of the app that stands under Add now."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^العقد في السجل$|^\"(لم يُسجّل بعد|حراسة المكتب الرئيسي|عقد إيجار مستودع الشويخ)\" \\(button\\)$",
+      "after": "^صياغة عقد",
+      "why": "The contracts to choose from open under the field The contract on record of the same sheet, with Not on record yet among them; the walk did not come to that field of record 12, and the sheet was opened by hand."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^GET /legal/contract-words\\?",
+      "why": "The sheet that begins a draft asks for the words of contracts as it opens, from Draft a contract on record 12; the walk had stopped on that page before it pressed it again."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^\"إخطار المؤجر بالبقاء أو المغادرة سارٍ .*\" is \"إخطار المؤجر بالبقاء أو المغادرة سارٍ ",
+      "why": "The duty of the contract keeps its row, its state and its words; the day in it is said without the year everybody knows and with how far off it is."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2032 \"الثلاثاء\" stands under another name: \"إلغاء\"$",
+      "after": "^بدء خطوات$",
+      "why": "A year of the calendar in Begin steps: the same list of years, whose nearest words are now Cancel, a word of the app."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "^GET /legal/entities/1/internal-controls\\?",
+      "why": "The controls to choose from are asked for by Add under the line Controls that cover it, which opens first; pressed by the walk on fourteen of these requirements."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^أين وصلت$",
+      "why": "Where the text has got to is the drawing the page opens with: writing, approval and signing as three parts of one band, each with its word."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^لصالح$",
+      "after": "قراءة الطلب",
+      "why": "In the request that was approved the company stands under its title without the word For before it."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^\"خدمات، بشروطنا، النسخة 1\" is \"خدمات، بشروطنا، النسخة 1 القالب\" now$|^\"فتح العقد الموقّع\" is \"فتح العقد الموقّع العقد الموقّع\" now$",
+      "why": "The template and the signed contract stand under What belongs to it as a row each, and the row says under the name which of the two it is."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^7200 KWD \"قيمة العقد\"$|^2027-02-14 \"تاريخ البداية\"$|^2028-02-14 \"تاريخ النهاية\"$|^\"حراسة المكتب الرئيسي\"$",
+      "why": "What was filled in is behind one line with its count and says value, first and last day once, where the release before had them as facts and again as presses; the contract on record is one row."
+    },
+    {
+      "page": "^ContractTextsScreen$",
+      "what": "^عقود تُكتب الآن، ولكل عقد مسودة واحدة\\.$",
+      "why": "The black piece says how many drafts are being written, are with the approver and wait for a signature, a row and a band for each; that a contract has one draft is the row itself."
+    },
+    {
+      "page": "^ContractTextsScreen$",
+      "what": "^\"المراسلات الحكومية\" to /CorrespondenceScreen$",
+      "why": "The other pages of papers, letters to the authorities among them, open from the pill at the head that names this group and this page."
+    },
+    {
+      "page": "^ContractTextsScreen$",
+      "what": "^\"المستندات والأدلة\" is \"المستندات والأدلة المستندات\" now$",
+      "why": "The pill at the head says the group and, after it, the page that is open."
+    },
+    {
+      "page": "^(ContractTextsScreen|SupplyKindsScreen)$",
+      "what": "^\"الكيان القانوني (شركة خط الأرز القابضة|خط الأرز الأمريكتين)",
+      "why": "The company stands under the name of the page and is chosen there; its row in the sheet begins with its name and no longer with the words Legal entity."
+    },
+    {
+      "page": "^ContractTextsScreen$",
+      "what": "^\"عرض المنتهية أيضاً\"$",
+      "why": "Show the ended ones too stands once, at the foot of the drafts, and is a press there; the walk pressed it."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^\"ما تفعله إن لم يردّ أحد .*\" is \"إن لم يردّ أحد ",
+      "after": "^اقتراح تعديل",
+      "why": "What it does is the heading of that piece of the form and is said once there; the field under the four choices is called If nobody answers."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^ما تفعله السياسة حين لا تستطيع أن تقرر بالطريقة المعتادة\\.$|^\"إذا (لم يكن في السجلات ما يثبت أداء واجب|لم تعد القاعدة صالحة للاعتماد عليها|توقّف وصول الحسابات|تعذّرت قراءة السجلات) .*\" \\(button\\)$",
+      "after": "^حين ينقص شيء أو يتعطّل$",
+      "why": "The fold When something is missing or fails opens on this sentence and the four fields; the walk opened it on policy 2, and on policy 4 it had stopped before. Opened by hand as well."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "^0 \"كل طرف هنا أعلنه شخص",
+      "why": "For a company without a declared party the page says that the register is empty and that this does not mean there is none, in place of a nought over the same sentence."
+    },
+    {
+      "page": "^(RelatedPartiesScreen|SupplyKindsScreen)$",
+      "what": "^\"(التوسّع|المحاكاة|أعمالي)\" to /(legal/ExpansionScreen|SimulatorScreen|InboxScreen)$",
+      "why": "The other pages of the group and all pages of the centre open from the pill at the head, by the same names, where the release before had them as chips in a row."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^0 \"كون الشيء سلعة|^بحث$|^نوع كل منها$|^عرض$|^\"(عوامل التصفية|عرض|إلغاء|غير مصنَّفة|مصنَّفة|عرض غير مصنَّفة|عرض مصنَّفة|مسح)\" \\(button\\)$|^\"بحث\" \\(text\\)$",
+      "why": "The walk opened this page for two companies without a product. There it says that the books hold none, where the release before had a nought, a search and a filter over nothing. For a company with products the search and With a kind, Without one stand on the page: company 1, 85 products."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^منتجات سُجِّل نوعها$|^كون الشيء سلعة أو خدمة أو خدمة إلكترونية يُقرأ في نظام ويُسجَّل هنا\\.",
+      "why": "The name of the black piece and the sentence at its foot; a company without a product had lost both and has them again since this proof."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^\"عبر الحدود( والتوسّع)?\" is \"عبر الحدود والتوسّع عبر الحدود\" now$",
+      "why": "The pill at the head says the group and, after it, the page that is open."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^GET /legal/entities/[35]/crossings/classifications\\?companies\\[\\]=1(&per_page=1$|&per_page=1, by a press$|&page=1&search=)",
+      "why": "The list answers with how many there are, so the count is not asked for on its own; and where a company has no product there is nothing to search."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^بحث$|^\"بحث\" \\(text\\)$|^لا يوجد منتج مطابق\\.$",
+      "why": "All products has its search as a button that opens on the field By name, code or barcode; the walk typed in it and sent it, and the server was asked for the words. The sentence that none matches stands under it then."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"عوامل التصفية\" \\(button\\)$|^\"التي لها ملف فقط\"$",
+      "why": "The one filter there was, Only with a file, is a switch in its place beside the search and needs no sheet; the walk pressed it and the same question was asked."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"بلاغات ضرر مفتوحة ⁨?2⁩?\" to /ProductReportsScreen$",
+      "why": "Open reports of harm stand with their count first, 2, beside the open recalls on the coral piece, and lead to the same page."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "غير مدوَّن .*يُباع حيث لا ملف سارياً له|^\"Examination gloves, powder free, box of 100 غير مدوَّن\" is \"Examination gloves, powder free, box of 100\" now",
+      "why": "A product that is on file nowhere is most of the list. Its row says where it is sold, and the foot of the list says once that a market not named beside a product has no file of it and that this is no leave to sell; above, 79 products are counted as on file nowhere."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^\"المصنّعون والمواقع\" is \"المصنّعون والمواقع من يصنّع",
+      "why": "The row keeps its name and its way and says under it what is found there."
+    },
+    {
+      "page": "^legal/ProductsScreen$",
+      "what": "^GET /legal/products\\?companies\\[\\]=1&direction=asc&page=1&search=",
+      "why": "The same question is asked once the keyboard sends the words, and not at each press after it: one time in place of four."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\".*\\(مثال\\) \\((tax|sales|form|notice|licence|products|goods|vat)[a-z._]* 2026[0-9.]*\\)\"",
+      "after": "^القاعدة",
+      "why": "The rules to choose from are one list with a search over it that is made as it is scrolled: what the walk read is as far as the window went. The same rules are in it, the search finds each by its name or its key."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"ما تفعله متى تتدخل .*\" is \"متى تتدخل ",
+      "after": "^كتابة سياسة$",
+      "why": "What it does is said once, as the heading of that piece of the form."
+    },
+    {
+      "page": "^legal/AgreementScreen$",
+      "what": "^(360|30) \"(الأيام الفعلية على|أشهر من يوماً على)\"$|^2026-01-01 \"يبدأ\" stands under another name: \"منذ\"$|^(اسم الاتفاق|العملة|النسبة السنوية \\(%\\))$|^\"(مع( Cedarline Holding Company K\\.S\\.C\\.C\\.)?|مسح|دور هذا الكيان .*|يبدأ .*|ينتهي|حساب الأيام .*|الأيام الفعلية على 36[05]|أشهر من 30 يوماً على 360|اسم الاتفاق|العملة|أصل القرض|النسبة السنوية \\(%\\)|ما يشمله)\" \\((button|text|number|long text)\\)$",
+      "after": "^تصحيح الشروط$",
+      "why": "Correct the terms of a loan (agreement 1) opens the same form: name, with whom, role, first and last day, currency, principal, yearly rate, count of days, what it covers. Opened by hand; the walk went through this form on agreement 2 and had stopped on agreement 1."
     }
   ],
   "renamed": [

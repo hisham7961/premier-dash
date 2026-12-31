@@ -168,7 +168,8 @@ class UnreadBlock extends ViewBlock {
 
 class TileOf {
   TileOf(Json raw)
-    : title = _title(raw),
+    : key = _wordOf(raw['key']) ?? '',
+      title = _title(raw),
       value = _figure(raw['value']),
       before = figureOf(raw['before']),
       change = figureOf(raw['change']),
@@ -180,6 +181,7 @@ class TileOf {
       link = _wordOf(raw['link']),
       says = Told.from(raw['says']);
 
+  final String key;
   final Told title;
   final Metric value;
   final Metric? before;

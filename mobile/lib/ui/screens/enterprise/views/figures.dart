@@ -172,6 +172,9 @@ const carries = {
 /// How grave a finding is, in the words the guardians have for it.
 const _grave = {'critical': 'act', 'high': 'act', 'medium': 'watch'};
 
+/// The shape of a tone, for where its colour is that of the ground.
+IconData? signOf(String? tone) => _tones[tone]?.$1;
+
 Signal signalOf(String? tone) => _tones[tone]?.$2 ?? Signal.none;
 Signal signalOfGravity(String severity) => signalOf(_grave[severity]);
 

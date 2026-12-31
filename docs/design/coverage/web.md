@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 56 | 22 | 36 | 4 |
-| Filters and searches | 140 | 27 | 100 | 0 |
+| Filters and searches | 141 | 27 | 101 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 247 | 130 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1731 | 1336 | 2022 | 5 |
+| Parts | 1731 | 1349 | 2026 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3512 | 2146 | 3832 | 42 |
+| All | 3513 | 2159 | 3837 | 42 |
 
 13 that the release before had and this one has not.
 
@@ -43,9 +43,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Legal and compliance (`legal`) | 579 | 278 | 889 | 852 |
 | Strategy (`strategy`) | 77 | 137 | 282 | 402 |
 | AI workforce and virtual office (`workforce`) | 72 | 111 | 285 | 305 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 212 | 260 |
+| Enterprise center (V7) (`enterprise`) | 229 | 72 | 225 | 264 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
-| Between the centers (`shared`) | 460 | 4 | 1003 | 1468 |
+| Between the centers (`shared`) | 461 | 4 | 1003 | 1469 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -1278,7 +1278,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (460 lines, 0 surfaces within them)
+## Between the centers (461 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1716,6 +1716,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `filter:BriefingsPage` | filter | pages/strategy/office/BriefingsPage.vue, on 2 pages |  |
 | rs·kj | `form:OfficePage` | form | pages/strategy/office/OfficePage.vue, on 2 pages |  |
 | rs··j | `filter:InitiativesPage` | filter | pages/strategy/plans/InitiativesPage.vue, on 2 pages |  |
+| ····· | `filter:ComparisonsPage` | filter | pages/strategy/rivals/ComparisonsPage.vue, on 2 pages |  |
 | rs·kj | `form:AskPage` | form | pages/workforce/chief/AskPage.vue, on 3 pages |  |
 | rs·kj | `filter:ProjectsPage` | filter | pages/workforce/chief/ProjectsPage.vue, on 3 pages |  |
 | rs·kj | `filter:ApprovalsPage` | filter | pages/workforce/gov/ApprovalsPage.vue, on 3 pages |  |

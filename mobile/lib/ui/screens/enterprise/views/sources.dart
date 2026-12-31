@@ -8,6 +8,7 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
+import '../../../../models/papers.dart' show amidLine;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show nameOf;
 import '../../../widgets/primitives.dart';
@@ -72,7 +73,10 @@ StateChip answerChip(Strings strings, String state) => StateChip(
 /// Whether everything is there, up to when, and what is not. Behind it every source, what the answer does not know,
 /// whose it leaves out and how it was worked out.
 class CoverageLine extends StatelessWidget {
-  const CoverageLine(this.told, {super.key});
+  const CoverageLine(this.told, {super.key, this.isAsked = true});
+
+  /// Off where no piece over it says what the page answers.
+  final bool isAsked;
 
   final ViewAnswer told;
 
@@ -110,28 +114,30 @@ class CoverageLine extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 2,
+            spacing: 4,
             children: [
-              if (there > 0)
-                ProseText(strings.plural('enterprise.ground.restsOn', there), style: small),
-              if (told.asOf case final at?)
-                ProseText(
-                  groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
-                  style: small,
-                ),
-              if (weak > 0)
-                Row(
-                  spacing: 6,
-                  children: [
-                    const ToneMark('watch'),
-                    Expanded(
-                      child: ProseText(
-                        strings.plural('enterprise.ground.toKnow', weak),
-                        style: small,
-                      ),
+              if (!isAsked)
+                if (told.view.about?.of(strings) case final about?) ProseText(about, style: small),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
+                children: [
+                  if (weak > 0) const ToneMark('watch'),
+                  Expanded(
+                    child: ProseText(
+                      [
+                            if (there > 0) strings.plural('enterprise.ground.restsOn', there),
+                            if (told.asOf case final at?)
+                              groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
+                            if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
+                          ].indexed
+                          .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                          .join(strings.isArabic ? '، ' : ', '),
+                      style: small,
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

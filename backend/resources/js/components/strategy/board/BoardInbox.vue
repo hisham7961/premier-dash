@@ -23,7 +23,7 @@ import UiField from '../../UiField.vue';
 import UiIcon from '../../UiIcon.vue';
 import UiSelect from '../../UiSelect.vue';
 import { AT_ONCE, behindTheDoor, decisionAt } from '../../../lib/strategy/board.js';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -106,13 +106,14 @@ const factsOf = (row) => [
 
 <template>
   <div class="inbox">
-    <Gripping v-if="meta?.counts && Object.values(meta.counts.by_severity).some((count) => count > 0)" form="step" :rows="[250]" beside-first>
+    <Gripping v-if="meta?.counts && Object.values(meta.counts.by_severity).some((count) => count > 0)" form="step" :rows="[176, 120]" beside-first>
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word('byGravity')" :wide="8" :grips="first ? grips : {}"><GravityField :counts="meta.counts.by_severity" :model-value="filters.severity || null" @update:model-value="set({ severity: $event ?? '' })" /></Tile>
       </template>
       <template v-if="first" #beside="{ grips }">
-        <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :more="meta.counts.overdue > 0 ? tn('strategy.board.inbox.overdue', meta.counts.overdue) : ''" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
+        <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
       </template>
+      <Tile v-if="first && meta.counts.overdue > 0" :title="word('late')" hue="coral" :wide="12"><p class="late num" :aria-label="tn('strategy.board.inbox.overdue', meta.counts.overdue)">{{ formatNumber(meta.counts.overdue, { locale }) }}</p></Tile>
     </Gripping>
     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
     <CenterRegister opening="line" :label="word('title')" :list="list" :per-page="[10, 25, 50]" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)">
@@ -159,6 +160,7 @@ const factsOf = (row) => [
 
 <style scoped>
 .inbox { display: grid; gap: var(--space-2); min-width: 0; }
+.late { margin: auto 0 0; font-size: var(--figure-large); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .matters { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
 .matters button[data-row] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); inline-size: 100%; min-block-size: 60px; padding: var(--space-3) var(--table-inset); border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .matters button[data-row]:hover, .matters button[aria-expanded='true'] { background: var(--control); }

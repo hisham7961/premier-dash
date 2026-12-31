@@ -89,7 +89,9 @@ const NAMES = { tower: 'office.pages.tower', briefings: 'office.pages.briefings'
 
 <template>
   <StrategyPage :title="t('strategy.cso.pages.workspace')" :subtitle="word('subtitle')">
-    <template #actions><OpenableLink class="way" to="/strategy/officer">{{ word('officer') }}</OpenableLink></template>
+    <template #ways>
+      <OpenableLink class="way" to="/strategy/officer">{{ word('officer') }}</OpenableLink>
+    </template>
     <ResourceState :resource="read" :rows="8">
       <div v-if="place" class="columns" :class="{ 'is-one': !hasBefore }">
         <div class="main">

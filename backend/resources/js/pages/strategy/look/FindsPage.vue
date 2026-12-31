@@ -116,8 +116,10 @@ async function matchAgain() {
 
 <template>
   <StrategyPage :title="t('strategy.look.pages.finds')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/exclusions">{{ t('strategy.look.pages.exclusions') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="auth.can('strategy.evaluate_sources')" :loading="busy" @click="matchAgain">{{ word('matchAgain') }}</UiButton>
     </template>
     <RefusalNote :reasons="refusals" />
