@@ -7,6 +7,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -281,31 +282,38 @@ void main() {
       await open(tester);
 
       expect(find.textContaining('Added for you'), findsNothing);
-      await tester.tap(find.byTooltip('Selling price: one step more'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Selling price'));
       await tester.pumpAndSettle();
 
-      // It is said beside the name of the lever that was added, and beside no other.
       expect(find.textContaining('Added for you'), findsOneWidget);
-      expect(find.text('Sales volume  Added for you'), findsOneWidget);
       expect(find.textContaining('is itself an assumption'), findsOneWidget);
+      // Both are in the scenario: the one chosen and the one added.
+      for (final lever in ['Selling price', 'Sales volume']) {
+        expect(
+          tester.widget<FilterChip>(find.widgetWithText(FilterChip, lever)).selected,
+          isTrue,
+          reason: lever,
+        );
+      }
+      expect(client.posted, isEmpty);
     });
 
     testWidgets('sends both assumptions and shows measured beside supposed', (tester) async {
       await start();
       await open(tester);
 
-      expect(client.posted, isEmpty);
-      await tester.tap(find.byTooltip('Selling price: one step more'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Selling price'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Run the scenario'));
       await tester.pumpAndSettle();
 
-      // A lever that is let go of is the question, asked once.
       expect(client.posted, hasLength(1));
       final sent = (client.posted.single['assumptions'] as List).cast<Map<String, dynamic>>();
       expect(sent.map((a) => a['lever']), containsAll(['selling_price', 'sales_volume']));
       // Nought is what was said, and it was said rather than assumed.
       expect(sent.firstWhere((a) => a['lever'] == 'sales_volume')['change_percent'], '0');
 
-      expect(sent.firstWhere((a) => a['lever'] == 'selling_price')['change_percent'], '2');
+      expect(sent.firstWhere((a) => a['lever'] == 'selling_price')['change_percent'], '0');
 
       expect(find.text('Every line'), findsOneWidget);
       expect(find.text('Baseline'), findsWidgets);
@@ -315,25 +323,60 @@ void main() {
       expect(find.textContaining('supposed, not recorded'), findsOneWidget);
     });
 
-    testWidgets('a lever put back leaves no answer behind and asks nothing', (tester) async {
+    testWidgets('moving a lever asks nothing, and each of its nine places can be asked about', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await start();
       await open(tester);
+      final run = find.widgetWithText(TextButton, 'Run the scenario');
+      expect(tester.widget<TextButton>(run).onPressed, isNull, reason: 'nothing is assumed yet');
 
-      await tester.tap(find.byTooltip('Purchase cost: one step more'));
-      await tester.pumpAndSettle();
+      Future<void> press(Finder what) async {
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      for (var i = 0; i < 4; i++) {
+        await press(find.byTooltip('Purchase cost: one step less'));
+      }
+      expect(client.posted, isEmpty, reason: 'a lever on its way is no question');
+
+      for (final percent in ['-20', '-10', '-5', '-2', '0', '2', '5', '10', '20']) {
+        await press(run);
+        expect(client.posted.last['assumptions'], [
+          {'lever': 'purchase_cost', 'change_percent': percent},
+        ]);
+        if (percent != '20') await press(find.byTooltip('Purchase cost: one step more'));
+      }
+      expect(client.posted, hasLength(9));
+
+      // The same is asked again as often as it is wanted.
       expect(find.text('Every line'), findsOneWidget);
+      await press(run);
+      expect(client.posted, hasLength(10));
+      expect(client.posted.last, client.posted[8]);
 
-      await tester.tap(find.byTooltip('Purchase cost: one step less'));
+      // A lever that is moved takes the answer with it, by somebody who hears the page as well.
+      final slider = find.semantics.byValue(RegExp('^Purchase cost'));
+      tester.semantics.performAction(slider, SemanticsAction.decrease);
       await tester.pumpAndSettle();
       expect(find.text('Every line'), findsNothing);
-      expect(client.posted, hasLength(1));
+      expect(client.posted, hasLength(10));
+
+      // Taken out, it is not assumed at nought: there is nothing left to ask.
+      await press(find.widgetWithText(FilterChip, 'Purchase cost'));
+      expect(tester.widget<TextButton>(run).onPressed, isNull);
+      semantics.dispose();
     });
 
     testWidgets('the cash card refuses to look dated', (tester) async {
       await start();
       await open(tester);
 
-      await tester.tap(find.byTooltip('Purchase cost: one step more'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Purchase cost'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Run the scenario'));
       await tester.pumpAndSettle();
 
       expect(find.text('Effect on cash'), findsOneWidget);

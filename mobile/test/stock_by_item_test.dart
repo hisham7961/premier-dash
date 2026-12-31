@@ -37,7 +37,7 @@ import 'package:premier_dashboard/models/metric_registry.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/models/stock_items.dart';
 import 'package:premier_dashboard/state/app_state.dart';
-import 'package:premier_dashboard/ui/kit/rows.dart' show EntryRow;
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow, Shape;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/widgets/inventory/places.dart';
@@ -203,6 +203,19 @@ class _Client extends http.BaseClient {
       .map((uri) => uri.queryParameters)
       .toList();
 
+  /// The questions for the rows of a list. What stands over them is asked for one row at a time.
+  List<Map<String, String>> rowsAsked(String path) => [
+    for (final one in queriesFor(path))
+      if (one['per_page'] != '1') one,
+  ];
+
+  /// Whether what stands over the rows is refused, and which warehouses there are.
+  bool breaksAtTheHead = false;
+  List<Map<String, Object>> warehouses = const [
+    {'id': 11, 'name': 'Main Warehouse', 'code': 'WH1', 'company_id': 1},
+    {'id': 35, 'name': 'Jebel Ali DC', 'code': 'WH2', 'company_id': 2},
+  ];
+
   static const _me = {
     'user': {
       'id': 1,
@@ -222,6 +235,9 @@ class _Client extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
+    if (breaksAtTheHead && request.url.queryParameters['per_page'] == '1') {
+      return http.StreamedResponse(Stream.value(utf8.encode('{}')), 500);
+    }
 
     return switch (path) {
       '/auth/me' => _json(_me, request),
@@ -229,10 +245,7 @@ class _Client extends http.BaseClient {
       '/analytics/metrics' => _json(_registry, request),
       // Two warehouses, so the picker appears; the point of these tests is the rows.
       '/inventory/warehouses' => _json({
-        'data': [
-          {'id': 11, 'name': 'Main Warehouse', 'code': 'WH1', 'company_id': 1},
-          {'id': 35, 'name': 'Jebel Ali DC', 'code': 'WH2', 'company_id': 2},
-        ],
+        'data': warehouses,
         'meta': <String, dynamic>{},
       }, request),
       _ => _json({'data': <dynamic>[], 'meta': <String, dynamic>{}}, request),
@@ -557,11 +570,16 @@ void main() {
       });
       await open(tester);
 
-      // The rows are asked for once; what else is asked is one count for each shelf over them.
-      final query = client
-          .queriesFor('/inventory/by-item')
-          .where((asked) => asked['per_page'] == '25')
-          .single;
+      // The rows are asked for once; what else is asked is one count for each shelf over them, and nothing beside.
+      final asked = client.queriesFor('/inventory/by-item');
+      final query = asked.where((one) => one['per_page'] == '25').single;
+      final shelves = asked.where((one) => one != query).toList();
+      expect(
+        [for (final one in shelves) one['warehouse_id']],
+        unorderedEquals(['11', '35']),
+      );
+      expect(shelves.every((one) => one['per_page'] == '1' && one['page'] == '1'), isTrue);
+      expect(client.queriesFor('/inventory/lots'), hasLength(1));
       expect(query['sort'], 'quantity');
       expect(query['direction'], 'desc');
       // The server filters the SUM rather than each quant, which is why the screen sends this
@@ -578,6 +596,51 @@ void main() {
       expect(find.text('On hand'), findsWidgets);
       expect(find.text('1,732 free to use'), findsOneWidget);
       expect(find.textContaining('Places: 2'), findsOneWidget);
+    });
+
+    testWidgets('what stands over the rows says that it did not come, and can be asked again', (
+      tester,
+    ) async {
+      await start({
+        'data': [
+          _item(
+            onHand: '40',
+            places: [_place(id: 35, name: 'Jebel Ali DC', onHand: '40')],
+          ),
+        ],
+        'meta': _meta(),
+      });
+      client.breaksAtTheHead = true;
+      await open(tester);
+
+      // The rows stand all the same, and so does each shelf by its name.
+      expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
+      expect(find.text('Main Warehouse'), findsOneWidget);
+      expect(find.text('Something went wrong'), findsOneWidget);
+
+      client
+        ..breaksAtTheHead = false
+        ..asked.clear();
+      await press(tester, 'Try again');
+      expect(find.text('Something went wrong'), findsNothing);
+      expect(client.rowsAsked('/inventory/by-item'), isEmpty, reason: 'the rows are here');
+      expect(client.queriesFor('/inventory/by-item'), hasLength(2));
+      expect(client.queriesFor('/inventory/lots'), hasLength(1));
+    });
+
+    testWidgets('a house without a warehouse is told of none, and nothing waits for one', (
+      tester,
+    ) async {
+      await start({
+        'data': [_item(onHand: '40', places: const [])],
+        'meta': _meta(),
+      });
+      client.warehouses = const [];
+      await open(tester);
+
+      expect(find.byType(StockItemRow), findsOneWidget);
+      expect(find.text('Items in each warehouse'), findsNothing);
+      expect(find.byType(Shape), findsNothing);
     });
 
     testWidgets('the row says which company the figures belong to', (tester) async {
@@ -625,12 +688,12 @@ void main() {
       // could say one company while the list went on showing every company's shelves. With
       // the label on each row that would read as the label contradicting the filter.
       // `companies[]`, repeated, which is the shape `ResolveCompanyContext` reads.
-      expect(client.queriesFor('/inventory/by-item').last['companies[]'], '2');
+      expect(client.rowsAsked('/inventory/by-item').last['companies[]'], '2');
 
       // The period is deliberately NOT sent: a stock position is a snapshot of what is on the
       // shelf now and has no period, and sending a range would invite the reader to think it
       // answered to one.
-      expect(client.queriesFor('/inventory/by-item').last.containsKey('range'), isFalse);
+      expect(client.rowsAsked('/inventory/by-item').last.containsKey('range'), isFalse);
     });
 
     testWidgets('one company in view gets no label on every row', (tester) async {
@@ -860,16 +923,16 @@ void main() {
 
       // Each warehouse is a shelf that is pressed, and the three views stand beside each other over them.
       await press(tester, 'Jebel Ali DC');
-      expect(client.queriesFor('/inventory/by-item').last['warehouse_id'], '35');
+      expect(client.rowsAsked('/inventory/by-item').last['warehouse_id'], '35');
 
       // Both stock views honour it, so moving between them carries the reader's question.
       await press(tester, 'By location');
-      expect(client.queriesFor('/inventory/balances').last['warehouse_id'], '35');
+      expect(client.rowsAsked('/inventory/balances').last['warehouse_id'], '35');
 
       // A batch's expiry belongs to the batch and not to the shelf it stands on, and
       // `/inventory/lots` has no warehouse to filter by.
       await press(tester, 'Batches');
-      expect(client.queriesFor('/inventory/lots').last.containsKey('warehouse_id'), isFalse);
+      expect(client.rowsAsked('/inventory/lots').last.containsKey('warehouse_id'), isFalse);
     });
   });
 

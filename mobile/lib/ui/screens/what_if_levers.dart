@@ -1,5 +1,5 @@
 /// The levers of the what-if page: each a track with nought in its middle, moved by the finger or a step at a time by the
-/// buttons at its ends. Letting go is the question; there is no second press that asks it.
+/// buttons at its ends. Its name takes it into the scenario and out of it, for one that is held at nought is asked about too.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +8,7 @@ import '../../l10n/strings.dart';
 import '../../models/what_if.dart';
 import '../kit/kit.dart';
 
-/// The places a lever can stand at, in per cent, evenly spaced under the thumb. Any other figure is typed on the web.
+/// The places a lever can stand at, in per cent, evenly spaced under the thumb.
 const leverSteps = [-20, -10, -5, -2, 0, 2, 5, 10, 20];
 const _rest = 4;
 
@@ -27,21 +27,23 @@ class LeverPanel extends StatelessWidget {
   const LeverPanel({
     super.key,
     required this.catalogue,
-    required this.moved,
+    required this.assumed,
     required this.addedForYou,
-    required this.onMove,
+    required this.onAssume,
     required this.onReset,
     this.grip,
   });
 
   final LeverCatalogue catalogue;
 
-  /// Lever to change in per cent. One that is not in it stands at nought.
-  final Map<String, int> moved;
+  /// Lever to change in per cent, for those that are in the scenario.
+  final Map<String, int> assumed;
 
   /// The lever that is assumed at nought because another cannot travel without it.
   final String? addedForYou;
-  final void Function(String lever, int percent) onMove;
+
+  /// Null takes the lever out of the scenario.
+  final void Function(String lever, int? percent) onAssume;
   final VoidCallback? onReset;
   final Cuts? grip;
 
@@ -62,9 +64,9 @@ class LeverPanel extends StatelessWidget {
                 key: ValueKey(lever.id),
                 name: lever.labelText(strings.isArabic),
                 touches: lever.touchesText(strings.isArabic),
-                percent: moved[lever.id] ?? 0,
+                percent: addedForYou == lever.id ? 0 : assumed[lever.id],
                 isAdded: addedForYou == lever.id,
-                onMove: (percent) => onMove(lever.id, percent),
+                onAssume: (percent) => onAssume(lever.id, percent),
               ),
             // Nought is an assumption as well, and this one was made for the reader. It stands under all of them, so that no
             // lever moves away while another is moved.
@@ -105,32 +107,34 @@ class _Lever extends StatefulWidget {
     required this.touches,
     required this.percent,
     required this.isAdded,
-    required this.onMove,
+    required this.onAssume,
   });
 
   final String name;
 
-  /// Which lines of the books it moves, said once it is moved.
+  /// Which lines of the books it moves, said once it is in the scenario.
   final String? touches;
-  final int percent;
+
+  /// Null where it is not in the scenario.
+  final int? percent;
 
   /// It is assumed at nought although nobody asked for it.
   final bool isAdded;
-  final void Function(int) onMove;
+  final void Function(int?) onAssume;
 
   @override
   State<_Lever> createState() => _LeverState();
 }
 
 class _LeverState extends State<_Lever> {
-  /// Where the finger holds it. Nothing is asked before it lets go.
+  /// Where the finger holds it, until it lets go.
   int? _held;
 
-  int get _at => _held ?? leverSteps.indexOf(widget.percent);
+  int get _at => _held ?? leverSteps.indexOf(widget.percent ?? 0);
 
   void _letGo(int at) {
     setState(() => _held = null);
-    if (leverSteps[at] != widget.percent) widget.onMove(leverSteps[at]);
+    if (leverSteps[at] != (widget.percent ?? 0)) widget.onAssume(leverSteps[at]);
   }
 
   @override
@@ -138,6 +142,7 @@ class _LeverState extends State<_Lever> {
     final strings = Strings.of(context);
     final shades = context.shades;
     final percent = leverSteps[_at];
+    final isIn = widget.percent != null || _held != null;
 
     Widget step(IconData sign, String says, int by) => IconButton(
       tooltip: strings(says, {'name': widget.name}),
@@ -158,29 +163,32 @@ class _LeverState extends State<_Lever> {
           Row(
             children: [
               Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    text: widget.name,
-                    style: context.type.titleSmall,
-                    children: [
-                      if (widget.isAdded || (percent != 0 && widget.touches != null))
-                        TextSpan(
-                          text:
-                              '  ${widget.isAdded ? strings('whatIf.addedForYou') : widget.touches}',
-                          style: context.type.bodySmall?.copyWith(color: shades.text2),
-                        ),
-                    ],
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Choice(
+                    widget.name,
+                    isOn: isIn,
+                    onChange: (now) => widget.onAssume(now ? 0 : null),
                   ),
                 ),
               ),
-              Text(
-                percentSaid(percent),
-                style: percent == 0
-                    ? context.type.titleSmall?.copyWith(color: shades.text3)
-                    : FigureSize.row.style(context),
-              ),
+              if (isIn)
+                Text(
+                  percentSaid(percent),
+                  style: percent == 0
+                      ? context.type.titleSmall?.copyWith(color: shades.text2)
+                      : FigureSize.row.style(context),
+                ),
             ],
           ),
+          if (isIn && (widget.isAdded || widget.touches != null))
+            Text(
+              [
+                if (widget.isAdded) strings('whatIf.addedForYou'),
+                ?widget.touches,
+              ].join(strings.isArabic ? '، ' : ', '),
+              style: context.type.bodySmall?.copyWith(color: shades.text2),
+            ),
           Row(
             children: [
               step(Signs.remove, 'whatIf.less', -1),
