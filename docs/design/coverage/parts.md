@@ -637,7 +637,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:WorkOn` | part | screens/legal/work_pieces.dart, on 5 pages |  |
 | ····· | `phonepart:WorkHeld` | part | screens/legal/work_pieces.dart, on 10 pages |  |
 
-## Strategy (158 lines, 0 surfaces within them)
+## Strategy (159 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -735,6 +735,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:LinesOverTime` | part | screens/strategy/office/office_parts.dart, on 4 pages |  |
 | rs··j | `phonepart:NotKnownNote` | part | screens/strategy/office/office_parts.dart, on 4 pages |  |
 | rs··j | `phonepart:WriteBrief` | part | screens/strategy/office/write_brief.dart, on 4 pages |  |
+| ····· | `phonepart:AskedBeside` | part | screens/strategy/parts/asked_beside.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ScatterField` | part | screens/strategy/parts/charts.dart, on 6 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:Rose` | part | screens/strategy/parts/charts.dart, on 18 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:MarkField` | part | screens/strategy/parts/charts.dart, on 36 pages, not reached: no press led to it |  |
