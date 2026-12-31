@@ -230,7 +230,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 246 surfaces within them)
+## Legal and compliance (206 lines, 245 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -387,7 +387,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:InboxScreen` | screen | screens/legal/inbox_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@inbox_screen`, `phonesheet:Recurring._add` | sheet | in it | |
 | | `phonepart:FigureBeside`*, `phonepart:NarrowedTo`* | part | in it | |
-| ····j | `phone:IndustriesScreen` | screen | screens/legal/industries_screen.dart | empty, waiting |
+| r···· | `phone:IndustriesScreen` | screen | screens/legal/industries_screen.dart | empty, waiting |
 | | `phonepart:DatedRecord` | part | in it | |
 | r···j | `phone:IndustryCoverageScreen` | screen | screens/legal/industry_coverage_screen.dart | empty |
 | r···j | `phone:JurisdictionScreen` | screen | screens/legal/jurisdiction_screen.dart | empty, waiting |
@@ -471,8 +471,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused, waiting |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.side.title` | sheet | in it | |
 | | `phonepart:Roads`* | part | in it | |
-| ····j | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
-| | `phonepart:Pick` | part | in it | |
+| r···j | `phone:TextScreen` | screen | screens/legal/source_pieces.dart | loading, error, forbidden, offline, old, empty |
 | r···j | `phone:legal/SourceScreen` | screen | screens/legal/source_screen.dart | empty, refused, waiting |
 | | `phonepart:FoundSource`*, `phonepart:SourceTexts`* | part | in it | |
 | r···j | `phone:legal/SourcesScreen` | screen | screens/legal/sources_screen.dart | empty, waiting |
