@@ -319,6 +319,14 @@
     "seen": {
       "by": "ms0",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:group_forms._ask": "Changing, stepping on, tying and untying each ask on the kit's sheet with the act as its title; read in the source",
+      "phonesheet:RecordSheet._chosen": {
+        "words": "The companies of the choice, a switch each and all on from the start; opened with two companies",
+        "looked": "ms0, by pressing Keep this choice on the page of several companies, Arabic light and English dark"
+      },
+      "phonesheet:write.orderTitle": "How uses of capital are weighed: currency and what there is first, then what each criterion counts; read in the source"
     }
   },
   "phone:strategy/board/DecisionScreen": {
