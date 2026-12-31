@@ -37,9 +37,9 @@ const hasLine = computed(() => props.periods.some(({ line }) => line !== null));
 <template>
   <div class="periods" role="group" :aria-label="label">
     <p v-if="read" class="periods__read"><strong>{{ read.whole }}</strong><span v-for="line in saysOf(read)" :key="line">{{ line }}</span></p>
-    <ul ref="host" dir="ltr" :style="{ blockSize: `${height}px` }" @pointerleave="near = null">
-      <li v-for="one in periods" :key="one.key" @pointerenter="near = one.key">
-        <button type="button" :aria-label="[one.whole, ...saysOf(one)].join('. ')" :aria-pressed="read?.key === one.key" @focus="near = one.key" @blur="near = null" @click="near = one.key">
+    <ul ref="host" dir="ltr" :style="{ blockSize: `${height}px` }">
+      <li v-for="one in periods" :key="one.key">
+        <button type="button" :aria-label="[one.whole, ...saysOf(one)].join('. ')" :aria-pressed="read?.key === one.key" @pointerenter="near = one.key" @pointerleave="near = null" @focus="near = one.key" @blur="near = null" @click="near = one.key">
           <span v-if="one.value === null || share(one.value) > 0" class="periods__column" :style="{ blockSize: one.value === null ? '14px' : `${share(one.value)}%` }"><Stretch :look="one.value === null ? 'unknown' : one.look" :hue="hue" :round="one.value === null ? 4 : 8" /></span>
           <i v-if="one.line !== null" class="periods__line" :style="{ insetBlockEnd: `${share(one.line)}%` }" />
         </button>
@@ -60,7 +60,7 @@ const hasLine = computed(() => props.periods.some(({ line }) => line !== null));
 .periods button { position: relative; display: flex; align-items: end; justify-content: center; inline-size: 100%; block-size: 100%; padding: 0; background: none; border: 0; border-block-end: 1px solid var(--border); cursor: pointer; }
 .periods__column { display: block; inline-size: 100%; max-inline-size: 96px; }
 .periods__column > * { block-size: 100%; }
-.periods__line { position: absolute; inset-inline: 0; block-size: 3px; max-inline-size: 104px; margin-inline: auto; border-radius: 2px; background: var(--text); }
+.periods__line { position: absolute; inset-inline: 0; block-size: 3px; max-inline-size: 104px; margin-inline: auto; border-radius: var(--corner-mark); background: var(--text); }
 .periods button[aria-pressed='true'] { background: linear-gradient(to top, var(--up), transparent); }
 .periods ol { font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .periods ol li { display: flex; justify-content: center; white-space: nowrap; }
@@ -69,5 +69,5 @@ const hasLine = computed(() => props.periods.some(({ line }) => line !== null));
 .periods__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .periods__key i { display: block; inline-size: 18px; block-size: 12px; }
 .periods__key i > * { block-size: 100%; }
-.periods__key .is-line { block-size: 3px; border-radius: 2px; background: var(--text); }
+.periods__key .is-line { block-size: 3px; border-radius: var(--corner-mark); background: var(--text); }
 </style>

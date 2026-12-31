@@ -62,10 +62,10 @@ const marks = computed(() => {
 .years__name { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .years .years__says { margin-block-start: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .years__amount { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-tight); text-align: end; }
-.years__line { position: relative; grid-column: 1 / -1; background: var(--up); border-radius: 6px; }
-.years__line > span { display: flex; gap: 2px; block-size: 20px; }
+.years__line { position: relative; grid-column: 1 / -1; background: var(--up); border-radius: var(--corner-mark); }
+.years__line > span { display: flex; gap: var(--space-1); block-size: 20px; }
 .years__now { position: absolute; z-index: 1; inset-block: calc(-1 * var(--space-1)); inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
-.years__days { position: relative; block-size: 20px; margin-block-start: var(--space-3); font-size: var(--type-0); line-height: 20px; color: var(--text-2); }
+.years__days { position: relative; block-size: 20px; margin-block-start: var(--space-3); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
 .years__days > * { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .years__days strong { color: var(--text); }
 .years__days .is-first { transform: none; }

@@ -31,7 +31,7 @@ test('what shows an item is told by its kind and its number', () => {
     assert.deepEqual(['change 12', 'Release  v2.0', 'run:8', 'feature monthly reports', 'somebody said so', 'change'].map(shownBy), ['change:12', 'release:v2.0', 'run:8', 'feature:monthly reports', null, null]);
 });
 
-test('a plan that holds says how far its project is, one that waits stands beside it, and each is read as it was written', async () => {
+test('plans that wait, hold and held stand apart, and one that holds says how far it is', async () => {
     const page = await open('plans', { [plans]: { data: [plan(1, { ...waiting, progress: null }), plan(2), plan(3, { state: word('replaced', 'Replaced by a later one'), progress: null, version: 2 })], meta: planMeta } });
     says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Version 2', 'Open the software work');
     page.close();

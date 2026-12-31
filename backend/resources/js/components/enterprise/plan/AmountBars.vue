@@ -35,6 +35,6 @@ const drawn = computed(() => props.amounts.map((one) => {
 .amounts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-1) var(--space-4); }
 .amounts__name { font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
 .amounts__figure { font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-tight); text-align: end; }
-.amounts__bar { grid-column: 1 / -1; block-size: 26px; border-radius: 6px; }
+.amounts__bar { grid-column: 1 / -1; block-size: 26px; border-radius: var(--corner-mark); }
 .amounts__bar > * { block-size: 100%; }
 </style>
