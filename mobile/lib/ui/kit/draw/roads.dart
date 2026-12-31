@@ -133,19 +133,20 @@ class _RoadsState extends State<Roads> {
           columnWidths: {0: FlexColumnWidth(first)},
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
-            if (isOver) TableRow(
-              children: [
-                const SizedBox.shrink(),
-                for (final (name, _) in widget.threads)
-                  TableCell(
-                    verticalAlignment: TableCellVerticalAlignment.bottom,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: Space.two),
-                      child: Text(name, style: small, textAlign: TextAlign.center),
+            if (isOver)
+              TableRow(
+                children: [
+                  const SizedBox.shrink(),
+                  for (final (name, _) in widget.threads)
+                    TableCell(
+                      verticalAlignment: TableCellVerticalAlignment.bottom,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: Space.two),
+                        child: Text(name, style: small, textAlign: TextAlign.center),
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
             for (final (stage, (name, lies)) in widget.stages.indexed)
               TableRow(children: _stage(context, stage, name, lies)),
           ],
@@ -155,7 +156,9 @@ class _RoadsState extends State<Roads> {
   }
 
   List<Widget> _stage(BuildContext context, int stage, String name, RoadStage lies) {
-    final each = [for (var thread = 0; thread < widget.threads.length; thread++) _at(thread, stage)];
+    final each = [
+      for (var thread = 0; thread < widget.threads.length; thread++) _at(thread, stage),
+    ];
     final count = each.fold(0, (sum, beads) => sum + beads.length);
     final rows = each.fold(1, (most, beads) => math.max(most, _Stretch.rowsOf(beads.length)));
 
@@ -196,7 +199,11 @@ class _RoadsState extends State<Roads> {
                 onTapDown: beads.isEmpty
                     ? null
                     : (touch) {
-                        final to = _Stretch.nearest(touch.localPosition, beads.length, room.biggest);
+                        final to = _Stretch.nearest(
+                          touch.localPosition,
+                          beads.length,
+                          room.biggest,
+                        );
                         Feel.choose();
                         setState(() => _near = beads[to]);
                       },
@@ -337,10 +344,14 @@ class _Stretch extends Painted {
       }
       canvas.drawCircle(place, round + 1.5, Paint()..color = shades.tile);
       if (lies == RoadStage.off) {
-        notYet(canvas, RRect.fromRectAndRadius(
-          Rect.fromCircle(center: place, radius: round),
-          Radius.circular(round),
-        ), color: hue.hue);
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(
+            Rect.fromCircle(center: place, radius: round),
+            Radius.circular(round),
+          ),
+          color: hue.hue,
+        );
       } else if (isRing) {
         canvas.drawCircle(
           place,

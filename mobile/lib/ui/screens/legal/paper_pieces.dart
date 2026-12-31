@@ -505,6 +505,19 @@ Future<void> shareKept(BuildContext context, Future<File> Function() make, [Stri
 
 // ─── What a page is drawn with ───
 
+/// The name that stands on the line a part was opened from, so that the part does not say it again.
+class NamedAbove extends InheritedWidget {
+  const NamedAbove(this.name, {super.key, required super.child});
+
+  final String name;
+
+  static bool says(BuildContext context, String title) =>
+      context.dependOnInheritedWidgetOfExactType<NamedAbove>()?.name == title;
+
+  @override
+  bool updateShouldNotify(NamedAbove old) => old.name != name;
+}
+
 /// A part of a record under its own name: what belongs together in one card.
 class Panel extends StatelessWidget {
   const Panel({
@@ -533,28 +546,30 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isNamed = NamedAbove.says(context, title);
 
     return Tile(
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 3,
-              children: [
-                Headline(title),
-                if (note case final words?) ProseText(words, style: theme.textTheme.bodySmall),
-              ],
+          if (!isNamed || note != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(18, isNamed ? 0 : 16, 18, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 3,
+                children: [
+                  if (!isNamed) Headline(title),
+                  if (note case final words?) ProseText(words, style: theme.textTheme.bodySmall),
+                ],
+              ),
             ),
-          ),
           if (most case final few?)
             FewRows(rows, most: few)
           else
             for (final (at, row) in rows.indexed) ...[
-              at == 0 ? const RowLine() : const SizedBox(height: Space.one),
+              at == 0 && !isNamed ? const RowLine() : const SizedBox(height: Space.one),
               row,
             ],
           if (foot case final last?) ...[

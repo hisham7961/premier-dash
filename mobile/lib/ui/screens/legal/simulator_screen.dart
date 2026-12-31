@@ -49,12 +49,8 @@ class _SimulatorScreenState extends State<SimulatorScreen> {
         AsyncSection<(List<Json>, Json)>(
           load: () => bothOf(scenarios.all(), scenarios.kinds()),
           rows: 4,
-          builder: (context, read) => _Scenarios(
-            read.$1,
-            catalogue: read.$2,
-            auth: widget.auth,
-            filters: widget.filters,
-          ),
+          builder: (context, read) =>
+              _Scenarios(read.$1, catalogue: read.$2, auth: widget.auth, filters: widget.filters),
         ),
       ],
     );
@@ -223,10 +219,8 @@ class _ScenariosState extends State<_Scenarios> with Acts {
               name: strings('legal.scenario.openWhatIf'),
               about: strings('legal.scenario.financeOnly').replaceFirst(RegExp(r':$'), ''),
               goesOn: true,
-              onTap: () => openPage<void>(
-                context,
-                WhatIfScreen(auth: widget.auth, filters: widget.filters),
-              ),
+              onTap: () =>
+                  openPage<void>(context, WhatIfScreen(auth: widget.auth, filters: widget.filters)),
             ),
           ),
       ],
@@ -280,19 +274,20 @@ class _ScenariosState extends State<_Scenarios> with Acts {
               widthFactor: grip == null ? 1 : 0.46,
               alignment: AlignmentDirectional.centerStart,
               child: ActRow([
-              if (_can('legal.manage_entities'))
-                RecordAct(strings('legal.scenario.start'), () async {
-                  await start();
+                if (_can('legal.manage_entities'))
+                  RecordAct(strings('legal.scenario.start'), () async {
+                    await start();
 
-                  return null;
-                }),
-              if (widget.scenarios.length > 1)
-                RecordAct(strings('legal.scenario.compare'), () async {
-                  await _compare();
+                    return null;
+                  }),
+                if (widget.scenarios.length > 1)
+                  RecordAct(strings('legal.scenario.compare'), () async {
+                    await _compare();
 
-                  return null;
-                }),
-            ])),
+                    return null;
+                  }),
+              ]),
+            ),
           ],
         ),
       ),
@@ -323,10 +318,7 @@ class _ScenariosState extends State<_Scenarios> with Acts {
             else ...[
               if (inLanguage(strings, problem?['en'], problem?['ar']) case final why?)
                 ProseText(why, style: context.type.bodyMedium),
-              ProseText(
-                strings('legal.scenario.askTodayMeans'),
-                style: context.type.bodySmall,
-              ),
+              ProseText(strings('legal.scenario.askTodayMeans'), style: context.type.bodySmall),
             ],
             ActRow([
               RecordAct(
