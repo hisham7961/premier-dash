@@ -465,6 +465,26 @@ void main() {
     });
   });
 
+  group('The rail of a wider window', () {
+    testWidgets('is heard whole beside its page: every place and whose figures are read', (
+      tester,
+    ) async {
+      final heard = tester.ensureSemantics();
+      await open(tester, size: const Size(1024, 1200));
+
+      expect(find.byType(Dock), findsOneWidget);
+      for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
+        expect(
+          find.semantics.byLabel(RegExp('^$label\n')),
+          findsOne,
+          reason: '$label is drawn on the rail and not heard',
+        );
+      }
+      expect(find.semantics.byLabel(RegExp('^Companies shown')), findsWidgets);
+      heard.dispose();
+    });
+  });
+
   group('The map', () {
     testWidgets('is pressed on the bar for what waits, and says how many', (tester) async {
       await open(tester);

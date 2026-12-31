@@ -214,6 +214,12 @@ class _Body extends StatelessWidget {
   String _on(Formats formats, String bucket) =>
       formats.bucket(bucket.replaceAll(' ', 'T'), forecast.grain);
 
+  /// The same in a row: a day goes without its year where nobody needs it, a month is never said without one.
+  String _inRow(Formats formats, String bucket) => switch (forecast.grain) {
+    'hour' || 'month' || 'quarter' || 'year' => _on(formats, bucket),
+    _ => formats.dayInList(bucket.replaceAll(' ', 'T')),
+  };
+
   /// The figure, how far it is carried and in what steps: one line, each behind its own sheet.
   Widget _scope(BuildContext context) {
     final strings = Strings.of(context);
@@ -539,7 +545,7 @@ class _Body extends StatelessWidget {
       children: [
         for (final one in found)
           EntryRow(
-            name: _on(formats, one.bucket),
+            name: _inRow(formats, one.bucket),
             state: isOneWay
                 ? null
                 : NewsMark(
