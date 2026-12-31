@@ -37,8 +37,8 @@ async function look() {
 </template>
 
 <style scoped>
-.look { display: grid; gap: var(--space-3); padding: var(--space-5) var(--space-6); background: var(--tile); border-radius: var(--corner-tile); }
-.look__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.look { display: grid; align-content: center; gap: var(--space-3); padding: var(--space-5) var(--space-6); background: var(--tile); border-radius: var(--corner-tile); }
+.look__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .look p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .look__ask p { max-width: 40rem; }
 .look__found { display: grid; gap: var(--space-2); }
