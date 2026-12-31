@@ -19552,7 +19552,8 @@ const Map<String, String> _ar = {
   'legal.adviser.daysMany': '{n} يوماً',
   'legal.adviser.days': '{n} يوم',
   'legal.adviser.neverEngaged': 'لم يُكلَّف بشيء بعد.',
-  'legal.adviser.vouch.missingWhy': 'لا يُعتد بتوقيع أي منهم قبل أن يؤكد زميل ثانٍ أن الحساب له وحده.',
+  'legal.adviser.vouch.missingWhy':
+      'لا يُعتد بتوقيع أي منهم قبل أن يؤكد زميل ثانٍ أن الحساب له وحده.',
   'legal.adviser.vouch.missingAll': 'حسابات بانتظار التأكيد',
   'legal.adviser.untilWhen': 'حتى {date}',
   'legal.adviser.untilDay': '{field}، حتى {date}',
