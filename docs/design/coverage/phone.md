@@ -547,7 +547,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:Start.t` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 187 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 188 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
@@ -721,7 +721,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:sources_screens._ask` | gone | screens/strategy/fetch/sources_screens.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (94 lines, 116 surfaces within them)
+## AI workforce and virtual office (94 lines, 121 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -838,10 +838,12 @@ Counts of everything are in `web.md`.
 | | `phoneform:call_meeting` | form | in it | |
 | r···· | `phone:MeetingScreen` | screen | screens/workforce/talk/meeting_screen.dart | empty |
 | | `phonepart:PointOfMinutes`, `phonepart:PointsCard`, `phonepart:OnTheTableEdge`*, `phonepart:RecordCard`, `phonepart:WhoTookPart`, `phonepart:MeetingLead`* | part | in it | |
-| ····· | `phone:MeetingsScreen` | screen | screens/workforce/talk/meetings_screen.dart | empty |
-| ····· | `phone:MessageScreen` | screen | screens/workforce/talk/message_screen.dart | empty |
-| | `phonepart:MessageWhole` | part | in it | |
-| ····· | `phone:workforce/talk/MessagesScreen` | screen | screens/workforce/talk/messages_screen.dart |  |
+| r···· | `phone:MeetingsScreen` | screen | screens/workforce/talk/meetings_screen.dart | empty |
+| | `phonepart:Seats`*, `phonepart:SeatsInWords`*, `phonepart:TableOfSeats`*, `phonepart:MeetingDays`* | part | in it | |
+| r···· | `phone:MessageScreen` | screen | screens/workforce/talk/message_screen.dart | empty |
+| | `phonepart:MessageWhole`, `phonepart:BecameWork`* | part | in it | |
+| r···· | `phone:workforce/talk/MessagesScreen` | screen | screens/workforce/talk/messages_screen.dart | empty |
+| | `phonepart:MessageDays`* | part | in it | |
 | ····· | `phone:MyAssistantScreen` | screen | screens/workforce/talk/my_assistant_screen.dart | empty |
 | r···· | `phone:GiveWorkScreen` | screen | screens/workforce/work/give_work.dart | empty, refused |
 | | `phonepart:SentenceField`*, `phonepart:WhomPiece`* | part | in it | |
@@ -852,7 +854,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ResultScreen` | screen | screens/workforce/work/result_screen.dart | empty |
 | | `phonepart:ResultOpens`*, `phonepart:ResultCounts`*, `phonepart:ResultUntold`*, `phonepart:ResultSpeaks`*, `phonepart:ResultFolds`*, `phonepart:ResultPart`* | part | in it | |
 | r···· | `phone:ResultsScreen` | screen | screens/workforce/work/results_screen.dart | empty |
-| | `phonepart:ResultDays`*, `phonepart:DayHead`* | part | in it | |
+| | `phonepart:ResultDays`* | part | in it | |
 | r···· | `phone:WorkScreen` | screen | screens/workforce/work/work_screen.dart | empty |
 | | `phonepart:WorkColumns`*, `phonepart:WaitsForYou`*, `phonepart:WorkLines`* | part | in it | |
 | r···· | `phone:WorkforcePage` | screen | screens/workforce/workforce_page.dart | refused |
@@ -865,7 +867,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:handTitle@hand_over~2` | sheet | screens/workforce/people/hand_over.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:title@skills_field` | sheet | screens/workforce/studio/skills_field.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:meeting.parts.write` | sheet | screens/workforce/talk/meeting_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:write_message.writeMessage` | sheet | screens/workforce/talk/write_message.dart, not reached: it is on no screen that is known |  |
+| rs··· | `phonesheet:write_message.writeMessage` | sheet | screens/workforce/talk/write_message.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:give.whoLegend` | sheet | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonesheet:DuePick._other` | picker | screens/workforce/work/give_parts.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
