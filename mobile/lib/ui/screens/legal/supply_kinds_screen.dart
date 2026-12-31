@@ -134,7 +134,7 @@ class _Kind extends StatelessWidget {
       children: [
         if (mayWrite && kind != null)
           ActRow([
-            if (!confirmed) acts.confirmKind(kind),
+            if (!confirmed) acts.confirmKind(kind, about: named(product['name'])),
             acts.classify(product),
           ], done: (_) => SectionedPage.refresh(context)),
       ],
