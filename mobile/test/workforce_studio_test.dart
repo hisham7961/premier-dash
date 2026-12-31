@@ -696,7 +696,7 @@ void main() {
       // Which two they are, and which of them is the one of now.
       final met = find.byType(VersionsMeet);
       final sides = tester.widget<VersionsMeet>(met);
-      expect((sides.was?.$1, sides.now.$1), (1, 2));
+      expect((sides.was, sides.now), ((1, 'Approved'), (2, 'Draft')));
       expect(
         [
           for (final one in tester.widgetList<Text>(
@@ -705,6 +705,11 @@ void main() {
             ?one.semanticsLabel,
         ],
         ['Version 1', 'Version 2'],
+      );
+      // Only the older one was approved, and whoever did that stands under it.
+      expect(
+        tester.getRect(find.textContaining('Approved by')).right,
+        lessThan(tester.getCenter(met).dx),
       );
       expect(screen.says('It has to be tested and approved anew.'), isTrue);
       expect(screen.says('Stayed as it was'), isTrue);
