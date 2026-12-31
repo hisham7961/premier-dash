@@ -158,6 +158,26 @@
       "phonepart:NarrowedTo": "What the list is narrowed to, and the way back to all of it"
     }
   },
+  "phone:LegalHistoryScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What has happened to this company, and when was the last of it?",
+      "leads": "How long ago the last thing happened, in large words on black over one dot for each record in the hue of its kind",
+      "why": "Fourteen lines saying Day, State and By under one another became one thread from the latest day down: the day is its heading, a bead on the thread says the kind, one quiet line says what happened, how it stands and by whom. The kinds are pressed on the black piece and light their dots. Lines that read alike are one line with the rest a press away, and which records stand under the day they were entered is said once at the foot."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@legal_history_screen": "Behind the round button of the black piece: the kind with how many it holds, then from and to; the last day cannot lie before the first, and each day chosen stands on the black piece with its own way to take it off.",
+      "phonepart:HistoryDays": {
+        "words": "The thread of days itself: beads of the kinds on one line, equal lines after one another folded into the first of them.",
+        "looked": "Seen under company 1 with a hundred lines on one day, under 2 and 4 with few, and with a kind pressed"
+      }
+    }
+  },
   "phone:LegalPage": {
     "rethought": {
       "by": "ml0",
