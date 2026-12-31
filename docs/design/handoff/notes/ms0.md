@@ -285,3 +285,4 @@
 - The state of PlansScreen ("الحالة: الحالة") is mended in `ScopePick` and goes with the next proof; it has no reason.
 - Not begun: OnboardingScreen (9), TowerScreen (6), AnalysisScreen (4). For the tower open "غير معروف بعد" after seven days and look for the rivals with their last reading.
 - `TAP='tip:WORDS'` of `phone.sh` presses a round button by what it is called. After `phone.sh KEY PORT` wait for its last line: a draw before that ends the app.
+- **After it the lead wrote (19:05) that the list of 18:16 is void:** the walk of the app pressed too little. The reasons written above were held against the page by hand, but "names nothing" is no proof that a page is whole; the new comparison (`both.sh ms0 strategy '^(PAGES)$'`) says that. Write no more reasons over proofs begun before 19:05. KEPT at the hand-in: BriefingScreen, BriefingsScreen, BriefScreen, AccountabilityScreen.
