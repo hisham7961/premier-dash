@@ -15,3 +15,5 @@
 - CalendarScreen, meant: a strip of weeks with the weight of its days, the chosen day open under it, what passed on coral as one line that opens; the filters belong in the row of the pages.
 
 Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
+
+**Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen for its companies one by one; not read yet.
