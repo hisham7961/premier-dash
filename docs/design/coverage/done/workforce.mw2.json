@@ -188,6 +188,19 @@
       }
     }
   },
+  "phone:SetScheduleScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What should come again, by whom and when, and is it right like this?",
+      "leads": "The sentence it becomes, on black, with the words of the open question in the colour of now",
+      "why": "The sentence stood only at the last question; it now leads from the first, says who? and what? where nothing is chosen, and each of its words leads back to its question. How often, the weekday and the day of the month are keys in sight in place of two lists and a typed number, employees stand under their department, the days it would come are leaves on sky beside the question, and what follows from Add is said beside the button."
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:workforce/cost/BudgetsScreen": {
     "rethought": {
       "by": "mw2",
