@@ -278,35 +278,130 @@ Widget _assignSheet(BuildContext page, Desk desk, Json engagement, Json meta) {
 
 // ─── For the adviser ───
 
-/// Where an adviser starts: what they were given, each with the way to it.
+/// A page of the center that an engagement opens: its name, its address on the web, and the way there.
+typedef OpenPage = ({String name, String address, VoidCallback open});
+
+/// What lies open to an adviser: the records they were given, each with what it was given for, and under them the pages
+/// about the whole entity. A page that was given by its name carries what for as well, and stands once.
 class AssignedToYou extends StatelessWidget {
-  const AssignedToYou({super.key, required this.desk, required this.given});
+  const AssignedToYou({super.key, required this.desk, required this.given, required this.pages});
 
   final Desk desk;
   final List<Json> given;
+  final List<OpenPage> pages;
+
+  static String? _pathOf(Json one) => one['to'] is String ? Uri.parse('${one['to']}').path : null;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key) => strings('legal.portal.assigned.$key');
+    String t(String key) => strings('legal.portal.$key');
+    final addresses = {for (final page in pages) page.address};
+    final whole = {
+      for (final one in given)
+        if (one['kind'] == _page && addresses.contains(_pathOf(one))) _pathOf(one)!: one,
+    };
+    final records = [
+      for (final one in given)
+        if (!whole.containsValue(one)) one,
+    ];
 
-    return FirstFew(
-      count: given.length,
-      most: 6,
-      builder: (context, shown, more) => RowsCard(
-        title: t('title'),
-        note: given.isEmpty ? null : t('body'),
-        empty: t('nothing'),
-        rows: [
-          for (final one in given.take(shown))
-            RowTile(
-              title: _nameOf(strings, one),
-              lines: _about(context, one, own: true),
-              onTap: _wayTo(context, desk, one),
-            ),
-        ],
-        foot: more,
+    // What most of them agree on is said once under the rows, and a row says only where it differs.
+    String terms(Json one) => together(strings, [
+      amidLine(strings('legal.adviser.assign.${one['copies'] == true ? 'mayTake' : 'toRead'}')),
+      amidLine(
+        strings('legal.adviser.assign.until', {
+          'date': isolated(formatsOf(context).dayInList('${one['until'] ?? ''}')),
+        }),
       ),
+    ]);
+    final counted = <String, int>{};
+    for (final one in given) {
+      counted.update(terms(one), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final usual = counted.entries
+        .where((one) => one.value > 1)
+        .fold<MapEntry<String, int>?>(
+          null,
+          (most, one) => most == null || one.value > most.value ? one : most,
+        )
+        ?.key;
+
+    Widget? what(Json? one) {
+      if (one == null) return null;
+      final lines = [
+        if (one['purpose'] case final String purpose)
+          NameText(purpose, style: context.type.bodyMedium),
+        if (saidIn(strings, one['because']) case final why?)
+          ProseText(why, style: context.type.bodySmall),
+      ];
+
+      return lines.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: lines,
+            );
+    }
+
+    Widget row(Json one) {
+      final way = _wayTo(context, desk, one);
+
+      return EntryRow(
+        name: _nameOf(strings, one),
+        about: together(strings, [
+          nameOf(strings, one['kind_label']),
+          if (terms(one) != usual) terms(one),
+        ]),
+        beneath: what(one),
+        goesOn: way != null,
+        onTap: way,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        RowPanel(
+          title: t('assigned.title'),
+          about: given.isEmpty ? null : t('assigned.body'),
+          foot: usual == null
+              ? null
+              : ProseText(
+                  strings('legal.adviser.assign.unless', {'what': usual}),
+                  style: context.type.bodySmall,
+                ),
+          children: [
+            if (given.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: ProseText(t('assigned.nothing')),
+              ),
+            if (records.isNotEmpty) ShortList([for (final one in records) row(one)], first: 4),
+          ],
+        ),
+        if (pages.isNotEmpty)
+          RowPanel(
+            title: t('pages.title'),
+            about: t('pages.body'),
+            children: [
+              ShortList([
+                // Those given for something come first.
+                for (final isGiven in const [true, false])
+                  for (final page in pages)
+                    if (whole.containsKey(page.address) == isGiven)
+                      EntryRow(
+                        name: page.name,
+                        beneath: what(whole[page.address]),
+                        goesOn: true,
+                        onTap: page.open,
+                      ),
+              ], first: 6),
+            ],
+          ),
+      ],
     );
   }
 }
