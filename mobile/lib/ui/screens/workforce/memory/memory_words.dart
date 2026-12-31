@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/legal_links.dart' show legalLink;
 import '../parts/asking.dart' show QuietLine;
@@ -100,18 +101,37 @@ List<List<Json>> besideWhatDisagrees(List<Json> known) {
   ];
 }
 
-/// A line that warns: something is late, flagged or cut.
+/// A line that warns: something is late, flagged or cut. Told by its sign as well, and never by the colour alone.
 class WarnLine extends StatelessWidget {
   const WarnLine(this.words, {super.key});
 
   final String words;
 
   @override
-  Widget build(BuildContext context) => ProseText(
-    words,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: PremierColors.of(context).warning, fontWeight: FontWeight.w500),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme.bodySmall;
+    final tone = PremierColors.of(context).warning;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        // As high as one line of the words, so that it stands beside the first of them at every size of letters.
+        SizedBox(
+          height:
+              MediaQuery.textScalerOf(context).scale(theme?.fontSize ?? 13) *
+              (theme?.height ?? 1.4),
+          child: UprightIcon(Signs.alert, size: 16, color: tone),
+        ),
+        Flexible(
+          child: ProseText(
+            words,
+            style: theme?.copyWith(color: tone, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// One item of what is kept: what it is about, its words, and where it comes from and since when.

@@ -64,8 +64,8 @@ const pages = computed(() => (list.meta.value?.last_page > 1 ? list.meta.value :
       <AnalysisKinds :begin="mayPrepare ? begin : null" />
     </template>
     <ResourceState v-else :resource="list.resource" :rows="6">
-      <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed ?? {}" form="lead" :rows="[420]" @retry="again" /></template>
-      <Gripping v-if="wants" form="step" :beside-first="wants.suggested > 0" :wide="8" :rows="[260, 160]">
+      <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed ?? {}" form="lead" :rows="[288]" @retry="again" /></template>
+      <Gripping v-if="wants" form="step" :beside-first="wants.suggested > 0" :wide="8" :rows="[200, 80]">
         <template #lead="{ grips }">
           <Tile v-if="others.length > 0" rank="lead" :title="word('others')" :wide="12" :grips="grips"><AnalysisRows :analyses="others" /></Tile>
           <AnalysisKinds v-else rank="lead" :begin="mayPrepare ? begin : null" :grips="grips" />

@@ -2575,18 +2575,21 @@ enum Bead { done, amiss, ahead }
 
 /// A bead for each of what is counted, from where the reader begins and on into the next line.
 class Beads extends StatelessWidget {
-  const Beads(this.all, {super.key});
+  const Beads(this.all, {super.key, this.size = 20});
 
   final List<(HueStep?, Bead)> all;
+
+  /// Smaller where several rows of them stand under each other and are held against each other.
+  final double size;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Wrap(
-      spacing: Space.two,
-      runSpacing: Space.two,
+      spacing: size < 20 ? Space.one : Space.two,
+      runSpacing: size < 20 ? Space.one : Space.two,
       children: [
         for (final (hue, bead) in all)
-          CustomPaint(size: const Size.square(20), painter: _Bead(hue, bead, context)),
+          CustomPaint(size: Size.square(size), painter: _Bead(hue, bead, context)),
       ],
     ),
   );
