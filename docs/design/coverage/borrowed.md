@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 932 | 703 |
+| Ruled paper (`paper`) | 176 | 933 | 704 |
 | A flow in bands (`flow`) | 57 | 1608 | 1143 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 320 | 1823 of 3858 | 1294 |
+| Any of the three | 320 | 1824 of 3857 | 1295 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (522 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (522 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (367 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (368 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -199,7 +199,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/workforce/shell/office_doors.dart:77`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/shell/office_doors.dart:79`: a shape with edges that curve (1 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
-- finding, `screens/workforce/talk/talk_with.dart:419`: "{n} earlier conversations" (4 lines)
+- finding, `screens/workforce/talk/talk_with.dart:423`: "{n} earlier conversations" (4 lines)
 
 ## Entrance (14 of 56 lines)
 
@@ -1023,7 +1023,7 @@ Built of the new parts, and not finished:
 
 And 30 that wait for their redesign.
 
-## AI workforce and virtual office (164 of 308 lines)
+## AI workforce and virtual office (165 of 308 lines)
 
 Built of the new parts, and not finished:
 
@@ -1143,7 +1143,7 @@ Built of the new parts, and not finished:
 - `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:workforce/studio/VersionScreen`: paper ×1; first kit/rows.dart:167
 - `phone:MeetingScreen`: paper ×1; first kit/rows.dart:167
-- `phone:MyAssistantScreen`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:419
+- `phone:MyAssistantScreen`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:423
 - `phone:MineScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:OrderScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ResultScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1155,6 +1155,7 @@ Built of the new parts, and not finished:
 - `phonepart:BooksCard`: paper ×1; first kit/rows.dart:167
 - `phonepart:WhatCame`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:StepsDone`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:BehindIt`: paper ×1; first kit/rows.dart:167
 - `phonepart:PanelOfFew`: paper ×1; first kit/rows.dart:167
 - `phonepart:FurtherPages`: paper ×1; first kit/rows.dart:167
 - `phonepart:workforce/people/StandingLead`: flow ×2; first kit/draw/drawing.dart:528
@@ -1168,8 +1169,8 @@ Built of the new parts, and not finished:
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:StepsCard`: paper ×1; first kit/rows.dart:167
-- `phonepart:TalkWith`: finding ×1, paper ×1, flow ×2; first screens/workforce/talk/talk_with.dart:419
-- `phonepart:EarlierTalks`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:419
+- `phonepart:TalkWith`: finding ×1, paper ×1, flow ×2; first screens/workforce/talk/talk_with.dart:423
+- `phonepart:EarlierTalks`: finding ×1, paper ×1; first screens/workforce/talk/talk_with.dart:423
 - `phonepart:ResultOpens`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ResultUntold`: paper ×1; first kit/rows.dart:167
 - `phonepart:ResultFolds`: paper ×1; first kit/rows.dart:167
@@ -1315,7 +1316,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (625 of 1471 lines)
+## Between the centers (625 of 1470 lines)
 
 Built of the new parts, and not finished:
 
