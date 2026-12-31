@@ -290,10 +290,13 @@ class _Area extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.two,
                 children: [
-                  Text(
-                    strings(appliesKey(state, planned: desk.planned)),
-                    style: (leads ? FigureSize.lead : FigureSize.head).style(context),
-                  ),
+                  if (leads)
+                    LeadWord(strings(appliesKey(state, planned: desk.planned)))
+                  else
+                    Text(
+                      strings(appliesKey(state, planned: desk.planned)),
+                      style: FigureSize.head.style(context),
+                    ),
                   ProseText(
                     said(strings, area['applicability'], 'basis'),
                     style: context.type.bodySmall,

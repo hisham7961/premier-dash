@@ -260,6 +260,143 @@
       "page": "^DiscoveryScreen$",
       "what": "الولايات المتحدة تنطبق 0 غير معروف 0",
       "why": "The row stands under the same name with its subjects and its company; two noughts of a place whose only rule has nothing to say yet have no band to stand in."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "قيد الاستخدام|In use|مفتوح",
+      "why": "The first state of a register is the usual one and has no word any more; where the entry stands is the large word on its black piece, and any other state is said under it."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^سجّله$|سجّله$|Owner، # ، #",
+      "why": "Who entered it and when is one sentence at the foot of what the entry says, no longer a label with its own column."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "2027-06-11|2027-03-08|إعادة التقييم قبل|موعد الاستحقاق",
+      "why": "The day stands once, with its name and how far off it is, on the piece that grips into the black one; the list of what the entry says does not repeat it."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "2025-12-22|^من$|سارية من|تاريخ الإصدار",
+      "why": "The first day of an entry with an end stands at the beginning of the line drawn from it to that end, on the black piece."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "ما يذكره السياسة سياسة الخصوصية",
+      "why": "The facts of a policy are pairs of their own now, each a label over its answer, and the address where it is published is the one that can be taken by hand."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "\"النسخة\"",
+      "why": "The version stands once, under the state of the entry on its black piece."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "التطبيقات متجر خط الأرز",
+      "why": "The row opens as before; the name of its register stands over it as a heading and is no longer read as part of the row."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "^قانون$|^Law$",
+      "why": "What kind of source it comes from stands in one line with the company under the name, on the black piece."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "^التقييمات$|^Assessments$",
+      "why": "A requirement nobody has assessed has no empty list of assessments; its black piece says that nobody has."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "\"إضافة\"|المستند وحده لا يغيّر الحالة",
+      "why": "The controls and the evidence are two lines that open; each holds its act to add, and the evidence the sentence that a document changes no state."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "أين هو مكتوب المنصة|Where it is written Platform",
+      "why": "The facts of the source are pairs and the entry it is about is a row of its own under them, which opens as the whole piece did."
+    },
+    {
+      "page": "^ComplianceRequirementScreen$",
+      "what": "To be looked at again on",
+      "why": "The day of the next look leads the piece that grips in, by its name and how far off it is."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "معتمد خطةً",
+      "why": "A scenario that is the plan says so in the teal piece on its adoption, with who agreed and when."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "ما يبقى بعد الضريبة|غير متاح|حيث لا يُعطى رقم",
+      "why": "Lines without a figure are named once in one sentence under what it brings and costs, followed by why a figure is missing."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "156408\\.843|18962\\.5",
+      "why": "The figure leads as before under the same name of the piece; the name of the scenario stands over the page and not over the figure."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "\"تعديل السؤال\"",
+      "why": "To change the question stands once: with what is not known yet where that asks for it, else with what was supposed."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": ".",
+      "after": "^تعديل السؤال",
+      "why": "The sheet to change the question holds the same eight fields, the changes, the days and the note; the tour of one window ran out of its time before it had opened them."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "عبر الحدود والتوسّع|\"المحاكاة\"",
+      "why": "The centre and the page are one pill now and are read together; it opens the sheet of all pages."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "احتُس|احتسب|2026-12-28",
+      "why": "The day a scenario was worked out is said once over the list where all share it, and in the row where it differs."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "ماذا لو",
+      "why": "The row says under its name what the other calculator is for."
+    },
+    {
+      "page": "^SimulatorScreen$",
+      "what": "to /",
+      "after": "عبر الحدود والتوسّع",
+      "why": "The pages of the centre stand in the sheet the pill opens, by the same names."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "^قائمة$|^Active$",
+      "why": "A company that is active is the usual one and has no word; any other state is said under its line."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "الحوكمة|overnance\"",
+      "why": "The centre and the page are one pill now and are read together."
+    },
+    {
+      "page": "^legal/GovernanceScreen$",
+      "what": "الكيان القانوني شركة|Legal entity Cedarline",
+      "why": "The company is chosen under the title of the page, where its name needs no label."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "المسؤول|esponsible|\"R",
+      "why": "Who looks after it stands behind the day in the same line, without a label."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "الإفصاحات عن المصالح|الهدايا والضيافة|Declarations of interest|Gifts and hospitality",
+      "why": "The row opens as before; the name of its register is a heading over it and is no longer read as part of the row."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^المواعيد$|^Dates$|قبل # ، بعد #|By when #|ضابطان معرَّفان|controls are defined",
+      "why": "The controls lead with how many failed of how many there are; the days follow by name, each with how far off it is, under the first of them."
     }
   ]
 }

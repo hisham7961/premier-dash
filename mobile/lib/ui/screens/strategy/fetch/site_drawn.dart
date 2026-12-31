@@ -24,7 +24,7 @@ Came cameOf(Object? state) => switch (state) {
 };
 
 /// Every visit as a stone on its day, from the first day to the last: full where the page was read, coral where it
-/// was not, an empty outline where nothing was asked. The day under the finger says what came of it.
+/// was not, low and grey where nothing was asked. The day under the finger says what came of it.
 class VisitsByDay extends StatefulWidget {
   const VisitsByDay(this.visits, {super.key});
 
@@ -130,18 +130,16 @@ class _VisitsByDayState extends State<VisitsByDay> {
 
   static Widget _stone(BuildContext context, Json one, double side) {
     final came = cameOf(mapOf(one['state'])['code']);
-    final hue = switch (came) {
-      Came.read => context.hues.teal,
-      Came.failed => context.hues.coral,
-      Came.unasked => context.hues.mute,
-    };
+    final isAsked = came != Came.unasked;
 
     return Container(
       width: math.max(side, 14),
-      height: side,
+      height: isAsked ? side : side / 3,
       decoration: BoxDecoration(
-        gradient: came == Came.unasked ? null : hue.run(),
-        border: came == Came.unasked ? Border.all(color: hue.hue, width: 1.5) : null,
+        color: isAsked ? null : context.shades.text3,
+        gradient: isAsked
+            ? (came == Came.read ? context.hues.teal : context.hues.coral).run()
+            : null,
         borderRadius: BorderRadius.circular(math.min(side / 3, 7)),
       ),
     );

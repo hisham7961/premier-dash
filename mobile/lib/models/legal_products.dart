@@ -217,6 +217,13 @@ List<({bool isRecall, Json row, String on})> happenedTo(Json product) => [
     (isRecall: false, row: row, on: '${row['reported_on'] ?? ''}'),
 ]..sort((a, b) => b.on.compareTo(a.on));
 
+/// Whether somebody still has to do something about it.
+bool isOpenCase(({bool isRecall, Json row, String on}) one) =>
+    one.isRecall ? one.row['is_settled'] != true : one.row['state'] != 'closed';
+
+List<({bool isRecall, Json row, String on})> openCases(Json product) =>
+    happenedTo(product).where(isOpenCase).toList();
+
 // ─── Which product to see to first ───
 
 /// What a market file lacks, in the words the file itself has for it, and how much it wants
