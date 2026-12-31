@@ -131,6 +131,25 @@
       }
     }
   },
+  "phone:DocumentScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long does this paper still hold, and what in it waits for me to check?",
+      "leads": "The days left as the figure of the black piece, over a line of time from the day it came in to the day it ends; and gripping into it on lime the first thing nobody has checked yet, with the very words of the paper it was read from.",
+      "why": "The paper was a stack of cards, each with label and value, and what had to be checked was spread among them. One thing at a time is asked now, on lime, with a strip of the paper itself above the answers and a mark for each that still waits; confirming brings the next. A paper that is out of use, replaced or unsigned says so first. What was read stands as rows that open to the place it was read at, what nobody recorded is named once, and versions, copies, keeping, file and history fold to one line each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldTogether": {
+        "words": "Two pieces that belong together grip where the letters leave room and stand one under the other in large type or on a narrow phone, so no page decides that for itself.",
+        "looked": "ml3, on the document at 390, 1024 and at 360 with letters half as large again, both languages and grounds"
+      }
+    }
+  },
   "phone:DocumentsScreen": {
     "rethought": {
       "by": "ml3",

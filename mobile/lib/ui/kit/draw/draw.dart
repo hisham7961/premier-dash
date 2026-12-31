@@ -23,3 +23,4 @@ export 'roads.dart';
 export 'shares.dart';
 export 'strata.dart';
 export 'balance.dart';
+export 'paper.dart';
