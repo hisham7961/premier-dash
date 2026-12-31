@@ -12,7 +12,11 @@ import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ lesson: { type: Object, required: true } });
+defineProps({
+    lesson: { type: Object, required: true },
+    /** It stands in a page another piece leads, so what came is a plain piece there. */
+    within: Boolean,
+});
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.academy.lessons.${key}`, values);
@@ -22,7 +26,7 @@ const day = (value) => formatDate(value, locale.value);
 <template>
   <div class="told">
     <!-- It leads in black where something was measured or came of it; that nothing was written down is a plain line. -->
-    <Piece class="told__came" :hue="lesson.measure || lesson.came_of_it ? 'ink' : null">
+    <Piece class="told__came" :hue="!within && (lesson.measure || lesson.came_of_it) ? 'ink' : null">
       <h2>{{ word('figures') }}</h2>
       <WhatCame v-if="lesson.measure" :lesson="lesson" /><p v-else class="told__none">{{ word('noFigures') }}</p>
       <p v-if="lesson.observed_on" class="told__none">{{ isolateFigures(word('observedOn', { day: day(lesson.observed_on) })) }}</p>

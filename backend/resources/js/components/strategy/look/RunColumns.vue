@@ -38,4 +38,6 @@ const shown = computed(() => props.runs.slice(-Math.max(3, Math.floor(width.valu
 .runs b { margin-block-start: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .runs span:not(.runs__balls, .sr-only) { overflow-wrap: anywhere; }
 .runs small { font-size: var(--type-0); color: var(--text-3); }
+/* The longest kind, a manufacturer, keeps to one line beside three others. */
+@media (max-width: 600px) { .runs { gap: var(--space-1); } .runs a { padding-inline: 0; } .runs a > span:not(.runs__balls, .sr-only) { font-size: var(--type-0); } }
 </style>

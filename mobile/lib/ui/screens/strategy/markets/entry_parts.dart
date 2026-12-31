@@ -12,13 +12,13 @@ import '../../../kit/kit.dart' hide Choice, EntryRow;
 import '../../../kit/rows.dart' as kit show EntryRow;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart';
 import '../parts/charts.dart' show CashDip;
 import '../parts/coded.dart';
 import '../parts/lights.dart';
 import '../parts/project.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show PartsBelow, beside;
+import 'entry_drawn.dart' show PlanLanes;
 import 'market_desk.dart';
 
 /// How far below and above nought the papers of one currency go, so that those that stand under each other are drawn on
@@ -201,8 +201,8 @@ class EntryRow extends StatelessWidget {
   }
 }
 
-/// What one version says: its figures case by case, the money month by month, every line of the plan with
-/// what it is for and how it is known, and what would stop us.
+/// What one version says under its lead: its figures case by case, every line of the plan with its months drawn, what it
+/// is for and how it is known, and what would stop us.
 class EntryPaper extends StatelessWidget {
   const EntryPaper(this.desk, this.version, {super.key});
 
@@ -215,82 +215,36 @@ class EntryPaper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final figures = mapOf(version['figures']);
-    final whatFor = mapOf(version['what_for']);
-    final facts = <(String, String?)>[
-      ('form.activity', version['activity'] == null ? null : named(version['activity'])),
-      (
-        'form.offers',
-        desk.names([for (final key in listOf(version['offer_keys'])) desk.offer(key)]),
-      ),
-      ('form.note', version['note'] == null ? null : named(version['note'])),
-    ];
+    final stops = listOf(version['stops']);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 2,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(_t('figures'), style: Theme.of(context).textTheme.titleMedium),
-            ),
-            ProseText(_t('figuresNote'), style: Theme.of(context).textTheme.bodySmall),
-          ],
+        ProjectFigures(
+          mapOf(version['figures']),
+          title: _t('figures'),
+          about: '${_t('figuresNote')} ${_t('cashEstimate')}',
         ),
-        ProjectFigures(figures),
-        ProjectCash(
-          figures,
-          title: _t('cash'),
-          note: _t('cashTitle'),
-          how: [_t('cashHow'), _t('cashEstimate')],
-        ),
-        RowsCard(
-          title: _t('lines'),
-          note: _t('linesNote'),
-          most: 15,
-          rows: [
-            for (final line in rowsOf(mapOf(version['plan'])['lines']))
-              RowTile(
-                title: isolated('${line['name']}'),
-                chips: [
-                  StateChip(
-                    desk.strings('strategy.parts.project.bases.${line['basis']}'),
-                    signalOfCode(line['basis']),
+        PlanLanes(desk, version),
+        Tile(
+          title: _t('stops'),
+          about: _t('stopsNote'),
+          child: PartsBelow(spacing: Space.three, [
+            if (stops.isEmpty) ProseText(_t('noStops')),
+            for (final stop in stops)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.three,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.one),
+                    child: PointLight(context.hues.coral),
                   ),
-                ],
-                lines: [
-                  desk.span(line),
-                  desk.formats.facts([
-                    desk.label(whatFor[line['key']]),
-                    desk.strings('strategy.parts.project.kinds.${line['kind']}'),
-                  ]),
-                  desk.says(
-                    desk.t('numbers.source'),
-                    line['source'] == null ? _t('noSource') : named(line['source']),
-                  ),
+                  Expanded(child: ProseText(isolated('$stop'))),
                 ],
               ),
-          ],
-        ),
-        SectionCard(
-          title: _t('stops'),
-          subtitle: _t('stopsNote'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              if (listOf(version['stops']).isEmpty)
-                ProseText(_t('noStops'))
-              else
-                for (final stop in listOf(version['stops'])) ProseText(isolated('$stop')),
-              for (final (label, value) in facts)
-                if (value != null) FactRow(desk.t(label), value: value),
-            ],
-          ),
+          ]),
         ),
       ],
     );

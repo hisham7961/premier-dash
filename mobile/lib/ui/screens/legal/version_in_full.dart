@@ -103,7 +103,10 @@ class VersionInFull extends StatelessWidget {
           desk: desk,
           run: mapOrNull(detail['tried_out']),
           act: acts.mayWrite && _rules.isNotEmpty
-              ? ActRow([acts.tryOut(again: mapOrNull(detail['tried_out']) != null)], done: done)
+              ? ActRow([
+                  // The next step of a version is taken above, on the signal; the same act is quiet here.
+                  acts.tryOut(again: mapOrNull(detail['tried_out']) != null, isNext: false),
+                ], done: done)
               : null,
         ),
         if (subject['test_only'] != true && _rules.isNotEmpty)
