@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37482,
-    "web_count": 34240,
-    "handset_count": 23462,
+    "count": 37483,
+    "web_count": 34241,
+    "handset_count": 23483,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -16303,6 +16303,7 @@
         "legal.law.waitsFor",
         "legal.law.waitsTimes",
         "legal.law.was",
+        "legal.law.wayTaken",
         "legal.law.what",
         "legal.law.whatChanges",
         "legal.law.whatDecides",

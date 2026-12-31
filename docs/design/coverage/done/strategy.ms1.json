@@ -589,6 +589,39 @@
       "words": "All pairs hang from one line for our price, the farthest under ours in large figures; what nobody checked is paler and says it. The second part opens with the one pair that waits for a yes."
     }
   },
+  "phonepart:AheadLead": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What may follow had no beginning. What is expected on the nearest day leads; where nothing is known well enough, how many there are of the most frequent kind and what that kind means, with a bead for each"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AnswerDue": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The day an answer is looked at was the fourth grey line of a row. It is the largest word now, with how far away it is, the step the answer has reached, what was chosen and why"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AskedBeside": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What a page asks besides its record keeps its place while it comes, says so with again where it failed and is not there where it is closed, so the record never waits for it."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:AssetLead": {
     "rethought": {
       "by": "ms1",
@@ -680,6 +713,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ChangeHistory": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What became of a record is told in rows: what was done, what it was before and is since, who and when. Its own card and second title went, for the fold that opens it is called so and counts them."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ChangeList": {
     "rethought": {
       "by": "ms1",
@@ -705,6 +749,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "Nine moves from November to December: fallen prices hang in coral, risen ones stand in teal, the pressed one is bright and its sentence stands over the drawing."
+    }
+  },
+  "phonepart:Chosen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Several found things are answered at once from the list: one box takes all of the page over the rows, and what is ticked is answered in one press while the first alone stands on lime."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:CountryMarks": {
@@ -771,6 +826,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "The cases were cards to be swiped and could not be held against each other: they are bars on one scale now, what was counted full and what is supposed hatched, and a figure no case has is said once with its reason"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EnteredOnTheWeb": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "What is added and changed on the web alone is said at the foot of the record, and for a register in the line over its rows; it lay on the bare ground under the last piece before."
     },
     "seen": {
       "by": "ms1",
@@ -887,6 +953,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "The words of the distance come before the bar, large for the first pair of a page and small for those after it."
+    }
+  },
+  "phonepart:IsItSo": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The two answers stand beside each other under the found thing they are about, the yes filled on lime and the no quiet, so one is answered without opening its record."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:KnownFor": {
@@ -1330,6 +1407,17 @@
       "words": "Six standings as lines, the mark repeated for each thing and the count at the end. They count and they narrow, which took a table and seven chips before."
     }
   },
+  "phonepart:StatementTile": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "Each of the statements that disagree has its stone, what it rests on and the press that settles it, one under the other in one piece named by the matter; none is drawn as the winner."
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:StepsOfRun": {
     "rethought": {
       "by": "ms1",
@@ -1430,6 +1518,17 @@
       "by": "judge-ms1",
       "on": "2026-12-31",
       "words": "A stone for each visit, piled on its day, low and grey where nothing was asked; empty days are a bare line, and the day under the finger is told in words. Seen with one day and with six."
+    }
+  },
+  "phonepart:WatchFirst": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "To make a thing somebody's task lay behind five closed rows alike. The first of them stands open on lime with what is missing for a forecast and the act, for a reader who may prepare"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:WatchedLead": {

@@ -124,6 +124,46 @@
       "phonepart:StepMark": "New: the number of a step is the same mark in the line of days and in the row that tells of the step"
     }
   },
+  "phone:PortalPartScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What was asked, answered, written, handed over or recorded between us so far?",
+      "leads": "Each list by its own shape: the waiting question, the answer that came, the talk, the papers of the business, the dots of the days",
+      "why": "Five equal lists of grey rows became five drawings of what they hold, sorted by whose turn it is; the adding act moved from a floating button under the thumb"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalPartScreen.strings": "No choice stands on it any more; each list is sorted into named pieces",
+      "phonesheet:PortalPartScreen._press": {
+        "words": "Asking, writing and bringing in open from the bar under the thumb",
+        "looked": "pressed by the tests of legal_portal_test, not looked at"
+      }
+    }
+  },
+  "phone:PortalScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the business want of me, by when, and what may I see here?",
+      "leads": "The first question on lime: how many days are left, its words, and the way to the answer",
+      "why": "The list of questions became one piece that is answered, the house grips into it with all that was asked along the days, pages given by name joined the open pages, and terms, licence and scope are folded at the foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalScreen.ListenableBuilder": "The choice of the house stands over the lead, only for whoever has several engagements",
+      "phonesheet:Start.t": {
+        "words": "Asking the business opens from the piece of what was asked for",
+        "looked": "opened by its test in legal_portal_test, as it was"
+      }
+    }
+  },
   "phone:ProductFileScreen": {
     "rethought": {
       "by": "ml4",
@@ -301,6 +341,45 @@
       }
     }
   },
+  "phone:legal/RequestScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the adviser need from us, until when, and what did we answer?",
+      "leads": "How far the day is on which it is needed, coral once it is behind, over the lane from asking to that day; once answered, the answer itself",
+      "why": "What is asked and what is answered stand as a pair; what the answer rests on (their reason, the closing that waits) stands on lime with the act, and closing it stands on the answer it follows from."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:legal/ReviewScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is asked of the adviser and by when, or what have they said of it?",
+      "leads": "In how many days the answer is wanted, over the question and the days since it was asked; once answered, their verdict on its colour",
+      "why": "Three white cards became two pieces that hold each other: the question with its day and lane on black, the answer given on lime or read on teal or amber; the button at the foot moved into the lime piece and the versions fold."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AskedPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: a thing that was asked, on black, with its day large, its words, the lane from asking to that day with today on it, and who asked at the foot the next piece holds"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:BesideAnswers": {
     "rethought": {
       "by": "ml4",
@@ -367,6 +446,28 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:DigestFact": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The characters of one version under the moment they were taken, set in the type of the kit; they lie folded, for they are compared once in a dispute and not read"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ForClosing": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "One line that names the closing which waits for this answer and opens it; it stands on lime with the answer to be given, and in the ink of the piece it is on"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HoldLane": {
     "rethought": {
       "by": "ml4",
@@ -416,6 +517,17 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SaidPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what was said to it as a whole block, teal where it holds, amber where something has to be answered first, lime where whoever asked closes it"
     },
     "seen": {
       "by": "ml4",

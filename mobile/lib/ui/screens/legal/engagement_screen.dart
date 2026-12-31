@@ -18,6 +18,7 @@ import 'adviser_pieces.dart';
 import 'adviser_screen.dart';
 import 'area_pieces.dart' show gripped;
 import 'assigned_pieces.dart';
+import 'between_us.dart';
 import 'document_screen.dart';
 import 'form_asks.dart' show today;
 import 'holds_along.dart';
@@ -233,8 +234,7 @@ class _Engagement {
                 ProseText(daysOf(context, one), style: context.type.bodyMedium),
               for (final words in [one['ended_because'], one['purpose']])
                 if (words != null) NameText('$words', style: context.type.titleSmall),
-              if (from != null && until != null)
-                _BetweenUs(one, from: from, until: until, now: now),
+              if (from != null && until != null) BetweenUs(one, from: from, until: until, now: now),
               if (grip != null) AboveGrip(grip),
             ],
           ),
@@ -583,100 +583,6 @@ class _Note extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// What went between the business and its adviser, each thing along its own days.
-class _BetweenUs extends StatelessWidget {
-  const _BetweenUs(this.one, {required this.from, required this.until, required this.now});
-
-  final Json one;
-  final DateTime from;
-  final DateTime until;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String t(String key) => strings('legal.adviser.between.$key');
-    String day(Object? on) => isolated(formats.dayInList('$on'));
-
-    AskedSide side(
-      Object? rows,
-      String name,
-      HueStep Function(Spectrum hues) hue,
-      String dueKey,
-      String dueSays,
-      String Function(Json row) nameOf,
-    ) => (
-      name: strings('legal.adviser.$name'),
-      hue: hue,
-      asked: [
-        for (final row in rowsOf(rows))
-          if (const {'open', 'answered', 'closed'}.contains(row['state']) &&
-              row['asked_at'] != null)
-            () {
-              final due = Hold.day(row[dueKey]);
-              final answered = row['answered_at'] ?? row['closed_at'];
-
-              return WasAsked(
-                nameOf(row),
-                from: Hold.day(row['asked_at'])!,
-                until: _Engagement._isOpen(row)
-                    ? (due != null && due.isAfter(now) ? due : now)
-                    : Hold.day(answered),
-                how: !_Engagement._isOpen(row)
-                    ? WasAnswered.done
-                    : due != null && due.isBefore(now)
-                    ? WasAnswered.late
-                    : WasAnswered.open,
-                says: together(strings, [
-                  strings('legal.adviser.between.asked', {'date': day(row['asked_at'])}),
-                  if (_Engagement._isOpen(row) && due != null)
-                    amidLine(strings('legal.adviser.$dueSays', {'date': day(row[dueKey])})),
-                  if (!_Engagement._isOpen(row) && row['answered_at'] != null)
-                    strings('legal.adviser.between.answered', {'date': day(row['answered_at'])}),
-                ]),
-              );
-            }(),
-      ],
-    );
-
-    return Exchange(
-      from: from,
-      until: until,
-      how: one['state'] == 'standing'
-          ? Holding.stands
-          : one['state'] == 'not_begun'
-          ? Holding.ahead
-          : Holding.over,
-      today: now,
-      above: side(
-        one['requests'],
-        'requests',
-        (hues) => hues.amber,
-        'needed_on',
-        'neededOn',
-        (row) => '${row['title'] ?? ''}',
-      ),
-      below: side(
-        one['reviews'],
-        'reviews',
-        (hues) => hues.sky,
-        'wanted_by',
-        'wantedBy',
-        (row) => subjectName(strings, row['subject']),
-      ),
-      says: daysOf(context, one),
-      dayIn: (day) => formats.dayInList(day.toIso8601String().substring(0, 10)),
-      names: (
-        today: strings('legal.shared.today'),
-        done: t('done'),
-        open: t('open'),
-        late: t('late'),
       ),
     );
   }

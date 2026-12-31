@@ -74,6 +74,7 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.research',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -99,83 +100,85 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
       );
 
       return [
-        AsyncSection<Json>(
-          load: repository.research,
-          rows: 5,
-          panel: true,
-          builder: (context, known) => PartsBelow(spacing: Space.two, [
-            if (mayAsk)
-              _Asking(
-                known,
-                lead: lead,
-                repository: repository,
-                auth: widget.auth,
-                filters: widget.filters,
-              )
-            else
-              ?lead?.call(null),
-            RowPanel(
-              title: words('research.ready'),
-              about: words('research.readySubtitle'),
-              children: [
-                if (known['is_exploratory'] == true) ProseText(words('exploratory')),
-                if (!mayAsk) ProseText(words('research.mayNotAsk')),
-                WaysOut(rowsOf(known['ways']), auth: widget.auth, filters: widget.filters),
-                if (rowsOf(known['public_words']) case final all when all.isNotEmpty)
-                  WordsItMayUse(all),
-              ],
-            ),
-            GapsNote(mapOf(known['readiness'])['gaps']),
-          ]),
-        ),
-        CenterList(
-          title: words('research.runs'),
-          ask: (filters, page) => _ask(subject.desk, filters, page),
-          start: widget.at,
-          filters: [
-            for (final (name, label, all) in [
-              ('kind', words('kind'), 'kinds'),
-              ('state', words('state'), 'states'),
-            ])
-              FormAsk.choice(
-                name,
-                label,
-                choicesOrHeld(words.strings, named[all], widget.at[name]),
+        Sides.led([
+          AsyncSection<Json>(
+            load: repository.research,
+            rows: 5,
+            panel: true,
+            builder: (context, known) => PartsBelow(spacing: Space.two, [
+              if (mayAsk)
+                _Asking(
+                  known,
+                  lead: lead,
+                  repository: repository,
+                  auth: widget.auth,
+                  filters: widget.filters,
+                )
+              else
+                ?lead?.call(null),
+              RowPanel(
+                title: words('research.ready'),
+                about: words('research.readySubtitle'),
+                children: [
+                  if (known['is_exploratory'] == true) ProseText(words('exploratory')),
+                  if (!mayAsk) ProseText(words('research.mayNotAsk')),
+                  WaysOut(rowsOf(known['ways']), auth: widget.auth, filters: widget.filters),
+                  if (rowsOf(known['public_words']) case final all when all.isNotEmpty)
+                    WordsItMayUse(all),
+                ],
               ),
-          ],
-          head: (rows, _) =>
-              WhileUnderWay(isOn: rows.any((run) => _underWay.contains(codeOf(run['state'])))),
-          row: (run) => RunRows([run], to: toRun),
-          together: (rows, _) => RunRows(rows, to: toRun),
-          none: (_, {required isNarrowed}) => nothingHere(
-            words.strings,
-            isNarrowed: isNarrowed,
-            otherwise: words('research.noRuns'),
+              GapsNote(mapOf(known['readiness'])['gaps']),
+            ]),
           ),
-          notes: (_) => [words('research.runsSubtitle')],
-        ),
-        RowPanel(
-          children: [
-            FoldRow(
-              name: words('searches.title'),
-              about: words('searches.subtitle'),
-              within: (_) => CenterList(
-                title: '',
-                ask: (_, page) => repository.searches(page),
-                row: (search) => SentWords([search]),
-                together: (rows, _) => SentWords(rows),
-                none: (_, {required isNarrowed}) => words('searches.none'),
-              ),
+          CenterList(
+            title: words('research.runs'),
+            ask: (filters, page) => _ask(subject.desk, filters, page),
+            start: widget.at,
+            filters: [
+              for (final (name, label, all) in [
+                ('kind', words('kind'), 'kinds'),
+                ('state', words('state'), 'states'),
+              ])
+                FormAsk.choice(
+                  name,
+                  label,
+                  choicesOrHeld(words.strings, named[all], widget.at[name]),
+                ),
+            ],
+            head: (rows, _) =>
+                WhileUnderWay(isOn: rows.any((run) => _underWay.contains(codeOf(run['state'])))),
+            row: (run) => RunRows([run], to: toRun),
+            together: (rows, _) => RunRows(rows, to: toRun),
+            none: (_, {required isNarrowed}) => nothingHere(
+              words.strings,
+              isNarrowed: isNarrowed,
+              otherwise: words('research.noRuns'),
             ),
-            for (final (address, name) in const [
-              ('/strategy/finds', 'finds'),
-              ('/strategy/exclusions', 'exclusions'),
-            ])
-              if (to(address) case final open?)
-                EntryRow(name: words('pages.$name'), goesOn: true, onTap: open),
-            if (report != null) ActBar(firm: false, first: report),
-          ],
-        ),
+            notes: (_) => [words('research.runsSubtitle')],
+          ),
+          RowPanel(
+            children: [
+              FoldRow(
+                name: words('searches.title'),
+                about: words('searches.subtitle'),
+                within: (_) => CenterList(
+                  title: '',
+                  ask: (_, page) => repository.searches(page),
+                  row: (search) => SentWords([search]),
+                  together: (rows, _) => SentWords(rows),
+                  none: (_, {required isNarrowed}) => words('searches.none'),
+                ),
+              ),
+              for (final (address, name) in const [
+                ('/strategy/finds', 'finds'),
+                ('/strategy/exclusions', 'exclusions'),
+              ])
+                if (to(address) case final open?)
+                  EntryRow(name: words('pages.$name'), goesOn: true, onTap: open),
+              if (report != null) ActBar(firm: false, first: report),
+            ],
+          ),
+        ]),
       ];
     },
   );
@@ -361,6 +364,7 @@ class ResearchRunScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.run',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -369,11 +373,7 @@ class ResearchRunScreen extends StatelessWidget {
       return [
         RecordSection(
           load: () => repository.run(id),
-          builder: (context, one) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: _record(context, repository, one),
-          ),
+          builder: (context, one) => Sides.led(_record(context, repository, one)),
         ),
       ];
     },

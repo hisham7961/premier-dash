@@ -28,8 +28,8 @@ Meant, for the reasons: “Checked” beside a date is gone, since it is the usu
 Also meant: the company and the period are no longer in a row of their own; the group and the page are named once; the sentence about the books is at the foot; “Kuwait” is gone from the subjects without a rule where each of its subjects has one.
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
-**Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
-**Proof 52976332630** (31 December): CalendarScreen as it was mended; not read yet.
+**Proof 52972015023** (31 December): DutyScreen is read and whole with its reasons; StatusScreen and TaxPositionScreen under the changed frame are not read yet.
+**Proof 52976332630** (31 December): CalendarScreen as it was mended: read, reasons written. Left without one: “رجوع” once less on the tablet, the days of the week (30 Thu, 30 Fri, 23 Wed) and the 13 of what passed once less in English, and two presses the tour paired with others (23 “الاثنين”, the customs clearance read as the name of its company).
 
 ## Inbox, everybody's work, approvals, outside (phone)
 
@@ -112,3 +112,5 @@ Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1
 **Proof 52999787418** (31 December): RisksScreen, OfficerRunScreen, RiskScreen, legal/CasesScreen, legal/CaseScreen, ActivityScreen, LawSearchScreen, CompanyLawSearchScreen, WhatAppliesScreen; not read yet. 
 
 **KEPT** (31 December, evening): FoundPagesScreen, CenterSettingsScreen, CustomReportScreen, joined and not proven yet (`proof.sh --kept ml0`). The five proofs 52999787418, 52987128968, 52972015023, 52976332630 and 52963962109 are still to be read.
+**Read since:** 52976332630 and DutyScreen of 52972015023. Open in the others by `still.mjs legal '^(NAME)$' --phone` (their words are fetched, in `tmp/design/away/found/`): OfficerRunScreen 15, RiskScreen 192, RisksScreen 370, InboxScreen 156, ApprovalsScreen 125, OutsideScreen 20; most have the reason under **Meant** above and want it written as JSON for `reason.mjs legal.ml0`.
+**KEPT** (31 December, night): PlainPage with ProductMakersScreen, ProductReportsScreen and ProductRecallsScreen on it, beside FoundPagesScreen, CenterSettingsScreen, CustomReportScreen.

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../kit/tile.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
@@ -82,7 +83,7 @@ class EvidenceCard extends StatelessWidget {
   }
 
   static Widget _row(Widget rows) =>
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2), child: rows);
+      Padding(padding: EdgeInsets.fromLTRB(Tile.room.left, 2, Tile.room.right, 2), child: rows);
 }
 
 /// The documents something rests on, by version. One that has been replaced since is still shown
@@ -114,7 +115,7 @@ class EvidenceRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, one) in evidence.indexed) ...[
-          if (index > 0) const Divider(),
+          if (index > 0) const SizedBox(height: Space.one),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Column(

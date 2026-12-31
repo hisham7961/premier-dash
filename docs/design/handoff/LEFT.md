@@ -132,6 +132,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- `openBareSheet` opens the old sheet, without the head of the kit: `data_quality_screen`, `filter_sheet`, `legal/audit_comparison_screen`, `legal/adviser_pieces`, `legal/act_sheet` (`showSheet`, every act of the law), `users_screen`, `reauth_sheet`, `brands_screen`, `ask_sheet`, `widgets/ranking`.
 - The kit changed under pages that were judged before (`ms1`, d663fec40, 31 December, 17:10): `Gripping` beside each other from 680 points, `WordLink` at the edge, `ScopeLine` with the choice first, `EntryRow(under:)` without a figure. Every page that grips is drawn once at 1024 on one sheet, and looked over.
 - An amount and its currency can part at the end of a line (seen by `ms0`: "KWD" alone on the next line in the budget of a row, PlansScreen, Arabic, 390). `Strings.bound` is there for this and only three places call it: the texts of the kit that draw a fact (`Quiet`, `about` of a row, `LeadWord` and their like) call it when they draw. 256 lines in 58 files of the tests write an amount with its currency: they read through one helper that takes the space that never breaks for a space, and what they expect stays word for word.
 - `AnalysisSeries` in `ui/widgets/analysis.dart` is drawn by no page any more, and with it goes its note on hollow marks: an estimate is hatched and named in every drawing of the kit.
@@ -174,7 +175,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
 - Every test that changed its expectation since V7 is read by an independent reviewer: `python3 tools/release/tests_gone.py` names none that is gone.
-- The tests that changed after `402e946c1` (what stands before was read on 31 December): `legal_cross_border_test` and `legal_entity_access_test` first (the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name).
+- The tests that changed after `08b07c30f` (31 December, 17:25). What stands before was read: up to `402e946c1` in the morning, from there on all 124 lines in 90 tests (`checks.py 402e946c1 08b07c30f`); what had become looser was given back or is with its piece (`legal.redaction.subtitle`, `ml3`). Of `legal_cross_border_test` one more look: the basis of an unchecked party stands in the leading piece alone, the distance to the last day before the name.
 - With the last change of the invented world: a project whose plan waits for approval and has an older version, so that the three windows of `workforce.projects.item` open (`acts.ask_for_yes`, `acts.change`, `project.older`), each with a look and a judge.
 - `look/speed`, `look/access`, `look/films`, `look/room`, `device` and `everything` over the last head.
 - `look/rights` over the last head; `set/empty.mjs` over all addresses with a house where little is written (the web), and the same with the app over `pd_second`; both dictionaries once more (`set/unsaid.mjs`, `set/unsaid-phone.py`: on 30 December every word that no code names any more is said in others).
