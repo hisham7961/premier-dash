@@ -9,7 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk, besides, formatsOf;
@@ -30,7 +30,52 @@ String partName(Strings strings, Json part) => part['hidden'] == true
     ? linkSay(strings, 'hidden')
     : '${part['name'] ?? saidBy(strings, part['calls']) ?? ''}';
 
+/// What the two of a question are called: once where both say the same.
+List<String> namesOf(Strings strings, Json match) {
+  final ours = rowsOf(match['ours']).firstOrNull;
+  final one = ours == null || ours['hidden'] == true
+      ? saidBy(strings, match['name']) ?? ''
+      : partName(strings, ours);
+  final other = partName(strings, rowsOf(match['theirs']).firstOrNull ?? const {});
+
+  return one.trim().toLowerCase() == other.trim().toLowerCase() ? [one] : [one, other];
+}
+
+/// From where to where: once where both stand in the same source. Each on a line of its own, for a name may hold a comma.
+String originsOf(Strings strings, Json match) => {
+  for (final side in const ['ours', 'theirs'])
+    if (rowsOf(match[side]).firstOrNull case final part?)
+      if (saidBy(strings, part['origin']) case final from?) isolated(from),
+}.join('\n');
+
+/// Whether what a reason says of both sides is among what these say of themselves anyway.
+bool isTold(Json reason, Json match) {
+  bool has(String side) {
+    final said = reason[side]?.toString();
+    if (said == null) return true;
+    final number = double.tryParse(said.split(' ').first);
+    final part = rowsOf(match[side]).firstOrNull ?? const <String, dynamic>{};
+
+    return [
+      part['name'],
+      for (final one in rowsOf(part['values']))
+        one['value'] is Map ? mapOf(one['value'])['value'] : one['value'],
+    ].nonNulls.any(
+      (told) =>
+          '$told'.toLowerCase().startsWith(said.toLowerCase()) ||
+          number != null && double.tryParse('$told') == number,
+    );
+  }
+
+  return has('ours') && has('theirs');
+}
+
 const _sure = {'certain': Signal.positive, 'likely': Signal.info, 'weak': Signal.warning};
+
+NewsMark sureMark(Strings strings, Object? word) => NewsMark(
+  saidBy(strings, mapOf(word)['title']) ?? '',
+  news: mapOf(word)['key'] == 'weak' ? News.watch : News.calm,
+);
 
 Widget sureChip(Strings strings, Object? word) => StateChip(
   saidBy(strings, mapOf(word)['title']) ?? '',
@@ -65,10 +110,13 @@ String reasonOf(BuildContext context, Json reason) {
 }
 
 class Reasons extends StatelessWidget {
-  const Reasons(this.reasons, {super.key, this.against = false});
+  const Reasons(this.reasons, {super.key, this.against = false, this.within});
 
   final List<Json> reasons;
   final bool against;
+
+  /// The question they belong to, where what both sides say stands beside them already.
+  final Json? within;
 
   @override
   Widget build(BuildContext context) {
@@ -77,12 +125,12 @@ class Reasons extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.one,
       children: [
         for (final one in reasons)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: Space.two,
             children: [
               Icon(
                 against ? Signs.warning : Signs.check,
@@ -90,10 +138,98 @@ class Reasons extends StatelessWidget {
                 color: tone,
                 semanticLabel: linkSay(strings, against ? 'speaksAgainst' : 'speaksFor'),
               ),
-              Expanded(child: ProseText(reasonOf(context, one))),
+              Expanded(
+                child: ProseText(
+                  within != null && isTold(one, within!)
+                      ? saidBy(strings, one['title']) ?? ''
+                      : reasonOf(context, one),
+                  style: context.type.bodyMedium,
+                ),
+              ),
             ],
           ),
       ],
+    );
+  }
+}
+
+/// One question with its answer under the thumb: what is asked, of which two, what speaks for it and against it, and the
+/// money on it. The same acts as on its page, which is one press away.
+class QuestionInHand extends StatelessWidget {
+  const QuestionInHand(
+    this.match, {
+    super.key,
+    required this.acts,
+    this.grip,
+    this.tick,
+    this.open,
+    this.said,
+  });
+
+  final Json match;
+  final ThingActs acts;
+  final Cuts? grip;
+
+  /// The name both have, where the page said it already.
+  final String? said;
+
+  /// Takes it together with others, where the page can do that.
+  final Widget? tick;
+  final VoidCallback? open;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final mayDecide = match['may_decide'] == true;
+    final names = namesOf(strings, match);
+    final against = rowsOf(match['against']);
+
+    return Tile(
+      rank: mayDecide ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(linkSay(strings, 'pages.match'), beside: tick)),
+            if (names.length > 1 || names.single != said)
+              NameText(
+                names.length == 1
+                    ? names.single
+                    : linkSay(strings, 'isItOne', {
+                        'one': isolated(names.first),
+                        'other': isolated(names.last),
+                      }),
+                style: FigureSize.head.words(context),
+              ),
+            ProseText(
+              originsOf(strings, match),
+              style: names.length == 1 && names.single == said
+                  ? context.type.titleMedium
+                  : context.type.bodyMedium,
+            ),
+            if (match['worth'] != null) Figure(Metric.from(match['worth']), size: FigureSize.high),
+            if (against.isNotEmpty) Reasons(against, against: true),
+            Reasons(rowsOf(match['for'])),
+            if (mayDecide) ...[
+              ActBar(isEven: true, first: acts.yes(match), others: [acts.no(match)]),
+              if (open case final open?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(linkSay(strings, 'bothSides'), onPressed: open),
+                ),
+            ] else ...[
+              ProseText(linkSay(strings, 'mayNotDecide'), style: context.type.bodyMedium),
+              if (open case final open?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(linkSay(strings, 'bothSides'), onPressed: open),
+                ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
