@@ -74,7 +74,7 @@ const bill = (row) => dialog.ask({
 </script>
 
 <template>
-  <WorkforcePage :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
+  <WorkforcePage parted :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
     <MonthPicker v-if="list.meta.value || isComing" bar :period="list.meta.value?.period ?? null" @choose="(month) => list.set({ month })" />
     <CostTabs />
     <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="across" :coming="isComing" :stands="348" :exception="open" @lens="(state) => list.set({ state })">
