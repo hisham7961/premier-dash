@@ -138,7 +138,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
-- The two things of `_phone.md` (15:25 of 31 December) on the pages that were built before: `AsyncSection` without `called:` where a page asks several questions (`grep -rc 'AsyncSection(' mobile/lib/ui/screens`), and a nought that leads on the first day of a house; the centres of finance, home and the strategy first, for `ml2` has both.
+- What the judges of the law name in `_phone.md` (31 December) on the pages that were built before: `isFrame: true` in the frames of the strategy, the workforce and the connected companies, `panel: true` on sections that begin with a black piece, `AsyncSection` without `called:` where a page asks several questions (`grep -rc 'AsyncSection(' mobile/lib/ui/screens`), and a nought that leads on the first day of a house; the centres of finance, home and the strategy first, for `ml2` has both.
 - 21 files of the law's centre measure the foot of an upper piece by hand (`0.46`) where `AboveGrip` is meant (from the notes of `ml2`, not counted again): `grep -rln '0\.46' mobile/lib/ui/screens`.
 - A page that leaves out a fact because it is drawn above (`_phone.md`): a look at the records of the other centres, with an entry of which nothing can be drawn.
 - The window of the days (`pickDay`): its foot stands almost on the lower edge, and the full press nearly touches the round corner.
