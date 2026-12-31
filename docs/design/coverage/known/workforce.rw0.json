@@ -232,6 +232,47 @@
       "page": "^workforce\\.results\\.item$",
       "what": "^40 \"عرض الكل\" stands under another name: \"Time minutes for one run",
       "why": "It counted the one list of 40 sources; each part of the result has its own at its foot, Sources (25) and Sources (15), and the 40 named beside it is a limit of an employee and stands on another page"
+    },
+    {
+      "page": "^workforce\\.employee$",
+      "what": "^POST /workforce/offices/1/deployments/14/transfer\\?",
+      "why": "The walk saves the window of the transfer once for all employees, now on one and now on another. Pressed by hand on 4: it sends the company, the reason and the version as before"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.exercises\"",
+      "why": "The window that keeps a view is one for the whole centre and sends the page it stands on; the walk saved it once, on the exercises in this run"
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^2026-12-04 \"طلبها Owner في\"$",
+      "why": "Who asked for a budget and when stands with its terms, seen as soon as the budget is opened; closed, each says only what is left and until when"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "KWD حتى وكان KWD في الفترة السابقة\"|^اكتمل بعد إيقاف العمل أو تغييره|^تسلسل أرقام المستندات$|to /workforce/results/(17|36|37)$",
+      "after": "^حالتها$",
+      "why": "The walk read on before the list had come. Opened by hand with Held back because it came late: three results stand there, each with its figure, the figure before it and that it was finished after the work was stopped"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "^2026-11-30 KWD \"مستحقات العملاء",
+      "why": "It was counted once more in the list of what was held back, which the walk read before it had come; the row says its day there as in the whole list"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "^\"خيارات أخرى\" \\(button\\)|^\"More filters\" is \"Filters\" now|results\\?companies\\[\\]=1&form=decision_paper",
+      "why": "In a hand one button, Filters, opens all of them: the search, the state and the kind of result, as pressed at 390; on a desk the kind is under More filters and asks for the same list"
+    },
+    {
+      "page": "^workforce\\.work\\.item$",
+      "what": "^(ما تم وما سيأتي|What was done and what comes)$",
+      "why": "The steps stand in the piece that leads, right under where the work stands, each by its name with its mark; so they need no heading of their own, as read on 46"
+    },
+    {
+      "page": "^workforce\\.work\\.item$",
+      "what": "^2026-12-30 \"(يستحق في|Due)\"$",
+      "why": "The day the work is due was said twice, over it and in how it was given; it stands once there with the hour of Kuwait, and once with every work that hangs on it"
     }
   ],
   "faults": [
