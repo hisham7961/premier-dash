@@ -501,10 +501,13 @@ class _StillToCome extends StatelessWidget {
               const SizedBox(height: Space.two),
               AboveGrip(
                 grip,
-                child: Act(
-                  strings('orders.showThem'),
-                  kind: ActKind.main,
-                  onPressed: () => onAll(lens),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: Act(
+                    strings('orders.showThem'),
+                    kind: ActKind.main,
+                    onPressed: () => onAll(lens),
+                  ),
                 ),
               ),
             ] else

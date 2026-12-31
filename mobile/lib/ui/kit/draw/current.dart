@@ -207,7 +207,9 @@ class _Current extends CustomPainter {
             ..blendMode = BlendMode.dstIn
             ..shader = LinearGradient(
               colors: const [Color(0x00000000), Color(0xFF000000)],
-              stops: [for (final on in const [0, 60]) math.min(1, (words.width + on) / size.width)],
+              stops: [
+                for (final on in const [0, 60]) math.min(1, (words.width + on) / size.width),
+              ],
             ).createShader(Offset.zero & size),
         )
         ..restore();
