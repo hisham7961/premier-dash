@@ -245,6 +245,11 @@
       "page": "^consolidation\\.group$",
       "what": "^\"(Take .* out of the group\\?|إخراج .* من المجموعة؟)\" \\(button\\)$",
       "why": "The act is called what it does, \"Take out\", with the name of the company behind it. The question it asks stands at the head of its window, word for word as before."
+    },
+    {
+      "page": "^invoice$",
+      "what": "^POST /ai/conversations/ask",
+      "why": "The question carries the days, the currency and the tax that stand over the page, as before (lib/askAbout.js). The tour had chosen the year to date, with tax and one company in dirhams before it asked."
     }
   ]
 }

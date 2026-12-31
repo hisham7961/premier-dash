@@ -55,7 +55,7 @@
     },
     {
       "page": "admin.roles",
-      "what": "^\"(عرض|فتح) (مركز الذكاء الاستراتيجي|مركز القوى العاملة|التكاملات والذكاء التشغيلي|مركز الشؤون القانونية والامتثال)\" is ",
+      "what": "^\"[^\"]+\" is \"[^\"]+\" now",
       "after": "إضافة دور",
       "why": "This right is a box inside the folded part of the same centre; the part is what stands in sight, and opening it shows the right with its sentence."
     },

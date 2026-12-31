@@ -45,8 +45,9 @@ def failures(what,run):
                     b=L[i:i+60]; at=next((re.sub(r".*premier-dash/premier-dash/","",x).strip("' ") for x in b if 'location:' in x),'?'); say=[x.strip() for x in b if re.match(r'^\s+[+-] ',x) or re.match(r"^\s+error: ['\"|]",x)][:8]
                     out.append({'test':m.group(1),'at':at,'said':say})
         else:
-            for m in re.finditer(r'(?m)^(?:##\[error\]|❌ |.*\[E\]).*$',log):
-                l=m.group(0).strip()
+            # A test that fails is a folded part of its own; the count at the end is told only where no test is named.
+            for m in list(re.finditer(r'(?m)^##\[group\]❌ .*$',log)) or re.finditer(r'(?m)^(?:##\[error\]|❌ |.*\[E\]).*$',log):
+                l=re.sub(r'^##\[group\]❌ \S*/mobile/','',m.group(0).strip())
                 if 'exit code' not in l: out.append({'test':l[:200],'at':(re.search(r'test/\S+?_test\.dart|lib/\S+?\.dart',l) or [''])[0],'said':[x.strip()[:160] for x in log[m.end():m.end()+900].split('\n')[1:7] if x.strip()]})
         if not out: out.append({'test':'the step '+' '.join(s['name'] for s in j.get('steps',[]) if s.get('conclusion')=='failure'),'at':'','said':[x[:200] for x in L if re.search(r'error|warning •|✖|would be|FAIL',x) and '36;1m' not in x][-8:]})
     return out

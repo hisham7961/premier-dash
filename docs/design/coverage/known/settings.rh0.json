@@ -2,7 +2,7 @@
   "reasons": [
     {
       "page": "^admin\\.(ai|integrations|accounts|errors)$",
-      "what": "بوّابة ذكاء اصطناعي خاصة ببريمير|An AI gateway of Premier|خدمات المراقبة وتسجيل الدخول|Monitoring and sign-in providers|^أي حسابات هذه الشركة تعني ماذا|^Which of this company’s accounts mean what",
+      "what": "بوّابة ذكاء اصطناعي خاصة ببريمير|An AI gateway of Premier|خدمات المراقبة وتسجيل الدخول|Monitoring and sign-in providers|^أي حسابات هذه الشركة تعني ماذا|^التصنيف محلي في بريمير ولا يُكتب إلى أودو|^Which of this company’s accounts mean what",
       "why": "What the page is for stands behind the mark at the end of the row of its pages, in the same words."
     },
     {
@@ -180,6 +180,21 @@
       "page": "^admin\\.sync$",
       "what": "\"(الحالة|السجل التاريخي|الأخطاء|State|Errors|History|Full history)\" is no column|\"(الأخطاء|Skipped|Errors)\"$|\"قبل ساعات\"$|2026-12-28 \"مجموعة البيانات\"",
       "why": "How a set of data stands is a mark at its name; its history, its errors and what was skipped are said where there are any, and what is the same of all rows, their age among it, is said once under the list."
+    },
+    {
+      "page": "^admin\\.sync$",
+      "what": "^\"(مطابقة البيانات|تحديث اكتشاف الحقول|التحقق من الاكتمال|Data reconciliation|Refresh field discovery|Verify completeness)\" is \"(ابدأ|Start): ",
+      "why": "The name of the work stands as a heading with what it does, and the button beside it says that it begins it: \"Start: Data reconciliation\"."
+    },
+    {
+      "page": "^admin\\.dataQuality$",
+      "what": "\"(الأقدم|Earliest)\"|^8 \"of the conditions that ran could not reach a verdict",
+      "why": "What was found stands in the record of a finding, which opens from its row, the earliest day with it: the other three corners show it, and the tour had used its ninety presses at 390 in Arabic before it came to this one. How many conditions reached no verdict is said in the sentence about what ran, in the same words."
+    },
+    {
+      "page": "^admin\\.thresholds$",
+      "what": "^POST /admin/thresholds",
+      "why": "The tour fills in one window of those that close, cancel and save, and had done so on another page. What this one sends is held by pages/admin/thresholdsPage.test.mjs."
     }
   ]
 }

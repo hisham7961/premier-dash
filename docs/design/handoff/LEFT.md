@@ -60,6 +60,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dp0`: the paper of a view of the connected companies (`file:View.file`): its first sheet leads with the figure its first row is (`PaperTable::leads`), and the sources of today say their sentences once (`ReportWriter::AHEAD`, `ViewFile::notes`); papers wider than A4 and `BooksAudit.export` as pdf (some hundred sheets). To be seen in new pictures: the area and the ring of a card at `/statistics`, `/explorer` on a phone in both languages after a question, `/letters` once written, the sections parts-of, ways, water and marks of the drawings' gallery. `SegmentedTabs` with a value of false, the names of `HeatGrid` at 375. Names in the tables of `/legal` 20 to 24 px high for a finger. A tap on the figure of a `TowerCard` opens nothing. The first figure stands low on a phone at `/statistics` (1,338 px) and `/strategy/brands` (1,280 px); reasons too short are said only at the foot of `ActDialog`.
 - Shared drawings without a word of their builder: AnalysisChart, Columns, HeatScale, SmallMultiples, Spark, Stacks and its windows, DocumentChoice, BookDays, ProofFields, FinishWork, marks/Legend, marks/Ring, RowNotes, audit/RecordLink, `dialog:legal.closing.people.takeBack`.
 
+- The base for the comparison is run 52864642539 (31 December, head `1ba594851`, all twelve centres of this piece): customers, sales, stock, supply, treasury, entrance, assistant and forecasts are whole but for what `lines.mjs` names. Of the faults it names, the three of `/statistics`, `/admin/files` and `/admin/ai` are settled since. Open: on `/assistant` two boxes bear one id (`v-20`, once, for the owner in English at a desk, after a press), and on `/` "Last 30 days, by invoices" stood at 3.1 to 1 once at 390 in the dark.
+
 ## The law (`rl0`)
 
 - `dl3`: some eleven pages want their last proof. A company without a last day, a year of books and the parts of the record were laid anew on 30 December: look once more.
@@ -125,6 +127,9 @@ Every section but the first is one piece of the last round; its designer reads t
 - What a session of the board says of the money of its options ("Over the months of its own plan…", `strategy.board.money.subtitle`) stands once where the options stand side by side; no session of the invented world has such figures, so it is held by a test.
 - Drawings of the kit that turn round in Arabic draw no days; `Pillars` shows opening to closing cash (`cash_flow_screen`) and is to run from left to right there.
 - Reasons for the lines of a screen are written over a proof asked for after 30 December, 19:00: from then on the tour opens all that is folded at once.
+
+- An amount in a sentence breaks between its figure and its currency (`8,300.000 / KWD` on `PlansScreen`): the two are kept together where amounts are put into words (`amountText`, `named`), and the readers of the tests take that space for a space.
+- `askingAct` and `askAct` of the strategy ask for the name of what is answered or taken back, as those of the plans do.
 
 ## Register
 

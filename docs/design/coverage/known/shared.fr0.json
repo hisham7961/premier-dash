@@ -86,6 +86,11 @@
     {
       "what": "^\"(?:العروض المحفوظة حفظ هذا العرض|Saved views Save this view)\" is \"(?:العروض المحفوظة|Saved views)\" now$",
       "why": "In the app the views somebody kept stand behind one sign in the row of the pages, called by what it opens. The sheet lists them as before and has the button that keeps the present one."
+    },
+    {
+      "page": "^(dashboard|login|password|unreached|legal\\.overview)$",
+      "what": "(غير مغطّى|لا يُعرف): (Food supplements|E-commerce) في ",
+      "why": "What a company does is named in the language of its reader: the Arabic page says it in Arabic, where the English names stood among Arabic words."
     }
   ]
 }
