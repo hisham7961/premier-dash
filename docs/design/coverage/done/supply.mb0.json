@@ -68,24 +68,26 @@
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "Every kind this reader may open, in the words a reader would use, one press each; it closes with the choice."
+      "why": "Every kind this reader may open, in the words a reader would use, one press each; it closes with the choice.",
+      "question": "Which kind of movement do I want to read?",
+      "leads": "The kind that is read now, filled; the others below it, one press each."
     },
     "seen": {
       "by": "mb0",
-      "on": "2026-12-31",
-      "words": "opened by the pick on the register's line, seen in English and dark"
+      "on": "2026-12-31"
     }
   },
   "phonesheet:list.view@purchase_orders_screen": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "Three ways to read the register, each with a line that says whose days it is of: the period's, or any day's. A choice of any day takes the period out of the head, so no control stands there that would change nothing."
+      "why": "Three ways to read the register, each with a line that says whose days it is of: the period's, or any day's. A choice of any day takes the period out of the head, so no control stands there that would change nothing.",
+      "question": "The orders of these days, or those still to come from any day?",
+      "leads": "The reading in use, filled, with the line that says whose days it is of."
     },
     "seen": {
       "by": "mb0",
-      "on": "2026-12-31",
-      "words": "opened by the pick on the register's line, seen in Arabic and light"
+      "on": "2026-12-31"
     }
   }
 }
