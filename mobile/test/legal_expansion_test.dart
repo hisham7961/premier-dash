@@ -618,7 +618,7 @@ void main() {
     // One place's answer is set against nobody's.
     expect(page.says('These hold under different conditions.'), isFalse);
 
-    await page.tap('Dubai');
+    await page.tap('Dubai', first: true);
     await page.tap('Every place');
     expect(page.says('On the mainland'), isTrue);
   });
@@ -698,7 +698,11 @@ void main() {
         'turnover_band': {'low': '120000', 'high': '300000'},
       },
     });
-    expect(page.says('What can be compared'), isTrue, reason: 'the new study is not opened');
+    expect(
+      page.says('Reviewed rules are on file for 2 places of 3'),
+      isTrue,
+      reason: 'the new study is not opened',
+    );
   });
 
   testWidgets('a form whose choices cannot be fetched says so and does not stay silent', (
@@ -761,9 +765,11 @@ void main() {
 
     expect(page.lines.indexOf('Foreign ownership'), lessThan(page.lines.indexOf('Formation cost')));
     expect(
-      page.reads(['Foreign ownership', 'Kuwait', 'Above the limit', 'Dubai', 'Not known']),
+      page.reads(['Kuwait', 'Dubai', 'Answered']),
       isTrue,
+      reason: 'the places stand over their answers',
     );
+    expect(page.reads(['Foreign ownership', 'Above the limit', 'Not known']), isTrue);
     expect(page.says('This is not advice and guarantees nothing.'), isTrue);
     expect(
       page.lines.where((line) => RegExp('cheap|better place|recommend').hasMatch(line)),
@@ -927,12 +933,19 @@ void main() {
 
     expect(
       page.reads([
-        'What to find out or do next',
-        'Each of these follows from what is on file about the place.',
+        'What to find out first',
         'Kuwait',
         'The owners want to hold 100%, and what is on file for Kuwait stops at 49%.',
         'What this rests on',
-        'Record what was found about Kuwait',
+        'Record what was found',
+      ]),
+      isTrue,
+    );
+    expect(page.times('The owners want to hold 100%'), 1);
+    expect(
+      page.reads([
+        'What to find out or do next',
+        'Each of these follows from what is on file about the place.',
         // Nothing left open is not a place approved of.
         'Dubai',
         'That does not mean the company would be allowed or safe there.',

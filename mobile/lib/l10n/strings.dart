@@ -14094,6 +14094,10 @@ const Map<String, String> _en = {
   'legal.expansion.standing.verified': 'Checked by a second person',
   'legal.expansion.standing.ai_proposed': 'Proposed by the assistant',
   'legal.expansion.next.title': 'What to find out or do next',
+  'legal.expansion.next.first': 'What to find out first',
+  'legal.expansion.board.known': 'Answered',
+  'legal.expansion.board.of': '{n} of {all}',
+  'legal.expansion.board.empty': 'Hatched: nobody has looked it up.',
   'legal.expansion.next.together': 'About several of these places',
   'legal.expansion.next.nothing':
       'What is on file leaves nothing open here that this study asks about. That does not mean '
@@ -30355,6 +30359,10 @@ const Map<String, String> _ar = {
   'legal.expansion.standing.verified': 'تحقق منه شخص ثانٍ',
   'legal.expansion.standing.ai_proposed': 'اقترحه المساعد',
   'legal.expansion.next.title': 'ما يُبحث عنه أو يُفعل بعد ذلك',
+  'legal.expansion.next.first': 'ما يُبحث عنه أولاً',
+  'legal.expansion.board.known': 'ما له جواب',
+  'legal.expansion.board.of': '{n} من {all}',
+  'legal.expansion.board.empty': 'المخطَّط لم يبحثه أحد.',
   'legal.expansion.next.together': 'عن أكثر من مكان منها',
   'legal.expansion.next.nothing':
       'لا يترك المسجَّل هنا شيئاً مفتوحاً مما تسأل عنه هذه الدراسة. وهذا لا يعني أن الشركة '

@@ -31,6 +31,27 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ExpansionStudyScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Can we open there, what stands against it, and what do we have to find out before we decide?",
+      "leads": "What each place answers beside the others: how many of the subjects are known of it, and in a field of its colour whether ownership, activity, residence and audit allow it, hatched where nobody has looked",
+      "why": "The page began with a sentence of how many places have rules, two fields and a panel of grey pairs. The four subjects that come to a yes or a no are drawn under the names of the places, the first thing to find out grips in on lime with its form, the place and the day are two picks over it, and what was asked, the rules and the versions are folded at the foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:Comparison.RecordAct": "The place was a field of its own over the panels; it is one pick beside the day of the rules, and what is left of one place says no name twice",
+      "phonepart:WhatFollows": "It comes with the answers of the places and not after them, leaves out the remark that leads the page, and stands on the rows of the kit with the company's own file under it",
+      "phonepart:PlacesBoard": {
+        "words": "The answers were chips at the end of grey lines, a subject at a time; now a column is a place and a colour its answer",
+        "looked": "ml4, on /legal/expansion/2, /1 and /4 in both languages and grounds, two and three places, a tablet, and 360 with large letters where a field says whose it is"
+      }
+    }
+  },
   "phone:ProductFileScreen": {
     "rethought": {
       "by": "ml4",
