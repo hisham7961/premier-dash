@@ -4707,6 +4707,11 @@ const Map<String, String> _en = {
   'accounts.side.roles': 'Account roles',
   'accounts.roles.named':
       'Accounts with a role: {n} of {total}. The checks that need a role leave the others out.',
+  'accounts.roles.given': 'of {n} roles have an account',
+  'accounts.roles.nobody': 'No account yet',
+  'accounts.roles.giveTo': 'Give “{role}” to',
+  'accounts.roles.chart': 'Chart of accounts',
+  'accounts.roles.booksTitle': 'Books kept here',
   'accounts.roles.none': 'No role',
   'accounts.roles.of': 'Role of {account}',
   'accounts.roles.group.asset': 'Assets',
@@ -20614,6 +20619,11 @@ const Map<String, String> _ar = {
   'accounts.side.roles': 'أدوار الحسابات',
   'accounts.roles.named':
       'الحسابات التي لها دور: {n} من {total}. والفحوص التي تحتاج إلى دور لا تنظر في غيرها.',
+  'accounts.roles.given': 'من {n} أدوار لها حساب',
+  'accounts.roles.nobody': 'لا حساب له بعد',
+  'accounts.roles.giveTo': 'لأي حساب دور «{role}»؟',
+  'accounts.roles.chart': 'دليل الحسابات',
+  'accounts.roles.booksTitle': 'دفاتر تُمسَك هنا',
   'accounts.roles.none': 'بلا دور',
   'accounts.roles.of': 'دور {account}',
   'accounts.roles.group.asset': 'أصول',

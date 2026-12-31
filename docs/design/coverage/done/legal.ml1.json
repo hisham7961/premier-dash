@@ -1,4 +1,24 @@
 {
+  "phone:AccountRolesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which of Odoo's accounts are the owners', the lenders', next year's income and the warehouse's, and which role has nobody given yet?",
+      "leads": "Every role as a field on black: whole with the number of its account, an outline where no account has it",
+      "why": "The page was a list of accounts each saying No role; it is read from the role now, a role is given from its field or from the account, and the chart lies under its parts with the search as a pick"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:AccountRolesScreen.build": "The company is one pick over the board and opens the sheet of the companies",
+      "phonepart:PressedMark": {
+        "words": "Turns at the end of the row whose role is being saved, in place of its number",
+        "looked": "ml1, by pressing an account of the chart in the test of the page and choosing its role"
+      }
+    }
+  },
   "phone:AmountPartsScreen": {
     "rethought": {
       "by": "ml1",
