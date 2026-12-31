@@ -55,7 +55,7 @@ const whole = computed(() => all.value.filter(({ less }) => less.length === 0));
 .short dl { display: grid; gap: var(--space-3); }
 .short dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-1) var(--space-3); }
 .short dt { font-size: var(--type-2); color: var(--text-2); }
-.short dd { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: 1; color: var(--text); }
+.short dd { font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); color: var(--text); }
 .short__bar { grid-column: 1 / -1; overflow: hidden; block-size: 12px; border-radius: var(--corner-pill); background: color-mix(in srgb, var(--sky-hue) 24%, transparent); }
 .short__bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--sky-hue); }
 .is-unwanted .short__bar { background: color-mix(in srgb, var(--amber-hue) 24%, transparent); }
