@@ -1,6 +1,37 @@
 {
   "reasons": [
     {
+      "page": ".+",
+      "what": "^(\"(Control tower|برج التحكم)\" to /(\\S*/)?TowerScreen|\"(Today’s briefing|موجز اليوم)\" to /(\\S*/)?BriefingScreen|\"(Company health|صحة الشركة)\" to /(\\S*/)?HealthScreen|\"(Several companies|عدة شركات)\" to /(\\S*/)?PortfolioScreen|\"(Coverage|التغطية)\" to /(\\S*/)?CoverageScreen|\"(Brands and products|العلامات والمنتجات)\" to /(\\S*/)?BrandsScreen|\"(Onboarding|التعريف بالشركة)\" to /(\\S*/)?OnboardingScreen|\"(Business identity and knowledge|هوية الشركة والمعرفة)\" to /(\\S*/)?KnowledgeScreen|\"(Digital assets|الأصول الرقمية)\" to /(\\S*/)?AssetsScreen|\"(Expansion|التوسع)\" to /(\\S*/)?ExpansionScreen|\"(Markets|الأسواق)\" to /(\\S*/)?MarketsScreen|\"(Gaps|الفجوات)\" to /(\\S*/)?GapsScreen|\"(Digital presence|الحضور الرقمي)\" to /(\\S*/)?PresenceScreen|\"(Channels|القنوات)\" to /(\\S*/)?ChannelsScreen|\"(Reputation|السمعة)\" to /(\\S*/)?ReputationScreen|\"(Brand score|درجة العلامة)\" to /(\\S*/)?BrandScoreScreen|\"(Competitors|المنافسون)\" to /(\\S*/)?RivalsScreen|\"(Comparisons|المقارنات)\" to /(\\S*/)?CompareScreen|\"(Changes at competitors|تغيّرات المنافسين)\" to /(\\S*/)?RivalChangesScreen|\"(Research|البحث)\" to /(\\S*/)?ResearchScreen|\"(Finds|النتائج)\" to /(\\S*/)?FindsScreen|\"(Watchlists|قوائم المتابعة)\" to /(\\S*/)?WatchlistsScreen|\"(Plans|الخطط)\" to /(\\S*/)?PlansScreen|\"(Objectives|الأهداف)\" to /(\\S*/)?ObjectivesScreen|\"(Initiatives|المبادرات)\" to /(\\S*/)?InitiativesScreen|\"(Analyses|التحليلات)\" to /(\\S*/)?AnalysesScreen|\"(Partners and suppliers|الشركاء والموردون)\" to /(\\S*/)?PartnersScreen|\"(Opportunities|الفرص)\" to /(\\S*/)?PipelineScreen|\"(Feasibility papers|دراسات الجدوى)\" to /(\\S*/)?PapersScreen|\"(Uses of capital|أوجه استخدام رأس المال)\" to /(\\S*/)?CapitalOptionsScreen|\"(Guardians|الحرّاس)\" to /(\\S*/)?GuardiansScreen|\"(Incidents|الحالات)\" to /(\\S*/)?IncidentsScreen|\"(Forecasts|التوقعات)\" to /(\\S*/)?ForecastsScreen|\"(Remediation|المعالجة)\" to /(\\S*/)?RemediesScreen|\"(Executive office|المكتب التنفيذي)\" to /(\\S*/)?OfficeScreen|\"(Briefings|الموجزات)\" to /(\\S*/)?BriefingsScreen|\"(War room|غرفة العمليات الاستراتيجية)\" to /(\\S*/)?WarRoomScreen|\"(Decisions|القرارات)\" to /(\\S*/)?DecisionsScreen|\"(Accountability|المساءلة)\" to /(\\S*/)?AccountabilityScreen|\"(Research budget and use|ميزانية البحث واستخدامه)\" to /(\\S*/)?BudgetScreen|\"(Settings and permissions|الإعدادات والصلاحيات)\" to /(\\S*/)?StrategySettingsScreen|\"(Sources and research|المصادر والبحث)\" to /(\\S*/)?SourcesScreen|\"(Strategic workspace|مساحة العمل الاستراتيجية)\" to /(\\S*/)?WorkspaceScreen|\"(Strategy adviser|مستشار الاستراتيجية)\" to /(\\S*/)?OfficerScreen)$",
+      "why": "The pages of the center that stood beside each other in a row stand in one sheet now, under their groups, behind the name of the group at the top of every page. The sheet lists whatever the row listed for this reader, by the same rights, and every other page of the center."
+    },
+    {
+      "page": ".+",
+      "what": "^(\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية|Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية|Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة|Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال|Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة|Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة|Research budget and use|ميزانية البحث واستخدامه|Settings and permissions|الإعدادات والصلاحيات|Sources and research|المصادر والبحث|Strategic workspace|مساحة العمل الاستراتيجية|Strategy adviser|مستشار الاستراتيجية)\" \\(button\\)|(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة|مركز الذكاء الاستراتيجي|Strategic Intelligence Center))$",
+      "after": "^(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)$",
+      "why": "The sheet of all pages opens as before; the button is called by the group and the page now, and each page and each group stands in the sheet under the same name."
+    },
+    {
+      "page": ".+",
+      "what": "^\"(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)\" is \"(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)( [^\"]*)?\"",
+      "why": "The button that opens the sheet of all pages is called by the group and the page the reader is on, where it was called by the group alone."
+    },
+    {
+      "page": "^(strategy/office/TowerScreen|BriefingScreen|strategy/plans/HealthScreen)$",
+      "what": "^(\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية)\" \\(button\\)|(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^(strategy/plans/(PlansScreen|PlanScreen)|ObjectivesScreen|strategy/plans/work_part/InitiativesScreen|AnalysesScreen|AnalysisScreen|PipelineScreen|OpportunityScreen|strategy/chances/(PapersScreen|PaperScreen)|CapitalOptionScreen)$",
+      "what": "^(\"(Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال)\" \\(button\\)|(Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^(strategy/office/OfficeScreen|BriefingsScreen|BriefScreen|WarRoomScreen|SessionScreen|strategy/board/(DecisionsScreen|DecisionScreen)|AccountabilityScreen)$",
+      "what": "^(\"(Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة)\" \\(button\\)|(Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
       "page": "^(strategy/office/TowerScreen|strategy/cso/OfficerScreen|BriefingsScreen|BriefingScreen|BriefScreen|WarRoomScreen|SessionScreen)$",
       "what": "^\"(العروض المحفوظة حفظ هذا العرض|Saved views Save this view)\" is|^\"(نظرة عامة|الإدارة التنفيذية|Overview|Executive management)\" is ",
       "why": "The kept views are the round sign in the row of the pages and their sheet still keeps the view as it stands; the button of the pages says the name of the group and of the page the reader is in."
@@ -272,13 +303,8 @@
       "why": "One card of the comparison is laid out at a time, with its limits and the way to their item; those of the other cards come with their names."
     },
     {
-      "page": "^strategy/plans/HealthScreen$",
-      "what": "\"عدة شركات\" to /PortfolioScreen",
-      "why": "The page of several companies is one press on in the sheet of all pages, opened from the name of the group under the head."
-    },
-    {
       "page": "^strategy/rivals/CompareScreen$",
-      "what": "(\"المنافسون\" to /RivalsScreen|companies/1/rivals\\?|rival-changes\\?.*weight=material)",
+      "what": "(companies/1/rivals\\?|rival-changes\\?.*weight=material)",
       "why": "The list of the competitors is one press on in the sheet of all pages under the head, and asks its own questions there."
     },
     {
@@ -340,18 +366,13 @@
     {
       "page": "^PipelineScreen$",
       "what": "^\"[^\"]+\" \\(button\\)$",
-      "after": "نطاق العرض.*الدولة",
+      "after": "^(الدولة|Country)$",
       "why": "The countries are the same field in the sheet of the round filter sign beside the pages; its sign no longer says that everything on record is shown."
     },
     {
       "page": "^PipelineScreen$",
       "what": "^\"(نطاق العرض|Shown for) .*\" is ",
       "why": "The choice of the country is the round filter sign in the row of the pages; what is chosen has a line of its own only once something is."
-    },
-    {
-      "page": "^PipelineScreen$",
-      "what": "^\"(برج التحكم|عدة شركات|البحث|النتائج|الأسواق|المقارنات|الأهداف|الحالات|المعالجة|القرارات|دراسات الجدوى)\" to /",
-      "why": "The other pages of the center stand in the sheet of the pages under their groups, and the papers in the same group as the opportunities."
     },
     {
       "page": "^PipelineScreen$",
