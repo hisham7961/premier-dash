@@ -31,10 +31,12 @@ const THEMES = ['dark', 'light', 'system'];
 /** So many letters stand in one line beside whose figures these are, at the size of a name. */
 const LONG = 26;
 
-/** What the page is called in the menu, where it has no head of its own to say it or none yet. A page within another is called by its own name. */
+/** What the page is called in the menu, where it has no head of its own to say it or none yet. A page within another is called by its own name,
+ *  which the ways back write amid a line and which begins one here. */
 const { here } = useAreas();
-const called = computed(() => (route?.meta?.within && route.meta.label ? t(route.meta.label) : null) ?? [...here.value?.pages ?? [], ...(here.value?.groups ?? []).flatMap(({ pages }) => pages)].find(({ current }) => current)?.label
-    ?? (route?.meta?.label ? t(route.meta.label) : ''));
+const atHead = (words) => words.charAt(0).toUpperCase() + words.slice(1);
+const called = computed(() => atHead((route?.meta?.within && route.meta.label ? t(route.meta.label) : null) ?? [...here.value?.pages ?? [], ...(here.value?.groups ?? []).flatMap(({ pages }) => pages)].find(({ current }) => current)?.label
+    ?? (route?.meta?.label ? t(route.meta.label) : '')));
 const role = computed(() => (locale.value === 'ar' ? auth.user?.role?.name_ar : auth.user?.role?.name));
 /** The round button of the person is called by the person as well: it shows a sign and no name. */
 const whose = computed(() => [t('nav.person'), auth.user?.name].filter(Boolean).join(': '));
