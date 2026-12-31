@@ -68,6 +68,9 @@ class _StateLineState extends State<StateLine> {
     final tone = first.news.of(shades);
     final mayFold = !widget.inFull && !cautions.any((one) => one.isGrave);
     final inFull = _isOpen || !mayFold;
+    // Beside large letters the act would leave the words a column of one word a line, so it follows them, as in [Blank].
+    final isBeside = MediaQuery.textScalerOf(context).scale(10) <= 12;
+    final does = widget.act == null ? null : IntrinsicWidth(child: widget.act);
 
     return Semantics(
       container: true,
@@ -86,7 +89,7 @@ class _StateLineState extends State<StateLine> {
               padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
               child: Row(
                 // One line beside a button that is higher than it stands in the middle of it.
-                crossAxisAlignment: widget.act != null && !inFull
+                crossAxisAlignment: does != null && isBeside && !inFull
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.start,
                 children: [
@@ -126,15 +129,17 @@ class _StateLineState extends State<StateLine> {
                                 ),
                               ),
                           ],
+                        if (does != null && !isBeside)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Space.two),
+                            child: does,
+                          ),
                       ],
                     ),
                   ),
                   // As wide as its words, as in [Blank]: a row of acts knows no end of its own.
-                  if (widget.act != null) ...[
-                    const SizedBox(width: Space.two),
-                    IntrinsicWidth(child: widget.act),
-                  ],
-                  if (widget.act == null && mayFold)
+                  if (does != null && isBeside) ...[const SizedBox(width: Space.two), does],
+                  if (does == null && mayFold)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: Space.two),
                       child: Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: shades.text3),
