@@ -538,7 +538,7 @@ html[dir='rtl'] .mirror {
 
 /* The shape of what is being fetched, for as long as it is. */
 .skeleton {
-    background: var(--up);
+    background: var(--waiting, var(--up));
     border-radius: var(--corner-mark);
     animation: breathe 1.2s ease-in-out infinite;
 }
