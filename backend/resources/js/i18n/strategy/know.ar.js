@@ -144,7 +144,7 @@ export default {
     brand: {
         nameProof: 'حدّد وثيقة',
         title: 'العلامة', roleIs: 'صفة الشركة في هذه العلامة', noRole: 'لم تُحدَّد بعد', roles: 'الصفة حسب الدولة', rolesNote: 'لا تُستنتج الصفة من المبيعات أبداً. يذكرها شخص ويثبتها مستند.', noRoles: 'لم يذكر أحد بعد صفة الشركة في هذه العلامة.', everywhere: 'في كل مكان',
-        fromTo: 'من {from} إلى {to}', from: 'منذ {from}', to: 'حتى {to}', proof: 'يثبتها: {title}', proofNotOpen: 'يثبتها مستند غير متاح لك', noProof: 'بلا إثبات', proofLapsed: 'المستند أو التسجيل المذكور لم يعد سارياً. حدّد أحدث منه.', saidBy: 'ذكرها {name}', withdrawn: 'سُحبت في {day}', isWithdrawn: 'مسحوبة', isProven: 'مثبتة', notProven: 'غير مثبتة', hasLapsed: 'انتهى إثباتها', openProof: 'فتح المستند',
+        fromTo: 'من {from} إلى {to}', from: 'منذ {from}', to: 'حتى {to}', proof: 'يثبتها: {title}', proofNotOpen: 'يثبتها مستند غير متاح لك', noProof: 'بلا إثبات', noPaper: 'لم تُحدّد بعد وثيقة تثبت هذه الصفة.', proofLapsed: 'المستند أو التسجيل المذكور لم يعد سارياً. حدّد أحدث منه.', saidBy: 'ذكرها {name}', withdrawn: 'سُحبت في {day}', isWithdrawn: 'مسحوبة', isProven: 'مثبتة', notProven: 'غير مثبتة', hasLapsed: 'انتهى إثباتها', openProof: 'فتح المستند',
         offers: 'ما يُباع تحتها', noOffers: 'لم يُدخل منتج أو خدمة لهذه العلامة.', assets: 'أين توجد', noAssets: 'لم يُدخل عنوان أو اسم لهذه العلامة.', about: 'تفاصيلها', otherName: 'اسم آخر', books: 'في الدفاتر', inBooks: 'مرتبطة بعلامة في الدفاتر.', notInBooks: 'غير مرتبطة بعلامة في الدفاتر.',
     },
     form: {

@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import AlongDays from './AlongDays.vue';
 import CenterRegister from '../CenterRegister.vue';
+import CountUnder from './CountUnder.vue';
 import DataTable from '../../DataTable.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import FirstToAnswer from './FirstToAnswer.vue';
@@ -38,14 +39,17 @@ const pending = computed(() => rows.value.filter(({ one }) => one.status === 'pe
 /** Those that wait, the longest first, each to the day it runs out where one was set. */
 const waiting = computed(() => [...pending.value].sort((a, b) => a.one.requested_at.localeCompare(b.one.requested_at)).slice(0, 5).map(({ id, one, what, by, on }) => ({ key: id, name: what, to: requestAt(id), from: one.requested_at, by: one.expires_at ?? null, says: formatFacts([on, by], locale.value) })));
 const first = computed(() => { const known = waiting.value.map(({ key }) => pending.value.find(({ id }) => id === key)); return pending.value.length > 0 ? known.find(({ one }) => one.may_answer) ?? known[0] : null; });
+/** How many more there are, said only while every request of the list is here: five of them stand in the lead. */
+const more = computed(() => { const all = pending.value.filter(({ one }) => !first.value?.one.may_answer || one.may_answer).length; return meta.value?.last_page === 1 && !filters.status && all > 1 ? all : null; });
 const grid = useTellApart(columns, rows, { keep: ['what'] });
 </script>
 
 <template>
   <div class="requests">
-  <Gripping v-if="waiting.length > 0" form="step" :rows="[250]" beside-first>
+  <Gripping v-if="waiting.length > 0" form="step" :rows="[176, 120]" beside-first>
     <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="grips"><AlongDays :items="waiting" /></Tile></template>
     <template #beside="{ grips }"><FirstToAnswer :title="first.one.may_answer ? word('yoursFirst') : word('othersFirst')" :name="first.what" :says="formatFacts([first.operation, first.on], locale)" :to="requestAt(first.id)" :way="word('openIt')" :is-yours="first.one.may_answer" :grips="grips" /></template>
+    <CountUnder v-if="more" :title="word(first.one.may_answer ? 'allYours' : 'allWaiting')" hue="amber" :count="more" :of="pending.length" />
   </Gripping>
   <CenterRegister opening="line" :label="word('title')" :list="list" :notes="[word('subtitle'), ...grid.notes]" :lenses="lenses" :on="filters.status || 'all'" @lens="set({ status: $event === 'all' ? '' : $event })">
     <template #bar>
