@@ -205,6 +205,9 @@ Every section but the first is one piece of the last round; its designer reads t
   - Look on every page for an earlier value or a planned day that is dropped once there is a newer one: the two true losses of `ms1` were of that kind (mended).
 - 94 lines of old shared parts of the law's screens stand open in the register since `ml0` closed: `rp0` says of each what replaced it.
 - Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
+- `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
+- Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
+- The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
 
 ## Register
 
