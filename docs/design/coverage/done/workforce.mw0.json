@@ -1,4 +1,27 @@
 {
+  "phone:CallMeetingScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What do we have to settle, who sits down at it, and when does it begin?",
+      "leads": "A table on the black piece: the subject and the aim are written on it, and whoever is asked in sits round it",
+      "why": "Two steps of form fields became one page: the words lie on the table, a press on a face seats somebody and a press at the table lets them go, each AI employee brings a line for its question, the day is one of the next seven with its hour, and when it begins and with how many stands over the one lime button; kind, agenda, records and limits are folded with the usual kind said"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:call_meeting": {
+        "words": "Subject and aim on the table, the questions of the employees under the faces, now or later, what is kept, and the rest in one fold",
+        "looked": "mw0 filled it in both languages and grounds, with one, three and seven at the table, now and on a day"
+      },
+      "phonepart:MeetingTable": {
+        "words": "Six places from the first moment, taken one after the other: a square ring for an AI employee and a round one for a colleague, with the subject lying between the two sides",
+        "looked": "mw0 seated and unseated by a press on the faces, on the phone, the tablet and with large letters"
+      }
+    }
+  },
   "phone:CountScreen": {
     "rethought": {
       "by": "mw0",

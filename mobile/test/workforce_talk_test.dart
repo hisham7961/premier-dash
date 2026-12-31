@@ -507,19 +507,18 @@ void main() {
           },
         );
 
-        await screen.tap('Choose who takes part');
-        expect(screen.times('This is needed first.'), 2);
-        await screen.enter('Subject', 'Freight');
-        await screen.enter('What it should come to', 'To choose the carrier.');
-        await screen.tap('Choose who takes part');
         expect(screen.says('Nobody is chosen yet.'), isTrue);
-        await screen.tap('Begin now');
-        expect(sentTo(screen, 'POST', '$office/meetings'), isEmpty);
-        await screen.tap('Who takes part');
+        await screen.tap('Choose who takes part');
         expect(find.text('Salem'), findsNothing, reason: 'it is held and can work on nothing');
         await screen.tap('Nour');
         await screen.tap('Rana Example');
         await screen.tap('Apply');
+        await screen.tap('Begin now');
+        expect(screen.times('This is needed first.'), 2);
+        expect(sentTo(screen, 'POST', '$office/meetings'), isEmpty);
+        await screen.enter('Subject', 'Freight');
+        await screen.enter('What it should come to', 'To choose the carrier.');
+        expect(screen.says('Begins now. Asked in: one person, one AI employee'), isTrue);
         await screen.enter('What should Nour find out?', 'Which carrier is cheaper?');
         await screen.tap('Begin now');
 
