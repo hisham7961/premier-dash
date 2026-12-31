@@ -308,3 +308,11 @@
 - CenterSwitch, both centres: on a tablet the companies stand beside the lead. `Formats.rangeInList`: two days without the year that runs; never join two `dayInList`, in Arabic the days change places.
 - BriefScreen was walked at last (its number changes with the world: two briefs, `/strategy/briefings/71?entity=2` and `73?entity=1`): nothing is lost; what it asks less for is the pages of the group. In `proof.sh` InitiativesScreen is called without its folder, HealthScreen with it.
 - 53029318206 proves all sixteen as they stand now, RequestScreen with them.
+
+**The walks after 19:45, and the tablet once more** (31 December, 20:00 to 20:40)
+
+- `both.sh` walked SessionScreen, OpportunityScreen, OfficerScreen, PipelineScreen, WarRoomScreen, DecisionsScreen and PapersScreen with the walk that presses everything: nothing is lost, no save is gone, every line has its reason. `AWAY` is read by `still.mjs` now.
+- Put back: what each voice of a session is given (foot of Voices), that leaving things as they are is always an option (over the options of a question), what the work of a decision is and by what its outcome is measured.
+- Options on one scale lie on lines of one length only where every row has a figure: `EntryRow` with a sign and a figure sets what is `beneath` in from both sides, without a figure it has the whole width. So an option without points says "Not known" in that place.
+- `hasSides: true` stands on every page of this piece that lays its parts in `Sides`: at 1024 a record is as wide as the list it was opened from.
+- Lines of `clothes.md` of the app, "a line between one row and the next", stand in 30 of 40 proofs of the app: it is the rule under the head of a `RowPanel`, of the kit.

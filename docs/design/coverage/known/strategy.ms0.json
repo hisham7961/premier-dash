@@ -2441,6 +2441,75 @@
       "page": "^SessionScreen$",
       "what": "^POST /strategy/companies/1/board-sessions/4/words\\?companies\\[\\]=1 sends .*\"voice\":\"finance\"\\} and sent .*\"voice\":\"strategy\"",
       "why": "Each of the eight voices has Put it into words inside its fold and sends its own name. The voices that speak for an option stand first now, so the first one that is opened is finance and no longer strategy."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^(إجراءات|Actions)$",
+      "after": "^(إجراءات|Actions)$",
+      "why": "Actions was a sheet of two: Write an opportunity stands on the page now, under the piece that waits, and Search now inside the row that says when the center last looked for opportunities."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^(لا يوجد ما يطابق المحدد أعلاه\\.|Nothing matches what is chosen above\\.)$",
+      "after": "^(الأسئلة التي طُرحت|Questions that were asked)",
+      "why": "The walk went on to the page of the decisions from here and narrowed its list to nothing; that sentence stands there still under a list that is narrowed to nothing."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"[^\"]*(المعروف مما يُحتسب 35% فقط|Only 35% of what counts is known)",
+      "after": "^folded$",
+      "why": "The few of each stage that were shown first are rows of the one list now, twenty-five at a time as the reader goes down. That too little is known for a place is said once under the rows, for it holds for nearly all of them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"[^\"]*(مكتشفة|Discovered|KWD، بنقص 16)[^\"]*\" is |without \"(مكتشفة|Discovered)",
+      "after": "^(عرض الكل \\(⁨92⁩\\)|Show all \\(⁨92⁩\\))$",
+      "why": "Most opportunities were only just discovered and have no score yet: the stage carries that word with its number 92 in the piece that leads, the list says once why they have no place, and a row says only what differs from that."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(الترتيب|Order)( [^\"]*)?\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)$",
+      "why": "By priority, by the day that is due or by the newest: the order is the last pick over the list of all opportunities, beside the stage, the search and the kind, and offers the same three."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(ما نتج عنها|What came of it) [^\"]*Fewer shops[^\"]*\" is |^\"(ما نتج عنها|What came of it) [^\"]*\" is \"(التوسع|Expand)",
+      "after": "^(ما تعلمناه|What we learned)$",
+      "why": "What an opportunity taught stands in the fold What we learned: how it came out, the reason, the decision and the lesson, each on a line of its own, with the way to the opportunity over them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /strategy/companies/1/opportunities/board\\?companies\\[\\]=1&words=",
+      "why": "The stages lead the page and are counted over all opportunities, so they are asked for once. Words that are typed narrow the list under them, which is asked with the same words."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /strategy/companies/1/opportunities\\?companies\\[\\]=1&page=2&stage=open",
+      "why": "The next twenty-five are fetched as the reader nears the end of the list, by the same address; the button for it stands only where they did not come."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "without \"(الدور على|Its turn is)[^\"]*\"",
+      "after": "^(طلبات الاعتماد|Approvals)$",
+      "why": "Whose turn it is stands beside the state of the request, Waiting, you, and needs no words before the name."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "without \"(منخفض|Low)\"",
+      "after": "^(الأسئلة|Questions)$",
+      "why": "How grave a question is stands in its row where it is more than low. Low is the usual one and has no word; the piece What waits still counts how many are low and narrows the list to them."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "now, without \"(يت|م)\"$",
+      "after": "^(الأسئلة|Questions)$",
+      "why": "The name of the question stands whole in its row; both tellings of the walk are cut after the same number of letters, and the state now follows it in another order."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"(غرفة العمليات الاستراتيجية|War room)\"$",
+      "why": "The war room is one of the pages of this group and stood in the row of each of its three parts; it is in the sheet of all pages behind the name of the group, once."
     }
   ]
 }
