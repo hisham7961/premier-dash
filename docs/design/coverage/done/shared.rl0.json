@@ -1,4 +1,15 @@
 {
+  "part:legal/documents/DocumentChoice": {
+    "rethought": {
+      "by": "rl0",
+      "on": "2026-12-31",
+      "why": "The word to look by stands over the first three papers, which are pressed as rows with their kind and day; the menu that hid them behind a second press is gone, and all of the first page unfold below."
+    },
+    "seen": {
+      "by": "rl0",
+      "on": "2026-12-31"
+    }
+  },
   "part:legal/entity/BookDays": {
     "rethought": {
       "by": "rl0",
@@ -24,7 +35,8 @@
   "tabs:ProofFields.modelValue.from": {
     "rethought": {
       "by": "rl0",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Two or three pills over one place: a paper already on file first, then a new file, and a receipt number only where a letter was sent by hand; what is not chosen is not drawn."
     },
     "seen": {
       "by": "rl0",
