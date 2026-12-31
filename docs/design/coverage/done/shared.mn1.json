@@ -1,0 +1,24 @@
+{
+  "phonepart:FloorKey": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "The key names only the looks the drawing above it has, in the words of the steps, and stands beside the lime piece that grips in."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HouseFront": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "One front for both pages of plans: floors from the ground up, full, barred, barred in grey or an outline, and a broken plot where nothing stands, so that a project in the list and an item in its plan are read alike."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  }
+}
