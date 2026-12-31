@@ -24,7 +24,7 @@ export default {
         none: 'Nothing has been reviewed here yet. Once work is finished, whoever looks at it is named here.', nothingFits: 'No review fits what is chosen.', clear: 'Clear the filters',
     },
     review: {
-        noTitle: 'Work without a title', madeBy: 'Done by', lookedBy: 'Reviewed by', waitsFor: 'Waits for', answersTo: 'Answers to', yours: 'Waits for you',
+        noTitle: 'Work without a title', madeBy: 'Done by', lookedBy: 'Reviewed by', waitsFor: 'Waits for', wasWith: 'Was with', answersTo: 'Answers to', yours: 'Waits for you',
         askedAt: 'Asked for on {when}', givenAt: 'Reviewed on {when}', kind: 'Kind', askedFor: 'Why it is reviewed', level: 'Who has to look', method: 'How it was reviewed', qualification: 'Qualification', asked: 'Asked for', given: 'Reviewed',
         findings: 'What was found', noTask: 'No task was made of it.', findingTask: 'Open the task it became', setAside: 'Set aside: {checks}. By {who}, {when}.', open: 'Open the review',
         verdict: 'The verdict', about: 'About this review', lookedAtBy: 'Who has to look: {level}.', toWork: 'Open the work', toResult: 'Open the result', result: 'The result, version {n}',
