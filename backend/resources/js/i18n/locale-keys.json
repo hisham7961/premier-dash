@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37575,
+    "count": 37577,
     "web_count": 34273,
-    "handset_count": 23691,
+    "handset_count": 23694,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -12798,6 +12798,7 @@
         "legal.crossBorder.kinds.forTax",
         "legal.crossBorder.kinds.inBooks",
         "legal.crossBorder.kinds.lead",
+        "legal.crossBorder.kinds.noProducts",
         "legal.crossBorder.kinds.noText",
         "legal.crossBorder.kinds.none",
         "legal.crossBorder.kinds.note",
@@ -15379,6 +15380,7 @@
         "legal.frame.sameForAll",
         "legal.frame.sameForMost",
         "legal.frame.sections",
+        "legal.frame.showPeriod",
         "legal.frame.takenOut",
         "legal.frame.turnedOffFor",
         "legal.frame.turnedOffFor.one",

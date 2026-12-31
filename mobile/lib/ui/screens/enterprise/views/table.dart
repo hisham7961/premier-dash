@@ -18,7 +18,7 @@ import 'view_block.dart' show Drawn, drawn;
 import 'view_scope.dart';
 
 /// A cell in words. Null where it is a figure or a state, which are drawn, or there is nothing in it.
-String? _cellSaid(BuildContext context, ColumnOf column, Object? cell) {
+String? cellSaid(BuildContext context, ColumnOf column, Object? cell) {
   if (cell == null) return null;
   final strings = Strings.of(context);
   final formats = formatsOf(context);
@@ -77,7 +77,7 @@ String _inTotal(BuildContext context, TableBlock block) =>
 
 /// A row is called by its first cell.
 String _nameOf(BuildContext context, List<ColumnOf> columns, RowOf row) =>
-    _cellSaid(context, columns.first, row.cells[columns.first.key]) ??
+    cellSaid(context, columns.first, row.cells[columns.first.key]) ??
     groundSay(Strings.of(context), 'unnamed');
 
 class TableRowTile extends StatefulWidget {
@@ -116,7 +116,7 @@ class _TableRowTileState extends State<TableRowTile> {
           ToneMark(row.tone),
         for (final column in states)
           StateChip(
-            _cellSaid(context, column, row.cells[column.key]) ?? groundSay(strings, 'notKnown'),
+            cellSaid(context, column, row.cells[column.key]) ?? groundSay(strings, 'notKnown'),
             signalOf(mapOf(row.cells[column.key])['tone'] as String?),
           ),
       ],
@@ -129,7 +129,7 @@ class _TableRowTileState extends State<TableRowTile> {
                 end: column.type == 'figure'
                     ? ViewFigure(figureOf(row.cells[column.key]))
                     : ProseText(
-                        _cellSaid(context, column, row.cells[column.key]) ??
+                        cellSaid(context, column, row.cells[column.key]) ??
                             groundSay(strings, 'notKnown'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),

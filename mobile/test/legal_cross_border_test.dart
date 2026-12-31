@@ -1278,6 +1278,15 @@ void main() {
     );
   });
 
+  testWidgets('a company with no product says that, and not that a search found none', (
+    tester,
+  ) async {
+    final page = await _open(tester, _soldPage, {'$_crossings/classifications': _kinds([])});
+
+    _inOrder(page, ['Products with a kind on record', 'No products in its books']);
+    expect(page.lines, isNot(contains('Nothing matches this search.')));
+  });
+
   testWidgets('what has a kind is counted among all, narrows the rows, and the first without one '
       'waits only for whoever may say it', (tester) async {
     const path = '$_crossings/classifications';
