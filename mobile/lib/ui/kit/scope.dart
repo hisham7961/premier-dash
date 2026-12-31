@@ -70,7 +70,7 @@ class ScopePick extends StatelessWidget {
 
     return Material(
       color: isSet ? shades.bone : Ground.raised(context),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -93,11 +93,11 @@ class ScopePick extends StatelessWidget {
                   onTap: onTap,
                   excludeFromSemantics: true,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                     child: ExcludeSemantics(
                       child: Padding(
                         padding: isBare
-                            ? const EdgeInsets.all(13)
+                            ? const EdgeInsets.all(15)
                             : EdgeInsetsDirectional.fromSTEB(14, 5, isSet ? 4 : 14, 5),
                         child: words,
                       ),
@@ -110,7 +110,7 @@ class ScopePick extends StatelessWidget {
           if (clear != null)
             IconButton(
               onPressed: clear,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
               icon: Icon(Signs.close, size: 16, color: ink),
               tooltip: Strings.of(context)('legal.view.everything'),
             ),
@@ -121,8 +121,9 @@ class ScopePick extends StatelessWidget {
 }
 
 /// The choices of a page beside each other. Two stand whole, one under the other where they have no room; the line of
-/// more runs on under the finger where they are wider than the page; what narrows it now stands first, so that it and its way back are in sight. [notes] say under it what a
-/// choice does not. A [Choice] that is on stands first the same way.
+/// more runs on under the finger where they are wider than the page; what narrows it now stands first, so that it and
+/// its way back are in sight. [notes] say under it what a choice does not. A [Choice] that is on stands first the same
+/// way.
 class ScopeLine extends StatelessWidget {
   const ScopeLine(this.picks, {super.key, this.notes = const []});
 
