@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 912 | 682 |
-| A flow in bands (`flow`) | 54 | 1593 | 1117 |
+| Ruled paper (`paper`) | 176 | 914 | 685 |
+| A flow in bands (`flow`) | 54 | 1594 | 1120 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 317 | 1800 of 3841 | 1261 |
+| Any of the three | 317 | 1802 of 3842 | 1265 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (508 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (508 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (348 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (509 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (509 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (350 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -91,8 +91,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (508 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (508 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (509 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (509 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -463,7 +463,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Legal and compliance (384 of 847 lines)
+## Legal and compliance (386 of 848 lines)
 
 Built of the new parts, and not finished:
 
@@ -724,6 +724,8 @@ Built of the new parts, and not finished:
 - `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:167
+- `phone:TaxWorkingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:TaxWorkingsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ThresholdsScreen`: finding ×1, paper ×1; first screens/legal/thresholds_screen.dart:222
 - `phone:TreatiesScreen`: paper ×1; first kit/rows.dart:167
 - `phone:TreatyScreen`: paper ×1; first kit/rows.dart:167
@@ -788,10 +790,12 @@ Built of the new parts, and not finished:
 - `phonepart:SearchedList`: paper ×1; first kit/rows.dart:167
 - `phonepart:RegisterTile`: finding ×1; first screens/legal/searched_list.dart:602
 - `phonepart:CreditsHeld`: paper ×1; first kit/rows.dart:167
+- `phonepart:WorkingAnswer`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:RulesBehind`: paper ×1; first kit/rows.dart:167
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 
-And 61 that wait for their redesign.
+And 59 that wait for their redesign.
 
 ## Strategy (236 of 400 lines)
 
