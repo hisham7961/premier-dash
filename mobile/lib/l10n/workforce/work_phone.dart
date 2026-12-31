@@ -32,6 +32,15 @@ const Map<String, String> workPhoneEn = {
       'It is taken up again as the same work. What was done so far stays.',
 
   // The parts of one piece of work, in the order they are asked for.
+  'workforce.phone.work.board.alsoYours': 'Waits for you too',
+  // The register of results, by their days.
+  'workforce.phone.work.results.settled': 'Final',
+  'workforce.phone.work.results.draft': 'Draft',
+  'workforce.phone.work.results.refused': 'Refused or kept back',
+  'workforce.phone.work.results.newestOne': 'The newest one',
+  'workforce.phone.work.results.newest': 'The newest {n}',
+  'workforce.phone.work.results.waits': 'Newest draft',
+  'workforce.phone.work.results.read': 'Read it',
   'workforce.phone.work.asked': 'What was asked for, in full',
 };
 
@@ -62,5 +71,16 @@ const Map<String, String> workPhoneAr = {
   'workforce.phone.work.reopenBody': 'يُستأنف العمل نفسه، ويبقى ما تم فيه حتى الآن.',
 
   // The parts of one piece of work, in the order they are asked for.
+  'workforce.phone.work.board.alsoYours': 'بانتظارك أيضاً',
+  'workforce.phone.work.results.settled': 'نهائية',
+  'workforce.phone.work.results.draft': 'مسودة',
+  'workforce.phone.work.results.refused': 'مرفوضة أو محجوزة',
+  'workforce.phone.work.results.newestOne': 'الأحدث وحدها',
+  'workforce.phone.work.results.newestTwo': 'الأحدث، نتيجتان',
+  'workforce.phone.work.results.newestFew': 'أحدث {n} نتائج',
+  'workforce.phone.work.results.newestMany': 'أحدث {n} نتيجة',
+  'workforce.phone.work.results.newest': 'أحدث {n} نتيجة',
+  'workforce.phone.work.results.waits': 'أحدث مسودة',
+  'workforce.phone.work.results.read': 'قراءتها',
   'workforce.phone.work.asked': 'المطلوب كاملاً',
 };
