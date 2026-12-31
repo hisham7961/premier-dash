@@ -227,7 +227,7 @@ class PaperLead extends PaperPart {
 
     return [
       if (draft != null)
-        LeadsOn(
+        RecordNote(
           strings('legal.contractText.onItsPaper'),
           leads: strings('legal.contractText.openDraft'),
           onOpen: legalLink(
@@ -238,7 +238,7 @@ class PaperLead extends PaperPart {
           ),
         ),
       if (paper['state'] == 'superseded' && newest != null)
-        LeadsOn(
+        RecordNote(
           null,
           leads: w('openVersion', {'n': newest['version']}),
           onOpen: desk.intoPaper(context, newest['id']),
@@ -254,7 +254,7 @@ class PaperLead extends PaperPart {
         told['legal_case_id'] != null &&
         desk.auth.opensRecord('legal.case', idOf(told['legal_case_id']));
 
-    return LeadsOn(
+    return RecordNote(
       w('privileged.title'),
       about: w('privileged.by', {
         'who': named(told['by']),
@@ -278,7 +278,7 @@ class PaperLead extends PaperPart {
         if (nameOf(strings, kind) case final name? when name.isNotEmpty) amidLine(name),
     ]);
 
-    return LeadsOn(
+    return RecordNote(
       r('title'),
       about: [
         '${strings.plural('legal.redaction.places', (source['places'] as num?)?.toInt() ?? 0)}: $kinds',

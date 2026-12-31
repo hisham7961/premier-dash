@@ -690,8 +690,8 @@ class HeldPart extends StatelessWidget {
 }
 
 /// Something to be known of a record that leads to another record.
-class LeadsOn extends StatelessWidget {
-  const LeadsOn(this.what, {super.key, this.about, this.leads, this.onOpen});
+class RecordNote extends StatelessWidget {
+  const RecordNote(this.what, {super.key, this.about, this.leads, this.onOpen});
 
   final String? what;
   final String? about;
