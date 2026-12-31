@@ -170,7 +170,7 @@ class CenterSwitch extends StatelessWidget {
               grip,
               child: Text(_say(strings, 'companies'), style: context.type.titleMedium),
             ),
-            Text(said, style: FigureSize.high.style(context)),
+            Text(said, style: FigureSize.high.words(context)),
             ExcludeSemantics(
               child: Wrap(
                 spacing: Space.two,

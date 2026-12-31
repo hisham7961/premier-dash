@@ -684,7 +684,6 @@ class _InBrief extends StatelessWidget {
     // has priced have no figure to stand there, so what was found is read instead.
     final cost = figureOf(cell);
     final beside = switch (cell) {
-      _ when answerFor(cell) != null => OutcomeChip(cell),
       _ when cost != null && cost.reason != 'not_yet_measured' => CostText(
         cell,
         style: words?.copyWith(fontWeight: FontWeight.w500),

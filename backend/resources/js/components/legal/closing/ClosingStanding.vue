@@ -182,7 +182,7 @@ const reopen = () => ({
           <li v-for="step in openSteps.slice(0, MOST)" :key="step.key" :class="{ 'is-held': step.held_by }"><bdi>{{ isolateFigures(inLocale(step, 'label', locale)) }}</bdi></li>
           <li v-if="openSteps.length > MOST" class="open__rest">{{ t('look.others') }} {{ formatNumber(openSteps.length - MOST, { locale }) }}</li>
         </ul>
-        <TheWay class="push" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
+        <TheWay class="push way" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
       </Tile>
     </template>
     <template #beside="{ grips }">
@@ -231,6 +231,7 @@ const reopen = () => ({
 .open .open__rest { color: var(--text-2); }
 .open .open__rest::before { visibility: hidden; }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
+.push.way { flex: 1 0 auto; margin-block-start: 0; }
 .follows { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .next { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .holds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin-block-end: 0; padding-inline: 0; list-style: none; font-size: var(--type-1); }

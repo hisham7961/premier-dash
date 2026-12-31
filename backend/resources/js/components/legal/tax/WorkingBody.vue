@@ -53,7 +53,7 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
         <h3 v-if="part.name ?? part.totalName">{{ part.name ?? part.totalName }}</h3>
         <!-- With one step the total is charged on what that step is, and it says it. -->
         <p v-if="part.steps.length > 1 && isAvailable(part.total?.base)" class="part__base"><span>{{ word('base') }}</span> <b><FigureText :metric="part.total.base" /></b></p>
-        <p v-if="part.total" class="part__total"><span v-if="part.name">{{ part.totalName }}</span> <b :class="{ unknown: !isAvailable(part.total.amount) }"><FigureText :metric="part.total.amount" /></b></p>
+        <p v-if="part.total" class="part__total"><span v-if="part.name">{{ part.totalName }}</span> <b :class="{ unknown: !isAvailable(part.total.amount), nought: isAvailable(part.total.amount) && size(part.total) === 0 }"><FigureText :metric="part.total.amount" /></b></p>
       </header>
       <NoteLine v-if="part.totalSays.length > 0" :notes="part.totalSays" />
       <ol v-if="part.steps.length > 0" class="part__steps"><WorkingStep v-for="step in part.steps" :key="step.key" :step="step" /></ol>
@@ -76,6 +76,8 @@ const rounded = computed(() => placesRounded(props.working).map((places) => word
 .part__base { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .part__base b { font-weight: var(--weight-name); color: var(--text); }
 .part__total b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); color: var(--text); }
+/* A total of nought is said, and is not the loudest figure of the paper. */
+.part__total .nought { font-size: var(--type-3); font-weight: var(--weight-figure); }
 .part__total .unknown { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text-3); }
 .part__steps, .part__memos { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 .part__memos { gap: var(--space-2); }

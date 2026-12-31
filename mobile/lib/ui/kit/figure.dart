@@ -47,6 +47,16 @@ enum FigureSize {
     lead => context.type.displaySmall!,
     hero => context.type.displayLarge!,
   };
+
+  /// The same size for an answer of words: a state, a day, how far off it is. A second line of Arabic keeps its dots and its
+  /// tanwin clear of what hangs from the first, where digits stand closer.
+  TextStyle words(BuildContext context) {
+    final type = style(context);
+
+    return leads && Strings.of(context).isArabic ? type.copyWith(height: _linesOfArabic) : type;
+  }
+
+  static const _linesOfArabic = 1.35;
 }
 
 /// A count or a quantity in digits, with the fraction it has: two and a half kilograms are no whole

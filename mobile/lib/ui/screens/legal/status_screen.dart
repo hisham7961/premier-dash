@@ -656,7 +656,7 @@ class _Soonest extends StatelessWidget {
               BesideGrip(grip, child: Headline(strings('legal.duty.due'))),
               MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.25,
-                child: Text(howFar(strings, days), style: FigureSize.high.style(context)),
+                child: Text(howFar(strings, days), style: FigureSize.high.words(context)),
               ),
               Row(
                 spacing: Space.two,

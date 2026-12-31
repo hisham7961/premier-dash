@@ -78,4 +78,15 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - For the comparison: the hint under the aim ("An AI employee without a question of its own works on this") is said at the question itself; the two steps, "Back" and "Question 1 of 2" are gone with them; the note about who took part stands only where that part does. No reason is written yet.
 - To look: meetings 1 (ended), 2 (called off), 3 (asked for), 4 (planned), 5 (on; `AS=workforce_chief` has its acts); calling with `'/workforce/meetings' TAP='الدعوة إلى اجتماع|نورة|لاحقاً|سبت'`.
 
-**Not begun:** MeetingsScreen, MessageScreen, MessagesScreen and what follows them in the piece.
+**MeetingsScreen, MessagesScreen and MessageScreen** stand (31 December).
+
+- `talk/meeting_rows.dart`: `TableOfSeats` (a table whose people are not named by the answer: seats look out from under it), `Seats`, `SeatsInWords`, `MeetingDays` (rows under `DayEdge`). Round is a colleague, square an AI employee; whole while on or held, a ring while planned.
+- `CenterList(leads:)`: `about.line(isCounted: false)` leaves the count out now; it was taken and not heeded before. ResultsScreen asks for it too, where all of its results are drawn already.
+- `talk/message_parts.dart`: `MessageRow` is a `FacedRow` (`isSent`: the face of the receiver), `MessageDays`, `MessageWhole(leads:)`, `BecameWork`. `MessagesAbout` is one tile and serves six pages.
+- Lime in the inbox is the newest unread request, review or escalation. The opened message leads its page, not the first of its talk; "Answer" still answers the last.
+- In the sheet of writing the words come directly after the receiver.
+- Two offices: the app goes on with the office of the reader's last visit; give `?office=1`. The owner has no messages of his own: `AS=workforce_chief` has four unread, message 5 became work, 2 is an answer.
+- To look: `/workforce/meetings` (also `?part=past`, `?q=`, `AS=workforce_colleague`), `/workforce/messages?office=1&box=sent`. Not seen in a picture: an inbox in which nothing asks something, a message whose work gave an answer already.
+- For the comparison, no reason is written yet: the count over the meetings where all are drawn; the headings that repeated the chosen tab; the full date of a row under its day; "Planned" and "Ended" in rows where all are so.
+
+**Not begun:** MyAssistantScreen, OfficeApprovalScreen, OfficeApprovalsScreen and what follows them in the piece.
