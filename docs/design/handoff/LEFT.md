@@ -108,7 +108,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - `workforce.approvals`: 57 of 62 waiting requests stand in a fold at its head now. Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` in 52946569958 was seen on the page and its lines were not worked through.
 - Named by `unnamed.py` on 31 December: turning an office on or off (`shell/SettingsPage`) does not say in its window which office.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
-- `dw1`: `workforce.rooms.versions` opens with a form for two versions; the arrangement in force should lead, drawn, and the comparison follow it.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
 - The building of `/workforce` with its rooms lit on the first day. `workforce.quality.item` is 4,920 px long at 1440. `MonthsPart`: a chart in a box with its table under it.
 - `workforce/people/PeoplePage` for the band (`RegisterNarrow`).
