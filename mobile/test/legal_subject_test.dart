@@ -132,10 +132,11 @@ Future<LegalScreen> _open(
   List<Json> versions, {
   String locale = 'en',
   List<String> permissions = const ['legal.view'],
+  Map<String, Object> more = const {},
 }) => openLegalScreen(
   tester,
   LegalModule.rules,
-  answers: _answers(versions),
+  answers: {..._answers(versions), ...more},
   locale: locale,
   permissions: permissions,
   page: (auth, filters) => PackScreen(
@@ -192,5 +193,87 @@ void main() {
     expect(page.says('لا شيء مسجَّل'), isTrue);
     expect(page.times('نسخة جديدة'), 1);
     expect(page.asked.any((one) => one.path == '/legal/packs/7/merge-reviews'), isFalse);
+  });
+
+  testWidgets('a new version is sent with its days and what it is about', (tester) async {
+    final page = await _open(
+      tester,
+      const [],
+      permissions: ['legal.view', _write],
+      more: {
+        'POST /legal/packs/7/versions': (
+          201,
+          {
+            'data': {'id': 9},
+          },
+        ),
+      },
+    );
+
+    await page.tap('New version');
+    // Sent empty it names what it needs, and nothing leaves.
+    await page.tap('New version');
+    expect(page.asked.any((one) => one.method == 'POST'), isFalse);
+
+    await page.enter('Name of the version', '2027.1');
+    for (final day in ['Applies from', 'Applies until']) {
+      await page.tap(day);
+      await page.tap('Take this day');
+    }
+    await page.tap('What can be added later');
+    await page.tap('Published on');
+    await page.tap('Take this day');
+    await page.enter('What it is about, in English', 'The rates of the new year.');
+    await page.enter('What it is about, in Arabic', 'نسب السنة الجديدة.');
+    await page.tap('New version');
+
+    expect(
+      page.asked.lastWhere((one) => one.method == 'POST').body,
+      allOf(
+        containsPair('version_label', '2027.1'),
+        containsPair('effective_from', isNotNull),
+        containsPair('effective_to', isNotNull),
+        containsPair('published_on', isNotNull),
+        containsPair('summary', 'The rates of the new year.'),
+        containsPair('summary_ar', 'نسب السنة الجديدة.'),
+      ),
+    );
+  });
+
+  testWidgets('a version that comes to no amount says why, and that it is no nought', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      [_coming, _live],
+      permissions: ['legal.view', 'reports.view_combined'],
+      more: {
+        '/legal/packs/7/versions/2/impact': {
+          'data': {
+            'looked_at': 1,
+            'moved': [
+              {
+                'entity': {'id': 1, 'name': 'Example Trading'},
+                'duties': const <Json>[],
+                'figure': {
+                  'period': {'from': '2026-01-01', 'to': '2026-12-31'},
+                  'total': unavailable(
+                    'nothing_to_compare',
+                    'No amount is worked out here. That is not a cost of nought.',
+                  ),
+                  'taxes': const <Json>[],
+                  'rules': const <Json>[],
+                  'without_an_amount': const <Json>[],
+                },
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    await page.tap('Work it out');
+    expect(page.says('Example Trading'), isTrue);
+    expect(page.says('That is not a cost of nought.'), isTrue);
   });
 }

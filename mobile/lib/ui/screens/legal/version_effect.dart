@@ -21,6 +21,7 @@ import 'cost_of_change.dart';
 import 'law_pieces.dart';
 import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
+import 'scenario_tables.dart' show whyNot;
 
 /// What the version would change for the reader's companies. Worked out when it is asked for and
 /// kept nowhere, each company on its own, with nothing added up across them.
@@ -183,6 +184,9 @@ class _EffectState extends State<VersionEffect> with Acts {
           if (duties.isNotEmpty)
             Column(children: [for (final duty in duties) _duty(context, strings, duty)]),
           if (own != null && own != measure) SmallWords([own]),
+          // Why there is no amount, and that this is no nought: the figure beside the names says only that there is none.
+          if (whyNot(strings, figure?['total']) case final why?)
+            ProseText(why, style: context.type.bodyMedium),
           if (figure != null) CostParts(figure),
         ],
       ),
