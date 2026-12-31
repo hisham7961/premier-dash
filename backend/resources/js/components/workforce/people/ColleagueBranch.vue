@@ -51,10 +51,10 @@ const own = (one, key) => inLocale(one, key, locale.value);
 @media (min-width: 641px) {
     /* The line leaves the face at half its height, runs over the team and comes down on each of them. */
     .branch--leads > .one::after { content: ''; position: absolute; inset-block-start: 47px; inset-inline: 108px calc(-1 * var(--space-5)); block-size: 2px; background: var(--orchid); }
-    .team > .branch { position: relative; padding-block-start: 80px; }
+    .team > .branch { position: relative; padding-block-start: var(--space-8); }
     .team > .branch::before { content: ''; position: absolute; inset-block-start: 47px; inset-inline: 0 calc(-1 * var(--space-5)); block-size: 2px; background: var(--orchid); }
     .team > .branch:last-child::before { inset-inline-end: auto; inline-size: var(--half); }
-    .team > .branch::after { content: ''; position: absolute; inset-block-start: 47px; inset-inline-start: calc(var(--half) - 1px); inline-size: 2px; block-size: 25px; background: var(--orchid); }
+    .team > .branch::after { content: ''; position: absolute; inset-block-start: 47px; inset-inline-start: calc(var(--half) - 1px); inline-size: 2px; block-size: 17px; background: var(--orchid); }
     .team > .branch--leads > .one::after { inset-block-start: 35px; inset-inline-start: 84px; }
 }
 @media (max-width: 640px) {
@@ -62,7 +62,7 @@ const own = (one, key) => inLocale(one, key, locale.value);
     .one { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: var(--space-4); }
     .one > :deep(.face) { grid-row: 1 / 4; inline-size: 72px !important; block-size: 72px !important; }
     .one > :not(:first-child) { grid-column: 2; margin-block-start: 0; }
-    .team { gap: var(--space-5); margin-inline-start: 35px; padding-inline-start: var(--space-5); border-inline-start: 2px solid var(--orchid); }
+    .team { gap: var(--space-5); margin-inline-start: var(--space-6); padding-inline-start: var(--space-5); border-inline-start: 2px solid var(--orchid); }
     .team .one { grid-template-columns: 52px minmax(0, 1fr); }
     .team .one > :deep(.face) { inline-size: 52px !important; block-size: 52px !important; }
 }
