@@ -76,6 +76,7 @@ class LegalPage extends StatefulWidget {
     this.foot,
     this.stillTakes = StillTakes.nothing,
     this.hasSides = false,
+    this.pick,
   });
 
   final LegalModule module;
@@ -119,6 +120,9 @@ class LegalPage extends StatefulWidget {
   /// Its regions are laid in two columns (`Sides`) where the window has room for them: what leads and waits on one side,
   /// the rest beside it.
   final bool hasSides;
+
+  /// What the whole page is shown for, where that is a choice of its own and neither a period nor a place.
+  final Widget? pick;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -278,7 +282,7 @@ class _LegalPageState extends State<LegalPage> {
   /// narrowed to. Long words, and the second of two choices, take the line under it.
   Widget _line() {
     final period = widget.period ? PeriodPick(scope: _scope, periods: _periods) : null;
-    if (_follows.isEmpty) return _nav(period);
+    if (_follows.isEmpty) return _nav(period ?? widget.pick);
 
     return ViewPicker(
       auth: widget.auth,
