@@ -53,6 +53,7 @@ class ProductMarketsScreen extends StatelessWidget {
 
     return RecordPage<bool>(
       title: strings('legal.products.title'),
+      hasSides: true,
       load: () => api.product(id),
       words: () async => true,
       notFound: (
