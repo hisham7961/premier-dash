@@ -29,6 +29,12 @@ export function drawingOf({ kind, body, prices }, period = null) {
 
         return { form: 'grows', heights: Array.from({ length: steps }, (_, at) => (Math.min(most, each * (at + 1)) / most) * 100) };
     }
+    // What each parcel or order costs lies between its least and its most: how far along both begin and where the one amount that is written stands.
+    if (Number(body.most_each) > Number(body.least_each) && Number(body.least_each) > 0) {
+        const along = (value) => (Number(value) / Number(body.most_each)) * 100;
+
+        return { form: 'between', from: along(body.least_each), at: body.fixed && !body.percent ? Math.min(100, along(body.fixed)) : null };
+    }
     if (kind.value === 'price_list') return prices > 0 ? { form: 'count', count: prices } : null;
 
     return Number(body.percent) >= 1 ? { form: 'share', value: body.percent } : null;

@@ -1,0 +1,54 @@
+{
+  "reasons": [
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"إلغاء\"|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"|^(14|30|60|90|180|365) figures? called|^\\d+ figures called \"آخر يوماً\"|^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "Nothing of a term follows the days, the currency or the tax of the figures. Whose it is stands in the command bar by the name of the company, and the days of the term have their own piece."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^(?:تغيير الشركات التي تشملها الأرقام|\"الشركات المعروضة: [^\"]+\")",
+      "why": "The company of a term is chosen in the command bar, by the name the center knows; the figures of other companies have no part in it."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^(?:من يلتزم به|Who owes it|آخر يوم|Last day)$",
+      "why": "Who owes it is the heading of the lead, \"They owe it to us\", and the last day the figure of \"Until when\" beside it."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^2026-11-02 \"(?:يسري من|Holds from)\"",
+      "why": "The first day stands once, under the drawing of the days; before, it stood under the title as well."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^202[78]-\\d\\d-\\d\\d \"(?:آخر يوم|Last day)\"",
+      "why": "The last day is the large figure of \"Until when\"."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^(?:متحقق منه|مستبعد|Verified|Set aside)، # إلى #$|^(?:Verified|Set aside), # to #$",
+      "why": "The state stands under the title beside the name of the contract, the two days in \"Until when\"."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^(?:هذه الأرقام ليست في النص|These numbers are not in the passage)",
+      "why": "The sentence stands under the numbers it is of, and each of them has the mark of a warning beside its name. That it be looked at before asking is said on a draft alone, for nothing is asked of a term that is verified or set aside."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^\\S+ \"(?:هذه الأرقام ليست في النص|These numbers are not in the passage)",
+      "why": "The numbers themselves stand in the same sentence under what the contract says in numbers, and each in its own line there with a mark."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^\"(?:سحب|إلغاء)\"$",
+      "why": "Taking a credit back and leaving a window are where they were, once for each credit and each window; the tour opened one window less."
+    },
+    {
+      "page": "^enterprise\\.agreement$",
+      "what": "^\"(?:كل الأقسام|All sections)\" \\(button\\)$",
+      "why": "In a hand the areas of the center open from the pill \"Areas\" at the head of the page, and the pages of this area from the one beside it."
+    }
+  ]
+}
