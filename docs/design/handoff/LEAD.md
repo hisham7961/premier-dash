@@ -2,6 +2,14 @@
 
 The eight workers stopped at 01:25 UTC on 31 December because the week's use of the account was spent, not because of the work. What they had finished is joined. What they had open lies in `open/` as one patch for each piece. The owner goes on from another account; the machine does not come along (see README, "The machine does not come along").
 
+## Taken up again on 31 December
+
+- **The pipeline.** 52927283015 named the library of tables, the library of web sockets and one test of the studio; all three are mended, and each part was asked for again and is green. 52936141730 is the whole of it over `75a012064`.
+- **The machine** stands again as `README.md` says. All commands of a session share about 14 GB: `set/swap.sh` gives six more on the disk, and `set/before.sh` puts what draws the app beside the app of the release before.
+- **The patches** of `dn3 dw2 ml2 ml3 ms0` are taken in, each in the tree of its piece, in a commit that also deletes the patch. While a patch lies in `open/`, its piece has not been joined since. `mw1` is joined.
+- **The lanes** (`set/lane.sh`), one worker each: web `dn3 rn0`, `dw2 rw0`, `dp0 rh0`, `rl0 rs0`; app `ml2 ml0 ml1`, `ml3 ml4 mn1`, `ms0 ms1 ms2`, `mw0 mw2 mn0`; then `mb0 mc0`, and `rp0` last of all.
+- **The tests** were read by three who built none of the pages, against the release before: 25 were named that ask less than they did. What a fourth reader lets stand is written into them again (`/tmp/premier-v4/tmp/checks/verdicts.json`, tree `qa0`).
+
 ## Take the open work back up first
 
 Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way docs/design/handoff/open/KEY.patch`, and read `notes/KEY.md`. None of the six was tested as a whole. After it run `set/dregen.sh`, which writes the list of words anew. Two leave one place each to be joined by hand: `dw2` in `WorkforcePage.vue`, `ml3` in `legal_entity_file_test.dart`. Delete a patch once its work is joined.
