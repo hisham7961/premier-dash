@@ -89,4 +89,15 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - To look: `/workforce/meetings` (also `?part=past`, `?q=`, `AS=workforce_colleague`), `/workforce/messages?office=1&box=sent`. Not seen in a picture: an inbox in which nothing asks something, a message whose work gave an answer already.
 - For the comparison, no reason is written yet: the count over the meetings where all are drawn; the headings that repeated the chosen tab; the full date of a row under its day; "Planned" and "Ended" in rows where all are so.
 
-**Not begun:** MyAssistantScreen, OfficeApprovalScreen, OfficeApprovalsScreen and what follows them in the piece.
+**MyAssistantScreen and OfficeApprovalsScreen** stand (31 December).
+
+- `talk/assistant_parts.dart` holds the parts of the assistant. `speakWith` and `EarlierTalks` (`talk/talk_with.dart`) open the talk from any page; `TalkWith` is only for the page of an employee now, has its old shape and no words in the register, and `EarlierTalks` neither.
+- The page of the assistant no longer reads `employees/N/talk`: what it needs of it stands in the answer of `assistant` already.
+- A skill is a full bead only when every permission it needs is ticked; one of several gives it a teal edge.
+- To look: `/workforce/assistant?office=1` with `AS=workforce_chief` (has one) and as the owner (none). In review: set `state` of `workforce_deployments` 4 in `pd_mw0`, and back to `active`. Not seen in a picture: nothing waits, nothing to allow, resting, earlier talks, a permission taken away that cancels work (a test holds it).
+- `gov/waiting_for_me.dart`: `WaitingByCenter`, `FirstToDecide`, `AfterIt`. Deciding leads to the page of the request; nothing is decided on the list.
+- The list of the other requests leaves out what waits for the reader. `_others` reads on while a page holds nothing else: with 62 waiting the page used to say that nothing else was asked, though 200 were. It gives no count, for the server counts both together.
+- To look: `/workforce/approvals?office=1`, `TAP='مركز الاستراتيجية'`, `TAP='عرض الكل|قبول اقتراح صاغه المساعد'`, `AS=workforce_colleague` (nothing waits).
+- For the comparison, no reason is written yet: "AI employee" beside title and department of the assistant (its greeting says it), "It needs this for" (heard, and drawn as beads), "Waits for a decision" in rows under "Waits for you".
+
+**Not begun:** OfficeApprovalScreen (`gov/approval_screen.dart`) and what follows it in the piece.
