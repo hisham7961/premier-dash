@@ -169,6 +169,77 @@
       "page": "^(RivalChangesScreen|EffectScreen|RivalAnswerScreen)$",
       "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
       "why": "The row of the pages of Market intelligence over a change of a competitor: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
+      "why": "The row of the pages of Market intelligence over the prices beside each other: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^\"(سعر عرض|Price of an offer|الأسعار|Prices)\" \\(button\\)$",
+      "why": "Which price is compared is one pick over the piece that leads; pressed, it opens a sheet with the list price and the price of an offer to choose from. Prices is the part of the page that is open and is told as chosen."
+    },
+    {
+      "page": "^EffectScreen$",
+      "what": "^(القراءة السابقة|Previous reading|The reading before)$|\"(القراءة السابقة|Previous reading|The reading before)\" stands under another name",
+      "why": "The day of the reading before stands in the sentence under the change: seen on its day, and before that on this one."
+    },
+    {
+      "page": "^EffectScreen$",
+      "what": "^(عرضنا|Our offer)$",
+      "why": "The offer of ours is named over the two prices themselves, as beside our product by its name, and no longer as a line of its own."
+    },
+    {
+      "page": "^EffectScreen$",
+      "what": "مراجعته في|^POST /strategy/companies/\\d+/rival-responses",
+      "why": "The day to look at an answer again is picked in the calendar of the app, which the tour did not get through this time; the form has the same fields and sends the same when a hand picks a day."
+    },
+    {
+      "page": "^(EffectScreen|RivalChangesScreen)$",
+      "what": "^GET /strategy/companies/\\d+/rival-(comparisons|changes/\\d+/effect)\\?",
+      "why": "Read by the page that is opened from here, the prices beside each other or what a change comes to; the tour opened another one from this page this time."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(\"(عوامل التصفية|Filters)\" \\(button\\)|عوامل التصفية|Filters)$",
+      "why": "All four things the changes are narrowed by, weight, side, from and to, stand on the line over them by their names, each a pick with its own sheet; a button for all of them together has nothing left to show."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(اختيار التاريخ|إدخال التاريخ|Select date|Enter date)$|^\"(الإلغاء|حسنًا|Cancel|OK|إلغاء)\" \\(button\\)$|\"(الثلاثاء|الإلغاء|حسنًا)\" (is \\d+ now|stands under another name)|^\"[^\"]*\" cannot be pressed now",
+      "why": "The first and the last day of the changes are picked in the calendar of the app, with its own words, in place of the window of the system; the years are its list. The days told as not to be pressed are those of another calendar, of the task made out of a change, which begins with today."
+    },
+    {
+      "page": "^(ExclusionsScreen|CoverageScreen)$",
+      "what": "^(\"[^\"]*(المركز متوقف عنها|خط الأرز للتجارة م\\.م\\.ح)\" \\(button\\)|الشركة)$",
+      "why": "The names in the sheet that changes the company, which the frame of the centre has on every page: the tour opened it once, from the finds this time, and it lists the same companies there."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^\"(Comparisons|المقارنات)\" \\(button\\)$",
+      "why": "This page itself in the row of the pages of Market intelligence: its name stands at the head, and in the sheet of all pages it is told as the one that is open."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^\"(Changes at competitors|تغيّرات المنافسين)\" is \"(Changes|التغييرات)\" now",
+      "why": "The press of the row of the pages is gone with that row; the name of the page stands at its head, and Changes is the first of its three parts, as before."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(400|18\\.6%) \"ما يستند إليه|^GET /strategy/companies/\\d+/rivals/4/evidence",
+      "why": "What a change rests on opens from its row by the same words and asks the same; the tour opened that of another change this time, so its sentence with its size and share is another one."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?.* and sent .*strategy\\.rivalsChanges",
+      "why": "Saving a view sends the page it is saved from, as before; the tour pressed it on another page of the centre this time."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(لم يُحفظ عرض|الاسم$|مثال: علامتنا|يحفظ العرض|\"حفظ هذا العرض\"|\"الاسم\" \\(text\\)|POST /strategy/companies/\\d+/views)",
+      "after": "العروض المحفوظة",
+      "why": "The sheet of the saved views belongs to the frame of the centre and opens from the mark beside the search on this page as on all; the tour opened it once, on another page this time."
     }
   ]
 }
