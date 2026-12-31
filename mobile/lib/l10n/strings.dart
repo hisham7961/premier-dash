@@ -876,6 +876,10 @@ const Map<String, String> _en = {
   'legal.inbox.isDone': 'Finished',
   // Work that goes to somebody else, from wherever it is listed.
   'legal.workOn.title': 'What is being done about it',
+  'legal.work.about': 'Open what it is about',
+  'legal.work.before': 'The one before',
+  'legal.work.next': 'The next one',
+  'legal.work.usual': '{n} of them are of {name}',
   'legal.workOn.askedBy': 'asked by {name}, {date}',
   'legal.workOn.doneBy': 'Done by {name}, {date}',
   'legal.workOn.doneOn': 'Done {date}',
@@ -16115,6 +16119,10 @@ const Map<String, String> _ar = {
   'legal.inbox.isDone': 'أُنجز',
   // Work that goes to somebody else, from wherever it is listed.
   'legal.workOn.title': 'ما يجري بشأنه',
+  'legal.work.about': 'افتح ما يتعلق به',
+  'legal.work.before': 'السابق',
+  'legal.work.next': 'التالي',
+  'legal.work.usual': '{n} منها تخص {name}',
   'legal.workOn.askedBy': 'طلبه {name} في {date}',
   'legal.workOn.doneBy': 'أنجزه {name} في {date}',
   'legal.workOn.doneOn': 'أُنجز في {date}',
