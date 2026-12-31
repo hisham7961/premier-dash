@@ -18,7 +18,7 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.assure.${key}`, values);
 const said = computed(() => props.values.filter((one) => one.version));
 const last = computed(() => said.value.at(-1) ?? null);
-const costOf = computed(() => (last.value.cost_said === null ? word('costNobody') : word('afterCost', { net: written(last.value.net, { t, tn, locale: locale.value }) })));
+const costOf = computed(() => (last.value.cost_said === null ? word('costNobody') : Number(last.value.cost_said) === 0 ? word('costNothing') : word('afterCost', { net: written(last.value.net, { t, tn, locale: locale.value }) })));
 
 const ends = (metric) => {
     if (isRange(metric)) { const { low, high } = rangeOf(metric); return [Number(low), Number(high)]; }
@@ -79,7 +79,7 @@ const moved = computed(() => said.value.filter((one) => one.moved).map((one) => 
 .worth { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-3); }
 .worth p { margin: 0; }
 .worth .worth__sum { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
-.worth .worth__sum--span { font-size: var(--type-5); }
+.worth .worth__sum--span { font-size: var(--type-5); line-height: var(--leading-head); text-wrap: balance; }
 .worth__word { font-size: var(--type-2); color: var(--text-2); }
 .worth__word b { margin-inline-end: var(--space-2); color: var(--text); font-weight: var(--weight-name); }
 .worth__lanes { display: grid; gap: var(--space-2); margin: auto 0 0; padding: var(--space-5) 0 0; list-style: none; }
