@@ -142,7 +142,7 @@
 
 **Proofs not worked through yet:** 52958530268 (PipelineScreen, OpportunityScreen, PaperScreen, PapersScreen) and 52873988417, both unread. 52839894303 (HealthScreen, InitiativesScreen, StrategySettingsScreen, OnboardingScreen), 52824424309 (PlanScreen), 52806520546 (DecisionScreen, AccountabilityScreen, ObjectivesScreen, PlansScreen): their acts and fields that are gone were held against the sources, and those of PlanScreen, PlansScreen, HealthScreen and StrategySettingsScreen have their reasons; the figures, words, links and requests have none yet. 52794309837 (DecisionsScreen): its short list was read, no reason is written.
 
-- PlansScreen asks for the first page of its plans twice, for what leads and for the list. PapersScreen takes both from one answer (`_Papers`).
+- PlansScreen asks for the first page of its plans once: what leads and the list wait for the same answer (`_plans`). PapersScreen takes both from one answer (`_Papers`).
 
 **Judged as well, before beside after:** DecisionsScreen, DecisionScreen, RequestScreen, AccountabilityScreen, PlansScreen, PlanScreen, ObjectivesScreen, HealthScreen, InitiativesScreen, OnboardingScreen, StrategySettingsScreen, AnalysesScreen, AnalysisScreen, BudgetScreen, at 390, 360 with large letters and 1024, for a company with nothing (`?entity=2`) and for `onlooker`.
 
@@ -198,3 +198,4 @@
 - PaperScreen on a tablet: what lies behind the figures (`PaperBehind`) stands beside them, where half the window was empty; `_Paper` holds which way is in view, for both pieces. On a phone nothing moved but the order: after the figures as before.
 - Want a judge: `PaperWays`, `PaperBehind`, `ProjectLevers`, `Swing`.
 - "يخص بائعا" wants its tanwin in `backend/lang/ar/strategy_know.php` (two places); it is PHP and was left.
+- An amount in a sentence may leave its currency to the next line (the budget in a row of PlansScreen at 390 in Arabic): the space inside the amount is an ordinary one. It would be settled in the kit, for every page.
