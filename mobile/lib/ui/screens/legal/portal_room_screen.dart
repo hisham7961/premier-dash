@@ -210,6 +210,7 @@ class _Room extends StatelessWidget {
                 RecordAct(
                   strings('legal.portal.papers.take'),
                   () => shareFile(inside, desk, portalOf(desk).roomCopy(id, idOf(paper['id']))),
+                  quiet: true,
                 ),
               ],
               // One copy fewer is left.
