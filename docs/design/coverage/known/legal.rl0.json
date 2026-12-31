@@ -489,7 +489,7 @@
     },
     {
       "page": "^legal\\.jurisdiction$",
-      "what": "^PATCH /legal/jurisdictions/\\d+\\? ?.*|^PATCH /legal/jurisdictions/\\d+\\?",
+      "what": "^PATCH /legal/jurisdictions/\\d+\\?companies\\[\\]=1 with \\{\"(?:code\":\"[A-Z-]+\",\"country_code\"|is_active\":false,\"switched_off_because\")",
       "why": "Correcting a place and switching it off were pressed to the last button beside the release before on 31 December, and send the same fields; the tour pressed them at another place."
     },
     {

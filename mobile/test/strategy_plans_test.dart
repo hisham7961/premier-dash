@@ -925,6 +925,25 @@ void main() {
       expect(screen.says('These are the ones in use.'), isTrue);
       expect(screen.lines, contains('Our products side by side'));
     });
+
+    testWidgets('what a kind answers is said before a finger is on it', (tester) async {
+      final screen = await _open(tester, 'strategy.analyses');
+      expect(screen.says('What we are good at and what we lack'), isTrue);
+    });
+
+    testWidgets('where none is in use, what begins the first one is in sight', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.analyses',
+        answers: {
+          '$_at/analyses': const {
+            'data': <Object>[],
+            'meta': {'total': 0},
+          },
+        },
+      );
+      expect(screen.says('No analysis is in use. A new analysis is begun on the web.'), isTrue);
+    });
   });
 
   group('the health', () {

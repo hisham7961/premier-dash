@@ -1,6 +1,7 @@
 <script setup>
 /*
  * The lines between things a page sets out itself: each thing carries `data-node` with its key and, where the line is to meet a mark in it, `data-mark`.
+ * With `data-mark="from"` the line also begins at the end of that mark and not of the whole thing, where a short name stands in a wide row.
  * A line runs level under nobody's name and turns in the last stretch before what it leads to; it is whole where `isDone` and broken where it is only planned.
  * Where there is no room for `columns` of them nothing is drawn, and the slot is told so: the page then says in words what leads where.
  *
@@ -36,7 +37,9 @@ function draw() {
     const placed = new Map([...box.querySelectorAll('[data-node]')].map((one) => {
         watching?.observe(one);
 
-        return [one.dataset.node, { box: one.getBoundingClientRect(), mark: (one.querySelector('[data-mark]') ?? one).getBoundingClientRect() }];
+        const mark = one.querySelector('[data-mark]') ?? one;
+
+        return [one.dataset.node, { box: (mark.dataset.mark === 'from' ? mark : one).getBoundingClientRect(), mark: mark.getBoundingClientRect() }];
     }));
     const way = getComputedStyle(box).direction === 'rtl' ? -1 : 1;
     size.value = [box.clientWidth, box.clientHeight];

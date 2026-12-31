@@ -35,6 +35,7 @@ class PapersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.papers',
     auth: auth,
     filters: filters,
@@ -87,19 +88,17 @@ class _Papers extends StatelessWidget {
     Widget next(Cuts? grip) =>
         PaperToRead(first!, desk: desk, others: waiting > 1 ? waiting - 1 : 0, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (papers.isNotEmpty)
-          if (first == null)
-            lead(null)
-          else if (Gripping.isFor(context))
-            Gripping(above: lead, below: next, share: 0.57)
-          else ...[
-            lead(null),
-            next(null),
-          ],
+    return Sides([
+      if (papers.isNotEmpty)
+        if (first == null)
+          lead(null)
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: next, share: 0.57)
+        else ...[
+          lead(null),
+          next(null),
+        ],
+      Aside(
         CenterList(
           key: ObjectKey(answer),
           title: _t('title'),
@@ -121,13 +120,15 @@ class _Papers extends StatelessWidget {
           row: (one) => PaperRow(desk, one),
           together: (rows, _) => PaperRows(rows, desk: desk),
         ),
-        if (toPipeline case final open?)
+      ),
+      if (toPipeline case final open?)
+        Aside(
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: WordLink.on(_t('toPipeline'), onPressed: open),
           ),
-      ],
-    );
+        ),
+    ]);
   }
 }
 

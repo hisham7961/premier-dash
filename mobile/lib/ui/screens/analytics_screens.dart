@@ -824,7 +824,6 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         'limit': 7,
       }),
       refused: (context) => const SizedBox.shrink(),
-      failed: (context, missed) => missed,
       builder: (context, found) {
         if (found == null) return const Shape(height: 174);
         final unit = found.totals['inventory_value'];
