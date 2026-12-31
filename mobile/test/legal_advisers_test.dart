@@ -310,6 +310,28 @@ void main() {
     },
   );
 
+  testWidgets('what was given for one thing stands together, and each is taken back by its name', (
+    tester,
+  ) async {
+    final page = await theirPage(tester, [
+      given(),
+      given({'id': 22, 'title': 'The lease'}),
+      given({'id': 23, 'title': 'The licence', 'purpose': 'To renew it.'}),
+    ]);
+
+    expect(page.times('To draft the reply.'), 1);
+    expect(page.times('To renew it.'), 1);
+    expect(
+      page.lines.indexOf('To draft the reply.'),
+      lessThan(page.lines.indexOf('The bank asks for the renewed licence')),
+    );
+
+    await page.tap('The lease');
+    await page.tap(en('legal.adviser.assign.takeBack'));
+    expect(page.says(en('legal.adviser.assign.takeBackBody')), isTrue);
+    expect(page.times('The lease'), 2, reason: 'the window names what it takes back');
+  });
+
   testWidgets('a record is given by its name, for a purpose, to read or to take away', (
     tester,
   ) async {

@@ -13,6 +13,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -148,6 +149,18 @@ List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
   Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),
   if (books ?? desk.book?.called(Strings.of(context)) case final whose?)
     ProseText(isolated(whose), style: Theme.of(context).textTheme.bodySmall),
+];
+
+/// Why figures are missing, each sentence once. What an estimate rests on is none of them ([basesOf]).
+Set<String> whyMissing(Strings strings, Iterable<Metric> metrics) => {
+  for (final note in figureNotes([for (final one in metrics) ('', one)], strings)) note.text,
+};
+
+/// What estimates rest on, for the fold at the foot of a page that says how its figures are worked out.
+Iterable<String> basesOf(Strings strings, Iterable<Metric> metrics) => [
+  for (final metric in metrics)
+    if (metric.isEstimate && metric.basis != null)
+      ?metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote')),
 ];
 
 /// `{en, ar}`, as some answers give a sentence of theirs.

@@ -210,3 +210,13 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - New in the proof of these pages: "Told from:" is said once over the questions, "Actions" of a report is gone (its files stand in sight), the lines of a report say their day first.
 - Not seen: a report with a file being written, a guardian with judged incidents, one with a change that waits (tests only), large letters of the evidence.
 - Not opened: ComplianceEntryScreen, ComplianceRequirementScreen, DiscoveryScreen, EntitiesScreen, legal/ProductsScreen, GuardrailPolicyScreen, WriteRuleScreen, ComplianceRunScreen, ScenarioCompareScreen. IndustriesScreen, PresenceScreen, SimulatorScreen were seen in Arabic, light, 390, and not changed.
+
+**The last mends, 31 December (night, after the guardians)**
+- `FindList` without a lead (ProductsScreen, supply_kinds, related parties, dealings) is one piece: name, `FindPick` and filter, count, rows. A filter that is one question of yes and no is a `Choice` in its place (`FormAsk.isSwitch`), no sheet. The search asks once the keyboard sends it. Look: `/legal/products?entity=1` with `DRAG=2100`, `TAP='legal.products.onlyOnFile'`.
+- GuardrailPolicyScreen in force: what it is about grips in on sky, its way (`_Standing(isFolded:)`) is a line with its day. One that waits keeps its way in the grip. `/legal/guardrails/policies/2` and `/4`.
+- Entry and requirement: the day stands with its name in the grip, how far off it is leads (`Headline(about:)`), for "Renew by" and "in 11 days" contradict each other in Arabic. `requirement.nextReviewOn` is "Next review".
+- ScenarioCompareScreen has its name in the head; "nothing is ranked" is said once, under the lines.
+- ApprovalChip seen on `/legal/documents/contracts/2` (waits) with `TAP='عن النسخة'`: it repeated the sentence under it and is left out there. The mark for an approval of an earlier wording (text 1, same press) was still not in the picture.
+- Seen without a change: DiscoveryScreen, EntitiesScreen, GovernanceScreen, IndustriesScreen, SimulatorScreen, PresenceScreen (Arabic light 390, large letters at 360, English dark tablet), ComplianceRunScreen, WriteRuleScreen (Arabic light 390).
+- New in the proof: the sheet of filters on ProductsScreen is gone (one switch), "Line by line. Nothing is ranked.", "Look again on", the count of a list has its word.
+- On GovernanceScreen the decision chosen on black stands again in the list under it.

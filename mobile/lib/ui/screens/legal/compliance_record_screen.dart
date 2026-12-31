@@ -358,6 +358,22 @@ class _Stands extends StatelessWidget {
         desk.mayWrite &&
         (mapOf(record['may'])['confirm'] == true ||
             mapOf(record['may'])['ask_for_decision'] == true);
+    final told = [
+      if (clock != null) ...[
+        together(strings, [
+          if (clock['jurisdiction'] != null) said(strings, clock['jurisdiction'], 'name'),
+          if (said(strings, clock['rule'], 'title') case final rule when rule.isNotEmpty)
+            isolated(rule),
+        ]),
+        if (clock['counted_from'] != null)
+          strings('legal.compliance.deadline.from', {
+            'moment': isolated(formats.dateTime('${clock['counted_from']}')),
+          }),
+      ],
+      for (final one in dates.skip(1))
+        '${one.name} ${isolated(formats.date(one.on))}'
+            '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
+    ];
     final isNear = first.left <= 30 || signalOf(record['standing']) == Signal.warning;
 
     return Tile(
@@ -375,28 +391,10 @@ class _Stands extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: Headline(first.name)),
+            // "Renew by" belongs to a day and not to "in 11 days": the day stands with its name.
+            BesideGrip(grip, child: Headline(first.name, about: isolated(formats.date(first.on)))),
             LeadWord(farOff(strings, first.left)),
-            ProseText(
-              [
-                isolated(formats.date(first.on)),
-                if (clock != null) ...[
-                  together(strings, [
-                    if (clock['jurisdiction'] != null) said(strings, clock['jurisdiction'], 'name'),
-                    if (said(strings, clock['rule'], 'title') case final rule when rule.isNotEmpty)
-                      isolated(rule),
-                  ]),
-                  if (clock['counted_from'] != null)
-                    strings('legal.compliance.deadline.from', {
-                      'moment': isolated(formats.dateTime('${clock['counted_from']}')),
-                    }),
-                ],
-                for (final one in dates.skip(1))
-                  '${one.name} ${isolated(formats.date(one.on))}'
-                      '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
-              ].join('\n'),
-              style: context.type.bodyMedium,
-            ),
+            if (told.isNotEmpty) ProseText(told.join('\n'), style: context.type.bodyMedium),
             ?bar,
           ],
         ),

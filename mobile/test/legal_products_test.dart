@@ -646,8 +646,17 @@ void main() {
     await page.tap('Load more');
     expect(last()['page'], '2');
 
-    await page.enter('Search', 'gel');
+    await page.tap('Search');
+    await tester.enterText(find.byType(TextField).first, 'gel');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
     expect((last()['search'], last()['page']), ('gel', '1'));
+
+    // One question of yes and no is answered over the rows, and asks for no sheet.
+    await page.tap('Only with a file');
+    expect((last()['search'], last()['on_file'], last()['page']), ('gel', '1', '1'));
+    await page.tap('Only with a file');
+    expect(last().containsKey('on_file'), isFalse);
 
     await page.tap('Every country');
     await page.tap('Every country');
