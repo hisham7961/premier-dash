@@ -539,12 +539,6 @@
     },
     {
       "page": "legal.jurisdiction",
-      "what": ".",
-      "after": "^(صحّح|إيقاف|إزالة|أضف جهة|تسجيل أسعار صرف|اكتب قاعدة|عرض الكل \\(7\\))$",
-      "why": "Each act of a place opens the dialog it opened, with the same fields, hints and warnings. The round presses an act of the same name once, at another place. Pressed by hand on Jebel Ali and Bahrain: correct, switch off, remove, add an authority, record rates, write a rule; what need not be filled stands under one line that names it."
-    },
-    {
-      "page": "legal.jurisdiction",
       "what": "\"(تسجيل أسعار صرف|إزالة|العملة|إيقاف|أضف جهة|الرمز \\*)\"",
       "why": "The same act of the same place, which the round counted at more places before; each was pressed by hand on two of them."
     },
@@ -557,12 +551,6 @@
       "page": "legal.monitoring",
       "what": "the column \"|the table \"|\"(الفحص القادم|Next look)\" stands",
       "why": "The table of what is watched is a list to choose from: each subject by name with what its last look found and the day of the next, all sixteen of them, and the one chosen is read beside it."
-    },
-    {
-      "page": "legal.monitoring",
-      "what": ".",
-      "after": "^a row$",
-      "why": "The subject chosen says every how long it is looked at, the day of the next look, and that none has been yet. Read by hand on the changes of the law, whose row the round pressed before; it presses another one now."
     },
     {
       "page": "legal.monitoring",
@@ -598,12 +586,6 @@
       "page": "legal.change",
       "what": "\"(اتركه|السبب \\*|خذ به)\"",
       "why": "Taking a proposal and leaving it are named after the proposal, and leaving it asks for the reason, once for each; pressed by hand."
-    },
-    {
-      "page": "legal.governance",
-      "what": ".",
-      "after": "^كتابة قرار$",
-      "why": "Writing a decision down asks for its kind first, and with the kind stand all the fields it had: title, who and how, day, number, term, words, notice, agenda, those present, quorum, signatories, papers. Read by hand after choosing the first kind, with a line to add in each part."
     },
     {
       "page": "legal.(controls|technology).requirement",
