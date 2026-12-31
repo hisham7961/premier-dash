@@ -17,6 +17,18 @@
 - A register whose first row is told under it: over the name its state, else its day, else its figure (`_tells`).
 - In the kit: `TimeLine` tells an opening entry as one thing, `StateLine` is at least 48 high.
 
+**Stands (part 3 of 4, two of its five pages):** `QuestionScreen` and `KeptScenarioScreen` (`enterprise/whatif/`).
+
+- `cases_drawn.dart` (`CasesOf`, `CasesLead`, `CaseLane`, `LinesOfCases`, `WhatMoves`) is the web's `drawnOf`: which lines share a scale, whole as far as every case goes, hatched between the outer ones, a stroke at the middle, a bead where what came lies. `levers.dart` (`LeverRows`, `foldedOf`, `dayOfAll`) is the web's form; `what_if_parts.dart` has `restOfAnswer` for both pages.
+- An estimate is marked once, on the figure that decides; what that rests on is said in "To know".
+- `TableBlock` read no table without a count of its pages (`all: null`), so every table of a what-if answer said that the app cannot read it, in the release before as well. It reads them now.
+- **To look at it:** `menu:nav.whatIf`, `RANGE=last_month`, then `TAP` with the words of the question. A kept one with what came of it, one that is closed, one with a decision: `SHOT_GIVE="$(cat /tmp/premier-v4/tmp/shots/mn0/w/give2.txt)"` where the app is started. `test/live_app.dart` answers no `POST`, so an answer is seen only with `&& !_given.keys.any(request.url.path.endsWith)` added there for as long as one looks (never committed).
+- **For the lead:** with two kept scenarios `views/what-if` answers 500 outside production (lazy loading of `follows`, PHP): the walk then sees no question and no kept one. The database of this tree holds one (20) for that reason.
+- **Expect in a proof:** the sentence what a question works out stands in the line under the forms; "Now", "As of" and "Estimated" of every lever: the day is said once on the lead, the reason in the line at the foot of the piece; "Name" for another part is asked in a sheet; "What may come of it" is the answer itself at the head; the two seldom acts of a kept one are round buttons.
+- Not looked at: the sheets, a failed answer, a kept one in English at 360.
+
+**Left of part 3:** `AlertScreen`, `RequestScreen`, `WeightsScreen` (`enterprise/tower/`), old layout, sources not read yet but for the first lines of `alert_screen.dart`. The web has them at `docs/design/pages/enterprise.md:263` to 284.
+
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 
 **To look at it:** `node tmp/shots/mn0/views.mjs` (in `/tmp/premier-v4`) prints every view with its kinds of blocks and keys. `/enterprise/AREA?view=KEY` opens one; KEY is the whole name (`supply.lots`).

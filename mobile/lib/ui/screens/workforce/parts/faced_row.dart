@@ -22,6 +22,7 @@ class FacedRow extends StatelessWidget {
     this.lines = const [],
     this.children = const [],
     this.end,
+    this.goesOn = false,
     this.isQuiet = false,
     this.onTap,
   });
@@ -42,6 +43,9 @@ class FacedRow extends StatelessWidget {
 
   /// At the end of the row: a second way out of it.
   final Widget? end;
+
+  /// Shows that a press opens something, where not every row of the page does.
+  final bool goesOn;
 
   /// It is over, and read after the others.
   final bool isQuiet;
@@ -100,6 +104,11 @@ class FacedRow extends StatelessWidget {
             ),
           ),
           ?end,
+          if (goesOn)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.one),
+              child: Icon(Signs.onward, size: 18, color: context.shades.text3),
+            ),
         ],
       ),
     );

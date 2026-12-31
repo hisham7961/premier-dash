@@ -172,7 +172,9 @@ class _Window extends StatelessWidget {
 
     return MediaQuery(
       data: whole.copyWith(size: Size(wide, whole.size.height)),
-      child: child,
+      // Whatever opens in a window silences what was drawn before it, as far as the next part that stands for itself:
+      // without one here that was the rail, and the list whose record stands beside it.
+      child: Semantics(container: true, explicitChildNodes: true, child: child),
     );
   }
 }

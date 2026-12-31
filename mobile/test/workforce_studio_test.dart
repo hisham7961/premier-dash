@@ -405,7 +405,7 @@ void main() {
         },
       );
       await screen.tap('The department is not in the list?');
-      await screen.tap('Department');
+      // What can be opened stands in sight, without a second list to open.
       await screen.tap('Executive office');
       await screen.tap('Open a department');
       expect(sent(screen, 'POST', '/departments'), {

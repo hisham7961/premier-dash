@@ -38,7 +38,7 @@ List<(IconData, String, String, Widget Function())> administrationPages(AuthCont
   return [
     for (final (id, icon, name, body, screen) in pages)
       if (auth.user?.opens(id) ?? false)
-        (icon, name, body, () => OwnPage(auth: auth, page: id, child: screen(auth))),
+        (icon, name, body, () => OwnPage(auth: auth, page: id, called: name, child: screen(auth))),
   ];
 }
 

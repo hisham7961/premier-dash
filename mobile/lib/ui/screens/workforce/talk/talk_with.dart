@@ -239,7 +239,11 @@ class _TalkWithState extends State<TalkWith> {
             ],
             children: [
               if (one['came_out'] != null)
-                CameOut(mapOf(one['came_out']), tap: (link) => _tap(context, link)),
+                CameOut(
+                  mapOf(one['came_out']),
+                  isOfSeveral: done.length > 1,
+                  tap: (link) => _tap(context, link),
+                ),
             ],
           ),
       ],

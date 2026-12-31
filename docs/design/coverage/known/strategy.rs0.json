@@ -1,0 +1,90 @@
+{
+  "reasons": [
+    {
+      "page": "strategy\\.(briefing|watchlists)$",
+      "what": "(\"العروض المحفوظة\" \\(button\\)|\"الشركة\" \\(choice\\))",
+      "why": "The star of the kept views and the choice of the company stand in the bar of this page as on every other: opened by hand, both are there with all eight choices."
+    },
+    {
+      "page": "strategy\\.finds$",
+      "what": "\"More filters\" is \"Filters\"",
+      "why": "In a hand every filter of the finds stands behind one press, so there are no first ones beside it and the press is called Filters; the four strengths stay in the row over the list."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "متوسط أيام تأخّر الاستلام|نسبة الاستلام في الموعد|ما وصل في موعده",
+      "after": "ما يستند إليه: ما وصل في موعده",
+      "why": "The delivery times are a fact of How we work, and its press is called by that name, What it rests on: delivery times. It opens the average days late and the share received on time with their source and days, as before."
+    },
+    {
+      "page": "strategy\\.opportunities$",
+      "what": "opportunities\\?companies|لا يوجد ما يطابق المحدد أعلاه",
+      "why": "Writing an opportunity asks for its kind and what it is about first, and folds the country, the owner and the products. Filled in by hand it sends the same request."
+    },
+    {
+      "page": "strategy\\.portfolioCapital$",
+      "what": "\"(الشركة|Company)\" does not offer \"(شركة خط الأرز لتجارة المستلزمات|Cedarline Medical Supplies)",
+      "why": "It is the closed choice of the bar: with several companies chosen it said the first two names in full, and in a hand it says two companies, side by side. Both companies can still be chosen in the window it opens, and each is named on the page."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "(30|8\\.4) KWD \"(Sahbara Vitamin C Serum|السعر المعلن)",
+      "why": "The item stands with its size and its listed price in one row under What they offer, where both are still read; how often they are repeated elsewhere is what differs."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "rivals/#?\\d*/?decision.*exclude",
+      "why": "To stop following a competitor stands at the head of the record under Stop following, asks for the reason and sends the same decision with it: pressed by hand on a confirmed one."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "(0%|1\\.5) \"ما يستند إليه ما وصل في موعده ومتوسط التأخير يوم\"",
+      "why": "The two figures stand in the words of the fact itself and once more, with their source and days, in what it rests on; the name of the press repeated them and is the name of the fact now."
+    },
+    {
+      "page": "strategy\\.(briefings|rivalsChanges|warRoom)$",
+      "what": "(\"العروض المحفوظة\" \\(button\\)|\"الشركة\" \\(choice\\))",
+      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes and of the war room; opened by hand at a desk in Arabic."
+    },
+    {
+      "page": "strategy\\.(channels|coverage)$",
+      "what": "POST /strategy/companies/#?\\d*/views.*strategy\\.decisions",
+      "why": "What is kept is the view of the page the press was made on: the walk had gone over to the decisions by a way of this page. The star here keeps this page under its own name."
+    },
+    {
+      "page": "strategy\\.coverage$",
+      "what": "GET /strategy/companies/#?\\d*/(watched/#?\\d*|finds)\\S*.*by a press",
+      "why": "The things followed are the rows of this page, and each leads to its record: the fifth is among them, looked for by hand. A request behind a press is made when that way is taken."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "markets/#?\\d*/decision.*followed",
+      "why": "Following a market is the act Follow on its record, and sends the same decision: pressed by hand on the fourth market."
+    },
+    {
+      "page": "strategy\\.markets$",
+      "what": "^\"خيارات أخرى\" \\(button\\)|\"More filters\" is \"Filters\"",
+      "why": "In a hand all filters of the markets stand behind one press called Filters, and the acts on a market stand open on its record and in no menu."
+    },
+    {
+      "page": "strategy\\.reputation$",
+      "what": "\"النوع\" does not offer",
+      "why": "The kind of page stands with the other filters over the pages that name us and offers all, an article, reviews, a video, a shop and a directory as before; read by hand in Arabic."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "لم يتغير منذ أول مشاهدة|It has not changed since it was first seen",
+      "why": "Where a thing was seen at least once these words still stand. Where nobody could read it yet the page says that nothing was read of it, and under how it is followed that it has not changed since."
+    },
+    {
+      "page": "strategy\\.watched$",
+      "what": "pages and (# )?searches so far",
+      "why": "What it took is a block of its own: the count of pages large, with Pages read so far under it, and the searches beside it only where there were any."
+    },
+    {
+      "page": "strategy\\.partners$",
+      "what": "POST /strategy/companies/#?\\d*/partners",
+      "why": "The site of a new partner is folded under what may be added, with its hint, so the walk leaves it empty; the name, the role, the countries and why are sent as before, and an address goes with them once it is filled in."
+    }
+  ]
+}
