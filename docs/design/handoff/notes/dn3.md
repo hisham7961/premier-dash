@@ -23,4 +23,13 @@ Stands (part 3 of 6): `creative_themes` (the words as dots, one row for a text w
 - Settled: such a page shows what holds today, the usual among it, and the rules as they were said stand last with their states as lenses. A form opens with what was pressed. `spec.tally` of `useDialog` says what boxes that make a hundred come to. A row's button is called "End it: name", so a test presses that and then the window's "End it".
 - `filters` of `listOver` is a ref: in a script it is `filters.value.x`. `ExperimentsPage` had read it without (its lens never showed as chosen) and is mended; `pages/legal/FilingsPage.vue` lines 71 and 86 still do.
 - To look at it: `look.mjs` with `th.mjs?mixed|many|all`, `sr.mjs?many|look|calm` (`srx.mjs` with a consignment to choose), `cr.mjs?marks|calm|many|none`.
+- RUN 52865607375: creative_themes, supply_rules, cost_rules. RUN 52860782310: experiments, experiment. None read yet, nor 52855949301.
 - Not looked at: 768 and 1280, a reader without acts, an answer that fails, a company with nothing.
+
+Stands (part 4 of 6): `project_plans` (a lane for each project, the projects without a plan beside it), `project_plan` (the items as houses, a floor for each step), `processes` (the way as it was agreed, its times as brackets), `budgets` (a lane for each budget on one line of months), `budget` (where the year ends, or what a draft would change).
+
+- Settled: what holds is full and what nobody approved is hatched, on lanes and on columns alike; what comes in is violet, what goes out coral. A plan is a line across a column (`PeriodColumns`), an unknown period a low grey hatching. A period and a lane of time run from left to right in both languages, houses of a plan with the reading.
+- Settled: a word the server sends as a key is translated by its family (`ops.lines`, `ops.roles`, `ops.evidence.no`, `tech.stepWords`). A `yes_no` field sends true and false. Fields that seldom change carry `rest: true` and a `start`.
+- To look at it: `look.mjs` with `pl.mjs?many|calm|one|none` and `?built|done|long|read|ended` on a plan, `ps.mjs?agreed|waits|only|target|thought|calm|read|told`, `bu.mjs?calm|draft|read|none|one`. Of company 1 budget 5 holds without an outlook, 1 and 10 with one, 8 waits, 4 is a draft of three versions.
+- Not looked at: a budget of a department, one that counts pieces, an answer that fails, `processes` and `project_plans` at 768 and 1280.
+
