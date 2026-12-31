@@ -5679,7 +5679,7 @@
 {"id":"phonepart:ClosedSection","kind":"part","name":"ClosedSection","file":"widgets/own_page.dart","center":"shared","onPages":8},
 {"id":"phonepart:PageCertainty","kind":"part","name":"PageCertainty","file":"widgets/page_certainty.dart","center":"assistant","within":"phone:AttachmentSheet","why":"its screen was not opened","met":false,"on":["AttachmentSheet"]},
 {"id":"phonepart:ProseText","kind":"part","name":"ProseText","file":"widgets/primitives.dart","center":"shared","onPages":494},
-{"id":"phonepart:ScreenTitle","kind":"part","name":"ScreenTitle","file":"widgets/primitives.dart","center":"shared","onPages":186},
+{"id":"phonepart:ScreenTitle","kind":"part","name":"ScreenTitle","file":"widgets/primitives.dart","center":"shared","onPages":190},
 {"id":"phonepart:FactsLine","kind":"part","name":"FactsLine","file":"widgets/primitives.dart","center":"shared","onPages":19},
 {"id":"phonepart:UprightIcon","kind":"part","name":"UprightIcon","file":"widgets/primitives.dart","center":"shared","onPages":130},
 {"id":"phonepart:MoneyText","kind":"part","name":"MoneyText","file":"widgets/primitives.dart","center":"shared","onPages":494},
