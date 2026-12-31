@@ -90,6 +90,37 @@ test('an entity with no open case says what that rests on', async () => {
     assert.doesNotMatch(text, /No case is open|All cases|Any stage/, 'said once: no lead of nought over it, and nothing to narrow');
 });
 
+test('no case open is not said of a case that is open without a deadline, nor the other way round', async () => {
+    // The first list the page asks for is the one of what has to be answered; the closed case is in the file under it.
+    let isHead = true;
+    const closed = await read('/legal/cases', answers({ '/legal/entities/1/cases': () => {
+        const rows = isHead ? [] : [violation];
+        isHead = false;
+
+        return file(rows, { open: 0, no_deadline: 0 });
+    } }));
+    assert.match(closed, /No case is open/);
+    assert.doesNotMatch(closed, /No open case has a deadline recorded/);
+
+    const undated = await read('/legal/cases', answers({ '/legal/entities/1/cases': file([row({ action_deadline: null })], { open: 1, no_deadline: 1 }) }));
+    assert.match(undated, /No open case has a deadline recorded/);
+    assert.doesNotMatch(undated, /No case is open/);
+});
+
+test('a page about one entity says which companies it is about wherever some are left out, and a record always', async () => {
+    const both = { companies: [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }] };
+
+    for (const path of ['/legal/cases', '/legal/cases/3']) {
+        assert.match(await read(path, answers(), { ...both, selected: [2] }), /Companies shown: ?Second Trading/, path);
+    }
+    // Several of them are not all of them either.
+    const three = { companies: [...both.companies, { id: 3, name: 'Third Trading' }], selected: [1, 2] };
+    assert.match(await read('/legal/cases', answers(), three), /Companies shown/);
+    assert.doesNotMatch(await read('/legal/cases', answers(), three), /Companies shown: ?All companies/);
+    assert.doesNotMatch(await read('/legal/cases', answers(), { ...both, selected: [1, 2] }), /Companies shown/, 'none is left out, and the entity is the choice');
+    assert.match(await read('/legal/cases/3', answers(), { ...both, selected: [1, 2] }), /Companies shown: ?All companies/);
+});
+
 test('an objection cannot be sent without what it objects to, and a penalty and a decision are told apart', async () => {
     const given = answers({
         '/legal/jurisdictions': { data: [] },

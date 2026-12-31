@@ -49,6 +49,9 @@ test('a site shows its visits with what to mend first beside them, a measurement
     const text = page.text();
     has(text, ['Counted over 6 visits of ours. What happened between them is not known.', 'It is not what visitors experience.', '1.24 s', 'The place is not written down', 'Not there', 'words for 4 pictures', '2.900 KWD instead of 3.250 KWD', 'Quay Goods', '100% (7 of 7)', 'Nothing is put into a cart, sent or tried out.']);
     for (const [one, other] of [['How it answers', 'What was found'], ['What was found', 'Its pages'], ['Its pages', 'Beside competitors']]) assert.ok(text.indexOf(one) < text.indexOf(other), `${one} before ${other}`);
+    // The same finding is in the list below as well: here it stands beside the visits, by itself.
+    assert.match(text, /High\nTo mend first\nRose shampoo 250 ml is shown at 2\.900 KWD[^\n]*/);
+    for (const [one, other] of [['How it answers', 'To mend first'], ['To mend first', 'How long a page takes']]) assert.ok(text.indexOf(one) >= 0 && text.indexOf(one) < text.indexOf(other), `${one} before ${other}`);
     assert.ok(page.asked.some(({ path, query }) => path === `${AT}/presence/findings` && query.get('place') === '1'));
 });
 
