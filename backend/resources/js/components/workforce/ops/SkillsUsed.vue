@@ -3,7 +3,7 @@
 import { computed } from 'vue';
 import Tile from '../../layout/Tile.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
-import { inOneLine, saidIn } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { tookSo } from '../../../lib/workforce/health.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,7 +21,7 @@ const most = computed(() => Math.max(1, ...props.tools.map((one) => one.used)));
 const rows = computed(() => [...props.tools].sort((a, b) => b.used - a.used).map((one) => ({
     ...one, name: saidIn(one.names, locale.value) ?? word('otherTool'),
     parts: ['failed', 'refused'].map((key) => ({ key, share: (Math.min(one[key], one.used) / most.value) * 100 })).filter(({ share }) => share > 0),
-    says: inOneLine([one.ms === null ? null : `${word('took')} ${tookSo(one.ms, t, tn, locale.value)}`, `${word('lastUsed')} ${formatDateTime(one.last_at, locale.value)}`].filter(Boolean), locale.value),
+    says: inOneLine([one.ms === null ? null : `${word('took')} ${tookSo(one.ms, t, tn, locale.value)}`, `${one.ms === null ? word('lastUsed') : amidLine(word('lastUsed'))} ${formatDateTime(one.last_at, locale.value)}`].filter(Boolean), locale.value),
 })));
 </script>
 
