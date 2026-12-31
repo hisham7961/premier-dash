@@ -50,6 +50,11 @@
         "looked": "mw0 drew the requests at 390"
       },
       "phonepart:ScheduleRow": "A proposed schedule opens with the face of whoever proposed it, then its whole sentence of when, who, what and for whom."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The number leads with what it counts and when; the first row stands right under it. Lateness is red, the reason nearly all share is said once at the foot, and with large letters nothing is cut. Seen in both languages and grounds, to the last row."
     }
   },
   "phone:DayScreen": {
@@ -198,6 +203,11 @@
       "phonepart:EmployeeRow": "Three stacked marks under a name became one line of who it is and one of what it is at; a state, a level or a day off is written only where it differs from the list.",
       "phonepart:TeamNow": "New: every employee with a desk as a portrait under the word for what they are doing, one or two of a kind sharing a line, each portrait the way to its page.",
       "phonepart:FellShort": "New: whoever fell short in the measure that speaks for their work, with counts and a disc for each piece; teal and one sentence where all of it held."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Everybody in the office stands as a face under the word for how they are, whoever is waited for first; three with quality to watch grip into it on amber. The list with its search follows. On a tablet the two stand beside each other."
     }
   },
   "phone:GiveWorkScreen": {
@@ -237,6 +247,11 @@
         "words": "Seven days from today by the clock of the office, left to right, with the chosen day in words above them",
         "looked": "mw0 chose a Sunday and took it away again by the cross"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "One sentence leads in large letters, who does it is a row of faces, the day one of seven. The lime button at the foot names what is still missing before it gives the work. Seen empty, typed, dark and at 360 with large letters."
     }
   },
   "phone:MeetingScreen": {
@@ -378,6 +393,11 @@
         "words": "Each thing that changes is one line with what it is after that over what it is now.",
         "looked": "mw0 moved Noura to another department as far as this sheet and did not send it"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Department and office stand as now and then, side by side, before the reason; the work in their hands is named above. Moving to operations was gone through as far as the last button."
     }
   },
   "phone:MyAssistantScreen": {
@@ -605,6 +625,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A sheet with a folded corner in dashes while there is no paper, beside the sentence that it stays a draft."
     }
   },
   "phone:PeopleScreen": {
@@ -690,6 +715,11 @@
     "with": {
       "phonepart:ResultDays": "New: the results that are here as discs over their days from left to right, a day pressed narrows the list; where not all are drawn it says how many are.",
       "phonepart:DayHead": "New: the number of the day large, with weekday and month in the quiet beside it, so that no row repeats its date."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Thirty-seven results as discs over their days, full for final and open for drafts, and the newest draft on lime with its review one press away. The rows lie under the day they were made on."
     }
   },
   "phone:TrailScreen": {
@@ -766,6 +796,11 @@
       },
       "phonepart:OfficeBar": "It draws no row of its own any more: it hands the page its office and its marks.",
       "phonepart:WorkforceNav": "The pages of the matter stand in one row that also carries the marks of what is chosen."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Refused, it says that this office is closed to the reader, why a link alone opens nothing, and leads to the offices that are open. The office stands under the title and the sheet of all pages one press away."
     }
   },
   "phone:workforce/gov/GovernanceScreen": {
@@ -946,6 +981,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What this office taught comes after the exercises by skill, with how many of its own were passed."
     }
   },
   "phonepart:AskedBeads": {
@@ -989,6 +1029,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Hashem stands on the page of the legal officer with title, and under him the two offices he works in, each a way of its own."
     }
   },
   "phonepart:BetterWay": {
@@ -1000,6 +1045,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The better way stands on teal after the thread, in the words of whoever wrote it."
     }
   },
   "phonepart:CameOut": {
@@ -1011,6 +1061,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The first sentence of a result in full ink, the rest behind a fold with its number, then sources and what is unknown, and the way to it."
     }
   },
   "phonepart:ColleagueRow": {
@@ -1038,6 +1093,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What was booked for this employee as one line with its currency, at the end of the talk where it is asked for last."
     }
   },
   "phonepart:CountedDisc": {
@@ -1049,6 +1109,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Full for held and open for not, eight points wide; seventeen, eleven and forty-two pieces of work can be compared by eye on the board."
     }
   },
   "phonepart:DayEdge": {
@@ -1076,6 +1141,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The number of the day large, weekday and month small beside it; the rows beneath need only their hour."
     }
   },
   "phonepart:DepartmentLead": {
@@ -1119,6 +1189,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Seven days from left to right in both languages, the calendar beside them, and what is set is said above in words."
     }
   },
   "phonepart:EachMinute": {
@@ -1130,6 +1205,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Not seen at work in a picture; its test, that an open page is read again each minute for as long as it is open, passed today over tower, day and health."
     }
   },
   "phonepart:EarlierTalks": {
@@ -1141,6 +1221,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Three talks by their first question, with day and hour, each a way back into it."
     }
   },
   "phonepart:EmployeeRow": {
@@ -1168,6 +1253,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Rows with a face, the role and what each works on now; the level is said only where it differs from the usual. Search, state and kind are pills over it."
     }
   },
   "phonepart:EmptyPlace": {
@@ -1190,6 +1280,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A moment stands once over everything that happened in it; whoever did it is named at the first, and a change of state carries its sign."
     }
   },
   "phonepart:FacedRow": {
@@ -1233,6 +1328,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Faces slide under the thumb with the name beneath, the last fades at the edge so that more is expected; with large letters they grow and none is cut."
     }
   },
   "phonepart:Foreseen": {
@@ -1271,6 +1371,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Four answers of one size with a sign over the word, two to a line in English; the one for wrong asks what is wrong and what would be right."
     }
   },
   "phonepart:HeldLines": {
@@ -1282,6 +1387,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Discs while they can be counted, a bar from nine on. With large letters the words broke inside; what is measured has its own line there now, seen at 360."
     }
   },
   "phonepart:HistoryPart": {
@@ -1325,6 +1435,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Before, expected and come are three bars on one scale under the difference in points; expected is hatched because nobody measured it."
     }
   },
   "phonepart:LessonThread": {
@@ -1336,6 +1451,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Advice, decision and whether the advice was the cause hang on one line; a dot is full only once somebody judged it."
     }
   },
   "phonepart:LevelField": {
@@ -1347,6 +1467,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Each level says what it does by itself and grows in its drawing; the chosen one is a full blue field."
     }
   },
   "phonepart:LevelStairs": {
@@ -1374,6 +1499,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What is left leads in words, the mark of today stands at its place on the bar, and an untouched budget in January is an empty bar and no fault."
     }
   },
   "phonepart:MarkedLine": {
@@ -1471,6 +1601,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The link stands directly under the field in whose list the department is missing."
     }
   },
   "phonepart:OrderRow": {
@@ -1498,6 +1633,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Booked is full and estimated hatched, so the uncertain part of December is seen before it is read."
     }
   },
   "phonepart:PartsKey": {
@@ -1509,6 +1649,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The two kinds of cost with their sign, name and amount under the bar they explain."
     }
   },
   "phonepart:PlacesToFill": {
@@ -1552,6 +1697,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Six faces to a line with their names, in groups under the word for how they stand; at 360 with large letters three, and no name is cut."
     }
   },
   "phonepart:QuietLine": {
@@ -1563,6 +1713,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The reason under a state in the second ink, one line under the name and never a column; seen in the rows of work that is held up."
     }
   },
   "phonepart:RefLines": {
@@ -1574,6 +1729,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What a message is about stands over it as a way to the piece of work, before who wrote to whom."
     }
   },
   "phonepart:RequestRow": {
@@ -1612,6 +1772,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The amount leads with its currency quiet, what it was before under it, who made it with a face, and five customers as bars that begin with the reading."
     }
   },
   "phonepart:ResultRow": {
@@ -1650,6 +1815,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "A sign and its word in one hue; amber, red and green were readable on dark and light alike, and the sign alone tells the state without the colour."
     }
   },
   "phonepart:ScheduleRow": {
@@ -1677,6 +1847,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "For how long stands first, the day and hour in brackets behind; in a year everybody knows none is said."
     }
   },
   "phonepart:SkillsField": {
@@ -1688,6 +1863,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The skills chosen are read as one sentence with their number under it, and what they may see is a field of its own that says it gives no right."
     }
   },
   "phonepart:StandingMark": {
@@ -1715,6 +1895,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Fields with their name in the edge and what each means under it; seen for skills and for who answers, in both languages."
     }
   },
   "phonepart:StepsDone": {
@@ -1742,6 +1927,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The employee says in one sentence who they are and what they answer from; five questions and the talk itself grip in on lime. On a tablet what is in hand stands under the shorter side."
     }
   },
   "phonepart:TimesAhead": {
@@ -1801,6 +1991,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The missed time over the clock of the schedules stands out in amber above the figure it speaks of."
     }
   },
   "phonepart:WhichWork": {
@@ -1823,6 +2018,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Square for an employee of the machine with a small mark, round with initials for a person: told apart at 44 points on black, white and lime."
     }
   },
   "phonepart:WhoLine": {
@@ -1834,6 +2034,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Name over the kind of colleague and the title, beside the face; Arabic names in an English page keep their own direction."
     }
   },
   "phonepart:WhoWorksForWhom": {
@@ -1861,6 +2066,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The portrait at the edge, the name large, what they do beneath and the state with its sign; with large letters the name goes under the portrait whole."
     }
   },
   "phonepart:WorkLine": {
@@ -1888,6 +2098,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Work and results stand in panels of one shape now, each with its way to all at the foot; before, results had their way at the head and a rule of its own."
     }
   },
   "phonepart:WorkQuality": {
@@ -1899,6 +2114,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Ten checks as dots with the one remark in blue, that remark in words, and the review as one large word with who gave it; the rest is folded with its count."
     }
   },
   "phonepart:workforce/gov/EvidenceCard": {
@@ -1926,6 +2146,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Level two and three as filled steps side by side, permissions added in green and taken away in red outlines with the word over them, the budget before and after. It stands before what is asked in full."
     }
   },
   "phonepart:workforce/ops/TimeLine": {
@@ -1948,6 +2173,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The state of work, result or employee with a sign each; it is left out where the list says it once for all."
     }
   },
   "phonepart:workforce/parts/WaysOut": {
@@ -1959,6 +2189,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "What is missing is named large on amber, the way to set it right directly under it and what can be used instead after that."
     }
   },
   "phonepart:workforce/people/StandingLead": {
@@ -1970,6 +2205,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Open, late and in review as three figures under the person, and in words that nothing is in hand where that is so (seen with the strategy officer)."
     }
   },
   "phonepart:workforce/studio/VersionChanges": {
@@ -1994,6 +2234,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "The calendar of the house with the month in reach, today marked, and Take this day at its foot."
     }
   },
   "phonesheet:give.whoLegend": {
@@ -2007,6 +2252,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Everybody with name, title and department in one searched list, and to decide later stands first with what then happens."
     }
   },
   "phonesheet:handTitle@hand_over": {
@@ -2064,6 +2314,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Eight kinds as pills, and the fields follow the kind: a task asks what, who, until when and which records. That nothing is recorded stands right over the button."
     }
   },
   "phonesheet:title@skills_field": {
@@ -2077,6 +2332,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Opening a department asks for one thing; the only one left is chosen already, and that it gets a room stands over the button."
     }
   },
   "phonesheet:workforce.parts.stop.reason": {
