@@ -10,7 +10,6 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/said.dart' show sentenceOf;
 import '../memory/memory_words.dart' show anywhere;
 import '../parts/faced_row.dart' show UsualLine, usualOf;
@@ -112,17 +111,15 @@ class ResultsOfSomebody extends StatelessWidget {
 
         final usual = usualOf<Object>([for (final one in results) one['state']]);
 
-        return RowsCard(
+        return RowPanel(
           title: t('results'),
-          empty: t('resultsNone'),
-          action: results.isNotEmpty && all != null ? (t('resultsAll'), all) : null,
-          rows: [
+          foot: results.isNotEmpty && all != null
+              ? WordLink.on(t('resultsAll'), onPressed: all)
+              : null,
+          children: [
+            if (results.isEmpty) Blank(title: t('resultsNone'), room: Room.row, sign: Signs.paper),
             for (final one in results) ResultRow(one, tap: tap, isTheirs: true, usualState: usual),
-            if (usual != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.three),
-                child: UsualLine([stateWord(strings, StateOf.result, usual)]),
-              ),
+            if (usual != null) UsualLine([stateWord(strings, StateOf.result, usual)]),
           ],
         );
       },
