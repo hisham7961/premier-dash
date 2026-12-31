@@ -139,9 +139,18 @@ class OperationLine extends StatelessWidget {
   }
 }
 
-/// What a page says before anybody relies on it.
+/// What a page says before anybody relies on it, at the foot of the piece that says what it was made from.
 class FootNote extends StatelessWidget {
   const FootNote(this.words, {super.key});
+
+  /// The facts of [above] in one piece with what is to be known of them.
+  static Widget under(String? words, Widget above) => words == null
+      ? above
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [above, FootNote(words)],
+        );
 
   final String? words;
 

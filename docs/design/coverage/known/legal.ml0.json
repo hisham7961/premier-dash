@@ -485,12 +485,6 @@
     },
     {
       "page": "^LegalHistoryScreen$",
-      "what": ".",
-      "after": "^.?.?(تكليف مستشار خارجي لكيان|Engage an outside adviser)",
-      "why": "The tour pressed the record that now stands at this place, another decision than before; the engagement of the adviser is a record of the same thread and opens the same sheet with its terms, its days, its adviser and its fingerprint."
-    },
-    {
-      "page": "^LegalHistoryScreen$",
       "what": "^GET /legal/(advisors|approvals)/\\d+",
       "why": "Asked for by the sheet of the engagement, which opens from its own record on the thread as before; the tour pressed the record beside it."
     },

@@ -36,7 +36,7 @@ export default {
     },
     order: {
         notThere: 'This work is not here', notThereBody: 'It belongs to another office, or it is not open to you.', closed: 'This work is about a record that is not open to you. How it stands is shown, and what it says is not.',
-        stands: 'Where it stands', steps: 'What was done and what comes', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
+        stands: 'Where it stands', steps: 'What was done and what comes', noStep: 'No step was done yet.', stepsNone: 'No employee has begun yet.', stepsHand: 'A person does this work, so no steps are recorded.', results: 'Results', noResults: 'Nothing came of it yet.',
         around: 'Work it belongs with', aim: 'What was asked', stated: 'How it was given', said: 'Asked, answered and handed on', trail: 'What happened', before: { one: 'One earlier attempt', other: '{n} earlier attempts' },
         stoodHere: { one: '{n} earlier aim', other: '{n} earlier aims' }, elsewhere: 'Open it in its own center', again: 'Looked again {when}',
     },
@@ -64,7 +64,7 @@ export default {
         aim: 'Aim {n}', method: 'Version {n} of the employee', takenUp: { one: 'Taken up again once', other: 'Taken up again {n} times' }, kinds: { recall: 'What is remembered', gather: 'What others found', skill: 'Skill', words: 'Words of a model', result: 'Result', check: 'Checks' },
     },
     runs: { number: 'Attempt', began: 'Began', ended: 'How it ended', steps: 'Steps', aim: 'Aim', cost: 'Cost', never: 'It did not begin', of: '{done} of {known}', costUnknown: 'Not known' },
-    around: { parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
+    around: { awaited: 'Its parts, which it waits for', parent: 'Part of', children: 'Its parts', needs: 'It waits for', holds_up: 'Waits for this work', none: 'It stands alone.' },
     aim: {
         purpose: 'What and what for', detail: 'More about it', result: 'What is expected', question: 'Question', instructions: 'Instructions', period: 'Figures of', kind: 'How it came about', asked_by: 'Asked by', on_behalf_of: 'For', responsible: 'Answers for it', reviewer: 'Looks at the result',
         due: 'Until', dueZone: '{day}, {clock}', given: 'Given', department: 'Department', priority: 'Priority', risk: 'How sensitive it is', expected_outcome: 'What should come of it', look_on: 'Looked at again', plan: 'Aim', planOf: 'Number {n}', why: 'Changed because', number: 'Aim {n}, {when}', from: 'from {from} to {to}', since: 'from {from}', upTo: 'to {to}',

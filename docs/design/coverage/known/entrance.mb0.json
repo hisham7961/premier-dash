@@ -39,6 +39,17 @@
       "page": "^SecondFactorScreen$",
       "what": "^(\"عرض الكل \\(132\\)\"|132 \"عرض الكل\")",
       "why": "The six devices used last stand there and the press under them names all 132; opened, the list ends with the press that closes it again."
+    },
+    {
+      "page": "^(WayBackScreen|StopRecoveryScreen)$",
+      "what": "^\"(رجوع|Back)\" \\(button\\)$",
+      "why": "The round button at the top of the page is that way back. It is called «السابق», Back in English, as in every form of several steps, and the back gesture of the phone does the same."
+    },
+    {
+      "page": "^ForcePasswordScreen$",
+      "what": "^(405 \"HTTP\"|HTTP #)",
+      "after": "^(حفظ|Save)$",
+      "why": "A save that is refused without words of the server says that the request was not completed and may work when it is tried again. The number of the protocol told the reader nothing."
     }
   ],
   "renamed": [
