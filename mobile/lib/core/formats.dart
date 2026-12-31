@@ -130,8 +130,10 @@ class Formats {
     return '$firstStrongIsolate${from == to ? from : '$from – $to'}$popDirectionalIsolate';
   }
 
-  /// A moment in a row of a list: its day as [dayInList] writes it, and the hour.
-  String momentInList(String? iso) => _parse(iso)?.year == toBusiness(DateTime.now()).year
+  /// A moment in a row of a list: its day as [dayInList] writes it, and the hour. Where how long ago it was stands
+  /// beside it and that is less than a year ([isAged]), its year is known, also in the first days of the next one.
+  String momentInList(String? iso, {bool isAged = false}) =>
+      (isAged && _parse(iso) != null) || _parse(iso)?.year == toBusiness(DateTime.now()).year
       ? '$firstStrongIsolate${dateShort(iso)}${arabic ? '،' : ','} ${time(iso)}$popDirectionalIsolate'
       : dateTime(iso);
 
