@@ -447,14 +447,27 @@ class _Everybody extends StatelessWidget {
       about: t('everybodyNote'),
       foot: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Act(t('invite.title'), sign: Signs.add, onPressed: invite),
+        // Before the first of them there is nobody who could be engaged: that act comes first then.
+        child: Act(
+          t('invite.title'),
+          kind: people.isEmpty ? ActKind.main : ActKind.usual,
+          sign: Signs.add,
+          onPressed: invite,
+        ),
       ),
       children: [
-        if (people.isEmpty) ProseText(t('none'), style: context.type.bodyMedium),
+        if (people.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: ProseText(t('none'), style: context.type.bodyMedium),
+          ),
         if (people.length > 1)
-          CountDots([
-            for (final step in taken) (step.name, step.who.length, step.hue),
-          ], says: t('everybody')),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: CountDots([
+              for (final step in taken) (step.name, step.who.length, step.hue),
+            ], says: t('everybody')),
+          ),
         for (final step in taken) ...[
           Padding(
             padding: const EdgeInsets.only(top: Space.two),

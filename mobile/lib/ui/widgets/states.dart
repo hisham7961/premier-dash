@@ -636,6 +636,7 @@ class StateBlock extends StatelessWidget {
     this.title,
     this.body,
     this.isLine = false,
+    this.act,
   });
 
   /// What stands where a page that asks by itself had [thrown] instead of an answer: refused, without a connection, turned
@@ -665,6 +666,9 @@ class StateBlock extends StatelessWidget {
   /// Whether it is one line in a piece that has its own name.
   final bool isLine;
 
+  /// Where there is nothing: what would fill it.
+  final Widget? act;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -682,7 +686,7 @@ class StateBlock extends StatelessWidget {
       room: isLine ? Room.row : Room.tile,
       title: title ?? strings(defaultTitle),
       body: body ?? (defaultBody == null ? null : strings(defaultBody)),
-      act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : null,
+      act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : act,
     );
   }
 }

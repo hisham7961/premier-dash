@@ -91,24 +91,47 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
         children: [
           if (accounts.isEmpty) _nothing(context, strings('legal.products.first.noBooks')),
           for (final account in accounts)
-            ..._ofAccount(context, account, most: most, named: accounts.length > 1),
-          // A year of sales is behind the order, so the server keeps it until something changes.
-          if (mapOf(answer['meta'])['worked_out_at'] case final String at when accounts.isNotEmpty)
-            SmallWords([
-              strings('legal.frame.workedOutAt', {
-                'when': isolated(formatsOf(context).dateTime(at)),
-              }),
-            ]),
+            ..._ofAccount(
+              context,
+              account,
+              most: most,
+              named: accounts.length > 1,
+              // A year of sales is behind the order, so the server keeps it until something changes.
+              workedOut: account == accounts.last
+                  ? switch (mapOf(answer['meta'])['worked_out_at']) {
+                      final String at => strings('legal.frame.workedOutAt', {
+                        'when': isolated(formatsOf(context).dateTime(at)),
+                      }),
+                      _ => null,
+                    }
+                  : null,
+            ),
         ],
       );
     },
   );
 
-  Widget _nothing(BuildContext context, String words, {String? whose}) => RowPanel(
+  Widget _nothing(
+    BuildContext context,
+    String words, {
+    String? whose,
+    List<String> restsOn = const [],
+  }) => RowPanel(
     title: Strings.of(context)('legal.products.first.title'),
     about: whose,
-    foot: _toAll(context),
-    children: [ProseText(words, style: context.type.bodyMedium)],
+    foot: restsOn.isEmpty
+        ? _toAll(context)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [SmallWords(restsOn), ?_toAll(context)],
+          ),
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.two),
+        child: ProseText(words, style: context.type.bodyMedium),
+      ),
+    ],
   );
 
   /// From the page of one company to every product.
@@ -126,6 +149,7 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
     Json account, {
     required int most,
     required bool named,
+    required String? workedOut,
   }) {
     final strings = Strings.of(context);
     final onFile = mapOf(account['on_file']);
@@ -152,7 +176,11 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
     final foot = [
       for (final note in whatItRestsOn(strings, formatsOf(context), account)) note,
       if (rule != null) '${strings('legal.law.rule')}: ${isolated(rule)}',
+      ?workedOut,
     ];
+
+    // One product alone needs no second piece: what the order rests on stands at its foot.
+    final isAlone = rows.length == 1 && widget.entity == null;
 
     Widget rest(Cuts? grip) => Tile(
       grip: grip,
@@ -202,19 +230,24 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
           context,
           strings(_view.isEmpty ? 'legal.products.first.openNone' : 'legal.view.nothing'),
           whose: whose,
+          restsOn: foot,
         )
       else
         ...gripped(
           context,
-          above: (grip) =>
-              _first(context, account, rows.first, grip, whose: whose, hidesRule: rule != null),
-          // One product alone needs no second piece: what the order rests on stands at its foot.
-          below: rows.length == 1 && widget.entity == null ? null : rest,
-          beneath: rows.length == 1 && widget.entity == null
-              ? [SmallWords(foot), ...unopened]
-              : unopened,
+          above: (grip) => _first(
+            context,
+            account,
+            rows.first,
+            grip,
+            whose: whose,
+            hidesRule: rule != null,
+            restsOn: isAlone ? foot : const [],
+          ),
+          below: isAlone ? null : rest,
+          beneath: unopened,
         ),
-      if (rows.isEmpty) ...[SmallWords(foot), ...unopened],
+      if (rows.isEmpty) ...unopened,
     ];
   }
 
@@ -248,6 +281,7 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
     Cuts? grip, {
     required String? whose,
     required bool hidesRule,
+    required List<String> restsOn,
   }) {
     final strings = Strings.of(context);
 
@@ -266,7 +300,7 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
             NameText(isolated('${row['name']}'), style: context.type.headlineSmall),
             SmallWords(_known(context, account, row)),
             _Lacks(rowsOf(row['lacks']), hidesRule: hidesRule),
-            AboveGrip(grip, child: SmallWords([strings('legal.products.first.note')])),
+            AboveGrip(grip, child: SmallWords([strings('legal.products.first.note'), ...restsOn])),
           ],
         ),
       ),
