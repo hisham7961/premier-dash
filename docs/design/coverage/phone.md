@@ -889,7 +889,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 55 surfaces within them)
+## Enterprise center (V7) (62 lines, 57 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -954,8 +954,10 @@ Counts of everything are in `web.md`.
 | r···· | `phone:EnterpriseSettingsScreen` | screen | screens/enterprise/settings_screen.dart | empty |
 | r···· | `phone:SupplyRulesScreen` | screen | screens/enterprise/supply/supply_rules_screen.dart | empty, waiting |
 | r···· | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty, waiting |
-| ····· | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
-| ····· | `phone:enterprise/tech/PlansScreen` | screen | screens/enterprise/tech/plans_screen.dart | empty |
+| r···· | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
+| | `phonepart:Skyline`* | part | in it | |
+| r···· | `phone:enterprise/tech/PlansScreen` | screen | screens/enterprise/tech/plans_screen.dart | empty, waiting |
+| | `phonepart:Street`* | part | in it | |
 | ····· | `phone:enterprise/terms/AgreementScreen` | screen | screens/enterprise/terms/agreement_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:enterprise/terms/AgreementsScreen` | screen | screens/enterprise/terms/agreements_screen.dart | empty |
 | ····· | `phone:enterprise/ties/CaseScreen` | screen | screens/enterprise/ties/case_screen.dart | empty, waiting |
