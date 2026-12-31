@@ -91,7 +91,7 @@ async function press(one) {
     <DropMenu v-if="menu && (offered.length > 0 || $slots.more)" look="round" :label="word('more')">
       <template #opener><UiIcon name="more" :size="20" /></template>
       <template #default="{ close }">
-        <slot name="more" />
+        <slot name="more" :close="close" />
         <button v-for="one in offered" :key="one.key" type="button" :disabled="busy" @click="close(); press(one)">{{ one.label }}</button>
       </template>
     </DropMenu>

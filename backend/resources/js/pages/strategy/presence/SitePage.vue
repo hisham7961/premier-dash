@@ -36,10 +36,8 @@ const about = computed(() => formatFacts([countryName(one.value.country, locale.
 <template>
   <RecordState page :resource="site" :title="t('strategy.presence.missing')" :body="t('strategy.presence.missingBody')">
     <StrategyPage v-if="one" :title="name">
-      <template #actions>
-        <OpenableLink class="way" :to="`/strategy/presence-advice?place=${one.id}`">{{ t('strategy.presence.site.advice') }}</OpenableLink>
-        <LookNow :place="one.id" />
-      </template>
+      <template #ways><OpenableLink class="way" :to="`/strategy/presence-advice?place=${one.id}`">{{ t('strategy.presence.site.advice') }}</OpenableLink></template>
+      <template #actions><LookNow :place="one.id" /></template>
       <p v-if="opened.id.value" class="about"><WebLink :address="one.address" /><span v-if="about">{{ about }}</span></p>
       <FindingRecord v-if="opened.id.value" :id="opened.id.value" @back="opened.close()" />
       <template v-else>

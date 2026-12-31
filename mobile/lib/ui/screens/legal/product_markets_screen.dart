@@ -342,7 +342,8 @@ class _Parts extends StatelessWidget {
       ),
       (
         title: strings('legal.products.one.batches'),
-        said: null,
+        // They are read when it is opened, so it says what each of them tells and not how many there are.
+        said: strings('legal.products.one.batchesHold'),
         children: [
           AsyncSection<Json>(
             load: () => _api.batches(_id),

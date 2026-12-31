@@ -1,7 +1,7 @@
 <script setup>
 /*
  * The calls of one month under the days they were made on, the latest day first: the day is said once beside its calls, large as on a calendar, and a
- * row says only the hour. The month itself is the one the page is of. A day is lit while one of its calls is pointed at in the drawing.
+ * row says only the hour, all of it on one line where there is room. The month itself is the one the page is of. A day is lit while one of its calls is pointed at in the drawing.
  */
 import { computed } from 'vue';
 import LineRows from '../shared/LineRows.vue';
@@ -34,7 +34,7 @@ const weekday = (day) => daysIn(locale.value, { weekday: 'long', timeZone: 'UTC'
   <ol class="days">
     <li v-for="{ day, rows: calls } in days" :key="day" class="days__one" :class="{ 'is-lit': calls.some(({ id }) => near.includes(id)) }">
       <time :datetime="day" :aria-label="formatDate(day, locale)"><b>{{ formatNumber(Number(day.slice(8)), { locale }) }}</b> <span>{{ weekday(day) }}</span></time>
-      <LineRows :label="formatDate(day, locale)" two><slot v-for="row in calls" :key="row.id" :row="row" /></LineRows>
+      <LineRows :label="formatDate(day, locale)"><slot v-for="row in calls" :key="row.id" :row="row" /></LineRows>
     </li>
   </ol>
 </template>

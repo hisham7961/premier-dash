@@ -75,6 +75,8 @@ const criteria = computed(() => props.shown.criteria.map((one) => {
 .asks__head { display: grid; gap: var(--space-2); }
 .asks .asks__verdict { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-head); color: var(--text); }
 .needs { display: grid; align-content: start; gap: var(--space-1); }
+/* In a hand the verdict is read in two lines, and the sum begins in the first half of the window. */
+@media (max-width: 719px) { .asks .asks__verdict { font-size: var(--type-5); } }
 .needs .needs__sum { font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-tight); color: var(--text); }
 .needs .needs__sum.is-none { font-size: var(--type-3); }
 .needs__bar { display: flex; gap: var(--space-1); block-size: 40px; margin-block: var(--space-2); }

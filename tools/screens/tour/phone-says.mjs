@@ -158,7 +158,9 @@ export function recordOf({ name, address, page, reader, language, led, sights, l
         const reading = sight.tree ? saysOf(sight) : { things: [], rounds: [] };
         const from = record.rounds.length;
         record.rounds.push(...reading.rounds);
-        const things = newIn(reading, known).map((one) => (one.round === undefined ? one : { ...one, round: one.round + from }));
+        // A press that comes to life by what was chosen is news, though it stood there before.
+        const lit = { ...reading, things: reading.things.map((one) => (one.off ? { ...one, role: `${one.role}, off` } : one)) };
+        const things = newIn(lit, known).map((one) => (one.off ? { ...one, role: one.role.replace(/, off$/, '') } : one)).map((one) => (one.round === undefined ? one : { ...one, round: one.round + from }));
         for (const one of sight.made ?? []) if ((!own || own.has(one)) && !record.parts.includes(one)) record.parts.push(one);
         if (sight.path.length === 0) { Object.assign(record, { things, asks: asksOf(sight.asks), tall: sight.tall, heading: things.find(({ kind }) => kind === 'word')?.n ?? null }); continue; }
         // A page that opens is where the press leads, by the name of the page.

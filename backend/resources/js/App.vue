@@ -178,6 +178,7 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)):has(> :last-child > *) :deep(:is(.choice > *, .btn)) { padding-inline-start: var(--space-3); }
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)):has(> :last-child > *) :deep(:is(.choice > button, .btn)) { padding-inline-end: var(--space-3); }
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)):has(> :last-child > *) :deep(.choice > select) { padding-inline-end: calc(var(--space-5) + var(--space-1)); }
+    @supports (appearance: base-select) { .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)):has(> :last-child > *) :deep(.choice > select::picker-icon) { inset-inline-end: var(--space-2); } }
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)) :deep(.scope > .pill) { padding-block: var(--space-1); }
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)) :deep(:is(.scope > .pill .company, .choice > button > span, .btn)) { line-height: var(--leading-head); text-align: start; white-space: normal; }
 .shell__scope:is(:has(> :first-child > :last-child:nth-child(2)), :has(+ .shell__acts *)) :deep(.choice > select) { inline-size: 100%; padding-block: var(--space-1); line-height: var(--leading-head); white-space: normal; }
