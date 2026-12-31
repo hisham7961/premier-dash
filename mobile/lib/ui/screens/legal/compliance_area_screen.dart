@@ -129,6 +129,7 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
         AsyncSection<Json>(
           load: () => _load(desk),
           rows: 5,
+          panel: true,
           builder: (context, answer) => _Area(
             desk: desk,
             answer: answer,

@@ -66,8 +66,15 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - `NotificationsScreen`: the rows of a page are sorted by when they came and stand under their day (`NoticeWords(isUnderDay: true)`); the points over the days are of the rows read so far. `WaitingAlerts` was not drawn anew nor seen: the invented world has none.
 - Not looked at in pictures: both waiting, refused and offline; a reader who may not see the profit; notices all read; one that waits for an answer.
 
+## The assistant: what stands
+- `AssistantScreen`: four questions (`examplesOf`, words of the web) run by `StreamedQuestions` into the one lime act; the conversation of last grips in (aqua), or why nothing can be asked (amber). A question opens `ConversationScreen(draft:)`: it stands in the box and is not sent.
+- `AnswerTurn` (also in `ask_sheet.dart` and the workspace of the law): question as heading, first figure of the first `figures` block on the colour of `matterOf(sources)`, second one beside the grip, whole reports last, sources in one `FoldRow`. `models/answer_figure.dart` reads figures as `lib/answerFigure.js` does.
+- The box is one line while nobody writes; the caution under it stays, a test holds it.
+- An answer in pictures: `SHOT_GIVE="/ai/status=D/status.json,/ai/conversations=D/list.json,/ai/conversations/5=D/c5.json,/ai/conversations/6=D/c6.json,/ai/capabilities=D/caps.json"` with D `/tmp/premier-v4/tmp/shots/mb0/assist` (made from `tools/screens/fixtures`). The voice, the sheet of files: `flutter test --update-goldens --name 'assistant' test/screen_shots.dart`, pictures in `mobile/test/shots`.
+- Not looked at in pictures: under way ("Reading the figures…"), refused, failed and offline; the sheet over a record and the workspace of the law with the new turn; `AnswerOffer` was not drawn anew.
+- To expect as gone in a proof: the marks of the rows, the chips of the sources (now rows in the fold "Read from"), the full placeholder while a conversation is read ("Ask on…").
+
 ## What is left
-- `AssistantScreen`, `ConversationScreen` are not begun. The assistant is off in the invented world ("not checked since the last change"), so an answer wants `SHOT_GIVE`.
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.

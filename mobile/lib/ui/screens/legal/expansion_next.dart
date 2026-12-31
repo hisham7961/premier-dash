@@ -13,9 +13,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'compliance_pieces.dart' show FirstFew;
 import 'expansion_words.dart';
 import 'legal_links.dart';
@@ -33,6 +34,8 @@ class WhatFollows extends StatelessWidget {
     required this.only,
     required this.record,
     required this.recorded,
+    this.known,
+    this.led,
   });
 
   final Desk desk;
@@ -40,6 +43,12 @@ class WhatFollows extends StatelessWidget {
 
   /// The day whose rules are read, where one was chosen.
   final String? on;
+
+  /// The answer, where the page has read it with the places already. Without it this asks by itself.
+  final Json? known;
+
+  /// The place whose first remark leads the page, so that it does not stand here again.
+  final Object? led;
 
   /// The one place being read, where the reader chose one of them.
   final int? only;
@@ -49,76 +58,77 @@ class WhatFollows extends StatelessWidget {
   final Future<void> Function() recorded;
 
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey('next/${study['id']}/$on'),
-    load: () => ExpansionRepository(desk.auth.api).advice(idOf(study['id']), on: on),
-    rows: 6,
-    builder: (context, answer) {
-      final strings = Strings.of(context);
-      final advice = mapOf(answer['data']);
-      final about = mapOf(advice['about_the_places']);
-      final places = [
-        for (final place in rowsOf(about['places']))
-          if (only == null || idOf(place['id']) == only) place,
-      ];
-      final several = only == null ? rowsOf(about['together']) : const <Json>[];
+  Widget build(BuildContext context) => known != null
+      ? _said(context, known!)
+      : AsyncSection<Json>(
+          called: Strings.of(context)('legal.expansion.next.title'),
+          key: ValueKey('next/${study['id']}/$on'),
+          load: () => ExpansionRepository(desk.auth.api).advice(idOf(study['id']), on: on),
+          rows: 6,
+          builder: _said,
+        );
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (places.isNotEmpty)
-            Panel(
-              title: strings('legal.expansion.next.title'),
-              note: wordsOf(strings, mapOf(answer['meta']), 'places_note'),
-              rows: [
-                for (final place in places)
-                  _Steps(
-                    rowsOf(place['remarks']),
-                    desk: desk,
-                    company: study['legal_entity_id'],
-                    // Whose they are goes without saying where one place alone is being read.
-                    name: only == null ? isolated(wordsOf(strings, place, 'name') ?? '') : null,
-                    act: record(place),
-                    done: recorded,
-                  ),
-                if (several.isNotEmpty)
-                  _Steps(
-                    several,
-                    desk: desk,
-                    company: study['legal_entity_id'],
-                    name: strings('legal.expansion.next.together'),
-                  ),
-              ],
-            ),
-          if (study['is_about_a_prospect'] != true) _file(context, strings, advice),
-        ],
-      );
-    },
-  );
+  Widget _said(BuildContext context, Json answer) {
+    final strings = Strings.of(context);
+    final advice = mapOf(answer['data']);
+    final about = mapOf(advice['about_the_places']);
+    final places = [
+      for (final place in rowsOf(about['places']))
+        // The one that leads the page with all there is to say of it stands there, with its form.
+        if ((only == null || idOf(place['id']) == only) &&
+            (place['id'] != led || rowsOf(place['remarks']).length > 1))
+          place,
+    ];
+    final several = only == null ? rowsOf(about['together']) : const <Json>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (places.isNotEmpty)
+          RowPanel(
+            title: strings('legal.expansion.next.title'),
+            about: wordsOf(strings, mapOf(answer['meta']), 'places_note'),
+            children: [
+              for (final place in places)
+                _Steps(
+                  [...rowsOf(place['remarks']).skip(place['id'] == led ? 1 : 0)],
+                  desk: desk,
+                  company: study['legal_entity_id'],
+                  // Whose they are goes without saying where one place alone is being read.
+                  name: only == null ? isolated(wordsOf(strings, place, 'name') ?? '') : null,
+                  act: record(place),
+                  done: recorded,
+                ),
+              if (several.isNotEmpty)
+                _Steps(
+                  several,
+                  desk: desk,
+                  company: study['legal_entity_id'],
+                  name: strings('legal.expansion.next.together'),
+                ),
+            ],
+          ),
+        if (study['is_about_a_prospect'] != true) _file(context, strings, advice),
+      ],
+    );
+  }
 
   /// What is on file about the company itself that the study turns on.
   Widget _file(BuildContext context, Strings strings, Json advice) {
     final remarks = rowsOf(advice['recommendations']);
     final open = _theFile(context, desk, study['legal_entity_id']);
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.expansion.fromTheFile'),
-      note: strings('legal.expansion.fromTheFileNote'),
-      rows: [
+      about: strings('legal.expansion.fromTheFileNote'),
+      foot: open == null ? null : LinkText(strings('legal.expansion.openTheFile'), onTap: open),
+      children: [
         if (remarks.isEmpty)
-          PanelRow(
-            children: [
-              ProseText(
-                wordsOf(strings, advice, 'reason') ?? '',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          )
+          SmallWords([wordsOf(strings, advice, 'reason')])
         else
           _Steps(remarks, desk: desk, company: study['legal_entity_id']),
       ],
-      foot: open == null ? null : LinkText(strings('legal.expansion.openTheFile'), onTap: open),
     );
   }
 }
@@ -151,7 +161,7 @@ class _Steps extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
       child: FirstFew(
         count: remarks.length,
         most: _shown,
@@ -164,7 +174,7 @@ class _Steps extends StatelessWidget {
             if (remarks.isEmpty)
               ProseText(strings('legal.expansion.next.nothing'), style: theme.textTheme.bodySmall),
             for (final remark in remarks.take(shown))
-              _Remark(remark, key: ValueKey(remark['key']), desk: desk, company: company),
+              AdviceRemark(remark, key: ValueKey(remark['key']), desk: desk, company: company),
             ...more,
             if (act != null) ActRow([act], done: (_) async => done?.call()),
           ],
@@ -174,8 +184,9 @@ class _Steps extends StatelessWidget {
   }
 }
 
-class _Remark extends StatelessWidget {
-  const _Remark(this.remark, {super.key, required this.desk, required this.company});
+/// One thing to find out or to do, and what it rests on.
+class AdviceRemark extends StatelessWidget {
+  const AdviceRemark(this.remark, {super.key, required this.desk, required this.company});
 
   final Json remark;
   final Desk desk;

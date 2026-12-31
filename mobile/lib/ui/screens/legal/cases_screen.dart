@@ -9,21 +9,20 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/panes.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'case_acts.dart';
+import 'case_lead.dart';
+import 'case_rows.dart';
 import 'case_screen.dart';
 import 'each_company.dart';
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'main_button.dart';
-import 'paper_pieces.dart';
+import 'paper_pieces.dart' show Desk;
 import 'report_line.dart';
 import 'searched_list.dart';
 
@@ -51,6 +50,7 @@ class _CasesScreenState extends State<CasesScreen> {
       filters: widget.filters,
       entity: true,
       several: true,
+      hasSides: true,
       follows: const {ViewPart.place, ViewPart.form},
       floatingAction: widget.auth.user?.can('legal.manage_obligations') ?? false
           ? MainButton(strings('legal.case.open'), () => _file.currentState?.open)
@@ -157,6 +157,7 @@ class _FileState extends State<_File> with Acts {
         title: strings('filters.title'),
         action: strings('filters.apply'),
         held: _filters,
+        mayWait: const {'posture', 'forum'},
         send: (answers) async => answers,
         asks: (_) => [
           FormAsk.choice(
@@ -216,278 +217,153 @@ class _FileState extends State<_File> with Acts {
   };
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final meta = mapOf(widget.first['meta']);
-    final danger = toneColor(context, Urgency.danger);
-    final late = counted(meta['overdue']);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final strings = Strings.of(context);
+      final isWide = room.maxWidth >= Sides.from;
+      final desk = widget.desk;
+      final meta = mapOf(widget.first['meta']);
+      final open = rowsOf(widget.first['data']);
+      final late = [
+        for (final one in open)
+          if (one['is_overdue'] == true) one,
+      ];
+      final count = desk.every ? null : countIn(meta['overdue']);
+      final isAnyLate = late.isNotEmpty || (count ?? 0) > 0;
+      final hasNothing = desk.every ? !anyHas(meta, 'open') : meta['open'] == 0;
+      // Where nothing was ever recorded there is no register to narrow, and the piece that leads says so.
+      final isBare =
+          hasNothing &&
+          open.isEmpty &&
+          hiddenIn(widget.first) == 0 &&
+          _filters.isEmpty &&
+          widget.view.isEmpty;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        _lead(context, strings),
-        if (widget.desk.every)
-          EachCompany(
-            meta,
-            desk: widget.desk,
-            figures: [
-              for (final (name, count, tone) in const [
-                ('openCases', 'open', null),
-                ('late', 'overdue', Urgency.danger),
-                ('withoutDeadline', 'no_deadline', null),
-                ('proposals', 'proposals', null),
-              ])
-                (label: strings('legal.case.$name'), count: (counts) => counts[count], tone: tone),
-            ],
-          )
-        else
-          FigureStrip(
-            figures: [
-              StripFigure(
-                strings('legal.case.openCases'),
-                counted(meta['open']),
-                kind: MetricKind.count,
-              ),
-              StripFigure(
-                strings('legal.case.late'),
-                late,
-                kind: MetricKind.count,
-                tone: danger,
-                onTap: late.decimal?.isZero ?? true
-                    ? null
-                    : () {
-                        _narrow(const {'passed': '1'});
-                        bringIntoView(_list);
-                      },
-              ),
-              StripFigure(
-                strings('legal.case.withoutDeadline'),
-                counted(meta['no_deadline']),
-                kind: MetricKind.count,
-              ),
-              StripFigure(
-                strings('legal.case.proposals'),
-                counted(meta['proposals']),
-                kind: MetricKind.count,
-              ),
-            ],
-          ),
-        FoundList(
-          key: _list,
-          title: strings('legal.case.list'),
-          onAll: _filters.isEmpty ? null : () => _narrow(const {}),
-          all: strings('legal.frame.clearFilters'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: NarrowedBy(
-                  said: _said(strings),
-                  onMore: _more,
-                  onDrop: (name) => _narrow({..._filters, name: ''}),
-                ),
-              ),
-              if (_filters.isEmpty)
-                _rows(widget.first, narrowed: widget.view.isNotEmpty)
-              else
-                AsyncSection<Json>(
-                  key: ValueKey('$_filters'),
-                  load: _chosen,
-                  builder: (context, read) => _rows(read, narrowed: true),
-                ),
-            ],
-          ),
-        ),
-        ?reportLine(
-          context,
-          'legal_cases',
-          auth: widget.desk.auth,
-          filters: widget.desk.filters,
-          of: widget.desk.entity,
-          every: widget.desk.every,
-        ),
-      ],
+      Widget leads(Cuts? grip) => NextDayOfCases(
+        open,
+        desk: desk,
+        onOpen: _read,
+        hasNothing: hasNothing,
+        nothing: isBare
+            ? strings(desk.fromOutside ? 'legal.portal.assigned.none' : 'legal.case.noneRecorded')
+            : null,
+        counts: desk.every ? const {} : meta,
+        grip: grip,
+      );
+      Widget passed(Cuts? grip) => LateCases(
+        late,
+        count: count,
+        desk: desk,
+        onOpen: _read,
+        onAll: () {
+          _narrow(const {'passed': '1'});
+          bringIntoView(_list);
+        },
+        grip: grip,
+      );
+      final report = reportLine(
+        context,
+        'legal_cases',
+        auth: desk.auth,
+        filters: desk.filters,
+        of: desk.entity,
+        every: desk.every,
+      );
+      final behind = [if (desk.every) _each(meta), ?report];
+      final file = isBare
+          ? null
+          : _register(above: {for (final one in late.take(LateCases.most)) one['id']});
+
+      if (!isWide) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            ...gripped(context, above: leads, below: isAnyLate ? passed : null),
+            ?file,
+            ...behind,
+          ],
+        );
+      }
+
+      return Sides([
+        leads(null),
+        if (isAnyLate) Aside(passed(null)),
+        ?file,
+        for (final piece in behind) Aside(piece),
+      ]);
+    },
+  );
+
+  /// The register, with what narrows it at its head.
+  Widget _register({required Set<Object?> above}) {
+    final strings = Strings.of(context);
+    final said = _said(strings);
+
+    return Tile(
+      key: _list,
+      title: strings('legal.case.list'),
+      beside: RoundAct(Signs.tune, says: strings('filters.title'), onPressed: _more),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (said.isNotEmpty)
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                for (final MapEntry(key: name, value: words) in said.entries)
+                  ScopePick(
+                    label: words,
+                    value: words,
+                    onTap: _more,
+                    onClear: () => _narrow({..._filters, name: ''}),
+                  ),
+              ],
+            ),
+          if (_filters.isEmpty)
+            _rows(widget.first, narrowed: widget.view.isNotEmpty, above: above)
+          else
+            AsyncSection<Json>(
+              key: ValueKey('$_filters'),
+              load: _chosen,
+              rows: 5,
+              builder: (context, read) => _rows(read, narrowed: true),
+            ),
+          if (_filters.length > 1)
+            LeadsOn.more(strings('legal.frame.clearFilters'), () => _narrow(const {})),
+        ],
+      ),
     );
   }
 
-  Widget _rows(Json answer, {required bool narrowed}) => _Rows(
+  Widget _rows(Json answer, {required bool narrowed, Set<Object?> above = const {}}) => CaseRows(
     answer,
     desk: widget.desk,
     narrowed: narrowed,
     page: _ask,
     onOpen: _read,
     onAll: () => _narrow({..._filters, 'show': 'all'}),
+    above: above,
   );
 
-  /// What has to be answered first, whatever is chosen below.
-  Widget _lead(BuildContext context, Strings strings) {
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
-    final first = rowsOf(widget.first['data'])
-        .where((one) => one['action_deadline'] != null)
-        .firstOrNull;
-
-    if (first == null) {
-      final meta = mapOf(widget.first['meta']);
-      final open = widget.desk.every ? anyHas(meta, 'open') : meta['open'] != 0;
-
-      return LeadFigure(
-        label: strings('legal.case.nextDeadline'),
-        statement: strings(open ? 'legal.case.noDeadlines' : 'legal.case.nothingOpen'),
-        answer: [ProseText(strings('legal.case.nothingOpenNote'), style: small)],
-      );
-    }
-
-    return LeadFigure(
-      label: strings(
-        first['is_overdue'] == true ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline',
-      ),
-      day: isolated(formatsOf(context).date('${first['action_deadline']}')),
-      answer: [
-        Text('${caseKind(strings, first)}: ${strings('legal.risk.caseStage.${first['stage']}')}'),
-        Text(heardBy(strings, first), style: small),
-        if (widget.desk.whose(strings, first) case final whose?) WhoseLine(whose),
-        LinkText(caseName(strings, first), onTap: () => _read(first)),
-      ],
-    );
-  }
-}
-
-/// The cases a question found, by the day each has to be answered.
-class _Rows extends StatelessWidget {
-  const _Rows(
-    this.answer, {
-    required this.desk,
-    required this.narrowed,
-    required this.page,
-    required this.onOpen,
-    required this.onAll,
-  });
-
-  final Json answer;
-  final Desk desk;
-  final bool narrowed;
-
-  /// A further page of them, where they are of several companies. One company's come all at once.
-  final Future<Json> Function(int page) page;
-
-  /// Leads to those the list hides as it opens.
-  final VoidCallback onAll;
-  final ValueChanged<Json> onOpen;
-
-  /// When it has to be answered, or how long ago it was over.
-  Said? _next(BuildContext context, Strings strings, Json one) {
-    String on(String key, Object? day) =>
-        strings(key, {'date': isolated(formatsOf(context).date('$day'))});
-
-    if (one['is_closed'] == true) {
-      return one['decision_on'] == null
-          ? null
-          : (text: on('legal.case.decidedOn', one['decision_on']), tone: null);
-    }
-    if (one['action_deadline'] == null) {
-      return (text: strings('legal.case.noDeadline'), tone: null);
-    }
-
-    return (
-      text: together(strings, [
-        on('legal.case.answerBy', one['action_deadline']),
-        if (one['is_overdue'] == true) strings('legal.risk.passed'),
-      ]),
-      tone: one['is_overdue'] == true ? Urgency.danger : null,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  /// What each company has, a line a company.
+  Widget _each(Json meta) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
 
-    if (hiddenIn(answer) > 0) {
-      return Padding(
-        padding: pageRoom(context),
-        child: HiddenByOpening(
-          hiddenIn(answer),
-          opensWith: strings('legal.risk.show.open'),
-          onAll: onAll,
-        ),
-      );
-    }
-
-    if (rowsOf(answer['data']).isEmpty) {
-      return Padding(
-        padding: pageRoom(context),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: strings(
-            narrowed
-                ? 'legal.case.noneMatch'
-                : desk.fromOutside
-                ? 'legal.portal.assigned.none'
-                : 'legal.case.noneRecorded',
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (mapOf(answer['meta'])['may_read_parties'] == false)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text(strings('legal.risk.partiesWithheld'), style: small),
-          ),
-        PagedRows(
-          first: answer,
-          page: page,
-          row: (one) => PanelRow(
-            onTap: () => onOpen(one),
-            children: [
-              Text(
-                caseName(strings, one),
-                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              if (desk.whose(strings, one) case final whose?) WhoseLine(whose),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(caseKind(strings, one), style: theme.textTheme.bodyMedium),
-                  if (one['is_proposal'] == true)
-                    StatusChip(
-                      strings('legal.risk.proposed'),
-                      tone: PremierColors.of(context).brand,
-                    )
-                  else
-                    StageChip(one),
-                ],
-              ),
-              Text(sideOf(strings, one), style: small),
-              if (_next(context, strings, one) case final next?) SaidText(next),
-              if (one['is_closed'] != true && one['hearing_on'] != null)
-                Text(
-                  strings('legal.case.hearingOn', {
-                    'date': isolated(formatsOf(context).date('${one['hearing_on']}')),
-                  }),
-                  style: small,
-                ),
-              Text(
-                together(strings, [
-                  heardBy(strings, one),
-                  one['responsible'] == null
-                      ? strings('legal.risk.nobodyHasIt')
-                      : named(one['responsible']),
-                ]),
-                style: small,
-              ),
-            ],
-          ),
-        ),
+    return EachCompany(
+      meta,
+      desk: widget.desk,
+      rank: Rank.usual,
+      figures: [
+        for (final (name, count, tone) in const [
+          ('openCases', 'open', null),
+          ('late', 'overdue', Urgency.danger),
+          ('withoutDeadline', 'no_deadline', null),
+          ('proposals', 'proposals', null),
+        ])
+          (label: strings('legal.case.$name'), count: (counts) => counts[count], tone: tone),
       ],
     );
   }

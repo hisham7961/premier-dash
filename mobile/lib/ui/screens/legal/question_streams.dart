@@ -7,12 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../kit/kit.dart';
 
-/// The hue of what each question about a company is about. One that is not named here is chalk.
+/// The hue of what each question is about: of a company in the law, of the business to the assistant. One that is not named here is chalk.
 Color _matterOf(BuildContext context, String intent) => switch (intent) {
   'standing' => context.hues.teal.hue,
   'due' => context.hues.sky.hue,
   'missing' => context.hues.amber.hue,
-  'risks' => context.hues.coral.hue,
+  'risks' || 'owed' => context.hues.coral.hue,
+  'sold' => context.hues.violet.hue,
+  'goods' => context.hues.amber.hue,
+  'runs' => context.hues.aqua.hue,
   _ => context.shades.text2,
 };
 
