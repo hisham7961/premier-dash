@@ -15,6 +15,7 @@ import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/charts.dart' show MonthLane;
 import '../parts/coded.dart';
 import '../parts/former.dart';
 import '../parts/lights.dart';
@@ -348,18 +349,12 @@ class PlanLanes extends StatelessWidget {
                 amidLine(word('bases.${line['basis']}')),
               ]),
               beneath: PartsBelow(spacing: Space.one, [
-                ExcludeSemantics(
-                  child: CustomPaint(
-                    size: const Size(double.infinity, Space.six),
-                    painter: _Lane(
-                      _amountsOf(line),
-                      months: months,
-                      most: most(line['currency']),
-                      isIn: const ['revenue', 'residual'].contains(line['kind']),
-                      isAssumed: line['basis'] == 'assumed',
-                      context,
-                    ),
-                  ),
+                MonthLane(
+                  _amountsOf(line),
+                  months: months,
+                  most: most(line['currency']),
+                  isIn: const ['revenue', 'residual'].contains(line['kind']),
+                  isAssumed: line['basis'] == 'assumed',
                 ),
                 quietly(context, [
                   desk.span(line),
@@ -373,54 +368,5 @@ class PlanLanes extends StatelessWidget {
         ]),
       ],
     );
-  }
-}
-
-/// A column for each month, from left to right in both languages: violet for what comes in, coral for what goes out,
-/// hatched where nobody has more than an assumption.
-class _Lane extends Painted {
-  _Lane(
-    this.amounts,
-    super.context, {
-    required this.months,
-    required this.most,
-    required this.isIn,
-    required this.isAssumed,
-  });
-
-  final Map<int, double> amounts;
-  final int months;
-  final double most;
-  final bool isIn;
-  final bool isAssumed;
-
-  @override
-  List<Object?> get drawn => [amounts.toString(), months, most, isIn, isAssumed];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final wide = size.width / (months + 1);
-    final gap = math.min(2.0, wide / 4);
-    canvas.drawRect(
-      Rect.fromLTRB(0, size.height - 1, size.width, size.height),
-      Paint()..color = hues.track,
-    );
-    if (most <= 0) return;
-    final hue = isIn ? hues.violet.hue : hues.coral.hue;
-    for (final MapEntry(key: month, value: amount) in amounts.entries) {
-      if (amount == 0 || month > months) continue;
-      final high = math.max(3.0, amount.abs() / most * size.height);
-      final column = RRect.fromLTRBAndCorners(
-        month * wide,
-        size.height - high,
-        (month + 1) * wide - gap,
-        size.height,
-        topLeft: const Radius.circular(2),
-        topRight: const Radius.circular(2),
-      );
-      isAssumed
-          ? notYet(canvas, column, color: hue)
-          : canvas.drawRRect(column, Paint()..color = hue);
-    }
   }
 }

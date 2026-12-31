@@ -235,6 +235,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MonthLane": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the months of one line of a plan as columns on the scale of all its lines, so that a single outlay and a monthly rent are told apart at a glance"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NumbersBeside": {
     "rethought": {
       "by": "ms2",
