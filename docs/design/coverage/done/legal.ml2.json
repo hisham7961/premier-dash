@@ -1133,17 +1133,6 @@
       "on": "2026-12-31"
     }
   },
-  "phonepart:SmallWords": {
-    "rethought": {
-      "by": "ml2",
-      "on": "2026-12-31",
-      "why": "What only completes an answer stands under it in small quiet lines, and an empty one leaves no gap."
-    },
-    "seen": {
-      "by": "ml2",
-      "on": "2026-12-31"
-    }
-  },
   "phonepart:TryPolicy": {
     "rethought": {
       "by": "ml2",
@@ -1217,17 +1206,6 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Which source, where and when it was found, then in larger letters what moved in its text, and in one quiet line that nobody has read it, whom it concerns and who has it until when."
-    }
-  },
-  "phonepart:legal/area_pieces/PartLead": {
-    "rethought": {
-      "by": "ml2",
-      "on": "2026-12-31",
-      "why": "A part of a duty opens with its answer at full size on the black piece, what is drawn of it, and one line at the foot beside the piece that grips in."
-    },
-    "seen": {
-      "by": "ml2",
-      "on": "2026-12-31"
     }
   },
   "phonepart:legal/company_part_lead/PartLead": {
