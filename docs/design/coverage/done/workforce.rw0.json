@@ -76,6 +76,19 @@
       "on": "2026-12-31"
     }
   },
+  "tabs:ApprovalsPage.view": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Only what waits for me, or everything that was asked in this office?",
+      "leads": "What waits for this reader, chosen where more than five wait",
+      "why": "In place of a fold and a second list with the same requests in it: one list with two readings, and the choice of a state appears only where every request is read."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
   "tabs:ResultPart.table.id": {
     "rethought": {
       "by": "rw0",

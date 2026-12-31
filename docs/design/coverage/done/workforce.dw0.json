@@ -229,20 +229,15 @@
   },
   "web:workforce.approvals": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "How much waits for my word, and what is first",
-      "leads": "All that waits, a dot for each, by the center it comes from",
-      "why": "The number and its centers became a drawing, the first request grips in on lime, and two lists became one as wide as the page"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What waits for my word, from which center, and what do I decide first?",
+      "leads": "How many wait for this reader on ink, a dot for each by the center it comes from; the oldest of them grips in on lime with Decide",
+      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request with its state, so each stands once."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-31",
-      "words": "62 wait: the figure, a row of dots for each center with its oldest, the first on lime with its act, four after it, and the other 57 in a fold at the head of the page. Nobody has to look for their own requests among two hundred. With nothing waiting it is one line."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.approvals.one": {
