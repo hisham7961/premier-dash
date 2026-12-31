@@ -543,6 +543,69 @@
       "what": "^\"الحالة\" does not offer \"لم يبدأ\", \"قيد العمل\"",
       "after": "^folded$",
       "why": "In a hand the choice of state stands behind Filters with all five of its answers, read there on 31 December; the tour read it while its words were still coming."
+    },
+    {
+      "page": "^legal\\..+",
+      "what": "^\"(?:من|إلى)\" \\(date\\)$",
+      "after": "مخصص",
+      "why": "The two days of a period of one's own stand under Custom in the same window of the bar, seen there on 31 December behind the name of the company; the tour pressed other lines of it."
+    },
+    {
+      "page": "^legal\\..+",
+      "what": "^PUT /companies/selection with the companies that were pressed$",
+      "why": "Pressed on 31 December in both releases: another company taken in the window of the bar and applied sends the same two numbers to the same address; the tour closed the window with other lines pressed."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^\"(?:من|إلى)\"(?:, \\d+ times.*)?$",
+      "why": "The first and the last day are asked for under Days of the calendar and under Custom in the bar, as before; the tour opened one of the two."
+    },
+    {
+      "page": "^legal\\.calendar$",
+      "what": "^the link to /legal/controls/employment_labour/records/5\\?entity=1 was called \"وثيقة موظف\" and is \"إلى الصفحة\"$",
+      "why": "The document of the employee stands under December 2026 by its name, read there with every month unfolded: all 151 links of the page but those of the old menu are the same. The other name is of the search, which finds it too."
+    },
+    {
+      "page": "^legal\\.inbox$",
+      "what": "^the link to /legal/(?:entities/1|data-room/4|correspondence/1)\\?entity=1 was called \"فتح السجل: [^\"]+\" and is \"إلى الصفحة\"$",
+      "why": "Under Show all each of the three is called Open the record and the work it is of, word for word as before; the other name is of the search of the center, which finds the same record."
+    },
+    {
+      "page": "^legal\\.controls\\.record$",
+      "what": "^\"اللغة \\*\"",
+      "after": "^مسودة: إخطار الجهة المختصة$",
+      "why": "The window of a notice asks for its language first and offers Arabic and English, opened on 31 December on the lost laptop; the tour read it before its choices were there."
+    },
+    {
+      "page": "^legal\\.controls\\.record$",
+      "what": "^\"اللغة \\*\"$",
+      "why": "The language is asked for once in each window of a notice; the tour opened one window less."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^(?:أُغلق طلب مستشار|كُلّف مستشار|طُلب تكليف مستشار)$",
+      "after": "^لكل صفحة$",
+      "why": "The three oldest lines of the log stand on its second page, or on the first with fifty a page. Both are asked for under the log, which unfolds at the foot."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^(?:\\d\\d:20|2026-12-\\d\\d) \"(?:Owner|Example Tax Adviser)\"|^2 \"صفحة من\"",
+      "why": "A line of the log has its person and its moment as before. The log has two pages, and the tour read the second one only in the release before."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^GET /legal/entities/1/engagements/27/activity\\?companies\\[\\]=1&page=\\d&per_page=\\d+, by a press$",
+      "why": "The same is asked by the pages under the log, pressed on 31 December: page two of twenty-five each."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^\"Take back\" is \"Take back: [^\"]+\" now$",
+      "why": "The button says to who listens which record is taken back."
+    },
+    {
+      "page": "^legal\\.engagement$",
+      "what": "^2026 \"Return of tax on sales example Q2\"",
+      "why": "The return of the second quarter stands among what the adviser was asked and among what was let out; the window that takes it back named it a third time."
     }
   ],
   "renamed": [

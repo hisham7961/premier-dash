@@ -1,0 +1,9 @@
+{
+  "reasons": [
+    {
+      "page": "^dashboards$",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is \"الشركات\" now$",
+      "why": "Whose figures a board shows is the first pill of the bar, \"Companies shown: All companies\", seen on 31 December; the other name is the choice of the same companies in the window it opens."
+    }
+  ]
+}
