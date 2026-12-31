@@ -46,7 +46,8 @@ const Map<String, String> workPhoneEn = {
   'workforce.phone.work.asked': 'What was asked for, in full',
   'workforce.phone.chief.hatched': 'Hatched: a part left out',
   'workforce.phone.chief.restsOn': 'What it rests on',
-  'workforce.phone.chief.restsOnSays': 'What deserves attention, the figures and where they come from',
+  'workforce.phone.chief.restsOnSays':
+      'What deserves attention, the figures and where they come from',
 };
 
 const Map<String, String> workPhoneAr = {
