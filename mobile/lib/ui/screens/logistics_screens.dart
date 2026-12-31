@@ -372,7 +372,12 @@ enum _StockView { items, balances, lots }
 const _itemSorts = ['quantity', 'available', 'places'];
 
 class StockScreen extends StatefulWidget {
-  const StockScreen({super.key, required this.auth, this.filters});
+  const StockScreen({super.key, required this.auth, this.filters}) : _opensOnExpired = false;
+
+  /// Opened on the batches that are past their day, where another page has named one of them.
+  const StockScreen.expired({super.key, required this.auth, this.filters}) : _opensOnExpired = true;
+
+  final bool _opensOnExpired;
 
   final AuthController auth;
 
@@ -394,7 +399,7 @@ class _StockScreenState extends State<StockScreen> {
 
   List<WarehouseOption> _warehouses = const [];
   int? _warehouseId;
-  _StockView _view = _StockView.items;
+  late _StockView _view = widget._opensOnExpired ? _StockView.lots : _StockView.items;
   String _query = '';
 
   /// Items: which of the three figures the list is ordered by.
@@ -418,7 +423,7 @@ class _StockScreenState extends State<StockScreen> {
   bool _inStockOnly = true;
 
   /// Lots: whether to show only the batches that are already past their date.
-  bool _expiredOnly = false;
+  late bool _expiredOnly = widget._opensOnExpired;
 
   @override
   void initState() {
