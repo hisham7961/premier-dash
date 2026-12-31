@@ -156,3 +156,11 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 ## 31 December, the judge of the three parts no page carries
 
 **Stands now.** `LeadTile`, `ResultCard` and `ReviewNote` have their judge: mounted by themselves in both languages, on both grounds, at 1440 and 390. `ResultCard` says in one line that a result rests on nothing yet (no fold for one sentence), and its acts stand in a row as wide as their words. `workforce.parts.result.noEvidence` is read by the app alone now.
+
+## 31 December, the judge of quality.item, performance, the rules, the trail and the settings
+
+**Stands now.** `quality`, `quality.item`, `quality.rules`, `performance`, `performance.item`, `emergency`, `trail`, `settings` have their judge once more. `quality.item`: a verdict that was given is as high as its words (`.given` in `ReviewPage`), the earlier reviews are folded in About this review, and what is not known stands under it; while a verdict is asked for it stays under the pair. `HoldRow` begins with the name of what rests; to whoever may stop nothing the rows stand beside each other and `lifterSaid` leaves the one who lifts them to a line under them all. `OfficeDoors` says On only where doors differ or the reader has no act. What goes on after the name of a piece has no full stop (`goesOn` in `QualityPage`).
+
+**Reasons.** `quality`, `quality.item`, `quality.rules`, `performance` and `performance.item` are whole with the reasons in `known/`, held against what was fetched on 31 December (`still.mjs`). On a phone a row of a result's table opens for its other figures: pressed on reviews 10 and 19.
+
+**Left.** A result that found nothing (`/workforce/quality/reviews/37`) leaves the lower half of the ink empty beside the form of the verdict. `marks.mjs` calls the reach of `Gripping` (96, 150) a space no token names, on every page that sets one.

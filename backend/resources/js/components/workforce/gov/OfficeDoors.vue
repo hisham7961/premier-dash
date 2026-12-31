@@ -5,13 +5,14 @@
  *
  *     <OfficeDoors :offices="rows" :label="…"><template #act="{ office }">…</template></OfficeDoors>
  */
+import { computed } from 'vue';
 import DoorMark from '../../marks/DoorMark.vue';
 import StateMark from '../shared/StateMark.vue';
 import { formatList } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     /** As the settings read them, each with `key` and `called`. */
     offices: { type: Array, required: true },
     label: { type: String, required: true },
@@ -20,6 +21,8 @@ defineProps({
 });
 
 const { locale } = useI18n();
+/** Doors that all stand open with the act to shut them say so themselves: the word is left to whoever hears the page. */
+const allOpen = computed(() => props.offices.length > 1 && props.offices.every(({ state, may }) => state === 'on' && may?.includes('turn')));
 const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLocale(one, 'name', locale.value))), locale.value);
 </script>
 
@@ -30,7 +33,7 @@ const inIt = ({ companies }) => formatList(companies.map((one) => asWritten(inLo
       <div class="doors__words">
         <strong class="doors__name"><bdi>{{ one.called }}</bdi></strong>
         <p v-if="one.kind === 'group'" class="doors__in">{{ inIt(one) }}</p>
-        <StateMark v-if="!planned" of="office" :state="one.state" />
+        <StateMark v-if="!planned" of="office" :state="one.state" :class="{ 'sr-only': allOpen }" />
       </div>
       <div class="doors__act"><slot name="act" :office="one" /></div>
     </li>

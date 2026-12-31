@@ -8,7 +8,7 @@ import ResultValue from './ResultValue.vue';
 import Tile from '../../layout/Tile.vue';
 import Untold from '../../ui/Untold.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
+import { comma, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { tableOf } from '../../../lib/workforce/resultSays.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -42,7 +42,7 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
           <span class="part__name">{{ isolateFigures(saidIn(one.label, locale)) }}</span>
           <span class="part__value big"><ResultValue :value="one" /></span>
           <Pair v-if="one.was" :now="one.value" :before="one.was.value" :hue="one.hue" :open="one.estimated" />
-          <small v-if="one.was">{{ word('before') }} <ResultValue :value="one.was" />{{ ' ' }}<span v-if="one.was.as_of && !usualBefore">{{ isolateFigures(day(one.was.as_of)) }}</span></small>
+          <small v-if="one.was">{{ word('before') }} <ResultValue :value="one.was" /><template v-if="one.was.as_of && !usualBefore">{{ comma(locale) }}</template><span v-if="one.was.as_of && !usualBefore">{{ isolateFigures(day(one.was.as_of)) }}</span></small>
           <small v-if="one.as_of && !usual">{{ isolateFigures(`${word('asOf')} ${day(one.as_of)}`) }}</small>
           <small v-if="one.said">{{ isolateFigures(inLocale(one.said, 'text', locale)) }}</small>
         </li>
