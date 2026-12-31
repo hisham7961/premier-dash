@@ -580,7 +580,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:ChanceRow`, `phonepart:ChanceRows`*, `phonepart:ChancesOnTheWay`*, `phonepart:NextOnTheWay`* | part | in it | |
 | r···j | `phone:strategy/cso/OfficerScreen` | screen | screens/strategy/cso/officer_screen.dart | empty, waiting |
 | | `phonepart:AsksForAYes`*, `phonepart:OfficerDay`, `phonepart:OfficerDays`, `phonepart:DaysOfWork`*, `phonepart:MandateFacts`, `phonepart:MandateWaiting`, `phonepart:OfficerMandate`, `phonepart:OneMandate`*, `phonepart:OfficerLists`, `phonepart:Dotted` | part | in it | |
-| ····j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
+| r···j | `phone:strategy/cso/WorkspaceScreen` | screen | screens/strategy/cso/workspace_screen.dart | empty |
 | | `phoneform:workspace_screen` | form | in it | |
 | r···· | `phone:strategy/fetch/SiteScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···· | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
@@ -592,7 +592,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:InViewLine`*, `phonepart:Vessel`*, `phonepart:Lengths`*, `phonepart:MonthsRun`* | part | in it | |
-| rs··· | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
+| rs··j | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
 | | `phonesheet:group_forms._ask`*, `phonesheet:RecordSheet._chosen`*, `phonesheet:write.orderTitle`* | sheet | in it | |
 | ····· | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
 | ····· | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty, refused |
@@ -693,22 +693,22 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:CenterSwitch.t` | sheet | screens/strategy/center_switch.dart, on 2 pages |  |
 | ····· | `phonesheet:PortfolioScreen.told` | sheet | screens/strategy/group/portfolio_screen.dart, on 2 pages |  |
 | rs··· | `phonesheet:makeTitle` | sheet | screens/strategy/know/knowledge_screen.dart, on 2 pages |  |
-| rs··· | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
-| rs··· | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 237 pages |  |
-| rs··· | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
+| rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
+| rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 237 pages |  |
+| rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:Comparison.RowTile` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
 | ····· | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
 | rs··j | `phonesheet:BriefActs.RoundAct` | sheet | screens/strategy/office/brief_head.dart, on 3 pages |  |
 | rs··j | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
 | rs··j | `phonesheet:write.on` | picker | screens/strategy/office/write_brief.dart, on 4 pages |  |
-| rs··· | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
-| rs··· | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
-| rs··· | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
+| rs··j | `phonesheet:asked_acts.keepTyped` | sheet | screens/strategy/parts/asked_acts.dart, not reached: it is on no screen that is known |  |
+| rs··j | `phonesheet:asking.saidIn` | sheet | screens/strategy/parts/asking.dart, not reached: it is on no screen that is known |  |
+| rs··j | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 93 pages |  |
 | rs··j | `phonesheet:CenterList._choose` | sheet | screens/strategy/parts/listing.dart, on 93 pages |  |
 | ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
-| rs··· | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 53 pages |  |
+| rs··j | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 53 pages |  |
 | ····· | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:ViewBar.setState` | sheet | screens/strategy/view_bar.dart, on 2 pages |  |
