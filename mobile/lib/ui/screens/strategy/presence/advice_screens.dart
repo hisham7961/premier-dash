@@ -174,7 +174,7 @@ class _AdviceScreenState extends State<AdviceScreen> {
       about: beside(strings, [
         if (isOver) codedOf(strings, one['state']),
         codedOf(strings, one['effort']),
-        if (one['asks_the_law'] == true) presenceSays(context, 'asksLaw'),
+        if (one['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
         namesOf(context, calledOf(strings, one['offers'], one['called'])),
       ]),
       goesOn: open != null,
@@ -249,7 +249,7 @@ class OneAdviceScreen extends StatelessWidget {
           Text(
             beside(strings, [
               t('priority', {'n': countOf(context, one['priority'])}),
-              codedOf(strings, one['effort']),
+              amidLine(codedOf(strings, one['effort'])),
             ]),
             style: context.type.titleSmall,
           ),

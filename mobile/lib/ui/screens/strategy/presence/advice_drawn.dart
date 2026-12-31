@@ -207,8 +207,8 @@ class BeginWith extends StatelessWidget {
           Text(
             beside(strings, [
               t('priority', {'n': countOf(context, one['priority'])}),
-              codedOf(strings, one['effort']),
-              if (one['asks_the_law'] == true) presenceSays(context, 'asksLaw'),
+              amidLine(codedOf(strings, one['effort'])),
+              if (one['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
             ]),
             style: context.type.bodySmall,
           ),
