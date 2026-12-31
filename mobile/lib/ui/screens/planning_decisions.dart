@@ -335,6 +335,7 @@ class BuyingDecision extends StatelessWidget {
 
                       return mapOf(answer['data'])['waiting'] == null ? 'approved' : 'waits';
                     },
+                    primary: at == 0,
                     quiet: at > 0,
                   )
                 else

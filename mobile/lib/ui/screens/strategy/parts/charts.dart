@@ -77,8 +77,8 @@ class ScatterAxis {
 /// Those that belong together, told apart by their shape as well as by their colour.
 typedef ScatterGroup = ({String key, String label});
 
-/// Where many stand on two axes. The finger holds one: it is ringed, the others step back, and its row comes up directly
-/// under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
+/// Where many stand on two axes. The finger holds one or goes from one to the next: it is ringed and named, the others step
+/// back, and its row comes up directly under the field with both of its values. The shapes hold apart what the colours do, and whatever has no place in the
 /// field is an outline in the list.
 class ScatterField extends StatefulWidget {
   const ScatterField({
@@ -159,6 +159,7 @@ class _ScatterFieldState extends State<ScatterField> {
     final balls = [
       for (final one in drawn)
         (
+          name: isolated(one.name),
           across: share(shareOf(one.across)!, acrossEnds),
           up: share(shareOf(one.up)!, upEnds),
           shape: placeOf(one),
@@ -222,6 +223,12 @@ class _ScatterFieldState extends State<ScatterField> {
                 child: LayoutBuilder(
                   builder: (context, room) => GestureDetector(
                     onTapUp: (tap) => _hold(balls, tap.localPosition, Size(room.maxWidth, _high)),
+                    onHorizontalDragUpdate: (drag) => _hold(
+                      balls,
+                      drag.localPosition,
+                      Size(room.maxWidth, _high),
+                      isDrawnAlong: true,
+                    ),
                     child: CustomPaint(
                       size: Size.infinite,
                       painter: _Field(
@@ -262,19 +269,21 @@ class _ScatterFieldState extends State<ScatterField> {
     );
   }
 
-  void _hold(List<_Ball> balls, Offset at, Size size) {
+  /// A press holds the nearest or lets it go; a finger drawn along goes from one to the next and keeps the last.
+  void _hold(List<_Ball> balls, Offset at, Size size, {bool isDrawnAlong = false}) {
     int? nearest;
     var least = 32.0;
     for (final (index, one) in balls.indexed) {
       final far = (_Field.at(one, size) - at).distance;
       if (far < least) (nearest, least) = (index, far);
     }
+    if (isDrawnAlong && (nearest == null || nearest == _held)) return;
     Feel.choose();
     setState(() => _held = nearest == _held ? null : nearest);
   }
 }
 
-typedef _Ball = ({double across, double up, int shape, Color color});
+typedef _Ball = ({String name, double across, double up, int shape, Color color});
 
 /// The shape of a group, as it stands in the picture.
 class _Mark extends StatelessWidget {
@@ -335,10 +344,10 @@ class _Field extends Painted {
 
   static Offset at(_Ball one, Size size) => _at(one.across, one.up, size);
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static Offset _at(double across, double up, Size size) => Offset(
     Space.five + across * (size.width - Space.five * 2),
-    size.height - Space.five - up * (size.height - Space.five * 2),
+    size.height - Space.five - up * (size.height - Space.five - Space.seven),
   );
 
   @override
@@ -382,6 +391,7 @@ class _Field extends Painted {
             ..color = shades.text,
         );
       _ball(canvas, one, size);
+      bubble(canvas, one.name, centre - const Offset(0, _radius + 6), widest: size.width);
     }
   }
 
@@ -932,7 +942,7 @@ class MarkField extends StatelessWidget {
   static const double high = 240;
   static const double _ball = 9;
 
-  /// A mark at the very end stands whole inside the field.
+  /// A mark at the very end stands whole inside the field, and at the top there is room for the name of the one held.
   static const double _edge = Space.five;
 
   static Offset _at(double across, double up, Size size) => Offset(
@@ -1504,6 +1514,69 @@ class _Lengths extends Painted {
         );
         at += wide;
       }
+    }
+  }
+}
+
+/// How far the result moves with one thing: from its lowest to its highest on the scale all of them share, with a stroke
+/// where the plan stands. It grows the way the page is read.
+class Swing extends StatelessWidget {
+  const Swing(this.amounts, {super.key, required this.scale, this.planned});
+
+  final List<double> amounts;
+
+  /// From the least to the most of all that stand under each other.
+  final (double, double) scale;
+  final double? planned;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: const Size(double.infinity, Space.five), painter: _Swing(this, context));
+}
+
+class _Swing extends Painted {
+  _Swing(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final Swing of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [...of.amounts, of.scale, of.planned, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Swing(:amounts, :scale, :planned) = of;
+    final (least, most) = scale;
+    double x(double value) {
+      final at = 2 + (most == least ? 0.5 : (value - least) / (most - least)) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    const round = Radius.circular(Corner.mark);
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    final (low, high) = (amounts.reduce(math.min), amounts.reduce(math.max));
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    final middle = (planned ?? low).clamp(low, high).toDouble();
+    if (middle > low) notYet(canvas, part(low, middle, 3), color: hues.coral.hue);
+    if (high > middle) notYet(canvas, part(middle, high, 3), color: hues.teal.hue);
+    if (planned case final at?) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(x(at), size.height / 2), width: 3, height: size.height),
+          round,
+        ),
+        Paint()..color = shades.text,
+      );
     }
   }
 }
@@ -2340,6 +2413,212 @@ class _VerdictMark extends Painted {
           canvas,
           RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width / 2)),
           color: shades.text3,
+        );
+    }
+  }
+}
+
+/// The last searches in the order of their days, each a pile of what it found with their number under it. One that found
+/// nothing is an empty ring, and one that has not come to its end is hatched. The finger chooses one.
+class RunPiles extends StatelessWidget {
+  const RunPiles(
+    this.runs, {
+    super.key,
+    required this.counts,
+    required this.ends,
+    required this.says,
+    required this.onChoose,
+    this.chosen,
+  });
+
+  /// How many each found, and whether it is over. The oldest first.
+  final List<(int, bool)> runs;
+  final List<String> counts;
+
+  /// The first and the last day.
+  final (String, String) ends;
+  final String says;
+  final int? chosen;
+  final ValueChanged<int> onChoose;
+
+  static const int most = 6;
+  static const double _ball = 22;
+  static const double _step = 25;
+
+  @override
+  Widget build(BuildContext context) {
+    final high = runs.fold(1, (all, one) => math.max(all, math.min(one.$1, most))).clamp(3, most);
+    final scale = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
+    final (figure, foot) = (scale.scale(TypeStep.three) * 1.4, scale.scale(TypeStep.zero) * 1.5);
+
+    return Semantics(
+      label: says,
+      image: true,
+      child: LayoutBuilder(
+        builder: (context, room) {
+          void at(Offset place) {
+            final to = (place.dx / room.maxWidth * runs.length).floor().clamp(0, runs.length - 1);
+            if (to != chosen) onChoose(to);
+          }
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (press) => at(press.localPosition),
+            onHorizontalDragUpdate: (move) => at(move.localPosition),
+            child: CustomPaint(
+              size: Size(room.maxWidth, high * _step + figure + foot + Space.four),
+              painter: _RunPiles(this, figure, foot, context),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RunPiles extends Painted {
+  _RunPiles(this.of, this.figure, this.foot, super.context);
+
+  final RunPiles of;
+  final double figure;
+  final double foot;
+
+  @override
+  List<Object?> get drawn => [
+    of.chosen,
+    of.ends,
+    ...of.counts,
+    for (final (finds, isOver) in of.runs) ...[finds, isOver],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final step = size.width / of.runs.length;
+    final ground = size.height - foot - figure - Space.one;
+    for (final (index, (finds, isOver)) in of.runs.indexed) {
+      final middle = index * step + step / 2;
+      final isChosen = index == of.chosen;
+      if (isChosen) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(
+              middle - math.min(step / 2, 24),
+              0,
+              middle + math.min(step / 2, 24),
+              size.height - foot,
+            ),
+            const Radius.circular(Corner.inner / 2),
+          ),
+          Paint()..color = hues.track,
+        );
+      }
+      const radius = RunPiles._ball / 2;
+      final isMore = finds > RunPiles.most;
+      for (var at = 0; at < math.max(1, isMore ? RunPiles.most - 1 : finds); at++) {
+        final place = Offset(middle, ground - radius - 2 - at * RunPiles._step);
+        final round = Rect.fromCircle(center: place, radius: radius);
+        if (!isOver) {
+          notYet(
+            canvas,
+            RRect.fromRectAndRadius(round, const Radius.circular(radius)),
+            color: hues.amber.hue,
+          );
+        } else if (finds == 0) {
+          canvas.drawCircle(
+            place,
+            radius - 1.5,
+            Paint()
+              ..color = shades.text3
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2,
+          );
+        } else {
+          canvas.drawCircle(place, radius, Paint()..shader = hues.sky.run().createShader(round));
+        }
+      }
+      if (isMore) {
+        for (final aside in const [-1, 0, 1]) {
+          canvas.drawCircle(
+            Offset(middle + aside * 6, ground - (RunPiles.most - 0.5) * RunPiles._step),
+            1.8,
+            Paint()..color = shades.text2,
+          );
+        }
+      }
+      final said = TextPainter(
+        text: TextSpan(
+          text: of.counts[index],
+          style: type.copyWith(
+            fontSize: TypeStep.three,
+            color: isChosen ? shades.text : shades.text2,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout();
+      said.paint(canvas, Offset(middle - said.width / 2, ground + Space.one));
+    }
+    final under = size.height - foot + Space.one;
+    words(canvas, of.ends.$1, Offset(0, under), align: TextAlign.left);
+    if (of.runs.length > 1) {
+      words(canvas, of.ends.$2, Offset(size.width, under), align: TextAlign.right);
+    }
+  }
+}
+
+/// What became of one step, or how well one find fits: full in its hue, hatched where it did not happen or was left out,
+/// an outline where its turn is still to come.
+enum Bead { done, amiss, ahead }
+
+/// A bead for each of what is counted, from where the reader begins and on into the next line.
+class Beads extends StatelessWidget {
+  const Beads(this.all, {super.key});
+
+  final List<(HueStep?, Bead)> all;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      children: [
+        for (final (hue, bead) in all)
+          CustomPaint(size: const Size.square(20), painter: _Bead(hue, bead, context)),
+      ],
+    ),
+  );
+}
+
+class _Bead extends Painted {
+  _Bead(this.hue, this.bead, super.context);
+
+  final HueStep? hue;
+  final Bead bead;
+
+  @override
+  List<Object?> get drawn => [hue, bead];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (middle, radius) = (size.center(Offset.zero), size.width / 2);
+    final area = Offset.zero & size;
+    switch (bead) {
+      case Bead.done:
+        canvas.drawCircle(middle, radius, Paint()..shader = (hue ?? own).run().createShader(area));
+      case Bead.amiss:
+        notYet(
+          canvas,
+          RRect.fromRectAndRadius(area, Radius.circular(radius)),
+          color: hue?.hue ?? shades.text3,
+        );
+      case Bead.ahead:
+        canvas.drawCircle(
+          middle,
+          radius - 1,
+          Paint()
+            ..color = shades.text3
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
         );
     }
   }

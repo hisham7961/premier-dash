@@ -237,6 +237,37 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PeopleScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Which people belong to this office, and who of them is there now?",
+      "leads": "Everybody as a large orchid face on black, grouped under the word they said of themselves, with how many they are; the lime place after the last is whoever is taken in next.",
+      "why": "Two tabs over a grey list in which every row said that nothing was said became one wall: the word stands once over those who said it, taking somebody in stands where they would stand, a colleague says there on lime how they stand, and who left is one fold that is asked for when it is opened."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PersonScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What goes through the hands of this person, who stands around them, and can I give them something?",
+      "leads": "Their face with the word they said of themselves, and under it what they have to do, to review and to answer for, a disc a piece of work; the people around them grip into it on orchid.",
+      "why": "A stack of label and value rows and four lists that named the same employees again became one black piece with counted discs and one orchid piece where everybody stands once under all they are to this person; the empty list of work is gone since the lead says it, and what may be approved stands apart from what may not."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PersonLead": "New: face, standing, warnings of what still rests with somebody who left, and the three counts with their discs.",
+      "phonepart:AroundThem": "New: joins answers for, manages, reviews and works for them alone, so nobody is named twice; up to three have a line, more stand as faces that lead on.",
+      "phonepart:MaySayYes": "New: seven rows that each said may or may not became two short lists under those words, the permission that is missing under each of the second."
+    }
+  },
   "phone:ResultScreen": {
     "rethought": {
       "by": "mw0",
@@ -563,6 +594,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StandingMark": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "The word a colleague said, with its sign and until when; on the page of all colleagues it stands once over everybody who said the same, no longer in every row."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:StepsDone": {
     "rethought": {
       "by": "mw0",
@@ -612,6 +654,19 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "One time of a schedule under the name of its day, left to the page of the schedules alone."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:handTitle@hand_over": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Each question of who takes over says under it how much goes with the answer, and what is left open is folded, since it may wait.",
+      "question": "Who takes over what this person has in hand, answers for and reviews?",
+      "leads": "One question for each of the three they have any of, with how many pieces of work go over with the answer."
     },
     "seen": {
       "by": "mw0",

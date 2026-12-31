@@ -106,7 +106,7 @@ String initialsOf(String name) {
 /// its corner, a colleague a round one: told by the shape, and never by the colour alone. It says nothing
 /// aloud, because the name always stands beside it.
 class WhoFace extends StatelessWidget {
-  const WhoFace(this.who, {super.key, this.size = 40, this.isMarked = true});
+  const WhoFace(this.who, {super.key, this.size = 40, this.isMarked = true, this.hue});
 
   final Somebody who;
   final double size;
@@ -114,6 +114,9 @@ class WhoFace extends StatelessWidget {
   /// Bears the mark of an AI employee. Where all that stand together are of one kind, that is said once and not on
   /// every face.
   final bool isMarked;
+
+  /// The colour behind the letters of a person where they are what the piece is about; otherwise the quiet ground.
+  final HueStep? hue;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +126,11 @@ class WhoFace extends StatelessWidget {
       child: Text(
         initialsOf(who.name(Strings.of(context))),
         textScaler: TextScaler.noScaling,
-        style: TextStyle(color: colors.text, fontSize: size * 0.34, fontWeight: FontWeight.w500),
+        style: TextStyle(
+          color: hue?.on ?? colors.text,
+          fontSize: size * 0.34,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
 
@@ -137,7 +144,7 @@ class WhoFace extends StatelessWidget {
               width: size,
               height: size,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: context.shades.up, borderRadius: shape),
+              decoration: BoxDecoration(color: hue?.hue ?? context.shades.up, borderRadius: shape),
               child: who.cast == null || !who.isAi
                   ? initials
                   : Image.asset(

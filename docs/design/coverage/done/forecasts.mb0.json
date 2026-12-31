@@ -1,0 +1,66 @@
+{
+  "phone:OutlookScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What will the next period come to, and how far may I lean on that?",
+      "leads": "The first period still to come, large on black, on the line it goes on from; how far the way in use has missed grips into it",
+      "why": "Four rows of chips stood before the drawing and the figure to come was read nowhere but in it. What is carried on, how far, in what steps and by which way is one line of picks with a sheet each; the error became the piece beside the figure, the unusual periods are rows that say once which way they went, and how it was made and the six ways tried, now with a bar for the error of each, open from one line."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:ReorderScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What must be ordered now, how much of it, and by when is it gone?",
+      "leads": "How many products are worth an order now, a dot for each that was looked at, and gripping into it on lime the first that runs out with the quantity and the decision",
+      "why": "A sentence, a line of chips that ran out at the edge and four counts stood before the first product. The bands are pressed on the black piece, each with its count; the first that runs out took the place of the first card with its decision in the first window, and every other product is one row with its days of cover as a bar, which opens on what the suggestion rests on and on its own decision."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BuyingDecision": "The decision stands directly under the quantity and its day, with deciding to buy as the one full button"
+    }
+  },
+  "phone:WhatIfScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What would be left of the profit if a price, a volume or a cost were another",
+      "leads": "The net profit in the scenario on black, with its change and a mark on its bar where it stood; the levers grip into it under the thumb",
+      "why": "Chips, nine steps a lever and a button to run became five tracks with nought in the middle that answer when let go; the seven tables of three columns are one drawing on one scale, and what does not move is one line. The questions of the business stand after it and no longer before"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BusinessQuestions": "The questions are their names alone, for each says at the head of its own page what it works with; the company is a pick in their panel, and none kept is one line",
+      "phonepart:LeverPanel": {
+        "words": "Five tracks that fill from nought to either side, a step at each end, and why a volume was added said under all of them so that none moves away",
+        "looked": "mb0, by the button of one step more in Arabic, English, at 360 with large letters and on the tablet"
+      }
+    }
+  },
+  "phone:screens/BudgetsScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which plan is past what was meant, by how much, and where does its year end?",
+      "leads": "The plan that is over, or close to it, by what was reached in the period that runs, with a capsule for each time the plan fits into it",
+      "why": "Every budget was a grey box of eight figures with a page of caveats between them. The plan that is over leads on black, its year grips into it in the colour of how it ends, and the other plans are one row each with a bar that marks where the plan stands; what a figure rests on, the year and the version open under the row. That a plan is no record is one line under the lead."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  }
+}

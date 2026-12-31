@@ -14,6 +14,7 @@ import '../../../models/duties.dart' show periodName;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/said.dart' show byItsNumber;
 import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../widgets/primitives.dart';
@@ -313,7 +314,7 @@ String lineAbout(Strings strings, Formats formats, Object? subject) {
   return together(strings, [
     if (about['title'] != null) nameOf(strings, about['kind_label']),
     if (about['version'] case final version?)
-      strings('legal.adviser.version', {'version': isolated('$version')}).replaceAll(' ', '\u00a0'),
+      byItsNumber(strings('legal.adviser.version', {'version': isolated('$version')})),
     if (about['period'] case final period?)
       periodName(strings, period)
     else if (day('from') case final from?)

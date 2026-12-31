@@ -20,6 +20,7 @@ import '../../../../models/duties.dart' as duties;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' show NewsMark;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -214,6 +215,16 @@ List<Widget> stateChips(BuildContext context, String of, Object? state) => [
   if (LookWords(context).said(state) case final words?)
     StateChip(words, _signals[of]![codeOf(state)] ?? Signal.none),
 ];
+
+/// The same as a mark of a row, or nothing for the state that is the usual one.
+NewsMark? stateNews(BuildContext context, String of, Object? state, {String? usual}) {
+  final code = codeOf(state);
+  final said = LookWords(context).said(state);
+
+  return said == null || code == usual
+      ? null
+      : NewsMark(said, news: newsOf(_signals[of]![code] ?? Signal.none));
+}
 
 /// What the server lets somebody choose from.
 List<Choice> choicesOf(Strings strings, Object? codes) => [

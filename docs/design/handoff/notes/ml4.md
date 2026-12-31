@@ -26,3 +26,13 @@ ProductMakersScreen (`product_makers_screen.dart`), ProductReportsScreen and Pro
 **Look at it:** `drawn.sh ml4 OUT.jpg '/legal/products?entity=1,/legal/products/39,/legal/products/10' ar-light-390,en-dark-390 HEIGHT=1500`. TAP presses one after another, so one language at a time.
 
 **Not seen:** the first day and a reader without rights on both pages; large letters (SCALE=1.5 changed nothing in the drawing); the file opened from a country's own line; `/legal/products` with nothing that ends (only its test).
+
+**CrossBorderScreen and CrossingScreen stand (31 December, evening).** `border_gate.dart` holds `BorderGate` (a parcel a document, at the border of the company's country) and `SupplyWay` (one supply from end to end: full mark a person, ring the books, open mark nobody). `SupplyActs.describe` asks first what settles a direction and folds the rest (`mayWait`).
+- `FindList` can do three things more: `choices(meta)` for segments the server found something of, `hasRows(meta)` where the lead says already why there is nothing, and `ListNarrowing.of(context).narrow({...})` for a part of the lead that narrows the rows and brings them into sight.
+- The list asks once and not twice: the kinds come with the first page, laid into `meta['classes']`.
+- What is gone by its name and meant: the button and sheet `Filters` (now the choice over the rows and the heaps), the panel `What is on record` (the two ways), a nought for each direction nothing took (named once). Their reasons are still to be written once the proof has answered.
+- In a test the window is as high as the page, so a register reads its next page only once `tester.view.physicalSize` is made a phone and it is scrolled.
+- Look: `/legal/cross-border?entity=1` (3 has no books), `/legal/cross-border/documents/1095`, `/1152` (an end is missing), `/1142` (nobody described it), `/legal/cross-border/classes/6`, each with `?entity=1`.
+- Not seen: a suggestion of a model and earlier descriptions (tests hold the first), a reader without rights (test), a period with no document abroad, many parcels (a test draws 60).
+
+**Next: ExpansionScreen, ExpansionStudyScreen, ExpansionSubjectScreen**, untouched. The web leads the list with `StudyPlaces` (a column for each place over all studies) and `PlaceWanted`, a study with `PlacesBoard` and `FirstToFind`; see "Expansion" in `dl4.md`. `/legal/expansion/1` (an older version), `/2`.
