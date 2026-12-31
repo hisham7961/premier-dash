@@ -50,9 +50,9 @@ const stops = computed(() => WAY.map((state, n) => ({ key: state, name: t(`workf
 </template>
 
 <style scoped>
-.meet { container: meet / inline-size; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--space-5) var(--space-6); align-items: start; flex: 1 1 auto; }
+.meet { container: meet / inline-size; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--space-5) var(--space-6); flex: 1 1 auto; }
 .meet p { margin: 0; overflow-wrap: anywhere; }
-.meet__who { display: grid; justify-items: start; gap: var(--space-2); min-inline-size: 0; }
+.meet__who { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-inline-size: 0; }
 .meet__who p { margin-block-start: var(--space-2); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .meet__early { display: grid; gap: var(--space-6); align-content: space-between; min-block-size: 100%; }
 .meet__early > p { max-inline-size: 38ch; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }

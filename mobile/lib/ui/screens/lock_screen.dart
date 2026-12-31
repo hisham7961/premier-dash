@@ -10,8 +10,8 @@ import 'package:local_auth/local_auth.dart';
 
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
+import 'door.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, required this.auth});
@@ -26,6 +26,9 @@ class _LockScreenState extends State<LockScreen> {
   final _localAuth = LocalAuthentication();
   bool _asking = false;
 
+  /// The phone was asked and did not say that it is them.
+  bool _isRefused = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,7 +37,10 @@ class _LockScreenState extends State<LockScreen> {
 
   Future<void> _ask() async {
     if (_asking) return;
-    setState(() => _asking = true);
+    setState(() {
+      _asking = true;
+      _isRefused = false;
+    });
 
     var passed = false;
     try {
@@ -50,7 +56,10 @@ class _LockScreenState extends State<LockScreen> {
     }
 
     if (!mounted) return;
-    setState(() => _asking = false);
+    setState(() {
+      _asking = false;
+      _isRefused = !passed;
+    });
     if (passed) widget.auth.unlock();
   }
 
@@ -58,36 +67,34 @@ class _LockScreenState extends State<LockScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Signs.fingerprint, size: 52, color: PremierColors.of(context).brand),
-                const SizedBox(height: 18),
-                Text(
-                  strings('auth.biometricPrompt'),
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  strings('auth.biometricReason'),
-                  style: Theme.of(context).textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(onPressed: _asking ? null : _ask, child: Text(strings('auth.unlock'))),
-                TextButton(
-                  onPressed: () => widget.auth.signOut(),
-                  child: Text(strings('app.signOut')),
-                ),
-              ],
+    // Whose phone this is and what is in the house stays behind it: only the house itself is seen.
+    return Door(
+      asks: strings('auth.biometricPrompt'),
+      says: _isRefused ? null : strings('auth.biometricReason'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (_isRefused)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: DoorSays(strings('auth.notConfirmed')),
             ),
+          Act(
+            strings('auth.unlock'),
+            sign: Signs.fingerprint,
+            kind: ActKind.main,
+            isWide: true,
+            isUnderWay: _asking,
+            onPressed: _ask,
           ),
-        ),
+          Act(
+            strings('app.signOut'),
+            kind: ActKind.plain,
+            isWide: true,
+            onPressed: () => widget.auth.signOut(),
+          ),
+        ],
       ),
     );
   }

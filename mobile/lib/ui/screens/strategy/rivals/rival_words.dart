@@ -260,7 +260,16 @@ String whereOf(Strings strings, Json price) => switch (beside(strings, [
 /// An offer of ours and an item of theirs: whether they are the same, what speaks for and against it, and who
 /// looked at it. A person decides, and what they said is not taken back by the reckoning.
 class MatchTile extends StatelessWidget {
-  const MatchTile(this.one, {super.key, required this.reader, this.isOpened = true});
+  const MatchTile(
+    this.one, {
+    super.key,
+    required this.reader,
+    this.isOpened = true,
+    this.isAsked = false,
+  });
+
+  /// It is the question its page asks, and the likely answer is pressed first.
+  final bool isAsked;
 
   final Json one;
   final RivalReader reader;
@@ -352,7 +361,7 @@ class MatchTile extends StatelessWidget {
             ConfidenceNote(isDisputed ? sure : {...sure, 'because': const <Object?>[]}),
         if (reader.mayJudge)
           ActBar(
-            firm: false,
+            firm: isAsked,
             first: first?.$2,
             others: [
               for (final act in acts)

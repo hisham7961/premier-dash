@@ -49,7 +49,7 @@ class CenterFrame extends StatelessWidget {
   /// What stays in reach under the page while it is read.
   final Widget? foot;
 
-  /// It stands in two columns where the window has room for them, and is as wide as those want.
+  /// It stands in two columns where the window has room for them, and takes that room.
   final bool hasSides;
 
   @override

@@ -111,11 +111,11 @@ class _Abroad extends StatelessWidget {
         _lead(context, strings, meta, countries, null),
         if (first != null) _ruled(context, first, acts, isFirst: true),
       ],
-      if (first != null) Aside(_there(context, first, acts)),
+      if (first != null) Aside(_there(context, first, acts, isNamed: countries.length > 1)),
       for (final country in countries)
         if (country != first) ...[
           _ruled(context, country, acts),
-          Aside(_there(context, country, acts)),
+          Aside(_there(context, country, acts, isNamed: countries.length > 1)),
         ],
       if (proposals.isNotEmpty)
         Aside(
@@ -274,13 +274,15 @@ class _Abroad extends StatelessWidget {
   }
 
   /// Who and what is there, the premises on the company's file, and what the rules brought.
-  Widget _there(BuildContext context, Json country, _Acts acts) {
+  /// In a wide window it stands beside the answers and says which country it is of where there are several.
+  Widget _there(BuildContext context, Json country, _Acts acts, {required bool isNamed}) {
     final strings = Strings.of(context);
     final onFile = rowsOf(country['premises']);
     final duties = rowsOf(country['obligations']);
 
     return RowPanel(
       title: strings('legal.crossBorder.presence.recorded'),
+      about: isNamed ? isolated(nameOf(strings, country['jurisdiction']) ?? '') : null,
       children: [
         for (final one in rowsOf(country['presences']))
           _Presence(one, [

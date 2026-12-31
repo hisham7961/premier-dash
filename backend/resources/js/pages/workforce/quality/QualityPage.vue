@@ -105,7 +105,7 @@ const issues = computed(() => now.value.issues);
           <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? goesOn(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
             <p v-if="checks.length === 0" class="note">{{ word('noChecks') }}</p>
             <template v-else>
-              <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
+              <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large :most="60" /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
               <DataTable v-if="failing.length > 0" :columns="checkColumns" :rows="failing" :most="8">
                 <template #cell-name="{ row }"><span class="named">{{ inLocale(row, 'name', locale) }}<small>{{ inLocale(row, 'how', locale) }}</small></span></template>
                 <template #cell-failed="{ row }"><strong>{{ count(row.failed) }}</strong></template>
@@ -141,7 +141,7 @@ const issues = computed(() => now.value.issues);
 .named small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
 .tests { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-block-end: var(--space-3); }
 .found { display: grid; margin: 0; padding: 0; list-style: none; }
-.found li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 7rem); align-items: center; gap: var(--space-4); padding-block: var(--space-3); font-size: var(--type-2); }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 1fr); align-items: center; gap: var(--space-4); padding-block: var(--space-3); font-size: var(--type-2); }
 .found li + li { border-block-start: 1px solid var(--line); }
 .found b { min-inline-size: 1.4em; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
 </style>

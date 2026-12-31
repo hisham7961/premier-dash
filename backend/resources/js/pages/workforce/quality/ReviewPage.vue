@@ -41,6 +41,8 @@ const may = (act) => review.value.may.includes(act);
 const result = computed(() => ({ ...review.value.result.content, who: review.value.made_by, at: review.value.result.made_at }));
 const figures = computed(() => figuresOf(result.value));
 const leading = computed(() => figures.value.known[0] ?? null);
+/** A result of words alone, with no figure and no drawing, leaves room for the names of its checks. */
+const isPlain = computed(() => leading.value === null && drawnOf(result.value, leading.value) === null);
 const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value).map((one) => ({ ...one, when: one.day ? `${t('workforce.work.result.asOf')} ${formatDate(one.day, locale.value)}` : null })));
 
 const dialog = useDialog(() => asked.load());
@@ -64,7 +66,7 @@ const setAside = () => dialog.ask(read.asked({
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" :grips="grips">
               <ResultOpens :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" />
-              <ChecksPart :review="review" @set-aside="setAside" />
+              <ChecksPart :review="review" :named="isPlain && !review.verdict" @set-aside="setAside" />
             </Tile>
           </template>
           <template #beside="{ grips }"><VerdictPart :review="review" :grips="grips" @given="asked.load()" /></template>

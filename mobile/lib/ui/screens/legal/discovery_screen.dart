@@ -23,6 +23,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf;
+import 'compliance_pieces.dart' show LeadWord;
 import 'industries_screen.dart';
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
@@ -134,10 +135,15 @@ class _Everybody extends StatelessWidget {
 
     final never = _of(data, 'companies_never_gone_through');
     final unruled = _of(data, 'places_without_rules');
-    final isOpen = _of(mapOf(data['counts']), 'unknown') > 0;
+    final counts = mapOf(data['counts']);
+    final isOpen = _of(counts, 'unknown') > 0;
+    // Before the first duty is on record a nought would say that nothing is owed.
+    final isFirst = _of(counts, 'in_all') == 0 && never + unruled > 0;
 
     return Sides([
-      if (isOpen && Gripping.isFor(context))
+      if (isFirst)
+        _nothingKnown(context, strings, never: never, unruled: unruled)
+      else if (isOpen && Gripping.isFor(context))
         Gripping(
           above: (grip) => _lead(context, strings, grip),
           below: (grip) => _undecided(context, strings, companies, grip),
@@ -146,7 +152,7 @@ class _Everybody extends StatelessWidget {
         _lead(context, strings, null),
         if (isOpen) _undecided(context, strings, companies, null),
       ],
-      if (never + unruled > 0)
+      if (never + unruled > 0 && !isFirst)
         StateLine([
           Caution(
             title: strings('legal.applies.partlyKnown'),
@@ -160,6 +166,46 @@ class _Everybody extends StatelessWidget {
       Aside(_CutBy(auth: auth, filters: filters, view: view, data: data)),
       howApplied(strings),
     ]);
+  }
+
+  /// No duty is on record yet: what is missing before one can be, and the way to it.
+  Widget _nothingKnown(
+    BuildContext context,
+    Strings strings, {
+    required int never,
+    required int unruled,
+  }) {
+    return Tile(
+      title: strings('legal.applies.counts.yes'),
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            LeadWord(strings('legal.applies.columns.unknown')),
+            const ExcludeSemantics(child: AnswerBand(applies: 0, unknown: 1, isLead: true)),
+            if (unruled > 0)
+              ProseText(
+                strings.plural('legal.applies.placesWithoutRules', unruled),
+                style: context.type.bodyMedium,
+              ),
+            if (never > 0)
+              ProseText(
+                strings.plural('legal.applies.neverGone', never),
+                style: context.type.bodyMedium,
+              ),
+            if (unruled > 0 && (auth.user?.opens('legal.jurisdictions') ?? false))
+              EntryRow(
+                name: strings('legal.law.toPlaces'),
+                goesOn: true,
+                onTap: () =>
+                    openPage<void>(context, LegalModule.jurisdictions.screen(auth, filters)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// How many apply, over the band of all answers.
