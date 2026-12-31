@@ -50,11 +50,10 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 .own__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .own__asks { display: grid; align-content: start; justify-items: start; gap: var(--space-2); }
 .own__asks h3 { font-size: var(--figure-middle); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.own__answer { display: grid; align-content: center; gap: var(--space-4); margin: 0; padding: var(--space-4) var(--space-5); border-radius: var(--corner-small); background: var(--up); }
-.on-signal .own__answer { background: color-mix(in srgb, var(--on) 12%, transparent); }
+.own__answer { display: grid; align-content: center; gap: var(--space-4); margin: 0; padding-block-start: var(--space-4); border-block-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
 .own__answer dt { font-size: var(--type-1); line-height: var(--leading-body); }
 .own__answer dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.own__answer.is-one dd { font-size: var(--type-5); }
+.own__answer.is-one dd { font-size: min(var(--type-6), 12cqi); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .own__how { display: grid; gap: var(--space-1); }
 .own__reckons { display: block; }
 .own__acts { display: flex; flex-wrap: wrap; align-self: end; gap: var(--space-2); }
@@ -62,6 +61,7 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 @container (min-width: 620px) {
     .own__in { grid-template: auto auto 1fr / minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-5); }
     .own__in > :not(.own__answer) { grid-column: 1; }
-    .own__answer { grid-area: 1 / 2 / -1 / 3; }
+    .own__answer { grid-area: 1 / 2 / -1 / 3; padding-block: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+    .own__answer.is-one dd { font-size: min(var(--type-6), 5cqi); }
 }
 </style>

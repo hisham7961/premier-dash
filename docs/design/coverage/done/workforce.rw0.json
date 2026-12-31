@@ -10,6 +10,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The whole office, now 12.50 a month and all of it left, stands over the box with the new amount; whose it is waits below and is named there, and that the new one holds at once is said at the press."
     }
   },
   "part:marks/DotLine": {
@@ -21,6 +26,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "From three dots in version 1 to 31 in version 20 on one measure, the added ones blue; read down, the list is a slope. In a hand the line lies under its number across the whole width."
     }
   },
   "part:workforce/cost/CallsOfMonth": {
@@ -32,6 +42,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "31 pale days with five blocks on three of them, a hatched one in the pile of the 28th; four Tuesdays give the scale. In a hand it waits behind a mark in the row of the count."
     }
   },
   "part:workforce/cost/DaysOfCalls": {
@@ -43,6 +58,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "31 Thursday, 28 Monday, 10 Thursday in large grey figures, two calls side by side where the desk has room; no row says month or year any more."
     }
   },
   "part:workforce/office/FirstDesk": {
@@ -56,6 +76,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Two words of lead and one sentence on lime, as wide as the list of floors over it; the black press is the only one on the page of an empty office."
     }
   },
   "part:workforce/people/ColleagueBranch": {
@@ -67,6 +92,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The line leaves the larger circle at half its height and falls on three smaller ones without crossing a name; at 390 it is an upright line with the team to its side."
     }
   },
   "part:workforce/quality/FellShort": {
@@ -78,6 +108,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "0 of 1 is an empty bar and 1 of 4 done again an amber quarter, so bad and good are told apart by more than their hue; the name stands once for two measures of the same employee."
     }
   },
   "part:workforce/quality/ResultInWhole": {
@@ -89,6 +124,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Opened under the comparison: figure, course and what is not known in the order of its own page, without a second verdict and without leaving the review."
     }
   },
   "part:workforce/quality/ReviewList": {
@@ -100,6 +140,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Sixteen that wait in two columns, then those no longer needed; that all of them come before a result counts is one line under the part."
     }
   },
   "part:workforce/quality/ReviewRow": {
@@ -111,6 +156,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Who did it and when it was asked for under the name of the work, whom it waits for at the end; Waiting for you is the one that is darker than its neighbours."
     }
   },
   "part:workforce/quality/TwoResults": {
@@ -122,6 +172,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Two figures with this value, the other value and their day in three columns, and under them whose the other result is; at 390 each figure is a small sheet of three lines. Seen with an answer changed by hand."
     }
   },
   "part:workforce/quality/WayOfResult": {
@@ -133,6 +188,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "On result 1 only the check held with a remark is written out; five that hold and eight that do not apply wait under their number."
     }
   },
   "tabs:ApprovalsPage.view": {
@@ -146,6 +206,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Waiting for you with 57 or All requests with 200; the choice of a state comes with the second alone, and the head of the list changes its name with it."
     }
   },
   "tabs:ResultPart.table.id": {
@@ -159,6 +224,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The figures of the part stay while another table is chosen under them by its name; in a hand its first three rows and Show all."
     }
   },
   "tabs:ResultRest.shown.key": {
@@ -172,6 +242,11 @@
     "seen": {
       "by": "rw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Cash forecast, what customers owe, which expenses grew and the whole weighed: four names on one bar over one piece in result 34, where four panels had followed each other."
     }
   }
 }

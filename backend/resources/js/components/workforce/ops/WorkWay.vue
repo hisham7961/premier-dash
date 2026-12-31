@@ -84,6 +84,7 @@ const called = (one) => inOneLine([inLocale(one, 'name', locale.value), t(`workf
 .way__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .idle { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .idle > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.idle dt { display: flex; align-items: center; gap: var(--space-1); }
 .idle dd { margin: 0; }
 
 /* Under each other: the name and the count on a line, the discs along it, whoever stands there under them. */

@@ -24,6 +24,12 @@ What stands:
 
 To look at what the invented world does not have (a third look with two results, checks that may be set aside), the answer of `GET quality/reviews/12` was altered in the browser with a route of Playwright; nothing else reaches `TwoResults` and `asideTitle`.
 
+Judged on 1 January (Kuwait), every line of the piece that wanted a judge; what the judge learnt:
+- A whole-page picture of `snap.mjs` (`full`) can show a frame from before (`lessons` with its shapes of waiting, `performance` with its fold closed): a window as tall as the page shows it as it is.
+- `rooms.versions`: under two plans each room is a row, its name and in what it differs; in a hand the ring alone says that a room changed. On its blue, black pieces are written on in `--hq-day-a`.
+- `legal/RequestSummary`: a list of six and more is read down two columns.
+- The answer of an exercise lies on its own piece across a thin line; `AdviceReasons` has no ground of its own.
+
 What is left:
 - RUN 53038079820 (31 December): settings, performance, performance.item, feedback, exercises, costs.lines, costs.budgets, as they stand now. Nobody has worked through its words.
 - RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
