@@ -158,7 +158,8 @@ class _DealingsState extends State<_Dealings> {
             ),
           if (countries.isNotEmpty && movements.isNotEmpty)
             _byCountry(data, meta, movements, countries)
-          else if (_remarks(parts, own) case final remarks when remarks.isNotEmpty)
+          else if (_remarks(Strings.of(context), parts, own) case final remarks
+              when remarks.isNotEmpty)
             Tile(child: SmallWords(remarks)),
           if (answered.contains('sales') && countries.any((row) => row['sales'] != null))
             Aside(_byCustomer(mapOf(parts['sales']))),
@@ -343,7 +344,7 @@ class _DealingsState extends State<_Dealings> {
             within: (context) => _inCountry(row, movements, countries, rowsOf(states['rows'])),
           ),
         AmongRows([
-          ..._remarks(parts, [...countries, ...rowsOf(data['own_entities'])]),
+          ..._remarks(Strings.of(context), parts, [...countries, ...rowsOf(data['own_entities'])]),
           if (hasSales && rowsOf(states['rows']).isEmpty)
             states['why'] == null
                 ? _said('noStates')
@@ -552,40 +553,6 @@ class _DealingsState extends State<_Dealings> {
     ),
   );
 
-  /// What was paid each way across a border, and the largest single payments.
-  List<_Beside> _beside(Strings strings, Json parts, String? lead) {
-    final said = mapOf(mapOf(parts[lead])['why'])['detail'];
-    final whys = {
-      for (final part in const ['received', 'paid']) part: mapOrNull(mapOf(parts[part])['why']),
-    };
-    // Where the first figure has already said why there is none, the same reason is not said again.
-    bool isOpen(String part) =>
-        mapOf(parts[part])['is_open'] == true &&
-        !(whys[part] != null && whys[part]!['detail'] == said);
-    _Beside figure(String part, String key, String label) {
-      final known = mapOf(mapOf(parts[part])[key]);
-      final metric = Metric.from(whys[part] ?? known['amount']);
-
-      return _Beside(
-        strings('legal.crossBorder.dealing.strip.$label'),
-        metric,
-        isPaid: part == 'paid',
-        isLeast: whys[part] == null && known['at_least'] == true && metric.isAvailable,
-      );
-    }
-
-    return [
-      if (isOpen('received') && lead != 'received') figure('received', 'abroad', 'receivedAbroad'),
-      if (isOpen('paid') && lead != 'paid') figure('paid', 'abroad', 'paidAbroad'),
-      // One reason holds for every figure of a part, so where there is one the first says it.
-      if (isOpen('received') && whys['received'] == null) ...[
-        figure('received', 'largest', 'largestReceived'),
-        figure('received', 'largest_in_cash', 'largestInCash'),
-      ],
-      if (isOpen('paid') && whys['paid'] == null) figure('paid', 'largest', 'largestPaid'),
-    ];
-  }
-
   /// A line for each that comes to something, and one for all that come to nought.
   List<Widget> _figureLines(Iterable<_Beside> figures, {required bool isLeastSaid}) {
     bool isNought(_Beside one) =>
@@ -606,35 +573,68 @@ class _DealingsState extends State<_Dealings> {
         ),
     ];
   }
+}
 
-  /// What the lines leave out: payments Odoo does not class, amounts with no rate, and what this
-  /// reader's role does not open.
-  List<String> _remarks(Json parts, List<Json> rows) {
-    final strings = Strings.of(context);
-    final unsorted = [
-      for (final part in const ['received', 'paid'])
-        (mapOf(parts[part])['unsorted'] as num?)?.toInt() ?? 0,
-    ].fold(0, (sum, one) => sum + one);
-    final closed = [
-      for (final part in dealingParts)
-        if (mapOf(parts[part])['is_open'] == false) strings('legal.crossBorder.dealing.part.$part'),
-    ];
-    final missing = whyMissing(strings, [
-      for (final row in rows)
-        for (final part in const ['sales', 'received', 'paid', 'sold', 'bought'])
-          if (mapOrNull(row[part]) case final cell?)
-            if (Metric.from(cell['amount']) case final amount
-                when !amount.isAvailable && !amount.isRange)
-              amount,
-    ]);
+/// What was paid each way across a border, and the largest single payments.
+List<_Beside> _beside(Strings strings, Json parts, String? lead) {
+  final said = mapOf(mapOf(parts[lead])['why'])['detail'];
+  final whys = {
+    for (final part in const ['received', 'paid']) part: mapOrNull(mapOf(parts[part])['why']),
+  };
+  // Where the first figure has already said why there is none, the same reason is not said again.
+  bool isOpen(String part) =>
+      mapOf(parts[part])['is_open'] == true &&
+      !(whys[part] != null && whys[part]!['detail'] == said);
+  _Beside figure(String part, String key, String label) {
+    final known = mapOf(mapOf(parts[part])[key]);
+    final metric = Metric.from(whys[part] ?? known['amount']);
 
-    return [
-      if (unsorted > 0) strings.plural('legal.crossBorder.dealing.unsorted', unsorted),
-      ...missing,
-      if (closed.isNotEmpty)
-        strings('legal.crossBorder.dealing.withheld', {'names': together(strings, closed)}),
-    ];
+    return _Beside(
+      strings('legal.crossBorder.dealing.strip.$label'),
+      metric,
+      isPaid: part == 'paid',
+      isLeast: whys[part] == null && known['at_least'] == true && metric.isAvailable,
+    );
   }
+
+  return [
+    if (isOpen('received') && lead != 'received') figure('received', 'abroad', 'receivedAbroad'),
+    if (isOpen('paid') && lead != 'paid') figure('paid', 'abroad', 'paidAbroad'),
+    // One reason holds for every figure of a part, so where there is one the first says it.
+    if (isOpen('received') && whys['received'] == null) ...[
+      figure('received', 'largest', 'largestReceived'),
+      figure('received', 'largest_in_cash', 'largestInCash'),
+    ],
+    if (isOpen('paid') && whys['paid'] == null) figure('paid', 'largest', 'largestPaid'),
+  ];
+}
+
+/// What the lines leave out: payments Odoo does not class, amounts with no rate, and what this
+/// reader's role does not open.
+List<String> _remarks(Strings strings, Json parts, List<Json> rows) {
+  final unsorted = [
+    for (final part in const ['received', 'paid'])
+      (mapOf(parts[part])['unsorted'] as num?)?.toInt() ?? 0,
+  ].fold(0, (sum, one) => sum + one);
+  final closed = [
+    for (final part in dealingParts)
+      if (mapOf(parts[part])['is_open'] == false) strings('legal.crossBorder.dealing.part.$part'),
+  ];
+  final missing = whyMissing(strings, [
+    for (final row in rows)
+      for (final part in const ['sales', 'received', 'paid', 'sold', 'bought'])
+        if (mapOrNull(row[part]) case final cell?)
+          if (Metric.from(cell['amount']) case final amount
+              when !amount.isAvailable && !amount.isRange)
+            amount,
+  ]);
+
+  return [
+    if (unsorted > 0) strings.plural('legal.crossBorder.dealing.unsorted', unsorted),
+    ...missing,
+    if (closed.isNotEmpty)
+      strings('legal.crossBorder.dealing.withheld', {'names': together(strings, closed)}),
+  ];
 }
 
 /// A figure beside the first of the page.

@@ -484,7 +484,8 @@
   "phonepart:AcrossBorder": {
     "rethought": {
       "by": "ml1",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Draws home, border and countries as one current, so a thin part can still be seen and chosen by its name."
     },
     "seen": {
       "by": "ml1",
@@ -495,7 +496,8 @@
   "phonepart:AmongRows": {
     "rethought": {
       "by": "ml1",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Gives a sentence at the foot of a piece the room of a row, so it stands clear of the edge."
     },
     "seen": {
       "by": "ml1",
@@ -506,7 +508,8 @@
   "phonepart:ComesToNought": {
     "rethought": {
       "by": "ml1",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Five rows of nought became one line that names them all beside the one figure."
     },
     "seen": {
       "by": "ml1",
@@ -572,7 +575,8 @@
   "phonepart:HowFound": {
     "rethought": {
       "by": "ml1",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Where figures come from is folded at the foot of the piece they are in, no longer over its first row."
     },
     "seen": {
       "by": "ml1",
@@ -605,7 +609,8 @@
   "phonepart:WayLane": {
     "rethought": {
       "by": "ml1",
-      "on": "2026-12-31"
+      "on": "2026-12-31",
+      "why": "Sales, receipts and payments of a country lie under each other on one scale instead of beside their counts."
     },
     "seen": {
       "by": "ml1",
