@@ -2018,8 +2018,7 @@ const Map<String, String> _en = {
       'Ask for one, or let the legal officer work for this entity: it makes one every month.',
   'legal.workspace.reviews.period': 'Figures over',
   'legal.workspace.reviews.notYet': 'Not yet',
-  'legal.workspace.review.taxedAbroad':
-      'No approved rule settles whether sales taxed under a registration abroad stay in the estimate.',
+  'legal.workspace.review.taxedAbroad': 'No approved rule settles whether sales taxed under a registration abroad stay in the estimate.',
   'legal.workspace.review.title': 'Review of {date}',
   'legal.workspace.review.plain': 'A review by the executives',
   'legal.workspace.review.notHere': 'This review is not on record',
