@@ -218,7 +218,8 @@ class MoneyOfOption extends StatelessWidget {
         ],
         if (figures?['cases'] != null)
           FoldRow(
-            name: word('work', {'what': isolated('${one.option['name']}')}),
+            // The option it is of stands right over it.
+            name: strings('strategy.phone.room.work'),
             within: (_) => ProjectFigures(figures!),
           ),
       ],

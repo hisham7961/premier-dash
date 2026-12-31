@@ -1,0 +1,204 @@
+{
+  "reasons": [
+    {
+      "page": "^(strategy/office/TowerScreen|strategy/cso/OfficerScreen|BriefingsScreen|BriefingScreen|BriefScreen|WarRoomScreen|SessionScreen)$",
+      "what": "^\"(العروض المحفوظة حفظ هذا العرض|Saved views Save this view)\" is|^\"(نظرة عامة|الإدارة التنفيذية|Overview|Executive management)\" is ",
+      "why": "The kept views are the round sign in the row of the pages and their sheet still keeps the view as it stands; the button of the pages says the name of the group and of the page the reader is in."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "ما يحدث داخل الشركة وخارجها|What happens inside the company and outside it, what",
+      "why": "The sentence about the page went: the four questions it named stand over the matters themselves, each once."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "(يتطلب إجراءً|للمتابعة|على ما يرام) .*|\" is \".*(ماذا يحدث|ماذا يمكن|ماذا ينبغي|What happens|What could|What should)|^\".* (Act|Watch|In order) .*\" is ",
+      "why": "The matters stand in piles by their state, so Act, Watch and In order are said once over a pile and no longer on each row."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "(عرض الكل|Show all)|^\"(يُتوقع نفاد النقد|Cash is forecast to run short)",
+      "why": "What waits first stands whole on lime with the number of all, and the others follow it under What waits after it; a pile shows all its matters at once, so nothing is left behind a Show all."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^the link to /IncidentScreen was called|^\\S+ \"(الأهداف|Goals)\"",
+      "why": "What waits first is opened by the button on lime under its own sentence, and the goals stand once, in the pile of what is to be watched."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "ميزانية البحث|Research budget|قُرئت (#|صفحة)|of pages were read|^\\S+ \"(حتى|As of)\"",
+      "why": "The research budget is in order and stands in the last pile, one press on the drawing away, with its pages read, its month and its day."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "ما يقوم به المستشار لهذه الشركة|What the adviser does for this company",
+      "why": "The sentence about the page went: what the adviser is doing, what it did on each day and what it asks lead the page and show it."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "(انتهى|جارٍ|Over|Under way).*(ما بدأه|Begu|Minutes)|^\"(عرض المزيد|Load more)\"|(الآن يعمل|Now It works) .* is ",
+      "why": "The days are columns of the drawing on the black piece; one that is pressed says its counts in words and opens on its work, and the days before them are a line that opens beneath."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^(ينتظر الموافقة|ساري|Waits for a yes|Waits for approval|In force|لا تذكير|No reminders|اعتمده|Approved by|يصل التذكير إلى|Reminders go to)$|أقصى |الأيام قبل أن يذكّر|^من # إلى #|^\\S+ \"(يسري حتى|من إلى|Second approver|Owner)\"|^Second approver|It reads what is public",
+      "why": "The mandate is told word for word once: its limits, its quiet hours, whom it reminds and its reason are the sentences of what it says, and who approved it and until when it holds stand under them when it is opened."
+    },
+    {
+      "page": "^WarRoomScreen$",
+      "what": "(عوامل التصفية|Filters)",
+      "why": "The one thing the meetings can be narrowed by stands as a pick of its own name, Meeting, over the list instead of behind a sheet."
+    },
+    {
+      "page": "^WarRoomScreen$",
+      "what": "^GET /strategy/companies/\\d+/board-sessions\\?companies",
+      "why": "The black piece counts the questions of the latest meetings whatever the list under it is narrowed to, so it asks for the first page itself."
+    },
+    {
+      "page": "^WarRoomScreen$",
+      "what": "(سبب الدعوة|Why it was called|انتهت|Heard)",
+      "why": "That a meeting is over holds for nearly all and is said only where it is not; why it was called stands on the meeting under About this meeting, and the row says where its question stands now, its kind and who called it."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^GET /strategy/companies/\\d+/office/briefs\\?",
+      "why": "The black piece draws the latest briefs and counts those nobody took on whatever the list is narrowed to, so it asks for both itself."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^\"(ما أُرسل إليّ|What was sent to me|الموجزات المكتوبة|Written briefs)\"",
+      "why": "The two lists are the two pieces at the head of the black one, each called with the number that is in it."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\"",
+      "why": "What the briefs are narrowed by stands as picks over the list, each under its own name."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "(حدث حرج|الموجز اليومي|الموجز الأسبوعي|Critical event|Daily brief|Weekly brief)|^\\S+ \"(كُتب في|Written|توليت|You took it on)|^\"(عرض المزيد|Load more)\"|(تولّيت|توليت|You took it on)",
+      "why": "A brief of one event is named by what happened, with how grave, its kind and when it was written under it; a daily and a weekly one keep their name and days. That nobody took it on is said once with the number of all, and only the others say who did."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^GET /(ai/status|strategy/companies/\\d+/office/meetings)",
+      "why": "It belongs to the executive office, which was reached from the row of the pages on this walk and is reached from the sheet of the pages now."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^(ما يقوله آخر يوم مكتمل|What the last finished day says)|^(أداء الشركة|How the business did|عبر الوقت|Over time)$|^(الفراغ في الخط|A gap in a line)|^(جميع النقاط معروفة|Every point is known)|\"(جميع النقاط معروفة|Every point is known)\"",
+      "why": "The figures of the day lead the page with their course drawn under them, so the headings and the note over a second drawing of the same days went; days that are not known are still said in words under the drawing, and nothing is said where all are known."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(كيف أُبلَّغ|How I am told|How I hear of it)\"|^\"(اليوم|Today)\" is",
+      "why": "How the reader is told stands as the last row of the page, and the way back to the day is the last row of that."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "(كُتب في|Written).*(لم يتولَّ|Nobody)|^\"(مشتريات Gulfline|في old\\.cedarline|old\\.cedarline|سأتولى الأمر|Take it on)|^\\S+ \"(كُتب في|Written)\"",
+      "why": "What is critical is taken on one after another on lime, with all of it behind Show all; that nobody took it on is what the piece is of and is not said for each."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(تابع|Follow up):|^\"(ما يستند إليه|What it rests on)\"|^\"(الأسواق|Markets) |^\"(صافي المبيعات|النقد والبنوك|Net sales|Cash and bank)|^\\S+( KWD)? \"(صافي المبيعات|النقد والبنوك|Net sales|Cash and bank)|GapScreen|market-gaps|stands under another name",
+      "why": "A point opens where it stands on what it rests on, the way to its page and following it up, so these are no longer written out under every point; its day is that of the brief unless it is another."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(الموجز اليومي|Daily brief)، ?|^\"Daily brief, |^\\S+ \"(الموجز اليومي|Daily brief)\"",
+      "why": "The brief of the day is this page itself: its name stands over its first figure and the round button beside it opens it as it was written, with the number of its points."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "HealthScreen|strategic-health",
+      "why": "The health of the company is reached where the brief names it and from the sheet of the pages; on this walk no point of the day was about it."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^(عدد النقاط في هذا الموجز|Points in this brief)|\"(عدد النقاط في هذا الموجز|Points in this brief)|^(كُتب في|Written) #|\"(كُتب في|Written)",
+      "why": "The number of points leads the page as its figure, with how many were left out beside it; when, why and in which edition it was written stands under When and from what it was written."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "(من هذا القسم لم تُدرج|من هذا القسم لم تُدرجا|of this part are left out|of this part is left out|لم تتمكن من قول شيء|لم يتمكن من قول شيء|could not say anything|could say nothing|[Cc]ould not say anything)",
+      "why": "What a part leaves out is said in that part when it is opened, and which parts could say nothing is a row of its own at the end, Not known, that names them."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^(أداء الشركة|How the business did|عبر الوقت|Over time)$|^(الفراغ في الخط|A gap in a line)|(جميع النقاط معروفة|Every point is known)",
+      "why": "The figures of its days stand in one piece with their course drawn under them; days that are not known are said in words under the drawing, and nothing is said where all are known."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "مشتريات |buys |لم يشترِ|has bought nothing|متأخر:? |Behind:? |يقوله ملف الشركة|company profile says|تغيّرت المتطلبات|what the law asks|يُتوقع نفاد|Cash is forecast|old.cedarline.example|فجوة جديدة|New gap in|صيدليات عُمان|لصيدليات عُمان|harmacies in Oman|Skin advice|سلاسل صيدليات|pharmacy chains|تم جزئياً فقط|Done only in part|طُلب رأس مال|Capital was asked|ظهر سؤال|question came up|صافي المبيعات|Net sales|النقد والبنوك|Cash and bank",
+      "why": "The points lie in the parts of the brief, each part a row with its number and its lights; a part opens on its points and a point on what it rests on, its page and following it up. The walk opened the parts and not every point within them; a press on a weight above shows the same points under each other."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^\"(ما يستند إليه|What it rests on|عرض الكل \\(\\d+\\)|Show all \\d+)\"|^\\S+ \"(حرج|مرتفع|Critical|High|عرض الكل|Show all)\"",
+      "why": "What a point rests on opens with the point and is not a button under each of them; how grave a point is stands in its light and in the line under its name, and all of a part are shown by its row."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^GET /strategy/companies/\\d+/(market-gaps|decisions|capital-options|office/meetings)|^GET /(ai/status|workforce/mine/who-works-on)",
+      "why": "It belongs to a page a point led to at once; the point opens first now, and its page is the press inside it."
+    },
+    {
+      "page": "^(BriefScreen|BriefingsScreen)$",
+      "what": "OfficeScreen",
+      "why": "The executive office is the first page of this group in the sheet of the pages."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(الجواب|الأصوات|الحقائق|النقاط المفتوحة|السؤال|Answer|Voices|Facts|Open points|Question)\"",
+      "why": "The five tabs of a meeting became one page: the answer leads, and voices, open points, what lay before it and the question are rows with their number that open where they stand; an old address with its tab opens that part."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(ما خلص إليه المجلس|What the board came to)|(انتهت فتح السؤال|Heard Open the)|DecisionsScreen|/inbox",
+      "why": "What the board came to is the large sentence of the black piece, and the way to its question the round button in its corner; all questions are a page of this group."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(الحساب كاملاً|The whole calculation)",
+      "why": "The calculation of an option stands under that option when it is opened, so it is not called by the option once more."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(صياغته بعبارات مقروءة|Put it into words|إبداء رأيك فيها|Say what you think of it|Write it in English as well|كتابته بالعربية أيضاً)\"|^(تقييم واحد لكل شخص|One mark a person)|كتبه capture|Written by capture|رفع السعر يحتمله|capture model",
+      "why": "The answer in words and what people think of it are two rows under About this meeting, each with its press when it is opened."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "المعروف مما يؤثر|Known of what counts|قد يصل إلى|Could come to|إذا جاء كل ما هو غير معروف|If all that is not known|لا شيء مجهول|Nothing is open|^\\S+ \"(من إلى|من|النقاط|Points|Out of)\"",
+      "why": "Each option lies as a mark on one line of nought to a hundred with the stretch it could come to; opened, it says the points, how much of what counts is known, from where to where it could come and what that means."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "وزنه|Weighs|counted|يتقدم خيار آخر|Another leads|من يتقدم إذا|Who leads if|^(صفراً|nothing)$",
+      "why": "What each criterion weighs stands at the end of its line, and what would turn the order is a row under What it is judged by that opens on the three ways a weight was changed."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^(#|[\\d.]+) ?\\. |^\\d|^[\\d.]+ \"|^(لم يذكر أحد|لم يُكتب أي خطر|No risk was written|Nobody said|No one)|يبقى كل شيء كما هو|Everything stays as it is",
+      "why": "The points of an option for a criterion are its mark on the line of that criterion; the figure stands by the name of the option and the reason under it when the line is opened, no longer both in one sentence."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "الحالة السيئة|أدنى نقد خلال التنفيذ|Bad case|Lowest cash on the way|صافي الربح مع هذه|تقدير|محاكاة|لو كانت سارية|Estimate|simulation|KWD",
+      "why": "The money of the options is one drawing of all of them; an option opened under it says its likely, bad and good case and its lowest cash with their currency, and how the simulation was made."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(السابق|التالي|The one before|The next one)\"",
+      "why": "The voices stand under each other, each opening where it is, so nobody has to turn from one to the next."
+    },
+    {
+      "page": "^(SessionScreen|strategy/board/DecisionScreen)$",
+      "what": "^\"(The whole calculation|الحساب كاملاً): ",
+      "why": "The whole calculation stands inside the opened row of its option, which carries the name, so the line under it says only what it opens."
+    }
+  ]
+}

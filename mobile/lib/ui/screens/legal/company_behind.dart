@@ -10,11 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart' show formatsOf;
 import 'company_pieces.dart';
 import 'company_words.dart';
-import 'paper_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 
 /// Where a path of owners stops without an end: words for each of these stand beside it.
 const _here = 'here';
@@ -35,37 +36,24 @@ class BehindOwners extends StatelessWidget {
 
   Widget _path(BuildContext context, Json one) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final holder = mapOf(one['holder']);
     final through = [
       for (final id in listOf(one['path']).skip(1)) named(desk.nameOfCompany(strings, id)),
     ];
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(
-            holder['masked'] == true
-                ? strings('legal.record.nameWithheld')
-                : isolated('${mapOf(holder['value'])['name'] ?? ''}'),
-            style: theme.textTheme.titleSmall,
-          ),
-          end: Text(
-            shareText(one['percentage']) ?? strings('legal.owners.through.noShare'),
-            style: theme.textTheme.titleSmall,
-          ),
-        ),
+    return EntryRow(
+      name: holder['masked'] == true
+          ? strings('legal.record.nameWithheld')
+          : isolated('${mapOf(holder['value'])['name'] ?? ''}'),
+      about: [
         if (through.isNotEmpty)
-          ProseText(
-            strings('legal.owners.through.by', {'who': formatsOf(context).list(through)}),
-            style: theme.textTheme.bodySmall,
-          ),
-        if (one['ends'] != _here)
-          ProseText(
-            strings('legal.owners.through.${one['ends']}'),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
+          strings('legal.owners.through.by', {'who': formatsOf(context).list(through)}),
+        if (one['ends'] != _here) strings('legal.owners.through.${one['ends']}'),
+      ].join('\n').ifAny,
+      figure: Text(
+        shareText(one['percentage']) ?? strings('legal.owners.through.noShare'),
+        style: EntryRow.figureStyle(context),
+      ),
     );
   }
 
@@ -75,10 +63,10 @@ class BehindOwners extends StatelessWidget {
     final paths = pathsBehind(register);
     if (paths.isEmpty) return const SizedBox.shrink();
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.owners.through.title'),
-      note: strings('legal.owners.through.body'),
-      rows: [for (final one in paths) _path(context, one)],
+      about: strings('legal.owners.through.body'),
+      children: [for (final one in paths) _path(context, one)],
     );
   }
 }
