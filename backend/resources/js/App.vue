@@ -148,6 +148,8 @@ onBeforeUnmount(() => stopSessionWatch?.());
 .shell { min-height: 100vh; }
 .shell__main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
 .shell__content { flex: 1; min-width: 0; outline: none; }
+/* In a small window it keeps the edges of the pieces under it. */
+@media (max-width: 899px) { .shell__main > .banner { margin-inline: var(--space-4); } }
 .shell__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .shell__pages { flex: 1; min-width: 0; }
 .shell__row > #row-pages:not(:empty) { flex: 1; min-width: 0; }

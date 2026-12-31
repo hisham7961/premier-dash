@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 207 | 914 | 510 |
+| Ruled paper (`paper`) | 206 | 914 | 510 |
 | A flow in bands (`flow`) | 44 | 1413 | 850 |
 | A heading that states the finding (`finding`) | 80 | 136 | 94 |
-| Any of the three | 331 | 1691 of 3642 | 950 |
+| Any of the three | 330 | 1691 of 3642 | 950 |
 
 ## Where mending reaches furthest
 
@@ -531,7 +531,7 @@ Built of the new parts, and not finished:
 - `web:legal.expansion`: paper ×1, flow ×1; first components/legal/expansion/StudyPlaces.vue:62
 - `web:legal.simulator`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.approvals`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:legal.workspace`: paper ×2, flow ×1; first components/legal/workspace/OpenMatters.vue:160
+- `web:legal.workspace`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
 - `web:legal.officer`: paper ×1, flow ×3; first components/layout/LeadArea.vue:150
 - `web:legal.thresholds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.governance`: flow ×1; first components/ui/FirstShape.vue:43
