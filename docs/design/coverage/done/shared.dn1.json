@@ -367,19 +367,14 @@
     }
   },
   "part:layout/DotCount": {
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Six, five, nineteen and forty-one things are that many dots in short rows, black on lime and teal and white on violet, at the foot of their block."
-    },
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
-      "why": "What waits is seen before it is counted: a dot for each, of one size in all blocks, so that nine beside forty is told by the eye"
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "Rows that stand under each other and are compared give the largest count of them all (beside), and a dot is worth the same in each; one row alone says how many."
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     }
   },
   "part:marks/Blocks": {

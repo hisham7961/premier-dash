@@ -275,6 +275,9 @@ class _Watched extends StatelessWidget {
   Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) {
     final findings = [for (final row in rows) ...rowsOf(mapOf(row['last'])['findings'])];
     final isNewSaid = findings.length > 1 && findings.every(isWhollyNew);
+    // How often stands once over those it holds for, unless every other row would have a heading.
+    final rhythms = _byRhythm(rows).values;
+    final isGrouped = rows.length > rhythms.length + 1;
 
     return Tile(
       grip: grip,
@@ -291,7 +294,23 @@ class _Watched extends StatelessWidget {
                   style: context.type.bodySmall,
                 ),
               ),
-            for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
+            if (isGrouped)
+              for (final (at, each) in rhythms.indexed) ...[
+                Padding(
+                  padding: EdgeInsets.only(top: at == 0 ? Space.two : Space.five),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      saidOf(Strings.of(context), each.first['cadence']) ?? '',
+                      style: context.type.labelLarge?.copyWith(color: context.shades.text3),
+                    ),
+                  ),
+                ),
+                for (final row in each)
+                  _subject(context, row, isUnderRhythm: true, isNewSaid: isNewSaid),
+              ]
+            else
+              for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
           ],
         ),
       ),
@@ -378,10 +397,10 @@ class _Watched extends StatelessWidget {
 
     return EntryRow(
       name: saidOf(strings, row['subject']) ?? '',
-      about: isUnderRhythm
+      about: isUnderRhythm && (day == null || _sharedDay(context) != null)
           ? null
           : together(strings, [
-              saidOf(strings, row['cadence']),
+              if (!isUnderRhythm) saidOf(strings, row['cadence']),
               // When it comes round next stands with its rhythm, and a day they all share over them.
               if (day != null && _sharedDay(context) == null)
                 strings('legal.monitoring.lastOn', {

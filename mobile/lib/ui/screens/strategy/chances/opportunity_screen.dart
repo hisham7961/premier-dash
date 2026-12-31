@@ -724,7 +724,10 @@ class _Chance extends StatelessWidget {
 
     return RowPanel(
       title: desk.t('papers.ofThis'),
-      about: desk.t(papers.isEmpty ? 'papers.noneOfThis' : 'papers.ofThisNote'),
+      about: [
+        if (papers.isEmpty) desk.t('papers.noneOfThis'),
+        desk.t('papers.ofThisNote'),
+      ].join(' '),
       foot: _mayWrite && !_isSettled
           ? Builder(builder: (context) => quietly(context, [desk.t('phone.papersOnTheWeb')]))
           : null,
@@ -743,7 +746,10 @@ class _Chance extends StatelessWidget {
       foot: _mayWrite && !_isSettled ? ActBar(firm: false, first: _giveTask()) : null,
       children: [
         if (tasks.isEmpty)
-          EntryRow(name: desk.t('work.tasks'), about: desk.t('work.noTasks'))
+          EntryRow(
+            name: desk.t('work.tasks'),
+            about: '${desk.t('work.noTasks')} ${desk.t('work.tasksNote')}',
+          )
         else
           FoldRow(
             name: desk.t('work.tasks'),

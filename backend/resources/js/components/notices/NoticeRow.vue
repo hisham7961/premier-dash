@@ -44,14 +44,16 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
     <time class="notice__time" :datetime="item.created_at" :title="when(item.created_at)"><bdi>{{ formatTime(item.created_at, locale) }}</bdi></time>
     <div class="notice__body">
       <p v-if="isUsual || follows" class="sr-only">{{ kind }}</p>
-      <StatusChip v-else :tone="NOTICE_TONES[severity]" :label="kind" />
-      <p class="notice__title">
-        <component :is="page ? RouterLink : 'span'" v-bind="page ? { to: page, onClick: (event) => $emit('open', event) } : {}">
-          <bdi :class="{ 'sr-only': follows }">{{ say('title') }}</bdi>
-          <template v-if="follows">{{ ' ' }}<span>{{ isolateFigures(say('body')) }}</span></template>
-        </component>
-        <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
-      </p>
+      <div class="notice__head">
+        <StatusChip v-if="!isUsual && !follows" class="notice__kind" :tone="NOTICE_TONES[severity]" :label="kind" />
+        <p class="notice__title">
+          <component :is="page ? RouterLink : 'span'" v-bind="page ? { to: page, onClick: (event) => $emit('open', event) } : {}">
+            <bdi :class="{ 'sr-only': follows }">{{ say('title') }}</bdi>
+            <template v-if="follows">{{ ' ' }}<span>{{ isolateFigures(say('body')) }}</span></template>
+          </component>
+          <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
+        </p>
+      </div>
       <p v-if="!follows" class="notice__text">{{ isolateFigures(say('body') ?? '') }}</p>
       <!-- An alert whose limit could not be applied says so on its own face: held back in silence,
            it would read as nothing having happened. -->
@@ -73,6 +75,9 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 .notice--asks { padding-block: var(--space-3); }
 .notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
 .notice__body p { margin: 0; }
+/* How grave it is stands behind the name, and is heard before it: the names begin on one line with their time. */
+.notice__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.notice__kind { order: 1; }
 .notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
 /* Its name stands over it once, so what differs is read in one line. */
 .notice--follows { padding-block: 0; }

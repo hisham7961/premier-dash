@@ -3097,6 +3097,247 @@ class _PartFields extends Painted {
   }
 }
 
+/// One stop on the way from who makes a thing to who sells it: what it is called, what stands under the name, and who could
+/// take it in each of the places. Nobody is an open ring.
+class WayStop {
+  const WayStop(this.name, this.beads, {required this.says, this.about, this.onTap});
+
+  final String name;
+  final List<List<(HueStep, Bead)>> beads;
+
+  /// Who is there, for whoever hears the page.
+  final String says;
+  final String? about;
+  final VoidCallback? onTap;
+}
+
+/// A thread for each place, running down past the same stops: whoever could take a stop there hangs on it as a bead, and a
+/// stop nobody takes stays open, so that it is seen where somebody is missing.
+class WayThreads extends StatelessWidget {
+  const WayThreads({super.key, required this.places, required this.stops});
+
+  final List<String> places;
+  final List<WayStop> stops;
+
+  static const _size = 14.0;
+  static const _apart = 4.0;
+
+  /// How many hang beside each other before the next ones hang under them.
+  static int across(double wide) => math.max(1, ((wide + _apart) / (_size + _apart)).floor());
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final wide = math.min(Space.eight * 2, room.maxWidth * 0.6 / math.max(1, places.length));
+      Widget row(Widget name, List<Widget> cells) => Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: name),
+          for (final cell in cells) SizedBox(width: wide, child: cell),
+        ],
+      );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: row(const SizedBox.shrink(), [
+              for (final place in places)
+                Text(
+                  place,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: context.type.labelSmall,
+                ),
+            ]),
+          ),
+          for (final (index, stop) in stops.indexed)
+            Semantics(
+              button: stop.onTap != null,
+              label: '${stop.name}: ${stop.says}',
+              child: ExcludeSemantics(
+                child: InkWell(
+                  onTap: stop.onTap,
+                  borderRadius: BorderRadius.circular(Corner.mark),
+                  child: CustomPaint(
+                    painter: _WayThreads(stop.beads, (index, stops.length), wide, context),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: math.max(
+                          44,
+                          Space.four +
+                              (_size + _apart) *
+                                  stop.beads.fold(
+                                    1,
+                                    (most, some) => math.max(
+                                      most,
+                                      (some.length / across(wide - Space.two)).ceil(),
+                                    ),
+                                  ),
+                        ),
+                      ),
+                      child: row(
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(stop.name, style: context.type.titleSmall),
+                            if (stop.about case final about?)
+                              Text(about, style: context.type.bodySmall),
+                          ],
+                        ),
+                        [for (final _ in places) const SizedBox.shrink()],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _WayThreads extends Painted {
+  _WayThreads(this.beads, this.at, this.wide, super.context)
+    : isRight = Directionality.of(context) == TextDirection.rtl,
+      _of = context;
+
+  final List<List<(HueStep, Bead)>> beads;
+
+  /// Which stop of how many.
+  final (int, int) at;
+  final double wide;
+  final bool isRight;
+  final BuildContext _of;
+
+  @override
+  List<Object?> get drawn => [for (final some in beads) ...some, at, wide, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (one, apart) = (WayThreads._size, WayThreads._apart);
+    final (index, all) = at;
+    final middle = size.height / 2;
+    final across = WayThreads.across(wide - Space.two);
+    Color along(double share) =>
+        Color.lerp(hues.teal.hue, hues.violet.hue, all < 2 ? 0 : (share / (all - 1)).clamp(0, 1))!;
+    for (final (place, some) in beads.indexed) {
+      final from = (beads.length - 1 - place) * wide + wide / 2;
+      final centre = isRight ? from : size.width - from;
+      final rows = (some.length / across).ceil();
+      final half = some.isEmpty ? 5.0 : (rows * (one + apart) - apart) / 2;
+      void thread(double top, double foot, double share) => canvas.drawLine(
+        Offset(centre, top),
+        Offset(centre, foot),
+        Paint()
+          ..color = along(share)
+          ..strokeWidth = 2,
+      );
+      if (index > 0) thread(0, middle - half - 2, index - 0.25);
+      if (index < all - 1) thread(middle + half + 2, size.height, index + 0.25);
+      if (some.isEmpty) {
+        canvas.drawCircle(
+          Offset(centre, middle),
+          4,
+          Paint()
+            ..color = shades.text3
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+        continue;
+      }
+      for (final (number, (hue, bead)) in some.indexed) {
+        final (line, column) = (number ~/ across, number % across);
+        final here = line == rows - 1 ? some.length - line * across : across;
+        final start = centre - (here * (one + apart) - apart) / 2;
+        final step = isRight ? here - 1 - column : column;
+        canvas
+          ..save()
+          ..translate(start + step * (one + apart), middle - half + line * (one + apart));
+        _Bead(hue, bead, _of).paint(canvas, Size.square(one));
+        canvas.restore();
+      }
+    }
+  }
+}
+
+/// One place over the days, from the left: from the day it was first seen to the last an outline while it is open and whole
+/// where somebody said yes or no to it, and hatched from there to today, for nobody saw it since. It is looked for once a day,
+/// so that a day more is none.
+class PlaceOverDays extends StatelessWidget {
+  const PlaceOverDays({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.today,
+    required this.hue,
+    required this.isOpen,
+    required this.says,
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final DateTime today;
+  final HueStep hue;
+  final bool isOpen;
+
+  /// Whether it was seen up to now.
+  static bool isSeen(DateTime to, DateTime today) => today.difference(to).inDays <= 1;
+
+  /// For whoever hears the page.
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: says,
+    image: true,
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.eight),
+      painter: _PlaceOverDays(this, context),
+    ),
+  );
+}
+
+class _PlaceOverDays extends Painted {
+  _PlaceOverDays(this.of, super.context);
+
+  final PlaceOverDays of;
+
+  @override
+  List<Object?> get drawn => [of.from, of.to, of.today, of.hue, of.isOpen];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final seen = math.max(0, of.to.difference(of.from).inDays) + 1;
+    final since = PlaceOverDays.isSeen(of.to, of.today) ? 0 : of.today.difference(of.to).inDays;
+    final round = Radius.circular(size.height / 2);
+    // A single day keeps the round mark a gap has everywhere.
+    final wide = since == 0
+        ? size.width
+        : (size.width * seen / (seen + since)).clamp(size.height, size.width - Space.four);
+    final place = RRect.fromLTRBR(0, 0, wide, size.height, round);
+    if (since > 0) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(wide + Space.one, 0, size.width, size.height, round),
+        color: hues.mute.hue,
+      );
+    }
+    canvas.drawRRect(
+      of.isOpen ? place.deflate(2) : place,
+      of.isOpen
+          ? (Paint()
+              ..color = of.hue.hue
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4)
+          : (Paint()..shader = of.hue.run().createShader(place.outerRect)),
+    );
+  }
+}
+
 /// The money of a plan from nought: hatched down to the least there will be, with a stroke at what is left in the end.
 /// [reach] is what all that stand under each other share. It grows the way the page is read.
 class CashDip extends StatelessWidget {

@@ -31,6 +31,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ConflictScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Two records say different things of one order: which of them is right?",
+      "leads": "The two amounts face to face with their lengths from the middle outward, every other difference on a torn thread",
+      "why": "Four panels of label and value became two records beside each other; who says it and when heads its own side; the three answers stand on lime with what follows from each, and the one pressed is chosen already in the sheet that asks why"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EnterprisePage": {
     "rethought": {
       "by": "mn0",
@@ -83,6 +96,38 @@
       }
     }
   },
+  "phone:MatchScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Are these two records the same, and what moves if I say yes?",
+      "leads": "The two records face to face under circles that lie over each other as far as it is sure, and a thread between what both say, torn where they differ",
+      "why": "Five white pieces of names and values under each other made the reader compare by scrolling. Both sides stand in one piece, what differs comes first on the threads and what they share is written once on the thread; what a yes moves is the figure on lime, over the three answers. The ways on lie under it in one piece."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FaceToFace": "Both records beside each other with their circles between them; under large letters each takes the whole line"
+    }
+  },
+  "phone:MatchesScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Which records may be one, and which answer is worth most?",
+      "leads": "How many questions wait, a lane for each kind with two circles for every question, as large as the money on it and as close as it is sure",
+      "why": "A row of filters, a button and nineteen paragraphs came before any answer. The questions are drawn, a press on a lane leaves one kind, the first question is answered on lime under the drawing, and what is asked for the same reason says that reason once over the list. Those that are ticked take the lime with one answer to all of them."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:MatchRow": "One question in the list: a name both share is written once, the money at the end, and only what speaks against it or differs from the rest beneath"
+    }
+  },
   "phone:QuestionScreen": {
     "rethought": {
       "by": "mn0",
@@ -110,6 +155,22 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
+    }
+  },
+  "phone:ThingScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Which records are counted as this one, and does each of them belong?",
+      "leads": "The name with the number of its records, and every record on a strand that runs into it",
+      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
     }
   },
   "phone:ViewPage": {
@@ -174,6 +235,19 @@
       }
     ]
   },
+  "phone:enterprise/trust/QuestionsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Did a source start telling something else than usual, and what do I look at first?",
+      "leads": "How many changes wait, over a lane for each thing along the same days: grey up to the usual, amber over it, hatched where something is missing",
+      "why": "The list of sentences became lanes against a dashed usual, read under the finger; the first contradiction or change is answered on lime; the rest lies folded under its source, the figures that rest on it named once; an empty list of contradictions became one line of the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CaseLane": {
     "rethought": {
       "by": "mn0",
@@ -185,11 +259,67 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:QuestionInHand": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "The first question of the list and the open question of a thing are one piece: which two, from where, the money, what speaks for and against, yes and no, and the way to both sides"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:SidesMark": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Two circles take the place of the coloured word for how sure it is; they share more the surer it is, and the word stands beside them once"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ToldBlocks": {
     "rethought": {
       "by": "mn0",
       "on": "2026-12-31",
       "why": "Only the lists an answer rests on and scenarios laid beside each other are still drawn by the blocks of the views; cases, warnings, what moves the result and what is to be known have pieces of their own"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/Compared": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Two lists of values became one: torn threads first, then the values both share, then what only one side tells"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/PartTile": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A record folds what it says of itself, since when and by which rule it belongs; one without a name of its own is known by the system it stands in"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:enterprise/links/Reasons": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "A reason says what both sides say only where that does not stand beside it on a thread already; for and against differ in sign and colour"
     },
     "seen": {
       "by": "mn0",

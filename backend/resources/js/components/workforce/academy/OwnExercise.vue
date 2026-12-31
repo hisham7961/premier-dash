@@ -53,15 +53,16 @@ const says = computed(() => [props.one.skill?.name[locale.value], props.one.kind
 .own__answer { display: grid; align-content: center; gap: var(--space-4); margin: 0; padding-block-start: var(--space-4); border-block-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
 .own__answer dt { font-size: var(--type-1); line-height: var(--leading-body); }
 .own__answer dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); overflow-wrap: anywhere; }
-.own__answer.is-one dd { font-size: min(var(--type-6), 12cqi); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.own__answer.is-one dd { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .own__how { display: grid; gap: var(--space-1); }
 .own__reckons { display: block; }
 .own__acts { display: flex; flex-wrap: wrap; align-self: end; gap: var(--space-2); }
 .own__asks, .own__how { max-inline-size: 64ch; }
+@container (min-width: 384px) and (max-width: 619px) { .own__answer.is-one dd { font-size: var(--type-6); } }
+@container (min-width: 760px) { .own__answer.is-one dd { font-size: var(--type-6); } }
 @container (min-width: 620px) {
     .own__in { grid-template: auto auto 1fr / minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-5); }
     .own__in > :not(.own__answer) { grid-column: 1; }
     .own__answer { grid-area: 1 / 2 / -1 / 3; padding-block: 0; padding-inline-start: var(--space-5); border-block-start: 0; border-inline-start: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
-    .own__answer.is-one dd { font-size: min(var(--type-6), 5cqi); }
 }
 </style>

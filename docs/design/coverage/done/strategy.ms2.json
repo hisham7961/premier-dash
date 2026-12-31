@@ -13,6 +13,20 @@
     },
     "with": {}
   },
+  "phone:GapScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Is this really missing, who says so and what speaks against it, and do I confirm it or set it aside?",
+      "leads": "The name of what is missing with what is asked for and what speaks against it on one black piece, and the place itself over its days: a ring stretched from the first day it was seen to the last, hatched up to today",
+      "why": "Four grey boxes of one sentence each stood under the two buttons, so that one judged before reading. Both sides now stand over the answer, which grips into them on lime and says how sure it is; what we could offer and what others offer share one piece, the market and the facts one at the foot, and what it rests on is said there where nothing is kept"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:GapsScreen": {
     "rethought": {
       "by": "ms2",
@@ -73,6 +87,32 @@
       "question": "Which markets do we look at, how much do we know of each, and is there another worth a look?",
       "leads": "Every followed market something is known of as a lane of dots, one for each thing written down and a ring for each gap found there, those where we sell first",
       "why": "The list of regions became lanes on one measure on black; the first suggestion is answered on lime with what speaks for it, the others stand under the line of the list, markets nothing is known of are one piece, and what was set aside is folded with its count. The way to the comparison and what the web keeps are one piece at the foot."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PartnerScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Is this the one we took it for, and what is still to be settled before we work with it?",
+      "leads": "How many of the ten points are settled, a large mark for each, those on paper apart from those we know or see",
+      "why": "The step it waits for grips into the lead: a yes to a suggestion, or the next open point with its answer. The points became rows that are answered where they stand, papers are folded, roles that rest on the same words are said together, and what nobody wrote down is named once."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PartnersScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Who could make, supply or sell with us in which country, and where is nobody?",
+      "leads": "The way from the maker to the buyer as a thread for each country, with a bead for whoever could take a stop and an open ring where nobody does",
+      "why": "Six rows of five quiet lines became a drawing of the way, the first suggestion on lime beside it, and rows gathered by how much is known, each with the three parts of its score as low fields. The search for others moved into the foot of the lead, and what all rows of a group share is said once under its heading."
     },
     "seen": {
       "by": "ms2",
@@ -158,11 +198,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:FirstPartner": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The first suggestion with its role, its countries and why it was found, and one press to the page where it is decided"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FitFields": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The parts of the score of a partner as low fields for a row, hatched where nothing is known of one"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FrontOne": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The market in front, or the one nearest to a place, with what still has to hold and the way to where it is written down; lime for whoever may write, a usual piece for a reader"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapAnswer": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: what we could offer over what is offered already, two boxes of the page before in one, since each only means something beside the other"
     },
     "seen": {
       "by": "ms2",
@@ -180,11 +253,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:GapLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the name, both sides at the same size and the days of the gap, so that nobody confirms what they have not read the other side of"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:GapRow": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "A gap in two lines, its mark, name, state, market and day; its two sides stand under it only where they differ from those of the others of its kind"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapSide": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one side of a gap under its name with every sentence of it, or the words that nobody wrote anything there"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapWord": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: how the gap stands, how sure it is and the two answers in one piece; lime only while it waits and this reader may judge"
     },
     "seen": {
       "by": "ms2",
@@ -279,6 +385,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PapersOfTheCompany": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The papers an answer can rest on are looked up seldom, so they lie folded under their name and are asked for when they are opened"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PartFields": {
     "rethought": {
       "by": "ms2",
@@ -290,11 +407,99 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PartnerLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Name, roles and countries over the count of settled points, with ten marks in two halves by what an answer has to rest on"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerNext": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "One piece for whatever a partner waits for: a word on a suggestion, the next open point, or why it was put aside, lime only for a step this reader can take"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerPoints": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A row a point under its ground, answered by pressing the row; what a paper is needed for is said once over the five it is true of"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerRow": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The mark of the way stands before the name, the score at the end, and under it role, country and the three fields of the score"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerWhy": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Roles that rest on the same words stand together over them once, and the risks stand in the same piece"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnersOfOneStanding": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Those with a score first, those too little is known of next, those put aside under their own word, and the share known once for all of them"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnersOnTheWay": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A stop on the way narrows the list to its role, four threads at most with the rest gathered, and nobody is said only where all are here"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PartsLead": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The order of the markets is read off one row of fields that keep place and hue in every row and in the rose behind the press, so what is missing is seen and no longer said eight times"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlaceOverDays": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the mark of a gap stretched over the days it was seen, open until somebody judged it, hatched where nobody has seen it since"
     },
     "seen": {
       "by": "ms2",

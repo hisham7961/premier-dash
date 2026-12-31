@@ -14,6 +14,8 @@ import GuardianLearned from '../../../components/strategy/guard/GuardianLearned.
 import GuardianNext from '../../../components/strategy/guard/GuardianNext.vue';
 import GuardianQuestions from '../../../components/strategy/guard/GuardianQuestions.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import PageBody from '../../../components/PageBody.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SourceTable from '../../../components/strategy/guard/SourceTable.vue';
 import StateBlock from '../../../components/StateBlock.vue';
@@ -103,6 +105,7 @@ function askWhat() {
 <template>
   <StateBlock v-if="read.error.value?.status === 404" state="empty" page :title="word('missing')" :body="word('missingBody')" :retryable="false" />
   <ResourceState v-else page :resource="read" :rows="8">
+    <template #coming="{ state: comes, closed, again }"><PageBody><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[260, 120]" words @retry="again" /></PageBody></template>
     <StrategyPage v-if="one" :title="said(one.name)" :subtitle="said(one.objective)">
       <Gripping form="step" stacked :wide="8" :rows="[260, 120]">
         <template #lead="{ grips }"><GuardianQuestions :guardian="one" :grips="grips" /></template>
