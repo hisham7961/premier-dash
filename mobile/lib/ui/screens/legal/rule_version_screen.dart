@@ -389,7 +389,7 @@ class _Rule {
           children: [
             BesideGrip(grip, child: Headline(_w('inForceFrom'))),
             Text(
-              from == null ? _w('noDay') : isolated(formats.date(from)),
+              from == null ? _w('noDay') : formats.date(from),
               style: FigureSize.high.words(context),
             ),
             ProseText(

@@ -750,6 +750,62 @@
       "page": "^legal/ProductsScreen$",
       "what": "^\"مسح\"$",
       "why": "What was searched for is cleared in its field, and a filter at its own pick over the rows; the tour had filled in one of them less here."
+    },
+    {
+      "page": "^CrossBorderScreen$",
+      "what": "^2027-0(1-01|3-31) \".*لا شركة على أودو مرتبطة بهذا الكيان",
+      "why": "The period stands in the black piece under what the page says of a company that is not on Odoo, where it stood in the bar over a panel of its own before."
+    },
+    {
+      "page": "^ProductRecallScreen$",
+      "what": "^(الحالة RC-\\d{4}-\\d{4}\\. استرداد|المنتج)$",
+      "why": "The number of the case is the first line of the black piece, and its kind stands under the batch in one line with the product and the market, so neither needs a label."
+    },
+    {
+      "page": "^ProductRecallScreen$",
+      "what": "^فُتحت في$|^2026-12-31 \"فُتحت في\"",
+      "why": "The day it was opened stands under the first of the four steps, Open, in the black piece."
+    },
+    {
+      "page": "^ProductRecallScreen$",
+      "what": "^\"القرارات اثنان مسجَّلان\" \\(button\\)$",
+      "why": "The fold of the decisions stands at the foot of the page with their number at its end and who took them under its name."
+    },
+    {
+      "page": "^ProductRecallScreen$",
+      "what": "^POST /legal/product-recalls/1/texts\\?.*sends .*\"language\":\"ar\".* and sent .*\"language\":\"az\"",
+      "why": "The language of the text is chosen already, Arabic, where the tour had picked the first name of the list before. The three fields sent are the same."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^الحالة$",
+      "why": "The label only. How far the report has come is the four steps in the black piece with the one in hand on lime."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^\"LOT-520463\" \\(button\\)$|^\"المنتج المعني Orion Antigen Kit Adult\" is|^POST /legal/product-recalls\\?",
+      "why": "Opened from the report the form holds its product and its batch as before, the batch with a press that takes it away, and sends which report it came of; a test holds all nine fields. The tour filled in the form of the list of recalls this time, which begins empty."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^\"حالات الاسترداد الناشئة عنه RC-2026-0001 .*\" is \"RC-2026-0001 ",
+      "why": "The name over the recalls is the heading of the coral piece and no part of its first row, which opens the recall as before."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^\"المُبلِّغ جهة أخرى\" is \"جهة أخرى\" now",
+      "after": "^تصحيح",
+      "why": "The one who reported it is chosen in the field of that name; the choice itself carries its own word alone."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^2026-12-(22|28) \"تاريخ البلاغ\"",
+      "why": "The day it was reported stands under the first of the four steps, Recorded, and in the form that corrects it."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^GET /legal/products\\?.*search=",
+      "why": "The product is looked for in the form of the recall by its field with the glass, as before; the tour did not type into it here."
     }
   ]
 }

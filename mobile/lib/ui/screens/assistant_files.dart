@@ -244,61 +244,71 @@ class _FileRow extends StatelessWidget {
       child: says,
     );
 
+    final canTick = file.readable && !isShut;
+    final names = CheckboxListTile(
+      value: carried,
+      onChanged: canTick ? (_) => onToggle() : null,
+      controlAffinity: ListTileControlAffinity.leading,
+      contentPadding: EdgeInsets.zero,
+      dense: true,
+      // Nothing was read from it, or the question is full: its box is only a trace.
+      side: canTick ? null : BorderSide(color: context.shades.line, width: 1.5),
+      title: Text(
+        file.withheld ? strings('assistant.fileNameWithheld') : file.name,
+        textDirection: file.withheld ? null : TextDirection.ltr,
+        // Read from the left, and standing where the page begins.
+        textAlign: Directionality.of(context) == TextDirection.rtl
+            ? TextAlign.right
+            : TextAlign.left,
+        style: theme.textTheme.titleSmall,
+      ),
+      // What was actually read out of the file, not a sentence saying it went well.
+      // A reader comparing "5 rows" against the spreadsheet they sent can tell at a
+      // glance that a sheet was missed.
+      subtitle: Text(
+        read(strings, file),
+        // Chrome, not data: this line is the reader's own language with two Latin runs
+        // in it — the extension and the size — so it follows the ambient direction and
+        // lets the bidi algorithm keep each run whole. Forced to LTR the separators
+        // resolved the other way and `1 KB` came apart, the size landing against the
+        // wrong word. The dashboard lays the same line out the same way.
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: colors.muted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+    // What may no longer be read may not be fetched or deleted either.
+    final acts = [
+      if (!file.withheld && !file.shut)
+        IconButton(
+          tooltip: strings('assistant.fileShare'),
+          onPressed: onShare,
+          icon: const Icon(Signs.share, size: 20),
+        ),
+      if (!file.withheld)
+        IconButton(
+          tooltip: strings('app.delete'),
+          onPressed: onRemove,
+          color: context.shades.text2,
+          icon: const Icon(Signs.trash, size: 20),
+        ),
+    ];
+    // In large letters the two acts would leave the name of the file half a line.
+    final isLarge = MediaQuery.textScalerOf(context).scale(16) > 19;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: CheckboxListTile(
-                value: carried,
-                onChanged: file.readable && !isShut ? (_) => onToggle() : null,
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(
-                  file.withheld ? strings('assistant.fileNameWithheld') : file.name,
-                  textDirection: file.withheld ? null : TextDirection.ltr,
-                  // Read from the left, and standing where the page begins.
-                  textAlign: Directionality.of(context) == TextDirection.rtl
-                      ? TextAlign.right
-                      : TextAlign.left,
-                  style: theme.textTheme.titleSmall,
-                ),
-                // What was actually read out of the file, not a sentence saying it went well.
-                // A reader comparing "5 rows" against the spreadsheet they sent can tell at a
-                // glance that a sheet was missed.
-                subtitle: Text(
-                  read(strings, file),
-                  // Chrome, not data: this line is the reader's own language with two Latin runs
-                  // in it — the extension and the size — so it follows the ambient direction and
-                  // lets the bidi algorithm keep each run whole. Forced to LTR the separators
-                  // resolved the other way and `1 KB` came apart, the size landing against the
-                  // wrong word. The dashboard lays the same line out the same way.
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ),
-            // What may no longer be read may not be fetched or deleted either.
-            if (!file.withheld) ...[
-              if (!file.shut)
-                IconButton(
-                  tooltip: strings('assistant.fileShare'),
-                  onPressed: onShare,
-                  icon: const Icon(Signs.share, size: 20),
-                ),
-              IconButton(
-                tooltip: strings('app.delete'),
-                onPressed: onRemove,
-                color: colors.negative,
-                icon: const Icon(Signs.trash, size: 20),
-              ),
+        if (isLarge)
+          names
+        else
+          Row(
+            children: [
+              Expanded(child: names),
+              ...acts,
             ],
-          ],
-        ),
+          ),
         // A sentence only where there is something to say. A file that was read says so by
         // being readable; a scan with no text layer, or one whose words came out of a
         // picture, has to say it in words, because silence there reads as success.
@@ -322,6 +332,8 @@ class _FileRow extends StatelessWidget {
           ),
 
         if (file.recognition case final seen?) under(PageCertainty(seen)),
+        if (isLarge && acts.isNotEmpty)
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: acts),
       ],
     );
   }

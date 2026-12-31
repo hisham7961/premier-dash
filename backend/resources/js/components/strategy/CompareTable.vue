@@ -26,6 +26,8 @@ const props = defineProps({
     lines: { type: Array, required: true },
     /** What is compared, for whoever hears the table. */
     caption: { type: String, required: true },
+    /** Every answer is a figure: on a phone those of one line stand beside each other, each under the name of whose it is. */
+    figures: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -49,7 +51,7 @@ const usual = provideUsual(() => grid.value.flatMap((line) => (slots[`cell-${lin
 </script>
 
 <template>
-  <div class="compare">
+  <div class="compare" :class="{ 'is-figures': figures }">
     <div class="compare__open" tabindex="0" role="group" :aria-label="caption">
       <table :class="{ 'is-few': things.length < 4 }" :style="{ '--things': things.length }">
         <caption class="sr-only">{{ caption }}</caption>
@@ -151,6 +153,13 @@ tbody tr:last-child .is-chosen, .compare__says.is-chosen { border-end-start-radi
     td > * { flex: 999 1 auto; max-width: 100%; min-width: 0; }
     td.is-chosen { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); border-radius: var(--corner-inner); }
     .compare__whose { display: block; flex: 1 0 42%; margin: 0; font-size: var(--type-1); color: var(--text-2); }
+    /* Figures keep one line of three, and one too long for it goes under the others. */
+    .is-figures tbody { gap: var(--space-4); }
+    .is-figures tbody tr { flex-flow: row wrap; gap: var(--space-1) var(--space-3); }
+    .is-figures .compare__line { flex: 1 0 100%; padding: 0; }
+    .is-figures td { flex: 1 1 calc((100% - 2 * var(--space-3)) / 3); flex-direction: column; gap: 0; padding: 0; font-size: var(--type-1); white-space: nowrap; }
+    .is-figures td > * { flex: none; font-size: var(--type-1); }
+    .is-figures .compare__whose { font-size: var(--type-0); color: var(--text-3); }
     /* What one of them says to every line stands under the last of the first, and once. */
     .compare__says { order: 9; }
     .compare__says p:not(.compare__whose) { font-size: var(--type-1); }

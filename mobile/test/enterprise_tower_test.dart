@@ -127,6 +127,32 @@ void main() {
     expect(screen.asked.where((one) => one.method == 'POST').single.path, '$_at/take');
   });
 
+  testWidgets('of several who saw it each says only what the matter itself does not say', (
+    tester,
+  ) async {
+    final told = _alert();
+    final data = told['data'] as _Json;
+    data['told'] = [
+      {..._seen('guard.incident:3', 'The guardians'), 'title': data['title'], 'says': data['says']},
+      {
+        ..._seen('notice:9', 'The notices'),
+        'title': {
+          'text': 'Nobody took this yet: The invented fall',
+          'text_ar': 'لم يتولَّه أحد: ع The invented fall',
+        },
+      },
+    ];
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => AlertScreen('guard.incident-3', auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {_at: told},
+    );
+    expect(screen.says('Nobody took this yet'), isTrue);
+    expect(screen.says('Nobody took this yet: The invented fall'), isFalse);
+    expect(find.text('The invented fall'), findsOneWidget);
+  });
+
   testWidgets('it is closed with a verdict and why', (tester) async {
     final screen = await openEnterprise(
       tester,
