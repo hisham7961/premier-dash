@@ -631,57 +631,64 @@ class _LinkOnceState extends State<LinkOnce> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return SheetFrame(
-      title: widget.title,
-      isHeld: true,
-      acts: [
-        Act(
-          strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close'),
-          kind: ActKind.plain,
-          harms: _warned && !_copied,
-          onPressed: _leave,
-        ),
-      ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.three,
-        children: [
-          // The link is what the sheet is for, so it leads with the act that keeps it.
-          Tile(
-            rank: Rank.lead,
-            child: Builder(
-              builder: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.four,
-                children: [
-                  // An address reads left to right whichever way the page runs.
-                  SelectableText(
-                    widget.link,
-                    textDirection: TextDirection.ltr,
-                    style: context.type.titleMedium,
-                  ),
-                  Semantics(
-                    liveRegion: _copied,
-                    child: Act(
-                      strings(_copied ? 'app.copied' : 'legal.link.copy'),
-                      kind: ActKind.main,
-                      sign: _copied ? Signs.check : Signs.copy,
-                      isWide: true,
-                      onPressed: _copy,
+    // The cross of the head and the way back of the phone ask first as well.
+    return PopScope(
+      canPop: _copied || _warned,
+      onPopInvokedWithResult: (hasLeft, _) {
+        if (!hasLeft) setState(() => _warned = true);
+      },
+      child: SheetFrame(
+        title: widget.title,
+        isHeld: true,
+        acts: [
+          Act(
+            strings(_warned && !_copied ? 'legal.link.closeAnyway' : 'app.close'),
+            kind: ActKind.plain,
+            harms: _warned && !_copied,
+            onPressed: _leave,
+          ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            // The link is what the sheet is for, so it leads with the act that keeps it.
+            Tile(
+              rank: Rank.lead,
+              child: Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.four,
+                  children: [
+                    // An address reads left to right whichever way the page runs.
+                    SelectableText(
+                      widget.link,
+                      textDirection: TextDirection.ltr,
+                      style: context.type.titleMedium,
                     ),
-                  ),
-                ],
+                    Semantics(
+                      liveRegion: _copied,
+                      child: Act(
+                        strings(_copied ? 'app.copied' : 'legal.link.copy'),
+                        kind: ActKind.main,
+                        sign: _copied ? Signs.check : Signs.copy,
+                        isWide: true,
+                        onPressed: _copy,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (_warned && !_copied)
-            Semantics(
-              liveRegion: true,
-              child: NewsMark(strings('legal.link.uncopied'), news: News.watch),
-            ),
-          ?widget.beside,
-          for (final line in widget.lines) ProseText(line, style: context.type.bodyMedium),
-        ],
+            if (_warned && !_copied)
+              Semantics(
+                liveRegion: true,
+                child: NewsMark(strings('legal.link.uncopied'), news: News.watch),
+              ),
+            ?widget.beside,
+            for (final line in widget.lines) ProseText(line, style: context.type.bodyMedium),
+          ],
+        ),
       ),
     );
   }
