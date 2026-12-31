@@ -8,11 +8,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/papers.dart';
 import '../../kit/mark.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/rows.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart' show today;
-import 'compliance_pieces.dart' show StateChip;
 import 'paper_pieces.dart';
 
 /// Who stands behind a record: a person who checked it, a person who only said it, or a model.
@@ -48,10 +47,13 @@ String periodOf(BuildContext context, Json record) {
   };
 }
 
+/// One of them as a row: what it is about, then on one line what is said of it, since when and that somebody checked it. Only
+/// one that nobody checked has a mark, and stands with the act that settles it.
 class DatedRecord extends StatelessWidget {
   const DatedRecord(
     this.record, {
     super.key,
+    required this.name,
     required this.says,
     this.note,
     this.acts = const [],
@@ -59,6 +61,7 @@ class DatedRecord extends StatelessWidget {
   });
 
   final Json record;
+  final String name;
   final String says;
 
   /// What was written beside it, or what a reader has to know about it.
@@ -72,21 +75,17 @@ class DatedRecord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (:words, :signal) = provenanceOf(Strings.of(context), record);
+    final strings = Strings.of(context);
+    final (:quiet, :news) = reliedOn(strings, record);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 3,
-      children: [
-        FigureRow(
-          start: ProseText(says, style: theme.textTheme.bodyLarge),
-          end: StateChip(words, signal),
-        ),
-        for (final line in [periodOf(context, record), note ?? ''])
-          if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
-        if (acts.nonNulls.isNotEmpty) ActRow(acts, done: done),
-      ],
+    return EntryRow(
+      name: name,
+      state: news,
+      about: [
+        together(strings, [says, amidLine(periodOf(context, record)), amidLine(quiet)]),
+        if (note case final note? when note.isNotEmpty) note,
+      ].join('\n'),
+      beneath: acts.nonNulls.isEmpty ? null : ActRow(acts, done: done),
     );
   }
 }

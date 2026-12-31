@@ -40,11 +40,15 @@ class _Register extends StatelessWidget {
     required this.row,
     this.together,
     this.onFirst,
+    this.notes = const [],
   });
 
   /// Told what the first page holds, for what leads the page is drawn of the same rows. Told of nothing where the
   /// list could not be read, which says so itself.
   final void Function(Json answer)? onFirst;
+
+  /// What is to be known of the whole register, in the line over its rows.
+  final List<String> notes;
   final KnowDesk desk;
   final String register;
   final String title;
@@ -97,6 +101,7 @@ class _Register extends StatelessWidget {
           ]),
           ...filters,
         ],
+        notes: (_) => notes,
         // How they are grouped leaves nothing out, and the state it opens on is nobody's choice.
         none: (filters, {required isNarrowed}) => t(
           desk.subject.isNarrowed ||
@@ -172,38 +177,39 @@ class _BrandsScreenState extends State<BrandsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     parts: (context, desk) => [
-      if (_tab == 'offers')
-        // The products are listed, and what they are carried under leads: the brands are asked for as well.
-        AsyncSection<Json>(
-          shape: const LeadShape(),
-          load: () => desk.repository.list('brands', const {'state': _alive}, 1),
-          builder: (context, answer) => ValueListenableBuilder(
+      Sides.led([
+        if (_tab == 'offers')
+          // The products are listed, and what they are carried under leads: the brands are asked for as well.
+          AsyncSection<Json>(
+            shape: const LeadShape(),
+            load: () => desk.repository.list('brands', const {'state': _alive}, 1),
+            builder: (context, answer) => ValueListenableBuilder(
+              valueListenable: _rows,
+              builder: (context, rows, _) =>
+                  _lead(context, desk, rowsOf(answer['data']), rows ?? const []),
+            ),
+          )
+        else
+          ValueListenableBuilder(
             valueListenable: _rows,
-            builder: (context, rows, _) =>
-                _lead(context, desk, rowsOf(answer['data']), rows ?? const []),
+            builder: (context, rows, _) => rows == null
+                ? const LeadShape()
+                : _lead(context, desk, rows.where(_isCarriedOn).toList(), rows),
           ),
-        )
-      else
-        ValueListenableBuilder(
-          valueListenable: _rows,
-          builder: (context, rows, _) => rows == null
-              ? const LeadShape()
-              : _lead(context, desk, rows.where(_isCarriedOn).toList(), rows),
+        Segments<String>(
+          isWide: true,
+          choices: [
+            for (final tab in const ['brands', 'offers'])
+              (tab, desk.strings('strategy.know.brands.tabs.$tab')),
+          ],
+          chosen: _tab,
+          onChoose: (tab) => setState(() {
+            _tab = tab;
+            _rows.value = null;
+          }),
         ),
-      Segments<String>(
-        isWide: true,
-        choices: [
-          for (final tab in const ['brands', 'offers'])
-            (tab, desk.strings('strategy.know.brands.tabs.$tab')),
-        ],
-        chosen: _tab,
-        onChoose: (tab) => setState(() {
-          _tab = tab;
-          _rows.value = null;
-        }),
-      ),
-      if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
-      if (desk.words.mayWrite) const EnteredOnTheWeb(),
+        if (_tab == 'offers') _offers(context, desk) else _brands(context, desk),
+      ]),
     ],
   );
 
@@ -251,6 +257,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       desk: desk,
       register: 'brands',
       said: 'brands',
+      notes: [if (desk.words.mayWrite) desk.strings('strategy.know.phone.onTheWeb')],
       title: t('tabs.brands'),
       start: _startOf('brands'),
       onFirst: _told,
@@ -313,6 +320,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       key: const ValueKey('offers'),
       desk: desk,
       register: 'offers',
+      notes: [if (desk.words.mayWrite) desk.strings('strategy.know.phone.onTheWeb')],
       said: 'offers',
       title: strings('strategy.know.brands.tabs.offers'),
       start: _startOf('offers'),
@@ -363,11 +371,7 @@ class _RecordPage extends StatelessWidget {
     parts: (context, desk) => [
       RecordSection(
         load: () => desk.repository.one(register, id),
-        builder: (context, one) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: parts(context, desk, one),
-        ),
+        builder: (context, one) => Sides.led(parts(context, desk, one)),
       ),
     ],
   );
@@ -494,8 +498,8 @@ class BrandScreen extends StatelessWidget {
             (t('books'), t(one['is_in_the_books'] == true ? 'inBooks' : 'notInBooks')),
             ..._decided(words, one),
           ],
+          foot: words.mayWrite ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWrite) const EnteredOnTheWeb(),
       ];
     },
   );
@@ -638,8 +642,8 @@ class OfferScreen extends StatelessWidget {
             (t('books'), t(one['is_in_the_books'] == true ? 'inBooks' : 'notInBooks')),
             ..._decided(words, one),
           ],
+          foot: words.mayWrite ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWrite) const EnteredOnTheWeb(),
       ];
     },
   );
@@ -680,36 +684,41 @@ class _AssetsScreenState extends State<AssetsScreen> {
       List<(String, String, String?)> options(String list) => words.optionsOf(list);
 
       return [
-        ValueListenableBuilder(
-          valueListenable: _listed,
-          builder: (context, answer, _) =>
-              answer == null ? const LeadShape() : _lead(context, desk, answer),
-        ),
-        _Register(
-          desk: desk,
-          register: 'assets',
-          said: 'assets',
-          title: t('title'),
-          start: widget.at,
-          onFirst: (answer) => mounted ? _listed.value = answer : null,
-          filters: [
-            FormAsk.choice('kind', t('kind'), options('asset_kinds')),
-            FormAsk.choice('role', t('role'), options('asset_roles')),
-            FormAsk.choice('language', t('language'), [
-              for (final MapEntry(:key, :value) in languagesOf(strings).entries) (key, value, null),
-            ]),
-            FormAsk.choice('audience', t('audience'), options('audiences')),
-            // Unasked they stand by what they are.
-            FormAsk.choice('by', t('by'), hint: t('kind'), [
-              for (final by in _groups) (by, t('groups.$by'), null),
-            ]),
-          ],
-          together: (rows, filters, drawn) =>
-              _grouped(context, words, rows, filters['by'] ?? _family, drawn),
-          row: (one) => _row(context, desk, one),
-        ),
-        ListNote(t('noPassword')),
-        if (words.mayWriteAssets) const EnteredOnTheWeb(),
+        Sides.led([
+          ValueListenableBuilder(
+            valueListenable: _listed,
+            builder: (context, answer, _) =>
+                answer == null ? const LeadShape() : _lead(context, desk, answer),
+          ),
+          _Register(
+            desk: desk,
+            register: 'assets',
+            said: 'assets',
+            notes: [
+              t('noPassword'),
+              if (words.mayWriteAssets) strings('strategy.know.phone.onTheWeb'),
+            ],
+            title: t('title'),
+            start: widget.at,
+            onFirst: (answer) => mounted ? _listed.value = answer : null,
+            filters: [
+              FormAsk.choice('kind', t('kind'), options('asset_kinds')),
+              FormAsk.choice('role', t('role'), options('asset_roles')),
+              FormAsk.choice('language', t('language'), [
+                for (final MapEntry(:key, :value) in languagesOf(strings).entries)
+                  (key, value, null),
+              ]),
+              FormAsk.choice('audience', t('audience'), options('audiences')),
+              // Unasked they stand by what they are.
+              FormAsk.choice('by', t('by'), hint: t('kind'), [
+                for (final by in _groups) (by, t('groups.$by'), null),
+              ]),
+            ],
+            together: (rows, filters, drawn) =>
+                _grouped(context, words, rows, filters['by'] ?? _family, drawn),
+            row: (one) => _row(context, desk, one),
+          ),
+        ]),
       ];
     },
   );
@@ -917,8 +926,8 @@ class AssetScreen extends StatelessWidget {
             (t('groups.audience'), words.nameOf('audiences', one['audience'])),
             ..._decided(words, one),
           ],
+          foot: words.mayWriteAssets ? const EnteredOnTheWeb() : null,
         ),
-        if (words.mayWriteAssets) const EnteredOnTheWeb(),
       ];
     },
   );

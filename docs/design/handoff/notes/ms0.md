@@ -223,3 +223,9 @@
 - What only the phone says of the ways of the money stands in `l10n/enterprise/ties_phone.dart`; `ties.dart` is written by `phone_words.mjs` again.
 - `still.mjs` names nothing, or `gone page` alone (the tour's), for FindsScreen, FindScreen, ExclusionsScreen, SourcesScreen, WatchlistsScreen, WatchlistScreen, AssetScreen, AssetsScreen, ReadPageScreen and SiteScreen of the sources. The find of Ovantra (21), the other name (`/strategy/assets?asset=7`), the exclusions, the site 1 and the page 25 were opened by hand for it.
 - Fetched and not worked through: ResearchScreen (85), ResearchRunScreen (108), CoverageScreen (62), KnowledgeScreen (42), VersionScreen of the profile (22), FactScreen (14). `faults.md` of both runs is empty. `clothes.md` names one line in ResearchScreen, the list of years of Flutter's calendar.
+
+**Judged again** (31 December, night)
+
+- `mine.mjs ms0` names nothing. ResearchScreen, ResearchRunScreen, CoverageScreen, KnowledgeScreen, VersionScreen of the profile and FactScreen have their reasons (research 9 and statement 25, by `/strategy/brands/2`, were opened by hand); `still.mjs` names `gone page` alone.
+- For ms2, still of the old layout: IncidentScreen, IncidentsScreen, ExpansionScreen, EntryScreen, MarketScreen, CapitalOptionScreen, PortfolioScreen, ReputationScreen. No reason written for them holds for the pages built anew.
+- `foot of a lead with one line only` under a grip: `minHeight: Space.seven`, or a drawing over it runs into the edge.

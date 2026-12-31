@@ -8387,6 +8387,7 @@ export default {
             packNotHere: 'This subject is not on record',
             pathOf: 'Version {name}',
             path: 'What is left before it applies',
+            wayTaken: 'How it came into force',
             stepsDone: '{n} of {all} steps of the way are done',
             inForceFrom: 'In force from',
             until: 'until {date}',
