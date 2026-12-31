@@ -231,9 +231,9 @@ class _Weighed extends StatelessWidget {
             Expanded(
               child: Text(
                 beside(strings, [
-                  strings('strategy.phone.brief.points'),
+                  strings.plural('strategy.phone.brief.points', points.length),
                   if (more > 0)
-                    strings('strategy.phone.brief.leftOut', {'n': countOf(context, more)}),
+                    strings.plural('strategy.phone.brief.leftOut', more),
                 ]),
                 style: context.type.bodySmall?.copyWith(color: context.shades.text2),
               ),
