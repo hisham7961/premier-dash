@@ -556,7 +556,17 @@ class _OtherLimit extends StatelessWidget {
         spacing: Space.one,
         children: [
           WayToLimit(limit),
-          SmallWords([_shareSaid(strings, limit), if (!isKnown && reason != saidAbove) reason]),
+          // Its share, and beside it what the server concluded, which the share alone does not say.
+          Wrap(
+            spacing: Space.three,
+            children: [
+              if (_shareSaid(strings, limit) case final share?)
+                Text(share, style: context.type.bodySmall),
+              if (limit.state == LimitState.under)
+                Text(strings('legal.threshold.state.under'), style: context.type.bodySmall),
+            ],
+          ),
+          if (!isKnown && reason != saidAbove) SmallWords([reason]),
         ],
       ),
       within: (context) => Column(
