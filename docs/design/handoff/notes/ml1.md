@@ -53,7 +53,7 @@
 - Meant: whose books these are stands in the corner of the lead; the sentence about the report centre and its formats stands once, at the foot of the last list; a report that cannot be run says why under its name.
 - Not seen: a role to which none of them is open, a report that cannot be run (only in the test), a reader.
 
-**Owed first (the lead, 20:36):** one test each that opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses what the release before could press there; not begun. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
+**Paid:** legal_tax_standing_test.dart opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses their acts. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
 
 **Next:** every page of this part stands. The proofs named in the last hand-in are to be read.
 - What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.
