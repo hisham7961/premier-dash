@@ -16,7 +16,7 @@ import '../office/brief_points.dart' show PointLight;
 import '../parts/figures.dart' show daysNamed;
 import '../parts/project.dart';
 import '../parts/said.dart';
-import '../parts/standing_of.dart' show LawCard;
+import '../parts/standing_of.dart' show LawCard, hueOfLaw;
 import '../parts/statement.dart' show EvidenceList;
 import '../plans/plans_drawn.dart' show PlanSpan;
 import 'chance_desk.dart';
@@ -283,13 +283,6 @@ Widget _part(
         ),
       );
 
-HueStep? hueOfLaw(Object? state, Spectrum hues) => switch (state) {
-  'clear' => hues.teal,
-  'blocked' => hues.coral,
-  'partly_known' => hues.amber,
-  _ => null,
-};
-
 /// What it takes to do it, what stands in its way, and when it is stopped.
 class PaperTakes extends StatelessWidget {
   const PaperTakes(this.shown, {super.key, required this.desk, required this.person});
@@ -444,7 +437,11 @@ class PaperTakes extends StatelessWidget {
             spacing: Space.two,
             children: [
               quietly(context, [_t('lawNote')]),
-              LawCard(law, opens: (link) => link == null ? null : desk.tap(context, link)),
+              LawCard(
+                law,
+                isInItsRow: true,
+                opens: (link) => link == null ? null : desk.tap(context, link),
+              ),
             ],
           ),
         ),

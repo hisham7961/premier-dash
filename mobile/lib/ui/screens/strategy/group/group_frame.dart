@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/said.dart' show Blank, Room;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show refusalsOf;
 import '../../legal/compliance_pieces.dart';
@@ -274,13 +275,12 @@ class StandsChip extends StatelessWidget {
   Widget build(BuildContext context) => StateChip(words, signalOf(state));
 }
 
-/// Words where there is nothing to draw.
+/// Words where there is nothing to draw, in one line.
 class NothingYet extends StatelessWidget {
   const NothingYet(this.words, {super.key});
 
   final String words;
 
   @override
-  Widget build(BuildContext context) =>
-      ProseText(words, style: Theme.of(context).textTheme.bodyMedium);
+  Widget build(BuildContext context) => Blank(title: words, room: Room.row);
 }

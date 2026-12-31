@@ -27,7 +27,7 @@
  *                     makes, in `SHOT_DIR/says`, for `compare.mjs`; nothing is judged. With it a width is the
  *                     whole walk's, and `tablet` is one as well
  *   --like=FOLDER     with --says: open the addresses another run took down there as well
- *   --go-on           with --says: leave out what stands in `SHOT_DIR/says` already
+ *   --go-on           with --says: leave out what stands in `SHOT_DIR/says` already, and with --go-on=all what was only looked at as well
  *   --now=TIME        the time it is, for the server and, where the machine has a C compiler, for the app
  *   --again           only the stops that had a fault the last time, read from `faults.json` in SHOT_DIR
  *   --list            say which stops there are, and end
@@ -339,7 +339,7 @@ async function tour() {
     if (SAYS) for (const folder of ['says', 'held']) mkdirSync(join(out, folder), { recursive: true });
     const like = flags.like === 'kept' ? keptBefore('phone') : typeof flags.like === 'string' ? toldIn(flags.like) : [];
     // A page that was only looked at is still to be pressed.
-    const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags.press === 'none' || look === flags.press) : [];
+    const before = SAYS && flags['go-on'] ? toldIn(out).filter(({ look }) => !look || flags['go-on'] === 'all' || flags.press === 'none' || look === flags.press) : [];
     const wordsOf = (language) => join(LOOKS, `words-${language}.json`);
     for (const [language, words] of Object.entries(ownWords)) writeFileSync(wordsOf(language), JSON.stringify([...new Set(Object.values(words))]));
 

@@ -36,7 +36,7 @@ Each writes a script `w-NAME.js` into the scratchpad, which `Workflow` runs: a p
 - **The second writes** the code of its pieces, their `notes/KEY.md`, their lines in `../coverage/`, rows of their own in `../COMPONENTS.md` and `../PHONE.md`, and the table at the end of this page. **It leaves to the first**: `README.md`, `LEAD.md`, `LEFT.md`, `FOR_THE_REPORT.md`, `BRIEF.md`, `set/` (a mend of a tool is told to the first and pushed at once by whoever made it), `whole.py`, runs of the whole pipeline.
 - What a judge names for every page (`everywhere`) goes to the first by message; it goes into the shared part once and not twice.
 - The first tells the second when a test of its pieces fails on GitHub over the joined head, and whoever leads the lane passes it on (`/tmp/premier-v4/tmp/machine/notes/KEY.txt` is told once to whoever works in `wt/KEY`).
-- GitHub's machines are shared as well, some eight at once: four or five pages to a specification, and no proof is asked twice for the same state.
+- GitHub's machines are shared as well, some eight at once: four or five pages of the web or up to ten screens of the app to a specification, and no proof is asked twice for the same state.
 
 ## What holds on both
 
