@@ -9,7 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -145,7 +145,10 @@ class PointOfMinutes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
-        if (words == null) QuietLine(t('wordsGone')) else ProseText(isolated(words)),
+        if (words == null)
+          QuietLine(t('wordsGone'))
+        else
+          ProseText(isolated(words), style: kind == 'said' ? null : context.type.titleMedium),
         if (kind == 'action') ...[
           WhoLine(point['to'], size: 32, onTap: its.tap(Somebody.from(point['to'])?.to)),
           QuietLine(
@@ -199,51 +202,99 @@ class PointOfMinutes extends StatelessWidget {
   }
 }
 
-Widget _row(Widget child) =>
-    Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: child);
+Widget _row(Widget child) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: Space.three),
+  child: child,
+);
 
-/// One part of the minutes under its heading, or a sentence that there is none.
+/// One part of the minutes under its name. On the piece that grips into the table it says what is open now.
 class PointsCard extends StatelessWidget {
   const PointsCard(
     this.points, {
     super.key,
     required this.kind,
     required this.its,
-    required this.empty,
     this.note,
+    this.grip,
+    this.isLeading = false,
+    this.rank = Rank.usual,
   });
 
   final List<Json> points;
   final String kind;
   final InMeeting its;
-  final String empty;
+  final String? note;
+  final Cuts? grip;
+
+  /// It stands directly under the table, on a colour.
+  final bool isLeading;
+  final Rank rank;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _t(Strings.of(context), 'parts.$kind');
+    final rows = [for (final one in points) _row(PointOfMinutes(one, kind: kind, its: its))];
+
+    return isLeading
+        ? OnTheTableEdge(title: title, rank: rank, grip: grip, note: note, children: rows)
+        : RowPanel(title: title, about: note, children: rows);
+  }
+}
+
+/// The piece that grips into the table: lime where its reader is asked, and in the hue of what runs otherwise.
+class OnTheTableEdge extends StatelessWidget {
+  const OnTheTableEdge({
+    super.key,
+    required this.title,
+    required this.children,
+    this.rank = Rank.usual,
+    this.grip,
+    this.note,
+  });
+
+  final String title;
+  final List<Widget> children;
+  final Rank rank;
+  final Cuts? grip;
   final String? note;
 
   @override
-  Widget build(BuildContext context) => RowsCard(
-    title: _t(Strings.of(context), 'parts.$kind'),
-    note: note,
-    empty: empty,
-    rows: [for (final one in points) _row(PointOfMinutes(one, kind: kind, its: its))],
+  Widget build(BuildContext context) => Tile(
+    rank: rank,
+    block: rank == Rank.signal ? null : (hues) => hues.teal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final head = Headline(title);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: head) else head,
+            if (note case final said?) Text(said, style: context.type.bodySmall),
+            ...children,
+          ],
+        );
+      },
+    ),
   );
 }
 
 /// Who said what, with which source, in the order it came: the words of people, and what the AI employees found for
 /// this meeting.
 class RecordCard extends StatelessWidget {
-  const RecordCard(this.its, {super.key, required this.empty});
+  const RecordCard(this.its, {super.key});
 
   final InMeeting its;
-  final String empty;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return RowsCard(
+    return RowPanel(
       title: _t(strings, 'parts.record'),
-      empty: empty,
-      rows: [
+      children: [
         for (final (:kind, :at, :one) in recordOf(its.minutes))
           _row(
             Column(
@@ -297,52 +348,57 @@ class WhoTookPart extends StatelessWidget {
     ];
   }
 
+  /// What can be told of one of them that the table does not show already.
+  static bool _saysMore(Json one) =>
+      rowsOf(one['stays']).isNotEmpty ||
+      one['keeps_words'] is bool ||
+      one['asked_for'] != null ||
+      one['order'] != null ||
+      one['why_not'] != null;
+
+  static bool isFor(InMeeting its) =>
+      [...rowsOf(its.minutes['people']), ...rowsOf(its.minutes['employees'])].any(_saysMore);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key) => _t(strings, key);
-    final (people, employees) = (rowsOf(its.minutes['people']), rowsOf(its.minutes['employees']));
     Widget who(Json one, List<Widget> beneath) => _row(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          WhoLine(one['who'], size: 36, onTap: its.tap(Somebody.from(one['who'])?.to)),
-          StateMark(StateOf.attendance, one['did'], why: sentence(one['why_not'])),
-          ...beneath,
-        ],
+      WhoLine(
+        one['who'],
+        size: 36,
+        onTap: its.tap(Somebody.from(one['who'])?.to),
+        beneath: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            if (one['why_not'] != null)
+              StateMark(StateOf.attendance, one['did'], why: sentence(one['why_not'])),
+            ...beneath,
+          ],
+        ),
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: t('parts.who'),
+      about: t('whoNote'),
       children: [
-        RowsCard(
-          title: t('parts.who'),
-          note: t('whoNote'),
-          empty: strings('workforce.parts.nobody'),
-          rows: [
-            for (final one in people)
-              who(one, [
-                for (final stay in _hours(context, one)) QuietLine(stay),
-                if (one['keeps_words'] is bool)
-                  QuietLine(t(one['keeps_words'] == true ? 'agreed' : 'agreedNot')),
-              ]),
-          ],
-        ),
-        if (employees.isNotEmpty)
-          RowsCard(
-            title: t('employees'),
-            rows: [
-              for (final one in employees)
-                who(one, [
-                  if (one['asked_for'] case final String asked) QuietLine(isolated(asked)),
-                  if (its.tap(mapOf(one['order'])['to'] as String?) case final open?)
-                    LinkLine(talkSay(strings, 'came.openWork'), open),
-                ]),
-            ],
-          ),
+        for (final one in rowsOf(its.minutes['people']).where(_saysMore))
+          who(one, [
+            for (final stay in _hours(context, one)) QuietLine(stay),
+            if (one['keeps_words'] is bool)
+              QuietLine(t(one['keeps_words'] == true ? 'agreed' : 'agreedNot')),
+          ]),
+        for (final one in rowsOf(its.minutes['employees']).where(_saysMore))
+          who(one, [
+            if (one['asked_for'] case final String asked) QuietLine(isolated(asked)),
+            if (its.tap(mapOf(one['order'])['to'] as String?) case final open?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LinkLine(talkSay(strings, 'came.openWork'), open),
+              ),
+          ]),
       ],
     );
   }

@@ -35,4 +35,11 @@ ProductMakersScreen (`product_makers_screen.dart`), ProductReportsScreen and Pro
 - Look: `/legal/cross-border?entity=1` (3 has no books), `/legal/cross-border/documents/1095`, `/1152` (an end is missing), `/1142` (nobody described it), `/legal/cross-border/classes/6`, each with `?entity=1`.
 - Not seen: a suggestion of a model and earlier descriptions (tests hold the first), a reader without rights (test), a period with no document abroad, many parcels (a test draws 60).
 
-**Next: ExpansionScreen, ExpansionStudyScreen, ExpansionSubjectScreen**, untouched. The web leads the list with `StudyPlaces` (a column for each place over all studies) and `PlaceWanted`, a study with `PlacesBoard` and `FirstToFind`; see "Expansion" in `dl4.md`. `/legal/expansion/1` (an older version), `/2`.
+**ExpansionScreen and ExpansionStudyScreen stand (31 December, night).** `expansion_places.dart` holds `PlacesAsked` (a line for each place, a block for each study; it narrows the list), `PlaceBlock` (whole reviewed, hatched not) and `PlacesOf` (the places of one study in its row). `expansion_board.dart` holds `PlacesBoard`: a column a place, how much is known of it, and the subjects that come to a yes or a no; under 92 points a column the fields go two on a line and each says whose it is.
+- A study asks for the comparison and the advice together (`_ask`), so that the first remark can grip into the lead; where the advice alone fails, `WhatFollows` asks again by itself at its place. `led` names the place whose first remark leads, so it is not said twice.
+- `answerIn` and `subjectsIn` in `expansion_words.dart` are for the subject's page as well.
+- Meant to be gone by its name: the heading `What can be compared` (its sentence stands under the drawing), the paragraph over the list, `Record what was found about Kuwait` where Kuwait leads (`Record what was found` on lime, with the place filled in). Their reasons are to be written once the proof has answered.
+- Not seen: the first day (`Blank`), a reader without rights (tests hold it), a study of five places or more, advice that fails beside a comparison that comes.
+- Weak: the taxes of a study are still a long list of rates under the drawing; a group of one subject carries its name twice (`Risks`).
+
+**Next: ExpansionSubjectScreen**, untouched: it still stands on `RecordHead`, `ChoiceMenu` and `Panel`. Opened from a field or a row of `/legal/expansion/2?entity=1` (TAP='الملكية الأجنبية'). `RiskMarks` is seen only in it. Lead with the answer of each place in its colour, then what each rests on.

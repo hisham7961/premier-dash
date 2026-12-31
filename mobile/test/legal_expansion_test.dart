@@ -572,12 +572,14 @@ void main() {
       page.reads([
         'Where to open next',
         'A company not yet formed',
-        'Kuwait, Dubai and Oman',
+        'Kuwait',
+        'Dubai',
+        'Oman',
         'one has no reviewed rules',
-        'Version 2',
       ]),
       isTrue,
     );
+    expect(page.says('Version 2'), isTrue);
     expect(
       page.reads([
         'The Levant company',
@@ -587,15 +589,28 @@ void main() {
       ]),
       isTrue,
     );
+    // What can be compared at all leads, and the place both of them wait for stands beside it.
+    expect(page.reads(['Places compared', '2 of 3', 'places with reviewed rules']), isTrue);
+    expect(
+      page.reads([
+        'No reviewed rules yet',
+        'Oman',
+        '2 studies wait for them: Where to open next and The Levant company',
+        'Open the place',
+      ]),
+      isTrue,
+    );
   });
 
   testWidgets('a place chosen in the list stays chosen in the study, and is let go in either', (
     tester,
   ) async {
     final page = await _list(tester);
+    // Once as a study of its own, and once among those that wait for Oman.
+    expect(page.times('The Levant company'), 2);
     await page.tap('Every place');
     await page.tap('Dubai (United Arab Emirates)');
-    expect(page.says('The Levant company'), isFalse);
+    expect(page.times('The Levant company'), 1);
 
     await page.tap('Where to open next');
     expect(page.says('In a free zone'), isTrue);
@@ -603,9 +618,31 @@ void main() {
     // One place's answer is set against nobody's.
     expect(page.says('These hold under different conditions.'), isFalse);
 
-    await page.tap('Dubai');
+    await page.tap('Dubai', first: true);
     await page.tap('Every place');
     expect(page.says('On the mainland'), isTrue);
+  });
+
+  testWidgets('a line of the drawing narrows the studies, and lets go of them again', (
+    tester,
+  ) async {
+    final page = await _list(tester);
+    final line = find.bySemanticsLabel('Dubai: 1 study, Reviewed rules on file');
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 1);
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 2);
+  });
+
+  testWidgets('who may not review a place is not sent to it from here', (tester) async {
+    final page = await _list(tester, permissions: const ['legal.view']);
+
+    expect(page.says('No reviewed rules yet'), isTrue);
+    expect(page.says('Open the place'), isFalse);
   });
 
   testWidgets('a new study is sent as the question it asks and nothing else, and then opened', (
@@ -661,7 +698,11 @@ void main() {
         'turnover_band': {'low': '120000', 'high': '300000'},
       },
     });
-    expect(page.says('What can be compared'), isTrue, reason: 'the new study is not opened');
+    expect(
+      page.says('Reviewed rules are on file for 2 places of 3'),
+      isTrue,
+      reason: 'the new study is not opened',
+    );
   });
 
   testWidgets('a form whose choices cannot be fetched says so and does not stay silent', (
@@ -724,9 +765,11 @@ void main() {
 
     expect(page.lines.indexOf('Foreign ownership'), lessThan(page.lines.indexOf('Formation cost')));
     expect(
-      page.reads(['Foreign ownership', 'Kuwait', 'Above the limit', 'Dubai', 'Not known']),
+      page.reads(['Kuwait', 'Dubai', 'Answered']),
       isTrue,
+      reason: 'the places stand over their answers',
     );
+    expect(page.reads(['Foreign ownership', 'Above the limit', 'Not known']), isTrue);
     expect(page.says('This is not advice and guarantees nothing.'), isTrue);
     expect(
       page.lines.where((line) => RegExp('cheap|better place|recommend').hasMatch(line)),
@@ -890,12 +933,19 @@ void main() {
 
     expect(
       page.reads([
-        'What to find out or do next',
-        'Each of these follows from what is on file about the place.',
+        'What to find out first',
         'Kuwait',
         'The owners want to hold 100%, and what is on file for Kuwait stops at 49%.',
         'What this rests on',
-        'Record what was found about Kuwait',
+        'Record what was found',
+      ]),
+      isTrue,
+    );
+    expect(page.times('The owners want to hold 100%'), 1);
+    expect(
+      page.reads([
+        'What to find out or do next',
+        'Each of these follows from what is on file about the place.',
         // Nothing left open is not a place approved of.
         'Dubai',
         'That does not mean the company would be allowed or safe there.',
