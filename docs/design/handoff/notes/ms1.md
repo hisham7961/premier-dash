@@ -50,7 +50,7 @@
 - What a page asks besides its record goes through `AskedBeside` (`parts/asked_beside.dart`): its place is kept while it comes, says so with "again" where it failed, and is not there where it is closed.
 - Two answers that wait to be settled are said on the closed line of "Who they are to us".
 
-**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile.
+**Handed over:** the words of 52973775811, 52969433156 and 52975833770 are worked through; the reasons are in `docs/design/coverage/known/strategy.ms1.json`. 52985620181 runs, nobody has read its words yet: AssetsScreen, AssetScreen, SiteScreen of the sources, ReadPageScreen, KnowPage, KnowledgeScreen, FactScreen, VersionScreen of the profile. KEPT, not asked for yet: strategy/fetch/SourcesScreen, ExclusionsScreen.
 
 **Not yet:** every page of the piece is built; the words of the proofs that run are to be worked through. The sheet of the reason (`askWhy`) does not name under its title what is refused; `FactsCard` and `ChangeHistory` stand as they were. The rows of what was seen (`_Sightings`) and of our answers (`_AnswerList`) are still `RowTile`; `EffectFigures` still swipes its cases (`CompareCards`).
 
