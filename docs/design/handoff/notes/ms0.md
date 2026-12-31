@@ -199,3 +199,12 @@
 - Want a judge: `PaperWays`, `PaperBehind`, `ProjectLevers`, `Swing`.
 - "يخص بائعا" wants its tanwin in `backend/lang/ar/strategy_know.php` (two places); it is PHP and was left.
 - An amount in a sentence may leave its currency to the next line (the budget in a row of PlansScreen at 390 in Arabic): the space inside the amount is an ordinary one. It would be settled in the kit, for every page.
+
+**The piece closed** (31 December, night)
+
+- Read and explained: 52839894303, 52987603760 (PlansScreen, ResearchScreen), 52995768633, 52991404513 (but for ReputationScreen, of ms2), 52997768126. For the pages of ms0 `still.mjs` names `gone page` alone. 52997251032 was still running.
+- `gone page` (AnalysisScreen, EntryScreen, FindScreen, PlanScreen) is the tour's: `_tell` in `live_says.dart` writes a page without an address only as `led` where its mark was set already, though `tellTheRest` had just found it unset. The windows it falls on change from run to run (EntryScreen and FindScreen: large and tablet in one, tablet and English in the next). Both were drawn by hand at 1024, FindScreen with letters at 1.5, EntryScreen in English: they open whole.
+- SessionScreen, large letters: every option with a calculation has its own fold (`board/session_parts.dart`); on a page longer than one look the tour opens the folds a few at a time and notes a like line once.
+- `clothes.md`, "a line between one row and the next": the list of years in Flutter's own calendar (`showDatePicker` in `kit/sheet.dart`) has a `Divider` over and under it. It falls on every page with a day to pick, and only where the tour opened the years.
+- PlansScreen: the 150 figures of "Draft from a question" are all in the list, laid beside the 150 of before.
+- ReputationScreen, IncidentScreen, EntryScreen and ExpansionScreen are still of the old layout: ms2 and whoever has the guardians.
