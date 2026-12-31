@@ -554,7 +554,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:PortalPartScreen.strings` | tabs | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:LetterPart.ActRow` | gone | screens/legal/letter_parts.dart |  |
 
-## Strategy (120 lines, 95 surfaces within them)
+## Strategy (120 lines, 94 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -607,10 +607,9 @@ Counts of everything are in `web.md`.
 | ····· | `phone:strategy/know/VersionScreen` | screen | screens/strategy/know/knowledge_screen.dart |  |
 | r···j | `phone:strategy/know/OnboardingScreen` | screen | screens/strategy/know/onboarding_screen.dart | empty, sending, refused, waiting |
 | | `phonesheet:strategy.know.onboarding.purposeHint` | sheet | in it | |
-| | `phonepart:IsItSo` | part | in it | |
-| ····· | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty |
-| ····· | `phone:BrandScreen` | screen | screens/strategy/know/registers_screens.dart | empty |
-| ····· | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | empty |
+| r···· | `phone:strategy/know/BrandsScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
+| r···· | `phone:BrandScreen` | screen | screens/strategy/know/registers_screens.dart | empty, waiting |
+| r···· | `phone:OfferScreen` | screen | screens/strategy/know/registers_screens.dart | waiting |
 | ····· | `phone:AssetsScreen` | screen | screens/strategy/know/registers_screens.dart |  |
 | ····· | `phone:AssetScreen` | screen | screens/strategy/know/registers_screens.dart |  |
 | ····· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
