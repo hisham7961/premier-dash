@@ -16,6 +16,7 @@
 ///     no due date to schedule it on, and the screen says where dated cash lives instead.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
@@ -48,12 +49,14 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   LeverCatalogue? _catalogue;
   Object? _catalogueFailure;
 
-  /// Where the reader has put the levers: lever → change in per cent. One at nought is not in it.
-  final Map<String, int> _moved = {};
+  /// What the scenario assumes: lever → change in per cent. One held at nought is an assumption like any other, and
+  /// is sent; one that is not in here is not.
+  final Map<String, int> _assumed = {};
 
   WhatIfResult? _result;
   bool _running = false;
   String? _failure;
+  final _answer = GlobalKey();
 
   @override
   void initState() {
@@ -74,8 +77,8 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   int _listed = 0;
   Set<int> _companies = const {};
 
-  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes, and the
-  /// levers ask again from where they stand. What may be assumed is each company's own.
+  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes. The
+  /// levers stay where they stand, and nothing is asked until the reader asks. What may be assumed is each company's own.
   void _onFilters() {
     if (!mounted) return;
     final others = !setEquals(_companies, widget.filters.companyIds);
@@ -87,7 +90,7 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
         _catalogueFailure = null;
       }
     });
-    others ? _loadLevers() : _run();
+    if (others) _loadLevers();
   }
 
   /// The simulation on the screen, and one still on its way.
@@ -103,27 +106,32 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     try {
       final catalogue = await widget.auth.planning.levers(widget.filters.analyticsQuery);
       if (!mounted || asked != _listed) return;
-      setState(() => _catalogue = catalogue);
       final own = {for (final lever in catalogue.modelled) lever.id};
-      _moved.removeWhere((lever, _) => !own.contains(lever));
-      _run();
+      setState(() {
+        _catalogue = catalogue;
+        _assumed.removeWhere((lever, _) => !own.contains(lever));
+      });
     } catch (cause) {
       if (!mounted || asked != _listed) return;
       setState(() => _catalogueFailure = cause);
     }
   }
 
-  void _move(String lever, int percent) {
-    setState(() => percent == 0 ? _moved.remove(lever) : _moved[lever] = percent);
-    _run();
-  }
+  /// Puts a lever where it is to stand, or with null takes it out of the scenario. An answer to other levers goes.
+  void _assume(String lever, int? percent) => setState(() {
+    percent == null ? _assumed.remove(lever) : _assumed[lever] = percent;
+    _letGo();
+  });
 
   /// The volume assumption §36 insists on beside a price, at nought, where the reader said nothing of it.
   String? get _addedForYou =>
-      (_catalogue?.needsVolume(_moved.keys) ?? false) ? 'sales_volume' : null;
+      (_catalogue?.needsVolume(_assumed.keys) ?? false) ? 'sales_volume' : null;
+
+  /// All that is sent: what the reader assumes, and what was added beside it.
+  Map<String, int> get _whole => {..._assumed, ?_addedForYou: 0};
 
   Future<void> _run() async {
-    if (_moved.isEmpty) return setState(_letGo);
+    if (_assumed.isEmpty) return;
 
     final asked = ++_simulated;
     setState(() {
@@ -135,9 +143,8 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     WhatIfResult? result;
     try {
       result = await widget.auth.planning.simulate(widget.filters.analyticsQuery, [
-        for (final entry in _moved.entries)
+        for (final entry in _whole.entries)
           {'lever': entry.key, 'change_percent': '${entry.value}'},
-        if (_addedForYou case final String added) {'lever': added, 'change_percent': '0'},
       ]);
     } on ApiException catch (cause) {
       failure = cause.message;
@@ -151,6 +158,16 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
       _failure = failure;
       _running = false;
     });
+    // It was asked from anywhere among the levers, and the answer stands over them.
+    if (_answer.currentContext case final answer? when answer.mounted) {
+      unawaited(
+        Scrollable.ensureVisible(
+          answer,
+          duration: MediaQuery.disableAnimationsOf(answer) ? Duration.zero : Time.base,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ),
+      );
+    }
   }
 
   @override
@@ -185,16 +202,28 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     final result = _result;
 
     Widget answer(Cuts? grip) =>
-        _Answer(result: result, isRunning: _running, failure: _failure, onAgain: _run, grip: grip);
+        _Answer(
+          key: _answer,
+          result: result,
+          asks: [
+            for (final lever in catalogue.modelled)
+              if (_whole[lever.id] case final int percent)
+                '${lever.labelText(arabic)} ${percentSaid(percent)}',
+          ],
+          isRunning: _running,
+          failure: _failure,
+          onAgain: _run,
+          grip: grip,
+        );
     Widget levers(Cuts? grip) => LeverPanel(
       catalogue: catalogue,
-      moved: _moved,
+      assumed: _assumed,
       addedForYou: _addedForYou,
-      onMove: _move,
-      onReset: _moved.isEmpty
+      onAssume: _assume,
+      onReset: _assumed.isEmpty
           ? null
           : () => setState(() {
-              _moved.clear();
+              _assumed.clear();
               _letGo();
             }),
       grip: grip,
@@ -202,6 +231,16 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
 
     return PageBody(
       hasSides: true,
+      // Asked under the thumb wherever the levers were read to, and asked again as often as it is pressed.
+      doings: [
+        Doing(
+          strings(_running ? 'whatIf.running' : 'whatIf.run'),
+          Signs.flask,
+          _assumed.isEmpty || _running ? null : _run,
+          isUnderWay: _running,
+        ),
+      ],
+      isMain: true,
       pieces: [
         Sides([
           if (Gripping.isFor(context))
@@ -285,10 +324,13 @@ String? _leading(WhatIfResult result) => [
   'revenue',
 ].where((line) => result.scenario[line]?.isAvailable ?? false).firstOrNull;
 
-/// The profit as it would be, over what it was: or, before anything was moved, what moving does.
+/// The profit as it would be, over what it was. Before it was asked, what will be; and before anything was chosen, what the
+/// levers do.
 class _Answer extends StatelessWidget {
   const _Answer({
+    super.key,
     required this.result,
+    required this.asks,
     required this.isRunning,
     required this.failure,
     required this.onAgain,
@@ -296,6 +338,9 @@ class _Answer extends StatelessWidget {
   });
 
   final WhatIfResult? result;
+
+  /// Each lever of the scenario with where it stands, as it will be asked.
+  final List<String> asks;
   final bool isRunning;
   final String? failure;
   final VoidCallback onAgain;
@@ -337,12 +382,15 @@ class _Answer extends StatelessWidget {
     final line = result == null ? null : _leading(result);
     if (result == null || line == null) {
       return [
-        Headline(strings('whatIf.resultTitle')),
-        const SizedBox(height: Space.three),
-        Text(
-          strings(isRunning ? 'whatIf.running' : 'whatIf.subtitle'),
-          style: context.type.titleLarge,
+        Headline(
+          strings(asks.isEmpty ? 'whatIf.resultTitle' : 'whatIf.title'),
+          about: isRunning ? strings('whatIf.running') : null,
         ),
+        const SizedBox(height: Space.three),
+        if (asks.isEmpty)
+          Text(strings('whatIf.subtitle'), style: context.type.titleLarge)
+        else
+          for (final one in asks) Text(one, style: context.type.titleLarge),
       ];
     }
 

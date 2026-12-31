@@ -477,10 +477,9 @@ void main() {
       Iterable<Map<String, String>> batches() => client.calls
           .where((call) => call.$2.path.endsWith('/inventory/lots'))
           .map((call) => call.$2.queryParameters);
-      expect(
-        batches().every((asked) => asked['expired_only'] == '1' && asked['per_page'] == '1'),
-        isTrue,
-      );
+      expect(batches(), hasLength(1));
+      expect(batches().single['expired_only'], '1');
+      expect(batches().single['per_page'], '1');
 
       await _chooseBatches(tester);
 
