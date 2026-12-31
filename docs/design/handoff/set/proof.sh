@@ -3,7 +3,7 @@
 # held against the release before. Nothing of it runs here, so go on with the next page meanwhile.
 #   proof.sh KEY 'PAGES'      takes the design branch into wt/KEY, joins wt/KEY into the design branch, pushes, dispatches; prints RUN
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
-#                             Where all of them are of the app, each is pressed through in the first window alone: what is lost is known within a quarter of an hour. With WINDOWS=all before
+#                             Where all of them are of the app, each is pressed through in the first window alone: what is lost is known within a quarter of an hour (told.sh RUN, then still.mjs, writes.mjs, left.py with --words). With WINDOWS=all before
 #                             it every window, state and reader is opened, as for pages of the web: once for a piece, when it is done.
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof

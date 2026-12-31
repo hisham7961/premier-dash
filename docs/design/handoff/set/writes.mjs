@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// writes.mjs [CENTER [PAGES]] [--phone] [--now=FOLDER] : every save that a press sent in the release before and that no press sends in any walk fetched here (told.sh), numbers left out:
+// writes.mjs [CENTER [PAGES]] [--phone] [--words] [--now=FOLDER] : every save that a press sent in the release before and that no press sends in any walk fetched here (told.sh), numbers left out:
 // a button that does nothing, a form that cannot be sent, or a press the walk did not come to. Each is pressed by hand or held by a test before a page is passed: a reason is not enough.
 // --now names the `says` of a walk made on this machine, which is asked as well.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const flags = process.argv.slice(2).filter((one) => one.startsWith('--')), [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--'));
-const A = process.env.AWAY ?? '/tmp/premier-v4/tmp/design/away', phone = flags.includes('--phone') ? '-phone' : '', wanted = new RegExp(pattern);
+const A = process.env.AWAY ?? `/tmp/premier-v4/tmp/design/${flags.includes('--words') ? 'words' : 'away'}`, phone = flags.includes('--phone') ? '-phone' : '', wanted = new RegExp(pattern);
 const more = flags.find((one) => one.startsWith('--now='))?.slice(6);
 const bare = (text) => String(text ?? '').replace(/[\u2066-\u2069\u200e\u200f\u202a-\u202e]/g, '');
 const kindOf = ({ method, to }) => `${method} ${to.split('?')[0].replace(/\/\d+(?=\/|$)/g, '/#')}`;
