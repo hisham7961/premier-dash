@@ -424,7 +424,8 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel('What you have'));
       await tester.pumpAndSettle();
-      expect(find.text('Shelves are counted.'), findsOneWidget, reason: 'the first step is open');
+      expect(screen.says('Step 1 of 2'), isTrue, reason: 'the first step is open');
+      expect(find.text('Shelves are counted.'), findsWidgets, reason: 'and holds what was typed');
     });
 
     testWidgets('is sent as a file with what was said of it', (tester) async {
