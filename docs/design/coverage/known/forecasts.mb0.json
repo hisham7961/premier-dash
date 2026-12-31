@@ -49,6 +49,57 @@
       "page": "^screens/BudgetsScreen$",
       "what": "^30 \"آخر يوماً\"$",
       "why": "With large letters the days on show are a sign of a calendar in the head that is heard with its words, for the name of the page needs the room; pressed it opens the same choice."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"(الكل|نفد 0|حرج 0|معرّض للنفاد 0|كافٍ 0)\" \\(button\\)$|^GET /analytics/reorder\\?companies\\[\\]=1&range=last_30_days&risk=out_of_stock&tax=excluding, by a press$|^تعذّر تقييمه #$",
+      "why": "Where no product at all is suggested every band would be nought and narrow nothing: the page says so in one sentence and offers no band. As soon as one product is counted all six stand on the black piece, worst first, each with its count and the same question behind it."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^0 \"(نفد|حرج|معرّض للنفاد|كافٍ|تعذّر تقييمه|القابل للتنفيذ)\" stands under another name: \"(تستحق الطلب الآن|المنتجات المفحوصة)\"$|^القابل للتنفيذ: #$",
+      "why": "How many are worth ordering is the figure that leads, named worth ordering now; the noughts of the bands are not repeated over an empty list, where the sentence says that nothing has to be ordered."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"ما لا تفعله هذه القائمة كيف تُحتسب هذه الأرقام؟ .*\" is \"كيف تُحتسب هذه الأرقام؟\" now$",
+      "why": "The line that opens is named by its question; that nothing is written to Odoo and no order is made is the first thing read in it."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^-?(0|2|5|10|20)% \"(نسبة التغيير|أُضيف تلقائياً)\"$|^\"-?(0|2|5|10|20)%\" \\(button\\)$|^نسبة التغيير$",
+      "after": "سعر البيع",
+      "why": "The nine steps of a lever were nine chips. They are nine places on one line that the finger moves along, with less and more at its ends, and the percentage chosen stands beside the name of the lever."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^405 \"HTTP\"$|^HTTP #$",
+      "why": "The number of the protocol under a refused run is not for the reader; the page says in words that the scenario could not be run."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"الشركة شركة .* الربح والهوامش من الدفاتر\" is \"الشركة: .*\" now, without \"الربح والهوامش من الدفاتر\"$",
+      "why": "It was the heading over the levers. They have a piece of their own now, named Levers, under the black one that says the effect is on the last closed period."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^the link to /QuestionScreen was called \"ماذا تجلب ميزانية إعلان أخرى؟ .*|^\"(ماذا تجلب ميزانية إعلان أخرى|ماذا يبقى مع سعر أو تكلفة أو تخفيض آخر|هل يكفي النقد إن تأخر التحصيل أو تقدّم الدفع|أي مورد وكمية وطريقة شحن تُبقي أكثر)؟ .*\" is \".*؟\" now$",
+      "why": "Each question is a row by its own words; what it works with is read at the head of the page it opens, and no longer under all of them at once."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"(ماذا يبقى من الاشتراكات مع سعر|كم شخصاً يحتاج العمل|ما أثر ذلك على المجموعة كلها)[^\"]*؟ [^\"]*\" is \"[^\"]*؟\" now$|^GET /enterprise/views/what-if/models/supply\\?companies=1&range=last_30_days, by a press$",
+      "why": "Each question is a row by its own words, and what it works with is read at the head of the page it opens; the row about supply opens its page with the same address as the others."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"المحاكاة\" is \"المحاكاة لمعرفة ما تطلبه قواعد الضرائب والشركات من القرار أيضاً:\" now$",
+      "why": "The way to the simulations of the law is heard with what they are for, the sentence that stands on the row."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^POST /analytics/what-if sends \\{\"assumptions\":\\[\\{\"change_percent\":\"0\",\"lever\":\"selling_price\"\\},\\{\"change_percent\":\"0\",\"lever\":\"sales_volume\"\\}\\]",
+      "why": "The same request with another step of the lever: the first of the nine chips was minus twenty, the lever on its line begins at nought and goes a step with each press of less or more."
     }
   ]
 }

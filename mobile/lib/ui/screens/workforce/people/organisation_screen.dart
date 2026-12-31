@@ -405,6 +405,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
             ],
       people: rowsOf(told['people']),
       now: now,
+      office: mapOrNull(told['now']),
       canSeek: told['canSeek'] == true,
       isLed: leader != null,
       isClosed: one['closed_at'] != null,
@@ -454,6 +455,7 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
     required List<Json>? employees,
     required List<Json> people,
     required Map<Object?, Json> now,
+    required Json? office,
     required bool canSeek,
     required bool isLed,
     required bool isClosed,
@@ -494,7 +496,13 @@ class _DepartmentScreenState extends State<DepartmentScreen> {
       spacing: Space.two,
       children: [
         if (employees == null)
-          EmployeesList(subject, auth: widget.auth, filters: widget.filters, department: widget.id),
+          EmployeesList(
+            subject,
+            auth: widget.auth,
+            filters: widget.filters,
+            department: widget.id,
+            office: () async => office,
+          ),
         if (employees?.isEmpty == true && people.isEmpty && !isLed && !isClosed)
           RowPanel(
             children: [

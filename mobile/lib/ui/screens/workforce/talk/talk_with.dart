@@ -12,8 +12,8 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' hide openPage;
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../assistant_screen.dart' show ConversationAbout, ConversationScreen;
 import '../../legal/act_sheet.dart';
@@ -198,44 +198,49 @@ class _TalkState extends State<_Talk> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              if (!_mayAsk)
-                QuietLine(_t(strings, 'notPermitted'))
-              else ...[
-                ProseText(_t(strings, _isMine ? 'beginMine' : 'begin', {'name': name})),
-                if (_isOutOfRecords)
-                  NoteBox(
-                    lines: [
-                      talkPhone(strings, 'records', {'name': name}),
+        // What they say leads, and each question under it begins the talk by itself.
+        Tile(
+          rank: _mayAsk ? Rank.signal : Rank.usual,
+          child: _mayAsk
+              ? Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.four,
+                    children: [
+                      MediaQuery.withClampedTextScaling(
+                        maxScaleFactor: 1.25,
+                        child: ProseText(
+                          _t(strings, _isMine ? 'beginMine' : 'begin', {'name': name}),
+                          style: FigureSize.row.words(context),
+                        ),
+                      ),
+                      if (_isOutOfRecords)
+                        ProseText(
+                          talkPhone(strings, 'records', {'name': name}),
+                          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                        ),
+                      Text(talkPhone(strings, 'begin'), style: context.type.titleSmall),
+                      Wrap(
+                        spacing: Space.two,
+                        runSpacing: Space.two,
+                        children: [
+                          for (final key in asks)
+                            Act(
+                              _t(strings, 'ask.$key'),
+                              onPressed: () => _go(first: _t(strings, 'ask.$key')),
+                            ),
+                        ],
+                      ),
+                      Act(
+                        talkPhone(strings, 'speak', {'name': name}),
+                        kind: ActKind.main,
+                        isWide: true,
+                        onPressed: _go,
+                      ),
                     ],
                   ),
-                FilledButton(
-                  onPressed: _go,
-                  child: Text(
-                    talkPhone(strings, 'speak', {'name': name}),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                QuietLine(talkPhone(strings, 'begin')),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final key in asks)
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                        onPressed: () => _go(first: _t(strings, 'ask.$key')),
-                        child: Text(_t(strings, 'ask.$key')),
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+                )
+              : QuietLine(_t(strings, 'notPermitted')),
         ),
         if (_mayAsk)
           EarlierTalks(
@@ -287,7 +292,7 @@ class _TalkState extends State<_Talk> {
             rows: [for (final one in rowsOf(place[part])) work(part, one)],
           ),
       if (cost != null)
-        SectionCard(
+        Tile(
           title: _t(strings, 'parts.cost'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
