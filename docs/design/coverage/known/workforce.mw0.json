@@ -1,0 +1,19 @@
+{
+  "reasons": [
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^(السؤال \\d+ من \\d+|Question \\d+ of \\d+)$",
+      "why": "Giving work was three or four questions after one another and is one page now, on which all of them stand together: there is no question to count."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\\S* ?\"?(متابعة|Continue|رجوع|Back)\"?$",
+      "why": "The steps are gone with their two buttons: the sentence, who does it, the day and the priority stand on one page, and the one button left gives the work."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^(العمل الذي تسنده|What you are giving)$",
+      "why": "The look back before sending was a card that said the page again; whose the work becomes, by when and how pressing stands in one line over the button that gives it."
+    }
+  ]
+}
