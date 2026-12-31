@@ -68,5 +68,9 @@ const facts = computed(() => [
 .more dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding-block: var(--space-3) var(--space-1); }
 .more dt { color: var(--text-3); }
 .more dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
-@media (max-width: 640px) { .amount { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); } }
+@media (max-width: 640px) {
+    .amount { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); }
+    /* A name is as high as the word that opens the line stands from it. */
+    .call :deep(a) { padding-block: var(--space-1); }
+}
 </style>

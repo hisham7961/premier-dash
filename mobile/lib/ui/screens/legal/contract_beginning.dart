@@ -39,7 +39,8 @@ Widget templateSheet(Strings strings, Desk desk) => ReadySheet<Json>(
 
 /// Answers with the draft as it stands once it was begun, or with a template where there was none to
 /// begin from. [record] is the contract's number in the register, [template] that of one in use.
-Widget draftSheet(Strings strings, Desk desk, {int? record, int? template}) =>
+/// [about] names the contract it is begun from.
+Widget draftSheet(Strings strings, Desk desk, {int? record, int? template, String? about}) =>
     ReadySheet<(Json, Json)>(
       load: () => bothOf(
         desk.papers.contractWords(),
@@ -58,7 +59,15 @@ Widget draftSheet(Strings strings, Desk desk, {int? record, int? template}) =>
 
         return rowsOf(begin['templates']).isEmpty
             ? _forTemplate(strings, desk, words, strings('legal.contractText.begin.templateFirst'))
-            : _forDraft(strings, desk, words, begin, record: record, template: template);
+            : _forDraft(
+                strings,
+                desk,
+                words,
+                begin,
+                record: record,
+                template: template,
+                about: about,
+              );
       },
     );
 
@@ -109,6 +118,7 @@ Widget _forDraft(
   Json begin, {
   required int? record,
   required int? template,
+  String? about,
 }) {
   String w(String key) => strings('legal.contractText.begin.$key');
 
@@ -136,6 +146,7 @@ Widget _forDraft(
   );
 
   return AskSheet(
+    about: about,
     title: w('draft'),
     action: w('draftDo'),
     body: w('draftBody'),
