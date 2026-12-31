@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 326 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 326 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 326 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 327 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 327 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 327 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -890,7 +890,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 70 surfaces within them)
+## Enterprise center (V7) (62 lines, 78 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -968,11 +968,12 @@ Counts of everything are in `web.md`.
 | r···· | `phone:enterprise/terms/AgreementScreen` | screen | screens/enterprise/terms/agreement_screen.dart, not reached: no address and no press led to it | empty |
 | r···· | `phone:enterprise/terms/AgreementsScreen` | screen | screens/enterprise/terms/agreements_screen.dart | empty, waiting |
 | | `phonepart:StairOfEnds`* | part | in it | |
-| ····· | `phone:enterprise/ties/CaseScreen` | screen | screens/enterprise/ties/case_screen.dart | empty, waiting |
+| r···· | `phone:enterprise/ties/CaseScreen` | screen | screens/enterprise/ties/case_screen.dart | empty |
+| | `phonepart:BothSides`*, `phonepart:AskedTie`*, `phonepart:KeptBack`*, `phonepart:FirstRows`*, `phonepart:CaseSteps`*, `phonepart:CaseDecision`* | part | in it | |
 | r···· | `phone:enterprise/ties/CasesScreen` | screen | screens/enterprise/ties/cases_screen.dart | empty, waiting |
 | | `phonepart:CasesOverDays`* | part | in it | |
-| ····· | `phone:MoneyScreen` | screen | screens/enterprise/ties/money_screen.dart | empty |
-| | `phoneform:money_screen` | form | in it | |
+| r···· | `phone:MoneyScreen` | screen | screens/enterprise/ties/money_screen.dart | empty |
+| | `phonepart:WayToBank`*, `phonepart:BesideTheWay`*, `phonepart:CannotBeTied`* | part | in it | |
 | r···j | `phone:TolerancesScreen` | screen | screens/enterprise/ties/tolerances_screen.dart | empty, waiting |
 | | `phonepart:Gates`*, `phonepart:OneOrTwo`* | part | in it | |
 | ····· | `phone:WayScreen` | screen | screens/enterprise/ties/way_screen.dart | empty |

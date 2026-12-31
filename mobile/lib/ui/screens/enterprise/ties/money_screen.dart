@@ -1,23 +1,24 @@
-/// Begin with a number and follow the money, or see how much of it hangs together.
+/// How much of the money hangs together from the shop to the bank, and where a number in hand went.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../data/enterprise/money_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../widgets/metrics.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart';
+import '../../strategy/parts/lights.dart' show LargeSentence;
 import '../enterprise_links.dart';
 import '../enterprise_page.dart';
-import '../links/match_parts.dart' show saidBy;
 import 'money_parts.dart';
+import 'money_way.dart';
 
 class MoneyScreen extends StatefulWidget {
   const MoneyScreen({super.key, required this.auth, required this.filters, this.number = ''});
@@ -44,98 +45,194 @@ class _MoneyScreenState extends State<MoneyScreen> {
 
   void _find() => setState(() => _number = _typed.text.trim());
 
+  /// Whoever came with a number is answered first; without one the way leads and the search grips into it.
+  late final bool _isFollowed = widget.number.trim().isNotEmpty;
+
+  /// What the server said of the way, for the pieces under it.
+  List<Json> _told = const [];
+
+  /// The currency the way is drawn in, where another one was chosen than that of most records.
+  String? _currency;
+
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.money',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
-      final strings = Strings.of(context);
       final money = MoneyRepository(subject.desk);
-      final entity = subject.companies.single['id'];
-      String t(String key) => moneySay(strings, key);
+      Widget way(Cuts? grip) => AsyncSection<Json>(
+        key: ValueKey('${subject.desk}'),
+        rows: 6,
+        panel: true,
+        called: moneySay(Strings.of(context), 'agreedTitle'),
+        load: () async {
+          final answer = await money.agreed();
+          if (mounted) setState(() => _told = rowsOf(answer['data']));
+
+          return answer;
+        },
+        builder: (context, answer) => _way(context, answer, grip),
+      );
+      Widget number(Cuts? grip) => _follow(context, money, subject, grip);
+      final cannot = [
+        for (final one in _told)
+          if (countOf(one['cannot']) > 0) one,
+      ];
+      final beside = [
+        for (final one in _told)
+          if (!isOnTheWay(one)) one,
+      ];
 
       return [
-        ProseText(t('moneySubtitle')),
-        TextField(
-          controller: _typed,
-          decoration: InputDecoration(labelText: t('number'), helperText: t('numberHint')),
-          textInputAction: TextInputAction.search,
-          onSubmitted: (_) => _find(),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton(onPressed: _find, child: Text(t('find'))),
-        ),
-        if (_number.isNotEmpty)
-          AsyncSection<List<Json>>(
-            key: ValueKey('${subject.desk}$_number'),
-            rows: 2,
-            load: () => money.find(_number),
-            builder: (context, sides) => RowsCard(
-              title: t('found'),
-              empty: t('notFound'),
-              rows: [
-                for (final side in sides)
-                  SideTile(
-                    side,
-                    onTap: enterpriseLink(
-                      context,
-                      wayOf(side, entity),
-                      auth: widget.auth,
-                      filters: widget.filters,
-                    ),
-                  ),
-              ],
+        Sides.led([
+          if (!_isFollowed && Gripping.isFor(context))
+            Gripping(above: way, below: number)
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: _isFollowed ? [number(null), way(null)] : [way(null), number(null)],
             ),
-          ),
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}'),
-          rows: 4,
-          load: money.agreed,
-          builder: (context, told) => _Agreed(told),
-        ),
+          if (cannot.isNotEmpty) CannotBeTied(cannot),
+          if (beside.isNotEmpty) BesideTheWay(beside),
+        ]),
       ];
     },
   );
-}
 
-/// How much of what came in is tied, and what cannot be, with the reason.
-class _Agreed extends StatelessWidget {
-  const _Agreed(this.told);
-
-  final Json told;
-
-  @override
-  Widget build(BuildContext context) {
+  /// How many records are tied, and the way of the money in one currency.
+  Widget _way(BuildContext context, Json answer, Cuts? grip) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final meta = mapOf(told['meta']);
-    Widget part(String key, Object? count, Object? amount) => FactRow(
-      '${moneySay(strings, key)} (${isolated('$count')})',
-      value: amount == null ? isolated('$count') : null,
-      child: amount == null ? null : MetricText(Metric.from(amount)),
-    );
+    String t(String key, [Map<String, Object?>? args]) => moneySay(strings, key, args);
+    final all = rowsOf(answer['data']);
+    final meta = mapOf(answer['meta']);
+    int counted(String key) => all.fold(0, (sum, one) => sum + countOf(one[key]));
+    final records = <String, int>{};
+    for (final one in all.where(isOnTheWay)) {
+      records.update(
+        currencyOf(one),
+        (n) => n + countOf(one['count']),
+        ifAbsent: () => countOf(one['count']),
+      );
+    }
+    final currencies = [...records.keys]..sort((a, b) => records[b]!.compareTo(records[a]!));
+    final currency = currencies.contains(_currency) ? _currency : currencies.firstOrNull;
 
-    return RowsCard(
-      title: moneySay(strings, 'agreedTitle'),
-      note: moneySay(strings, 'agreedNote', {
-        'from': isolated(formats.date('${meta['from']}')),
-        'to': isolated(formats.date('${meta['to']}')),
-      }),
-      empty: moneySay(strings, 'nothingAsked'),
-      rows: [
-        for (final one in rowsOf(told['data']))
-          RowTile(
-            title: titleIn(strings, one['dataset']),
-            lines: [if (one['why'] != null) saidBy(strings, one['why'])],
-            children: [
-              part('all', one['count'], one['amount']),
-              part('tied', one['tied'], one['tied_amount']),
-              if (one['cannot'] != 0) part('cannotBe', one['cannot'], one['cannot_amount']),
+    return Tile(
+      title: t(all.isEmpty ? 'agreedTitle' : 'tied'),
+      about: meta['from'] == null
+          ? null
+          : t('daysOf', {
+              'from': isolated(formats.dayInList('${meta['from']}')),
+              'to': isolated(formats.dayInList('${meta['to']}')),
+            }),
+      beside: currencies.length < 2
+          ? null
+          : Segments<String>(
+              choices: [for (final one in currencies) (one, one)],
+              chosen: currency!,
+              onChoose: (one) => setState(() => _currency = one),
+            ),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (all.isEmpty) ...[
+              LargeSentence(t('nothingAsked'), style: context.type.headlineSmall),
+              AboveGrip(grip, child: Text(t('nothingAskedMeans'))),
+            ] else ...[
+              Wrap(
+                spacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                children: [
+                  Digits(
+                    Decimal.tryParse('${counted('tied')}'),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  Text(t('tiedSay', {'all': isolated(formats.count(counted('count')))})),
+                ],
+              ),
+              if (currency != null) WayToBank(stagesOf(all, currency)),
+              AboveGrip(grip, child: Text(t('chainKey'), style: context.type.bodySmall)),
             ],
-          ),
-      ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A number in hand, and the records it belongs to: asked and answered in one piece.
+  Widget _follow(
+    BuildContext context,
+    MoneyRepository money,
+    EnterpriseSubject subject,
+    Cuts? grip,
+  ) {
+    final strings = Strings.of(context);
+    final entity = subject.companies.single['id'];
+    String t(String key) => moneySay(strings, key);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Text(t('findTitle'), style: context.type.titleSmall)),
+            FindField(
+              says: t('number'),
+              help: t('numberHint'),
+              controller: _typed,
+              onSubmitted: (_) => _find(),
+            ),
+            Act(t('find'), kind: ActKind.main, isWide: true, onPressed: _find),
+            if (_number.isNotEmpty)
+              AsyncSection<List<Json>>(
+                key: ValueKey('${subject.desk}$_number'),
+                rows: 1,
+                called: t('found'),
+                load: () => money.find(_number),
+                builder: (context, sides) => sides.isEmpty
+                    ? Text(t('notFound'), style: context.type.titleSmall)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(t('found'), style: context.type.titleSmall),
+                          for (final side in sides)
+                            switch (enterpriseLink(
+                              context,
+                              wayOf(side, entity),
+                              auth: widget.auth,
+                              filters: widget.filters,
+                            )) {
+                              final go => EntryRow(
+                                name: sideName(strings, side),
+                                about: [
+                                  if (side['hidden'] == true) t('hidden'),
+                                  if (side['gone'] == true) t('gone'),
+                                  placeAndDay(context, side),
+                                ].where((line) => line.isNotEmpty).join('\n'),
+                                figure: side['amount'] == null
+                                    ? null
+                                    : Figure(Metric.from(side['amount'])),
+                                onTap: go,
+                                goesOn: go != null,
+                              ),
+                            },
+                        ],
+                      ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
