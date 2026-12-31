@@ -380,24 +380,19 @@
   "phone:RulesScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
-      "question": "Which law is in force where, and what is being written?",
-      "leads": "A black sheet of the places, a field for each subject: sky where a rule is in force, an empty bed where nobody recorded one, with the versions in force today over it",
-      "why": "The list of thirty-odd equal rows became the sheet; a place that is pressed is read alone under it. What is being prepared grips into the sheet on lime with its steps. The rows are the subjects, each opening on its places, and the version nearly all of them hold is said once. The choice of country stands in the row of the pages."
+      "on": "2026-12-31",
+      "question": "Where is there law on record, what holds there today, and what is somebody still preparing?",
+      "leads": "The sheet of places and subjects under how many versions are in force today; the versions being prepared grip into it on lime",
+      "why": "The list of subjects with a chip in each row became one sheet, a line a place and a field a subject, so that a gap is seen and not read. A place that is pressed is read alone under it. An adviser from outside gets the same sheet, open on the place of whoever engaged them, how many rules govern it on sky, and each subject opens on its rules; before it was two lists of 57 and 37 rows."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
       "phonepart:BringPack": "the act at the foot of what is being prepared; its sheet is as it was",
       "phonepart:HeldFields": "the subjects of one place as a line of fields, pressed as a whole row"
-    },
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Thirty-seven versions stand over seven places with fourteen subjects each, so what nobody recorded is seen as a dark field and not read. The two packs being prepared grip in on lime for the owner and on plain ground for a reader; the tablet keeps one wide sheet. Before it was a count of two over a list."
     }
   },
   "phone:ScenarioCompareScreen": {
@@ -787,6 +782,17 @@
       "words": "Leaves room at its foot for the piece that grips into it and says there how many more fall within ninety days; where another answer leads, as on the page of an area, it shrinks to one quiet line."
     }
   },
+  "phonepart:FileField": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One field takes a paper from the phone's own files or photographs it now, so a proof is added where the question is asked."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Gate": {
     "rethought": {
       "by": "ml2",
@@ -867,6 +873,17 @@
       "words": "The policy that spoke is a row that opens, with why it was the closest; the records that were read follow with three open, and what was compared and the overruled policies are two folded lines with their number."
     }
   },
+  "phonepart:LabelledDay": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A day stands behind the word that says what it is the day of, in one run of text, the day stronger and in the hue of its urgency."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LawSeal": {
     "rethought": {
       "by": "ml2",
@@ -881,6 +898,17 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "A ring of fourteen fields with its count in the middle, large for one place and small in a set of seven; it stays readable with one field lit."
+    }
+  },
+  "phonepart:LeadCount": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The count is read as an answer: the number at full size, and of how many it is small behind it on the same line."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:LeadWord": {
@@ -949,6 +977,15 @@
     }
   },
   "phonepart:PartOfPlace": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What fetches for itself on the page of a place is one line each that says what lies in it, all in one panel, and stands open only where something waits."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
@@ -972,6 +1009,15 @@
     }
   },
   "phonepart:PolicyAbout": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What a policy holds for stands as pairs on one sky block, and only what narrows this policy has a pair, so a wide one is short to read."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
@@ -1021,6 +1067,17 @@
       "words": "Over all companies each one has its row of rings and is never added to another; those with nothing written down are one line with their number, and who asks is narrowed by the state under it."
     }
   },
+  "phonepart:RuleInForce": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A rule by its name, and where it lays down one short value that value stands as the figure of the row; its days are said only where they differ from those of its subject."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Ruled": {
     "rethought": {
       "by": "ml2",
@@ -1037,6 +1094,28 @@
       "by": "ml2",
       "on": "2026-12-31",
       "why": "One time through in a row: what it is for, the step that is on with its day, and a stretch for each step under the name"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:RunsAbout": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The work begun about an entry or a requirement stands on its own page, a row a run, so it need not be looked for among all workflows."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SmallWords": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What only completes an answer stands under it in small quiet lines, and an empty one leaves no gap."
     },
     "seen": {
       "by": "ml2",
@@ -1091,11 +1170,53 @@
       "words": "Ten marks for ten steps, the next on lime, over words that name it; it took the place of ten rows of ticks."
     }
   },
+  "phonepart:WhereDecided": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One sentence says that a second person decides, and the button under it opens the page where that is done, with what follows afterwards beside it."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:legal/ChangeRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A changed text is a row by its source, or by the day it was found on the page of one source; under it stands how much differs, whom it concerns, who has it and from which day it holds."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Which source, where and when it was found, then in larger letters what moved in its text, and in one quiet line that nobody has read it, whom it concerns and who has it until when."
+    }
+  },
+  "phonepart:legal/area_pieces/PartLead": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A part of a duty opens with its answer at full size on the black piece, what is drawn of it, and one line at the foot beside the piece that grips in."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:legal/company_part_lead/PartLead": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Each part of a company answers in the shape of its own question: who it is by its name, the owners as one band, what ends first on a line of days, and of any other part a dot a record."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonetabs:GuardrailPolicyForm.build": {
@@ -1114,6 +1235,19 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Four strengths from watching to refusing, each with its small gate and a sentence; the two that hold somebody back stay shut until one operation is chosen, and say so in their own line."
+    }
+  },
+  "phonetabs:LookScreen.build": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The last look stands in full and is measured against the one before it, and every earlier look follows as a row, the latest first, so nobody opens a list to read the newest answer.",
+      "question": "What did the last look at this subject find, and has it been so before?",
+      "leads": "The last look in full under the name of the subject; the looks before it are rows that open"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   }
 }

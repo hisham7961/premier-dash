@@ -83,3 +83,12 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Not thought anew: the same page over every company (`RegistersOfEvery`), the budget (`compliance_budget.dart`), the search in the law (`_Knowledge`), the market rows (`_Markets`), the list of cost entries, the package of evidence. `SCALE=1.5` was asked for and not checked for its effect. The first day was not seen.
 - Port 8536 belongs to another tree: for the web beside it take a free one (8671 served).
 - Handed over on 31 December: 52961272048 (ComplianceAreaScreen). Not read, nor the proofs listed above (from 52957451546 back).
+
+**The last part, 31 December (night)**
+- RulesScreen for an adviser from outside: the same sheet, open on the place of whoever engaged them; `_governing` on sky says how many rules hold there and which two claim one day; each subject opens on its rules. The adviser of the invented world is not given the law: to look, add a row to `adviser_assignments` of `pd_ml2` (engagement 27, `subject_kind` register, `register_key` law, until after today), draw `/legal/rules?entity=1` with `AS=adviser`, and take the row out again.
+- DiscoveryScreen before the first duty says "Not known" and why, never a nought (`_nothingKnown`); its test is `mobile/test/legal_discovery_test.dart`. PresenceScreen with several countries names the country over what is on record there. The empty simulator stands on the black piece; that was not drawn after the change.
+- The first day in the app: `SHOT_TOKENS=/tmp/premier-v4/tmp/design/tokens-first.json phone.sh ml2 PORT` over `XDB=pd_second` or `pd_first` (given with `draw` the tokens are not taken, and the app waits for ever). `SHOT_GIVE=/end/of/address=FILE.json` at the same start answers one address out of a file: so three countries were seen. A `draw` while the app is still coming up ends it.
+- Without words, because the old part still stands: ContractRow, CostParts, ListedMark, ProductsToSeeTo, WorkOn. ItsDraft._begin, Course and strategy/guard/ChangeRow were not looked at.
+- ComplianceAreaScreen: RegistersOfEvery, `compliance_budget.dart`, `_Knowledge`, `_Markets` are the old rows still; its line stays open until they are thought anew.
+- Reasons: DiscoveryScreen has its first six (Arabic lines above all; the English ones are not covered). `still.mjs legal '^(…)$' --phone` over all 29 named about 360 lines on 17 pages; the lines of the others were read as a list and held against no page.
+- Governance on the first day: in "who may sign" a sentence stands over the name of the piece.
