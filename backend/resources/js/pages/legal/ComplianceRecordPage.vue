@@ -33,7 +33,7 @@ import { useComplianceActions } from '../../composables/useComplianceActions.js'
 import { useRecordResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
-import { entryName, quoted, recordPlace, said, toneOf, wordFor } from '../../lib/compliance.js';
+import { entryDates, entryName, quoted, recordPlace, said, toneOf, wordFor } from '../../lib/compliance.js';
 import { decisionFields, entryFields, entryHeld, entryPayload, evidenceFields, reviewFields } from '../../lib/complianceForms.js';
 import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { isOpenReview } from '../../lib/legalWork.js';
@@ -78,7 +78,9 @@ const waits = computed(() => {
 });
 /** What it says, and the names of what nobody recorded. */
 const isBlank = (one) => !one || (!one.withheld && !one.erased && (one.value === null || one.value === '' || one.value === undefined || (Array.isArray(one.value) && one.value.length === 0)));
-const written = computed(() => kind.value.fields.filter((field) => !isBlank(line(field.key))));
+/** Its next days stand in the piece of its days, each with what falls on it, and are not said again among what it says. */
+const inDays = computed(() => entryDates(record.value, kind.value, { t, locale: locale.value }).map(({ key }) => key));
+const written = computed(() => kind.value.fields.filter((field) => !isBlank(line(field.key)) && !inDays.value.includes(field.key)));
 const blank = computed(() => kind.value.fields.filter((field) => isBlank(line(field.key))).map((field) => said(field, locale.value)));
 
 /** What is known about the entry besides its register's own fields, where it is known. */

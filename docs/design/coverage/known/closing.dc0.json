@@ -135,6 +135,11 @@
       "page": "^legal\\.audit\\.year$",
       "what": "^PUT /companies/selection sends",
       "why": "The same choice of companies, sent the same way. The tour began with all three companies chosen in one round and with two in the other, and pressed the same one."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(وُجد أول مرة|First found)\"|the column \"(وُجد أول مرة|First found)\"|^(وُجد أول مرة|First found)$",
+      "why": "Where all findings in view were first found on one day, the table says that day once under its rows, with the same name before it, and gives it no column; where the days differ the column stands."
     }
   ]
 }
