@@ -1985,6 +1985,7 @@ const Map<String, String> _en = {
   'legal.officer.mark.itself': 'the legal officer',
   // The legal assistant: asking about an entity, the reviews of the executives and the entity's history.
   'legal.workspace.title': 'Legal assistant',
+  'legal.workspace.without': 'What can be read without it',
   'legal.workspace.tabs.reviews': 'Reviews',
   'legal.workspace.tabs.history': 'Legal history',
   'legal.workspace.ask.title': 'Ask about {name}',
@@ -17380,6 +17381,7 @@ const Map<String, String> _ar = {
   'legal.officer.mark.itself': 'المسؤول القانوني',
   // The legal assistant: asking about an entity, the reviews of the executives and the entity's history.
   'legal.workspace.title': 'المساعد القانوني',
+  'legal.workspace.without': 'ما يمكن الاطلاع عليه من دونه',
   'legal.workspace.tabs.reviews': 'المراجعات',
   'legal.workspace.tabs.history': 'التاريخ القانوني',
   'legal.workspace.ask.title': 'اسأل عن {name}',
