@@ -110,7 +110,11 @@
 - Meant: a country opens on its records, on whom was sold to and on its states; "Every country" is the piece of businesses and individuals itself; the period is said by the frame.
 - Not seen in the running app: a span on the lead, states (the test has them), several companies (`ScopeLine`), a reader.
 
-**Next:** DealingRecordsScreen (same file) is in its old clothes; it only opens on the way that was pressed (`first`). The web leads with the count and puts the records under their day.
+**Stands:** DealingRecordsScreen (`dealing_records_screen.dart`; opened by `/legal/cross-border/by-country?entity=1` with `TAP='Q1 2027|Q4 2026|Businesses'`, in Arabic `TAP='الربع 1 2027|الربع 4 2026|المنشآت|غير معروف'`; payments by `|Its own country|43 payments`, another entity by `|Sold to it`; a name that the lead says as well is pressed there first, so take one that stands once):
+- The page before hands over the figures it showed (`figures`), so the lead asks for nothing and stands at once; without them (the address of the web) the list says its own count. The list says it as well where it holds another number than the figure counts.
+- Meant: the tabs are the neighbours of the figure with their amounts; the day stands once at the edge; where the other party is and what it is stands on a row only where it differs from most, and at the foot for all; a payment opens nothing, for nothing crossed a border with it.
+- Which company a record is of is said where there are several, as on the web; the release before did not say it in the app.
+- Not seen in the running app, only in tests: one taken back, no records, a count that differs. Not seen at all: names withheld, a state, several companies.
 
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
@@ -118,4 +122,4 @@
 
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
-**Next:** DealingRecordsScreen, then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+**Next:** the 95 open lines of proof 53044830803. `BookChoice` still wants its words: nobody has seen it with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
