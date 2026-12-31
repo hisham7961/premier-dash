@@ -113,10 +113,15 @@ void main() {
     );
 
     expect(
-      page.reads(['Days late with the next answer', '4', 'Late renewal', 'Example Commercial']),
+      page.reads([
+        'Days late with the next answer',
+        '4',
+        'Late renewal',
+        'Critical',
+        'Example Commercial Registry, answer by 18 Dec 2026',
+      ]),
       isTrue,
     );
-    expect(page.reads(['Answer by 18 Dec 2026', 'Critical']), isTrue);
     expect(page.says('-4'), isFalse, reason: 'a day that has gone is not days that are left');
 
     await page.tap('Late renewal');
@@ -234,7 +239,8 @@ void main() {
     expect(_narrowedBy(page), isEmpty);
     for (final MapEntry(key: name, value: query) in asks.entries) {
       expect(page.times(name), 1, reason: name);
-      await page.tap(name);
+      // What waits stands on a piece of its own, whose button shows its letters.
+      await page.tap(name == 'Day not settled' ? 'Show them' : name);
       expect(_narrowedBy(page), query, reason: name);
       expect(page.times(name), 2, reason: 'the list says which letters it holds: $name');
       await page.tap('Show all');
@@ -1479,7 +1485,8 @@ void main() {
 
     final late = letterRow({'deadline': due('2026-12-18', -4), 'severity': 'critical'});
     sound(await _inbox(tester, letters([late], next: late), locale: 'ar', textScale: 1.5), {
-      'EX/2026/0412',
+      // The number of the letter, on the line of whom it is from.
+      'طلب معلومات\nالسجل التجاري المثال، EX/2026/0412',
     });
 
     sound(
