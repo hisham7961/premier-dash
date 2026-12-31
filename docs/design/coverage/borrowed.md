@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 903 | 669 |
-| A flow in bands (`flow`) | 54 | 1587 | 1110 |
+| Ruled paper (`paper`) | 175 | 903 | 670 |
+| A flow in bands (`flow`) | 54 | 1587 | 1111 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 317 | 1788 of 3837 | 1246 |
+| Any of the three | 316 | 1788 of 3837 | 1247 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1049 lines)
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (503 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (503 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (338 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (339 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -720,6 +720,7 @@ Built of the new parts, and not finished:
 - `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:TaxRegisterScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:167
@@ -790,7 +791,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 
-And 62 that wait for their redesign.
+And 61 that wait for their redesign.
 
 ## Strategy (236 of 400 lines)
 
