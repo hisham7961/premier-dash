@@ -502,7 +502,6 @@ class _FindingState extends State<_Finding> {
     final isFirst = widget.isFirst;
     final quiet = context.type.bodySmall?.copyWith(color: shades.text2);
 
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     String prose(String text) => _prose(context, text);
 
     final drawn = isFirst ? twoAmountsOf(insight) : null;
@@ -634,20 +633,16 @@ class _FindingState extends State<_Finding> {
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Transform.translate(
-              // The words stand under the words above them, and not their button.
-              offset: Offset(rtl ? Space.three : -Space.three, 0),
-              child: Wrap(
-                children: [
-                  // A finding about one Odoo account leads to that account.
-                  if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
-                  WordLink.folds(
-                    strings('insights.how'),
-                    isOpen: _method,
-                    onPressed: () => setState(() => _method = !_method),
-                  ),
-                ],
-              ),
+            Wrap(
+              children: [
+                // A finding about one Odoo account leads to that account.
+                if (follow != null) WordLink.on(strings('insights.look'), onPressed: follow),
+                WordLink.folds(
+                  strings('insights.how'),
+                  isOpen: _method,
+                  onPressed: () => setState(() => _method = !_method),
+                ),
+              ],
             ),
             if (!isFirst && mayDecide)
               Row(

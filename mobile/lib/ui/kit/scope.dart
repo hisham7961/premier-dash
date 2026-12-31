@@ -119,7 +119,8 @@ class ScopePick extends StatelessWidget {
 }
 
 /// The choices of a page beside each other. The line runs on under the finger where they are wider than
-/// the page; [notes] say under it what a choice does not.
+/// the page; what narrows it now stands first, so that it and its way back are in sight. [notes] say under it what a
+/// choice does not.
 class ScopeLine extends StatelessWidget {
   const ScopeLine(this.picks, {super.key, this.notes = const []});
 
@@ -129,6 +130,8 @@ class ScopeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (picks.isEmpty && notes.isEmpty) return const SizedBox.shrink();
+    bool isSet(Widget pick) => pick is ScopePick && pick.onClear != null;
+    final line = [...picks.where(isSet), ...picks.where((pick) => !isSet(pick))];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -137,12 +140,14 @@ class ScopeLine extends StatelessWidget {
           LayoutBuilder(
             builder: (context, room) => MoreAside(
               child: SingleChildScrollView(
+                // Another choice brings the line back to its beginning.
+                key: ValueKey(picks.where(isSet).length),
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,
                 child: Row(
                   spacing: 6,
                   children: [
-                    for (final pick in picks)
+                    for (final pick in line)
                       // A long name goes on two lines, and leaves the next choice in sight.
                       ConstrainedBox(
                         constraints: BoxConstraints(

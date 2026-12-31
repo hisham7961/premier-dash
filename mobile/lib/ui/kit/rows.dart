@@ -221,7 +221,7 @@ class EntryRow extends StatelessWidget {
   final Widget? figure;
   final String? figureText;
 
-  /// Quiet, under the figure: its currency, its share.
+  /// Quiet, under the figure: its currency, its share. Where there is no figure it stands under the name.
   final String? under;
 
   /// Over the whole line below: a bar, a row of dots.
@@ -276,7 +276,9 @@ class EntryRow extends StatelessWidget {
               mark!,
             ],
           );
-    final quiet = about == null && state == null
+    final lines = [?about, if (end == null) ?under];
+    final told = lines.isEmpty ? null : lines.join('\n');
+    final quiet = told == null && state == null
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 2),
@@ -286,7 +288,7 @@ class EntryRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ?state,
-                if (about case final words?)
+                if (told case final words?)
                   // Words of several lines begin under the state: beside it they would be a column of their own.
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,

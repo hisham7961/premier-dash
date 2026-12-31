@@ -948,7 +948,7 @@
       "why": "Both figures stand in the same list under the same names; the tour took them down as words of the list and held them against their neighbours."
     },
     {
-      "page": "^AnalysesScreen$",
+      "page": "^(AnalysesScreen|FindScreen|ExclusionsScreen)$",
       "what": "^(لم يُحفظ عرض لهذه الشركة بعد|الاسم$|مثال: علامتنا في عُمان|يحفظ العرض الصفحة والشركة|تعذّر تنفيذ هذا|\"حفظ هذا العرض\" \\(button\\)|\"الاسم\" \\(text\\))",
       "after": "^العروض المحفوظة",
       "why": "The sheet of the kept views is the same on every page of the center and the tour tells it once in a walk, on the first page that opens it; here the round sign beside the pages opens it, with the name and the button to keep this view."
@@ -976,7 +976,7 @@
       "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
     },
     {
-      "page": "^(FindsScreen|RivalsScreen|ReputationScreen|strategy/markets/ExpansionScreen|MarketScreen)$",
+      "page": "^(FindsScreen|FindScreen|ExclusionsScreen|ResearchScreen|RivalsScreen|ReputationScreen|strategy/markets/ExpansionScreen|MarketScreen)$",
       "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
       "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
     },
@@ -1201,6 +1201,127 @@
       "page": "^AssetsScreen$",
       "what": "^\"[^\"]+ Confirmed [^\"]*\" is \"",
       "why": "Confirmed holds for nearly every asset and is no longer said in each row; one that waits or is let go says so. That it is ours by the company's word is said once under the list."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^# ?.*\"(مُستبعد|تطابق قوي|خيط ضعيف|Set aside|Strong match|Weak lead) (من والمعروف مما يُحتسب|out of.*)\" stands under another name|^[0-9.#%]+ \"(مُستبعد|تطابق قوي) من والمعروف مما يُحتسب\" stands under another name",
+      "why": "What was found of one name is one row with its best fit at the end; pressed, it names each find of it with its own fit and how much of what counts is known. The verdict is the heading over the rows, so it is no word of the figure any more."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"(Halvenda Stores|Tirazel Care|تيرازيل كير|Ovantra Health|قنديلة للعناية|[^\"]+) (تطابق قوي|مُستبعد|خيط ضعيف) (بانتظار الرد|مؤكد|مُستثنى|مرفوض) [^\"]+\" is \"",
+      "why": "A find is a line under the row of its name: kind, address, your answer, the day, how much is known and what speaks for it. Its verdict stands over the rows once and as a count in the choice over the list, and its fit stands at the end of the line."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"عوامل التصفية\" \\(button\\)$",
+      "why": "The questions of the list (search, your answer, kind, how near it is) stand as pills over it, each with what it is set to, so the sign that opened them in a sheet has nothing left to open."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"البحث\" is \"البحث في المركز\" now$",
+      "why": "The sign of the search beside the pages is called by what it searches, the centre; the search of the finds is the first pill over the list."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^(30|50|400|#) \"(ما يدعمه|For) ",
+      "why": "What speaks for a name is the same at each find of it and is said once, over its finds; the page of every find has it in full."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"(الترتيب الأكثر ملاءمة أولاً|Order Best fit first)\" is \"(الترتيب|Order)\" now$|^\"(الأكثر ملاءمة أولاً|Best fit first|إلغاء|Cancel|مسح|Clear)\" \\(button\\)$|^(عوامل التصفية|Filters)$",
+      "after": "(عوامل التصفية|Filters)",
+      "why": "The sheet of all filters is gone, for each question of the list is a pill of its own over it. The order is the last of them, with Newest first and Best fit first; a choice taken back is taken back in its pill."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"Filters\" \\(button\\)$|^\"(بحث بالاسم أو الموقع|Find by name or site)\" \\(text\\)$",
+      "why": "The questions of the list stand as pills over it. The first is the search: pressed, it opens the field for a name or a site."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^GET /strategy/companies/\\d+/(research/searches|markets/choices|market-comparison|market-entries|markets|finds/23)\\?\\S*, by a press$",
+      "why": "This was asked by the pages the row over the list led to (research, markets) and by one find out of the five of Tirazel. Those pages are lines in the sheet of all pages, and each find is a line under its name."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^[0-9.#%]+ \"(Set aside|Strong match|Weak lead) of with of what counts known\" stands under another name",
+      "why": "What was found of one name is one row with its best fit at the end; pressed, it names each find of it with its own fit and how much of what counts is known. The verdict is the heading over the rows."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"(Halvenda Stores|Tirazel Care|تيرازيل كير|Ovantra Health|Nazimora Packaging|قنديلة للعناية) (Strong match|Set aside|Weak lead) [^\"]+\" is \"",
+      "why": "A find is a line under the row of its name: kind, address, your answer, the day, how much is known. Its verdict stands over the rows once, and its fit at the end of the line."
+    },
+    {
+      "page": "^(FindScreen|ExclusionsScreen)$",
+      "what": "^\"(البحث|Research)\" is \"(البحث في المركز|Search the center)\" now$|^\"(النتائج|Finds)\" is \"(معرفة السوق النتائج|Market intelligence Finds)\" now$",
+      "why": "Research and Finds were links of the row of pages. That row is the sheet of all pages now, behind a button that names the group and the page; the sign beside it searches the center."
+    },
+    {
+      "page": "^ExclusionsScreen$",
+      "what": "^\"(المستبعد الآن|Left out now) whitening [^\"]+\" (\\(link\\)$|is \")",
+      "why": "What is left out stood in one card that was pressed as a whole. Each word and site is a hatched bar of its own now, with its kind, the reason, who said so and when, and Let in again beside it."
+    },
+    {
+      "page": "^ExclusionsScreen$",
+      "what": "^GET /strategy/companies/\\d+/(research|research/runs|research/searches|markets/choices|market-comparison|market-entries|markets)\\?\\S*, by a press$",
+      "why": "These were asked by the pages of the group (research, markets, expansion) that the row over the page opened; they are lines in the sheet of all pages now and ask them there."
+    },
+    {
+      "page": "^ExclusionsScreen$",
+      "what": "^POST /strategy/companies/\\d+/exclusions\\?\\S* with .*\"kind\":\"domain\"",
+      "why": "Leave something out, the lime act of the page, asks for the kind, the name and the reason and sends the same; a test of the app holds what it sends. The tour did not fill it in to the end this time."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^\"(Ovantra Health Report Set aside Waits for an answer|Confidence: low)\"|^(Set aside|Countries|Nothing is kept yet that it rests on\\.|Where sources disagree both values are shown, the nearest source first\\.|A weak lead\\. Too little speaks for it to call it a fit\\.|There is no price of both to compare\\.)$|^(0|37%) \"[^\"]+\" is (75%|100|25) now$",
+      "why": "The tour opened another find than before, for the list begins with another row: Tirazel, a strong match, in place of the report on Ovantra Health. That one was opened by hand: Set aside, 0 of 100, 37% known and low confidence lead it, and its parts, what it rests on and its countries lie in its folds."
+    },
+    {
+      "page": "^(FindScreen|FindsScreen)$",
+      "what": "^\"Research\" is \"Open (the )?research\" now$",
+      "why": "Research was a link of the row of pages, which is the sheet of all pages now; the search a find came from is opened by a line of its own."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\"Finds\" is \"Tirazel Care 62\\.5 |^\"(سيروم قنديلة المضيء 30 مل|Sahbara Vitamin C Serum 30 ml) (Set aside|Strong match) [^\"]+\" is \"",
+      "why": "The link Finds of the row of pages is the name of the page now. The two similar products are rows under the heading of their verdict, with kind, address, answer and day in the line under the name."
+    },
+    {
+      "page": "^ReadPageScreen$",
+      "what": "^(ما قالته هذه الصفحة حين قُرئت|الحالة|الحقائق|كل منها مع الكلمات التي قُرئ منها\\.)$|^\"tax\\.example\\.gov ما قالته هذه الصفحة [^\"]+\" \\((held down|text)\\)$",
+      "why": "What came of the reading leads the page in large words, with the day and the reason beside it, in place of a row called State. A page with no facts says so in one sentence, where a heading over an empty list stood; with facts the heading and its note are there."
+    },
+    {
+      "page": "^(ReadPageScreen|strategy/fetch/SiteScreen)$",
+      "what": "^(مساحة العمل الاستراتيجية|الإعدادات والصلاحيات)$|^\"(مستشار الاستراتيجية|ميزانية البحث واستخدامه)\" \\(button\\)$|^\"المصادر والبحث\" is \"|^GET /(strategy/(center/companies|companies/\\d+/officer(/runs|/mandates)?)|workforce/mine/who-works-on)\\?\\S*, by a press$",
+      "why": "The other pages of AI and administration stood in a row over this one, and the officer asked for his mandate and runs when his was opened. They are lines in the sheet of all pages, behind the name of the group, and ask there."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^(آخر نجاح|آخر خطأ)$|^(2026-12-28|\\d\\d:\\d\\d|#:#|#-#-#) \"آخر نجاح\" stands under another name",
+      "why": "The two rows are sentences under the drawing of the visits: Read last on, and It failed last on, each with its day and hour and the second with its reason."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^\"عرض الكل \\(10\\)\" \\(button\\)$|^\"الصفحات https://tax\\.example\\.gov/ [^\"]+\" is \"",
+      "why": "The visits are drawn by day at the top, and all ten stand one by one under Each visit by itself. A page of the site is a row that says its state before the reason and the day."
+    },
+    {
+      "page": "^AssetScreen$",
+      "what": "^(Cedar Line|سيدار لاين|اسم آخر|Other name|مؤكد|Confirmed|يجوز ذكره فيه\\.|May be named in them\\.)$|^GET /strategy/companies/\\d+/assets/7\\?",
+      "why": "The tour opened the page of Instagram this time and not the other name سيدار لاين, for the list begins with what waits. That one was opened by hand: its name and what it is lead it, whose it is and whether it may be named in public searches stand in the first fold, and being confirmed is the usual state and has no word."
+    },
+    {
+      "page": "^AssetScreen$",
+      "what": "^GET /strategy/companies/\\d+/(assets\\?\\S*state=all|profile\\?\\S*, by a press)$|^\"(نطاق العرض كل ما هو مسجل|Shown for Everything on record)\" is \"",
+      "why": "The list begins with what waits and asks for everything once that is chosen in its filter; what is shown stands in that filter. The profile was asked by the page of the business, a line in the sheet of all pages now."
+    },
+    {
+      "page": "^AssetScreen$",
+      "what": "^(التعريف بالشركة|Onboarding)$|^\"(هوية الشركة والمعرفة|الأصول الرقمية|العلامات والمنتجات|Business identity and knowledge|Digital assets|Brands and products)\" \\(button\\)$",
+      "why": "The row of the pages of this group is the sheet of all pages now, behind the button Our business and brands; each stands there under the same name."
     }
   ]
 }
