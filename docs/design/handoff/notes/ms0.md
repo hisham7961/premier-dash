@@ -295,3 +295,14 @@
 - On a tablet the lists of PlansScreen, PipelineScreen, DecisionsScreen, WarRoomScreen, BriefingsScreen, PapersScreen and AnalysesScreen stand beside what leads (`hasSides: true`, `Sides([lead, Aside(list)])`); on a phone nothing moved. StrategySettingsScreen and ObjectivesScreen still keep to the narrow column in the middle.
 - A list asks for its next page as the reader nears its end; "Load more" stands there only where a page did not come.
 - Open: "Worked out …" on the tower runs over four lines in Arabic beside the grip, with the year said three times.
+
+**The rest of the pages walked** (31 December, 19:30 to 20:10)
+
+- `both.sh` walked the pages of the hand-in before beside the release before. `still.mjs` with `AWAY` (a copy that reads it) names what is open: HealthScreen, ObjectivesScreen, WorkspaceScreen, InitiativesScreen nothing. OfficeScreen 18, BudgetScreen 4, PaperScreen 2, OfficerScreen 1, StrategySettingsScreen 1, DecisionScreen 12, SessionScreen 45, OpportunityScreen 42, PlanScreen 95: no loss was found where one was looked at, but not all were.
+- PlanScreen: the walk opened it by a press, went on to the search and pressed 13 things of it, so its 95 lines say nothing. The saves it did not send are held by tests now: end, withdraw, hand in, look now (`strategy_plans_test`), with approve, words and set aside from before. "Note a count" (`plans/ID/readings`) is held by none and was not pressed.
+- OpportunityScreen: "Note a figure" and its reviews are in the fold What was agreed and what came of it (opened by hand); the walk does not press what comes inside a fold by an answer of its own. Both saves have their test.
+- OfficeScreen: the six questions are signs; the walk opens the first alone. `TAP='tip:السؤال التالي|…'` goes from one to the next (HEIGHT=2000, or the page scrolls).
+- The pages of a group stood in a row; they stand in the sheet the pill opens. "asks gone … by a press" of another page of the group is that.
+- RequestScreen: an answered request is led by its answer on its hue (`/strategy/decisions/requests/315`, `321`, `324`; `331` waits). A code of the machine ("strategy_decision:2:1") is not said any more.
+- `RequestLine` (all centres): words written in the other language run the way they read.
+- CenterSwitch, both centres: on a tablet the companies stand beside the lead. `Formats.rangeInList`: two days without the year that runs; never join two `dayInList`, in Arabic the days change places.

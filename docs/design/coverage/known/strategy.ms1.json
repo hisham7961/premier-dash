@@ -396,6 +396,91 @@
       "after": "^(السبب|Reason)$",
       "what": "^\"(السبب )?(شروطه لا تسمح بذلك|طلب الموقع ذلك|ما ينشره لا يوثق به|قد يكون ضاراً|لا حاجة إليه|قيد المراجعة)\" \\(button\\)$",
       "why": "All six reasons for closing a site stand under Reason in 'Close a site', in the same order (opened in this app and in the release before, beside each other); the walk pressed Reason there and went on without opening the choice this time."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(تقديري|التكاليف|المواقع|المخزون|الموردون|Estimated|Costs|Sites|Stock|Suppliers)$",
+      "after": "^(للتأكيد|To confirm)$",
+      "why": "What kind of statement it is and how sure it is stand in one line under what it says, with whose word it is and the day it was found ('التكاليف، تقديري، من التكاليف في الدفاتر، وُجد في 28 ديسمبر'), and no longer as words of their own."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(عوامل التصفية|Filters)$|^\"(عوامل التصفية|Filters|تطبيق|Apply|مسح|Clear)\" \\(button\\)$|^\"(قسم الملف الأسواق|المصدر (مستنتج من الدفاتر|شخص|ملف|صفحة عامة))\" is \"|^\"?الحالة: ينتظر التأكيد\"?$",
+      "why": "The state, the part of the profile and the source stand over the statements as three picks of their own names, each with its sheet of the same choices (all of them pressed in this walk too); a choice takes hold at once, so there is nothing to apply, and the cross on a pick or 'Show all' takes it away again."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(عرض المزيد|Load more)$|^\"(عرض المزيد|Load more)\" \\(button\\)$",
+      "why": "The next 25 statements come by themselves as the reader nears the end of those that are here; where they cannot be had the button stands at the foot again."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(الموضوع|الاسم بالإنجليزية|الاسم بالعربية|Subject|Name in English|Name in Arabic)$|^\"(الموضوع|الموضوع الاسم القانوني)\" \\(button\\)$|^\"(الاسم بالإنجليزية|الاسم بالعربية)\" \\(text\\)$|^\"(الاسم القانوني|الاسم التجاري|الشكل القانوني|عملة الدفاتر|مصدر الدخل)\" is \"|^POST /strategy/companies/\\d+/facts\\?companies\\[\\]=\\d+ sends .*\"section\":\"markets\".* and sent .*\"section\":\"identity\"",
+      "why": "'Add' inside Identity opens the same form of the same source: the subject with its five choices, and for a name the box in English and the one in Arabic (opened by hand on 31 December). The walk pressed the 'Add' of Markets this time, which asks for a country, and sent that."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(إجراءات|Actions)$|^\"(إجراءات|Actions)\" \\(button\\)$",
+      "why": "Under Actions of a statement in the profile stood 'Open' alone. The statement opens where it stands now and holds that one press itself, beside 'What it rests on'."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(أحد العاملين في الشركة|Somebody of the company)$|^GET /strategy/companies/\\d+/profile/evidence\\?companies\\[\\]=\\d+&key=model&section=identity",
+      "why": "'What it rests on' of a statement in the profile is pressed under the statement once it is opened, and asks and shows the same: Owner, stated by the company, somebody of the company, its words and its day (opened for 'مصدر الدخل' under Identity on 31 December)."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"[^\"]+ (أفادت به الشركة|من سجلات الشركة|مستنتج من حقائق أخرى) [^\"]*\"( \\(button\\)$| is \")",
+      "after": "^(للتأكيد|المصدر|مسألتان تختلف فيهما|مسح|\\S*35\\S* بياناً)",
+      "why": "The row of a statement in the list. The statements lie by the part of the profile, whose name and whose usual source and day are said once at its head; the row has what the statement says, its state, and only what differs from the head. All 35 rows the walk names were looked for and are there."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^GET /strategy/companies/\\d+/facts/(2|38)\\?companies\\[\\]=\\d+, by a press$",
+      "why": "A row of the list opens its statement by its number, as before; the walk opened 18, 33, 4 and 43 this time, for the rows lie by their part of the profile."
+    },
+    {
+      "page": "^(KnowledgeScreen|FactScreen|strategy/know/VersionScreen)$",
+      "what": "^GET /strategy/companies/\\d+/assets\\?companies\\[\\]=\\d+&page=1&state=alive, by a press$",
+      "why": "Asked by the page of our digital assets, which was opened from here by the row of pages; that page is one press away in the sheet behind the name of the group, by the same name."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"[^\"]+\"( \\(button\\)$| is \")",
+      "after": "(الدولة عُمان|Country Oman)",
+      "why": "The countries to choose from when a market is corrected. The sheet is the one that 'Add' under Markets opens, where the walk read all 250 of them this time, now with a search over them; it does not read the same sheet twice."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"(تبيع فيها|تخطط للبيع فيها)\" is \"",
+      "after": "(هل الشركة موجودة)",
+      "why": "The two answers to whether the company is there stand in the choice of 'Correct' as before; the walk had read them under 'Add' in Markets."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"ما قيل هنا من قبل كل البيانات عن الأمر نفسه",
+      "why": "The line of what was said before says how many there are as well, and opens the same."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^(الأفراد|Individuals|People)$",
+      "after": "^folded$",
+      "why": "The kind of customer is the name of its row under Customers, with what is said of it in the same row: 'الأفراد، أسر تشتري حاجة الشهر دفعة واحدة'."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^60000 KWD \"(ما تغيّر منذ الإصدار|What changed since version)\" stands under another name: \"(ميزانية النمو|Growth budget)\"$",
+      "why": "The amount stands under Limits by its own name, the growth budget, and no longer under the heading of what changed."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^2026-10-17 \"(حتى|As of)\"$",
+      "why": "The day most statements of a part are of is said once at the head of the part, and in a row only where it is another."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"من 87\\.195 KWD إلى 419\\.666 KWD|^\"بيع البضائع، عمولات",
+      "why": "The whole sentence is the name of its row in the list that waits, as before; that it is approximate and where the money comes from are the line under it, and the name of its part the head over it."
     }
   ]
 }

@@ -591,7 +591,8 @@ class _Subject extends StatelessWidget {
   }
 
   /// One tax at a time, with what the rules of each place say of it: a list for each place would
-  /// have its reader hold one in mind to read the other.
+  /// have its reader hold one in mind to read the other. Places that charge the same share a line, and one whose rules
+  /// state no tax at all is named once, under them.
   List<Widget> _byTax(BuildContext context, Strings strings) {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
@@ -600,6 +601,11 @@ class _Subject extends StatelessWidget {
       for (final (_, some) in said)
         for (final tax in some) '${tax['tax']}': wordsOf(strings, tax, 'label') ?? '',
     };
+    String nameOf(Json place) => isolated(wordsOf(strings, place, 'name') ?? '');
+    final silent = [
+      for (final (place, some) in said)
+        if (some.isEmpty) nameOf(place),
+    ];
 
     return [
       for (final MapEntry(key: name, value: label) in taxes.entries) ...[
@@ -617,30 +623,54 @@ class _Subject extends StatelessWidget {
             1: FlexColumnWidth(),
           },
           children: [
-            for (final (place, some) in said)
+            for (final (names, tax) in _alike(strings, [
+              for (final (place, some) in said)
+                if (some.isNotEmpty)
+                  (nameOf(place), some.where((tax) => tax['tax'] == name).firstOrNull),
+            ]))
               TableRow(
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 14, 3),
-                    child: Text(isolated(wordsOf(strings, place, 'name') ?? ''), style: small),
+                    child: Text(together(strings, names), style: small),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: _ratesOf(
-                      context,
-                      strings,
-                      some.where((tax) => tax['tax'] == name).firstOrNull,
-                    ),
+                    child: _ratesOf(context, strings, tax),
                   ),
                 ],
               ),
           ],
         ),
       ],
+      if (taxes.isNotEmpty && silent.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Wrap(
+            spacing: 14,
+            children: [
+              Text(together(strings, silent), style: small),
+              Text(strings('legal.expansion.saysNothing'), style: small),
+            ],
+          ),
+        ),
       // A place whose rules state none of them at all.
       if (taxes.isEmpty)
         for (final place in places) Text(nothingIn(strings, cellOf(subject, place)), style: small),
     ];
+  }
+
+  /// The places of one tax, those with the very same words under one answer, in the order they first stand.
+  static List<(List<String>, Json?)> _alike(Strings strings, List<(String, Json?)> of) {
+    final heaps = <String, (List<String>, Json?)>{};
+    for (final (name, tax) in of) {
+      final words = tax == null
+          ? ''
+          : [...linesOf(strings, tax), contestedIn(strings, tax) ?? ''].join('\n');
+      heaps.putIfAbsent(words, () => (<String>[], tax)).$1.add(name);
+    }
+
+    return heaps.values.toList();
   }
 
   Widget _ratesOf(BuildContext context, Strings strings, Json? tax) {

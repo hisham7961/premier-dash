@@ -2325,6 +2325,51 @@
       "page": "^strategy/know/OnboardingScreen$",
       "what": "^\"في أي دولة سُجلت أو يُخطط لتسجيلها؟ الهوية [^\"]*\" is \"هذا صحيح\"",
       "why": "The question leads with its finding under it, and It is so and It is not so are buttons of their own; before, the whole piece was read as one."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "GET /strategy/companies/1/initiatives",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: the initiatives."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "GET /strategy/companies/1/coverage",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: the coverage."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "GET /(strategy/companies/1/office/meetings|ai/status)",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: the executive office with its meeting."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "GET /strategy/companies/1/(markets/choices|partners)",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: partners and suppliers."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "GET /strategy/companies/1/(inbox|office/briefs\\?)",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: the decisions and the briefings."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^(مساحة العمل الاستراتيجية|مستشار الاستراتيجية|ميزانية البحث واستخدامه)$",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: workspace, adviser and budget."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^(مساحة العمل الاستراتيجية|مستشار الاستراتيجية|الإعدادات والصلاحيات|ميزانية البحث واستخدامه)$",
+      "why": "The pages of the group stood in a row on every page. They stand in the sheet the pill under the title opens now, and are asked for when they are pressed there. Here: workspace, adviser and settings."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "لم يتمكن من قول شيء عن هذه الأيام|قسمان آخران لم يتمكنا",
+      "why": "What nobody could say anything of stands in the answer to the question What evidence is missing, the last of the six signs over the answers; opened by hand on the weekly brief."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "في الموجز نقاط أخرى|في الموجز نقطة أخرى",
+      "why": "How many points more the brief has stands under Show all of the question that is chosen, one question at a time; the walk opened the first alone."
     }
   ]
 }
