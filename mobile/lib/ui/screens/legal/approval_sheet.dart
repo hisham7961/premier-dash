@@ -153,7 +153,11 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
       FormSheet(
         title: strings('legal.approval.takeBack'),
         action: strings('legal.approval.takeBack'),
-        body: strings('legal.approval.takeBackBody'),
+        about: switch (decidedOf(rowsOf(_request?['summary'])).what) {
+          final what? => lineInWords(strings, what),
+          null => null,
+        },
+        follows: strings('legal.approval.takeBackBody'),
         danger: true,
         asks: (_) => [
           FormAsk.words('reason', strings('legal.approval.whyTakeBack'), required: true, lines: 3),
