@@ -195,6 +195,51 @@ void main() {
     expect(page.asked.any((one) => one.path == '/legal/packs/7/merge-reviews'), isFalse);
   });
 
+  testWidgets('a new version is sent with its days and what it is about', (tester) async {
+    final page = await _open(
+      tester,
+      const [],
+      permissions: ['legal.view', _write],
+      more: {
+        'POST /legal/packs/7/versions': (
+          201,
+          {
+            'data': {'id': 9},
+          },
+        ),
+      },
+    );
+
+    await page.tap('New version');
+    // Sent empty it names what it needs, and nothing leaves.
+    await page.tap('New version');
+    expect(page.asked.any((one) => one.method == 'POST'), isFalse);
+
+    await page.enter('Name of the version', '2027.1');
+    for (final day in ['Applies from', 'Applies until']) {
+      await page.tap(day);
+      await page.tap('Take this day');
+    }
+    await page.tap('What can be added later');
+    await page.tap('Published on');
+    await page.tap('Take this day');
+    await page.enter('What it is about, in English', 'The rates of the new year.');
+    await page.enter('What it is about, in Arabic', 'نسب السنة الجديدة.');
+    await page.tap('New version');
+
+    expect(
+      page.asked.lastWhere((one) => one.method == 'POST').body,
+      allOf(
+        containsPair('version_label', '2027.1'),
+        containsPair('effective_from', isNotNull),
+        containsPair('effective_to', isNotNull),
+        containsPair('published_on', isNotNull),
+        containsPair('summary', 'The rates of the new year.'),
+        containsPair('summary_ar', 'نسب السنة الجديدة.'),
+      ),
+    );
+  });
+
   testWidgets('a version that comes to no amount says why, and that it is no nought', (
     tester,
   ) async {

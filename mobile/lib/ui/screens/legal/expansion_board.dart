@@ -100,7 +100,10 @@ class PlacesBoard extends StatelessWidget {
             Text(subjectName(strings, subject), style: context.type.bodySmall),
             besideEach(isEven ? places.length : 2, [
               for (final place in places)
-                _Answer(cellOf(subject, place), of: isEven ? null : wordsOf(strings, place, 'name')),
+                _Answer(
+                  cellOf(subject, place),
+                  of: isEven ? null : wordsOf(strings, place, 'name'),
+                ),
             ]),
             if (under.isNotEmpty) SmallWords(under),
           ],
