@@ -442,7 +442,8 @@ class CutCorner extends ShapeBorder {
 }
 
 /// Two pieces that grip into each other, one above the other: the foot of the upper one goes on beside the head of the
-/// lower one. Each is built with the corner that is to be taken out of it.
+/// lower one. Each is built with the corner that is to be taken out of it. Where the window has room for two columns
+/// they stand beside each other, both whole, and are built with no corner.
 class Gripping extends StatelessWidget {
   const Gripping({
     super.key,
@@ -450,10 +451,17 @@ class Gripping extends StatelessWidget {
     required this.below,
     this.share = 0.5,
     this.deep = 62,
+    this.isBeside = true,
   });
 
-  final Widget Function(Cuts cuts) above;
-  final Widget Function(Cuts cuts) below;
+  /// In a wide window they come beside each other. Not where the lower one holds a third with its own foot.
+  final bool isBeside;
+
+  final Widget Function(Cuts? cuts) above;
+  final Widget Function(Cuts? cuts) below;
+
+  /// From here on a piece has the width of a phone beside another.
+  static const double beside = 680;
 
   /// Whether there is room for it: under each other, and with words that stand in half a line.
   static bool isFor(BuildContext context) => MediaQuery.textScalerOf(context).scale(10) <= 13;
@@ -468,6 +476,16 @@ class Gripping extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
       const gap = CutCorner.gap;
+      if (isBeside && room.maxWidth >= beside) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: gap,
+          children: [
+            Expanded(child: above(null)),
+            Expanded(child: below(null)),
+          ],
+        );
+      }
       final foot = ((room.maxWidth - gap) * share).roundToDouble();
 
       return _Hooked(
