@@ -54,6 +54,7 @@ class CrossBorderScreen extends StatelessWidget {
       filters: filters,
       entity: true,
       period: true,
+      hasSides: true,
       regions: (context, subject) => [
         _Supplies(
           auth: auth,
@@ -107,6 +108,7 @@ class _Supplies extends StatelessWidget {
     return FindList(
       title: said('list'),
       hint: said('search'),
+      hasSides: true,
       // What is described as a kind comes with the documents, and is told of the whole and not of a page of it.
       ask: (query) async {
         final answer = await CrossBorderRepository(

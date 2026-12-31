@@ -635,8 +635,8 @@ class _ShellScreenState extends State<ShellScreen> {
   bool _isOpen(String page) => widget.auth.user?.opens(page) ?? false;
 
   /// A page of the menu, for as long as it is this reader's.
-  Widget _own(String? id, Widget page) =>
-      id == null ? page : OwnPage(auth: widget.auth, page: id, child: page);
+  Widget _own(String? id, String name, Widget page) =>
+      id == null ? page : OwnPage(auth: widget.auth, page: id, called: name, child: page);
 
   /// The page the app opens on, or nothing where one of the other tabs is that page.
   ///
@@ -725,7 +725,7 @@ class _ShellScreenState extends State<ShellScreen> {
                   tint: _tintOf(key, heading),
                   onTap: () {
                     Navigator.of(sheet).pop();
-                    _goTo(CenterLight(_areaOf(heading), child: _own(id, page())));
+                    _goTo(CenterLight(_areaOf(heading), child: _own(id, key, page())));
                   },
                 ),
             ],
@@ -872,7 +872,7 @@ class _ShellScreenState extends State<ShellScreen> {
         called(sign, name, 'nav.groupAnalytics', (_) => _toTab(name)),
       for (final (group, entries) in menu)
         for (final (sign, key, id, page) in entries)
-          if (key != 'nav.search') called(sign, key, group, to(() => _own(id, page()))),
+          if (key != 'nav.search') called(sign, key, group, to(() => _own(id, key, page()))),
       for (final (sign, name, _, page) in administrationPages(widget.auth))
         if (!inTheMenu.contains(strings(name)))
           called(sign, name, 'settings.administration', to(page)),

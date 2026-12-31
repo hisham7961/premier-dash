@@ -51,6 +51,30 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/markets/ExpansionScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Which market stands in front, and what is missing before we can say so?",
+      "leads": "Every market something is known of on one row of fields, each as wide as what it counts for: filled as the market stands there, hatched where nobody wrote it down",
+      "why": "Eight rows of five quiet lines that all said too little is known became one drawing; markets nothing is known of are named in one line that opens; the market in front grips in on lime with what still has to hold; the cards of numbers became rows by measure on one scale, and each paper draws its money from nought to its lowest"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FrontOne": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The market in front, or the one nearest to a place, with what still has to hold and the way to where it is written down; lime for whoever may write, a usual piece for a reader"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MarketLanes": {
     "rethought": {
       "by": "ms2",
@@ -84,6 +108,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:NumbersBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The cards of one market each became rows by measure: a measure two markets share is drawn on one scale, one a single market has is one row, and who lacks it is said under it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NumbersRead": {
     "rethought": {
       "by": "ms2",
@@ -100,6 +135,17 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "What the warehouse holds of an offer opens inside the row of that offer, so that it is looked up only where somebody has opened the offer"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartsLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The order of the markets is read off one row of fields that keep place and hue in every row and in the rose behind the press, so what is missing is seen and no longer said eight times"
     },
     "seen": {
       "by": "ms2",
@@ -128,11 +174,54 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:WhyThere": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The question is the name of the black piece and the rose stands in it; what has to hold and the law follow, and the way to the market is under the thumb"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:WorthALook": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The first market nobody has answered stands on lime with what speaks for it, so that it is followed or set aside where its reason is read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:Comparison.RowTile": {
+    "joined": {
+      "into": "phonesheet:Comparison.why",
+      "why": "Why a market stands where it does opens from its row in the drawing that leads, and from the piece of the market in front."
+    }
+  },
+  "phonesheet:Comparison.why": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Why does this market stand where it does?",
+      "leads": "The score or why there is none, over the rose of its nine parts",
+      "why": "It took the place of a sheet that said the name of the market twice before the score; relation, assumed parts, what has to hold, the law and the way to the market are all in it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:choose": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Which markets do I want beside each other?",
+      "leads": "The markets by name, those compared now already ticked, with the rule that up to twelve go",
+      "why": "It opens from the pick that stands over the numbers it changes and says there which markets are compared; the way back to all of them stands beside that pick"
     },
     "seen": {
       "by": "ms2",
