@@ -245,8 +245,15 @@ class _MatrixLeadState extends State<_MatrixLead> {
             for (final one in points) '${one['name']}: ${codeSaid(context, one['field'])}',
           ]),
           lines: (share == null ? null : share / wide, growth == null ? null : up(growth)),
+          ends: (left: '', right: '', foot: '', top: t('up')),
           chosen: _held,
           onChoose: (place) => setState(() => _held = place),
+        ),
+        // What grows to the right, at the end it grows to.
+        Text(
+          t('across'),
+          textAlign: TextAlign.right,
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
         ),
         if (held != null)
           _Read(

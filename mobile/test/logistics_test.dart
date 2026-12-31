@@ -23,6 +23,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Choice, ChoiceRow;
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -311,7 +312,9 @@ void main() {
       await start();
       await open(tester, PaymentsScreen(auth: auth));
 
-      await tester.tap(find.byIcon(Signs.swap));
+      await tester.tap(
+        find.ancestor(of: find.byIcon(Signs.swap), matching: find.byType(Choice)).first,
+      );
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }
@@ -325,7 +328,10 @@ void main() {
       await start();
       await open(tester, DeliveriesScreen(auth: auth));
 
-      final query = client.queriesFor('/deliveries').single;
+      // The register asks once; what leads it asks for its counts one row at a time, of the same dates.
+      final asked = client.queriesFor('/deliveries');
+      expect(asked.map((one) => one['date_basis']).toSet(), {'scheduled'});
+      final query = asked.where((one) => one['per_page'] == '25').single;
       // Sent rather than left to the server's default: a list sorted on the scheduled date
       // and labelled with the completed one is how last month's deliveries appear in this
       // month's list.
@@ -339,7 +345,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
       expect(find.textContaining('scheduled for'), findsOneWidget);
-      expect(find.textContaining('INC02/00163'), findsOneWidget);
+      // Once in the register, and once as the one that has been late the longest.
+      expect(find.textContaining('INC02/00163'), findsNWidgets(2));
     });
 
     testWidgets('choosing a kind sends it, and only kinds the reader may open are offered', (
@@ -355,8 +362,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 120));
       }
 
-      expect(find.text('Receipt'), findsOneWidget);
-      await tester.tap(find.text('Receipt'));
+      // The kinds stand over the register as well; the choice is the one in the sheet.
+      final receipt = find.descendant(of: find.byType(ChoiceRow), matching: find.text('Receipt'));
+      expect(receipt, findsOneWidget);
+      await tester.tap(receipt);
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 120));
       }

@@ -8,7 +8,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Rows of tabs | 89 | 30 | 63 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
-| Forms in a page | 57 | 21 | 37 | 4 |
+| Forms in a page | 57 | 20 | 37 | 4 |
 | Filters and searches | 140 | 40 | 100 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
@@ -18,31 +18,31 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 245 | 128 | 0 |
+| Phone sheets | 0 | 246 | 129 | 0 |
 | Phone pickers | 0 | 10 | 5 | 0 |
-| Parts | 1725 | 1089 | 1908 | 5 |
+| Parts | 1725 | 1129 | 1926 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 1908 | 3713 | 41 |
+| All | 3504 | 1948 | 3732 | 41 |
 
 9 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 49 | 182 | 192 |
+| Dashboard and analysis (`dashboard`) | 36 | 49 | 183 | 192 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
 | Customers (`customers`) | 8 | 3 | 3 | 5 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
-| Supply (`supply`) | 10 | 9 | 2 | 17 |
+| Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 288 | 808 | 830 |
-| Strategy (`strategy`) | 77 | 137 | 243 | 363 |
-| AI workforce and virtual office (`workforce`) | 72 | 113 | 191 | 270 |
+| Legal and compliance (`legal`) | 579 | 287 | 825 | 835 |
+| Strategy (`strategy`) | 77 | 137 | 248 | 368 |
+| AI workforce and virtual office (`workforce`) | 72 | 113 | 208 | 278 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 188 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 458 | 4 | 998 | 1461 |

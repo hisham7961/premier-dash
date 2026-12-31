@@ -200,7 +200,7 @@ class CompanyLine extends StatelessWidget {
             whereIn(strings, company),
             if (company['registration_number'] case final number?) named(number),
             if (!isNews && company['kind'] != 'planned')
-              strings('legal.entities.source.${company['source']}'),
+              amidLine(strings('legal.entities.source.${company['source']}')),
           ]),
           style: context.type.bodyMedium?.copyWith(color: context.shades.text3),
         ),

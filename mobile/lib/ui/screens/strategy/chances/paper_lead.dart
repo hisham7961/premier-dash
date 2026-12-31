@@ -322,6 +322,13 @@ class FootBeside extends StatelessWidget {
   };
 }
 
+/// A number goes into the next line together with the word before it, and never alone.
+String byItsNumber(String words) => words.replaceAllMapped(
+  // Set apart, a number is let go of by the space that should hold it.
+  RegExp('(?<=[^ ]) [\u2066-\u2068]*([0-9]+)\u2069*(?![0-9.,])'),
+  (its) => '\u00a0${its[1]}',
+);
+
 /// Words beside each other on one line, the later ones beginning small.
 String inOneLine(ChanceDesk desk, Iterable<String?> all) => beside(desk.strings, [
   for (final (at, words) in all.nonNulls.indexed) at == 0 ? words : amidLine(words),

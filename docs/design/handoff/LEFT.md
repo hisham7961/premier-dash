@@ -138,6 +138,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- 21 files of the law's centre measure the foot of an upper piece by hand (`0.46`) where `AboveGrip` is meant (from the notes of `ml2`, not counted again): `grep -rln '0\.46' mobile/lib/ui/screens`.
+- A page that leaves out a fact because it is drawn above (`_phone.md`): a look at the records of the other centres, with an entry of which nothing can be drawn.
 - The window of the days (`pickDay`): its foot stands almost on the lower edge, and the full press nearly touches the round corner.
 - On a tablet a form that asks in steps stands in `Sides`: the question on the black piece, its fields beside it.
 - Parts that stand on up to 485 screens and have no words yet: `SaidLines`, `StandingChip`, `SeverityChip`, `Freshness`, `Coverage`, `FactValue`, `CompareCards`, `ProjectFigures`.

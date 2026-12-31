@@ -27,6 +27,7 @@ import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'product_markets_screen.dart';
+import 'product_pieces.dart' show newsOfSignal;
 import 'product_trade.dart' show soldTo;
 
 class ProductsToSeeTo extends StatefulWidget {
@@ -364,15 +365,7 @@ class _Lacks extends StatelessWidget {
                   }),
                   style: context.type.bodyMedium,
                 ),
-                end: NewsMark(
-                  state,
-                  news: switch (signal) {
-                    Signal.danger => News.critical,
-                    Signal.warning => News.watch,
-                    Signal.positive => News.good,
-                    Signal.info || Signal.none => News.calm,
-                  },
-                ),
+                end: NewsMark(state, news: newsOfSignal(signal)),
               ),
               SmallWords([
                 if (until != null)

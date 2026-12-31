@@ -9,6 +9,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
@@ -82,11 +83,17 @@ class OrderRow extends StatelessWidget {
     final isOver = const {'completed', 'closed', 'cancelled'}.contains(order['stage']);
     final due = dueTold(context, order);
     final who = Somebody.from(order['who']);
-    final why = sentenceOf(strings, order['why']);
+    // A reason that only says the stage in other words is left out beside it.
+    final isSaid = switch (order['why']) {
+      {'key': final key} => key == order['stage'] && order['stage'] != usualStage,
+      _ => false,
+    };
+    final why = isSaid ? null : sentenceOf(strings, order['why']);
 
     return FacedRow(
       name: isolated(inLanguage(strings, order['title'], order['title_ar']) ?? ''),
       who: isOwn ? null : who,
+      sign: isOwn ? null : Signs.layers,
       onTap: tap?.call(order['to'] as String?),
       isQuiet: isOver,
       end: end,

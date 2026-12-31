@@ -28,8 +28,9 @@ class FacedRow extends StatelessWidget {
   final String name;
   final Somebody? who;
 
-  /// Stands in the place of the face where nobody has it.
-  final IconData sign;
+  /// Stands in the place of the face where nobody has it. Without either the row begins with its name, as where every
+  /// row of a list would bear the same.
+  final IconData? sign;
 
   /// How it stands, only where the list has not said it for all.
   final List<Widget> states;
@@ -52,21 +53,22 @@ class FacedRow extends StatelessWidget {
     final strings = Strings.of(context);
     final who = this.who;
 
-    return RowTouch(
+    final row = RowTouch(
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.three,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: who == null
-                ? SignMark(sign)
-                : Semantics(
-                    label: who.being(strings),
-                    child: WhoFace(who, size: _face, isMarked: false),
-                  ),
-          ),
+          if (who != null || sign != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: who == null
+                  ? SignMark(sign!)
+                  : Semantics(
+                      label: who.being(strings),
+                      child: WhoFace(who, size: _face, isMarked: false),
+                    ),
+            ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,6 +102,11 @@ class FacedRow extends StatelessWidget {
         ],
       ),
     );
+
+    // A row that only leads on is heard as one button, called by all it says. One with acts of its own keeps them apart.
+    return onTap == null || end != null || children.isNotEmpty
+        ? row
+        : MergeSemantics(child: Semantics(button: true, child: row));
   }
 }
 

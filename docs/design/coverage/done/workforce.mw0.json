@@ -46,6 +46,75 @@
       }
     }
   },
+  "phone:EmployeeScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who is this, what is it at, and can I rely on it?",
+      "leads": "Its portrait on black with how it stands, what is in its hands and what is stuck, and the first four measures of its work as discs",
+      "why": "The parts stand first and stay still; each opens on a black piece of its own instead of the same head over all five. The three it works with grip in on orchid, whoever does two of these named once. Nine rows of its place became three facts at the foot; whom it manages and reviews are portraits; open work is told apart from what it reviews."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:act": "The acts from the likeliest to the last, message and look first, retiring at the end",
+      "phonesheet:title@employee_screen": "Four choices of where it stands and with whom; first and last day are folded under what can be added later",
+      "phonepart:HoldsOf": "The tests it holds and the skills it uses, under the measures of its work",
+      "phonepart:TestedPart": {
+        "words": "Stands under the black piece of memory and performance; an empty heading of what the office added is gone",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:WorksWith": {
+        "words": "Manager, reviewer and whoever answers for it as faces on orchid, joined where they are one person",
+        "looked": "mw0 opened employees 1, 5, 10 and 14; nobody named was seen on 1"
+      },
+      "phonepart:LevelLead": {
+        "words": "The level large, its four steps under one another, those it has reached as whole discs",
+        "looked": "mw0 pressed Skills and limits on employee 5"
+      },
+      "phonepart:HeldLead": {
+        "words": "Every measure as a line with its discs, the reason all share said once, what is not known yet folded with its reasons",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:OfficerPart": {
+        "words": "Its own centre tells its mandate and runs; stands under the pair because only officers have it",
+        "looked": "mw0 opened employee 1, an officer of the law"
+      },
+      "phonepart:LearnedPart": {
+        "words": "What it remembers from this office, last on its part, after how good it was and what it was tested on",
+        "looked": "mw0 pressed Memory and performance on employee 5"
+      },
+      "phonepart:SkillsPiece": {
+        "words": "The skills on teal with their number, each the way to its page; ready is said once for all ten",
+        "looked": "mw0 pressed Skills and limits on employee 5"
+      },
+      "phonepart:Portraits": {
+        "words": "Whom it manages or reviews as faces beside each other, thirteen in the room of three rows",
+        "looked": "mw0 opened employee 10, who reviews thirteen"
+      },
+      "phonepart:ResultsOfSomebody": "Its latest results without its own face and name in each row; how most of them stand is said once under them"
+    }
+  },
+  "phone:EmployeesScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Whom do we have, what are they at, and whose work wants a look?",
+      "leads": "The whole team as portraits on black, grouped under the word for what each is at now, whoever waits for a person first; whose work did not hold in everything grips into it on amber, so many of so many.",
+      "why": "The page was a list of twenty-eight alike rows; the office and the quality of the work now lead it, and the rows say what each has in hand and only the state and level that differ."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EmployeeRow": "Three stacked marks under a name became one line of who it is and one of what it is at; a state, a level or a day off is written only where it differs from the list.",
+      "phonepart:TeamNow": "New: every employee with a desk as a portrait under the word for what they are doing, one or two of a kind sharing a line, each portrait the way to its page.",
+      "phonepart:FellShort": "New: whoever fell short in the measure that speaks for their work, with counts and a disc for each piece; teal and one sentence where all of it held."
+    }
+  },
   "phone:GiveWorkScreen": {
     "rethought": {
       "by": "mw0",
@@ -163,6 +232,47 @@
       "phonepart:ResultPart": "What one skill found, named by that skill: figures with what they were before, tables as rows with the first figure at the end"
     }
   },
+  "phone:ResultsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What came out of the work lately, and may I rely on it?",
+      "leads": "The count of all results on black, over it a disc for each on its day: whole where it is final, a ring while it is a draft; the newest draft this reader can review grips into it on lime with its first sentence and the act.",
+      "why": "Thirty-seven alike cards of six lines became a drawing of days and rows under the number of their day; the usual state is said once at the foot, maker, kind and hour share one line, a pressed day narrows the list to it, and whose results they are is one pick that is taken back."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The figure stands at the head of the black piece; what follows it is the drawing of its days."
+      }
+    ],
+    "with": {
+      "phonepart:ResultDays": "New: the results that are here as discs over their days from left to right, a day pressed narrows the list; where not all are drawn it says how many are.",
+      "phonepart:DayHead": "New: the number of the day large, with weekday and month in the quiet beside it, so that no row repeats its date."
+    }
+  },
+  "phone:WorkScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Where does the work of the office stand, and what of it wants me?",
+      "leads": "Four columns on black, now, held up, next and done, a disc for each piece of work; the first matter that waits for the reader grips into them on lime with who has it and the decision under it.",
+      "why": "Seven cards one under another became one drawing whose columns are the choice of what is read beneath; what is held up is read first, the matters that wait stand once, and what most of a part agree on is said under it."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WorkColumns": "New: the board drawn as four columns of discs; the one that is chosen stands on a lighter ground and its rows are what is read beneath.",
+      "phonepart:WaitsForYou": "New: the first piece somebody asks this reader about with its act, and under it how many wait of each kind, instead of a card for every kind.",
+      "phonepart:WorkLines": "New: pieces of work in one ground, with the state and the reason most of them share said once below, used by the board and by the list."
+    }
+  },
   "phone:WorkforcePage": {
     "rethought": {
       "by": "mw0",
@@ -251,6 +361,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:EmployeesList": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Rows with a face, the title and the work in hand; the standing and the level nearly all share are said once under the last row, on the page of all and in a department alike."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FacedRow": {
     "rethought": {
       "by": "mw0",
@@ -262,11 +383,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HistoryPart": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "What happened stands under the day it happened on, with the hour alone in each line; the page of an employee puts how it stands today over it on black"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:OrderRow": {
     "rethought": {
       "by": "mw0",
       "on": "2026-12-31",
       "why": "Work begins with the face of whoever has it; its stage and reason are left out where the list says them for all."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ResultRow": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Its six lines became three: the title, what it says first, and maker with kind and hour in one; the state stands only where the list has not said it."
     },
     "seen": {
       "by": "mw0",
@@ -300,6 +443,17 @@
       "by": "mw0",
       "on": "2026-12-31",
       "why": "A day is written once at the edge, and everything that comes on it stands beside it by its hour and face."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorkLine": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "A piece of work of any centre by the same row with a face; a reason that only repeats the state in other words is left out beside it."
     },
     "seen": {
       "by": "mw0",

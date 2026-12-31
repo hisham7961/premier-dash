@@ -8,14 +8,15 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/kit.dart' show RowSides;
+import '../../../kit/kit.dart' show Blank, Headline, Room, RowSides, Signs, Space, Tile;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show wordsAsk, yesNoAsk;
-import '../../legal/compliance_pieces.dart' show RowTile;
-import '../parts/asking.dart' show QuietLine;
+import '../parts/faced_row.dart';
+import '../../strategy/parts/said.dart' show sentenceOf;
 import '../parts/moments.dart';
 import '../parts/states.dart';
+import '../parts/who.dart' show Somebody;
 import '../parts/work.dart';
 import '../quality/quality_words.dart' show saidIn;
 
@@ -151,23 +152,100 @@ String titleFrom(String words, [int most = 80]) {
 
 /// One piece of work as a line, with whatever else is said in it.
 class WorkLine extends StatelessWidget {
-  const WorkLine(this.row, {super.key, required this.tap, this.children = const []});
+  const WorkLine(this.row, {super.key, required this.tap, this.usual});
 
   /// A row of `GET tasks` or of its board.
   final Json row;
   final Tap tap;
-  final List<Widget> children;
+
+  /// What the list these rows stand in says once under them.
+  final UsualWork? usual;
 
   @override
   Widget build(BuildContext context) => RowSides(
     18,
-    child: OrderRow(rowOfWork(Strings.of(context), row), tap: tap, children: children),
+    child: OrderRow(
+      rowOfWork(Strings.of(context), row),
+      tap: tap,
+      usualStage: usual?.stage,
+      usualWhy: usual?.why,
+    ),
   );
 }
 
-/// One result in a line: what it says first, whether it counts yet, who made it and when.
+/// How nearly all of some pieces of work stand, and why: said once under them by [WorkLines].
+typedef UsualWork = ({Object? stage, String? why});
+
+/// Pieces of work in one piece, with what most of them agree on said once under them.
+class WorkLines extends StatelessWidget {
+  const WorkLines(this.rows, {super.key, required this.tap, this.title, this.none, this.foot});
+
+  final List<Json> rows;
+  final Tap tap;
+  final String? title;
+
+  /// Said where there are none.
+  final String? none;
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final told = [for (final row in rows) rowOfWork(strings, row)];
+    String? stateOf(Json one) => '${one['of'] == 'task' ? 'task' : 'order'} ${one['stage']}';
+    final most = usualOf([for (final one in told) stateOf(one)]);
+    final like = told.where((one) => stateOf(one) == most).firstOrNull;
+    // The words of a task and of an order are not the same: a stage is only left out where all that carry it are alike.
+    final isOne =
+        like != null && told.every((one) => one['stage'] != like['stage'] || stateOf(one) == most);
+    final usual = (
+      stage: isOne ? like['stage'] : null,
+      why: usualOf([for (final one in told) sentenceOf(strings, one['why'])]),
+    );
+
+    return Tile(
+      padding: EdgeInsets.fromLTRB(0, title == null ? Space.one : 18, 0, Space.two),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title case final name?)
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Headline(name)),
+          if (rows.isEmpty)
+            if (none case final said?) Blank(title: said, room: Room.row, sign: Signs.check),
+          for (final row in rows) WorkLine(row, tap: tap, usual: usual),
+          if (usual.stage != null || usual.why != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.two),
+              child: UsualLine([
+                if (usual.stage != null)
+                  stateWord(
+                    strings,
+                    like!['of'] == 'task' ? StateOf.task : StateOf.order,
+                    usual.stage,
+                  ),
+                usual.why,
+              ]),
+            ),
+          if (foot case final more?)
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: more),
+        ],
+      ),
+    );
+  }
+}
+
+/// One result in a line: what it says first, then who made it, what it is and when. Whether it counts is said where the
+/// list has not said it for all.
 class ResultRow extends StatelessWidget {
-  const ResultRow(this.result, {super.key, required this.tap, this.isOwn = false});
+  const ResultRow(
+    this.result, {
+    super.key,
+    required this.tap,
+    this.isOwn = false,
+    this.isTheirs = false,
+    this.isOfItsDay = false,
+    this.usualState,
+  });
 
   /// A line of `GET results`.
   final Json result;
@@ -176,37 +254,55 @@ class ResultRow extends StatelessWidget {
   /// On the page of its work, where the title and who made it stand already.
   final bool isOwn;
 
+  /// On the page of whoever made it, so that neither their face nor their name stands in every row.
+  final bool isTheirs;
+
+  /// Under the day it was made on, so that its hour is enough.
+  final bool isOfItsDay;
+
+  /// How nearly every row of this list stands. The list says it once.
+  final Object? usualState;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final isClosed = result['is_closed_to_you'] == true;
     final number = workSay(strings, 'results.number', {'n': result['number']});
     final says = mapOf(result['first_line']);
+    final who = isOwn || isTheirs ? null : Somebody.from(result['who']);
+    final at = result['at'];
 
-    return RowTile(
-      title: isClosed
-          ? workSay(strings, 'results.closed')
-          : isOwn
-          ? number
-          : isolated('${result['title'] ?? number}'),
-      onTap: isClosed ? null : tap(result['to'] as String?),
-      quiet: isClosed,
-      lines: [
-        inLanguage(strings, says['text'], says['text_ar']),
-        if (!isOwn)
-          if (mapOrNull(result['who']) case final who?)
-            isolated(inLanguage(strings, who['name'], who['name_ar']) ?? ''),
-      ],
-      children: [
-        StateMark(StateOf.result, result['state'], why: result['why']),
-        QuietLine(
+    return RowSides(
+      18,
+      child: FacedRow(
+        name: isClosed
+            ? workSay(strings, 'results.closed')
+            : isOwn
+            ? number
+            : isolated('${result['title'] ?? number}'),
+        who: who,
+        sign: isClosed
+            ? Signs.lock
+            : isTheirs
+            ? null
+            : Signs.paper,
+        onTap: isClosed ? null : tap(result['to'] as String?),
+        isQuiet: isClosed,
+        states: [
+          if (result['state'] != usualState || result['why'] != null)
+            StateMark(StateOf.result, result['state'], why: result['why']),
+        ],
+        lines: [
+          inLanguage(strings, says['text'], says['text_ar']),
           together(strings, [
+            if (who != null) isolated(who.name(strings)),
             strings.or('workforce.work.form.${result['form']}', ''),
             if (result['is_of_a_former_aim'] == true) workSay(strings, 'results.former'),
+            if (at != null)
+              isOfItsDay ? isolated(formatsOf(context).time(at as String?)) : momentOf(context, at),
           ]),
-        ),
-        SinceWhen(on: result['at']),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -528,8 +528,10 @@ class AreaSwitch extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Row(
                       children: [
-                        // Beside a choice of the page a small window has no room for the sign: the words come first.
-                        if (held == null || MediaQuery.sizeOf(context).width >= 380) ...[
+                        // Beside a choice of the page, or in letters that are much larger, a small window has no room for
+                        // the sign: the words come first.
+                        if ((held == null && MediaQuery.textScalerOf(context).scale(10) <= 13) ||
+                            MediaQuery.sizeOf(context).width >= 380) ...[
                           Icon(Signs.layers, size: 18, color: shades.text2),
                           const SizedBox(width: 10),
                         ],
