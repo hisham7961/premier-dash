@@ -77,7 +77,7 @@ const rows = computed(() => levers.value.map((one) => ({
 
 <template>
   <div class="project">
-    <CompareTable :things="things" :lines="lines" :caption="word('caption', { name })">
+    <CompareTable figures :things="things" :lines="lines" :caption="word('caption', { name })">
       <template v-for="line in lines" :key="line.key" #[`cell-${line.key}`]="{ thing }">
         <span class="project__figure">
           <FigureValue :metric="figureOf(thing.key, line.key)" :kind="line.kind" />
