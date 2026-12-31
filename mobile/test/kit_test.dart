@@ -504,4 +504,27 @@ void main() {
       handle.dispose();
     },
   );
+
+  testWidgets(
+    'a row that says there is nothing holds an act that fills whatever room it is given',
+    (tester) async {
+      await tester.show(
+        host(
+          const Blank(
+            room: Room.row,
+            title: 'Nothing yet',
+            act: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(children: [Text('Begin')]),
+              ],
+            ),
+          ),
+          locale: 'en',
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(Wrap)).width, tester.getSize(find.text('Begin')).width);
+    },
+  );
 }

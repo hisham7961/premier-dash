@@ -96,9 +96,11 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     final strings = Strings.of(context);
     String word(String key) => academySay(strings, 'exercises.$key');
     bool maySet(Json answer) => mapOf(mapOf(answer['meta'])['may'])['teach'] == true;
+    final first = _leads(rowsOf(exercises['data']));
     final add = maySet(exercises)
         ? ActBar(
-            firm: false,
+            // Where nothing was set yet it is the one step there is.
+            firm: first == null,
             first: PageAct.asking(word('add'), (page) async {
               final skill = await askSkill(page, academy, word('add'));
               if (skill == null || !page.mounted) return;
@@ -112,13 +114,16 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
     final collect = maySet(curricula)
         ? ActBar(firm: false, first: _write(word('addCurriculum'), _curriculumForm()))
         : null;
-    final first = _leads(rowsOf(exercises['data']));
 
     return Sides([
       if (first == null)
         Tile(
           rank: Rank.lead,
-          child: Blank(title: word('none'), body: word('ownNote'), act: add),
+          child: Blank(
+            title: word('none'),
+            body: word('ownNote'),
+            act: add == null ? null : IntrinsicWidth(child: add),
+          ),
         )
       else
         _InFull(first, acts: _acts(strings, academy, 'exercises', first, _exerciseForm)),
@@ -145,11 +150,14 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
           row: (_) => const SizedBox.shrink(),
           empty: Tile(
             title: word('curricula'),
-            child: Blank(
-              room: Room.row,
-              title: word('curriculaNone'),
-              body: word('curriculaNote'),
-              act: collect,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                Text(word('curriculaNone'), style: context.type.bodyLarge),
+                Quiet(word('curriculaNote')),
+                ?collect,
+              ],
             ),
           ),
           together: (rows) => RowPanel(

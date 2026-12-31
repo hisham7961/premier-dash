@@ -55,6 +55,7 @@ const held = computed(() => {
     };
 });
 
+/* The places, the work and the owners decide which rules are read; how large it would be only sharpens the answer, and waits folded. */
 const fields = computed(() => [
     { key: 'title', type: 'both', label: t('legal.expansion.form.title'), required: true },
     { key: 'legal_entity_id', type: 'choice', label: t('legal.expansion.about'), hint: t('legal.expansion.form.aboutHint'), options: companies.value, placeholder: t('legal.expansion.notFormed'), wide: true, when: () => !props.study },
@@ -62,12 +63,12 @@ const fields = computed(() => [
     { key: 'activities', type: 'words', label: t('legal.expansion.form.activities'), hint: t('legal.expansion.form.activitiesHint'), options: activities.value, required: true },
     { key: 'owner_nationalities', type: 'several', label: t('legal.expansion.form.nationalities'), options: countries.value, required: true },
     { key: 'intended_ownership_percent', type: 'percent', label: t('legal.expansion.form.share'), hint: t('legal.expansion.form.shareHint'), required: true },
-    { key: 'headcount', type: 'number', label: t('legal.expansion.form.headcount') },
-    { key: 'target_markets', type: 'several', label: t('legal.expansion.form.markets'), hint: t('legal.expansion.form.marketsHint'), options: countries.value },
-    { key: 'reporting_currency', type: 'choice', label: t('legal.expansion.form.currency'), options: (offered.value.currencies ?? []).map((code) => ({ value: code, label: code })), start: useAuthStore().reportingCurrency, required: true },
-    { key: 'turnover_low', type: 'number', label: t('legal.expansion.form.turnoverLow') },
-    { key: 'turnover_high', type: 'number', label: t('legal.expansion.form.turnoverHigh') },
-    { key: 'needs', type: 'several', label: t('legal.expansion.form.needs'), options: NEEDS.map((value) => ({ value, label: t(`legal.expansion.need.${value}`) })) },
+    { key: 'headcount', type: 'number', rest: true, label: t('legal.expansion.form.headcount') },
+    { key: 'target_markets', type: 'several', rest: true, label: t('legal.expansion.form.markets'), hint: t('legal.expansion.form.marketsHint'), options: countries.value },
+    { key: 'reporting_currency', type: 'choice', label: t('legal.expansion.form.currency'), options: (offered.value.currencies ?? []).map((code) => ({ value: code, label: code })), start: useAuthStore().reportingCurrency, rest: true, required: true },
+    { key: 'turnover_low', type: 'number', rest: true, label: t('legal.expansion.form.turnoverLow') },
+    { key: 'turnover_high', type: 'number', rest: true, label: t('legal.expansion.form.turnoverHigh') },
+    { key: 'needs', type: 'several', rest: true, label: t('legal.expansion.form.needs'), options: NEEDS.map((value) => ({ value, label: t(`legal.expansion.need.${value}`) })) },
 ]);
 
 function send({ title, title_ar, legal_entity_id: company, jurisdiction_ids, reporting_currency, needs, turnover_low: low, turnover_high: high, ...profile }) {

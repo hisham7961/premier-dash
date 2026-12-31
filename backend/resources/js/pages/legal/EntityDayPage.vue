@@ -26,6 +26,7 @@ import OpeningRows from '../../components/legal/OpeningRows.vue';
 import Paper from '../../components/legal/Paper.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
+import TurningDays from '../../components/legal/entity/TurningDays.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import { entityRecord as api } from '../../api/endpoints.js';
@@ -76,7 +77,7 @@ const capital = onThatDay((entity, on, signal) => api.capital(entity, signal, { 
 const life = useAbout((entity, signal) => (day.value === null ? api.timeline(entity, {}, signal) : Promise.resolve(null)), () => day.value === null, record);
 
 const choose = (on) => on && router.push({ name: 'legal.entity-day', params: { entity: entityId.value, day: on } });
-const turningDays = computed(() => [...new Set((life.data.value?.data?.events ?? []).map(({ on }) => on).filter((on) => on && on <= today()))].slice(0, 8));
+const events = computed(() => life.data.value?.data?.events ?? []);
 
 const words = computed(() => ({ t, tn, locale: locale.value, today: today(), day: day.value }));
 const kindOf = (key) => catalogue.factKinds[key] ?? null;
@@ -146,9 +147,9 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="said ? t('legal.onADay.subtitle', { on: said }) : t('legal.onADay.choose')">
+  <LegalPage :title="title" :subtitle="said ? t('legal.onADay.subtitle', { on: said }) : null">
     <CompanyHere>
-      <div class="day" :class="{ 'day--shown': isShown }">
+      <div v-if="day !== null" class="day" :class="{ 'day--shown': isShown }">
         <p v-if="isShown" class="day__says" role="status">{{ isolateFigures(t('legal.onADay.band', { on: said })) }}</p>
         <UiField for-id="entity-day" :label="t('legal.onADay.day')" class="day__field">
           <UiInput id="entity-day" type="date" :max="today()" :model-value="day" @change="choose($event.target.value)" />
@@ -159,11 +160,22 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
       <StateBlock v-if="isToCome" state="empty" :title="t('legal.onADay.notYet')" :body="t('legal.onADay.notYetBody')" :retryable="false" />
 
       <ResourceState v-else-if="day === null" :resource="life" :rows="2">
-        <Tile v-if="turningDays.length > 0" rank="lead" :title="t('legal.onADay.turning')" :wide="12">
-          <ul class="turning">
-            <li v-for="on in turningDays" :key="on"><router-link :to="{ name: 'legal.entity-day', params: { entity: entityId, day: on } }">{{ formatDate(on, locale) }}</router-link></li>
-          </ul>
-        </Tile>
+        <Gripping form="step" :wide="8" :rows="[150, 60]">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="t('legal.onADay.turning')" :wide="12" :grips="grips">
+              <TurningDays v-if="events.length > 0" :events="events" :entity="entityId" />
+              <p v-else class="nothing">{{ t('legal.timeline.none') }}</p>
+            </Tile>
+          </template>
+          <template #beside="{ grips }">
+            <Tile :title="t('legal.onADay.other')" :wide="12" :grips="grips">
+              <label class="sr-only" for="entity-day">{{ t('legal.onADay.day') }}</label>
+              <div class="ask"><UiInput id="entity-day" type="date" :max="today()" @change="choose($event.target.value)" /></div>
+              <p class="nothing">{{ t('legal.onADay.choose') }}</p>
+              <router-link class="day__today" :to="{ name: 'legal.entity', params: { entity: entityId } }">{{ t('legal.onADay.today') }}</router-link>
+            </Tile>
+          </template>
+        </Gripping>
       </ResourceState>
 
       <ResourceState v-else-if="isShown" :resource="held" :rows="8">
@@ -258,15 +270,14 @@ const title = computed(() => (company.value ? nameOf(it.value ?? company.value, 
 }
 .day--shown { position: sticky; inset-block-start: 64px; z-index: 4; border-color: var(--warning-text); }
 .day__says { flex: 1 1 20rem; margin: 0; align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-body); color: var(--text); }
-.day__field { flex: none; }
+.day__field { flex: 0 1 11rem; }
 .day__today { align-self: center; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 .day__gone { margin: 0; padding: var(--space-3) var(--space-4); background: var(--warning-tint); border-radius: var(--radius-lg); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .within { margin: var(--space-4) 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .nothing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .year { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.turning { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.turning a { display: block; padding: var(--space-3) var(--space-4); border-radius: var(--corner-pill); background: var(--up); font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); text-decoration: none; }
-.turning a:hover { background: var(--bone); color: var(--on-bone); }
+.ask { max-inline-size: 16rem; }
+.ask + .nothing { margin-block: var(--space-3); }
 .lines { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .lines li { display: flex; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-2); }
 .lines li + li { border-block-start: 1px solid var(--border); }

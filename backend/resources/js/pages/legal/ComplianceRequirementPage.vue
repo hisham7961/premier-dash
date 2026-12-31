@@ -12,7 +12,6 @@ import DeclaredForm from '../../components/legal/compliance/DeclaredForm.vue';
 import EvidenceList from '../../components/legal/compliance/EvidenceList.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import Gripping from '../../components/layout/Gripping.vue';
-import RequirementSource from '../../components/legal/compliance/RequirementSource.vue';
 import RunRows from '../../components/legal/compliance/RunRows.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import Sheet from '../../components/layout/Sheet.vue';
@@ -27,7 +26,8 @@ import { useComplianceActions } from '../../composables/useComplianceActions.js'
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { useStepsAbout } from '../../components/legal/compliance/useStepsAbout.js';
-import { daysUntil, modulePlace, quoted, recordPlace, said, toneOf } from '../../lib/compliance.js';
+import WhereWritten from '../../components/legal/compliance/WhereWritten.vue';
+import { daysUntil, modulePlace, quoted, said, toneOf } from '../../lib/compliance.js';
 import {
     applicabilityFields, assessmentFields, blockingFields, controlLinkFields, evidenceFields, requirementEdits, requirementHeld, reviewFields,
 } from '../../lib/complianceForms.js';
@@ -69,6 +69,8 @@ const reasons = computed(() => [
     ...['applicability_reason', 'missing_facts', 'status_reason'].map((key) => said(asked.value, locale.value, key)),
 ].filter(Boolean));
 const due = computed(() => (asked.value.due_on && standing.value ? daysUntil(asked.value.due_on) : null));
+/** Nothing but the assessment is waited for: what the law says stands under it, for whoever makes it reads that first. */
+const isBeside = computed(() => wantsLook.value && due.value === null);
 const far = (n) => (n === 0 ? t('legal.compliance.due.today') : tn(n < 0 ? 'legal.compliance.due.daysAgo' : 'legal.compliance.due.inDays', Math.abs(n), { n: formatNumber(Math.abs(n), { locale: locale.value }) }));
 /** The days somebody looked, the oldest first, and the ones that come. */
 const way = computed(() => {
@@ -140,7 +142,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
     :within="{ label: asked ? said(asked, locale, 'module_label') : t(`legal.modules.${workspace}`) }"
   >
     <RecordState :resource="answer" :title="t('legal.compliance.requirement.notHere')" :body="t('legal.compliance.notHereBody')">
-      <Gripping form="step" :wide="wantsLook || due !== null ? 8 : 12" :rows="[150, 120]">
+      <Gripping form="step" :wide="isBeside ? 7 : wantsLook || due !== null ? 8 : 12" :rows="[150, 120]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="t('legal.compliance.report.status')" :wide="12" :grips="grips">
             <p class="standing">{{ stands }}</p>
@@ -170,8 +172,9 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
             <p class="far">{{ isolateFigures(far(due)) }}</p><p class="note">{{ formatDate(asked.due_on, locale) }}</p><p v-if="asked.due_is_set_by_law" class="note">{{ t('legal.compliance.due.setByLaw') }}</p>
           </Tile>
         </template>
-        <template v-if="wantsLook && due !== null" #default>
-          <Tile :hue="due < 0 ? 'coral' : 'amber'" :title="t('legal.compliance.requirement.dueOn')">
+        <template v-if="wantsLook" #default>
+          <Tile v-if="isBeside" class="written" :title="t('legal.compliance.requirement.whereItSays')"><WhereWritten :asked="asked" :words="words" :workspace="workspace" :entity="entityId" /></Tile>
+          <Tile v-else :hue="due < 0 ? 'coral' : 'amber'" :title="t('legal.compliance.requirement.dueOn')">
             <p class="far">{{ isolateFigures(far(due)) }}</p><p class="note">{{ formatDate(asked.due_on, locale) }}</p><p v-if="asked.due_is_set_by_law" class="note">{{ t('legal.compliance.due.setByLaw') }}</p>
           </Tile>
         </template>
@@ -183,14 +186,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
           <RunRows v-model:shown="shown" :runs="asked.runs" :entity="entityId" :actions="actions" :version="version" />
         </SheetPart>
 
-        <SheetPart beside :title="t('legal.compliance.requirement.whereItSays')">
-          <p v-if="said(asked, locale, 'detail')" class="detail"><bdi>{{ said(asked, locale, 'detail') }}</bdi></p>
-          <RequirementSource :requirement="asked" :words="words" :workspace="workspace" :entity="entityId" />
-          <p v-if="asked.about" class="quiet">
-            {{ t('legal.compliance.requirement.about') }}
-            <router-link :to="recordPlace(workspace, asked.module, asked.about.id, entityId)" class="link"><bdi>{{ said(asked.about, locale) }}</bdi></router-link>
-          </p>
-        </SheetPart>
+        <SheetPart v-if="!isBeside" beside :title="t('legal.compliance.requirement.whereItSays')"><WhereWritten :asked="asked" :words="words" :workspace="workspace" :entity="entityId" /></SheetPart>
 
         <SheetPart v-if="asked.assessments.length > 0" beside :title="t('legal.compliance.requirement.assessments')" :note="asked.next_review_on ? t('legal.compliance.requirement.nextReview', { date: formatDate(asked.next_review_on, locale) }) : null">
           <article v-for="one in asked.assessments" :key="one.id" class="assessed" :class="{ 'assessed--old': !one.is_current }">
@@ -240,7 +236,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 .far { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-lead); color: var(--text); }
 .detail { margin: 0; max-inline-size: 46rem; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
-.link { color: var(--text); text-decoration-line: underline; }
+.written :deep(.tile__body) { display: grid; align-content: start; gap: var(--space-3); }
 .assessed { display: grid; gap: var(--space-2); }
 .assessed + .assessed { padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .assessed__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); color: var(--text-2); }

@@ -85,7 +85,8 @@ const spent = computed(() => {
 </template>
 
 <style scoped>
-.standing { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
+/* The marks under an Arabic word at this size reach into the next line. */
+.standing { margin: 0 0 var(--space-3); font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .wrong { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-read); color: var(--text); }
 .known { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .term { margin-block-start: auto; padding-block-start: var(--space-5); }

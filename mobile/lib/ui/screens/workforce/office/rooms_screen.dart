@@ -297,13 +297,14 @@ class _SeatsState extends State<_Seats> {
         ].join('\n'),
         lead: who == null ? null : WhoFace(who),
         goesOn: true,
-        onTap: () => _another(one, desks, taken, names),
+        onTap: () => _another(one, where, desks, taken, names),
       ),
     );
   }
 
   Future<void> _another(
     Json one,
+    String where,
     Map<String, Desk> desks,
     Map<String, Json> taken,
     Map<String, String> names,
@@ -316,6 +317,8 @@ class _SeatsState extends State<_Seats> {
         title: arrangeSay(strings, 'seats.title', {
           'name': isolated(_who(one)?.name(strings) ?? ''),
         }),
+        // Where they sit now: the row it was opened from lies under the sheet.
+        about: where,
         body: arrangeSay(strings, 'seats.body'),
         action: arrangeSay(strings, 'seats.give'),
         asks: (_) => [

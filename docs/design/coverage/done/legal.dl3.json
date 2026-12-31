@@ -2018,20 +2018,18 @@
   },
   "web:legal.entity-day": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "Who was this company on that day?",
-      "leads": "Its standing on that day as a large word with its particulars and the span of its life with the day marked; who owned it and who could sign for it beside.",
-      "why": "The day is chosen from the days something happened. Every list of the record of that day is short, so the state most of their rows share is said once at the foot of the page and stands on no row."
+      "leads": "Before a day is chosen, the days something happened stand on black along the course of its years, each with what it was; on a day, its standing as a large word over the span of its life.",
+      "why": "Without a day the page was an empty box over eight bare dates. The dates now say what happened on them, their marks lie along the years, and any other day is asked for in the piece beside them. Where a company has only short papers they lie beside each other and leave no half of the page empty."
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "The bar over the page says at once that this is a day of the past and that nothing can be changed. Who it was, with the day marked on its life, stands beside who owned it and who could sign, and the two columns under it end nearly level."
+    "with": {
+      "part:legal/entity/TurningDays": "Each day opens the company as it stood then and lights its mark on the years; what a reader may not see is named by its kind alone."
     }
   },
   "web:legal.entity-file": {

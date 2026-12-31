@@ -5,9 +5,12 @@
  *
  *     <ChoiceCards v-model="theme" :legend="…" :options="[{ value, label, body? }]"><template #picture="{ option }">…</template></ChoiceCards>
  */
-import { useId } from 'vue';
+import { ref, useId } from 'vue';
+import UiIcon from '../UiIcon.vue';
+import { useAskedFor } from '../../composables/useAskedFor.js';
+import { useI18n } from '../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     legend: { type: String, required: true },
     options: { type: Array, required: true },
     /** The heading above says the legend already: it is then only read aloud. */
@@ -17,10 +20,14 @@ defineProps({
 });
 defineEmits(['update:modelValue']);
 const name = useId();
+const { t } = useI18n();
+const group = ref(null);
+/** Asked for by the dialog around it, until one is chosen. */
+const { isAsked } = useAskedFor(group, () => props.required, () => props.modelValue === null || props.modelValue === '');
 </script>
 
 <template>
-  <fieldset class="cards">
+  <fieldset ref="group" class="cards" @change="isAsked = false">
     <legend :class="quiet ? 'sr-only' : 'cards__legend'">{{ legend }}<span v-if="required" aria-hidden="true" class="cards__required"> *</span></legend>
     <label v-for="option in options" :key="option.value" class="card" :class="{ 'card--off': option.disabled }">
       <span v-if="$slots.picture" class="card__picture"><slot name="picture" :option="option" /></span>
@@ -29,12 +36,14 @@ const name = useId();
         <span class="card__words"><span class="card__name">{{ option.label }}</span><span v-if="option.body" class="card__body">{{ option.body }}</span></span>
       </span>
     </label>
+    <p v-if="isAsked" class="cards__needed" role="alert"><UiIcon name="alert" :size="15" /><span>{{ t('legal.compliance.form.needed') }}</span></p>
   </fieldset>
 </template>
 
 <style scoped>
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card, 136px)), 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
 .cards__legend { padding: 0; margin-block-end: var(--space-2); color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); }
+.cards__needed { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--danger-text); }
 .cards__required { color: var(--critical); }
 .card { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--corner-inner); background: var(--well); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 45%, transparent); cursor: pointer; transition: background-color var(--time-quick) var(--spring), box-shadow var(--time-quick) var(--spring); }
 .card:hover:not(.card--off) { background: var(--well-lit); }

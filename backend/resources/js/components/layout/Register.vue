@@ -36,7 +36,7 @@
  * `notes` is what changes how the rows are read — which states are in the list, what the amounts are in — in one line,
  * the rest a press away.
  */
-import { computed, provide, ref, useId, useSlots } from 'vue';
+import { computed, nextTick, provide, ref, useId, useSlots, watch } from 'vue';
 import FigureText from '../ui/FigureText.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import Piece from './Piece.vue';
@@ -85,6 +85,7 @@ const emit = defineEmits(['lens']);
 
 const { t } = useI18n();
 const id = useId();
+const root = ref(null);
 const leads = computed(() => props.exception !== null && (props.exception.held ?? 0) > 0);
 const mayAct = useMayAct();
 
@@ -103,6 +104,11 @@ provide('register.nothing', isSaid);
 const isBare = () => isNone.value && isSaid.value;
 const isBlocks = computed(() => props.opening === 'blocks');
 const isBand = computed(() => props.opening === 'band');
+/* What narrows the rows is drawn anew where the head turns from one shape into the other: the field that was in use stays in use. */
+watch(isBand, () => {
+    const used = root.value?.contains(document.activeElement) ? document.activeElement.id : '';
+    if (used) nextTick(() => document.getElementById(used)?.focus());
+});
 const narrows = () => props.lenses.length > 0 || Boolean(slots.bar || slots.views);
 /* Asked while drawing: what stands in the slots of a page may come and go with its answers. */
 const isTall = () => !isNone.value && !isBlocks.value && !isBand.value && Boolean(slots.drawing || props.coming);
@@ -130,7 +136,7 @@ const BUTTON = [64, 64];
 </script>
 
 <template>
-  <section class="reg" :aria-label="label">
+  <section ref="root" class="reg" :aria-label="label">
     <header v-if="opening === 'line'" class="reg__line">
       <h2>{{ noun }} <b v-if="counted && !isBare()"><FigureText :value="held" kind="count" /></b></h2>
       <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
@@ -297,7 +303,7 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 
 /* What narrows the list stands on the head itself, over the list it opens its fields upon. */
 .reg__head--band { z-index: 2; }
-.reg__head--band .reg__lead { --control-ground: var(--control); align-items: center; padding-block: var(--space-4); }
+.reg__head--band .reg__lead { --control-ground: var(--control); align-items: center; row-gap: var(--space-3); padding-block: var(--space-4); }
 .reg__head--band .reg__held { flex: 0 1 auto; min-inline-size: min(100%, 11rem); }
 .reg__narrow { flex: 1 1 30rem; min-width: 0; }
 .reg__head--band .reg__acts { margin-inline-start: 0; }

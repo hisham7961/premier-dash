@@ -68,6 +68,16 @@
       "before": "لا يمكن أن تُفرض إلا واحدة من هذه",
       "after": "غرامات لا تجتمع",
       "why": "The heading names what the fines are to each other, and the sentence under it says that only one of them can be charged and that they are never added up."
+    },
+    {
+      "before": "Does the European data protection regulation reach this entity?",
+      "after": "European data protection regulation",
+      "why": "The question is a piece of its own beside whether privacy law applies, and a piece is named for what it holds; the answer under it says whether the regulation applies."
+    },
+    {
+      "before": "هل تصل اللائحة الأوروبية لحماية البيانات إلى هذا الكيان؟",
+      "after": "اللائحة الأوروبية لحماية البيانات",
+      "why": "The question is a piece of its own beside whether privacy law applies, and a piece is named for what it holds; the answer under it says whether the regulation applies."
     }
   ]
 }

@@ -63,6 +63,10 @@ const waited = computed(() => {
 
     return AGES.map(([key, most, hue], n) => ({ key, hue, name: t(`legal.approval.waited.${key}`), value: days.filter((past) => past <= most && (n === 0 || past > AGES[n - 1][1])).length }));
 });
+const isDrawn = computed(() => status.value === 'pending' && waited.value.filter(({ value }) => value > 0).length > 1);
+/** Where those that wait give no drawing the head is one low piece, and it stays the one it was while another state is looked at. */
+const isLow = ref(false);
+watch(rows, () => { if (status.value === 'pending' && queue.data.value) isLow.value = !isDrawn.value; });
 const groups = computed(() => {
     const part = (key, those, title = null, note = null) => (those.length === 0 ? [] : [{ key, rows: those, title: title && t(title), note: note && t(note) }]);
     const waiting = rows.value.filter((row) => row.status === 'pending');
@@ -85,7 +89,7 @@ const groups = computed(() => {
       :held="queue.data.value ? rows.length : null"
       :notes="[meta?.note, meta?.more && t('legal.approval.newestOnly', { n: count(rows.length) })].filter(Boolean)"
       :exception="yours.held > 0 ? yours : null"
-      opening="across"
+      :opening="isLow ? 'band' : 'across'"
       :coming="isComing && status === 'pending'"
       :stands="349"
       :drawn="t('legal.approval.waited.title')"
@@ -93,7 +97,7 @@ const groups = computed(() => {
       :on="status"
       @lens="status = $event"
     >
-      <template v-if="status === 'pending' && waited.filter(({ value }) => value > 0).length > 1" #drawing>
+      <template v-if="isDrawn" #drawing>
         <PartsBand :label="t('legal.approval.waited.title')" :items="waited" :say="count" />
       </template>
       <ResourceState :resource="queue">

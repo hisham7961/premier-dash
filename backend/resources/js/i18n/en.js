@@ -1522,7 +1522,7 @@ export default {
                 ofItsRules: 'Texts its rules quote that have changed',
             },
             regime: {
-                title: 'Does the European data protection regulation reach this entity?',
+                title: 'European data protection regulation',
                 determined: 'Recorded by {name} on {date}.',
                 reasons: 'Read the reasons',
                 record: 'Record the answer',
@@ -4348,6 +4348,7 @@ export default {
             band: 'The company as it stood on {on}. This is not today, and nothing here can be changed.',
             day: 'Day',
             today: 'Show it as it is today',
+            other: 'Another day',
             turning: 'Days something happened to it',
             notYet: 'This day has not come yet',
             notYetBody: 'Choose today or an earlier day.',
@@ -6076,6 +6077,7 @@ export default {
             noMatchTitle: 'No document matches',
             noMatchBody: 'Change the search or the filters, or show all documents.',
             choice: {
+                all: 'Show all {n}',
                 label: 'Document',
                 choose: 'Choose a document',
                 none: 'No document matches',
