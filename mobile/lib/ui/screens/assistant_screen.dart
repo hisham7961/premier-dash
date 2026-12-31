@@ -1715,7 +1715,9 @@ class AnswerTurn extends StatelessWidget {
               header: true,
               child: Text(
                 message.content,
-                style: context.type.titleLarge?.copyWith(
+                // A question the server wrote out for a press of one word is five lines at the size of a heading, and
+                // its answer begins under the first window: what is long is read as text.
+                style: (message.content.length > 90 ? context.type.titleSmall : context.type.titleLarge)?.copyWith(
                   color: message.pending ? context.shades.text2 : null,
                 ),
                 textAlign: isRight ? TextAlign.right : TextAlign.left,
