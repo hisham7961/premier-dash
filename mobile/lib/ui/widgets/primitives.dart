@@ -444,11 +444,14 @@ class SectionCard extends StatelessWidget {
     about: title == null ? null : subtitle,
     beside: title == null || (metrics.isEmpty && trailing == null)
         ? null
+        : trailing == null
+        // Alone it is a child of the line itself, whose room its touch reaches into.
+        ? MetricHintGroup(metrics: metrics)
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (metrics.isNotEmpty) MetricHintGroup(metrics: metrics),
-              ?trailing,
+              trailing!,
             ],
           ),
     padding: padding ?? Tile.room,
