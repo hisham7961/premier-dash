@@ -87,6 +87,17 @@
       "page": "^CashFlowScreen$",
       "what": "\"(?:من إلى|تحت الصفر|From to|Under nought|Below zero)\" stands under another name: \"(?:السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday)\"$",
       "why": "Where the plan goes by days, each day has the name of its weekday beside it, and that is the nearest word to it."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "^\\S+-\\d\\d-\\d\\d \"(?:من إلى|From to)\" stands under another name: \"(?:الرصيد الختامي لكل فترة|Closing balance (?:for|by|of) each period)\"",
+      "after": "30",
+      "why": "Each of the thirty days is a row by its date, six at once and all of them by one press, with what it closes on and what came in and went out; the same days as before. The nearest name to the date is the name of the drawing over the rows."
+    },
+    {
+      "page": "^CashFlowScreen$",
+      "what": "^\"90 (?:يوماً|days)\"$",
+      "why": "The span in force is marked as chosen and is no press; each of the others asks at once."
     }
   ]
 }

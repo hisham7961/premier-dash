@@ -43,6 +43,7 @@ class ProductsScreen extends StatelessWidget {
     title: Strings.of(context)('legal.products.title'),
     auth: auth,
     filters: filters,
+    hasSides: true,
     follows: const {ViewPart.place, ViewPart.day},
     regions: (context, subject) => [
       AsyncSection<Json>(

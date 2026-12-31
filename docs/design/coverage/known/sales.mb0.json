@@ -131,6 +131,11 @@
       "page": "^SalesScreen$",
       "what": "^\\d \"(عرض من حسب الإيراد حسب أوامر البيع الأعلى أولاً تُرتَّب المدة كاملة قبل أخذ الصفحة|Medora Polyclinic)\"$",
       "why": "How many rows of how many are shown is said once at the foot of the ranking; the place of a row stands before its name, once for each order the walk took."
+    },
+    {
+      "page": "^(OrdersScreen)$",
+      "what": "^POST /analytics/query$|^GET /analytics/(metrics|dimensions)\\?companies\\[\\]=1&range=last_30_days",
+      "why": "What the sales page asks for its ranking. The orders are opened over it, and the walk counts for them whatever it was still asking; the ranking asks when the reader comes to it."
     }
   ]
 }
