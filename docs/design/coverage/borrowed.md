@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 924 | 694 |
+| Ruled paper (`paper`) | 177 | 926 | 695 |
 | A flow in bands (`flow`) | 55 | 1598 | 1129 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 316 | 1810 of 3846 | 1277 |
+| Any of the three | 319 | 1811 of 3846 | 1277 |
 
 ## Where mending reaches furthest
 
@@ -807,10 +807,10 @@ Built of the new parts, and not finished:
 - `web:strategy.run`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolioRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.request`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:strategy.portfolioCompare`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:66
+- `web:strategy.portfolioCompare`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:70
 - `web:strategy.portfolioCapital`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolioRecords`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:strategy.brand`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:strategy.brand`: paper ×1, flow ×1; first pages/strategy/know/BrandPage.vue:143
 - `web:strategy.find`: flow ×2; first components/current/Rose.vue:28
 - `web:strategy.watchlist`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:116
 - `web:strategy.watched`: paper ×1, flow ×1; first components/strategy/look/SeenLanes.vue:68
@@ -1296,7 +1296,7 @@ Built of the new parts, and not finished:
 
 And 6 that wait for their redesign.
 
-## Between the centers (624 of 1469 lines)
+## Between the centers (625 of 1469 lines)
 
 Built of the new parts, and not finished:
 
@@ -1408,7 +1408,7 @@ Built of the new parts, and not finished:
 - `form:WhatItMaySee`: flow ×1; first components/Threads.vue:54
 - `filter:WorkList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:PapersPage`: paper ×1, flow ×1; first components/strategy/chances/PaperList.vue:78
-- `filter:ComparePage@ComparePage`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:66
+- `filter:ComparePage@ComparePage`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:70
 - `filter:IncidentsPage`: finding ×1, paper ×2, flow ×1; first pages/strategy/guard/IncidentsPage.vue:57
 - `filter:RemediesPage`: paper ×1, flow ×1; first components/strategy/guard/RemedyTracks.vue:57
 - `filter:OnboardingPage`: finding ×1, flow ×1; first pages/strategy/know/OnboardingPage.vue:118
@@ -1520,7 +1520,7 @@ Built of the new parts, and not finished:
 - `part:strategy/plans/PointsWait`: paper ×1, flow ×1; first components/strategy/plans/PointsWait.vue:77
 - `part:strategy/plans/ScenarioCases`: finding ×1; first components/strategy/plans/ScenarioCases.vue:60
 - `part:strategy/plans/WorkInFull`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/presence/AdviceList`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:116
+- `part:strategy/presence/AdviceList`: paper ×4, flow ×1; first components/strategy/presence/AdviceField.vue:44
 - `part:strategy/presence/ChannelRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/presence/ScoreCourse`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/presence/WorstFinding`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
@@ -1585,4 +1585,4 @@ Built of the new parts, and not finished:
 - `phonepart:PaymentCard`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SegmentBars`: flow ×2; first kit/draw/drawing.dart:528
 
-And 340 that wait for their redesign.
+And 341 that wait for their redesign.

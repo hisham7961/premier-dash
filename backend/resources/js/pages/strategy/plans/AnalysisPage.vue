@@ -108,9 +108,9 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="[t(`strategy.plans.kinds.${kind}.name`), one.state.value === 'ended' ? sentenceOf(one.state.label, locale) : null].filter(Boolean)">
+      <template v-if="one.plan" #ways><OpenableLink class="way" :to="planAt(one.plan.id)"><bdi>{{ one.plan.name }}</bdi></OpenableLink></template>
       <template #actions>
-        <OpenableLink v-if="one.plan" class="way" :to="planAt(one.plan.id)"><bdi>{{ one.plan.name }}</bdi></OpenableLink>
-        <DecisionBar :acts="ends" :act="(state) => center.patch(`/analyses/${id}`, { state })" :about="one.name" @done="again" />
+        <DecisionBar :menu="narrow" :acts="ends" :act="(state) => center.patch(`/analyses/${id}`, { state })" :about="one.name" @done="again" />
       </template>
 
       <Gripping form="step" stacked :beside-first="one.suggestions.length > 0" :wide="wants || isPlaced ? 8 : 12" :rows="[260, 190]">

@@ -32,6 +32,7 @@ import { useAuthStore } from '../../../stores/auth.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useMarketChoices, useMarketForms } from '../../../composables/useMarketForms.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -68,6 +69,7 @@ const acts = computed(() => (!mayPrepare.value ? [] : [
 ]));
 /** What moves the paper on stands beside what leads; to set it aside is quiet, at its head. */
 const onward = computed(() => acts.value.filter(({ key }) => key !== 'set_aside'));
+const narrow = useNarrow('row');
 const quiet = computed(() => acts.value.filter(({ key }) => key === 'set_aside'));
 const isDraft = computed(() => one.value.state.value === 'draft');
 const act = (key, { reason }) => center.post(`/market-entries/${id.value}/decision`, { decision: key, on_version: one.value.version, ...(reason ? { because: reason } : {}) });
@@ -86,8 +88,10 @@ const versionsSay = computed(() => formatFacts([versions.value[0]?.name, version
   <RecordState page :resource="entry" :title="word('missing')" :body="word('missingBody')">
     <StrategyPage v-if="one" :title="one.name" :subtitle="isolateFigures(word('about', { market: asWritten(marketName), n: count(earlier ?? one.version) }))">
       <template v-if="mayPrepare" #actions>
-        <DecisionBar :acts="quiet" :act="act" @done="entry.load()" />
-        <UiButton size="sm" :disabled="!areReady" @click="tryOther">{{ word('tryOther') }}</UiButton>
+        <DecisionBar :acts="quiet" :act="act" :menu="narrow" @done="entry.load()">
+          <template v-if="narrow" #more="{ close }"><button type="button" :disabled="!areReady" @click="close(); tryOther()">{{ word('tryOther') }}</button></template>
+        </DecisionBar>
+        <UiButton v-if="!narrow" size="sm" :disabled="!areReady" @click="tryOther">{{ word('tryOther') }}</UiButton>
         <UiButton v-if="!(isDraft && isHeld && earlier === null)" size="sm" :disabled="!areReady" @click="revise">{{ word('revise') }}</UiButton>
       </template>
 
