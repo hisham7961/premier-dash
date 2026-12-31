@@ -355,11 +355,28 @@ class KnownFor extends StatelessWidget {
             ),
             within: (_) => PartsBelow([
               for (final one in uses)
-                EntryRow(
-                  name: desk.words.nameOf('purposes', one['purpose']) ?? '',
-                  state: NewsMark(t('ready.${one['state']}'), news: look(one['state']).$2),
-                  about: sentencesOf(strings, one['gaps']).join(' '),
-                ),
+                if (one['state'] != 'ready')
+                  EntryRow(
+                    name: desk.words.nameOf('purposes', one['purpose']) ?? '',
+                    state: NewsMark(t('ready.${one['state']}'), news: look(one['state']).$2),
+                    about: sentencesOf(strings, one['gaps']).join(' '),
+                  ),
+              // What it is enough for is the usual thing: its word stands once, over all of them.
+              if ([
+                    for (final one in uses)
+                      if (one['state'] == 'ready') one,
+                  ]
+                  case final ready when ready.isNotEmpty) ...[
+                NewsMark(t('ready.ready'), news: News.good),
+                for (final one in ready)
+                  EntryRow(
+                    name: desk.words.nameOf('purposes', one['purpose']) ?? '',
+                    about: switch (sentencesOf(strings, one['gaps']).join(' ')) {
+                      '' => null,
+                      final gaps => gaps,
+                    },
+                  ),
+              ],
             ]),
           ),
         if (gaps.isNotEmpty)
