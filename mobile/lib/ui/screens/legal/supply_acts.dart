@@ -9,6 +9,7 @@ import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -71,14 +72,31 @@ class SupplyActs {
           ? 'legal.crossBorder.supply.describe'
           : 'legal.crossBorder.supply.correct',
     ),
+    about: switch (mapOrNull(supply['document'])) {
+      final document? => together(strings, [
+        isolated('${document['name']}'),
+        if (document['counterparty'] case final party?) named(party),
+      ]),
+      null => null,
+    },
     body: strings('legal.crossBorder.supply.describeIntro'),
     action: strings('app.save'),
     held: _placed(_heldOf(supply)),
+    // What moved, and from where to where, is what settles a direction. The rest the books say something of already.
+    mayWait: const {
+      'customer_is_a_business',
+      'supplier_country',
+      'customer_country',
+      'storage_country',
+    },
     asks: (_) => [
       _kind('supply_kind', _field('supply_kind')),
-      _isBusiness,
-      for (final name in _countries) _country(name),
+      _country('dispatch_country'),
+      _country('destination_country'),
       _against,
+      _isBusiness,
+      for (final name in _countries)
+        if (name != 'dispatch_country' && name != 'destination_country') _country(name),
     ],
     send: (body) async {
       await api.describe(idOf(supply['id']), body);
@@ -93,6 +111,12 @@ class SupplyActs {
     body: strings('legal.crossBorder.supply.classesNote'),
     action: strings('app.save'),
     held: {'effective_from': today, ..._placed(held ?? const {})},
+    mayWait: const {
+      'supplier_country',
+      'customer_country',
+      'customer_is_a_business',
+      'storage_country',
+    },
     asks: (answers) {
       final data = answers['record_kind'] == 'data_transfer';
 
@@ -120,9 +144,9 @@ class SupplyActs {
           _country('customer_country'),
           _isBusiness,
         ],
-        _country('storage_country'),
         _country('dispatch_country'),
         _country('destination_country'),
+        _country('storage_country'),
         FormAsk.day('effective_from', strings('legal.crossBorder.supply.since'), required: true),
         _against,
       ];

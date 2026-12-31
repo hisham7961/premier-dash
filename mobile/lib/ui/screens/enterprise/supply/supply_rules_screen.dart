@@ -433,6 +433,7 @@ class _Acts {
   PageAct end(Json rule) => askAct(
     _t('end.act'),
     title: _t('end.title'),
+    record: _title(strings, rule['store'] ?? rule['bill'] ?? rule['kind']),
     body: _t('end.means'),
     danger: true,
     asks: () async =>

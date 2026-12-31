@@ -8,6 +8,7 @@ import '../../../../models/papers.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../strategy/parts/asked_acts.dart';
 import '../trust/trust_words.dart' show namedIn;
 import 'keep_parts.dart';
@@ -213,6 +214,7 @@ class ProcedureForm {
   PageAct end(Json procedure) => askAct(
     _t('endDo'),
     title: _t('endProcedureTitle'),
+    record: isolated('${procedure['title']}'),
     body: _t('endProcedureMeans'),
     danger: true,
     held: {'last_day': procedure['today']},

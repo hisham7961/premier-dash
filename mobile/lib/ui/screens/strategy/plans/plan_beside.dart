@@ -470,6 +470,7 @@ class PlanLinks extends StatelessWidget {
     final off = desk.mayPrepare
         ? askAct(
             _t(context, 'takeOff'),
+            record: asSaid(record?['title']),
             body: _t(context, 'takeOffBody'),
             danger: true,
             asks: () async =>

@@ -290,7 +290,16 @@ class FindList extends StatefulWidget {
     this.start = const {},
     this.notes,
     this.lead,
+    this.hasRows,
+    this.choices,
   });
+
+  /// The same as [segments], for a list whose choices are those the server found something of. Null for none.
+  final (String, List<(String, String)>)? Function(Json meta)? choices;
+
+  /// Whether there is anything to list under what leads, given what the list says of itself. Where the lead says why
+  /// there is nothing, no empty panel says it once more.
+  final bool Function(Json meta)? hasRows;
 
   /// What the rows the list opened with answer together, over them and unchanged while somebody narrows the rows. A list
   /// that is given one keeps what narrows it with the rows, and its rows have the room of a panel around them.
@@ -333,8 +342,30 @@ class FindList extends StatefulWidget {
   State<FindList> createState() => _FindListState();
 }
 
+/// What a list is narrowed to, for what leads it: a part of its drawing narrows the rows and brings them into sight.
+class ListNarrowing extends InheritedWidget {
+  const ListNarrowing({
+    super.key,
+    required this.narrowed,
+    required this.narrow,
+    required super.child,
+  });
+
+  final Map<String, String> narrowed;
+
+  /// Takes the choices given to those that stand; an empty one takes its choice away.
+  final void Function(Map<String, String> to) narrow;
+
+  static ListNarrowing of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ListNarrowing>()!;
+
+  @override
+  bool updateShouldNotify(ListNarrowing before) => narrowed != before.narrowed;
+}
+
 class _FindListState extends State<FindList> {
   late Map<String, String> _narrowed = widget.start;
+  final _rows = GlobalKey();
 
   /// What the list said of itself before anybody narrowed it: a list narrowed to one market names
   /// only that one, and the others could not be chosen any more.
@@ -426,37 +457,50 @@ class _FindListState extends State<FindList> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          ...lead,
-          RowPanel(
-            title: widget.title,
-            beside: widget.hint == null
-                ? null
-                : FindPick(
-                    term: _narrowed['search'] ?? '',
-                    says: widget.hint!,
-                    onFind: (words) => _narrow({..._narrowed, 'search': words}),
-                  ),
-            children: [
-              if (widget.segments case (final name, final values)?)
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.three),
-                  child: Segments<String>(
-                    choices: values,
-                    chosen: _narrowed[name] ?? '',
-                    onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
-                  ),
-                ),
-              if (isAsOpened)
-                rows(context, opened)
-              else
-                AsyncSection<Json>(
-                  key: ValueKey(_narrowed.toString()),
-                  load: () => _ask(1),
-                  rows: 4,
-                  builder: rows,
-                ),
-            ],
+          ListNarrowing(
+            narrowed: _narrowed,
+            narrow: (to) {
+              _narrow({..._narrowed, ...to});
+              bringIntoView(_rows);
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: lead,
+            ),
           ),
+          if (widget.hasRows?.call(meta) ?? true)
+            RowPanel(
+              key: _rows,
+              title: widget.title,
+              beside: widget.hint == null
+                  ? null
+                  : FindPick(
+                      term: _narrowed['search'] ?? '',
+                      says: widget.hint!,
+                      onFind: (words) => _narrow({..._narrowed, 'search': words}),
+                    ),
+              children: [
+                if (widget.choices?.call(meta) ?? widget.segments case (final name, final values)?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.three),
+                    child: Segments<String>(
+                      choices: values,
+                      chosen: _narrowed[name] ?? '',
+                      onChoose: (chosen) => _narrow({..._narrowed, name: chosen}),
+                    ),
+                  ),
+                if (isAsOpened)
+                  rows(context, opened)
+                else
+                  AsyncSection<Json>(
+                    key: ValueKey(_narrowed.toString()),
+                    load: () => _ask(1),
+                    rows: 4,
+                    builder: rows,
+                  ),
+              ],
+            ),
         ],
       );
     },
