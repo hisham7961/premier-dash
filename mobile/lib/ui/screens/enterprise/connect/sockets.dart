@@ -60,9 +60,8 @@ class SocketRow extends StatelessWidget {
     final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final words = Text(
       name,
-      style: context.type.bodyMedium?.copyWith(
+      style: (isChosen ? context.type.titleSmall : context.type.bodyMedium)?.copyWith(
         color: isAside ? context.shades.text3 : context.shades.text,
-        fontWeight: isChosen ? FontWeight.w600 : null,
       ),
     );
     final dots = Opacity(
