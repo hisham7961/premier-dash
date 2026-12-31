@@ -340,7 +340,8 @@ class GapsNote extends StatelessWidget {
         name: strings('strategy.parts.gaps'),
         figureText: Formats(strings.locale.languageCode).count(open.length),
         beneath: lightsOf([for (final _ in open) null]),
-        isOpen: open.length == 1,
+        // What this page rests on is said before anybody relies on it.
+        isOpen: open.length == 1 || note != null,
         within: (_) => PartsBelow(spacing: Space.two, [
           if (note case final words?) ProseText(words),
           SaidLines(open),

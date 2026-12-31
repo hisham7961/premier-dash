@@ -219,6 +219,9 @@ void main() {
       final none = _only('rivals', (_) => false);
       final first = await _open(tester, 'strategy.rivals', answers: {'$_at/rivals': none});
       final empty = first.lines.toSet();
+      // Before the first one the register is its sentence and the act, once, and nothing to narrow no rows by.
+      expect(first.lines.where((line) => line == 'Name a competitor'), hasLength(1));
+      expect(empty, isNot(contains('Which competitors')));
       final narrowed = await _open(
         tester,
         'strategy.rivals',
