@@ -11,7 +11,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `still.mjs` asked for a part of a page without the page itself (`costs.lines` without `costs`) names the links of the head as gone: ask for the pages of one part together.
 - Windows that end or remove something name it (`about`, `composables/useActedOn.js`, or a name in the title): `python3 set/unnamed.py` lists those that say neither; it is run once at the end.
 - Lime is for what the reader can do. Whoever may only look at a center sees what waits on graphite (`composables/useMayAct.js`, `layout/{Tile,NeedsYou,Register}`; breaches and findings on coral), but for the pages of their own work (`itIsTheirs`). What is left is a step that wants one right among several, `onSignal(can(…))`, looked at as `workforce_manager`, `enterprise_treasurer`, `lawyer`, `preparer`.
-- A class of a page falls on the root of a part that has the same: `node set/leak.mjs . | grep -v nowhere`. The page's class gets another name (`DashboardPage` `.figures` first).
+- A class of a page falls on the root of a part that has the same: none is left on 31 December (`leak.mjs`; `HangsOnPage` and `reports/Library` name the element or the place and are right). It is asked once more when all pieces stand.
 - Corners and spaces that are not of the scale, page by page: `node set/marks.mjs PORT PATH`. Known: `legal/tax/WorkingBody`, `charts/Course`, `ui/MoneyInput`, `strategy/board/CameOf`, `strategy/spend/{CompaniesBeside,ModelAdvice}`, `strategy/look/{SeenLanes,FitField,UseScales}`, `strategy/rivals/{BesideOurs,MoveLine,PriceMove,PriceTrack}`, `strategy/presence/SiteLights`, `charts/{Range,ChartFrame,Dots}`, `marks/{Reaches,Bubbles}`, `strategy/CompareTable`, `current/Weave`.
 - A company's colour in the drawing of outlets on `/admin/companies` is not of the tokens.
 - Pieces more than half empty (`look/room`, 30 December; ask it anew when all pieces stand). Where such a piece wants a drawing, what answers its question is taken from the kit (`CHARTS.md`). Of the closed ones, at 1440: `/strategy/channels` 52 %, `/strategy/exclusions` 50 % (lime), `/strategy/coverage` 50 %, `/workforce/lessons` 53 %, `/workforce/academy/feedback` 50 %; at 1920 alone: `/finance/account-kinds`, `/strategy/budget`, a material and a lesson of the academy. A lime block with one short entry beside a tall lead is one of them.
@@ -57,7 +57,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - A sentence that may begin with a negative figure goes through `sentenceIn(text, locale)`: the mark before an Arabic minus gives a `bdi` or `dir=auto` its direction and turns the sentence round. `keep/FactsOf` and the other lists of facts do it themselves. A Latin name typed by somebody that stands in an Arabic sentence before a date is given as `asWritten(name)`; `word()` could fence every name it is handed.
 - `PageComing` fills in 208 for a second row its page gives as nought: a page with `rows=[n]` over a `Gripping` of `[n, 0]` moves when it comes (`enterprise.processes` did).
 - `marks/Stations` says the state of each station in words only where its page gives `stateName` or `spoken`: every page that uses it is looked at once (`legal/pack` has them).
-- What every row of a table shares, a day or a person, is said once under it (`legal.audit.check`, `legal.data-room`, each with lines of its own): that belongs into the shared table.
 
 ## Home, finance, trade and settings (`rh0`)
 
@@ -85,12 +84,10 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.
 - `dl2`: `part:legal/compliance/ReadInItsPaper` and `part:legal/LeftOut` were judged with answers written into the browser, for no invented record shows them. Eight reasons of `known/legal.dl2.json` say `"what": "."`: each names the press after which it holds, and stays until the proof names the lines themselves.
-- `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` with the kind of a record beside the way back was measured at 390 on one decision of the strategy (one line, nothing wider than the page), and not on a record of the companies' centre.
+- `LegalTrail` with the kind of a record beside the way back was seen at 390 on a decision of the strategy, a result of the workforce and a structure of the consolidation (one line, nothing wider than the page), and not on a record of the companies' centre.
 - A record of a company opened without `?entity` is asked for under the entity in view (`/legal/governance/1`, `/legal/documents/1`, `/legal/cross-border/transfer-pricing/1`) and answers 404 there, as in the release before.
-- A reader who may see neither names nor amounts has a coral piece on `/legal/risks` that is more than half empty, as high as the lead beside it.
 - The answers of the full assistant were not seen since `AskingTalk` changed: it is off in the invented world.
-- `/legal/entities/ID/money` of a company without a bank account: the azure block "Bank accounts" says "None recorded" and is half empty.
-- The empty ground of the pieces (`room.mjs`) was measured on eight pages of the law; the walk over all of them broke off before it wrote. The azure block of `/legal/portal` ("What waits") was 49 % empty and stays so.
+- Of what `rl0.tsv` (run 52982148812) names, these stay as they are: long tables and lists of one narrow column (`filings/forms/3`, `filings/taxonomies/1`, `industries`), the one line of a company without dates or credits on its band (`controls`, `technology`, `tax-ledger/credits`, `other-taxes/withholding`), and pieces under half (`calendar`, `products/recalls`, `guardrails/decisions/70`). The others were mended.
 
 ## The strategy (`rs0`)
 

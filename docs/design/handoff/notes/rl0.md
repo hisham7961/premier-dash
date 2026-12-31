@@ -32,6 +32,16 @@
 
 **Judged once more (31 December), nine records:** filing.layout, rule.write, data-room, technology.record, technology.requirement, crossing-document, crossing-class, related-party, audit.check. Mended: `EntryLead` draws the days that are left as dots (up to 92) and has no piece for days where there are none; the days of an entry are not repeated among its facts; `RelatedPartyPage` is lime only with the right to confirm; what all rows of a check or of a room share is said once; the windows of a room name it.
 
+**Mended (31 December, evening):**
+- `legal.risks`: a breach whose amount is withheld or not known draws the days since its legal day and says how it is handled and when it was found (`CriticalBreaches`). The head waits for the register as well and is laid out once: it moved 0.36 when the register came last.
+- `ui/FigureText`: each bound of a range is one piece with its currency on every page. The break the judge saw did not show at thirteen widths; now it cannot come.
+- `marks/Stations` says the word of the shape itself (`look.station`) where a page gives neither `stateName` nor `spoken`. `late` is "Needs attention", for a page may draw a refusal or an assessment that was not met with it.
+- What all rows of a table share is `composables/useQuietColumns`; `{ least: 2 }` for a day. `audit.check` uses it; the papers of a room are a list and stand on `ListNotes`.
+- `layout/Register`: a `corner` with nothing waiting in it is as high as what it draws (208 at least).
+- `rule` (a version that is over): all versions stand under the one in force. `settings`: each rhythm has its dots (`CountList drawn`). `product-parties`: one country is a word beside the count. `entity` (year and accounts): no bank account is a line of the year, and the piece waits for both answers. `EntryLead`: days that are past have their dots too. `engagement` that is over: what is open to them is one line.
+- `scenario`: the subjects of the duties are `h4`. Eight page classes got names of their own, on pages of other centres too.
+- `product-recall`, `product-report` were pressed to their end (task, text, letter, markets, move, correction, conclusion) in `pd_rl0`, whose two records differ from the invented world since. A recall opened out of a report was refused, rightly, for repeating words the report keeps.
+
 **Handed over by the judge:** RUN 52953341949 with the pages changed since; 52946812614 still waited in the queue then.
 
 **Handed over:** RUN 52946812614, twelve specifications, its words not yet read: workspace, officer, reviews, legalHistory, cases; approvals, calendar, inbox, inbox.everybody; otherTaxes, taxReconciliation, taxPosition, supply-kinds; filing.forms, .form, .taxonomies, .taxonomy, .layout; audit, audit.year, audit.comparison, closing.people (their center in the register is `closing`); entity; decision, entity-day, entities, entity-access, entity-file; expansion, expansionStudy, product-recall, product-report, presence, pricing-file; records and requirements of controls and technology; their modules; change, rule.write, guardrail-policy, guardrail-policy-write, sources, scenario; data-room, agreement, letter, document, documents.

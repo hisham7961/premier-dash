@@ -156,7 +156,7 @@ const overAll = computed(() => [props.isTold ? null : shared.value.upTo, shared.
           </div>
           <div v-if="isRead(one)" class="stream__days">
             <DaysLine :coverage="one.coverage" :axis="axis" />
-            <p v-if="factsOf(one).length > 0" class="quiet"><span v-for="fact in factsOf(one)" :key="fact" class="fact">{{ isolateFigures(fact) }}</span></p>
+            <p v-if="factsOf(one).length > 0" class="facts-line"><span v-for="fact in factsOf(one)" :key="fact" class="fact">{{ isolateFigures(fact) }}</span></p>
             <p v-if="whyOf(one) && shared.why === null" class="why">{{ whyOf(one) }}</p>
             <p v-if="one.coverage.kept_aside > 0" class="why"><router-link v-if="refusedAt" :to="refusedAt">{{ isolateFigures(aside(one)) }}</router-link><template v-else>{{ isolateFigures(aside(one)) }}</template></p>
             <p v-for="(it, nth) in one.runs" :key="nth" class="now">{{ say(it.mode ?? it, locale) }}: {{ say(it.state, locale) }}</p>
@@ -188,7 +188,7 @@ const overAll = computed(() => [props.isTold ? null : shared.value.upTo, shared.
 .axis { grid-column: 2; direction: ltr; display: flex; justify-content: space-between; font-size: var(--type-1); color: var(--text-muted); }
 h4 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .overAll { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-4); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.quiet { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.facts-line { margin: 0; font-size: var(--type-1); color: var(--text-muted); }
 /* Said once above, so here it is for the ear alone. */
 .asUsual { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 .fact + .fact::before { content: ''; display: inline-block; width: 1px; height: 0.8em; margin-inline: var(--space-2); background: var(--border-control); vertical-align: -0.05em; }
