@@ -518,7 +518,7 @@ class _Came extends StatelessWidget {
           children: [
             if (grip case final cut?) BesideGrip(cut, child: name) else name,
             if (inLanguage(strings, says['text'], says['text_ar']) case final words?)
-              ProseText(words, style: context.type.titleLarge),
+              ProseText(amountsWhole(context, words), style: context.type.titleLarge),
             Text(
               [
                 together(strings, [
