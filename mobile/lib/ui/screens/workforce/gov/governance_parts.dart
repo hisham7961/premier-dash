@@ -169,7 +169,6 @@ class _LevelsToStandOnState extends State<LevelsToStandOn> {
                         child: Text(
                           nameIn(strings, one) ?? '',
                           style: context.type.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
                             color: identical(one, chosen) ? sky.on : context.shades.text,
                           ),
                         ),

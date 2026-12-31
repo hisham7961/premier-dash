@@ -210,7 +210,7 @@ class _Resting extends StatelessWidget {
                 TextSpan(text: name),
               ],
             ),
-            style: context.type.bodySmall?.copyWith(color: amber.on, fontWeight: FontWeight.w600),
+            style: context.type.bodySmall?.copyWith(color: amber.on),
           ),
         ),
       ),
