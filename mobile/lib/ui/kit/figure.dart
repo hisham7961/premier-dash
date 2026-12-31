@@ -50,10 +50,14 @@ enum FigureSize {
 
   /// The same size for an answer of words: a state, a day, how far off it is. A line of Arabic keeps room for what
   /// stands over its letters, a damma on a hamza or a tanwin on an alif, clear of the line above it; digits stand closer.
+  /// Its letters are joined and not set closer: with digits beside them such a line would be measured narrower than it
+  /// is drawn, and its last word would fall onto a line of its own.
   TextStyle words(BuildContext context) {
     final type = style(context);
 
-    return leads && Strings.of(context).isArabic ? type.copyWith(height: _linesOfArabic) : type;
+    return Strings.of(context).isArabic
+        ? type.copyWith(height: leads ? _linesOfArabic : null, letterSpacing: 0)
+        : type;
   }
 
   static const _linesOfArabic = 1.5;
