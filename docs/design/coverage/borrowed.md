@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 970 | 766 |
-| A flow in bands (`flow`) | 63 | 2343 | 1718 |
+| Ruled paper (`paper`) | 174 | 975 | 771 |
+| A flow in bands (`flow`) | 63 | 2353 | 1731 |
 | A heading that states the finding (`finding`) | 90 | 160 | 123 |
-| Any of the three | 327 | 2423 of 3900 | 1753 |
+| Any of the three | 327 | 2433 of 3910 | 1766 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1271 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1271 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1281 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1281 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (407 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (412 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (4 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1271 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1271 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1281 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1281 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -995,7 +995,7 @@ Built of the new parts, and not finished:
 
 And 101 that wait for their redesign.
 
-## Strategy (390 of 434 lines)
+## Strategy (400 of 444 lines)
 
 Built of the new parts, and not finished:
 
@@ -1104,6 +1104,8 @@ Built of the new parts, and not finished:
 - `phone:MarketRecordPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:MarketsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:MarketScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PartnersScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PartnerScreen`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phone:BriefingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:BriefingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1258,6 +1260,16 @@ Built of the new parts, and not finished:
 - `phonepart:MarketNext`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MarketLanes`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorthALook`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnersOnTheWay`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:FirstPartner`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnersOfOneStanding`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:PartnerRow`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:FitFields`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerLead`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerNext`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerPoints`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:PartnerWhy`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PapersOfTheCompany`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefHead`: flow ×2; first kit/draw/drawing.dart:528
@@ -1295,6 +1307,7 @@ Built of the new parts, and not finished:
 - `phonepart:SeenSteps`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PricesSeen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PartFields`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:WayThreads`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PlaceOverDays`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CashDip`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MonthLane`: flow ×2; first kit/draw/drawing.dart:528
@@ -1330,7 +1343,7 @@ Built of the new parts, and not finished:
 - `phonepart:PricesBesideOurs`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ChangesInTime`: flow ×2; first kit/draw/drawing.dart:528
 
-And 60 that wait for their redesign.
+And 57 that wait for their redesign.
 
 ## AI workforce and virtual office (263 of 310 lines)
 
