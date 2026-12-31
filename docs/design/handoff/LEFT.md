@@ -188,7 +188,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - About sixty shared parts of the law's centre have no words and no judge (`FactRow`, `Folded`, `SearchField`, `PagedList`, `QuoteText`, `StandingChip` …), and fifty-nine of `widgets/` and the kit were counted to `mb0` and belong here.
 - The pages of `ms1` before the first day of a house show filters and four counts of nought over a small sentence without the next act (`CenterList`, `strategy/parts/listing.dart`): `ms2` begins with it.
 - `clothes.md` counts the hairlines beside the years of the calendar.
-- The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day.
+- The app's calendar turns its year at 21:00 UTC of 31 December (UTC+3): days of 2026 carry their year in rows from then on. `only=mobile` with `clock` asks the tests by another day. `only=backend-tests` with `clock` moves what PHP takes for now, and neither the day of the database nor that of the files: by 1 January three tests fail for that alone (`StockValuationTest` a per-company cost, `SubscriptionHistoryTest` lifetime, `StoredFilesAreSealedTest` what a stopped worker left). On that very day, by the clock of all three, they pass.
 
 ## Register
 
