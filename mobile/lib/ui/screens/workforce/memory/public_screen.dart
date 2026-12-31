@@ -4,27 +4,28 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/workforce/memory_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show bothAsks;
-import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
-import '../../strategy/parts/words.dart' show beside;
+import '../../strategy/parts/listing.dart' show CenterList;
+import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
 import '../parts/foot.dart';
-import '../parts/moments.dart' show dayOf;
-import '../studio/step_asks.dart' show ownWords;
 import '../workforce_page.dart';
+import 'common_shelf.dart';
+import 'common_words.dart';
 import 'memory_acts.dart' show among;
-import 'memory_words.dart';
+import 'memory_words.dart' show publicKinds;
 
 class PublicKnowledgeScreen extends StatefulWidget {
   const PublicKnowledgeScreen({super.key, required this.auth, required this.filters});
@@ -38,7 +39,10 @@ class PublicKnowledgeScreen extends StatefulWidget {
 
 class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
   final _foot = FootActs();
-  var _state = 'approved';
+  var _state = _inUse;
+
+  static const _inUse = 'approved';
+  static const _waiting = 'proposed';
 
   @override
   void dispose() {
@@ -47,11 +51,12 @@ class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
   }
 
   static String _word(Strings strings, String key, [Map<String, Object?>? args]) =>
-      memorySay(strings, 'common.$key', args);
+      commonSay(strings, key, args);
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.publicKnowledge',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -60,105 +65,210 @@ class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
       final strings = Strings.of(context);
 
       return [
-        QuietLine(_word(strings, 'subtitle')),
-        // Which states are open to this reader comes with the list.
-        AsyncSection<Json>(
-          load: () async => mapOf((await common.list(const {}, 1))['meta']),
+        // Which states are open to this reader comes with the first answer, and the list below takes it over.
+        AsyncSection<_First>(
+          load: () async => _First(await _listed(common, _inUse, const {}, 1)),
           rows: 5,
           panel: true,
-          builder: (context, meta) => _all(strings, common, meta),
+          builder: (context, first) => _all(strings, common, first),
         ),
       ];
     },
   );
 
-  Widget _all(Strings strings, PublicKnowledgeRepository common, Json meta) {
-    final states = {'approved', ...listOf(meta['states']).map((one) => '$one')};
+  /// One page of those in [state]. What waits lies on the same shelves as what is in use, for whoever may see it.
+  static Future<Json> _listed(
+    PublicKnowledgeRepository common,
+    String state,
+    Map<String, String> filters,
+    int page,
+  ) async {
+    final its = await common.list({...filters, if (state != _inUse) 'state': state}, page);
+    final meta = mapOf(its['meta']);
+    if (state != _inUse || page > 1 || !listOf(meta['states']).contains(_waiting)) return its;
+    try {
+      final waits = await common.list({...filters, 'state': _waiting}, 1);
+
+      return {
+        ...its,
+        'data': [...rowsOf(waits['data']), ...rowsOf(its['data'])],
+        'meta': {...meta, 'waits': mapOf(waits['meta'])['total']},
+      };
+    } on ApiException catch (cause) {
+      // What is in use stands without it.
+      return {
+        ...its,
+        'meta': {
+          ...meta,
+          if (!cause.isForbidden && !cause.isTurnedOff)
+            'missed': cause.isOffline ? 'offline' : 'waits',
+        },
+      };
+    }
+  }
+
+  Widget _all(Strings strings, PublicKnowledgeRepository common, _First first) {
+    final meta = mapOf(first.answer['meta']);
+    final states = {_inUse, ...listOf(meta['states']).map((one) => '$one')};
+    final isBare =
+        _state == _inUse && rowsOf(first.answer['data']).isEmpty && meta['missed'] == null;
+    final scope = [if (states.length > 1) _standing(strings, states)];
 
     return SaysItsActs(
       _foot,
       acts: [if (listOfActs(meta).contains('propose')) _propose(strings, common)],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (states.length > 1)
-            CenterTabs(
-              tabs: [
-                for (final state in states)
-                  (state, strings.or('workforce.memory.common.states.$state', state)),
+      child: isBare
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (scope.isNotEmpty) ScopeLine(scope),
+                CommonShelf(
+                  const [],
+                  title: _word(strings, 'title'),
+                  acts: (one) => _actsOf(strings, common, one),
+                  says: _word(strings, 'none'),
+                ),
               ],
-              value: _state,
-              onChanged: (state) => setState(() => _state = state),
+            )
+          : CenterList(
+              key: ValueKey(_state),
+              title: '',
+              scope: scope,
+              search: _word(strings, 'find'),
+              filters: [
+                FormAsk.choice('kind', _word(strings, 'kind'), among(strings, 'kind', publicKinds)),
+              ],
+              ask: (filters, page) async =>
+                  (_state == _inUse && filters.isEmpty && page == 1 ? first.take() : null) ??
+                  await _listed(common, _state, filters, page),
+              none: (_, {required isNarrowed}) => _word(strings, switch (_state) {
+                _ when isNarrowed => 'noneSo',
+                _inUse => 'none',
+                _waiting => 'noneWaiting',
+                final state => 'noneOf.$state',
+              }),
+              row: (one) => const SizedBox.shrink(),
+              leads: (context, rows, about) => _shelves(
+                context,
+                strings,
+                common,
+                rows,
+                meta: about.meta,
+                isNarrowed: about.filters.isNotEmpty,
+                line: about.line(isCounted: false),
+              ),
             ),
-          CenterList(
-            key: ValueKey(_state),
-            title: _word(strings, 'title'),
-            search: _word(strings, 'find'),
-            filters: [
-              FormAsk.choice('kind', _word(strings, 'kind'), among(strings, 'kind', publicKinds)),
-            ],
-            ask: (filters, page) =>
-                common.list({...filters, if (_state != 'approved') 'state': _state}, page),
-            none: (_, {required isNarrowed}) => _word(
-              strings,
-              isNarrowed
-                  ? 'noneSo'
-                  : _state == 'proposed'
-                  ? 'noneWaiting'
-                  : 'none',
-            ),
-            row: (one) => _row(strings, common, one),
-          ),
-        ],
+    );
+  }
+
+  /// Which of them lie on the shelves.
+  Widget _standing(Strings strings, Set<String> states) {
+    String word(String state) => strings.or('workforce.memory.common.states.$state', state);
+
+    return ScopePick(
+      label: _word(strings, 'state'),
+      value: word(_state),
+      onClear: _state == _inUse ? null : () => setState(() => _state = _inUse),
+      onTap: () => openSheet<void>(
+        context,
+        title: _word(strings, 'state'),
+        fits: true,
+        builder: (sheet) => Choices<String>(
+          choices: [for (final state in states) (state, word(state), null)],
+          chosen: _state,
+          onChoose: (state) {
+            Navigator.of(sheet).pop();
+            setState(() => _state = state);
+          },
+        ),
       ),
     );
   }
 
-  Widget _row(Strings strings, PublicKnowledgeRepository common, Json one) {
-    final (source, may) = (mapOf(one['source']), listOfActs(one));
+  /// What waits for this reader whole on lime, and the shelves with everything else.
+  Widget _shelves(
+    BuildContext context,
+    Strings strings,
+    PublicKnowledgeRepository common,
+    List<Json> rows, {
+    required Json meta,
+    required bool isNarrowed,
+    required Widget line,
+  }) {
+    List<(String, PageAct)> acts(Json one) => _actsOf(strings, common, one);
+    final asks = rows.where((one) => mayDo(one, 'approve')).firstOrNull;
+    final books = [
+      for (final one in rows)
+        if (one['id'] != asks?['id']) one,
+    ];
+    final total = (meta['total'] as num?)?.toInt() ?? 0;
+    final waits = _state == _waiting ? total : (meta['waits'] as num?)?.toInt() ?? 0;
+    final listed = rows.where((one) => one['state'] == _state).length;
+    final missed = meta['missed'];
 
-    return RowTile(
-      title: ownWords(strings, one, 'title') ?? '',
-      acts: [
-        for (final name in const ['approve', 'refuse', 'correct', 'withdraw'])
-          if (may.contains(name))
-            name == 'correct'
-                ? _propose(strings, common, of: one)
-                : _act(strings, common, one, name),
-      ],
+    Widget waiting(Cuts? grip) => _Asks(
+      asks!,
+      acts: acts,
+      count: waits,
+      onAll: _state == _waiting ? null : () => setState(() => _state = _waiting),
+      grip: grip,
+    );
+    Widget shelf(Cuts? grip) => CommonShelf(
+      books,
+      acts: acts,
+      isAlone: asks == null,
+      title: switch (_state) {
+        _inUse => _word(strings, 'title'),
+        _waiting when asks != null => strings.plural('search.more', total - 1),
+        final state => strings.or('workforce.memory.common.states.$state', state),
+      },
+      count: total == 0 || (_state == _waiting && asks != null) ? null : total,
+      counts: [
+        if (_state == _inUse) _word(strings, 'states.$_inUse'),
+        if (listed < total) strings('list.shownOf', {'shown': '$listed', 'total': '$total'}),
+      ].join(strings.isArabic ? '، ' : ', '),
+      says: _state == _inUse && total == 0 && !isNarrowed ? _word(strings, 'none') : null,
+      missed: missed == null
+          ? null
+          : Missed(isOffline: missed == 'offline', onAgain: () => SectionedPage.refresh(context)),
+      grip: grip,
+    );
+
+    final hasShelf = books.isNotEmpty || total == 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        ProseText(ownWords(strings, one, 'text') ?? ''),
-        if (one['is_over'] == true)
-          WarnLine(_word(strings, 'over', {'day': dayOf(context, one['valid_until'])})),
-        QuietLine(
-          beside(strings, [
-            memoryWord(strings, 'kind', one['kind']),
-            _word(strings, 'from', {'name': isolated('${source['name'] ?? ''}')}),
-            _word(strings, 'asOf', {'day': dayOf(context, one['as_of'])}),
-            if (one['valid_until'] != null && one['is_over'] != true)
-              _word(strings, 'until', {'day': dayOf(context, one['valid_until'])}),
-          ]),
-        ),
-        if (source['url'] case final String url)
-          SelectableText(
-            url,
-            textDirection: TextDirection.ltr,
-            textAlign: strings.isArabic ? TextAlign.right : TextAlign.left,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+        line,
+        if (asks == null)
+          shelf(null)
+        else if (!hasShelf)
+          waiting(null)
+        else if (MediaQuery.sizeOf(context).width >= Sides.window)
+          Sides([shelf(null), Aside(waiting(null))])
+        else
+          LedPair(above: waiting, below: shelf),
       ],
     );
   }
+
+  List<(String, PageAct)> _actsOf(Strings strings, PublicKnowledgeRepository common, Json one) => [
+    for (final name in const ['approve', 'correct', 'refuse', 'withdraw'])
+      if (mayDo(one, name))
+        (
+          name,
+          name == 'correct' ? _propose(strings, common, of: one) : _act(strings, common, one, name),
+        ),
+  ];
 
   PageAct _act(Strings strings, PublicKnowledgeRepository common, Json one, String name) {
     final id = idOf(one['id']);
 
     return askAct(
       _word(strings, name),
-      title: _word(strings, '${name}Title', {
-        'title': isolated(ownWords(strings, one, 'title') ?? ''),
-      }),
+      title: _word(strings, '${name}Title', {'title': isolated(commonTitle(strings, one))}),
       body: _word(strings, '${name}Body'),
       danger: name != 'approve',
       asks: () async =>
@@ -180,6 +290,8 @@ class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
     title: _word(strings, 'formTitle'),
     body: [_word(strings, 'formBody'), if (of != null) _word(strings, 'replaces')].join(' '),
     action: _word(strings, 'send'),
+    record: of == null ? null : commonTitle(strings, of),
+    mayWait: const {'valid_until', 'source_url'},
     held: {
       if (of != null) ...{
         for (final key in const ['kind', 'title', 'title_ar', 'text', 'text_ar']) key: of[key],
@@ -200,13 +312,13 @@ class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
           for (final ask in bothAsks(strings, 'text', _word(strings, 'textField')))
             FormAsk.words(ask.name, ask.label, required: true, lines: 4),
           FormAsk.words('source_name', _word(strings, 'sourceName'), required: true),
+          FormAsk.day('as_of', _word(strings, 'asOfField'), required: true),
+          FormAsk.day('valid_until', _word(strings, 'untilField')),
           FormAsk.words(
             'source_url',
             _word(strings, 'sourceUrl'),
             hint: _word(strings, 'sourceUrlHint'),
           ),
-          FormAsk.day('as_of', _word(strings, 'asOfField'), required: true),
-          FormAsk.day('valid_until', _word(strings, 'untilField')),
         ],
     send: (answers) => common.propose({
       for (final key in const [
@@ -224,5 +336,70 @@ class _PublicKnowledgeScreenState extends State<PublicKnowledgeScreen> {
       'replaces_id': ?of?['id'],
     }),
     done: _word(strings, 'sent'),
+  );
+}
+
+/// What the page was given when it opened. The list takes it once.
+class _First {
+  _First(this.answer);
+
+  final Json answer;
+  var _isTaken = false;
+
+  Json? take() {
+    if (_isTaken) return null;
+    _isTaken = true;
+
+    return answer;
+  }
+}
+
+/// The first that waits for the yes of this reader, whole, with the answer under it.
+class _Asks extends StatelessWidget {
+  const _Asks(this.one, {required this.acts, required this.count, this.onAll, this.grip});
+
+  final Json one;
+  final CommonActs acts;
+
+  /// How many wait.
+  final int count;
+
+  /// Leads to all of them, where they are not listed already.
+  final VoidCallback? onAll;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.signal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final all = count > 1 ? onAll : null;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Headline(commonSay(strings, 'states.proposed')),
+            NameText(commonTitle(strings, one), style: context.type.titleLarge),
+            CommonWords(one, acts: acts, saysKind: true),
+            if (all != null || grip != null)
+              AboveGrip(
+                grip,
+                child: all == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: WordLink(
+                          strings.plural('workforce.memory.layers.waiting', count),
+                          onPressed: all,
+                        ),
+                      ),
+              ),
+          ],
+        );
+      },
+    ),
   );
 }

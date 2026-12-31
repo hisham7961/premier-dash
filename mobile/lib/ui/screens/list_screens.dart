@@ -907,7 +907,14 @@ class _OrdersAndWaiting extends StatelessWidget {
                     grip,
                     child: oldest == null
                         ? null
-                        : Act(strings('orders.showThem'), kind: ActKind.main, onPressed: onAll),
+                        : Align(
+                            alignment: AlignmentDirectional.topStart,
+                            child: Act(
+                              strings('orders.showThem'),
+                              kind: ActKind.main,
+                              onPressed: onAll,
+                            ),
+                          ),
                   ),
                 ],
               ),

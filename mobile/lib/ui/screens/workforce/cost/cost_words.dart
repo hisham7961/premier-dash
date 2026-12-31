@@ -137,6 +137,10 @@ String limitSaid(BuildContext context, Json one, Object? value, {bool isBare = f
       : amountSaid(context, value, 'USD', digits: digits);
 }
 
+/// The same where it stands large or in half a line: the amount and its currency go into the next line together.
+String limitWhole(BuildContext context, Json one, Object? value) =>
+    limitSaid(context, one, value).replaceAll(' ', '\u00a0');
+
 /// How much of a unit that is no money.
 String unitSaid(BuildContext context, Object? unit, Object? amount) => switch (amount) {
   final num seconds when unit == 'seconds' => lengthSaid(Strings.of(context), seconds),

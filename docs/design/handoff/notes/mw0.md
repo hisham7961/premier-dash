@@ -237,3 +237,13 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - PressedMark: has the ink of its ground, is heard, and stands still for less movement. "Load more" of CountScreen and of the towers beside each other keeps its button, which turns (`Act(isUnderWay:)`), so nothing moves. PressedMark stands now on AccountRolesScreen alone. None of this was seen in a picture; tests hold the mark, none holds the two buttons.
 - OfficeScreen without its pictures: "Try again" is `Again` and goes under its words with large letters; not seen in a picture. `workforce_office_test.dart` ran ten times on 31 December and passed each time; the press that once failed on GitHub was not found.
 - Proof 53049463478 holds the whole piece with SkillScreen and ScheduleScreen, asked after the walk was mended (22:28); it stands in place of 53046381596, 53041163167, 53037989910 and 53034840082. Of OfficeScreen it lacks the line above.
+
+**The closing round, first hour of 1 January 2027 in Kuwait** (a new month and a new year show states nobody had seen):
+
+- CostScreen: in a month in which nothing was spent yet, the words that lead lay under the piece that grips into them. They keep to their side now (`AboveGrip`). `/workforce/costs?office=1`; the month before with `&month=2026-12`.
+- `limitWhole` (`cost/cost_words.dart`): an amount and its currency go into the next line together where they stand large (BudgetsScreen, `LimitBar` of the nearest limit).
+- MeetingScreen: before a meeting was opened nobody is said to be "invited, did not join"; it stood under each of them, or once, for a meeting that is still to come. Once it was opened it is said as before. The line is gone from the page of a planned, asked for and called off meeting on purpose.
+- Shared: `NameText` gives Arabic letters in large type a line of 1.35, for the tails of a name lay on the line under it. Seen on PersonScreen, in both languages, and on the budgets.
+- Every line of the register that is ours has its words. `ReviewNote`, `ResultCard` and `OfficeApprovalRow` say that no page opens them.
+- To look: `MoveSheet` with its changes: `/workforce/employees/12?office=1` `TAP='إجراءات|تغيير مكانه|wait:2|القسم|العمليات|wait:1|قراءة ما يتغير|wait:3'`. `AddedByOffice`: `/workforce/academy/employees/17?office=1`. `MomentField`: `/workforce/meetings/4?office=1` `AS=workforce_chief` `TAP='إجراءات|تغيير الموعد|wait:1'`.
+- WorkScreen: the board brings eight of each kind that waits for the reader, and a ninth review had no way to it. Under "Waits for you too" stands "See all N" then, to `/workforce/my-work`; a test holds it. Up to eight all of them are rows there, so "Review the result" as the act of the first alone loses nothing.
