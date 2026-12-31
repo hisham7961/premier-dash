@@ -44,6 +44,7 @@ const Map<String, String> workPhoneEn = {
   'workforce.phone.work.results.waits': 'Newest draft',
   'workforce.phone.work.results.read': 'Read it',
   'workforce.phone.work.asked': 'What was asked for, in full',
+  'workforce.phone.chief.hatched': 'Hatched: a part left out',
 };
 
 const Map<String, String> workPhoneAr = {
@@ -87,4 +88,5 @@ const Map<String, String> workPhoneAr = {
   'workforce.phone.work.results.waits': 'أحدث مسودة',
   'workforce.phone.work.results.read': 'قراءتها',
   'workforce.phone.work.asked': 'المطلوب كاملاً',
+  'workforce.phone.chief.hatched': 'المخطط: جزء استُغني عنه',
 };

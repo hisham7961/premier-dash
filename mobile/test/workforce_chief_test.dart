@@ -297,10 +297,29 @@ void main() {
 
     expect(screen.says('Open (2)'), isTrue);
     expect(screen.says('Over (2)'), isTrue);
-    expect(screen.says('No plan is in force yet'), isTrue);
+    expect(screen.says('no plan is in force yet'), isTrue);
     expect(screen.says('Ask for something'), isTrue);
     await screen.tap('Over (2)');
     expect(screen.asked.lastWhere((one) => one.path == '$_office/projects').query['state'], 'over');
+  });
+
+  testWidgets('a press on where projects stand shows those alone', (tester) async {
+    final screen = await open(tester, _pages['projects']!);
+    final stop = find.byWidgetPredicate(
+      (one) => one is InkWell && one.onTap != null && '${one.key}'.contains('state:'),
+    );
+    final state = '${tester.widget(stop.first).key}'
+        .split('state:')
+        .last
+        .replaceAll(RegExp("[^a-z_]"), '');
+
+    expect(screen.says('Comes first'), isTrue);
+    await tester.ensureVisible(stop.first);
+    await tester.tap(stop.first);
+    await tester.pumpAndSettle();
+    expect(screen.asked.lastWhere((one) => one.path == '$_office/projects').query['state'], state);
+    // In what was looked for the order says nothing.
+    expect(screen.says('Comes first'), isFalse);
   });
 
   group('what goes along with a request', () {
