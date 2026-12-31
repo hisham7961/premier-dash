@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 203 | 912 | 494 |
+| Ruled paper (`paper`) | 203 | 911 | 493 |
 | A flow in bands (`flow`) | 44 | 1405 | 829 |
 | A heading that states the finding (`finding`) | 76 | 132 | 90 |
-| Any of the three | 323 | 1688 of 3639 | 929 |
+| Any of the three | 323 | 1687 of 3638 | 928 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1047 lines)
 - flow, `kit/draw/drawing.dart:519`: a shape with edges that curve (335 lines)
 - flow, `kit/draw/drawing.dart:520`: a shape with edges that curve (335 lines)
-- paper, `screens/legal/searched_list.dart:678`: a line over each row (203 lines)
+- paper, `screens/legal/searched_list.dart:678`: a line over each row (202 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `kit/rows.dart:158`: a line between one row and the next (114 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -720,7 +720,7 @@ Built of the new parts, and not finished:
 - `phonesheet:write.title`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:write.on`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonesheet:filters.title@listing`: paper ×1; first screens/legal/searched_list.dart:678
-- `phonesheet:legal.view.everything@listing`: paper ×1; first screens/legal/searched_list.dart:678
+- `phonesheet:legal.view.everything`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:DecisionContent`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:WhatWaits`: flow ×2; first kit/draw/drawing.dart:519
@@ -749,7 +749,7 @@ Built of the new parts, and not finished:
 
 And 103 that wait for their redesign.
 
-## AI workforce and virtual office (152 of 267 lines)
+## AI workforce and virtual office (151 of 266 lines)
 
 Built of the new parts, and not finished:
 
@@ -834,7 +834,6 @@ Built of the new parts, and not finished:
 - `phone:TemplatesScreen`: paper ×1; first kit/rows.dart:158
 - `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:workforce/studio/VersionScreen`: paper ×1; first kit/rows.dart:158
-- `phonesheet:legal.view.everything@led_list`: paper ×1; first screens/legal/searched_list.dart:678
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:519
 - `phonepart:AddedByOffice`: paper ×1; first kit/rows.dart:158
 - `phonepart:ExerciseForm`: paper ×1; first kit/rows.dart:158

@@ -13,6 +13,7 @@ import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../widgets/choice_menu.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -240,24 +241,15 @@ class _RolesState extends State<_Roles> with Acts {
   Future<void> _choose(Map<String, Object?> departments) async {
     final strings = Strings.of(context);
     // Nothing written is every one of them: a sheet that is put away answers nothing.
-    final chosen = await openSheet<String>(
+    final chosen = await showChoiceSheet<String>(
       context,
       title: studioSay(strings, 'roles.department'),
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (key, name) in [
-            ('', studioSay(strings, 'roles.everyDepartment')),
-            for (final MapEntry(:key, :value) in departments.entries)
-              (key, ownWords(strings, value) ?? key),
-          ])
-            ChoiceRow(
-              name,
-              isChosen: key == (_department ?? ''),
-              onTap: () => Navigator.pop(context, key),
-            ),
-        ],
-      ),
+      value: _department ?? '',
+      choices: [
+        ('', studioSay(strings, 'roles.everyDepartment'), null),
+        for (final MapEntry(:key, :value) in departments.entries)
+          (key, ownWords(strings, value) ?? key, null),
+      ],
     );
     if (chosen != null && mounted) setState(() => _department = chosen == '' ? null : chosen);
   }
