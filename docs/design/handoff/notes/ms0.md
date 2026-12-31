@@ -265,3 +265,5 @@
 - `byItsNumber` did nothing where a number was set apart twice, by the desk and by the line (PapersScreen, English, 390): it holds now. A `RowPanel` without rows has no rule under its head.
 - Nobody has built IncidentScreen, IncidentsScreen, EntryScreen, MarketScreen, CapitalOptionScreen and PortfolioScreen anew: they are of ms2, as the lead wrote at 17:23. `still.mjs` names nothing for them but `gone page` of EntryScreen, from an old proof.
 - The server writes "1 things keep customers out." on the tower (`backend/lang/en/strategy_presence.php`): PHP, left.
+- **Where to go on:** the lead's word of 18:16. `still.mjs` called pages whole too early, so "names nothing" above does not hold any more; the open lines are listed there, OfficeScreen, DecisionsScreen and PlanScreen first. "Retire" of an approved lesson was pressed (AccountabilityScreen, `TAP='Ask for the numbers|Retire'`): row, button, form with its note. The four parts of DecisionScreen were not looked at.
+- 53015759693 holds ten pages, PaperScreen and PlanScreen of before with it.
