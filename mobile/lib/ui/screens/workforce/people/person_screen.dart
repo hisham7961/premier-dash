@@ -9,16 +9,15 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk, NoteBox;
-import '../../legal/compliance_pieces.dart' show FactRow, PageAct, RowTile, RowsCard;
+import '../../../kit/kit.dart' hide openPage;
+import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/parts/record.dart' show RecordSection;
+import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../parts/moments.dart';
-import '../parts/who.dart';
 import '../talk/talk_words.dart' show talkSay;
 import '../work/give_work.dart' show giveWork;
 import '../work/work_of_somebody.dart';
@@ -26,6 +25,7 @@ import '../workforce_links.dart';
 import '../workforce_page.dart';
 import 'hand_over.dart';
 import 'people_screen.dart' show placeAsks, placeIn, standAct;
+import 'person_parts.dart';
 import 'staff_words.dart';
 
 class PersonScreen extends StatefulWidget {
@@ -56,6 +56,7 @@ class _PersonScreenState extends State<PersonScreen> {
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
+    hasSides: true,
     regions: (context, subject) {
       final strings = Strings.of(context);
       final staff = StaffRepository(subject.desk);
@@ -91,153 +92,95 @@ class _PersonScreenState extends State<PersonScreen> {
                   PageAct.taking(talkSay(strings, 'write.open'), (_) async => write()),
               ..._acts(strings, staff, one),
             ],
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                _head(context, strings, one),
-                WorkOfSomebody(
-                  'u${widget.user}',
-                  words: 'person',
-                  office: subject,
-                  auth: widget.auth,
-                  filters: widget.filters,
-                ),
-                for (final (part, also) in const [
-                  ('answers_for', null),
-                  ('assistants', null),
-                  ('manages', 'manages_people'),
-                  ('reviews', null),
-                ])
-                  if ([...rowsOf(one[part]), ...rowsOf(one[also])] case final others
-                      when others.isNotEmpty)
-                    _others(context, strings, subject, part, others),
-                if (listOf(one['departments']).isNotEmpty)
-                  RowsCard(
-                    title: peopleSay(strings, 'person.departments'),
-                    most: 5,
-                    rows: [
-                      for (final department in rowsOf(one['departments']))
-                        ListTile(title: Text(namedIn(strings, department) ?? '')),
-                    ],
-                  ),
-                if (listOf(one['may_approve']).isNotEmpty) _mayApprove(strings, one),
-              ],
-            ),
+            child: _whole(context, strings, subject, one),
           ),
         ),
       ];
     },
   );
 
-  Widget _head(BuildContext context, Strings strings, Json one) {
-    String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
-    final orders = idOf(one['open_orders'] ?? 0);
-    final answered = idOf(one['answered_for'] ?? 0);
-    // Somebody who only reaches the office has no part in it, and is said to have none.
-    final part = mapOrNull(one['colleague']);
-    final isHere = part?['here'] != false;
+  Widget _whole(BuildContext context, Strings strings, OfficeSubject subject, Json one) {
+    VoidCallback? tap(String? link) => link == null
+        ? null
+        : workforceLink(
+            context,
+            link.contains('office=')
+                ? link
+                : '$link${link.contains('?') ? '&' : '?'}office=${subject.desk.office}',
+            auth: widget.auth,
+            filters: widget.filters,
+          );
+    final hasOthers = AroundThem.of(one).isNotEmpty;
+    // That nothing is in their hands is said by the piece that leads, and there is no empty list for it.
+    final hasWork = idOf(one['in_hand'] ?? 0) > 0 || idOf(one['open_orders'] ?? 0) > 0;
+    final rest = [
+      if (hasWork)
+        WorkOfSomebody(
+          'u${widget.user}',
+          words: 'person',
+          office: subject,
+          auth: widget.auth,
+          filters: widget.filters,
+        ),
+      if (_place(context, strings, one) case final place when place.isNotEmpty)
+        Tile(title: peopleSay(strings, 'person.about'), child: Pairs(place)),
+      if (listOf(one['may_approve']).isNotEmpty) MaySayYes(one),
+    ];
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          WhoLine(
-            one['who'],
-            size: 52,
-            beneath: part == null ? QuietLine(t('noColleague')) : StandingMark(part),
-          ),
-          if (one['is_an_owner'] == true) QuietLine(t('isOwner')),
-          if (isHere && part?['standing'] != null && part?['standing_at'] != null)
-            QuietLine(t('saidAt', {'when': momentOf(context, part!['standing_at'])})),
-          // Their last day is over and things still rest with them: somebody has to say to whom they go.
-          if (!isHere && listOfActs(part!).contains('leave'))
-            NoteBox(tone: Urgency.warning, lines: [t('stillTheirs')]),
-          if (one['reaches_the_office'] == false)
-            NoteBox(tone: Urgency.warning, lines: [t('noReach')]),
+    if (isWide) {
+      return Sides([
+        PersonLead(one),
+        if (hasWork) rest.first,
+        Aside(
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              if (part != null) ...[
-                FactRow(t('part'), value: partTold(strings, part['part'])),
-                FactRow(
-                  t('manager'),
-                  value: nameOrNobody(strings, asPerson(part['manager'])),
-                  quiet: part['manager'] == null,
-                ),
-                if (part['from_on'] != null)
-                  FactRow(t('from'), value: dayOf(context, part['from_on'])),
-                if (part['until_on'] != null)
-                  FactRow(t('until'), value: dayOf(context, part['until_on'])),
-              ],
-              FactRow(
-                t('openWork'),
-                value: orders == 0
-                    ? t('noWork')
-                    : strings.plural('workforce.phone.people.person.orders', orders),
-                quiet: orders == 0,
-              ),
+              if (hasOthers) AroundThem(one, tap: tap),
+              ...rest.skip(hasWork ? 1 : 0),
             ],
           ),
-          if (answered > 0) QuietLine(strings.plural('workforce.people.person.answered', answered)),
-        ],
-      ),
+        ),
+      ]);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (hasOthers)
+          LedPair(
+            above: (grip) => PersonLead(one, grip: grip),
+            below: (grip) => AroundThem(one, tap: tap, grip: grip),
+          )
+        else
+          PersonLead(one),
+        ...rest,
+      ],
     );
   }
 
-  Widget _others(
-    BuildContext context,
-    Strings strings,
-    OfficeSubject subject,
-    String part,
-    List<Json> others,
-  ) => RowsCard(
-    title: peopleSay(strings, 'person.$part'),
-    most: 5,
-    rows: [
-      for (final other in others)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: WhoLine(
-            other,
-            size: 32,
-            onTap: switch (Somebody.from(other)?.to) {
-              final to? => workforceLink(
-                context,
-                '$to?office=${subject.desk.office}',
-                auth: widget.auth,
-                filters: widget.filters,
-              ),
-              null => null,
-            },
-          ),
-        ),
-    ],
-  );
+  /// Their part here, whom they work for, and since when. Only what is known.
+  List<(String, Object)> _place(BuildContext context, Strings strings, Json one) {
+    String t(String key) => peopleSay(strings, 'person.$key');
+    final part = mapOrNull(one['colleague']);
+    final leads = [
+      for (final department in rowsOf(one['departments'])) ?namedIn(strings, department),
+    ];
 
-  /// What they may say yes to here, and for the rest which permission it takes.
-  Widget _mayApprove(Strings strings, Json one) => RowsCard(
-    title: peopleSay(strings, 'person.${one['is_you'] == true ? 'approveYou' : 'approve'}'),
-    most: 6,
-    rows: [
-      for (final what in rowsOf(one['may_approve']))
-        RowTile(
-          title: strings.or(
-            'workforce.people.approve.${'${what['key']}'.replaceAll('.', '_')}',
-            strings('workforce.people.approve.other'),
-          ),
-          figure: Text(peopleSay(strings, 'person.${what['may'] == true ? 'may' : 'mayNot'}')),
-          lines: [
-            if (what['may'] != true)
-              switch (namedIn(strings, what['permission'])) {
-                final right? => peopleSay(strings, 'person.without', {'name': right}),
-                null => peopleSay(strings, 'person.outside'),
-              },
-          ],
-        ),
-    ],
-  );
+    return [
+      if (part != null) ...[
+        if (partTold(strings, part['part']) case final told when told.isNotEmpty) (t('part'), told),
+        if (namedIn(strings, part['department']) case final department?)
+          (t('department'), department),
+        (t('manager'), namedIn(strings, part['manager']) ?? strings('workforce.parts.nobody')),
+        if (part['from_on'] != null) (t('from'), dayOf(context, part['from_on'])),
+        if (part['until_on'] != null) (t('until'), dayOf(context, part['until_on'])),
+      ],
+      if (leads.isNotEmpty) (t('departments'), leads.join(strings.isArabic ? '، ' : ', ')),
+    ];
+  }
 
   List<PageAct> _acts(Strings strings, StaffRepository staff, Json all) {
     String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
@@ -254,6 +197,7 @@ class _PersonScreenState extends State<PersonScreen> {
       if (may.contains('change'))
         askAct(
           t('change'),
+          mayWait: const {'title', 'title_ar', 'from'},
           held: {
             'part': one['part'],
             'title': one['title'],
