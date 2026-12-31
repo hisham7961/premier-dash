@@ -149,7 +149,7 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
         <div v-if="!beside && one.strokes?.length" class="strokes" aria-hidden="true"><i v-for="(isCritical, i) in one.strokes" :key="i" :class="{ 'is-critical': isCritical }" /></div>
         <p v-if="one.note" class="matter__more">{{ one.note }}<template v-if="one.first">{{ ' ' }}<OpenableName :to="one.first.to" class="matter__link"><bdi>{{ one.first.name }}</bdi></OpenableName></template></p>
       </template>
-      <div v-else-if="coming" class="matter__coming"><span class="sr-only">{{ t('states.loading') }}</span></div>
+      <div v-else-if="coming" class="matter__coming" :class="`matter__coming--${one.intent}`"><span class="sr-only">{{ t('states.loading') }}</span></div>
     </li>
   </ul>
 </template>
@@ -157,7 +157,8 @@ const isTold = computed(() => props.coming || MATTERS.some(([intent]) => known[i
 <style scoped>
 .matters, .kinds, .names { margin: 0; padding: 0; list-style: none; }
 .matters { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.matter { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; padding-block-start: var(--space-3); border-block-start: 3px solid var(--hue); }
+.matter { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-width: 0; padding-block-start: var(--space-4); }
+.matter::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; border-radius: var(--corner-mark); background: var(--hue); }
 .matter__asks { margin: 0; min-height: 40px; display: flex; align-items: center; color: var(--text); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .matter__ask { min-height: 40px; padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--corner-pill); background: var(--hue); color: var(--on); font: inherit; text-align: start; cursor: pointer; transition: transform var(--time-quick) var(--spring); }
 .matter__ask:active { transform: scale(0.98); }
@@ -204,7 +205,7 @@ a.matter__way:hover { text-decoration: underline; text-underline-offset: 6px; te
 
 /* In a hand the four of them are read on one way down, so each is as low as what it says. */
 @media (max-width: 719px) {
-    .matter:not(:has(.matter__ask)) .matter__asks { min-height: 0; }
+    .matter:not(:has(.matter__ask)) .matter__asks { min-height: 1lh; }
     .matter { gap: var(--space-2); }
     .matter__figure { min-height: 48px; }
     .dots { gap: var(--space-1); }
@@ -212,6 +213,10 @@ a.matter__way:hover { text-decoration: underline; text-underline-offset: 6px; te
     .names { display: flex; flex-wrap: wrap; }
     .names li { padding-block: var(--space-1); }
     .strokes { block-size: 40px; }
+    /* What comes has the height it will have, so that nothing under it moves. */
+    .matters:not(.matters--beside) .matter__coming { block-size: 157px; }
+    .matters:not(.matters--beside) .matter__coming--standing { block-size: 132px; }
+    .matters:not(.matters--beside) .matter__coming--risks { block-size: 148px; }
 }
 .matters--bare .matter { gap: 0; }
 .matters--beside { gap: var(--space-4); }
