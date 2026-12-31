@@ -113,7 +113,7 @@ function say(text) {
         <component :is="next ? Gripping : 'div'" v-else-if="total !== null && without !== null" v-bind="next ? { form: 'step', wide: 8, rows: [260] } : {}">
           <template #[next?`lead`:`default`]="told">
             <Tile rank="lead" :title="word('about')" :period="howMany" :wide="12" :grips="told?.grips">
-              <div class="says" :class="{ 'says--across': !next }">
+              <div class="says" :class="{ 'says--across': !next || words.length === 0 }">
               <p class="said"><FigureText class="said__n" :value="total - without" kind="count" /> <span>{{ word('ofAll', { n: formatNumber(total, { locale: locale }) }) }}</span></p>
               <WordsOfCreatives class="said__words" :words="words" :known="known" :without="bare" :on="chosen" @pick="pick" />
               </div>

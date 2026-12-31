@@ -65,8 +65,9 @@ const says = (lane) => [lane.floors + lane.asked > 0 ? tn('enterprise.commerce.l
 .stores__mark b:dir(rtl) { translate: 50% 0; }
 @media (max-width: 640px) {
   .stores, .stores--plain { grid-template-columns: minmax(0, 1fr) auto; }
-  .stores__head > :not(.stores__axis), .stores--plain .stores__head { display: none; }
+  /* The dots stand at the end of their row and have their name over them there; what the lines measure is said under it. */
   .stores__head .stores__axis { grid-column: 1 / -1; }
+  .stores__head > span:nth-child(2) { text-align: end; }
   .stores button { padding-block: var(--space-2); }
   .stores__dots { justify-content: flex-end; }
   .stores__line { grid-column: 1 / -1; block-size: 44px; }

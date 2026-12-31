@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { notLateBefore } from '../../../lib/enterprise/improvements.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -28,7 +29,7 @@ const title = computed(() => (stands.value === 'followed' ? word('followedBy') :
     <p v-if="stands === 'waits'" class="answer__says">{{ word('acceptWaits') }}</p>
     <p v-else-if="stands === 'nobody'" class="answer__says">{{ word('nobodyFollows') }}</p>
     <p v-else-if="stands === 'explained'" class="answer__says">{{ notLateBefore(one) ? word('waitUntil', { day: formatDate(notLateBefore(one), locale) }) : word('nothingToDo') }}</p>
-    <p v-else-if="stands === 'accepted'" class="answer__says">{{ word('letGoBy', { name: one.accepted_by ?? word('somebody'), why: one.why ?? '' }) }}</p>
+    <p v-else-if="stands === 'accepted'" class="answer__says">{{ word('letGoBy', { name: asWritten(one.accepted_by ?? word('somebody')), why: asWritten(one.why) }) }}</p>
     <p v-else-if="stands === 'settled'" class="answer__says">{{ one.closed_at ? word('settledOn', { day: formatDate(one.closed_at, locale) }) : word('leakStates.settled') }}</p>
     <template v-if="one.followed">
       <p :class="{ answer__says: stands === 'followed' }"><OpenableLink v-if="one.followed.link" :to="one.followed.link">{{ sentenceOf(one.followed.title, locale) }}</OpenableLink><template v-else>{{ word('followedHidden') }}</template></p>
