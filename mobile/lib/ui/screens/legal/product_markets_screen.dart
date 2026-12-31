@@ -53,6 +53,7 @@ class ProductMarketsScreen extends StatelessWidget {
 
     return RecordPage<bool>(
       title: strings('legal.products.title'),
+      hasSides: true,
       load: () => api.product(id),
       words: () async => true,
       notFound: (
@@ -187,9 +188,12 @@ class _Markets extends StatelessWidget {
     final open = openCases(product);
     Future<void> toFile(Object? id) =>
         openAndReturn(context, ProductFileScreen(auth: auth, filters: filters, id: idOf(id)));
+    // Where a country without a file has the act under its own name, the one for any market is named as another.
+    final hasOwn = soldWithout(rowsOf(mapOf(product['trade'])['countries']))
+        .any((line) => line['file'] == null);
     Widget opener({Json? sold, bool primary = false}) => ActRow([
       RecordAct.asking(
-        strings('legal.products.one.openFile'),
+        strings('legal.products.one.${sold == null && hasOwn ? 'openAnother' : 'openFile'}'),
         () => _sheet(context, sold),
         primary: primary,
       ),

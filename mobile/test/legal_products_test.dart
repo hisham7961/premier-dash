@@ -1186,6 +1186,39 @@ void main() {
     _inOrder(page, ['How a batch moved is not copied here.', 'LOT-1', '1,719', 'WH2/Returns']);
   });
 
+  testWidgets(
+    'where a country without a file has its own act, the one for any market says another',
+    (tester) async {
+      Json withLines(List<Json> lines) => {
+        'data': {
+          ..._whole['data']! as Json,
+          'trade': {'countries': lines},
+        },
+      };
+      const bare = {
+        'company_id': 1,
+        'country': {'id': 2, 'code': 'AE', 'name': 'United Arab Emirates'},
+        'quantity': '61.0000',
+        'flag': 'no_file',
+        'file': null,
+      };
+      for (final (lines, own, another) in const [
+        ([bare], 1, 1),
+        (<Json>[], 1, 0),
+      ]) {
+        final page = await _open(tester, _theProduct, {
+          '/legal/products/39': withLines(lines),
+          '/legal/products/39/batches': _batches(),
+        });
+        expect(page.lines.where((words) => words == 'Open a market file'), hasLength(own));
+        expect(
+          page.lines.where((words) => words == 'Open another market file'),
+          hasLength(another),
+        );
+      }
+    },
+  );
+
   testWidgets('an account that does not track batches says so, and not that there are none', (
     tester,
   ) async {

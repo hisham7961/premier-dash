@@ -2,7 +2,8 @@
 /*
  * What was counted of the work of everybody in an office, one line an employee, one column a measure many of them share, in the order of the departments and
  * never of who is better. A cell is as full as its share, so whatever is not whole is seen at once. What is good when it is little is drawn in amber where
- * there is any. A measure of a few roles alone stands by its name in the last column. On a phone only what is not whole is said, and the rest opens.
+ * there is any. A measure of a few roles alone stands by its name in the last column. On a desk it is looked up under
+ * what fell short (`FellShort`) and has no ground of its own; on a phone it leads, only what is not whole is said, and the rest opens.
  */
 import { computed } from 'vue';
 import CompareTable from '../../strategy/CompareTable.vue';
@@ -10,8 +11,8 @@ import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import UiIcon from '../../UiIcon.vue';
 import WhoFace from '../shared/WhoFace.vue';
-import { comma, inLocale } from '../../../lib/bilingual.js';
-import { countsOf, markOf, measured } from '../../../lib/workforce/quality.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { asCell, measured } from '../../../lib/workforce/quality.js';
 import { formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,7 +22,6 @@ const props = defineProps({
     /** `[{ name, staff }]`: only those of whom something was counted. */
     departments: { type: Array, required: true },
     toOne: { type: Function, required: true },
-    grips: { type: Object, default: () => ({}) },
 });
 
 const { t, tn, locale } = useI18n();
@@ -36,16 +36,7 @@ const columns = computed(() => {
 
     return [...seen.values()].filter(({ count }) => count >= Math.min(SHARED, everybody.value.length)).sort((a, b) => Number(b.one.more_is_better) - Number(a.one.more_is_better) || b.count - a.count).map(({ one }) => ({ key: one.key, name: inLocale(one, 'name', locale.value) }));
 });
-const cell = (one) => {
-    const { numerator: n, denominator: all, more_is_better: more } = one;
-    const drawn = one.share !== null ? Number(one.share) : (n / all) * 100;
-
-    return {
-        key: one.key, name: inLocale(one, 'name', locale.value), said: measured(one, t, locale.value), full: Math.max(0, Math.min(100, drawn)), isAsHoped: more ? drawn >= 100 : drawn === 0, isUnwanted: !more, isShort: one.reaches === false,
-        mark: one.state.code === 'verified' ? null : markOf('measure', one.state),
-        below: [one.share === null ? null : countsOf(one, t, locale.value), one.target === null ? null : word(more ? 'goalUp' : 'goalDown', { goal: `${Number(one.target)}%` })].filter(Boolean).join(comma(locale.value)),
-    };
-};
+const cell = (one) => asCell(one, t, locale.value);
 const groups = computed(() => props.departments.map(({ name, staff }) => ({ name, staff: staff.map((one) => {
     const known = one.measures.filter((measure) => measured(measure, t, locale.value) !== null);
     const cells = known.map(cell);
@@ -63,7 +54,7 @@ const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => sta
 </script>
 
 <template>
-  <Tile rank="lead" class="all" :title="t('workforce.quality.performance.counted')" :grips="grips">
+  <component :is="isNarrow ? Tile : 'div'" class="all" v-bind="isNarrow ? { rank: 'lead', title: t('workforce.quality.performance.counted') } : {}">
     <CompareTable v-if="!isNarrow" class="all__grid" :things="columns" :lines="lines" :caption="t('workforce.quality.performance.counted')">
       <template #line="{ line }">
         <span class="all__who"><WhoFace :who="line.of.one.who" :size="32" /><span><OpenableName :to="toOne(line.of.one)"><bdi>{{ line.label }}</bdi></OpenableName><small>{{ inLocale(line.of.one.who, 'title', locale) }}</small></span></span>
@@ -97,7 +88,7 @@ const marks = computed(() => [...new Map(groups.value.flatMap(({ staff }) => sta
       </section>
     </template>
     <p v-if="!isNarrow" class="all__key"><span><i class="all__awaited" aria-hidden="true" /> {{ t('workforce.quality.performance.notYet') }}</span><span v-for="mark in marks" :key="mark.icon"><UiIcon :name="mark.icon" :size="12" /> {{ inLocale({ word: mark.en, word_ar: mark.ar }, 'word', locale) }}</span></p>
-  </Tile>
+  </component>
 </template>
 
 <style scoped>

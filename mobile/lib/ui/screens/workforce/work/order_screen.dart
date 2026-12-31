@@ -169,7 +169,15 @@ class _OrderScreenState extends State<OrderScreen> {
         EntryRow(name: t('steps'), about: t('stepsNone')),
     ];
 
-    Widget lead([Cuts? grip]) => _Stands(told, order, tap: tap, grip: grip);
+    // Where the result is what waits, its review is opened from the piece that holds it.
+    final decided = mapOrNull(order['decided_at']);
+    final review =
+        !asks && came != null && order['stage'] == 'in_review' && decided?['what'] == 'review'
+        ? tap(decided!['to'] as String?)
+        : null;
+
+    Widget lead([Cuts? grip]) =>
+        _Stands(told, order, tap: tap, grip: grip, isDecidedHere: review == null);
     final Widget Function([Cuts? grip])? second = asks
         ? ([grip]) => _Asks(
             told,
@@ -189,6 +197,7 @@ class _OrderScreenState extends State<OrderScreen> {
             came,
             isFirst: order['stage'] == 'in_review',
             open: tap(came['to'] as String?),
+            review: review,
             grip: grip,
           )
         : null;
@@ -265,12 +274,15 @@ class _OrderScreenState extends State<OrderScreen> {
 // ─── How it stands ───
 
 class _Stands extends StatelessWidget {
-  const _Stands(this.told, this.order, {required this.tap, this.grip});
+  const _Stands(this.told, this.order, {required this.tap, this.grip, this.isDecidedHere = true});
 
   final Json told;
   final Json order;
   final VoidCallback? Function(String? link) tap;
   final Cuts? grip;
+
+  /// The way to where it is decided stands here, and not on the piece beneath.
+  final bool isDecidedHere;
 
   @override
   Widget build(BuildContext context) => Tile(
@@ -417,11 +429,12 @@ class _Stands extends StatelessWidget {
             if (order['note'] case final String note
                 when note.isNotEmpty && note != waits?['asked'])
               ProseText(isolated(note), style: context.type.bodyMedium),
-            if (tap(decided?['to'] as String?) case final open?)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Act(t('waits.open.${decided!['what']}'), onPressed: open),
-              ),
+            if (isDecidedHere)
+              if (tap(decided?['to'] as String?) case final open?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(t('waits.open.${decided!['what']}'), onPressed: open),
+                ),
             if (grip case final cut?) AboveGrip(cut),
           ],
         );
@@ -474,11 +487,14 @@ class _Asks extends StatelessWidget {
 // ─── What came of it ───
 
 class _Came extends StatelessWidget {
-  const _Came(this.result, {required this.open, this.isFirst = false, this.grip});
+  const _Came(this.result, {required this.open, this.review, this.isFirst = false, this.grip});
 
   /// A line of its `results`: the last this reader may read.
   final Json result;
   final VoidCallback? open;
+
+  /// Where somebody says whether it holds; the result itself is the second way then.
+  final VoidCallback? review;
 
   /// It waits to be read, and that is what the page is for.
   final bool isFirst;
@@ -515,7 +531,17 @@ class _Came extends StatelessWidget {
               ].join('\n'),
               style: context.type.bodySmall,
             ),
-            if (open != null)
+            if (review != null)
+              Wrap(
+                spacing: Space.four,
+                runSpacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Act(workSay(strings, 'waits.open.review'), kind: ActKind.main, onPressed: review),
+                  if (open != null) WordLink.on(opsSay(strings, 'day.result'), onPressed: open),
+                ],
+              )
+            else if (open != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Act(
