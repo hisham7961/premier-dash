@@ -238,3 +238,4 @@
 - AnalysesScreen and PlansScreen ask for their first page once: `FirstPage` (`plans/first_page.dart`) holds it while it is on its way, for what leads and the list under it.
 - `told.sh` writes over what lies there: fetch several runs in the order they were opened, or an old answer stands in place of the new one.
 - Seen again by hand: the steps of a search as beads (`/strategy/research/runs/9`), the count and every row of the coverage, the two matters the sources disagree on (`/strategy/knowledge`).
+- TolerancesScreen: 53004306363 is read, nothing is left without a reason (`known/enterprise.ms0.json`), `faults.md` and `clothes.md` are empty.
