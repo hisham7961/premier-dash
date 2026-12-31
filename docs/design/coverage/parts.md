@@ -1333,8 +1333,8 @@ A part that only one page uses stands in the line of that page.
 | rs·k· | `part:marks/DotLine` | part | components/marks/DotLine.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:marks/Hundred` | part | components/marks/Hundred.vue, on 22 pages |  |
 | rs··j | `part:marks/KindShape` | part | components/marks/KindShape.vue, on 3 pages, not reached: no press led to it |  |
-| rs·k· | `part:marks/KnownRing` | part | components/marks/KnownRing.vue, on 2 pages, not reached: no press led to it |  |
-| rs·k· | `part:marks/Legend` | part | components/marks/Legend.vue, on 3 pages |  |
+| rs·kj | `part:marks/KnownRing` | part | components/marks/KnownRing.vue, on 2 pages, not reached: no press led to it |  |
+| rs·kj | `part:marks/Legend` | part | components/marks/Legend.vue, on 3 pages |  |
 | rs··j | `part:marks/NearField` | part | components/marks/NearField.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:marks/OpenThreads` | part | components/marks/OpenThreads.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:marks/Pair` | part | components/marks/Pair.vue, on 9 pages |  |
@@ -1379,7 +1379,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:strategy/BesideLanes` | part | components/strategy/BesideLanes.vue, on 3 pages |  |
 | rs··j | `part:strategy/CasesRange` | part | components/strategy/CasesRange.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:strategy/CenterFigure` | part | components/strategy/CenterFigure.vue, on 2 pages |  |
-| rs··· | `part:strategy/CenterRegion` | part | components/strategy/CenterRegion.vue, on 51 pages |  |
+| rs··j | `part:strategy/CenterRegion` | part | components/strategy/CenterRegion.vue, on 51 pages |  |
 | rs··j | `part:strategy/CenterRegister` | part | components/strategy/CenterRegister.vue, on 6 pages |  |
 | rs··j | `part:strategy/ChartFigure` | part | components/strategy/ChartFigure.vue, on 8 pages |  |
 | rs··j | `part:strategy/CompareTable` | table | components/strategy/CompareTable.vue, on 29 pages |  |
