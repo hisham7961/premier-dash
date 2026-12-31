@@ -239,7 +239,6 @@ class AskSheet extends StatelessWidget {
     this.oneOf = const [],
     this.danger = false,
     this.settle,
-    this.about,
     this.mayWait = const {},
     this.usual = const {},
     this.waitsUnder,
@@ -268,8 +267,6 @@ class AskSheet extends StatelessWidget {
   final Set<String> usual;
   final String? waitsUnder;
 
-  /// What it is done to, by name.
-  final String? about;
   final Future<Object?> Function(Json body) send;
 
   @override
@@ -281,7 +278,6 @@ class AskSheet extends StatelessWidget {
     held: held,
     danger: danger,
     settle: settle,
-    about: about,
     mayWait: mayWait,
     usual: usual,
     waitsUnder: waitsUnder,
