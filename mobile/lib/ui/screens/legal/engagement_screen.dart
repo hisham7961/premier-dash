@@ -203,6 +203,8 @@ class _Engagement {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.three,
             children: [
+              // A damma over the first letter of a state stands higher than its line.
+              if (!_stands) const SizedBox(height: Space.one),
               Wrap(
                 spacing: Space.three,
                 crossAxisAlignment: WrapCrossAlignment.end,
@@ -213,7 +215,8 @@ class _Engagement {
                         : left > 0
                         ? strings.plural('legal.adviser.days', left)
                         : timeLeft(strings, left).text,
-                    style: FigureSize.lead.words(context),
+                    // A state is several words, and takes a step less than the days do.
+                    style: (_stands ? FigureSize.lead : FigureSize.high).words(context),
                   ),
                   if (_stands)
                     ProseText(strings('legal.adviser.left'), style: context.type.bodyMedium),
@@ -230,10 +233,12 @@ class _Engagement {
                 'ended' => strings('legal.adviser.ranOut', {'date': day(one['until'])}),
                 _ => daysOf(context, one),
               }, style: context.type.bodyMedium),
+              // Why it ended is said by whoever ended it, and belongs under their name.
+              if (one['ended_because'] case final because?) QuoteText('$because'),
+              if (one['purpose'] case final purpose?)
+                NameText('$purpose', style: context.type.titleSmall),
               if (one['state'] == 'not_begun' || one['state'] == 'revoked')
                 ProseText(daysOf(context, one), style: context.type.bodyMedium),
-              for (final words in [one['ended_because'], one['purpose']])
-                if (words != null) NameText('$words', style: context.type.titleSmall),
               if (from != null && until != null) BetweenUs(one, from: from, until: until, now: now),
               if (grip != null) AboveGrip(grip),
             ],

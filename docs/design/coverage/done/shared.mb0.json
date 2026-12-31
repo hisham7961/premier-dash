@@ -63,11 +63,33 @@
       "words": "Closed, doubt comes first, in amber, before who wrote it and whose it is; open, two readings with their law, what was assumed and what is missing, and a reading that rests on no record says so in every field. Held at 360 with large letters and on a tablet. Its head was mended by the judge."
     }
   },
+  "phonepart:PanelSkeleton": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A page that waits shows the black lead and the rows under it at the size of the real ones; a conversation waits in a shape of its own, a question of two lines over the piece that answers it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RankingPanel": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
       "why": "What it is grouped by and ranked on stay in sight, the order is a pick in the head with the length of the list in its sheet, and a row is two lines: the bar and how far it moved share the second one, on one scale"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Skeleton": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "One bar of a waiting shape, taken from the kit now: the heading a conversation waits with is two of them, as wide as a question runs."
     },
     "seen": {
       "by": "mb0",
@@ -88,6 +110,17 @@
       "by": "judge-mb0",
       "on": "2026-12-31",
       "words": "The card with four labelled figures became a name, the amount on hand with what is free under it, and one bar cut where one warehouse ends, hatched where it is reserved. Where the warehouses could not be read all parts are grey instead of one warehouse's amber; opened and closed, 390, 360 with 1.5 and tablet."
+    }
+  },
+  "phonepart:StreamedQuestions": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Chips that only named a question became whole sentences whose threads, in the hue of what each is about, run down together into the one lime act or into the box; a conversation about somebody begins with them too, asked by one press."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:TradingCalendar": {

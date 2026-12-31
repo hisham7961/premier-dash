@@ -113,7 +113,10 @@ class _BasisState extends State<Basis> {
                         ? Row(
                             children: [
                               EstimateMark(strings('metric.estimate')),
-                              const SizedBox(width: Space.two),
+                              // Two words side by side say nothing of each other: the second names what is estimated.
+                              ExcludeSemantics(
+                                child: Text(': ', style: small?.copyWith(color: shades.text2)),
+                              ),
                               Expanded(
                                 child: Text(names, style: small?.copyWith(color: shades.text3)),
                               ),

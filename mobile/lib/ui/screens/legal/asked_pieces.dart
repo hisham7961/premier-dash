@@ -278,7 +278,18 @@ class AnswerInSight extends StatelessWidget {
     children: [
       Text(label, style: context.type.titleSmall),
       if (hint case final hint?) ProseText(hint, style: context.type.bodySmall),
-      Choices<String>(choices: choices, chosen: value as String?, onChoose: onChanged),
+      // On the ground of a field, as whatever else this form asks to be filled in.
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.shades.up,
+          border: Border.all(color: context.shades.edge),
+          borderRadius: BorderRadius.circular(Corner.inner),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.one),
+          child: Choices<String>(choices: choices, chosen: value as String?, onChoose: onChanged),
+        ),
+      ),
       if (error case final error?)
         Semantics(liveRegion: true, child: NewsMark(error, news: News.critical)),
     ],

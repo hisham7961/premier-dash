@@ -35,6 +35,106 @@
       "page": "legal/ProductsScreen",
       "what": "^السوق الذي لم يُفتح له ملف يظهر غير مدوَّن\\.$",
       "why": "Not recorded is no word in each row any more: that a product stands without a market file, and what that means, is said once under the list."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^(الحساب مستخدم|Account in use)$",
+      "why": "That the account is in use is the second of the four steps of the lead, Opened the account, filled and with its day."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^(فُتح الحساب في # ، # \\.|Invitation)$",
+      "why": "The invitation is no panel any more: when it was made and when the account was opened stand in the piece Account at the foot, each under its name."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^(التكليفات|الصفة المهنية التي عُرضت عليكم)$",
+      "why": "Engagements and licences share one piece and one line of days; each kind has its name over its lanes, and where there is none the sentence that says so stands in its place."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "(التكليفات يكلّفه كل كيان على حدة|Engagements Each entity engages them on its own)",
+      "why": "The engagement is a lane that opens its page when touched; the sentence about all of them stands once at the foot of the piece."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"?غرف البيانات\"?( to /DataRoomsScreen| \\(button\\))?$",
+      "why": "The pages of this part stand in the pill over the page, which opens the sheet with Data rooms beside Advisers."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "/data-rooms\\?",
+      "why": "The rooms are asked for when they are chosen in the sheet of the pages of this part."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"Example (Auditor|Customs Adviser|Law Office, Partner in Charge of Commercial Disputes) (الحساب مستخدم|دُعي ولم يفتح حسابه بعد)",
+      "why": "The adviser stands in Every adviser under the step of the account, which is said once over all who stand on it, and the row still opens the adviser."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^الحساب مستخدم$",
+      "why": "An account in use is told by the heads Confirmed as their own and Not confirmed as theirs yet, over the rows of those who opened it."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "التكليفات السارية والمقبلة 0 بانتظار الموافقة 0",
+      "why": "Companies without an engagement stand together under Nothing on record there, counted and named, in Each company by itself."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^0 \"بانتظار الموافقة\"",
+      "why": "A company where nothing waits for approval says nothing of it; where one waits its count stands under the name of the company."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "\"The account was opened on\"",
+      "why": "The day the account was opened has its own name in the piece Account, Account opened, beside the day of the invitation and who invited."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(المستشارون|Advisers)\" is",
+      "why": "The pill of the pages names the part before the page: Advisers and data rooms, then Advisers."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(الكيان القانوني|Legal entity) .* is",
+      "why": "The entity is chosen in the bar, under the name of the page; the choice itself says the company and where its figures come from, without the word legal entity before it."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(التكليفات السارية والمقبلة|Engaged now or soon) Example Law Office",
+      "why": "The name of the list is the title of the black piece; the engagement under it is a lane with its days, and opens its page."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"Example (Auditor|Law Office, Partner in Charge of Commercial Disputes) (خط الأرز للتجارة م\\.م\\.ح|شركة خط الأرز القابضة ش\\.م\\.ك\\.م)",
+      "why": "That somebody is engaged is told by the full lane and its days left, in place of the word engaged; the field, the last day and the company stand under the name."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"Example (Tax|Customs) Adviser (الحساب مستخدم|Account in use|Invited, not opened yet)",
+      "why": "The step of the account is the head over the rows of all who stand on it, and no row repeats it."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"(خط الأرز للتجارة م\\.م\\.ح|شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م) التكليفات السارية والمقبلة",
+      "why": "What the count is of stands once over the companies, at the head of Each company by itself, and what waits for approval under the name of the company that has any."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^0 \"التكليفات السارية والمقبلة\"",
+      "why": "Companies without an engagement stand together under Nothing on record there, counted and named."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^2026-(10-19|12-13) \"القانون\"",
+      "why": "The engagement that is over stands in its own fold: who ended it and on which day under the name, its first day at the end of its lane."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "to /AdviserScreen was called \".?Example Auditor",
+      "why": "The advisers stand by the step of the account, so the first row that opens one is another adviser; the auditor's row opens the same page below."
     }
   ]
 }
