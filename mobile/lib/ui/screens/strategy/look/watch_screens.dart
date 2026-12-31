@@ -363,67 +363,154 @@ class WatchlistScreen extends StatelessWidget {
         if (states.contains(codeOf(item['state']))) item,
     ];
     final (suggested, stopped) = (of(const {'suggested'}), of(const {'stopped'}));
+    final held = worstFirst(of(const {'watched', 'snoozed', 'paused'}));
+    VoidCallback? toItem(Object? item) =>
+        centerTap(context, '/strategy/watched/$item', auth: auth, filters: filters);
+    final changes = rowsOf(one['latest_changes']);
 
     return [
-      SectionCard(
-        title: words.name(one),
-        subtitle: one['is_the_centers'] == true ? words('watch.suggestedSubtitle') : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            Wrap(children: stateChips(context, 'list', one['state'])),
-            if (one['paused_because'] != null) ProseText(_pausedBecause(words, one)),
-            _acts(words, repository, one, forms),
-          ],
-        ),
+      leading(
+        context,
+        (grip) =>
+            _list(context, words, one, held, toItem, _acts(words, repository, one, forms), grip),
+        suggested.isEmpty
+            ? null
+            : (grip) => _asked(context, words, repository, suggested.first, toItem, grip),
       ),
-      if (suggested.isNotEmpty)
-        RowsCard(
+      if (suggested.length > 1)
+        RowPanel(
           title: words('watch.suggestions'),
-          note: words('watch.suggestionsSubtitle'),
-          most: 10,
-          rows: [
-            for (final item in suggested)
-              WatchedTile(
-                item,
-                key: ValueKey(item['id']),
-                auth: auth,
-                filters: filters,
-                acts: _may ? _answers(words, repository, item) : null,
-              ),
+          about: words('watch.suggestionsSubtitle'),
+          children: [
+            FewRows(most: 10, isUnderHead: false, [
+              for (final item in suggested.skip(1))
+                PartsBelow(key: ValueKey(item['id']), [
+                  EntryRow(
+                    lead: StoodMark(stoodOf(item)),
+                    name: isolated('${item['name']}'),
+                    about: [
+                      ?words.said(item['kind']),
+                      ...sentencesOf(words.strings, item['because']),
+                    ].join('\n'),
+                    goesOn: toItem(item['id']) != null,
+                    onTap: toItem(item['id']),
+                  ),
+                  if (_may) _answers(words, repository, item, firm: false),
+                ]),
+            ]),
           ],
         ),
-      RowsCard(
-        title: words('watch.followed'),
-        empty: words('watch.noItems'),
-        most: 20,
-        rows: [
-          for (final item in of(const {'watched', 'snoozed', 'paused'}))
-            WatchedTile(item, auth: auth, filters: filters),
-        ],
-      ),
-      if (stopped.isNotEmpty)
-        Folded(
-          title: words('watch.stoppedItems', {'n': words.count(stopped.length)}),
-          flush: true,
-          children: [for (final item in stopped) WatchedTile(item, auth: auth, filters: filters)],
+      if (changes.isNotEmpty)
+        RowPanel(
+          title: words('watch.changes'),
+          about: words('watch.lastOf30'),
+          children: [
+            for (final change in changes)
+              ChangeRow(change, repository: repository, onOpen: toItem(change['item_id'])),
+          ],
         ),
-      RowsCard(
-        title: words('watch.changes'),
-        note: words('watch.lastOf30'),
-        empty: words('watch.noChanges'),
-        rows: [
-          for (final change in rowsOf(one['latest_changes']))
-            ChangeTile(change, repository: repository, auth: auth, filters: filters),
+      RowPanel(
+        children: [
+          if (changes.isEmpty && held.isNotEmpty)
+            EntryRow(name: words('watch.changes'), about: words('watch.noChanges')),
+          if (stopped.isNotEmpty)
+            FoldRow(
+              name: words('watch.stoppedItems', {'n': words.count(stopped.length)}),
+              within: (context) => PartsBelow([
+                for (final item in stopped)
+                  WatchedRow(item, words: words, tellsState: false, onTap: toItem(item['id'])),
+              ]),
+            ),
+          FoldRow(
+            name: words('watch.rules'),
+            about: words.pages(one),
+            within: (context) => Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: PartsBelow([
+                for (final (label, value) in _rules(words, one))
+                  if (value != null && value.isNotEmpty) FactRow(label, value: value),
+              ]),
+            ),
+          ),
         ],
       ),
-      _rules(words, one),
     ];
   }
 
+  /// The list by its name, and each thing on it over its days up to now. What needs somebody stands first.
+  Widget _list(
+    BuildContext context,
+    LookWords words,
+    Json one,
+    List<Json> held,
+    VoidCallback? Function(Object? item) toItem,
+    Widget acts,
+    Cuts? grip,
+  ) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) => PartsBelow(spacing: Space.three, [
+        PartsBelow([
+          NameText(words.name(one), style: context.type.headlineSmall),
+          ?stateNews(context, 'list', one['state'], usual: 'watched'),
+          if (one['paused_because'] != null) Text(_pausedBecause(words, one)),
+          if (one['is_the_centers'] == true)
+            Text(words('watch.suggestedSubtitle'), style: context.type.bodySmall),
+        ]),
+        if (held.isEmpty)
+          Text(words('watch.noItems'), style: context.type.titleMedium)
+        else if (laneDays(held) case final days)
+          PartsBelow([
+            DaysOver(days),
+            FewRows(most: 8, isUnderHead: false, [
+              for (final item in held)
+                WatchedRow(item, words: words, days: days, onTap: toItem(item['id'])),
+            ]),
+          ]),
+        acts,
+        if (grip != null) AboveGrip(grip),
+      ]),
+    ),
+  );
+
+  /// The first suggestion with what speaks for it, and both answers under the thumb of whoever may give them.
+  Widget _asked(
+    BuildContext context,
+    LookWords words,
+    LookRepository repository,
+    Json item,
+    VoidCallback? Function(Object? item) toItem,
+    Cuts? grip,
+  ) => Tile(
+    key: ValueKey('asked ${item['id']}'),
+    rank: _may ? Rank.signal : Rank.usual,
+    grip: grip,
+    padding: Tile.room.copyWith(top: grip == null ? null : 0),
+    child: Builder(
+      builder: (context) => PartsBelow(spacing: Space.two, [
+        BesideGrip(
+          grip,
+          child: Text(words.said(item['stands']) ?? '', style: context.type.titleSmall),
+        ),
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.25,
+          child: NameText(isolated('${item['name']}'), style: context.type.titleLarge),
+        ),
+        Text(words.said(item['kind']) ?? '', style: context.type.bodySmall),
+        for (final why in sentencesOf(words.strings, item['because'])) Text(why),
+        if (_may) _answers(words, repository, item, firm: true),
+        if (toItem(item['id']) case final open?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(words.strings('strategy.phone.look.itsPage'), onPressed: open),
+          ),
+      ]),
+    ),
+  );
+
   /// A suggestion is taken up or let go of where it stands.
-  Widget _answers(LookWords words, LookRepository repository, Json item) {
+  Widget _answers(LookWords words, LookRepository repository, Json item, {required bool firm}) {
     PageAct turn(String label, String state) => doesAtOnce(
       words('watch.$label'),
       words.strings('strategy.parts.decision.done'),
@@ -431,45 +518,37 @@ class WatchlistScreen extends StatelessWidget {
     );
 
     return ActBar(
-      firm: false,
+      firm: firm,
+      isEven: firm,
       first: turn('follow', 'watched'),
       others: [turn('leave', 'stopped')],
     );
   }
 
-  Widget _rules(LookWords words, Json one) {
+  List<(String, String?)> _rules(LookWords words, Json one) {
     String t(String key) => words('watch.form.$key');
     final countries = listOf(one['countries']);
 
-    return FactsCard(
-      title: words('watch.rules'),
-      facts: [
-        (t('about'), words.about(one)),
-        (
-          t('owner'),
-          mapOrNull(one['owner']) == null ? words('watch.noOwner') : words.name(one['owner']),
-        ),
-        (t('priority'), words.said(one['priority'])),
-        (t('tellsFrom'), words.said(one['tells_from'])),
-        (t('threshold'), words.share(one['threshold'])),
-        (words('watch.pagesTitle'), words.pages(one)),
-        (
-          t('languages'),
-          words.formats.list([
-            for (final code in listOf(one['languages'])) words('languages.$code'),
-          ]),
-        ),
-        (
-          t('countries'),
-          countries.isEmpty ? words('watch.ofTheProfile') : words.countries(countries),
-        ),
-        (t('leftOut'), words.names(listOf(one['left_out']))),
-        (
-          t('suggestions'),
-          words.strings(one['follows_suggestions'] == true ? 'app.yes' : 'app.no'),
-        ),
-      ],
-    );
+    return [
+      (t('about'), words.about(one)),
+      (
+        t('owner'),
+        mapOrNull(one['owner']) == null ? words('watch.noOwner') : words.name(one['owner']),
+      ),
+      (t('priority'), words.said(one['priority'])),
+      (t('tellsFrom'), words.said(one['tells_from'])),
+      (t('threshold'), words.share(one['threshold'])),
+      (
+        t('languages'),
+        words.formats.list([for (final code in listOf(one['languages'])) words('languages.$code')]),
+      ),
+      (
+        t('countries'),
+        countries.isEmpty ? words('watch.ofTheProfile') : words.countries(countries),
+      ),
+      (t('leftOut'), words.names(listOf(one['left_out']))),
+      (t('suggestions'), words.strings(one['follows_suggestions'] == true ? 'app.yes' : 'app.no')),
+    ];
   }
 }
 

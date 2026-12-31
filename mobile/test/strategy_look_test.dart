@@ -503,6 +503,32 @@ void main() {
       expect(screen.lines, contains('All (4)'));
     });
 
+    testWidgets('the best that waits says that it is weak and only a trial before it is answered', (
+      tester,
+    ) async {
+      final kept = centerAnswer('finds');
+      final screen = await _open(
+        tester,
+        'finds',
+        answers: {
+          '$_at/finds': {
+            ...kept,
+            'data': [
+              for (final one in kept['data'] as List)
+                if ((one as Map)['id'] == 1)
+                  {...one, 'strength': _word('weak', 'Weak'), 'is_exploratory': true},
+            ],
+          },
+        },
+      );
+      final words = const Strings(Locale('en'));
+      final answer = screen.lines.indexOf('Confirm');
+      for (final key in const ['finds.weak', 'exploratory']) {
+        final said = screen.lines.indexOf(words('strategy.look.$key'));
+        expect(said, inInclusiveRange(0, answer));
+      }
+    });
+
     testWidgets('the best that waits is answered where it stands, and only by who may', (
       tester,
     ) async {
