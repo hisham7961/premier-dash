@@ -34,8 +34,8 @@ const counted = computed(() => props.record.deadlines.filter((one) => one.due_on
     key: `clock-${n}`, on: one.due_on, what: one.jurisdiction ? said(one.jurisdiction, locale.value, 'name') : t('legal.compliance.deadline.title'),
 })));
 const days = computed(() => [...counted.value, ...entryDates(props.record, props.kind, { t, locale: locale.value })].map((one) => ({ ...one, days: one.days ?? daysUntil(one.on) })).sort((a, b) => a.days - b.days));
-/** Between now and the first of them, a dot for each day, as long as somebody could count them. */
-const ahead = computed(() => (!isEnded.value && days.value[0]?.days > 1 && days.value[0].days <= 92 ? days.value[0].days : 0));
+/** Between now and the first of them, before it or after it, a dot for each day, as long as somebody could count them. */
+const between = computed(() => { const many = Math.abs(days.value[0]?.days ?? 0); return !isEnded.value && many > 1 && many <= 92 ? many : 0; });
 const isEnded = computed(() => props.record.standing === 'ended');
 const dayHue = computed(() => (isEnded.value || days.value.length === 0 ? null : days.value[0].days < 0 ? 'coral' : props.record.standing === 'expiring' || counted.value.length > 0 ? 'amber' : null));
 const far = (n) => (n === 0 ? t('legal.compliance.due.today') : tn(n < 0 ? 'legal.compliance.due.daysAgo' : 'legal.compliance.due.inDays', Math.abs(n), { n: formatNumber(Math.abs(n), { locale: locale.value }) }));
@@ -81,10 +81,10 @@ const spent = computed(() => {
         </template>
         <p class="do"><slot name="step" /></p>
       </Tile>
-      <Tile v-else :hue="dayHue" :title="t('legal.compliance.cost.when')" :grips="grips"><ul class="days"><li v-for="one in days" :key="one.key"><strong v-if="!isEnded">{{ isolateFigures(far(one.days)) }}</strong><span>{{ one.what }} {{ formatDate(one.on, locale) }}</span></li></ul><DotCount v-if="ahead > 0" class="ahead" :count="ahead" /></Tile>
+      <Tile v-else :hue="dayHue" :title="t('legal.compliance.cost.when')" :grips="grips"><ul class="days"><li v-for="one in days" :key="one.key"><strong v-if="!isEnded">{{ isolateFigures(far(one.days)) }}</strong><span>{{ one.what }} {{ formatDate(one.on, locale) }}</span></li></ul><DotCount v-if="between > 0" class="between" :count="between" /></Tile>
     </template>
     <template v-if="waits" #default>
-      <Tile :hue="dayHue" :title="t('legal.compliance.cost.when')"><ul v-if="days.length > 0" class="days"><li v-for="one in days" :key="one.key"><strong v-if="!isEnded">{{ isolateFigures(far(one.days)) }}</strong><span>{{ one.what }} {{ formatDate(one.on, locale) }}</span></li></ul><EntryDates v-else :record="record" :kind="kind" /><DotCount v-if="ahead > 0" class="ahead" :count="ahead" /></Tile>
+      <Tile :hue="dayHue" :title="t('legal.compliance.cost.when')"><ul v-if="days.length > 0" class="days"><li v-for="one in days" :key="one.key"><strong v-if="!isEnded">{{ isolateFigures(far(one.days)) }}</strong><span>{{ one.what }} {{ formatDate(one.on, locale) }}</span></li></ul><EntryDates v-else :record="record" :kind="kind" /><DotCount v-if="between > 0" class="between" :count="between" /></Tile>
     </template>
   </Gripping>
 </template>
@@ -107,7 +107,7 @@ const spent = computed(() => {
 .days li { display: grid; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text); }
 .days strong { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .days li:first-child strong { font-size: var(--type-5); font-weight: var(--weight-lead); }
-.ahead { margin-block-start: auto; padding-block-start: var(--space-4); }
+.between { margin-block-start: auto; padding-block-start: var(--space-4); }
 .undated { margin-block-start: var(--space-1); }
 .link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }
 </style>

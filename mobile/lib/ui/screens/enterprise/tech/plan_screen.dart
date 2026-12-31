@@ -63,7 +63,8 @@ class PlanScreen extends StatelessWidget {
                         ...signedBy(context, one),
                       ],
                       children: [
-                        if (mayAct) ActBar(others: [_end(strings, its)], firm: false),
+                        if (mayAct)
+                          ActBar(others: [_end(strings, its, '${one['name']}')], firm: false),
                       ],
                     ),
                   ],
@@ -143,9 +144,10 @@ class PlanScreen extends StatelessWidget {
     done: techWord(strings, 'seenSaid'),
   );
 
-  PageAct _end(Strings strings, TechnologyRepository its) => askAct(
+  PageAct _end(Strings strings, TechnologyRepository its, String name) => askAct(
     techWord(strings, 'end'),
     title: techWord(strings, 'endTitle'),
+    record: name,
     body: techWord(strings, 'endPlanMeans'),
     danger: true,
     asks: () async =>

@@ -102,7 +102,8 @@ class _Case extends StatelessWidget {
             ),
           ],
           foot: [
-            if (closes != null && may) ActBar(others: [acts.accept(one)]),
+            if (closes != null && may)
+              ActBar(others: [acts.accept(one, caseName(context, mapOf(one['about'])))]),
           ],
         ),
         if (request != null) WaitingCard(request, acts: acts),

@@ -259,9 +259,10 @@ const looking = ref(false);
           </FoldedPart>
         </Tile>
 
-        <AssignedPart :entity="entity" :engagement="Number(id)" :open="mayEnd" :wide="given === 0 ? 5 : 8" :tall="given > 0 && packs ? 2 : 1" @held="given = $event" @changed="record.load()" />
+        <!-- Where it is over and nothing is open to them any more, that is one line and no half of the row. -->
+        <AssignedPart :entity="entity" :engagement="Number(id)" :open="mayEnd" :wide="given > 0 ? 8 : mayEnd ? 5 : 12" :tall="given > 0 && packs ? 2 : 1" @held="given = $event" @changed="record.load()" />
 
-        <Tile :title="t(mayEnd ? 'legal.adviser.scope' : 'legal.adviser.scopeWas')" :wide="given === 0 ? 7 : 4">
+        <Tile :title="t(mayEnd ? 'legal.adviser.scope' : 'legal.adviser.scopeWas')" :wide="given > 0 ? 4 : mayEnd ? 7 : 12">
           <EngagementScope :terms="held" :choices="meta.choices" :over="!mayEnd" />
         </Tile>
         <WorkFile v-if="packs && given > 0" @make="dialog.ask(pack)" />

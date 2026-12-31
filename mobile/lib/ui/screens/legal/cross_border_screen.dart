@@ -1,28 +1,27 @@
-/// Supplies with a party in another country, and what is still to be said about each.
+/// Supplies with a party in another country, at the border of the company's own.
 ///
-/// It leads with how many have no direction yet. A foreign address on an invoice is not an export,
-/// and most of these have nothing else on record. A company that is not on Odoo has no documents to
-/// list: the lead says so, nothing stands at nought, and what it supplies is described by hand.
+/// It leads with how many have no direction yet, as parcels on the line itself. A foreign address on an invoice is not an
+/// export, and most of these have nothing else on record: the first of them waits on the signal with the form that
+/// describes it. A company that is not on Odoo has no documents to list, and the lead says so.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cross_border_repository.dart';
+import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
+import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
 import 'agreements_screen.dart';
-import 'compliance_pieces.dart' show StateChip;
+import 'area_pieces.dart' show LeadCount, SmallWords, gripped;
+import 'border_gate.dart';
 import 'crossing_screen.dart';
 import 'dated_records.dart';
 import 'dealings_screen.dart';
@@ -55,173 +54,89 @@ class CrossBorderScreen extends StatelessWidget {
       filters: filters,
       entity: true,
       period: true,
-      regions: (context, subject) {
-        final api = CrossBorderRepository(auth.api, subject.entityId);
-
-        return [
-          AsyncSection<Json>(
-            load: () => api.crossings({...subject.period.span, 'per_page': 1}),
-            panel: true,
-            rows: 4,
-            builder: (context, answer) =>
-                _Summary(answer, auth: auth, filters: filters, entity: subject.entityId),
-          ),
-          _Documents(auth: auth, entity: subject.entityId, period: subject.period),
-        ];
-      },
+      regions: (context, subject) => [
+        _Supplies(
+          auth: auth,
+          filters: filters,
+          entity: subject.entityId,
+          home: countryName(strings, subject.entity['country_code']),
+          period: subject.period,
+        ),
+      ],
     );
   }
 }
 
-class _Summary extends StatelessWidget {
-  const _Summary(this.answer, {required this.auth, required this.filters, required this.entity});
+/// The documents of the period: how they stand at the border, the next one to describe, and the rows.
+class _Supplies extends StatelessWidget {
+  const _Supplies({
+    required this.auth,
+    required this.filters,
+    required this.entity,
+    required this.home,
+    required this.period,
+  });
 
-  final Json answer;
   final AuthController auth;
   final FiltersController filters;
   final int entity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final meta = mapOf(answer['meta']);
-    final counts = mapOf(meta['directions']);
-    int count(String direction) => (counts[direction] as num?)?.toInt() ?? 0;
-    final every = directions.fold(0, (sum, one) => sum + count(one));
-    final bookless = withoutBooks(meta);
-    final covered = formatsOf(context).range('${meta['from']}', '${meta['to']}');
-    // How many there are of how many, and what is known to be missing from that.
-    final scope = bookless == null
-        ? [
-            strings.plural('legal.crossBorder.supply.outOf', every, {'period': covered}),
-            ?ofItsBooks(strings, meta),
-          ]
-        : [?covered, strings('legal.crossBorder.supply.byHand')];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        LeadFigure(
-          label: strings('legal.crossBorder.supply.lead'),
-          metric: bookless ?? counted(counts['undetermined']),
-          kind: MetricKind.count,
-          scope: [for (final line in scope) ProseText(line, style: small)],
-        ),
-        if (bookless == null)
-          FigureStrip(
-            figures: [
-              for (final one in directions)
-                if (one != 'undetermined')
-                  StripFigure(
-                    strings('legal.crossBorder.direction.$one'),
-                    counted(counts[one]),
-                    kind: MetricKind.count,
-                  ),
-            ],
-          ),
-        WaysOn([
-          for (final (key, page) in <(String, Widget Function())>[
-            ('kinds', () => SupplyKindsScreen(auth: auth, filters: filters)),
-            ('dealings', () => DealingsScreen(auth: auth, filters: filters)),
-            ('presence', () => PresenceScreen(auth: auth, filters: filters)),
-            ('parties', () => RelatedPartiesScreen(auth: auth, filters: filters)),
-            ('agreements', () => AgreementsScreen(auth: auth, filters: filters)),
-            ('pricing', () => PricingFilesScreen(auth: auth, filters: filters)),
-            ('treaties', () => TreatiesScreen(auth: auth, filters: filters)),
-            ('entities', () => EntitiesComparedScreen(auth: auth, filters: filters)),
-          ])
-            (
-              title: strings('legal.crossBorder.tabs.$key'),
-              figure: null,
-              signal: Signal.none,
-              page: page,
-            ),
-        ]),
-        _Kinds(rowsOf(answer['classes']), auth: auth, entity: entity),
-      ],
-    );
-  }
-}
-
-/// What repeats without a document of its own. A transfer of data has no invoice, so this is the
-/// only place it can be seen or recorded.
-class _Kinds extends StatelessWidget {
-  const _Kinds(this.kinds, {required this.auth, required this.entity});
-
-  final List<Json> kinds;
-  final AuthController auth;
-  final int entity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String said(String key) => strings('legal.crossBorder.supply.$key');
-
-    return Panel(
-      title: said('classes'),
-      note: kinds.isEmpty ? null : said('classesNote'),
-      rows: [
-        if (kinds.isEmpty) NothingYet(said('noClasses')),
-        for (final one in kinds)
-          RecordRow(
-            title: isolated('${one['title']}'),
-            end: StateChip(
-              strings('legal.crossBorder.direction.${one['direction']}'),
-              directionSignal(one['direction']),
-            ),
-            lines: [
-              periodOf(context, one),
-              missingText(strings, one['missing']) ?? routeText(strings, one['countries']),
-            ],
-            onTap: () => openAndReturn(
-              context,
-              CrossingScreen(auth: auth, entity: entity, about: 'classes', id: idOf(one['id'])),
-            ),
-          ),
-      ],
-      foot: auth.may('legal.manage_obligations')
-          ? ActRow([
-              RecordAct.asking(
-                said('describeClass'),
-                () => SupplyActs(context, auth, entity).describeClass(),
-              ),
-            ], done: (_) => SectionedPage.refresh(context))
-          : null,
-    );
-  }
-}
-
-class _Documents extends StatelessWidget {
-  const _Documents({required this.auth, required this.entity, required this.period});
-
-  final AuthController auth;
-  final int entity;
+  final String? home;
   final FilingPeriod period;
 
+  bool get _mayWrite => auth.may('legal.manage_obligations');
+
+  Future<void> _open(BuildContext context, String about, Object? id) => openAndReturn(
+    context,
+    CrossingScreen(auth: auth, entity: entity, about: about, id: idOf(id)),
+  );
+
+  static Map<String, int> _counts(Json meta) => {
+    for (final one in directions) one: (mapOf(meta['directions'])[one] as num?)?.toInt() ?? 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     String said(String key) => strings('legal.crossBorder.supply.$key');
 
     return FindList(
       title: said('list'),
-      note: said('listNote'),
       hint: said('search'),
-      ask: (query) => CrossBorderRepository(auth.api, entity).crossings({...period.span, ...query}),
-      filters: (_) => [
-        FormAsk.choice('direction', said('directionLabel'), [
-          for (final one in directions) (one, strings('legal.crossBorder.direction.$one'), null),
-        ]),
-      ],
-      said: (name, value, _) =>
-          name == 'direction' ? strings('legal.crossBorder.direction.$value') : null,
+      // What is described as a kind comes with the documents, and is told of the whole and not of a page of it.
+      ask: (query) async {
+        final answer = await CrossBorderRepository(
+          auth.api,
+          entity,
+        ).crossings({...period.span, ...query});
+
+        return {
+          ...answer,
+          'meta': {...mapOf(answer['meta']), 'classes': answer['classes']},
+        };
+      },
+      hasRows: (meta) => _counts(meta).values.any((count) => count > 0),
+      lead: (context, rows, meta) => _lead(context, rows, meta),
+      choices: (meta) {
+        final counts = _counts(meta);
+        final present = [
+          for (final one in directions)
+            if (counts[one]! > 0) one,
+        ];
+
+        return present.length < 2
+            ? null
+            : (
+                'direction',
+                [
+                  ('', strings('app.all')),
+                  for (final one in present) (one, strings('legal.crossBorder.direction.$one')),
+                ],
+              );
+      },
       none: (_) => said('none'),
       whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
       notes: (meta) => [
+        said('listNote'),
         if ((meta['same_country'] as num? ?? 0) > 0)
           strings.plural(
             'legal.crossBorder.supply.sameCountry',
@@ -231,47 +146,256 @@ class _Documents extends StatelessWidget {
         if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
         ?inLanguage(strings, meta['note'], meta['note_ar']),
       ],
-      row: (row, meta) {
-        final document = mapOf(row['document']);
-        final settled = row['direction'] != 'undetermined';
-        final direction = strings('legal.crossBorder.direction.${row['direction']}');
+      row: (row, meta) => _row(context, row, meta),
+    );
+  }
 
-        return RecordRow(
-          title: isolated('${document['name']}'),
-          end: switch (figureOf(document['amount'])) {
-            final amount? => MetricText(amount),
-            null => null,
-          },
-          lines: [
-            if (meta['names_withheld'] != true)
-              document['counterparty'] == null
-                  ? strings('legal.shared.notRecorded')
-                  : named(document['counterparty']),
-          ],
-          children: [
-            FigureRow(
-              start: ProseText(
-                together(strings, [
-                  strings('legal.crossBorder.supply.type.${document['type']}'),
-                  formats.date('${document['date']}'),
-                ]),
-                style: small,
+  List<Widget> _lead(BuildContext context, List<Json> rows, Json meta) {
+    final next = rows.where((row) => row['is_described'] != true).firstOrNull;
+
+    return [
+      ...gripped(
+        context,
+        above: (grip) => _border(context, meta, grip),
+        below: next == null
+            ? null
+            : (grip) => _Next(
+                next,
+                home: home,
+                grip: grip,
+                act: _mayWrite
+                    ? RecordAct.asking(
+                        Strings.of(context)('legal.crossBorder.supply.describe'),
+                        () => SupplyActs(context, auth, entity).describe(next),
+                        primary: true,
+                      )
+                    : null,
+                onOpen: () => _open(context, 'documents', next['id']),
               ),
-              // Most have no direction yet, so that is said quietly and the settled ones stand out.
-              end: settled ? StateChip(direction, Signal.none) : Text(direction, style: small),
-            ),
-            for (final line in [
-              routeText(strings, row['countries']),
-              if (row['is_described'] == true) missingText(strings, row['missing']),
-            ])
-              if (line != null) ProseText(line, style: small),
+      ),
+      _beside(context),
+      _kinds(context, rowsOf(meta['classes'])),
+    ];
+  }
+
+  Widget _border(BuildContext context, Json meta, Cuts? grip) {
+    final strings = Strings.of(context);
+    final counts = _counts(meta);
+    final every = counts.values.fold(0, (sum, one) => sum + one);
+    final open = counts['undetermined']!;
+    final bookless = withoutBooks(meta) != null;
+    final covered = formatsOf(context).range('${meta['from']}', '${meta['to']}');
+    final outOf = strings.plural('legal.crossBorder.supply.outOf', every, {'period': covered});
+
+    return Tile(
+      title: strings(
+        every > 0 && open == 0 || bookless
+            ? 'legal.crossBorder.supply.list'
+            : 'legal.crossBorder.supply.lead',
+      ),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (bookless) ...[
+              ProseText(
+                ofItsBooks(strings, meta) ??
+                    inLanguage(
+                      strings,
+                      mapOf(meta['books'])['said'],
+                      mapOf(meta['books'])['said_ar'],
+                    ) ??
+                    '',
+                style: context.type.titleMedium,
+              ),
+              SmallWords([covered, strings('legal.crossBorder.supply.byHand')]),
+            ] else if (every == 0) ...[
+              ProseText(strings('legal.crossBorder.supply.none'), style: context.type.titleMedium),
+              SmallWords([covered, ofItsBooks(strings, meta)]),
+            ] else ...[
+              Wrap(
+                spacing: Space.three,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  LeadCount(open > 0 ? open : every),
+                  SmallWords([if (open > 0) outOf else covered, ofItsBooks(strings, meta)]),
+                ],
+              ),
+              BorderGate(counts, home: home, led: open > 0 ? 'undetermined' : null, grip: grip),
+            ],
+            if (every == 0 || bookless) AboveGrip(grip),
           ],
-          onTap: () => openAndReturn(
-            context,
-            CrossingScreen(auth: auth, entity: entity, about: 'documents', id: idOf(row['id'])),
+        ),
+      ),
+    );
+  }
+
+  /// The other pages of business across borders, all of their names in sight.
+  Widget _beside(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Wrap(
+      spacing: Space.two,
+      runSpacing: Space.two,
+      children: [
+        for (final (key, page) in <(String, Widget Function())>[
+          ('kinds', () => SupplyKindsScreen(auth: auth, filters: filters)),
+          ('dealings', () => DealingsScreen(auth: auth, filters: filters)),
+          ('presence', () => PresenceScreen(auth: auth, filters: filters)),
+          ('parties', () => RelatedPartiesScreen(auth: auth, filters: filters)),
+          ('agreements', () => AgreementsScreen(auth: auth, filters: filters)),
+          ('pricing', () => PricingFilesScreen(auth: auth, filters: filters)),
+          ('treaties', () => TreatiesScreen(auth: auth, filters: filters)),
+          ('entities', () => EntitiesComparedScreen(auth: auth, filters: filters)),
+        ])
+          Act(
+            strings('legal.crossBorder.tabs.$key'),
+            after: Signs.onward,
+            onPressed: () => openAndReturn(context, page()),
           ),
-        );
+      ],
+    );
+  }
+
+  /// What repeats without a document of its own. A transfer of data has no invoice, so this is the only place it can be
+  /// seen or recorded.
+  Widget _kinds(BuildContext context, List<Json> kinds) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.supply.$key');
+
+    return RowPanel(
+      title: said('classes'),
+      about: said(kinds.isEmpty ? 'noClasses' : 'classesNote'),
+      foot: _mayWrite
+          ? ActRow([
+              RecordAct.asking(
+                said('describeClass'),
+                () => SupplyActs(context, auth, entity).describeClass(),
+                quiet: true,
+              ),
+            ], done: (_) => SectionedPage.refresh(context))
+          : null,
+      children: [
+        for (final one in kinds)
+          EntryRow(
+            name: isolated('${one['title']}'),
+            about: together(strings, [periodOf(context, one)]),
+            state: one['direction'] == 'undetermined'
+                ? null
+                : NewsMark(strings('legal.crossBorder.direction.${one['direction']}')),
+            goesOn: true,
+            onTap: () => _open(context, 'classes', one['id']),
+            beneath: Padding(
+              padding: const EdgeInsets.only(top: Space.two),
+              child: SupplyWay(
+                from: endOf(strings, mapOf(one['countries']), 'dispatch_country'),
+                to: endOf(strings, mapOf(one['countries']), 'destination_country'),
+                isWhole: one['direction'] != 'undetermined',
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, Json row, Json meta) {
+    final strings = Strings.of(context);
+    final document = mapOf(row['document']);
+    final settled = row['direction'] != 'undetermined';
+    final party = document['counterparty'];
+    final way = routeText(strings, row['countries']);
+
+    return EntryRow(
+      name: isolated('${party ?? document['name']}'),
+      figure: switch (figureOf(document['amount'])) {
+        final amount? => Figure(amount),
+        null => null,
       },
+      about: [
+        together(strings, [
+          if (party != null) isolated('${document['name']}'),
+          if (strings('legal.crossBorder.supply.type.${document['type']}') case final type)
+            party == null ? type : amidLine(type),
+          formatsOf(context).date('${document['date']}'),
+          if (party == null && meta['names_withheld'] != true) strings('legal.shared.notRecorded'),
+        ]),
+        ?way,
+        if (row['is_described'] == true) ?missingText(strings, row['missing']),
+      ].join('\n'),
+      // Most have no direction yet: that is the usual state and has no word here.
+      state: settled
+          ? NewsMark(
+              strings('legal.crossBorder.direction.${row['direction']}'),
+              news: News.good,
+              isQuiet: true,
+            )
+          : null,
+      goesOn: true,
+      onTap: () => _open(context, 'documents', row['id']),
+    );
+  }
+}
+
+/// The first document nobody has said anything of, with whom and over how much, and the form that fills it.
+class _Next extends StatelessWidget {
+  const _Next(this.row, {required this.home, required this.act, required this.onOpen, this.grip});
+
+  final Json row;
+  final String? home;
+
+  /// Null where this reader describes nothing.
+  final RecordAct? act;
+  final VoidCallback onOpen;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final document = mapOf(row['document']);
+    final party = document['counterparty'];
+
+    return Tile(
+      rank: act == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.crossBorder.supply.next'))),
+            Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onOpen,
+                borderRadius: BorderRadius.circular(Corner.inner),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    NameText(
+                      isolated('${party ?? document['name']}'),
+                      style: context.type.titleLarge,
+                    ),
+                    if (figureOf(document['amount']) case final amount?)
+                      Figure(amount, size: FigureSize.head),
+                    SmallWords([
+                      together(strings, [
+                        if (party != null) isolated('${document['name']}'),
+                        formatsOf(context).date('${document['date']}'),
+                        if (routeText(strings, row['countries']) case final way?) amidLine(way),
+                      ]),
+                    ]),
+                  ],
+                ),
+              ),
+            ),
+            if (act != null) ActRow([act], fill: true, done: (_) => SectionedPage.refresh(context)),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -315,6 +315,7 @@ class _LegalPageState extends State<LegalPage> {
     if (!widget.entity) return _regions(context, null, const {});
 
     return AsyncSection<Map<String, dynamic>>(
+      isFrame: true,
       key: ValueKey(_companiesKey),
       initial: _scope.directoryFor(_companies),
       load: _directory,

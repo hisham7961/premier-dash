@@ -154,8 +154,8 @@
 
 **Judged on 31 December, the last pages:** PipelineScreen, OpportunityScreen, PapersScreen, PaperScreen, `MarkField`, `LessonRows`, `OutcomeFacts` and the parts of the papers. The last three were drawn with `SHOT_GIVE=/analyses/4=…/tools/screens/fixtures/strategy/analyses-4.json,/decisions/4=…/decisions-4.json,/accountability=…/accountability.json`, given where `phone.sh ms0 PORT` starts it.
 
-- `byItsNumber` (`chances/paper_lead.dart`) keeps a number on the line of its word.
-- 52958530268: the reasons of PipelineScreen and OpportunityScreen are begun (17); what `still.mjs` names of them now is the row of the pages (Plans, Objectives and the others), the list of countries and rows with other words. PaperScreen and PapersScreen have none yet: all of it was found on the page, in its folds, or as a drawing.
+- `byItsNumber` (`kit/said.dart`) keeps a number on the line of its word, set apart or not.
+- 52958530268: PipelineScreen, OpportunityScreen, PaperScreen and PapersScreen have their reasons; `still.mjs` names one button ("رفض") on PapersScreen after the kept views, not looked into.
 - Still without a judge: the shared parts and sheets `mine.mjs ms0` names; `Door` wants words.
 
 **Slow machine:** a file written while the app is first being built is not taken in: `touch` it and draw again. where `phone.sh` says that it did not come up, wait until `ask.json.done` stands before asking again; a second start while the first is still ending takes its `pid` away.
@@ -174,3 +174,19 @@
 - `openSheet` sets a title of more than sixty letters smaller. `RecordHead` of `know/know_parts.dart` is gone, nobody used it.
 - For ms2: the values on the cards of PortfolioScreen (`_FactOfOne`) begin in the middle of the line and say the same day in nearly every row; the capital they ask for opens with a card of caution, and the register repeats "Not said".
 - Back: the words of `CenterSwitch` tell of the pill of the pages, not of the switch; those of `filters.title@listing` are older than the sheet.
+
+**Mended on 31 December, after the judge** (joined with e511b9d29)
+
+- One reason for the row of the pages, in `known/strategy.ms0.json`, for every page of the strategy in the app (`"page": ".+"`: a pattern is held to the whole name, so `.` fits none): each page by both names and its own screen, and only as a link; what stands under the press on the group has one of its own. The sheet asks `center.navigation(user)`, as the row did. The names as plain words and buttons are explained for the pages of ms0 alone, group by group; ms1 and ms2 (`FindsScreen`, `WatchedScreen`, `CoverageScreen`, `PortfolioScreen`) write that one for their group in their own file.
+- `record:` / `about:` is given wherever an act ends, removes, takes back or turns down something its title does not name: the cases of money with their amount, the ties, terms, rules of price, cost and supply, plans, procedures, versions, restrictions and movements of the treasury, stops, leaks, alerts, projects, meetings, preferences, orders, drafts, requests taken back, remedies, links of a plan, answers to a rival, a question that is dropped, a study. Seen on case 12 in both languages; the others by their tests (547 passed), no owner of `pd_ms0` has those acts in reach.
+- The countries behind the filter sign are the same list as before (opened, and its source held against the old one).
+
+**The proofs of the pages, read on 31 December** (52969567705, and 52982356354 for the pages of ms0): AnalysisScreen, AnalysesScreen, AccountabilityScreen, CapitalOptionScreen, EntryScreen, FindScreen, IncidentScreen, MarketScreen, PlanScreen, PlansScreen, ResearchScreen and the tower have their reasons; HealthScreen, PipelineScreen, OpportunityScreen, PaperScreen and PapersScreen are named by nothing any more. This holds in place of what stands above about those pages.
+
+- Left, and no reason may cover it: `gone page` for AnalysisScreen, EntryScreen, FindScreen and PlanScreen in the large and the tablet window (three of them in English too). The tour wrote there only that it was led to the page (`says/owner.menu-NAME…json`), not the page. AnalysisScreen and PlanScreen were drawn at 1024 and with letters at 1.5: they open whole. It is for whoever keeps the tour.
+- SessionScreen, large letters: "What changes the outcome most" counted once in place of twice in the folds; twice on the phone. Not explained.
+- MarketScreen and FindScreen: the tour took another record than before, for the lists begin with another row. The pages of the former records were looked at for the market of the Emirates only.
+- 52982356354 has more without a reason, of other pieces: AssetsScreen, CoverageScreen, FindsScreen, WatchedScreen (ms1), PortfolioScreen, ExpansionScreen (ms2), IncidentsScreen (8), RivalsScreen (2).
+- A register of `CenterList` reads its next page as the reader nears its end; the button Load more is there only in lists without a line.
+- A filter that is not set was heard twice ("Kind: Kind"); `ScopePick` says its name once.
+- `python3 at.py`-like looks: `says/*.json` under `tmp/design/away` holds each page before and after with `things` and `presses`; compare there before a reason is written.

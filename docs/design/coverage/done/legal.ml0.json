@@ -80,6 +80,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:EstimateSheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What would an approved rule charge for this?",
+      "leads": "The risk it is worked out for, by name, then the day it was due, since that day decides which rules are offered",
+      "why": "It names the risk under its title, for the row it was opened from lies under the sheet; the day stands before the rule, and only what the chosen rule needs is asked after it, with the terms of the rule read out before the amount."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phone:EverybodysWorkScreen": {
     "rethought": {
       "by": "ml0",
@@ -255,6 +268,35 @@
       "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
     }
   },
+  "phone:RiskScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What can this one cost us, by when is it answered, and what do I do about it now?",
+      "leads": "The penalty in the largest figures, over the days from the one it was found to the last one somebody means to answer it by, coral from the legal day on",
+      "why": "The amount, the legal day and who has it were a figure over five label and value rows with four buttons; they are one black piece with a lane of days. What waits (a fine to decide, a closing, a confirmation, the task held up, the missing evidence) grips into it on lime with its act. Severity and likelihood came out of a fold as one place on a grid. The bar at the foot is gone, its act stands in the lime piece."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RiskLead": {
+        "words": "black over lime, coral for whoever may only read, teal once it is over",
+        "looked": "ml0, risks 1, 2 and 7, one with a fine that waits and a closed one by answers given by hand"
+      },
+      "phonepart:RiskPlace": {
+        "words": "what is wrong in its own words, then the one lit square of twenty with severity, likelihood and certainty beside it",
+        "looked": "ml0, seen on risks 1, 2, 7 and as a reader without the names"
+      },
+      "phonepart:RiskFine": {
+        "words": "each decision with its amount at the end and only a state that is not the usual; the one this reader decides stands on lime instead",
+        "looked": "ml0, by an answer given by hand with a decision that waits, one that stands and a payment"
+      },
+      "phonepart:RiskEvidence": "source, fingerprint and who filed it are said once under the pieces where all agree, on a piece where it differs",
+      "phonepart:BrokenRule": "the rule with its answer in one line, which opens on its conditions and the day they were read; without a rule it is one row"
+    }
+  },
   "phone:RisksScreen": {
     "rethought": {
       "by": "ml0",
@@ -315,6 +357,77 @@
       "phonepart:MissingLines": {
         "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
         "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
+      }
+    }
+  },
+  "phone:legal/CaseScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "By when must this case be answered, or how did it end, and what do we do next?",
+      "leads": "While it runs, how far off its last day is, over the stages it has come through; once decided, the words of the decision",
+      "why": "The step that follows left the bar at the foot and grips into the day on lime; the whole matter is one line of time, whole as far as it is decided and broken where it is open, and the numbers of the case moved out of the black piece into one of their own"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CaseCorrection": {
+        "words": "Moves a day or puts right what is wrong; it stands beside the facts it changes. Its fields wear the shared form of the law",
+        "looked": "Opened by ml0 on the appeal that is lodged, in English and dark"
+      },
+      "phonepart:CasePapers": {
+        "words": "Each paper with why it is privileged and who said so, lifted on its own row; what the mark means is said once beneath",
+        "looked": "Seen by ml0 with the advice of counsel on the claim, and with none on the appeal; its sheet was opened"
+      },
+      "phonepart:CaseFine": "Unchanged since the risk; it follows the decision it was set in, before the course of the matter",
+      "phonepart:CaseStep": {
+        "words": "Lime only where this reader may take the step, and not on a decision that has been contested already: there the act stands with the matter",
+        "looked": "Its sheet was opened by ml0 on the appeal; a reader sees no lime"
+      },
+      "phonepart:WholeMatter": {
+        "words": "Violation, penalty, objection and appeal along one line, each a way to its own page but the one on screen",
+        "looked": "Seen by ml0 from its first and its last step, and as a case that stands alone"
+      }
+    }
+  },
+  "phone:legal/CasesScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which hearing or answer comes next, and what have we already let pass?",
+      "leads": "How far off the next last day is, in large words on black, over one line of the last days of every open case",
+      "why": "The day, the four counts and the rows were three pieces that each said the same case. The line of days now holds all of them, what is late is a piece of coral of its own gripping into it and leaves the register, and a row draws how far its case has come"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@cases_screen": {
+        "words": "What is asked for most stands first, the side and the forum are folded",
+        "looked": "Opened by ml0 with the round button at the head of the case file, in Arabic light and dark and in English"
+      },
+      "phonepart:NextDayOfCases": {
+        "words": "A finger on a bead puts the case of that day in the place of the next one; no case, or none with a day, is said in the same place",
+        "looked": "Seen by ml0 with three cases, over every company, and on a company with none"
+      },
+      "phonepart:LateCases": {
+        "words": "The first two whose day has passed, with how long ago; the rest behind one press that narrows the register",
+        "looked": "Seen by ml0 on the claim that was to be answered on 28 December"
+      },
+      "phonepart:StageOfCase": {
+        "words": "The stages a case can have as seven stretches, whole up to where it stands, with its word at the front",
+        "looked": "Seen by ml0 on a draft and on an appeal that is lodged"
+      },
+      "phonepart:CaseFileRow": {
+        "words": "Name, what it is and against whom, where it is heard and who has it, its day at the end and its stage drawn beneath",
+        "looked": "Seen by ml0 on coral and in the register, at 390, 360 with large letters and 1024"
+      },
+      "phonepart:CaseRows": {
+        "words": "Those that stand on coral are not said again; that nobody has a case is one sentence under all of them",
+        "looked": "Seen by ml0 for one company and for every one"
       }
     }
   },
@@ -393,6 +506,17 @@
       "by": "ml0",
       "on": "2026-12-31",
       "why": "The old table became rows: a company has its name, the one count read over all of them as dots or on one scale, and what presses in a word and a shape; its other counts and the way to its own list open under it. In a window the companies stand beside each other with all of it. Those with nothing are one line of names."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FineDecision": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "A decision was a title, a chip and up to seven lines; it is a row with the amount at its end, the day to pay by beneath, and who recorded and agreed in quiet lines, on the risk and on the case alike"
     },
     "seen": {
       "by": "ml0",

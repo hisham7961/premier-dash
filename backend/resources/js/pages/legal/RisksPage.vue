@@ -173,6 +173,13 @@ function recorded() {
     recording.value = false;
     [register.resource, exposure, grid].forEach((resource) => resource.load());
 }
+/** What is confirmed and critical comes with the register and stands beside the figure, so the head waits for both and is laid out once. */
+const isAwaited = computed(() => register.resource.data.value === null && ['idle', 'loading'].includes(register.resource.state.value));
+const lead = {
+    ...exposure,
+    data: computed(() => (isAwaited.value ? null : exposure.data.value)),
+    state: computed(() => (isAwaited.value && exposure.state.value === 'ready' ? 'loading' : exposure.state.value)),
+};
 /** Neither the head nor the list has an answer: that is said once, over the place of both, and asked again for both. */
 const hasNone = (...all) => all.every((one) => one.data.value === null && !['idle', 'loading'].includes(one.state.value));
 const isWithout = computed(() => hasNone(exposure, register.resource));
@@ -198,7 +205,7 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
       <p class="none">{{ t('legal.risk.oneByOne') }}</p>
     </ResourceState>
     <template v-else-if="together && !register.isFirst.value">
-      <ResourceState :resource="exposure">
+      <ResourceState :resource="lead">
         <template #coming="{ state, closed }"><PageComing style="--coming-lead: 380px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
         <LeadArea
           class="cost"

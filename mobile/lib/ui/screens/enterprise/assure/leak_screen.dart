@@ -116,7 +116,7 @@ class _Leak extends StatelessWidget {
             ProseText(t('nothingOwed')),
             ActBar(
               first: may.contains('follow') ? _follow(t) : null,
-              others: [if (may.contains('accept')) _letGo(t)],
+              others: [if (may.contains('accept')) _letGo(strings, t)],
             ),
           ],
         ),
@@ -161,8 +161,9 @@ class _Leak extends StatelessWidget {
     done: t('saved'),
   );
 
-  PageAct _letGo(String Function(String, [Map<String, Object?>?]) t) => askAct(
+  PageAct _letGo(Strings strings, String Function(String, [Map<String, Object?>?]) t) => askAct(
     t('acceptDo'),
+    record: saidBy(strings, one['title']),
     body: t('acceptMeans'),
     danger: true,
     about: one['id'],

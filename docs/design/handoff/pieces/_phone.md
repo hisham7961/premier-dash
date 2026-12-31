@@ -58,6 +58,8 @@ Your lines are `mobile:…` in `docs/design/coverage/phone.md`; `done/CENTER.KEY
 - the page of the thing has it still, and so has every place where the release before had it.
 Who judges holds the piece beside the page of the thing for this. Each such place is named in the hand-in, for the owner is told of them (`FOR_THE_REPORT.md`).
 
-**Two things the judges of the law name for every page of the app** (31 December, 15:25):
+**What the judges of the law name for every page of the app** (31 December):
 - a page that asks several questions says of an answer that did not come *which* it was: `AsyncSection(called: …)` with the name of the piece; without it every piece shows the same full error;
+- without a connection the page says it once, in its frame: the section that only asks whose the parts are says `isFrame: true` (`LegalPage` has it; the frames of the strategy, the workforce and the connected companies are to be looked at for it);
+- a section whose first piece is black says `panel: true`, or it comes as white rows;
 - a nought leads only where something was counted. Where nothing was ever read, `LeadWord` says that it is not known yet, and the first day of a house (`pd_first`) is where that is seen.

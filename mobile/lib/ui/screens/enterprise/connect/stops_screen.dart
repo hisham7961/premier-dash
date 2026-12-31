@@ -117,7 +117,9 @@ class StopsScreen extends StatelessWidget {
                   if (one['until'] != null) t('untilAt', {'at': at(one['until'])}),
                   '${one['why'] ?? ''}',
                 ],
-                acts: [if (listOf(one['may']).contains('let_go_on')) _goOn(strings, of, one)],
+                acts: [
+                  if (listOf(one['may']).contains('let_go_on')) _goOn(strings, of, one, about(one)),
+                ],
               ),
           ],
           foot: [
@@ -155,12 +157,13 @@ class StopsScreen extends StatelessWidget {
   }
 
   /// What is behind meanwhile is said before it goes on.
-  static PageAct _goOn(Strings strings, ConnectRepository of, Json one) {
+  static PageAct _goOn(Strings strings, ConnectRepository of, Json one, String record) {
     var behind = <String>[];
 
     return askAct(
       centerSay(strings, 'stops.goOn'),
       title: centerSay(strings, 'stops.goOnTitle'),
+      record: record,
       about: one['id'],
       head: [
         Builder(
