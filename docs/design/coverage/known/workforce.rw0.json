@@ -63,6 +63,21 @@
       "page": "^workforce\\.results\\.item$",
       "what": "2027-03-(17|20) \"(حتى تاريخ|As of)\"",
       "why": "The days up to which figures hold were repeated in row after row; they are said once for the whole table, in the line As of over it"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "رتّبها المكتب بنفسه|made by the office itself",
+      "why": "Versions stand under what brought them about: the day and that the office made them are said once over the group, and each row keeps its number, size and hour"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "\"floor rooms desks\"|\"غرفة اجتماعات\"",
+      "why": "The size of a version stands in its row, two floors, 15 rooms, 31 desks, beside a dot for every desk"
+    },
+    {
+      "page": "^workforce\\.rooms\\.versions$",
+      "what": "\"(إجمالاً|in total)\"",
+      "why": "All twenty versions stand on the one page, numbered from 1 to 20, so there is no pager to count them; past one page it comes back with its total"
     }
   ]
 }
