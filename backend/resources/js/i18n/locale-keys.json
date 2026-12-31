@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37481,
+    "count": 37482,
     "web_count": 34240,
-    "handset_count": 23461,
+    "handset_count": 23462,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -4506,6 +4506,7 @@
         "customers.products.tooLarge",
         "customers.products.total",
         "customers.products.unitsMixed",
+        "customers.products.unitsNotKnown",
         "customers.products.unitsUnknown",
         "customers.products.value",
         "customers.products.withoutProduct",
