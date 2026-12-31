@@ -263,6 +263,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
       // missing from it.
       if (answer.linesWithoutProduct > 0)
         strings('customers.products.withoutProduct', {'count': figure(answer.linesWithoutProduct)}),
+      if (_knowsNoUnit(answer)) strings('customers.products.unitsNotKnown'),
       // "The top 100 of 340", only where the list was actually cut.
       if (answer.isTruncated)
         strings('customers.products.showing', {
@@ -306,9 +307,14 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   }
 }
 
+/// Whether no row knows its unit. That is said once under them, and not on every one.
+bool _knowsNoUnit(CustomerProducts answer) =>
+    answer.rows.length > 1 &&
+    answer.rows.every((row) => row.units.isEmpty && row.quantity.meta['units_unknown'] == true);
+
 /// One product: what it is, what it came to, and how much of it they took.
 ///
-/// Three lines rather than a table. A phone has no room for six columns, and the one figure a
+/// A name with its worth and share, a bar and one quiet line rather than a table. A phone has no room for six columns, and the one figure a
 /// reader of this list is looking for — what this product is worth to the business — belongs
 /// beside the name rather than four columns away from it.
 class _ProductRow extends StatelessWidget {
@@ -349,16 +355,12 @@ class _ProductRow extends StatelessWidget {
         : const <Widget>[];
 
     final facts = <String>[
-      ?_quantityText(strings, row),
-      if (row.sharePercent != null)
-        strings('customers.products.shareValue', {
-          'share': _percentText(strings, formats, row.sharePercent!),
-        }),
+      ?_quantityText(strings, row, saysUnit: !_knowsNoUnit(answer)),
       if (row.lastInvoiceDate != null)
         strings('customers.products.lastTakenOn', {
           // Isolated in Arabic, never forced left to right: a localised date carries an Arabic
           // month name, and `Formats` says in as many words what forcing the run does to it.
-          'date': _isolate(strings, formats.date(row.lastInvoiceDate)),
+          'date': _isolate(strings, formats.dayInList(row.lastInvoiceDate)),
         }),
     ];
 
@@ -368,6 +370,8 @@ class _ProductRow extends StatelessWidget {
     final refusal = row.value.isAvailable
         ? null
         : row.value.reasonText(strings.isArabic, strings.or, strings('metric.unavailable'));
+
+    final quiet = theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -384,66 +388,50 @@ class _ProductRow extends StatelessWidget {
                   // ".Sterile Gauze 10cm". The direction is taken from the name itself.
                   row.name,
                   textDirection: directionOf(row.name),
+                  textAlign: strings.isArabic ? TextAlign.right : TextAlign.left,
                   style: theme.textTheme.titleSmall,
                 ),
               ),
               const SizedBox(width: 10),
-              if (row.value.isAvailable)
-                MoneyText(
-                  row.value.raw,
-                  currency: row.value.currency ?? answer.currency,
-                  // The server's precision for this figure, with the answer's reporting currency
-                  // behind it. Never a literal: a Kuwaiti dinar has three places and a dirham two.
-                  decimals: moneyDecimals([row.value.decimals, answer.currencyDecimals]),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: TypeStep.one,
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              else
-                Text(
-                  strings('metric.unavailable'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontSize: TypeStep.zero,
-                  ),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (row.value.isAvailable)
+                    MoneyText(
+                      row.value.raw,
+                      currency: row.value.currency ?? answer.currency,
+                      // The server's precision for this figure, with the answer's reporting currency
+                      // behind it. Never a literal: a Kuwaiti dinar has three places and a dirham two.
+                      decimals: moneyDecimals([row.value.decimals, answer.currencyDecimals]),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: TypeStep.one,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  else
+                    Text(strings('metric.unavailable'), style: quiet),
+                  if (row.sharePercent != null)
+                    Text(
+                      strings('customers.products.shareValue', {
+                        'share': _percentText(strings, formats, row.sharePercent!),
+                      }),
+                      style: quiet,
+                    ),
+                ],
+              ),
             ],
           ),
           if (double.tryParse('${row.sharePercent}') case final double share) ...[
             const SizedBox(height: 6),
             InHue((hues) => hues.amber, child: Bullet(value: share, of: 100, high: 6)),
           ],
-          if (row.sku != null || chips.isNotEmpty) ...[
+          if (chips.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (row.sku != null)
-                  Text(
-                    // A stock code is Latin whichever language the screen is in.
-                    row.sku!,
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.muted,
-                      fontSize: TypeStep.zero,
-                    ),
-                  ),
-                ...chips,
-              ],
-            ),
+            Wrap(spacing: 6, runSpacing: 4, children: chips),
           ],
-          if (facts.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            FactsLine(
-              facts,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
-              ),
-            ),
+          if (row.sku != null || facts.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            FactsLine([?row.sku, ...facts], style: quiet),
           ],
           if (refusal != null) ...[
             const SizedBox(height: 3),
@@ -468,7 +456,7 @@ class _ProductRow extends StatelessWidget {
   ///
   /// Null where there is nothing to say, so the caller can leave the clause out entirely instead
   /// of joining an empty one into the line.
-  static String? _quantityText(Strings strings, CustomerProductLine row) {
+  static String? _quantityText(Strings strings, CustomerProductLine row, {required bool saysUnit}) {
     if (!row.value.isAvailable && !row.quantity.isAvailable && row.units.isEmpty) return null;
 
     if (!row.quantity.isAvailable) {
@@ -503,7 +491,7 @@ class _ProductRow extends StatelessWidget {
     final unit = row.units.length == 1 ? row.units.first : null;
     final figure = switch (unit) {
       final unit? => '$shown $unit',
-      null when row.quantity.meta['units_unknown'] == true =>
+      null when saysUnit && row.quantity.meta['units_unknown'] == true =>
         '$shown (${strings('metric.unitUnknown')})',
       null => shown,
     };

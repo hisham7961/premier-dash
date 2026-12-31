@@ -90,8 +90,19 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Without a judge: `customers.title`, `stock.allWarehouses` (more than eight warehouses), `stock.sortBy@logistics_screens`, `TradingCalendar`, `CustomerProductsPanel`, `ItemPlaces`, `StockItemRow` (open), and what is `shared`.
 - The proofs of these pages have no reasons yet but for what the bar asked behind them. They are to be read again after the run of this evening: the button, the chip and the shelves have changed since.
 
+## Judged (31 December, last): the orders, the sheets of the lists, the parts of stock, customers and forecasts
+- Passed: `OrdersScreen`, `customers.title`, `stock.allWarehouses`, `stock.sortBy`, `list.view`, `TradingCalendar`, `CustomerProductsPanel`, `ItemPlaces`, `StockItemRow`, `ForecastChart`.
+- Settled for every `PagedList`: an empty register gives no count beside its sentence. The orders of an empty period keep what waits to be invoiced (`leadStands`).
+- Stock above eight warehouses leads with the items of all or of the one picked, and keeps the batch past its day. Where the rows failed the head says nothing of its own; asking again reads the warehouses too. `hueOfPlace` is grey where the order of the warehouses is not known.
+- `StockScreen` asks `/inventory/by-item` once per shelf (up to eight, one row each) and `/inventory/lots` once: the web's stock page read both in the release before by the same rights, the rows stand without them. The three changed tests count each of these questions and let none more through.
+- `WhatIfScreen`: button, nine places, lever at nought, asking again and nothing asked by moving are held by `what_if_test.dart` and were seen with an answer (390, 360 with 1.5, tablet).
+- An answer with one source and with five were seen: one stands open, of five the first three and "2 more".
+- To see a state: in `live_app.dart` answer a path with `_instead[...]` before anything else, for as long as you look, never committed. `hold` holds everything back and is too much for one list.
+- The words of the release before that nothing names now: the eight of a supplier are "Ordered", "Billed", "Paid" under "In the period", "Ordered to date" with its number of orders, "Ordered, still to come", "Bills", and "What was ordered is a commitment, not money spent." (seen). `whatIf.changePercent` is the per cent at each lever, `whatIf.breakEvenTitle` the head "cash and break-even", `purchases.receiptStatus` the word of the receipt on the order and in its row. Not looked for: `products.trend`, `segments.selectHint`, `explorer.nothingYet(Body)`, `exports.starting`, `auth.lead`.
+- Not looked at with states in pictures: customers, purchases, suppliers, deliveries, forecasts, assistant. At 360 with 1.5 and on a tablet: not products, purchases, suppliers, deliveries, budgets, reorder.
+- `ReorderScreen` still goes back: the six bands stand in two rows in Arabic and three in English.
+
 ## What is left
-- `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
 
