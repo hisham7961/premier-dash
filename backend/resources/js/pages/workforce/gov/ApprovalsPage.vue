@@ -20,6 +20,7 @@ import TablePager from '../../../components/TablePager.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import WaitingByCenter from '../../../components/workforce/gov/WaitingByCenter.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
@@ -79,6 +80,8 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
         </template>
         <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
       </Gripping>
+      <!-- With nothing to stand beside it, that nothing waits is a line and no piece. -->
+      <p v-else-if="first.length === 0" class="rests"><UiIcon name="done" :size="18" />{{ word('mineNone') }}</p>
       <template v-else>
         <NeedsYou :title="word('mine')" :items="first" :nothing="word('mineNone')">
             <template #first="{ item }">
@@ -110,4 +113,5 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 .first__amount, .first__known { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .first__amount { font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .none { background: none; }
+.rests { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); color: var(--text-2); }
 </style>

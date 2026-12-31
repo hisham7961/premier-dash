@@ -202,6 +202,8 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .tower-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 .great__tells { margin: 0 0 var(--space-3); font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .great__way { overflow-x: auto; overflow-y: clip; }
+/* Beside a longer list of what waits the threads stand in the middle of the room left to them. */
+@media (min-width: 1100px) { .great__way { margin-block: auto; } }
 @media (min-width: 900px) { .great__tells { margin-block-start: calc(-1 * var(--space-2)); } .great__way { overflow: visible; } }
 .rosy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }

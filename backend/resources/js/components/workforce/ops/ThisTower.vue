@@ -79,15 +79,17 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
           </NeedsYou>
           <WrongNow v-else :wrong="wrong" :stands="stands" :grips="grips" />
         </template>
-        <template v-if="yours.length > 0" #others>
-          <WrongNow :wrong="wrong" :stands="stands" />
+        <!-- With nothing for the reader what is wrong takes that place, and what the office rests on the one under it. -->
+        <template #others>
+          <WrongNow v-if="yours.length > 0" :wrong="wrong" :stands="stands" />
+          <RestsOn v-else :now="now" />
         </template>
       </LeadArea>
 
       <ComingLine v-if="!isBare && (now.next.length > 0 || !(counts.schedules.due_and_waiting > 0))" :next="now.next" :today="todayIn(read.data.value.meta.zone, new Date(read.data.value.meta.as_of))" />
 
       <TileGrid>
-        <Tile v-if="!isBare" :title="word('now')" :wide="7">
+        <Tile v-if="!isBare" :title="word('now')" :wide="yours.length > 0 ? 7 : 12">
           <dl class="now">
             <div v-for="{ group, counts: some } in beside" :key="group">
               <dt>{{ t(`workforce.ops.counts.groups.${group}`) }}</dt>
@@ -96,7 +98,7 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
             <div v-for="one in now.not_counted" :key="one.group"><dt>{{ t(`workforce.ops.counts.groups.${one.group}`) }}</dt><dd class="now__unknown">{{ saidIn(one.why, locale) }}</dd></div>
           </dl>
         </Tile>
-        <RestsOn :now="now" :wide="isBare ? 12 : 5" />
+        <RestsOn v-if="isBare || yours.length > 0" :now="now" :wide="isBare ? 12 : 5" />
       </TileGrid>
       <p class="counted" role="status">{{ isolateFigures(word('counted', { when: formatDateTime(read.data.value.meta.as_of, locale) })) }} <OpenableLink to="/workforce/day">{{ word('toDay') }}</OpenableLink></p>
     </div>
