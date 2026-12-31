@@ -43,4 +43,4 @@
 - FilingScreen: `FilingStairs(standingOf(one), said: {place of the step: who and when})` is made for its lead and has a readout under the finger for `said`; that readout was not seen yet. The web puts the one next thing to do on the signal beside it (`nextOf`), with the number of the authority once it was handed in, and the facts of the return in a block of their own.
 - FilingAdjustmentsScreen: the web draws the books as a post with what is put back on one side and what is left out on the other, the act of each under its side, and the first place nobody settled on lime.
 - FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.
-- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) was not read.
+- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.
