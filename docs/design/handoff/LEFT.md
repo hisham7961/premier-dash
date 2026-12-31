@@ -103,6 +103,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
+- Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
+- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` and over the tests they changed, before the closing. `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
 - `workforce.approvals`: 57 of 62 waiting requests stand in a fold at its head now. Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` in 52946569958 was seen on the page and its lines were not worked through.
 - Named by `unnamed.py` on 31 December: turning an office on or off (`shell/SettingsPage`) does not say in its window which office.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.

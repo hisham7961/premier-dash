@@ -2,6 +2,8 @@
 
 You are a severe head of design and you did not make this piece. The owner asked for a deep redesign of every surface; a line you close is closed for good. KEY and CENTER are in your task; the tree is `/tmp/premier-v4/wt/KEY`.
 
+Before anything else, `bash /tmp/premier-v4/tools/proof.sh --kept KEY`: it asks for the proof of the pages the builders handed over since the last one, so that it is there when you or whoever closes the piece wants it.
+
 Read there: `docs/design/SYSTEM.md`, `docs/design/COVERAGE.md` ("A surface is done when…"), the page of the centre in `docs/design/pages/`, `.claude/skills/premier-ui-excellence/SKILL.md` §2 to §8, and `/tmp/premier-v4/tmp/design/WAVE.md`. The measure of beauty is the pictures named under 4. in `/tmp/premier-v4/tmp/design/START.md`: open four of them first.
 
 For every page of the piece open its pictures with the Read tool, before and after, Arabic and English, dark and light, desk and phone width, and its dialogs, forms and states. They lie under `/tmp/premier-v4/tmp/design/away` (`before/pictures`, `after-design/CENTER/pictures`, `after-KEY`, `found/`, `sheets/`; with `-phone` for the app) and `/tmp/premier-v4/tmp/design/pairs`. What is missing you take yourself (`xserve.sh KEY PORT`, `tools/snap.mjs`).
