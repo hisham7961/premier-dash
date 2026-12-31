@@ -150,6 +150,13 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      find.descendant(
+        of: find.byType(AskSheet),
+        matching: find.textContaining(RegExp(r'^Still to pay: .*3,500\.000')),
+      ),
+      findsOneWidget,
+    );
 
     // Nothing is sent without the amount.
     await page.tap('Record it');
