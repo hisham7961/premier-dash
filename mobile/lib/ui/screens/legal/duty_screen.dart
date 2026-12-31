@@ -11,17 +11,18 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'duty_evidence.dart';
+import 'duty_lead.dart';
 import 'duty_part.dart';
 import 'duty_pieces.dart';
 import 'duty_work.dart';
 import 'law_pieces.dart';
 import 'legal_links.dart';
-import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 
 class DutyScreen extends StatelessWidget {
@@ -41,7 +42,7 @@ class DutyScreen extends StatelessWidget {
       open: (id) => DutyScreen(desk: desk, id: id),
       notFound: (title: strings('legal.duty.notHere'), body: strings('legal.duty.notHereBody')),
       regions: (context, answer, _) => _Duty(context, desk, answer).parts,
-      next: (context, answer, _) => _Duty(context, desk, answer).next,
+      hasSides: true,
     );
   }
 }
@@ -50,159 +51,89 @@ class DutyScreen extends StatelessWidget {
 class _Duty extends DutyPart {
   _Duty(super.context, super.desk, super.answer);
 
+  late final lead = DutyLead(this);
   late final evidence = DutyEvidence(this);
   late final inHand = DutyWork(this);
 
+  /// How far its day is, how it stands and what is asked of the reader; what bears it out; and the rest folded, each line saying
+  /// what lies in it. What nobody recorded and those lines stand beside the others where there is room.
   List<Widget> get parts => [
-    RecordHead(
-      title: saidOf(strings, duty['title']) ?? '',
-      lines: [
-        placeAndPeriod(
-          strings,
-          inLanguage(strings, duty['jurisdiction_name'], duty['jurisdiction_name_ar']),
-          duty['period_key'],
-        ),
-        named(inLanguage(strings, duty['legal_entity'], duty['legal_entity_ar'])),
-      ],
-    ),
-    if (duty['from_the_officer'] case final trace?)
-      OfficerMark(trace, link: linkerOf(context, desk)),
-    _stands(),
-    _due(),
-    if (rowsOf(duty['missing']) case final missing when missing.isNotEmpty)
-      MissingPieces(missing, title: w('needed'), link: linkerOf(context, desk)),
-    evidence.panel(),
-    _rules(),
-    inHand.work(),
-    inHand.judgement(),
-    FoldedParts([
-      (
-        title: w('history.title'),
-        said: null,
-        children: [_History(key: ObjectKey(answer), desk: desk, id: id)],
+    Sides([
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: lead.pieces,
       ),
-    ]),
-    ExplainNotes([
-      saidOf(strings, meta['boundary']),
-      if (duty['due_on'] != null) w('noShift'),
-    ], title: w('workedOut')),
-  ];
-
-  /// Without accepted evidence a duty is never shown as met, so that is what one waits for.
-  RecordAct? get next => mayWork && !settled && rowsOf(duty['evidence']).isEmpty
-      ? RecordAct.asking(w('evidence.add'), () => evidence.sheet(), primary: true)
-      : null;
-
-  // ─── How it stands, and by when ───
-
-  Widget _stands() {
-    final override = mapOf(status['override']);
-    final judged = override['state'] == 'in_force';
-
-    return Panel(
-      title: w('statusLabel'),
-      rows: [
-        PanelRow(
+      if (rowsOf(duty['missing']) case final missing when missing.isNotEmpty && !lead.missesFirst)
+        MissingPieces(missing, title: w('needed'), link: linkerOf(context, desk)),
+      ?evidence.panel(isAsked: lead.asksForEvidence),
+      Aside(
+        RowPanel(
           children: [
-            Text(
-              strings('legal.status.${status['status']}'),
-              style: textTheme.headlineSmall?.copyWith(
-                color: statusTone(context, status['status']) ?? colors.text,
-              ),
+            _rules(),
+            if (duty['due_on'] != null || _next.isNotEmpty || duty['is_place_switched_off'] == true)
+              _due(),
+            inHand.work(),
+            ?inHand.judgement(),
+            FoldRow(
+              name: w('history.title'),
+              within: (_) => _History(key: ObjectKey(answer), desk: desk, id: id),
             ),
-            ProseText(
-              judged
-                  ? [
-                      w('judgedInstead', {
-                        'name': named(override['requested_by']),
-                        'date': dayOf(override['decided_at']),
-                        'reason': quoted(override['reason']),
-                      }),
-                      w('wouldBe', {
-                        'status': strings('legal.status.${status['worked_out_status']}'),
-                      }),
-                      if (override['until'] != null)
-                        w('judgedUntil', {'date': dayOf(override['until'])}),
-                    ].join(' ')
-                  : saidOf(strings, status['because']) ?? '',
-              style: textTheme.bodyLarge,
-            ),
-            if (status['since'] != null) quiet(w('since', {'date': dayOf(status['since'])})),
           ],
         ),
-      ],
-    );
-  }
+      ),
+      Aside(
+        ExplainNotes([
+          saidOf(strings, meta['boundary']),
+          if (duty['due_on'] != null) w('noShift'),
+        ], title: w('workedOut')),
+      ),
+    ]),
+  ];
+
+  List<String> get _next => [
+    for (final one in rowsOf(duty['next_dates']))
+      if (one['due_on'] != null)
+        one['moved_from'] == null
+            ? dayOf(one['due_on'])
+            : w('nextMoved', {'date': dayOf(one['due_on']), 'from': dayOf(one['moved_from'])}),
+  ];
+
+  // ─── How its day was found ───
 
   Widget _due() {
-    final due = duty['due_on'];
     final from = mapOrNull(duty['due_from']);
     final by = mapOf(duty['due_by_rule']);
     final version = mapOf(duty['due_by_version'])['version_label'];
     final dayOff = mapOf(duty['due_day']);
-    final away = due is String && !settled
-        ? howFar(strings, daysBetween('${meta['today']}', due))
-        : null;
-    // Why there is no date: the first piece that stops one, in the words of that piece.
-    final undated = rowsOf(duty['missing'])
-        .where((piece) => piece['stops'] == 'date')
-        .map((piece) => saidOf(strings, piece['why']))
-        .firstOrNull;
-    final next = [
-      for (final one in rowsOf(duty['next_dates']))
-        if (one['due_on'] != null)
-          one['moved_from'] == null
-              ? dayOf(one['due_on'])
-              : w('nextMoved', {'date': dayOf(one['due_on']), 'from': dayOf(one['moved_from'])}),
-    ];
+    final counted = from == null
+        ? null
+        : together(strings, [
+            saidOf(strings, from['anchor']),
+            if (from['on'] != null) dayOf(from['on']),
+          ]);
 
-    return Panel(
-      title: w('due'),
-      rows: [
-        PanelRow(
-          children: [
-            Text(
-              due is String ? formatsOf(context).date(due) : w('noDate'),
-              style: textTheme.headlineSmall?.copyWith(color: due == null ? colors.muted : null),
-            ),
-            if (away != null)
-              SaidText((text: away, tone: duty['is_overdue'] == true ? Urgency.danger : null))
-            else if (due == null && undated != null)
-              ProseText(undated, style: textTheme.bodyMedium),
-            if (saidOf(strings, dayOff['says']) case final said?) quiet(said),
-          ],
-        ),
-        PanelRow(
-          children: [
-            if (from != null)
-              Fact(
-                w('countedFrom'),
-                together(strings, [
-                  saidOf(strings, from['anchor']),
-                  if (from['on'] != null) dayOf(from['on']),
-                ]),
-              ),
-            if (inLanguage(strings, by['title'], by['title_ar']) case final rule?)
-              Fact(
-                w('datedBy'),
-                version == null
-                    ? isolated(rule)
-                    : w('datedByVersion', {
-                        'rule': isolated(rule),
-                        'version': isolated('$version'),
-                      }),
-              ),
-            if (mapOrNull(dayOff['moved_from']) case final moved?)
-              Fact(w('movedFrom'), together(strings, [?_dayOffOf(moved), dayOf(moved['on'])])),
-            // When it comes back, as far as an approved rule reaches.
-            if (next.isNotEmpty)
-              Fact(w('next'), together(strings, next))
-            else if (duty['is_place_switched_off'] == true)
-              Fact(w('next'), w('nextNone')),
-            Fact(w('stage'), w('stages.${duty['lifecycle_state']}')),
-          ],
-        ),
-      ],
+    return FoldRow(
+      name: w('dueDate'),
+      about: counted == null ? null : '${w('countedFrom')} ${amidLine(counted)}',
+      within: (context) => lines([
+        if (saidOf(strings, dayOff['says']) case final said?) quiet(said),
+        if (counted != null) Fact(w('countedFrom'), counted),
+        if (inLanguage(strings, by['title'], by['title_ar']) case final rule?)
+          Fact(
+            w('datedBy'),
+            version == null
+                ? isolated(rule)
+                : w('datedByVersion', {'rule': isolated(rule), 'version': isolated('$version')}),
+          ),
+        if (mapOrNull(dayOff['moved_from']) case final moved?)
+          Fact(w('movedFrom'), together(strings, [?_dayOffOf(moved), dayOf(moved['on'])])),
+        // When it comes back, as far as an approved rule reaches.
+        if (_next.isNotEmpty)
+          Fact(w('next'), together(strings, _next))
+        else if (duty['is_place_switched_off'] == true)
+          Fact(w('next'), w('nextNone')),
+      ]),
     );
   }
 
@@ -222,7 +153,7 @@ class _Duty extends DutyPart {
   /// Several rules can ask for one filing. Each is shown with what it answered on its own and the
   /// texts it quotes, so a filing two laws agree on is told from one that rests on a single text.
   Widget _rules() {
-    final lines = rowsOf(duty['contributions']);
+    final rules = rowsOf(duty['contributions']);
     final trust = mapOf(meta['rule_trust']);
     // The paper or the licence behind a duty no rule produced, or what set the rule off.
     final from = saidOf(strings, duty['came_from']);
@@ -233,18 +164,18 @@ class _Duty extends DutyPart {
       return inLanguage(strings, read['title'], read['title_ar']) ?? '${read['key'] ?? ''}';
     }
 
-    return Panel(
-      title: w('applies'),
-      rows: [
-        PanelRow(
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StatusChip(
-                w('applicability.${duty['applicability']}'),
-                tone: duty['applicability'] == 'exempt' ? colors.positive : null,
-              ),
-            ),
+    return FoldRow(
+      name: w('applies'),
+      about: [
+        w('applicability.${duty['applicability']}'),
+        // What makes the answer doubtful is said before anybody opens it.
+        if (trust['is_stale'] == true) w('trustStale'),
+        if (trust['has_undecided_change'] == true) w('trustChange'),
+      ].join('\n'),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          lines([
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: textTheme.bodyMedium),
             if (_addedBy case final who?) quiet(who),
@@ -275,11 +206,9 @@ class _Duty extends DutyPart {
                   case final open?)
                 LinkText(w('openEntity'), onTap: open),
             ],
-          ],
-        ),
-        for (final line in lines)
-          PanelRow(
-            children: [
+          ]),
+          for (final line in rules)
+            lines([
               if (mapOrNull(line['rule_version']) case final version?)
                 LinkText(
                   isolated(rule(line['rule'])),
@@ -287,7 +216,7 @@ class _Duty extends DutyPart {
                 )
               else
                 Text(isolated(rule(line['rule'])), style: textTheme.labelLarge),
-              if (lines.length > 1)
+              if (rules.length > 1)
                 if (saidOf(strings, line['applies_because']) case final why?) quiet(why),
               quiet(
                 [
@@ -298,11 +227,9 @@ class _Duty extends DutyPart {
               ),
               if (mapOrNull(line['trace_in_words']) case final trace?)
                 FoldedPart(title: w('howAnswered'), inset: 0, children: [ConditionTree(trace)]),
-            ],
-          ),
-        for (final one in rowsOf(duty['exceptions']))
-          PanelRow(
-            children: [
+            ]),
+          for (final one in rowsOf(duty['exceptions']))
+            lines([
               Text(isolated(rule(one['rule'])), style: textTheme.labelLarge),
               quiet(
                 [
@@ -311,17 +238,17 @@ class _Duty extends DutyPart {
                     w('from', {'date': dayOf(one['effective_from'])}),
                 ].join('. '),
               ),
-            ],
-          ),
-        if ([
-              ?saidOf(strings, status['rule_approval_state']),
-              ?saidOf(strings, trust['verification']),
-              if (trust['is_stale'] == true) w('trustStale'),
-              if (trust['has_undecided_change'] == true) w('trustChange'),
-            ]
-            case final standing when standing.isNotEmpty)
-          PanelRow(children: [quiet(standing.join(' '))]),
-      ],
+            ]),
+          if ([
+                ?saidOf(strings, status['rule_approval_state']),
+                ?saidOf(strings, trust['verification']),
+                if (trust['is_stale'] == true) w('trustStale'),
+                if (trust['has_undecided_change'] == true) w('trustChange'),
+              ]
+              case final standing when standing.isNotEmpty)
+            quiet(standing.join(' ')),
+        ],
+      ),
     );
   }
 
@@ -395,47 +322,72 @@ class _HistoryState extends State<_History> with Acts {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (index, row) in rows.indexed) ...[
-          if (index > 0) const Divider(height: 20),
-          ..._one(row),
+          if (index > 0) const SizedBox(height: Space.three),
+          _one(row),
         ],
         if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
       ],
     ),
   );
 
-  List<Widget> _one(Json row) {
+  /// One of them: what it read and why, with the press at its end that works it out again, and what came of that.
+  Widget _one(Json row) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final theme = Theme.of(context).textTheme;
     final id = idOf(row['id']);
 
-    return [
-      ProseText(
-        strings('legal.duty.history.on', {
-          'status': strings('legal.status.${row['status']}'),
-          'date': isolated(formats.date('${row['judged_on']}')),
-        }),
-        style: theme.labelLarge,
-      ),
-      if (saidOf(strings, row['because']) case final why?) ProseText(why, style: theme.bodySmall),
-      ProseText(
-        together(strings, [
-          strings('legal.duty.history.cause.${row['cause']}'),
-          if (row['caused_by'] != null) named(row['caused_by']),
-          isolated(formats.dateTime('${row['evaluated_at']}')),
-        ]),
-        style: theme.bodySmall,
-      ),
-      if (_found[id] case final said?)
-        Semantics(
-          liveRegion: true,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: ProseText(said, style: theme.bodyMedium),
+    final said = _found[id];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          spacing: Space.two,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 2,
+                children: [
+                  ProseText(
+                    strings('legal.duty.history.on', {
+                      'status': strings('legal.status.${row['status']}'),
+                      'date': isolated(formats.date('${row['judged_on']}')),
+                    }),
+                    style: theme.labelLarge,
+                  ),
+                  if (saidOf(strings, row['because']) case final why?)
+                    ProseText(why, style: theme.bodySmall),
+                  ProseText(
+                    together(strings, [
+                      strings('legal.duty.history.cause.${row['cause']}'),
+                      if (row['caused_by'] != null) named(row['caused_by']),
+                      isolated(formats.dateTime('${row['evaluated_at']}')),
+                    ]),
+                    style: theme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            if (said == null)
+              RoundAct(
+                Signs.sync,
+                says: strings('legal.duty.history.again'),
+                ground: context.shades.up,
+                onPressed: busy ? null : () => _again(id),
+              ),
+          ],
+        ),
+        if (said != null)
+          Semantics(
+            liveRegion: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: Space.one),
+              child: ProseText(said, style: theme.bodyMedium),
+            ),
           ),
-        )
-      else
-        LinkText(strings('legal.duty.history.again'), onTap: () => _again(id)),
-    ];
+      ],
+    );
   }
 }

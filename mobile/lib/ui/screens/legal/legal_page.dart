@@ -407,6 +407,8 @@ class _LegalPageState extends State<LegalPage> {
             padding: const EdgeInsets.only(top: Space.one),
             child: ScopeLine(const [], notes: [said]),
           ),
+        // Nothing at the foot lies under the button that floats over it.
+        if (widget.floatingAction != null && !_rests) const SizedBox(height: Space.seven),
       ],
     );
   }
