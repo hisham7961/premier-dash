@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37670,
+    "count": 37672,
     "web_count": 34285,
-    "handset_count": 24074,
+    "handset_count": 24076,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -8429,6 +8429,8 @@
         "enterprise.treasury.at",
         "enterprise.treasury.booked",
         "enterprise.treasury.bring",
+        "enterprise.treasury.counted",
+        "enterprise.treasury.countedOne",
         "enterprise.treasury.currency",
         "enterprise.treasury.day",
         "enterprise.treasury.earlier",

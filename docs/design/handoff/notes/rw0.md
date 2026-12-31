@@ -74,8 +74,15 @@ Done in the night to 1 January (UTC), after the list of the closing:
 - Every run up to 53048914356 is read: `still.mjs workforce '^workforce'` names nothing.
 - A nought of the cost is said in words (Nothing was paid for it); the walk saves a window once for all records, so a save that is missing on one record is looked for on the next before anything is mended.
 
+The four that were left, looked at once more (1 January, UTC):
+- `projects.item`: ask_for_yes, change and older stand in four corners each, with `may` and `plans` of `GET projects/5` altered in the browser and every save held back. Nothing to mend. A press of Change waits some two seconds for whom it may ask.
+- `tower`: also as `workforce_colleague`, for whom What is wrong takes the place of the lime. Nothing to mend.
+- `approvals`: `isBare`, one piece where nothing waits and nothing was asked (`workforce_colleague` sees it). A choice that finds nothing keeps its boxes.
+- App, `cost/BudgetsScreen` at 360 with large letters and on a tablet: what is folded in its two windows is called Its other terms (`workforce.phone.cost.otherTerms`, `cost_phone.dart`).
+- App, shared: `FigureSize.words` sets no Arabic closer, at the size of `head` as well (it was measured narrower than drawn, so it broke with room beside it); `FieldsBeside` (`legal/act_sheet.dart`) puts all names of a line over their fields where one has no room for its own.
+
 What is left:
+- RUN 53055893862 (approvals.one, quality.item, academyEmployee, mine, exercises, lesson) and those named here are not read: none had ended at 23:33 UTC.
 - RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53053372339: exercises. Their words are not read.
-- App, `cost/BudgetsScreen`: not seen at 360 with large letters nor on a tablet; `budgets_screen.dart` line 362 in the first days of a month.
 - `part:workforce/gov/VersionChanges` with a changed level, permission and budget: only with an altered answer; the invented world has no such request.
 - What the frame takes at 390 belongs to rh0.
