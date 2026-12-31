@@ -245,18 +245,521 @@ index 000000000..ed6f78cad
 +.without__scale bdi { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 +</style>
 diff --git a/backend/resources/js/components/enterprise/terms/HoldingStairs.vue b/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
-index fda862da0..4a5643b86 100644
---- a/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
+new file mode 100644
+index 000000000..4a5643b86
+--- /dev/null
 +++ b/backend/resources/js/components/enterprise/terms/HoldingStairs.vue
-@@ -39,7 +39,7 @@ const years = computed(() => {
-         <p><strong v-if="one.isFirst"><bdi>{{ one.day }}</bdi></strong><span v-else class="sr-only">{{ one.day }}</span><span class="stairs__name"><bdi>{{ one.name }}</bdi></span></p>
-       </li>
-     </ol>
--    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><bdi v-for="year in years" :key="year.day" :style="{ insetInlineStart: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</bdi></span></div>
+@@ -0,0 +1,68 @@
++<script setup>
++/*
++ * What still holds, from today on: a bar for each promise, as long as it runs, the one that ends first on top. Those that end on one day
++ * lie on each other, so the bars together are a stair, and each step down is a day on which something is gone. What each promises stands at
++ * its end, where the room is. One without a last day runs on and fades. Today is at the left in both languages.
++ */
++import { computed } from 'vue';
++import { formatBucket, formatDate } from '../../../lib/format.js';
++import { today } from '../../../lib/legalRisk.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
++
++const props = defineProps({
++    /** `[{ key, name, says, hue, until: day or null }]`, in the order they end. */
++    promises: { type: Array, required: true },
++    /** The one that is looked at elsewhere on the page. */
++    near: { type: [Number, String], default: null },
++});
++const emit = defineEmits(['update:near']);
++const { word, locale } = useTermSays();
++const daysTo = (day) => Math.max(0, (Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86_400_000);
++const most = computed(() => Math.max(1, ...props.promises.map(({ until }) => (until ? daysTo(until) : 0))));
++const LEAST = 3;
++const bars = computed(() => props.promises.map((one, at) => ({
++    ...one, share: one.until ? Math.max(LEAST, (daysTo(one.until) / most.value) * 100) : 100, day: one.until ? formatDate(one.until, locale.value) : word('noLastDay'), isFirst: at === 0 || props.promises[at - 1].until !== one.until,
++})));
++/** The first of January of each year on the way, where its name has room. */
++const years = computed(() => {
++    const first = Number(today().slice(0, 4)) + 1;
++
++    return Array.from({ length: 12 }, (_, n) => `${first + n}-01-01`).map((day) => ({ day, at: (daysTo(day) / most.value) * 100 })).filter(({ at }) => at > 14 && at < 97);
++});
++</script>
++
++<template>
++  <div class="stairs" @pointerleave="emit('update:near', null)">
++    <ol>
++      <li v-for="one in bars" :key="one.key" :class="[`hue-${one.hue}`, { 'is-step': one.isFirst, 'is-far': near !== null && near !== one.key, 'is-endless': !one.until }]" @pointerenter="emit('update:near', one.key)">
++        <span class="stairs__track" dir="ltr" aria-hidden="true"><i :style="{ inlineSize: `${one.share}%` }" /></span>
++        <p><strong v-if="one.isFirst"><bdi>{{ one.day }}</bdi></strong><span v-else class="sr-only">{{ one.day }}</span><span class="stairs__name"><bdi>{{ one.name }}</bdi></span></p>
++      </li>
++    </ol>
 +    <div class="stairs__days" dir="ltr" aria-hidden="true"><span><b class="is-first">{{ word('today') }}</b><bdi v-for="year in years" :key="year.day" :style="{ left: `${year.at}%` }">{{ formatBucket(year.day, 'month', locale) }}</bdi></span></div>
-   </div>
++  </div>
++</template>
++
++<style scoped>
++.stairs { --words: 40%; container-type: inline-size; direction: ltr; }
++.stairs ol { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
++.stairs li { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); align-items: center; transition: opacity var(--time-quick); }
++.stairs li.is-step:not(:first-child) { padding-block-start: 0; }
++.stairs li.is-far { opacity: .45; }
++.stairs__track { display: block; }
++.stairs__track i { display: block; block-size: 28px; background: linear-gradient(90deg, var(--hue-deep), var(--hue)); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
++.is-endless i { mask-image: linear-gradient(90deg, #000 60%, transparent); }
++.stairs p { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: baseline; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
++.stairs__name { grid-column: 2; overflow-wrap: anywhere; color: var(--text-2); text-align: left; }
++.stairs strong { font-weight: var(--weight-name); color: var(--text); white-space: nowrap; }
++.stairs__days { position: relative; block-size: 20px; margin-block-start: var(--space-2); margin-inline-end: var(--words); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
++.stairs__days bdi { position: absolute; transform: translateX(-50%); white-space: nowrap; }
++.stairs__days b { color: var(--text); font-weight: var(--weight-name); }
++@container (max-width: 560px) {
++    .stairs li { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
++    .stairs__track i { block-size: 14px; }
++    .stairs p { padding-inline-start: 0; }
++    .stairs li { padding-block-end: var(--space-2); }
++    .stairs__days { margin-inline-end: 0; }
++}
++</style>
+diff --git a/backend/resources/js/components/enterprise/terms/OnePeriod.vue b/backend/resources/js/components/enterprise/terms/OnePeriod.vue
+index 050a1ac1e..9da879ad2 100644
+--- a/backend/resources/js/components/enterprise/terms/OnePeriod.vue
++++ b/backend/resources/js/components/enterprise/terms/OnePeriod.vue
+@@ -1,7 +1,11 @@
+ <script setup>
+-/* What a term came to in some days: what counted, what follows, what was credited, and every order it rests on or leaves out. */
++/*
++ * What a term came to in some days. What follows from it and what was credited stand face to face, and what one of them lacks is hatched; under
++ * them what was counted and what is missing to the next step; and folded every order it rests on or leaves out.
++ */
+ import { computed } from 'vue';
+ import DataTable from '../../DataTable.vue';
++import Facing from '../../marks/Facing.vue';
+ import FoldedPart from '../../legal/FoldedPart.vue';
+ import OpenableName from '../../OpenableName.vue';
+ import ViewFigure from '../ViewFigure.vue';
+@@ -9,14 +13,16 @@ import { figure } from '../../../lib/enterprise/agreed.js';
+ import { formatDate } from '../../../lib/format.js';
+ import { useI18n } from '../../../i18n/index.js';
+ 
+-const props = defineProps({ period: { type: Object, required: true }, say: { type: Function, required: true } });
++const props = defineProps({ period: { type: Object, required: true }, say: { type: Function, required: true }, /** Its days stand over it already. */ bare: Boolean });
+ const { t, locale } = useI18n();
+ const word = (key, values) => t(`enterprise.terms.${key}`, values);
+ const day = (value) => formatDate(value, locale.value);
+ const number = (value) => figure(value, locale.value);
+-const figures = computed(() => [
+-    ['worked_out', word('workedOut'), props.period.worked_out], ['credited', word('credited'), props.period.credited], ['open', word('open'), props.period.open], ['beyond', word('beyond'), Number(props.period.beyond?.value ?? 0) > 0 ? props.period.beyond : null],
+-].filter(([, , metric]) => metric));
++/** The two that ought to be one. Where nothing is worked out of it there is nothing to hold against each other. */
++const pair = computed(() => (props.period.worked_out && props.period.credited ? [props.period.worked_out, props.period.credited] : null));
++const isBeyond = computed(() => Number(props.period.beyond?.value ?? 0) > 0);
++const apart = computed(() => (isBeyond.value ? ['beyond', props.period.beyond] : ['open', props.period.open]));
++const isEven = computed(() => pair.value?.every((one) => Number(one.value ?? 0) === 0) ?? true);
+ const counted = computed(() => (props.period.measure === 'amount' ? props.period.amount : null));
+ const columns = computed(() => [{ key: 'number', label: word('order'), primary: true }, { key: 'on', label: word('day') }, { key: 'name', label: word('article'), sentence: true }, { key: 'pieces', label: word('piecesTitle'), numeric: true }, { key: 'amount', label: word('amount'), numeric: true }]);
+ const missing = computed(() => props.period.missing ?? props.period.short);
+@@ -25,9 +31,13 @@ const missingPieces = computed(() => props.period.missing_pieces ?? props.period
+ 
+ <template>
+   <section class="period">
+-    <h3>{{ word('days', { from: day(period.from), to: day(period.to) }) }}</h3>
++    <h3 v-if="!bare">{{ word('days', { from: day(period.from), to: day(period.to) }) }}</h3>
++    <template v-if="pair">
++      <dl class="period__pair"><div><dt>{{ word('workedOut') }}</dt><dd><ViewFigure :metric="pair[0]" /></dd></div><div><dt>{{ word('credited') }}</dt><dd><ViewFigure :metric="pair[1]" /></dd></div></dl>
++      <Facing v-if="!isEven" class="period__facing" :one="pair[0].value ?? null" :other="pair[1].value ?? null" hue="violet" :gap="isBeyond ? 'amber' : 'coral'" />
++    </template>
+     <dl class="period__figures">
+-      <div v-for="[key, title, metric] in figures" :key="key" :class="{ 'is-first': key === 'worked_out' }"><dt>{{ title }}</dt><dd><ViewFigure :metric="metric" /></dd></div>
++      <div v-if="apart[1]"><dt>{{ word(apart[0]) }}</dt><dd><ViewFigure :metric="apart[1]" /></dd></div>
+       <div><dt>{{ word('counted') }}</dt><dd><ViewFigure v-if="counted" :metric="counted" /><span v-else class="num">{{ word('pieces', { n: number(period.pieces) }) }}</span></dd></div>
+       <div v-if="missing || missingPieces"><dt>{{ word(period.least ? 'missingToLeast' : 'missingToStep') }}</dt><dd><ViewFigure v-if="missing" :metric="missing" /><span v-else class="num">{{ word('pieces', { n: number(missingPieces) }) }}</span></dd></div>
+       <div v-if="period.then"><dt>{{ word('then') }}</dt><dd><ViewFigure :metric="period.then" /></dd></div>
+@@ -51,15 +61,19 @@ const missingPieces = computed(() => props.period.missing_pieces ?? props.period
  </template>
  
+ <style scoped>
+-.period { padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
+-.period:first-child { border: 0; padding-block-start: 0; }
+-h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: 500; }
+-.period__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3) var(--space-5); margin: 0 0 var(--space-3); }
+-dt { font-size: var(--type-1); color: var(--text-muted); }
+-dd { margin: var(--space-1) 0 0; font-size: var(--type-2); }
+-.is-first dd { font-size: var(--type-4); font-weight: 500; }
+-.period__because { margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+-.quiet { color: var(--text-muted); }
+-.more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-muted); }
++.period p { margin: 0; }
++h3 { margin: 0 0 var(--space-3); font-size: var(--type-2); font-weight: var(--weight-name); }
++dl { margin: 0; }
++dt { font-size: var(--type-1); color: var(--text-2); }
++dd { margin: var(--space-1) 0 0; font-size: var(--type-3); font-weight: var(--weight-name); }
++.period__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
++.period__pair > :last-child { text-align: end; }
++.period__pair dd { font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
++.period__facing { margin-block: var(--space-3) var(--space-4); }
++.period__figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3) var(--space-5); margin-block: var(--space-4) var(--space-3); }
++.period__because { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-3); padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
++.quiet { color: var(--text-2); }
++.period .more { margin: var(--space-2) 0 0; font-size: var(--type-1); color: var(--text-2); }
+ .out { margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); }
++@media (max-width: 640px) { .period__pair dd { font-size: var(--type-4); } }
+ </style>
+diff --git a/backend/resources/js/components/enterprise/terms/PromiseDrawing.vue b/backend/resources/js/components/enterprise/terms/PromiseDrawing.vue
+new file mode 100644
+index 000000000..1a864510b
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/terms/PromiseDrawing.vue
+@@ -0,0 +1,67 @@
++<script setup>
++/*
++ * A promise as its kind has it. Steps are columns, full as far as was counted and hatched where nobody has come yet; days are a dot each, those
++ * that earn something for paying early set apart; a least is a bar of what was counted towards it; what grows with every week is a stair up to
++ * its cap; a share of the time or of an amount is so many of a hundred. A kind that is a word alone has no drawing (`hasDrawing`).
++ */
++import { computed } from 'vue';
++import DotCount from '../../layout/DotCount.vue';
++import Hundred from '../../marks/Hundred.vue';
++import Stretch from '../../marks/Stretch.vue';
++import { drawingOf } from '../../../lib/enterprise/promises.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
++
++const props = defineProps({
++    term: { type: Object, required: true },
++    /** What was counted in the days that run now, where the server reckons it. */
++    period: { type: Object, default: null },
++    /** `violet` for what comes in, `coral` for what goes out, or the ink of the block it stands on. */
++    hue: { type: String, default: 'violet' },
++    inked: { type: Boolean, default: false },
++});
++const { word, share, reached, gives, lasts } = useTermSays();
++const its = computed(() => drawingOf(props.term, props.period));
++const label = computed(() => props.term.body.percent ? share(props.term.body.percent) : '');
++</script>
++
++<template>
++  <div v-if="its" class="promise" :class="[`promise--${its.form}`, inked ? 'is-inked' : `hue-${hue}`]">
++    <ol v-if="its.form === 'steps'" :style="{ '--n': its.steps.length }">
++      <li v-for="(one, at) in its.steps" :key="at" :style="{ '--high': `${one.high}%` }">
++        <p class="promise__gives num">{{ gives(term, one.step) }}</p>
++        <span v-if="inked" class="promise__ink" aria-hidden="true" /><Stretch v-else class="promise__column" :look="one.isReached ? 'full' : 'open'" :hue="hue" :round="8" />
++        <p class="promise__from">{{ word(one.step.is_over ? 'above' : 'fromStep', { from: `\u2068${reached(term, one.step.from)}\u2069` }) }}</p>
++      </li>
++    </ol>
++    <div v-else-if="its.form === 'grows'" class="promise__grows" aria-hidden="true"><span v-for="(high, at) in its.heights" :key="at" :class="{ 'is-cap': at === its.heights.length - 1 }" :style="{ blockSize: `${high}%` }" /></div>
++    <template v-else-if="its.form === 'days'">
++      <span class="promise__dots" role="img" :aria-label="lasts(term.body.days)"><i v-for="n in its.days" :key="n" :class="{ 'is-early': n <= its.early }" /></span>
++      <p v-if="its.early" class="promise__key"><i class="is-early" aria-hidden="true" />{{ word('early', { percent: share(term.body.early_percent), days: lasts(term.body.early_days) }) }}</p>
++    </template>
++    <div v-else-if="its.form === 'least'" class="promise__least" aria-hidden="true"><Stretch v-if="its.share > 0" :hue="hue" :style="{ flex: `0 0 ${its.share}%` }" /><Stretch v-if="its.share < 100" look="open" :hue="hue" /></div>
++    <Hundred v-else-if="its.form === 'share'" :value="its.value" :label="label" :hue="inked ? 'chalk' : hue" :across="25" />
++    <DotCount v-else-if="its.form === 'count'" :count="its.count" :hue="hue" />
++  </div>
++</template>
++
++<style scoped>
++.promise { inline-size: 100%; }
++.promise p { margin: 0; }
++.promise ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); block-size: var(--promise, 210px); margin: 0; padding: 0; list-style: none; }
++.promise li { display: flex; flex-direction: column; justify-content: flex-end; min-inline-size: 0; }
++.promise__column, .promise__ink { flex: 0 1 var(--high); min-block-size: 10px; inline-size: 100%; }
++.promise__ink { background: currentcolor; border-radius: var(--corner-mark); opacity: .85; }
++.promise .promise__gives { margin-block-end: var(--space-1); font-size: var(--type-3); font-weight: var(--weight-figure); line-height: var(--leading-head); }
++.promise .promise__from { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); }
++.is-inked .promise .promise__from { color: inherit; }
++.promise__grows { display: flex; align-items: flex-end; gap: var(--space-1); block-size: 150px; }
++.promise__grows span { flex: 1 1 0; min-block-size: 4px; background: var(--hue, currentcolor); border-radius: var(--corner-mark); opacity: .7; }
++.promise__grows .is-cap { opacity: 1; }
++.promise__dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: var(--space-2); }
++.promise__dots i { aspect-ratio: 1; background: var(--hue, currentcolor); border-radius: 50%; opacity: .4; }
++.promise__dots .is-early, .promise__key i { background: var(--hue, currentcolor); opacity: 1; }
++.promise__key { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
++.promise .promise__key { margin-block-start: var(--space-4); }
++.promise__key i { inline-size: 12px; block-size: 12px; border-radius: 50%; }
++.promise__least { display: flex; gap: var(--space-1); block-size: 72px; }
++</style>
+diff --git a/backend/resources/js/components/enterprise/terms/TermDays.vue b/backend/resources/js/components/enterprise/terms/TermDays.vue
+new file mode 100644
+index 000000000..4d1b4d522
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/terms/TermDays.vue
+@@ -0,0 +1,62 @@
++<script setup>
++/*
++ * The days of a promise: the one it ends on, and its whole run as one line with today on it. The days of notice before the end are hatched
++ * amber, for they are the last in which somebody can still speak; the days to ask afterwards lie behind the end as an outline.
++ */
++import { computed } from 'vue';
++import DaysAway from '../../legal/DaysAway.vue';
++import Stretch from '../../marks/Stretch.vue';
++import { formatDate } from '../../../lib/format.js';
++import { today } from '../../../lib/legalRisk.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
++
++const props = defineProps({ term: { type: Object, required: true } });
++const { word, number, locale } = useTermSays();
++const day = (value) => formatDate(value, locale.value);
++const at = (value) => Date.parse(`${value}T00:00:00Z`) / 86_400_000;
++const isOver = computed(() => ['replaced', 'ended', 'dropped'].includes(props.term.state.value));
++const line = computed(() => {
++    const { from, last_day: last, notice_days: notice, claim_days: claim } = props.term;
++    if (!from || !last || at(last) <= at(from)) return null;
++    const run = at(last) - at(from) + 1;
++    const whole = run + (claim ?? 0);
++    const share = (days) => (days / whole) * 100;
++    const now = at(today()) - at(from);
++    const told = Math.min(notice ?? 0, run);
++
++    return { parts: [{ key: 'run', look: 'full', wide: share(run - told) }, { key: 'notice', look: 'open', wide: share(told) }, { key: 'claim', look: 'empty', wide: share(claim ?? 0) }].filter(({ wide }) => wide > 0), now: now >= 0 && now <= whole ? share(now) : null };
++});
++</script>
++
++<template>
++  <div class="days">
++    <template v-if="term.last_day"><p class="days__last">{{ day(term.last_day) }}</p><p v-if="!isOver" class="days__away"><DaysAway :on="term.last_day" :soon="Math.max(30, term.notice_days ?? 0)" /></p></template>
++    <p v-else class="days__last days__last--none">{{ word('noLastDay') }}</p>
++    <div v-if="line" class="days__line" dir="ltr" aria-hidden="true">
++      <span v-for="part in line.parts" :key="part.key" :style="{ flex: `0 1 ${part.wide}%` }"><Stretch :look="part.look" :hue="part.key === 'notice' ? 'amber' : 'sky'" :round="6" /></span>
++      <i v-if="line.now !== null" :style="{ insetInlineStart: `${line.now}%` }" />
++    </div>
++    <dl>
++      <div v-if="term.from"><dt>{{ word('from') }}</dt><dd>{{ day(term.from) }}</dd></div>
++      <div v-if="term.notice_days !== null"><dt><i v-if="line" class="is-notice" aria-hidden="true" />{{ word('noticeDays') }}</dt><dd class="num">{{ number(term.notice_days) }}</dd></div>
++      <div v-if="term.claim_days !== null"><dt><i v-if="line" class="is-claim" aria-hidden="true" />{{ word('claimDays') }}</dt><dd class="num">{{ number(term.claim_days) }}</dd></div>
++    </dl>
++  </div>
++</template>
++
++<style scoped>
++.days p { margin: 0; }
++.days__last { margin-block-start: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); }
++.days .days__last--none { font-size: var(--type-4); }
++.days__away { font-size: var(--type-1); }
++.days__line { position: relative; display: flex; gap: 2px; block-size: 26px; margin-block: var(--space-4) var(--space-4); }
++.days__line span { display: flex; min-inline-size: 0; }
++.days__line i { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 3px; margin-inline-start: -1px; background: var(--text); border-radius: var(--corner-mark); }
++dl { display: grid; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
++dl > div { display: flex; justify-content: space-between; gap: var(--space-3); }
++dt { color: var(--text-2); }
++dt i { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); border-radius: var(--corner-mark); }
++dt .is-notice { background: var(--amber-hue); }
++dt .is-claim { border: 1px solid var(--text-3); }
++dd { margin: 0; font-weight: var(--weight-name); }
++</style>
+diff --git a/backend/resources/js/components/enterprise/terms/TermRows.vue b/backend/resources/js/components/enterprise/terms/TermRows.vue
+new file mode 100644
+index 000000000..8312e6581
+--- /dev/null
++++ b/backend/resources/js/components/enterprise/terms/TermRows.vue
+@@ -0,0 +1,53 @@
++<script setup>
++/* Promises as rows: what each comes to stands first, then its name, whom it is with, and the day it ends. */
++import DueDay from '../../legal/DueDay.vue';
++import OpenableName from '../../OpenableName.vue';
++import StatusChip from '../../StatusChip.vue';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
++
++defineProps({
++    /** `[{ key, name, partner, to, gist, about, until, state, tone, over }]` */
++    rows: { type: Array, required: true },
++    near: { type: [Number, String], default: null },
++});
++const emit = defineEmits(['update:near']);
++const { word } = useTermSays();
++</script>
++
++<template>
++  <ul class="terms" @pointerleave="emit('update:near', null)">
++    <li v-for="row in rows" :key="row.key" :class="{ 'is-near': near === row.key }" @pointerenter="emit('update:near', row.key)">
++      <div class="terms__gist">
++        <p v-if="row.gist.figure" :class="{ terms__words: row.gist.isWords }">{{ row.gist.figure }}</p>
++        <p v-if="row.gist.says" class="terms__says">{{ row.gist.says }}</p>
++      </div>
++      <div class="terms__of">
++        <p class="terms__name"><OpenableName :to="row.to"><bdi>{{ row.name }}</bdi></OpenableName></p>
++        <p v-for="line in row.about" :key="line" class="terms__says" dir="auto">{{ line }}</p>
++      </div>
++      <div class="terms__end">
++        <StatusChip v-if="row.state" :tone="row.tone" :label="row.state" />
++        <DueDay v-if="row.until" :on="row.until" :soon="90" :over="row.over" />
++        <span v-else-if="!row.over" class="terms__says">{{ word('noLastDay') }}</span>
++      </div>
++    </li>
++  </ul>
++</template>
++
++<style scoped>
++.terms { margin: 0; padding: 0; list-style: none; }
++.terms p { margin: 0; overflow-wrap: anywhere; }
++.terms li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
++.terms li:first-child { border-block-start-color: transparent; }
++.terms li.is-near { background: var(--up); }
++.terms__gist p:first-child { font-variant-numeric: tabular-nums; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
++.terms__gist .terms__words { font-weight: var(--weight-name); }
++.terms__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); }
++.terms .terms__says { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-2); }
++.terms__end { display: grid; justify-items: end; gap: var(--space-1); font-size: var(--type-1); text-align: end; }
++@media (max-width: 720px) {
++    .terms li { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 0; }
++    .terms__gist { grid-column: 1; }
++    .terms__of { grid-column: 1 / -1; grid-row: 2; }
++}
++</style>
+diff --git a/backend/resources/js/components/enterprise/terms/ThePassage.vue b/backend/resources/js/components/enterprise/terms/ThePassage.vue
+index dbd55de2a..bbda2f585 100644
+--- a/backend/resources/js/components/enterprise/terms/ThePassage.vue
++++ b/backend/resources/js/components/enterprise/terms/ThePassage.vue
+@@ -1,19 +1,25 @@
+ <script setup>
+-/* The words of the contract a term rests on, exactly as they were read, with where they stand. */
+-import OpenableName from '../../OpenableName.vue';
++/* The words of the contract a term rests on, exactly as they were read, with where they stand. A figure the term took from them is marked in them. */
+ import { computed } from 'vue';
++import OpenableName from '../../OpenableName.vue';
+ import { inLine } from '../../../lib/enterprise/agreed.js';
+-import { useI18n } from '../../../i18n/index.js';
++import { markedIn } from '../../../lib/enterprise/promises.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
+ 
+-const props = defineProps({ passage: { type: Object, required: true }, paper: { type: Object, default: null } });
+-const { t, locale } = useI18n();
+-const word = (key, values) => t(`enterprise.terms.${key}`, values);
++const props = defineProps({
++    passage: { type: Object, required: true },
++    paper: { type: Object, default: null },
++    /** The figures of the term as they are kept, to be found in the words. */
++    figures: { type: Array, default: () => [] },
++});
++const { word, locale } = useTermSays();
+ const place = computed(() => inLine([props.passage.section, props.passage.page ? word('page', { n: props.passage.page }) : null, props.passage.line ? word('line', { n: props.passage.line }) : null], locale.value));
++const parts = computed(() => markedIn(props.passage.words ?? '', props.figures));
+ </script>
+ 
+ <template>
+   <figure class="passage">
+-    <blockquote v-if="passage.words" dir="auto">{{ passage.words }}</blockquote>
++    <blockquote v-if="passage.words" dir="auto"><template v-for="(part, at) in parts" :key="at"><mark v-if="part.isTaken">{{ part.words }}</mark><template v-else>{{ part.words }}</template></template></blockquote>
+     <p v-else class="passage__gone">{{ word('passageGone') }}</p>
+     <figcaption>
+       <OpenableName v-if="paper" :to="paper.link">{{ paper.title }}</OpenableName>
+@@ -24,7 +30,8 @@ const place = computed(() => inLine([props.passage.section, props.passage.page ?
+ 
+ <style scoped>
+ .passage { margin: 0; }
+-blockquote { margin: 0; padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--border-strong); font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+-figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); font-size: var(--type-1); color: var(--text-muted); }
+-.passage__gone { margin: 0; color: var(--text-muted); }
++blockquote { margin: 0; font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
++mark { padding-inline: var(--space-1); font-weight: var(--weight-name); color: inherit; background: color-mix(in srgb, var(--teal-hue) 26%, transparent); border-radius: var(--corner-mark); }
++figcaption { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
++.passage__gone { margin: 0; color: var(--text-2); }
+ </style>
+diff --git a/backend/resources/js/components/enterprise/terms/WhatItSaysInNumbers.vue b/backend/resources/js/components/enterprise/terms/WhatItSaysInNumbers.vue
+index dabb4a957..1595f29a8 100644
+--- a/backend/resources/js/components/enterprise/terms/WhatItSaysInNumbers.vue
++++ b/backend/resources/js/components/enterprise/terms/WhatItSaysInNumbers.vue
+@@ -1,57 +1,31 @@
+ <script setup>
+-/* The numbers of a term, each field beside its name, so that it can be held against its passage word by word. */
++/* The figures of a term, each field beside its name. One that is not in the words of the contract carries its mark, so that it is looked for there. */
+ import { computed } from 'vue';
+-import { countryName } from '../../../lib/countries.js';
+-import { figure } from '../../../lib/enterprise/agreed.js';
+-import { formatList } from '../../../lib/format.js';
+-import { useI18n } from '../../../i18n/index.js';
++import UiIcon from '../../UiIcon.vue';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
+ 
+ const props = defineProps({
+     term: { type: Object, required: true },
+     /** The fields of its kind as the server names them. */
+     fields: { type: Array, required: true },
+-    say: { type: Function, required: true },
+ });
+-const { t, locale } = useI18n();
+-const word = (key, values) => t(`enterprise.terms.${key}`, values);
+-const number = (value) => figure(value, locale.value);
+-const money = (value) => [number(value), props.term.body.currency].filter(Boolean).join(' ');
+-const day = (at) => new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 1, 1 + at)));
+-const step = (one) => {
+-    const from = props.term.body.measure === 'pieces' ? word('pieces', { n: number(one.from) }) : money(one.from);
+-    const gives = one.percent ? `${number(one.percent)}%` : word(one.each ? 'eachPiece' : 'once', { n: money(one.each ?? one.sum) });
+-
+-    // Each stands apart: in Arabic a currency, a percentage and the words between them would otherwise change places.
+-    return word(one.is_over ? 'stepAbove' : 'stepAt', { from: `\u2068${from}\u2069`, gives: `\u2068${gives}\u2069` });
+-};
+-const said = ({ key, type, choices }, value) => {
+-    if (type === 'steps') return value.map(step);
+-    if (type === 'levels') return value.map((one) => word('level', { below: number(one.below), percent: number(one.percent) }));
+-    if (type === 'windows') return value.map((one) => `${day(one.day)} ${one.from}-${one.to}`);
+-    if (type === 'countries') return [formatList(value.map((code) => countryName(code, locale.value)), locale.value)];
+-    if (type === 'articles') return [word('articles', { n: number(value.length) })];
+-    if (type === 'flag') return [t(value ? 'app.yes' : 'app.no')];
+-    if (type === 'choice') return [props.say(choices.find((one) => one.value === value)?.title)];
+-    if (type === 'currency') return [value];
+-    if (key.endsWith('percent')) return [`${number(value)}%`];
+-    if (['fixed', 'least_each', 'most_each'].includes(key) || (key === 'least' && props.term.body.measure === 'amount')) return [money(value)];
+-
+-    return [number(value)];
+-};
+-const lines = computed(() => props.fields.filter(({ key }) => props.term.body[key] !== undefined).map((one) => ({ key: one.key, title: props.say(one.title), said: said(one, props.term.body[one.key]) })));
++const { word, linesOf } = useTermSays();
++const unsaid = computed(() => new Set((props.term.not_in_passage ?? []).map(String)));
++const lines = computed(() => linesOf(props.term, props.fields).map((line) => ({ ...line, isUnsaid: line.raw.some((one) => unsaid.value.has(one)) })));
+ </script>
+ 
+ <template>
+   <dl class="numbers">
+-    <div v-for="line in lines" :key="line.key"><dt>{{ line.title }}</dt><dd v-for="(words, at) in line.said" :key="at"><bdi>{{ words }}</bdi></dd></div>
++    <div v-for="line in lines" :key="line.key" :class="{ 'is-unsaid': line.isUnsaid }"><dt>{{ line.title }}<span v-if="line.isUnsaid" class="numbers__mark" :title="word('notThere')"><UiIcon name="alert" :size="14" /><span class="sr-only">{{ word('notThere') }}</span></span></dt><dd v-for="(words, at) in line.said" :key="at"><bdi>{{ words }}</bdi></dd></div>
+   </dl>
+ </template>
+ 
+ <style scoped>
+ .numbers { display: grid; gap: var(--space-2); margin: 0; }
+-.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--space-1) var(--space-4); padding-block-end: var(--space-3); border-block-end: 1px solid var(--border); }
++.numbers > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--space-1) var(--space-4); padding-block-end: var(--space-2); border-block-end: 1px solid var(--border); }
+ .numbers > div:last-child { border: 0; padding: 0; }
+-dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+-dd { grid-column: 2; margin: 0; font-size: var(--type-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
++.numbers__mark { display: inline-flex; margin-inline-start: var(--space-2); color: var(--amber-ink); vertical-align: middle; }
++dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
++dd { grid-column: 2; margin: 0; font-size: var(--type-2); font-weight: var(--weight-word); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+ @media (max-width: 480px) { .numbers > div { grid-template-columns: 1fr; } dd { grid-column: 1; } }
+ </style>
+diff --git a/backend/resources/js/components/enterprise/terms/useTermForm.js b/backend/resources/js/components/enterprise/terms/useTermForm.js
+index 8fd00c6f8..365b00335 100644
+--- a/backend/resources/js/components/enterprise/terms/useTermForm.js
++++ b/backend/resources/js/components/enterprise/terms/useTermForm.js
+@@ -56,21 +56,24 @@ export function useTermForm() {
+         const ids = [...(one.body.articles ?? []), ...(one.body.not_articles ?? [])];
+         const [{ data: offered }, known] = await Promise.all([api.get('/terms/choices'), ids.length === 0 ? [] : api.get('/terms/articles', { ids }).then(({ data }) => named(data))]);
+         const held = heldOf(one);
++        /** What few contracts say stands under the rest, unless this one says it. */
++        const rare = (key) => (held[key] === null || held[key] === undefined ? { rest: true } : {});
+         const partner = { type: 'pick', hint: word('partHint') };
+ 
+         return {
+-            title: word('changeTitle'), action: word('keep'), body: word('changeMeans'), said: word('kept'), held,
++            about: one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title), note: one.passage.words, title: word('changeTitle'), action: word('keep'), body: word('changeMeans'), said: word('kept'), held,
+             fields: [
+                 ...(offered.forms[one.kind.value] ?? []).map((its) => field(its, known)),
+                 ...(one.kind.value === 'price_list' ? [{ key: 'table', type: 'choice', label: word('table'), hint: one.prices > 0 ? word('tableHeld', { n: one.prices }) : word(offered.tables.length > 0 ? 'tableHint' : 'noTable'), options: named(offered.tables) }] : []),
+-                { key: 'supplier', label: word('supplier'), search: (words) => partners(words, 'suppliers'), options: one.supplier ? named([one.supplier]) : [], ...partner },
+-                { key: 'source', label: word('source'), search: (words) => partners(words, 'sources'), options: one.source ? named([one.source]) : [], ...partner },
+-                ...(one.kind.value === 'service_level' ? [{ key: 'service', type: 'text', label: word('service'), hint: word('serviceHint'), options: named(one.source?.services) }] : []),
+-                { key: 'partner', type: 'text', label: word('partner'), hint: word('partnerHint') },
+                 { key: 'owes', type: 'choice', label: word('owes'), options: named(offered.owes) },
+                 { key: 'from', type: 'date', label: word('from') }, { key: 'to', type: 'date', label: word('to'), hint: word('toHint') },
+-                { key: 'notice_days', type: 'number', label: word('noticeDays') }, { key: 'claim_days', type: 'number', label: word('claimDays'), hint: word('claimHint') },
+-                ...(one.could_replace.length > 0 ? [{ key: 'replaces', type: 'choice', label: word('replaces'), hint: word('replacesHint'), options: named(one.could_replace) }] : []),
++                { key: 'notice_days', type: 'number', label: word('noticeDays') },
++                { key: 'supplier', label: word('supplier'), search: (words) => partners(words, 'suppliers'), options: one.supplier ? named([one.supplier]) : [], ...partner },
++                { key: 'source', label: word('source'), search: (words) => partners(words, 'sources'), options: one.source ? named([one.source]) : [], ...partner, ...rare('source') },
++                ...(one.kind.value === 'service_level' ? [{ key: 'service', type: 'text', label: word('service'), hint: word('serviceHint'), options: named(one.source?.services) }] : []),
++                { key: 'partner', type: 'text', label: word('partner'), hint: word('partnerHint'), ...rare('partner') },
++                { key: 'claim_days', type: 'number', label: word('claimDays'), hint: word('claimHint'), ...rare('claim_days') },
++                ...(one.could_replace.length > 0 ? [{ key: 'replaces', type: 'choice', label: word('replaces'), hint: word('replacesHint'), options: named(one.could_replace), ...rare('replaces') }] : []),
+             ],
+             send: (typed) => send({ ...sentOf(typed), version: one.version }),
+         };
 diff --git a/backend/resources/js/i18n/enterprise/keep.ar.js b/backend/resources/js/i18n/enterprise/keep.ar.js
 index c2ceeaeaf..86ce77ed2 100644
 --- a/backend/resources/js/i18n/enterprise/keep.ar.js
@@ -289,6 +792,260 @@ index 832eaaa39..593341f23 100644
      needs: 'Needs: {what}', hangs: 'What hangs on it: {what}', instead: 'Could take over: {what} ({how})', bears: 'Can be without it for {span}', tieLine: '{thing} needs {on}',
      openRisk: 'Open the risk', hasRisk: 'A risk is open for this.', writePlan: 'Write a plan', openPlan: 'Open the plan', change: 'Change', tie: 'Connect', risk: 'Open a risk',
      weight: 'How much it matters', weights: { critical: 'Critical', important: 'Important', helpful: 'Helpful' },
+diff --git a/backend/resources/js/i18n/enterprise/terms.ar.js b/backend/resources/js/i18n/enterprise/terms.ar.js
+index b899bfb77..2f03cc686 100644
+--- a/backend/resources/js/i18n/enterprise/terms.ar.js
++++ b/backend/resources/js/i18n/enterprise/terms.ar.js
+@@ -29,6 +29,38 @@ export default {
+     kind: 'موضوعها',
+     openSupply: 'ما اشتُري بجانبه',
+     openCommerce: 'ما بيع بجانبه',
++    promised: 'ما وُعد به',
++    itsDays: 'إلى متى',
++    moreActs: 'المزيد',
++    notThere: 'ليس في النص',
++    notInPassageNow: 'هذه الأرقام ليست في النص: {numbers}.',
++    holds: 'ما يسري، وإلى متى',
++    firstEnds: { zero: 'لا ينتهي شيء في ذلك اليوم', one: 'ينتهي في ذلك اليوم وعد واحد', two: 'ينتهي في ذلك اليوم وعدان', few: 'تنتهي في ذلك اليوم {n} وعود', many: 'ينتهي في ذلك اليوم {n} وعداً', other: 'ينتهي في ذلك اليوم {n} وعد' },
++    noneEnds: 'لا آخر يوم لما يسري هنا.',
++    noLastDay: 'بلا آخر يوم',
++    laterOnes: { zero: 'لا شيء بعدها', one: 'ينتهي واحد آخر بعدها', two: 'ينتهي اثنان آخران بعدها', few: 'تنتهي {n} أخرى بعدها', many: 'ينتهي {n} غيرها بعدها', other: 'ينتهي {n} غيرها بعدها' },
++    today: 'اليوم',
++    sides: { supply: 'مع المورّدين', commerce: 'في البيع والخدمات' },
++    allIn: 'كلها في {paper}.',
++    allFrom: 'كلها تسري من {from}.',
++    openDraft: 'فتح المسودة',
++    andMore: '{n} غيرها تحتها',
++    lookThrough: 'البحث في الجمل',
++    noSentence: 'لا توجد جملة بهذه الكلمات.',
++    range: '{from} إلى {to}',
++    fromStep: 'من {from}',
++    above: 'فوق {from}',
++    eachOne: 'لكل قطعة',
++    early: 'أقل {percent} خلال {days}',
++    ofWork: 'أيام عمل',
++    andCountries: 'و{n} بلدان أخرى',
++    pricesIn: 'أسعاره بها',
++    ofTime: 'من الوقت',
++    atMost: '{n} على الأكثر',
++    atLeast: '{n} على الأقل',
++    per: { payment: 'عن كل دفعة', order: 'عن كل طلب', parcel: 'عن كل شحنة', month: 'عن كل شهر', day: 'عن كل يوم', week: 'عن كل أسبوع', once: 'مرة عن كل حالة' },
++    over: { order: 'على كل طلب', month: 'خلال شهر', quarter: 'خلال ربع سنة', year: 'خلال سنة', term: 'خلال الاتفاق كله' },
++
+ 
+     passage: 'ما يقوله العقد',
+     passageGone: 'لم يعد النص في الموضع الذي قُرئ منه. ربما قُرئ العقد مرة أخرى.',
+diff --git a/backend/resources/js/i18n/enterprise/terms.en.js b/backend/resources/js/i18n/enterprise/terms.en.js
+index 0bb269d02..6c0ba71ed 100644
+--- a/backend/resources/js/i18n/enterprise/terms.en.js
++++ b/backend/resources/js/i18n/enterprise/terms.en.js
+@@ -29,6 +29,38 @@ export default {
+     kind: 'What it is about',
+     openSupply: 'What was bought beside it',
+     openCommerce: 'What was sold beside it',
++    promised: 'What was promised',
++    itsDays: 'Until when',
++    moreActs: 'More',
++    notThere: 'Not in the passage',
++    notInPassageNow: 'These numbers are not in the passage: {numbers}.',
++    holds: 'What holds, and until when',
++    firstEnds: { one: '1 promise ends that day', other: '{n} promises end that day' },
++    noneEnds: 'What holds here has no last day.',
++    noLastDay: 'No last day',
++    laterOnes: { one: '1 more ends later', other: '{n} more end later' },
++    today: 'Today',
++    sides: { supply: 'With suppliers', commerce: 'On selling and services' },
++    allIn: 'All of it stands in {paper}.',
++    allFrom: 'All of it holds from {from}.',
++    openDraft: 'Open the draft',
++    andMore: '{n} more under it',
++    lookThrough: 'Look through the sentences',
++    noSentence: 'No sentence with these words.',
++    range: '{from} to {to}',
++    fromStep: 'from {from}',
++    above: 'above {from}',
++    eachOne: 'for each piece',
++    early: '{percent} less within {days}',
++    ofWork: 'working days',
++    andCountries: 'and {n} more countries',
++    pricesIn: 'the prices are in it',
++    ofTime: 'of the time',
++    atMost: '{n} at most',
++    atLeast: '{n} at least',
++    per: { payment: 'for each payment', order: 'for each order', parcel: 'for each parcel', month: 'for each month', day: 'for each day', week: 'for each week', once: 'once for each case' },
++    over: { order: 'on each order', month: 'over a month', quarter: 'over a quarter', year: 'over a year', term: 'over the whole agreement' },
++
+ 
+     passage: 'What the contract says',
+     passageGone: 'The passage is no longer where it was read. The contract may have been read again.',
+diff --git a/backend/resources/js/lib/enterprise/promises.js b/backend/resources/js/lib/enterprise/promises.js
+new file mode 100644
+index 000000000..9e404c8fd
+--- /dev/null
++++ b/backend/resources/js/lib/enterprise/promises.js
+@@ -0,0 +1,45 @@
++/*
++ * How a promise of a contract is drawn, by its kind. Nothing here is a figure anybody reads: heights and lengths of what the term says and
++ * of what the server counted. Null where a kind is a word and has nothing to draw.
++ */
++const MOST_COLUMNS = 14;
++const MOST_DAYS = 62;
++const heightOf = (value, most) => Math.max(8, (Number(value) / most) * 100) * 0.68;
++
++function stepsOf(steps, period, measure) {
++    const says = (one) => Number(one.percent ?? one.each ?? one.sum);
++    const most = Math.max(...steps.map(says)) || 1;
++    const counted = period === null ? null : Number((measure === 'pieces' ? period.pieces : period.amount?.value) ?? NaN);
++    const isReached = (one) => (counted === null ? true : one.is_over ? counted > Number(one.from) : counted >= Number(one.from));
++
++    return { form: 'steps', steps: steps.map((step) => ({ step, high: heightOf(says(step), most), isReached: isReached(step) })) };
++}
++
++export function drawingOf({ kind, body, prices }, period = null) {
++    if (body.steps?.length) return stepsOf(body.steps, period, body.measure);
++    if (['payment', 'delivery'].includes(kind.value) && body.days > 0 && body.days <= MOST_DAYS) return { form: 'days', days: Number(body.days), early: body.early_percent && body.early_days ? Number(body.early_days) : 0 };
++    if (kind.value === 'least_quantity' && body.least && period !== null) {
++        const counted = Number((body.measure === 'pieces' ? period.pieces : period.amount?.value) ?? NaN);
++
++        return Number.isNaN(counted) ? null : { form: 'least', share: Math.min(100, (counted / Number(body.least)) * 100) };
++    }
++    if (kind.value === 'credit' && body.per !== 'once' && body.most_percent && Number(body.percent) > 0) {
++        const [each, most] = [Number(body.percent), Number(body.most_percent)];
++        const steps = Math.min(MOST_COLUMNS, Math.ceil(most / each));
++
++        return { form: 'grows', heights: Array.from({ length: steps }, (_, at) => (Math.min(most, each * (at + 1)) / most) * 100) };
++    }
++    if (kind.value === 'price_list') return prices > 0 ? { form: 'count', count: prices } : null;
++
++    return Number(body.percent) >= 1 ? { form: 'share', value: body.percent } : null;
++}
++
++const LATIN = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '٫': '.', '٬': '' };
++const plain = (written) => String(Number(written.replace(/[٠-٩٫٬]/gu, (one) => LATIN[one]).replaceAll(',', '')));
++
++/** The words of a passage cut at its figures, each told whether the term holds it. The words themselves are never changed. */
++export function markedIn(words, figures) {
++    const held = new Set(figures.filter((one) => /^-?\d+(\.\d+)?$/u.test(one)).map(plain));
++
++    return words.split(/((?:\d+(?:,\d{3})*(?:\.\d+)?[%٪]?)|(?:[٠-٩]+(?:٬[٠-٩]+)*(?:٫[٠-٩]+)?[%٪]?))/u).filter((part) => part !== '').map((part) => ({ words: part, isTaken: /^[\d٠-٩]/u.test(part) && held.has(plain(part.replace(/[%٪]$/u, ''))) }));
++}
+diff --git a/backend/resources/js/lib/enterprise/promises.test.mjs b/backend/resources/js/lib/enterprise/promises.test.mjs
+new file mode 100644
+index 000000000..6e761aa10
+--- /dev/null
++++ b/backend/resources/js/lib/enterprise/promises.test.mjs
+@@ -0,0 +1,30 @@
++/* How a promise of a contract is drawn, and which figures of its passage it was read from. */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { drawingOf, markedIn } from './promises.js';
++
++const of = (kind, body, more = {}) => ({ kind: { value: kind }, body, ...more });
++const taken = (words, figures) => markedIn(words, figures).filter(({ isTaken }) => isTaken).map((one) => one.words);
++
++test('a step is full only as far as was counted, and above means more than that', () => {
++    const steps = [{ from: '100', percent: '2' }, { from: '200', percent: '4', is_over: true }];
++    const at = (value) => drawingOf(of('rebate', { steps, measure: 'amount' }), { amount: { value }, pieces: '0' }).steps.map(({ isReached }) => isReached);
++
++    assert.deepEqual([at('99'), at('100'), at('200'), at('200.01')], [[false, false], [true, false], [true, false], [true, true]]);
++    assert.deepEqual(drawingOf(of('rebate', { steps, measure: 'amount' })).steps.map(({ isReached }) => isReached), [true, true], 'With nothing counted it is the promise alone.');
++});
++
++test('days are dots, a credit grows up to its cap, and a word has no drawing', () => {
++    assert.deepEqual(drawingOf(of('payment', { days: 30, early_days: 10, early_percent: '2' })), { form: 'days', days: 30, early: 10 });
++    assert.deepEqual(drawingOf(of('credit', { percent: '4', per: 'week', most_percent: '10' })).heights, [40, 80, 100]);
++    assert.equal(drawingOf(of('exclusive', { countries: ['KW'] })), null);
++    assert.equal(drawingOf(of('least_quantity', { least: '100', measure: 'amount' })), null, 'Nothing is said of how far it is where nothing was counted.');
++    assert.equal(drawingOf(of('least_quantity', { least: '200', measure: 'pieces' }), { pieces: '50', amount: null }).share, 25);
++});
++
++test('a figure is found in its passage as either script writes it, and the words stay as they are', () => {
++    const words = 'A rebate of 5% once purchases exceed KWD 100,000, asked for in 60 days. خصم ٣٫٥٪ من ١٢٠٬٠٠٠.';
++
++    assert.deepEqual(taken(words, ['100000', '5', '3.5', '120000', 'KWD']), ['5%', '100,000', '٣٫٥٪', '١٢٠٬٠٠٠']);
++    assert.equal(markedIn(words, ['5']).map((one) => one.words).join(''), words);
++});
+diff --git a/backend/resources/js/lib/enterprise/termSays.js b/backend/resources/js/lib/enterprise/termSays.js
+new file mode 100644
+index 000000000..c8c5a817e
+--- /dev/null
++++ b/backend/resources/js/lib/enterprise/termSays.js
+@@ -0,0 +1,75 @@
++/*
++ * What a term of a contract says, in figures: the few that are the promise itself (`gistOf`), for a list and the head of its page, and every
++ * field of it by name (`linesOf`), for whoever holds it against its passage. A figure is written as it was read, with no digit nobody said.
++ */
++import { countryName } from '../countries.js';
++import { figure } from './agreed.js';
++import { formatList } from '../format.js';
++import { inOneLine } from '../bilingual.js';
++import { sentenceOf } from '../strategy/words.js';
++import { useI18n } from '../../i18n/index.js';
++
++/** Each stands apart: in Arabic a currency, a percentage and the words between them would otherwise change places. */
++const apart = (words) => `\u2068${words}\u2069`;
++const MONEY = ['fixed', 'least_each', 'most_each'];
++
++export function useTermSays() {
++    const { t, tn, locale } = useI18n();
++    const word = (key, values) => t(`enterprise.terms.${key}`, values);
++    const say = (one) => sentenceOf(one, locale.value);
++    const number = (value) => figure(value, locale.value);
++    const share = (value) => `${number(value)}%`;
++    const pieces = (value) => word('pieces', { n: number(value) });
++    const money = ({ body }, value) => [number(value), body.currency].filter(Boolean).join(' ');
++    const lasts = (days) => tn('enterprise.keep.lasts.days', Number(days), { n: number(days) });
++    const weekday = (at) => new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 1, 1 + at)));
++    const reached = (term, value) => (term.body.measure === 'pieces' ? pieces(value) : money(term, value));
++    const gives = (term, one) => (one.percent ? share(one.percent) : money(term, one.each ?? one.sum));
++
++    const step = (term, one) => word(one.is_over ? 'stepAbove' : 'stepAt', { from: apart(reached(term, one.from)), gives: apart(one.percent ? share(one.percent) : word(one.each ? 'eachPiece' : 'once', { n: money(term, one.each ?? one.sum) })) });
++
++    const said = (term, { key, type, choices }, value) => {
++        if (type === 'steps') return value.map((one) => step(term, one));
++        if (type === 'levels') return value.map((one) => word('level', { below: number(one.below), percent: number(one.percent) }));
++        if (type === 'windows') return value.map((one) => `${weekday(one.day)} ${one.from}-${one.to}`);
++        if (type === 'countries') return [formatList(value.map((code) => countryName(code, locale.value)), locale.value)];
++        if (type === 'articles') return [word('articles', { n: number(value.length) })];
++        if (type === 'flag') return [t(value ? 'app.yes' : 'app.no')];
++        if (type === 'choice') return [say(choices.find((one) => one.value === value)?.title)];
++        if (type === 'currency') return [value];
++        if (key.endsWith('percent')) return [share(value)];
++        if (MONEY.includes(key) || (key === 'least' && term.body.measure === 'amount')) return [money(term, value)];
++
++        return [number(value)];
++    };
++    /** Every figure a field holds, as it was read: what somebody holds against the words. */
++    const rawOf = (value) => (Array.isArray(value) ? value.flatMap(rawOf) : value !== null && typeof value === 'object' ? Object.values(value).flatMap(rawOf) : typeof value === 'boolean' ? [] : [String(value)]);
++    const linesOf = (term, fields) => fields.filter(({ key }) => term.body[key] !== undefined).map((one) => ({ key: one.key, title: say(one.title), said: said(term, one, term.body[one.key]), raw: rawOf(term.body[one.key]) }));
++
++    const per = (body) => (body.per ? word(`per.${body.per}`) : null);
++    const over = (body) => (body.by ? word(`over.${body.by}`) : null);
++    const stepsGist = (term) => {
++        const { steps, ...body } = term.body;
++        const [first, last] = [steps[0], steps.at(-1)];
++
++        return { figure: steps.length === 1 ? gives(term, first) : word('range', { from: apart(gives(term, first)), to: apart(gives(term, last)) }), says: [first.each ? word('eachOne') : null, word(first.is_over ? 'above' : 'fromStep', { from: apart(reached(term, first.from)) }), over(body)] };
++    };
++    const GIST = {
++        payment: (term, body) => ({ figure: body.days === undefined ? null : lasts(body.days), says: [body.early_percent && body.early_days ? word('early', { percent: apart(share(body.early_percent)), days: apart(lasts(body.early_days)) }) : null] }),
++        delivery: (term, body) => ({ figure: body.days === undefined ? null : lasts(body.days), says: [body.of_work ? word('ofWork') : null] }),
++        exclusive: (term, body) => ({ figure: body.countries ? formatList(body.countries.slice(0, 2).map((code) => countryName(code, locale.value)), locale.value) : null, says: [body.countries?.length > 2 ? word('andCountries', { n: number(body.countries.length - 2) }) : null], isWords: true }),
++        price_list: (term, body) => ({ figure: body.currency ?? null, says: [word('pricesIn')] }),
++        service_level: (term, body) => ({ figure: body.percent ? share(body.percent) : null, says: [word('ofTime')] }),
++        credit: (term, body) => ({ figure: body.percent ? share(body.percent) : null, says: [per(body), body.most_percent ? word('atMost', { n: apart(share(body.most_percent)) }) : null] }),
++        least_quantity: (term, body) => ({ figure: body.least ? reached(term, body.least) : null, says: [over(body)] }),
++        tariff: (term, body) => ({ figure: [body.percent ? share(body.percent) : null, body.fixed ? money(term, body.fixed) : null].filter(Boolean).map(apart).join(' + ') || null, says: [per(body), body.least_each ? word('atLeast', { n: apart(money(term, body.least_each)) }) : null, body.most_each ? word('atMost', { n: apart(money(term, body.most_each)) }) : null] }),
++    };
++    /** The promise itself: its figure, or null where nobody read one, and what belongs to it in a few words. */
++    const gistOf = (term) => {
++        const one = term.body.steps?.length ? stepsGist(term) : (GIST[term.kind.value] ?? GIST.tariff)(term, term.body);
++
++        return { isWords: false, ...one, figure: one.figure ? apart(one.figure) : null, says: inOneLine(one.says.filter(Boolean), locale.value) };
++    };
++
++    return { locale, word, say, number, share, money, lasts, reached, gives, linesOf, gistOf };
++}
 diff --git a/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue b/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue
 index bd09c93b8..5d80c064d 100644
 --- a/backend/resources/js/pages/enterprise/keep/HangsOnPage.vue
@@ -696,3 +1453,659 @@ index b8845431a..90109ca1c 100644
 +.bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 +.bare .bare__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 +</style>
+diff --git a/backend/resources/js/pages/enterprise/terms/AgreementPage.vue b/backend/resources/js/pages/enterprise/terms/AgreementPage.vue
+index 989a1539f..346dea93a 100644
+--- a/backend/resources/js/pages/enterprise/terms/AgreementPage.vue
++++ b/backend/resources/js/pages/enterprise/terms/AgreementPage.vue
+@@ -1,32 +1,47 @@
+ <script setup>
+-/* One term beside the passage it rests on: what it says, what it came to, what happened beside it, and what was credited. */
++/*
++ * One promise of a contract. What does it come to, when does it end, and who still has to do something? The promise leads, drawn as its kind has
++ * it, over what was counted towards it; beside it on lime the second look it waits for, or what somebody could still ask for, and its days on one
++ * line. Under it the words of the contract with the figures that were read out of them, then what followed, what was found beside it and what was
++ * credited. Who read and verified it is folded; what ends it waits behind a button.
++ */
+ import { computed } from 'vue';
+ import { useRoute } from 'vue-router';
+-import AlertBanner from '../../../components/AlertBanner.vue';
+ import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
++import DropMenu from '../../../components/ui/DropMenu.vue';
+ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
+ import FactsOf from '../../../components/enterprise/keep/FactsOf.vue';
++import FoldedPart from '../../../components/legal/FoldedPart.vue';
++import Gripping from '../../../components/layout/Gripping.vue';
+ import LegalDialog from '../../../components/legal/LegalDialog.vue';
+ import NothingYet from '../../../components/legal/NothingYet.vue';
+ import OnePeriod from '../../../components/enterprise/terms/OnePeriod.vue';
+ import OpenableLink from '../../../components/legal/OpenableLink.vue';
+-import PageSection from '../../../components/PageSection.vue';
++import PageComing from '../../../components/layout/PageComing.vue';
++import PromiseDrawing from '../../../components/enterprise/terms/PromiseDrawing.vue';
+ import ResourceState from '../../../components/ResourceState.vue';
+ import RowList from '../../../components/legal/RowList.vue';
++import TermDays from '../../../components/enterprise/terms/TermDays.vue';
+ import ThePassage from '../../../components/enterprise/terms/ThePassage.vue';
++import Tile from '../../../components/layout/Tile.vue';
+ import UiButton from '../../../components/UiButton.vue';
++import UiIcon from '../../../components/UiIcon.vue';
+ import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
+ import WhatItSaysInNumbers from '../../../components/enterprise/terms/WhatItSaysInNumbers.vue';
+-import { inOneLine } from '../../../lib/bilingual.js';
++import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+ import { amount, figure, inLine } from '../../../lib/enterprise/agreed.js';
+ import { formatDate, formatList } from '../../../lib/format.js';
++import { onSignal } from '../../../lib/signal.js';
++import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
+ import { useDialog } from '../../../composables/useDialog.js';
+ import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
+ import { useI18n } from '../../../i18n/index.js';
+ import { useTermForm } from '../../../components/enterprise/terms/useTermForm.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
+ 
+ const { locale } = useI18n();
+ const { change, word, say } = useTermForm();
++const { gistOf, linesOf } = useTermSays();
+ const { params } = useRoute();
+ const at = `/terms/${params.term}`;
+ const api = useEnterpriseApi();
+@@ -37,10 +52,9 @@ const number = (value) => figure(value, locale.value);
+ const names = (list) => formatList(list.map(({ title }) => say(title)), locale.value);
+ const isDraft = computed(() => one.value.state.value === 'draft');
+ const title = computed(() => (one.value.partner ? `${say(one.value.kind.title)}: ${one.value.partner}` : say(one.value.kind.title)));
+-const standing = computed(() => inLine([say(one.value.state.title), one.value.from ? (one.value.last_day ? word('days', { from: day(one.value.from), to: day(one.value.last_day) }) : word('since', { from: day(one.value.from) })) : null], locale.value));
++const standing = computed(() => inLine([say(one.value.state.title), one.value.paper?.title], locale.value));
+ const facts = computed(() => [
+-    ['partner', word('with'), one.value.partner], ['service', word('service'), one.value.service], ['owes', word('owes'), one.value.owes ? say(one.value.owes.title) : null], ['from', word('from'), day(one.value.from)], ['last', word('to'), day(one.value.last_day)],
+-    ['notice', word('noticeDays'), one.value.notice_days === null ? null : number(one.value.notice_days)], ['claim', word('claimDays'), one.value.claim_days === null ? null : number(one.value.claim_days)], ['prices', word('prices'), one.value.prices === null ? null : number(one.value.prices)],
++    ['partner', word('with'), one.value.partner], ['service', word('service'), one.value.service], ['prices', word('prices'), one.value.prices === null ? null : number(one.value.prices)],
+     ['how', word('readHow'), say(one.value.read_how.title)], ['by', word('readBy'), one.value.read_by], ['verified', word('verifiedBy'), one.value.verified_by ? inLine([one.value.verified_by, day(one.value.verified_at)], locale.value) : null],
+ ]);
+ const beside = computed(() => one.value.beside.map((its) => ({
+@@ -49,75 +63,150 @@ const beside = computed(() => one.value.beside.map((its) => ({
+ })));
+ const credits = computed(() => one.value.credits.map((its) => ({ key: its.id, its, name: its.number, about: [word('creditedOn', { on: day(its.on), for: day(its.for) }), its.is_of_the_books ? word('ofTheBooks') : null] })));
+ 
++/* The promise: what comes in is violet, what goes out coral. The days that run now say how far it is. */
++const gist = computed(() => gistOf(one.value));
++const hue = computed(() => ({ they: 'violet', we: 'coral' }[one.value.owes?.value] ?? 'teal'));
++const running = computed(() => one.value.reckoning?.periods?.[0] ?? null);
++const older = computed(() => one.value.reckoning?.periods?.slice(1) ?? []);
++const figures = computed(() => linesOf(one.value, one.value.fields).flatMap(({ raw }) => raw));
++
+ const dialog = useDialog(() => read.load());
+ const post = (what, body = {}) => api.post(`${at}/${what}`, body);
+ const edit = () => dialog.ask(() => change(one.value, (body) => api.put(at, body)), 'change');
+ /** The numbers that are not in the passage, or null where the words are gone and nobody can hold them against it. */
+ const unsaid = computed(() => one.value.not_in_passage);
+-const ask = () => dialog.ask({ title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: inOneLine(unsaid.value ?? [], locale.value) }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
+-const drop = () => dialog.ask({ title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
+-const takeUp = () => dialog.ask({ title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
+-const end = () => dialog.ask({ title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
++const way = useApprovalsWay();
++/** What stands beside the promise: a second person, a draft of one's own, or what could still be asked for. */
++const waits = computed(() => {
++    if (one.value.approval_id) return 'asked';
++    if (isDraft.value) return 'draft';
++    if (one.value.state.value === 'dropped') return 'dropped';
++
++    return beside.value.length > 0 ? 'beside' : null;
++});
++const isReady = computed(() => one.value.lacks.length === 0 && unsaid.value !== null);
++const unsaidSaid = computed(() => (unsaid.value?.length > 0 ? word(isDraft.value ? 'notInPassage' : 'notInPassageNow', { numbers: inOneLine(unsaid.value, locale.value) }) : null));
++const ask = () => dialog.ask({ about: title.value, title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: inOneLine(unsaid.value ?? [], locale.value) }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
++const drop = () => dialog.ask({ about: title.value, title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
++const takeUp = () => dialog.ask({ about: title.value, title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
++const end = () => dialog.ask({ about: title.value, title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
+ const lastEnd = computed(() => one.value.reckoning?.periods.find(({ to }) => to <= one.value.days.to)?.to ?? one.value.days.to);
+ const credit = () => dialog.ask({
+-    title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value, currency: one.value.body.currency },
++    about: title.value, title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value, currency: one.value.body.currency },
+     fields: [{ key: 'for', type: 'date', label: word('creditFor'), required: true }, { key: 'number', type: 'text', label: word('creditNumber'), required: true }, { key: 'on', type: 'date', label: word('creditOn'), required: true }, { key: 'amount', type: 'money', currency: 'currency', label: word('amountIn', { tax: say(one.value.credit_tax.title) }), required: true }],
+     send: (body) => post('credits', { ...body, tax: one.value.credit_tax.value }),
+ });
+ const note = () => dialog.ask({
+-    title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value },
++    about: title.value, title: word('creditTitle'), action: word('creditDo'), body: word('creditMeans'), said: word('done'), held: { for: lastEnd.value },
+     fields: [{ key: 'note', type: 'choice', label: word('creditNote'), required: true, options: one.value.credit_notes.map((its) => ({ value: `${its.origin}|${its.key}`, label: inLine([its.number, day(its.on), amount(its.amount, its.currency, locale.value)], locale.value) })) }, { key: 'for', type: 'date', label: word('creditFor'), required: true }],
+     send: (body) => { const [origin, key] = body.note.split('|'); return post('credits', { for: body.for, origin, key }); },
+ });
+-const takeBack = (its) => dialog.ask({ title: word('takeBackTitle'), action: word('takeBack'), body: word('takeBackMeans'), said: word('done'), fields: [], send: () => post(`credits/${its.id}/take-back`) });
++const takeBack = (its) => dialog.ask({ about: its.number, title: word('takeBackTitle'), action: word('takeBack'), body: word('takeBackMeans'), said: word('done'), fields: [], send: () => post(`credits/${its.id}/take-back`) });
+ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'credit'].includes(one.value.kind.value) && !['draft', 'asked', 'dropped'].includes(one.value.state.value));
+ </script>
+ 
+ <template>
+-  <ResourceState v-if="one === null" :resource="read" page />
+-  <EnterprisePage v-else :title="title" :whose="title" :subtitle="standing">
+-    <template v-if="one.may_keep" #actions>
+-      <template v-if="isDraft"><UiButton @click="edit">{{ word('change') }}</UiButton><UiButton v-if="one.lacks.length === 0 && unsaid !== null" variant="primary" @click="ask">{{ word('askDo') }}</UiButton></template>
+-      <UiButton v-else-if="one.state.value === 'dropped'" @click="takeUp">{{ word('takeUp') }}</UiButton>
++  <EnterprisePage :title="one ? title : word('pages.agreement')" :whose="one ? title : null" :subtitle="one ? standing : null">
++    <template v-if="one?.may_keep && (isDraft || one.state.value === 'verified')" #actions>
++      <UiButton v-if="isDraft && isReady" @click="edit">{{ word('change') }}</UiButton>
++      <DropMenu :label="calledBy(word('moreActs'), title)">
++        <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
++        <button v-if="isDraft" type="button" @click="drop">{{ word('drop') }}</button>
++        <button v-else type="button" @click="end">{{ word('end') }}</button>
++      </DropMenu>
+     </template>
+-    <AlertBanner v-if="one.approval_id" tone="info">{{ word('waits') }} <ApprovalsLink /></AlertBanner>
+-    <AlertBanner v-else-if="isDraft" tone="info" :body="one.lacks.length > 0 ? word('lacks', { names: names(one.lacks) }) : word('draftMeans')" />
+-    <AlertBanner v-if="unsaid === null" tone="warning" :body="word('numbersNotHeld')" />
+-    <AlertBanner v-else-if="unsaid.length > 0" tone="warning" :body="word('notInPassage', { numbers: inOneLine(unsaid, locale) })" />
+ 
+-    <div class="side">
+-      <PageSection :title="word('passage')"><ThePassage :passage="one.passage" :paper="one.paper" /></PageSection>
+-      <PageSection :title="word('inNumbers')">
+-        <WhatItSaysInNumbers :term="one" :fields="one.fields" :say="say" />
+-        <p v-if="one.open.length > 0" class="quiet">{{ word('leftOpen', { names: names(one.open) }) }}</p>
+-      </PageSection>
+-    </div>
+-    <PageSection v-if="one.reckoning" :title="word('reckoning')" :subtitle="word('reckoningMeans')">
+-      <NothingYet v-if="one.reckoning.why" :text="say(one.reckoning.why.title)" />
+-      <OnePeriod v-for="period in one.reckoning.periods" :key="period.from" :period="period" :say="say" />
+-    </PageSection>
+-    <PageSection v-if="beside.length > 0 || one.gaps.length > 0" :title="word('beside')" :subtitle="word('besideMeans')">
+-      <RowList v-if="beside.length > 0" :rows="beside"><template #aside="{ row }"><ViewFigure v-if="row.its.worth" :metric="row.its.worth" /></template></RowList>
+-      <ul v-if="one.gaps.length > 0" class="gaps"><li v-for="gap in one.gaps" :key="gap.key">{{ say(gap) }}</li></ul>
+-    </PageSection>
+-    <PageSection v-if="mayCredit || credits.length > 0" :title="word('credits')" :subtitle="word('creditsMean')">
+-      <template v-if="mayCredit" #actions><UiButton v-if="one.credit_notes.length > 0" size="sm" @click="note">{{ word('fromBooks') }}</UiButton><UiButton size="sm" variant="secondary" @click="credit">{{ word('creditDo') }}</UiButton></template>
+-      <RowList v-if="credits.length > 0" :rows="credits">
+-        <template #aside="{ row }"><ViewFigure :metric="row.its.amount" /></template>
+-        <template #acts="{ row }"><UiButton v-if="mayCredit" size="sm" variant="ghost" @click="takeBack(row.its)">{{ word('takeBack') }}</UiButton></template>
+-      </RowList>
+-      <NothingYet v-else :text="word('noCredits')" />
+-    </PageSection>
+-    <PageSection :title="word('about')"><FactsOf :facts="facts" /></PageSection>
+-    <p v-if="one.replaces || one.replaced_by" class="ways"><OpenableLink v-if="one.replaces" :to="`/enterprise/agreements/${one.replaces}`">{{ word('older') }}</OpenableLink><OpenableLink v-if="one.replaced_by" :to="`/enterprise/agreements/${one.replaced_by}`">{{ word('newer') }}</OpenableLink></p>
+-    <div v-if="one.may_keep" class="acts"><UiButton v-if="isDraft" size="sm" variant="ghost" @click="drop">{{ word('drop') }}</UiButton><UiButton v-if="one.state.value === 'verified'" size="sm" variant="danger-quiet" @click="end">{{ word('end') }}</UiButton></div>
++    <ResourceState :resource="read" page>
++      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
++      <Gripping form="step" stacked :wide="8" :rows="waits ? [210, 200] : [430, 0]">
++        <template #lead="{ grips }">
++          <Tile rank="lead" :title="one.owes ? say(one.owes.title) : word('promised')" :wide="12" :grips="grips">
++            <div class="gist">
++              <p v-if="gist.figure" class="gist__figure">{{ gist.figure }}</p>
++              <p v-if="gist.says" class="gist__says">{{ gist.says }}</p>
++            </div>
++            <PromiseDrawing class="gist__drawing" :term="one" :period="running" :hue="hue" />
++          </Tile>
++        </template>
++        <template #beside="{ grips }">
++          <Tile v-if="waits === 'asked'" v-bind="onSignal(way !== null)" class="waits" :title="say(one.state.title)" :wide="12" :grips="grips">
++            <p>{{ word('askMeans') }}</p>
++            <p v-if="unsaidSaid">{{ unsaidSaid }}</p>
++            <div class="acts"><ApprovalsLink act /></div>
++          </Tile>
++          <Tile v-else-if="waits === 'draft'" v-bind="onSignal(one.may_keep)" class="waits" :title="say(one.state.title)" :wide="12" :grips="grips">
++            <p class="waits__first">{{ one.lacks.length > 0 ? word('lacks', { names: names(one.lacks) }) : unsaid === null ? word('numbersNotHeld') : word('draftMeans') }}</p>
++            <p v-if="unsaidSaid">{{ unsaidSaid }}</p>
++            <div v-if="one.may_keep" class="acts"><UiButton v-if="isReady" variant="primary" @click="ask">{{ word('askDo') }}</UiButton><UiButton v-else variant="primary" @click="edit">{{ word('change') }}</UiButton></div>
++          </Tile>
++          <Tile v-else-if="waits === 'dropped'" class="waits" :title="say(one.state.title)" :wide="12" :grips="grips">
++            <p>{{ word('dropMeans') }}</p>
++            <div v-if="one.may_keep" class="acts"><UiButton variant="secondary" @click="takeUp">{{ word('takeUp') }}</UiButton></div>
++          </Tile>
++          <Tile v-else-if="waits === 'beside'" class="waits" hue="coral" :title="beside[0].state" :wide="12" :grips="grips">
++            <p v-if="beside[0].its.worth" class="waits__worth"><ViewFigure :metric="beside[0].its.worth" /></p>
++            <p class="waits__first">{{ say(beside[0].its.could_ask) }}</p>
++            <p>{{ beside[0].its.ask_until ? word('askUntil', { day: day(beside[0].its.ask_until) }) : word('noDayToAsk') }}</p>
++          </Tile>
++          <Tile v-else :title="word('itsDays')" :wide="12" :grips="grips"><TermDays :term="one" /></Tile>
++        </template>
++        <Tile v-if="waits" :title="word('itsDays')" :wide="12"><TermDays :term="one" /></Tile>
++      </Gripping>
++
++      <Tile class="under" :title="word('passage')" :wide="12">
++        <div class="side">
++          <ThePassage :passage="one.passage" :paper="one.paper" :figures="figures" />
++          <section>
++            <h3>{{ word('inNumbers') }}</h3>
++            <WhatItSaysInNumbers :term="one" :fields="one.fields" />
++            <p v-if="unsaid === null && !isDraft" class="quiet">{{ word('numbersNotHeld') }}</p>
++            <p v-else-if="unsaidSaid && !isDraft" class="quiet">{{ unsaidSaid }}</p>
++            <p v-if="one.open.length > 0" class="quiet">{{ word('leftOpen', { names: names(one.open) }) }}</p>
++          </section>
++        </div>
++      </Tile>
++      <Tile v-if="one.reckoning" class="under" :title="word('reckoning')" :wide="12">
++        <p class="quiet quiet--first">{{ word('reckoningMeans') }}</p>
++        <NothingYet v-if="one.reckoning.why" :text="say(one.reckoning.why.title)" />
++        <OnePeriod v-if="running" :period="running" :say="say" />
++        <FoldedPart v-for="period in older" :key="period.from" :label="word('days', { from: day(period.from), to: day(period.to) })"><OnePeriod :period="period" :say="say" bare /></FoldedPart>
++      </Tile>
++      <Tile v-if="beside.length > 0 || one.gaps.length > 0" class="under" :title="word('beside')" :wide="12">
++        <p class="quiet quiet--first">{{ word('besideMeans') }}</p>
++        <RowList v-if="beside.length > 0" :rows="beside" bare><template #aside="{ row }"><ViewFigure v-if="row.its.worth" :metric="row.its.worth" /></template></RowList>
++        <ul v-if="one.gaps.length > 0" class="gaps"><li v-for="gap in one.gaps" :key="gap.key">{{ say(gap) }}</li></ul>
++      </Tile>
++      <Tile v-if="mayCredit || credits.length > 0" class="under" :title="word('credits')" :wide="12">
++        <template v-if="mayCredit" #acts><span class="two"><UiButton v-if="one.credit_notes.length > 0" size="sm" variant="secondary" @click="note">{{ word('fromBooks') }}</UiButton><UiButton size="sm" variant="secondary" @click="credit">{{ word('creditDo') }}</UiButton></span></template>
++        <p class="quiet quiet--first">{{ word(credits.length > 0 ? 'creditsMean' : 'noCredits') }}</p>
++        <RowList v-if="credits.length > 0" :rows="credits" bare>
++          <template #aside="{ row }"><ViewFigure :metric="row.its.amount" /></template>
++          <template #acts="{ row }"><UiButton v-if="mayCredit" size="sm" variant="ghost" :aria-label="calledBy(word('takeBack'), `${word('takeBack')}: ${row.name}`)" @click="takeBack(row.its)">{{ word('takeBack') }}</UiButton></template>
++        </RowList>
++      </Tile>
++      <FoldedPart class="under" :label="word('about')" :says="inOneLine([one.read_by ? `${word('readBy')} ${one.read_by}` : null, one.verified_by ? `${word('verifiedBy')} ${one.verified_by}` : null], locale)"><FactsOf :facts="facts" /></FoldedPart>
++      <p v-if="one.replaces || one.replaced_by" class="ways under"><OpenableLink v-if="one.replaces" :to="`/enterprise/agreements/${one.replaces}`">{{ word('older') }}</OpenableLink><OpenableLink v-if="one.replaced_by" :to="`/enterprise/agreements/${one.replaced_by}`">{{ word('newer') }}</OpenableLink></p>
++    </ResourceState>
+     <LegalDialog :dialog="dialog" />
+   </EnterprisePage>
+ </template>
+ 
+ <style scoped>
+-.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 var(--space-6); align-items: start; }
+-.quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+-.gaps { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-muted); }
+-.acts, .ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
++.gist p { margin: 0; }
++.gist__figure { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
++.gist .gist__says { margin-block-start: var(--space-2); font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
++.gist__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
++.waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
++.waits .waits__first { margin-block: var(--space-2); font-size: var(--type-2); }
++.waits .waits__worth { margin-block: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
++.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
++.two { display: flex; flex-wrap: wrap; gap: var(--space-2); }
++.under { margin-block-start: var(--space-4); }
++.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-5) var(--space-6); align-items: start; margin-block-start: var(--space-3); }
++.side h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
++.quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
++.quiet--first { margin: 0 0 var(--space-4); }
++.gaps { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
++.ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
++@media (max-width: 640px) { .gist__figure { font-size: var(--type-5); } }
+ </style>
+diff --git a/backend/resources/js/pages/enterprise/terms/AgreementsPage.vue b/backend/resources/js/pages/enterprise/terms/AgreementsPage.vue
+index 974f2bcd8..f24a15ff1 100644
+--- a/backend/resources/js/pages/enterprise/terms/AgreementsPage.vue
++++ b/backend/resources/js/pages/enterprise/terms/AgreementsPage.vue
+@@ -1,59 +1,118 @@
+ <script setup>
+-/* Every term of the contracts of a company the reader may open: drafts first, then what holds, then what held. */
++/*
++ * What the contracts of a company promise. Which of it is gone next, and what does each say in figures? What holds is a stair from today on,
++ * a step down on each day something ends, with that day over it; beside it on lime what waits for a second person, or a draft nobody was asked
++ * about. Under it each promise by its figure, those with suppliers beside those on selling. What no longer holds is folded.
++ */
+ import { computed, ref, watch } from 'vue';
+ import { useRoute, useRouter } from 'vue-router';
+ import AlertBanner from '../../../components/AlertBanner.vue';
+ import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
++import BarField from '../../../components/frame/BarField.vue';
++import DaysAway from '../../../components/legal/DaysAway.vue';
+ import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
+ import FoldedPart from '../../../components/legal/FoldedPart.vue';
++import Gripping from '../../../components/layout/Gripping.vue';
++import HoldingStairs from '../../../components/enterprise/terms/HoldingStairs.vue';
+ import LegalDialog from '../../../components/legal/LegalDialog.vue';
+ import NothingYet from '../../../components/legal/NothingYet.vue';
+ import OpenableLink from '../../../components/legal/OpenableLink.vue';
+-import PageSection from '../../../components/PageSection.vue';
++import PageComing from '../../../components/layout/PageComing.vue';
++import PromiseDrawing from '../../../components/enterprise/terms/PromiseDrawing.vue';
+ import ResourceState from '../../../components/ResourceState.vue';
+-import RowList from '../../../components/legal/RowList.vue';
++import TermRows from '../../../components/enterprise/terms/TermRows.vue';
++import Tile from '../../../components/layout/Tile.vue';
+ import UiButton from '../../../components/UiButton.vue';
+-import UiField from '../../../components/UiField.vue';
++import UiInput from '../../../components/UiInput.vue';
+ import UiSelect from '../../../components/UiSelect.vue';
+ import { inLine } from '../../../lib/enterprise/agreed.js';
+-import { formatDate, formatList } from '../../../lib/format.js';
++import { inOneLine } from '../../../lib/bilingual.js';
++import { drawingOf } from '../../../lib/enterprise/promises.js';
++import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
++import { onSignal } from '../../../lib/signal.js';
++import { today } from '../../../lib/legalRisk.js';
++import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
+ import { useDialog } from '../../../composables/useDialog.js';
+ import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
+ import { useI18n } from '../../../i18n/index.js';
+ import { useTermForm } from '../../../components/enterprise/terms/useTermForm.js';
++import { useTermSays } from '../../../lib/enterprise/termSays.js';
+ 
+-const { t, locale } = useI18n();
++const { t, tn, locale } = useI18n();
+ const { word, say, named } = useTermForm();
++const { gistOf } = useTermSays();
+ const route = useRoute();
+ const router = useRouter();
+ const api = useEnterpriseApi();
+ const day = (value) => (value ? formatDate(value, locale.value) : null);
++const count = (n) => formatNumber(n, { locale: locale.value });
+ const chosen = computed(() => (route.query.paper ? Number(route.query.paper) : null));
+ const answer = useEnterpriseResource((ask) => ask('/terms', chosen.value ? { paper: chosen.value } : {}));
+ const meta = computed(() => answer.data.value?.meta ?? {});
+ const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
+-const TONES = { verified: 'positive', asked: 'warning', draft: 'info' };
+-const lines = computed(() => (answer.data.value?.data ?? []).map((one) => ({
+-    key: one.id, one, name: one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title), to: { path: `/enterprise/agreements/${one.id}`, query: entity.value }, state: say(one.state.title), tone: TONES[one.state.value] ?? 'neutral',
+-    about: [
+-        inLine([one.paper?.title, one.section], locale.value), one.from ? (one.last_day ? word('days', { from: day(one.from), to: day(one.last_day) }) : word('since', { from: day(one.from) })) : null,
+-        one.lacks.length > 0 ? word('lacks', { names: formatList(one.lacks.map(({ title }) => say(title)), locale.value) }) : null,
+-    ],
+-})));
+-const GROUPS = { drafts: ['draft', 'asked'], hold: ['verified'], over: ['replaced', 'ended'], aside: ['dropped'] };
+-const groups = computed(() => Object.entries(GROUPS).map(([key, states]) => ({ key, rows: lines.value.filter(({ one }) => states.includes(one.state.value)) })).filter(({ rows }) => rows.length > 0));
+-const waits = computed(() => lines.value.some(({ one }) => one.approval_id));
++const pageOf = (id) => ({ path: `/enterprise/agreements/${id}`, query: entity.value });
++const all = computed(() => answer.data.value?.data ?? []);
++const of = (...states) => all.value.filter(({ state }) => states.includes(state.value));
++const near = ref(null);
++
++/* What nearly all of them share is said once, and by none of them again: the contract they stand in and the day they hold from. */
++const isSame = (list, read) => list.length > 1 && list.every((one) => read(one) === read(list[0]));
++const holds = computed(() => of('verified').sort((one, other) => (one.last_day ?? '9999').localeCompare(other.last_day ?? '9999') || one.of.localeCompare(other.of)));
++const sharesPaper = computed(() => isSame(holds.value, ({ paper }) => paper?.id) && Boolean(holds.value[0].paper));
++const sharesFrom = computed(() => isSame(holds.value, ({ from }) => from) && Boolean(holds.value[0].from));
++const shared = computed(() => [sharesPaper.value ? word('allIn', { paper: `\u2068${holds.value[0].paper.title}\u2069` }) : null, sharesFrom.value ? word('allFrom', { from: day(holds.value[0].from) }) : null].filter(Boolean).join(' '));
++const titled = (one) => (one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title));
++const lacking = (one) => (one.lacks.length > 0 ? word('lacks', { names: formatList(one.lacks.map(({ title }) => say(title)), locale.value) }) : null);
++const rowOf = (one) => {
++    const isHeld = one.state.value === 'verified';
++    const since = one.from ? word('since', { from: day(one.from) }) : null;
++
++    return {
++        key: one.id, to: pageOf(one.id), name: titled(one), gist: gistOf(one), until: isHeld ? one.last_day : null, over: !isHeld,
++        about: [
++            inLine([isHeld && sharesPaper.value ? null : one.paper?.title, one.section], locale.value),
++            isHeld ? (sharesFrom.value ? null : since) : one.last_day && one.from ? word('days', { from: day(one.from), to: day(one.last_day) }) : since, lacking(one),
++        ].filter(Boolean),
++        state: ['replaced', 'ended'].includes(one.state.value) ? say(one.state.title) : null, tone: 'neutral',
++    };
++};
++const SIDES = ['supply', 'commerce'];
++const WAYS = { supply: { path: '/enterprise/supply', view: 'supply.agreements', key: 'openSupply' }, commerce: { path: '/enterprise/commerce', view: 'commerce.agreements', key: 'openCommerce' } };
++const wayOf = (side) => ({ path: WAYS[side].path, query: { view: WAYS[side].view, ...entity.value } });
++const sides = computed(() => SIDES.map((key) => ({ key, rows: holds.value.filter((one) => one.of === key).map(rowOf) })).filter(({ rows }) => rows.length > 0));
++const past = computed(() => [{ key: 'over', rows: of('replaced', 'ended').map(rowOf) }, { key: 'aside', rows: of('dropped').map(rowOf) }].filter(({ rows }) => rows.length > 0));
++
++/* The stair: those that end first, and how many end after them. */
++const MOST = 10;
++const HUES = { supply: 'amber', commerce: 'violet' };
++const stairs = computed(() => holds.value.slice(0, MOST).map((one) => ({ key: one.id, name: titled(one), hue: HUES[one.of], until: one.last_day })));
++const later = computed(() => holds.value.length - stairs.value.length);
++const first = computed(() => holds.value[0]?.last_day ?? null);
++const endThen = computed(() => holds.value.filter(({ last_day: last }) => last === first.value).length);
++
++/* What waits for somebody: a second person first, then a draft that lacks nothing, then one that does. */
++const way = useApprovalsWay();
++const asked = computed(() => of('asked'));
++const drafts = computed(() => of('draft').sort((one, other) => one.lacks.length - other.lacks.length));
++const waits = computed(() => asked.value[0] ?? drafts.value[0] ?? null);
++const others = computed(() => [...asked.value, ...drafts.value].filter((one) => one !== waits.value));
++const isAsked = computed(() => asked.value.length > 0);
+ const papers = computed(() => (meta.value.papers ?? []).map(({ id, title }) => ({ value: id, label: title })));
+ 
+ /** The contract that was chosen, sentence by sentence. All of its text is read where somebody asks for it, and that is written down. */
+ const paper = ref(null);
+ const readPaper = async () => { paper.value = (await api.get(`/terms/papers/${chosen.value}`)).data; };
+-watch(chosen, () => { paper.value = null; });
++watch(chosen, () => { [paper.value, looked.value] = [null, '']; });
+ const choose = async (id) => { await router.replace({ query: { ...route.query, paper: id || undefined } }); answer.load(); };
+ 
++/** The sentences with the words that were typed. */
++const looked = ref('');
++const sentences = computed(() => (paper.value?.sentences ?? []).filter(({ words }) => words.toLowerCase().includes(looked.value.trim().toLowerCase())));
++const placeOf = (one) => inLine([one.section, one.page ? word('page', { n: count(one.page) }) : null, one.line ? word('line', { n: count(one.line) }) : null], locale.value);
++
+ const dialog = useDialog(answer.load);
+ const read = () => dialog.ask({
+-    title: word('readTitle'), action: word('read'), body: word('readMeans'), said: null, held: { paper: chosen.value }, fields: [{ key: 'paper', type: 'choice', label: word('contract'), options: papers.value, required: true }],
++    title: word('readTitle'), action: word('read'), body: word('readMeans'), said: null, held: { paper: chosen.value ?? (papers.value.length === 1 ? papers.value[0].value : null) }, fields: [{ key: 'paper', type: 'choice', label: word('contract'), options: papers.value, required: true }],
+     send: ({ paper: id }) => api.post(`/terms/papers/${id}/read`, {}).then((told) => ({ ...told, id })),
+     after: async ({ data, id }) => {
+         await choose(id);
+@@ -67,35 +126,101 @@ const write = (sentence) => dialog.ask({
+ </script>
+ 
+ <template>
+-  <EnterprisePage :title="t('enterprise.terms.pages.agreements')" :subtitle="word('subtitle')">
+-    <template v-if="meta.may_keep && papers.length > 0" #actions><UiButton variant="primary" @click="read">{{ word('read') }}</UiButton></template>
+-    <ResourceState :resource="answer" :rows="6">
+-      <UiField v-if="papers.length > 1" class="which" :label="word('contract')" for-id="which-contract"><UiSelect id="which-contract" :model-value="chosen ?? ''" :options="papers" :placeholder="word('everyContract')" @update:model-value="choose" /></UiField>
+-      <NothingYet v-if="lines.length === 0" :text="word('none')">{{ word(papers.length > 0 ? 'noneMeans' : 'noContract') }}</NothingYet>
+-      <PageSection v-for="group in groups" :key="group.key" :title="word(`groups.${group.key}`)" :subtitle="group.key === 'drafts' ? word('draftsMean') : null">
+-        <RowList :rows="group.rows" />
+-        <ApprovalsLink v-if="group.key === 'drafts' && waits" />
+-      </PageSection>
+-      <AlertBanner v-if="paper?.why_not" tone="info" :body="paper.why_not.said" />
+-      <PageSection v-if="chosen && meta.may_keep && !paper?.why_not" :title="word('sentences')" :subtitle="word('sentencesMean')">
+-        <UiButton v-if="paper === null" size="sm" @click="readPaper">{{ word('showText') }}</UiButton>
+-        <FoldedPart v-else :label="word('readSentences', { n: paper.sentences.length })">
++  <EnterprisePage :title="t('enterprise.terms.pages.agreements')" :purpose="word('subtitle')">
++    <template v-if="meta.may_keep && papers.length > 0" #actions><UiButton :variant="waits ? 'secondary' : 'primary'" @click="read">{{ word('read') }}</UiButton></template>
++    <BarField v-if="papers.length > 1" :label="word('contract')" for-id="which-contract"><UiSelect id="which-contract" :model-value="chosen ?? ''" :options="papers" :placeholder="word('everyContract')" @update:model-value="choose" /></BarField>
++    <ResourceState :resource="answer" page>
++      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
++      <NothingYet v-if="all.length === 0" :text="word('none')" :means="word(papers.length > 0 ? 'noneMeans' : 'noContract')"><UiButton v-if="meta.may_keep && papers.length > 0" variant="primary" @click="read">{{ word('read') }}</UiButton></NothingYet>
++      <template v-else>
++        <Gripping v-if="holds.length > 0 || waits" form="step" stacked :wide="holds.length > 0 && waits ? 8 : 12" :rows="[250, 0]">
++          <template #lead="{ grips }">
++            <Tile v-if="holds.length > 0" rank="lead" :title="word('holds')" :wide="12" :grips="waits ? grips : {}">
++              <div class="ends">
++                <p class="ends__day"><template v-if="first">{{ day(first) }}</template><template v-else>{{ word('noneEnds') }}</template></p>
++                <p v-if="first" class="ends__says"><DaysAway v-if="first > today()" :on="first" :soon="90" /><span>{{ tn('enterprise.terms.firstEnds', endThen, { n: count(endThen) }) }}</span></p>
++              </div>
++              <HoldingStairs v-model:near="near" :promises="stairs" />
++              <p class="ends__key"><span v-for="{ key } in sides" :key="key" :class="`hue-${HUES[key]}`"><i aria-hidden="true" />{{ word(`sides.${key}`) }}</span><span v-if="later > 0">{{ tn('enterprise.terms.laterOnes', later, { n: count(later) }) }}</span></p>
++            </Tile>
++            <Tile v-else v-bind="onSignal(isAsked ? way !== null : meta.may_keep)" class="waits" :title="word('groups.drafts')" :wide="12">
++              <p class="waits__name"><OpenableLink :to="pageOf(waits.id)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
++              <p>{{ lacking(waits) ?? word('draftMeans') }}</p>
++              <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits.id)">{{ word('openDraft') }}</UiButton></div>
++              <p class="waits__foot">{{ word('draftsMean') }}</p>
++            </Tile>
++          </template>
++          <template v-if="holds.length > 0 && waits" #beside="{ grips }">
++            <Tile v-bind="onSignal(isAsked ? way !== null : meta.may_keep)" class="waits" :title="word('groups.drafts')" :wide="12" :grips="grips">
++              <p v-if="gistOf(waits).figure && drawingOf(waits)?.form !== 'steps'" class="waits__gist">{{ gistOf(waits).figure }}</p>
++              <p class="waits__name"><OpenableLink :to="pageOf(waits.id)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
++              <p dir="auto">{{ inLine([waits.paper?.title, waits.section], locale) }}</p>
++              <PromiseDrawing class="waits__drawing" :term="waits" inked />
++              <p class="waits__why">{{ isAsked ? say(waits.state.title) : lacking(waits) ?? word('draftMeans') }}</p>
++              <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits.id)">{{ word('openDraft') }}</UiButton></div>
++              <p class="waits__foot">{{ inOneLine([word('draftsMean')], locale) }}<template v-if="others.length > 0">{{ ' ' }}{{ word('andMore', { n: count(others.length) }) }}</template></p>
++            </Tile>
++          </template>
++        </Gripping>
++
++        <Tile v-if="others.length > 0" class="under" :title="word('groups.drafts')" :wide="12"><TermRows :rows="others.map((one) => ({ ...rowOf(one), state: one.state.value === 'asked' ? say(one.state.title) : null, tone: 'warning' }))" /></Tile>
++
++        <section v-if="holds.length > 0" class="under">
++          <header class="held"><h2>{{ word('groups.hold') }}</h2><p v-if="shared">{{ shared }}</p></header>
++          <Tile v-for="side in sides" :key="side.key" class="side" :title="word(`sides.${side.key}`)" :level="3" :wide="12">
++            <template #acts><OpenableLink :to="wayOf(side.key)">{{ word(WAYS[side.key].key) }}</OpenableLink></template>
++            <TermRows v-model:near="near" :rows="side.rows" />
++          </Tile>
++        </section>
++        <FoldedPart v-for="group in past" :key="group.key" class="under" :label="word(`groups.${group.key}`)" :says="formatList(group.rows.map(({ name }) => `\u2068${name}\u2069`), locale)"><TermRows :rows="group.rows" /></FoldedPart>
++      </template>
++
++      <AlertBanner v-if="paper?.why_not" class="under" tone="info" :body="paper.why_not.said" />
++      <Tile v-if="chosen && meta.may_keep && !paper?.why_not" class="under" :title="word('sentences')" :wide="12">
++        <div v-if="paper === null" class="closed"><p>{{ word('sentencesMean') }}</p><UiButton size="sm" variant="secondary" @click="readPaper">{{ word('showText') }}</UiButton></div>
++        <template v-else>
++          <div class="closed"><p>{{ word('readSentences', { n: count(sentences.length) }) }}</p><UiInput v-if="paper.sentences.length > 8" v-model="looked" type="search" :aria-label="word('lookThrough')" :placeholder="word('lookThrough')" /></div>
++          <p v-if="sentences.length === 0" class="closed">{{ word('noSentence') }}</p>
+           <ol class="sentences">
+-            <li v-for="sentence in paper.sentences" :key="sentence.at"><p dir="auto">{{ sentence.words }}</p><UiButton size="sm" variant="ghost" @click="write(sentence)">{{ word('makeOne') }}</UiButton></li>
++            <li v-for="sentence in sentences" :key="sentence.at"><span class="sentences__at">{{ placeOf(sentence) }}</span><p dir="auto">{{ sentence.words }}</p><UiButton size="sm" variant="ghost" @click="write(sentence)">{{ word('makeOne') }}</UiButton></li>
+           </ol>
+-        </FoldedPart>
+-      </PageSection>
+-      <p class="ways"><OpenableLink :to="{ path: '/enterprise/supply', query: { view: 'supply.agreements', ...entity } }">{{ word('openSupply') }}</OpenableLink><OpenableLink :to="{ path: '/enterprise/commerce', query: { view: 'commerce.agreements', ...entity } }">{{ word('openCommerce') }}</OpenableLink></p>
++        </template>
++      </Tile>
++      <p v-if="holds.length === 0" class="ways under"><OpenableLink v-for="side in SIDES" :key="side" :to="wayOf(side)">{{ word(WAYS[side].key) }}</OpenableLink></p>
+     </ResourceState>
+     <LegalDialog :dialog="dialog" />
+   </EnterprisePage>
+ </template>
+ 
+ <style scoped>
+-.which { max-width: 28rem; margin-block-end: var(--space-4); }
++.ends { margin-block: var(--space-2) var(--space-5); }
++.ends p { margin: 0; }
++.ends__day { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
++.ends .ends__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-2); font-size: var(--type-2); color: var(--text-2); }
++.ends__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-3) 0 0; font-size: var(--type-1); color: var(--text-2); }
++.ends__key i { display: inline-block; inline-size: 10px; block-size: 10px; margin-inline-end: var(--space-2); background: var(--hue); border-radius: var(--corner-mark); }
++.waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
++.waits .waits__gist { margin-block: var(--space-3) var(--space-1); font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
++.waits .waits__name { margin-block: var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
++.waits .waits__why { margin-block-start: var(--space-3); font-size: var(--type-2); }
++.waits__drawing { --promise: 240px; margin-block-start: var(--space-4); }
++.waits .waits__foot { margin-block-start: var(--space-3); }
++.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
++.under { margin-block-start: var(--space-5); }
++.held { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); margin-block-end: var(--space-3); }
++.held h2 { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
++.held p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
++.side + .side { margin-block-start: var(--space-3); }
++.closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); font-size: var(--type-1); color: var(--text-2); }
++.closed p { margin: 0; }
+ .sentences { margin: 0; padding: 0; list-style: none; }
+-.sentences li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); padding-block: var(--space-3); border-block-end: 1px solid var(--border); }
+-.sentences p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
++.sentences li { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
++.sentences p { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
++.sentences__at { font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+ .ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+-@media (max-width: 560px) { .sentences li { grid-template-columns: 1fr; } }
++@media (max-width: 640px) {
++    .ends__day { font-size: var(--type-5); }
++    .sentences li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
++    .sentences p { grid-column: 1 / -1; grid-row: 2; }
++}
+ </style>
+diff --git a/docs/design/coverage/done/enterprise.dn3.json b/docs/design/coverage/done/enterprise.dn3.json
+index 62f30bf1d..0ce9b68f0 100644
+--- a/docs/design/coverage/done/enterprise.dn3.json
++++ b/docs/design/coverage/done/enterprise.dn3.json
+@@ -25,6 +25,19 @@
+       "on": "2026-12-30"
+     }
+   },
++  "dialog:enterprise.terms.changeTitle": {
++    "rethought": {
++      "by": "dn3",
++      "on": "2026-12-31",
++      "why": "The figures come first in the order of the clause, then who owes it and its days; whom it is with by another way, the days to ask and what it replaces wait under the rest.",
++      "question": "Does each box say what the clause in front of me says?",
++      "leads": "The passage itself under the name of the term, and the figures of the clause under it"
++    },
++    "seen": {
++      "by": "dn3",
++      "on": "2026-12-31"
++    }
++  },
+   "dialog:useBudgetForms.after": {
+     "rethought": {
+       "by": "dn3",
+@@ -186,6 +199,100 @@
+       "on": "2026-12-30"
+     }
+   },
++  "web:enterprise.agreement": {
++    "rethought": {
++      "by": "dn3",
++      "on": "2026-12-31",
++      "question": "What does this clause come to, until when can I count on it, and what is still owed on it?",
++      "leads": "The promise as one large figure over the drawing its kind has: steps, days, a least, a share",
++      "why": "Two grey columns and a row of seven equal figures became one promise that is drawn, filled as far as was counted; the days are one line with the notice hatched; the figures are marked inside the words of the contract and those that are not there carry a sign; worked out and credited stand face to face; ending it waits behind More."
++    },
++    "seen": {
++      "by": "dn3",
++      "on": "2026-12-31"
++    },
++    "with": {
++      "dialog:AgreementPage.askTitle": {
++        "words": "Names the term, and the figures nobody finds in its words, before somebody else is asked",
++        "looked": "dn3, from the lime of a ready draft"
++      },
++      "dialog:AgreementPage.dropTitle": {
++        "words": "Names the draft and says that reading the contract again does not bring it back",
++        "looked": "dn3, from More of a draft"
++      },
++      "dialog:AgreementPage.takeUp": {
++        "words": "One press on the piece that says it was dropped",
++        "looked": "dn3, with a dropped term"
++      },
++      "dialog:AgreementPage.endTitle": {
++        "words": "Begins with the last day on record; red, and says that it is final",
++        "looked": "dn3, from More of a term in force"
++      },
++      "dialog:AgreementPage.creditTitle@AgreementPage": {
++        "words": "Four boxes in the order of the paper, the end of the period filled in",
++        "looked": "dn3, by Enter a credit in English"
++      },
++      "dialog:AgreementPage.creditTitle@AgreementPage~2": {
++        "words": "The credit notes of the books to choose from, with number, day and amount",
++        "looked": "dn3, in the pages with notes of the books"
++      },
++      "dialog:AgreementPage.takeBackTitle": {
++        "words": "Names the number of the paper that no longer counts",
++        "looked": "dn3, by Take back at CN-2201"
++      },
++      "part:enterprise/terms/OnePeriod": {
++        "words": "What follows and what was credited stand face to face with the gap hatched; the orders behind them are folded",
++        "looked": "dn3, with one period and with three"
++      },
++      "part:enterprise/terms/TermDays": {
++        "words": "New: the run of a term with today on it, notice hatched amber before the end, the days to ask as an outline behind it",
++        "looked": "dn3, with and without a last day"
++      },
++      "part:enterprise/terms/ThePassage": {
++        "words": "The words at reading size, with every figure the term took from them marked",
++        "looked": "dn3, with a passage in Arabic and one that is gone"
++      },
++      "part:enterprise/terms/WhatItSaysInNumbers": {
++        "words": "Each field by its name; a figure that is not in the passage carries a sign",
++        "looked": "dn3, on terms 6 and 11"
++      }
++    }
++  },
++  "web:enterprise.agreements": {
++    "rethought": {
++      "by": "dn3",
++      "on": "2026-12-31",
++      "question": "Which promise in our contracts is gone next, and what does each of them say in figures?",
++      "leads": "The day the next promises end, over a stair of everything that still holds from today on",
++      "why": "The list named kinds and days without a figure. The promise itself now leads each row, what holds is drawn as a stair that steps down on each last day, drafts moved to lime beside it, the shared contract and first day are said once, the old and dropped ones are folded, and the choice of a contract went into the bar."
++    },
++    "seen": {
++      "by": "dn3",
++      "on": "2026-12-31"
++    },
++    "with": {
++      "dialog:AgreementsPage.readTitle@AgreementsPage": {
++        "words": "The one contract there is stands chosen already; what becomes of its clauses is said beside the button",
++        "looked": "dn3, by the press Read a contract at 390 in Arabic"
++      },
++      "dialog:AgreementsPage.writeTitle": {
++        "words": "The sentence itself stands in the window, and one choice makes a draft of it",
++        "looked": "dn3, by Make a draft at a sentence of a chosen contract"
++      },
++      "dialog:AgreementsPage.readTitle@AgreementsPage~2": {
++        "words": "What was found, known before and left out, a line each, after the reading",
++        "looked": "dn3, in the test that reads a contract"
++      },
++      "part:enterprise/terms/HoldingStairs": {
++        "words": "New: a bar from today to its last day for each promise, the soonest on top, so that every step down is a day something is gone",
++        "looked": "dn3, in all four windows and with eighteen promises"
++      },
++      "part:enterprise/terms/TermRows": {
++        "words": "New: the figure of the promise first, then its name and whom it is with, then the day",
++        "looked": "dn3, at 1440 and 390 in both languages"
++      }
++    }
++  },
+   "web:enterprise.budget": {
+     "rethought": {
+       "by": "dn3",

@@ -4,7 +4,9 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (31 December 2026, 00:10 UTC)
+## Where it stands (31 December 2026, 08:00 UTC)
+
+**`LEAD.md` is the newest word: read it right after this page.** It says what was open when the work stopped, where its patches lie (`open/`), which proofs nobody has read, what is left of every piece and what the closing asks for.
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
@@ -34,15 +36,18 @@ a page") and `BRIEF.md`:
 | Piece | Pages | Stands |
 |---|---|---|
 | foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
-| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `ds2` `dt0` `dw0` `dw1` `ma0` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| `dp0` what all pages share, papers and letters | | judged and mended; being closed |
-| `ml2` rules, sources and what would happen if, `mw1` the academy and the studio, `ms0` the front rooms of the strategy, all in the app | 29 25 28 | built; `mw1` is at its last judge, ten screens of `ms0` and twenty of `ml2` have passed theirs, nine of `ml2` go back to be thought anew |
-| `dw2` costs, quality and memory of the workforce, `dn3` what people write about the connected companies, `ml3` borders and industries in the app | 26 29 30 | being built |
+| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `ds2` `dt0` `dw0` `dw1` `ma0` `mw1` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
+| `dp0` what all pages share, papers and letters | | built, judged and mended twice; its last judge had begun |
+| `dw2` costs, quality and memory of the workforce | 26 | built whole; its first judging had begun |
+| `dn3` what people write about the connected companies | 29 | four parts of six are built, the fifth lies in `open/dn3.patch` |
+| `ms0` the front rooms of the strategy, in the app | 28 | twenty-four have passed, four go back; `open/ms0.patch` |
+| `ml2` rules, sources and what would happen if, in the app | 29 | twenty have passed, nine go back; `open/ml2.patch` |
+| `ml3` borders and industries, in the app | 30 | two parts of four are built, the third lies in `open/ml3.patch` |
 | `mb0` `mc0` `ml0` `ml1` `ml4` `ms1` `ms2` `mw0` `mw2` `mn0` `mn1` | | not begun; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
-| `rl0` what is left of the law | | being built |
+| `rl0` what is left of the law | | workspace, risks and officer are built; the second part had begun |
 | `rh0` `rs0` `rw0` `rn0` `rp0` what is left of each other centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rs0` can begin, `rh0` once `dp0` is closed |
 
-`notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
+`FOR_THE_REPORT.md` holds what is to go into the last report to the owner, `server-mends/` two mends of the server that wait for the owner's word, `set/owner/` the pages of before and after, `set/look/` small scripts for a look at one page. `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
 tree) lists the lines of the register that are a piece's and still want words, a look or a judge.
 

@@ -122,29 +122,6 @@ index 589aa3a67..d4478a55d 100644
        <li v-for="one in rows" :key="one.skill">
          <p class="used__name"><bdi>{{ one.name }}</bdi></p>
          <p class="used__count"><b class="num">{{ count(one.used) }}</b>{{ ' ' }}<span class="sr-only">{{ word('used') }}</span></p>
-diff --git a/backend/resources/js/i18n/locale-keys.json b/backend/resources/js/i18n/locale-keys.json
-index ccf0704ca..8e21061e7 100644
---- a/backend/resources/js/i18n/locale-keys.json
-+++ b/backend/resources/js/i18n/locale-keys.json
-@@ -4,8 +4,8 @@
-         "resources/js/i18n/en.js",
-         "mobile/lib/l10n/strings.dart"
-     ],
--    "count": 37025,
--    "web_count": 34091,
-+    "count": 37026,
-+    "web_count": 34092,
-     "handset_count": 22830,
-     "keys": [
-         "abc.bandCount",
-@@ -34043,6 +34043,7 @@
-         "workforce.ops.health.done",
-         "workforce.ops.health.doneSays",
-         "workforce.ops.health.due",
-+        "workforce.ops.health.dueOne",
-         "workforce.ops.health.ended",
-         "workforce.ops.health.failed",
-         "workforce.ops.health.givesWay",
 diff --git a/backend/resources/js/i18n/workforce/cost.ar.js b/backend/resources/js/i18n/workforce/cost.ar.js
 index bc96c1ec1..e48cc8ff4 100644
 --- a/backend/resources/js/i18n/workforce/cost.ar.js

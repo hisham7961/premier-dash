@@ -4,11 +4,11 @@ The eight workers stopped at 01:25 UTC on 31 December because the week's use of 
 
 ## Take the open work back up first
 
-Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way docs/design/handoff/open/KEY.patch`, and read `notes/KEY.md`. None of the six was tested as a whole. Delete a patch once its work is joined.
+Make the tree of the piece (`set/fresh.sh KEY`), then in it `git apply --3way docs/design/handoff/open/KEY.patch`, and read `notes/KEY.md`. None of the six was tested as a whole. After it run `set/dregen.sh`, which writes the list of words anew. Two leave one place each to be joined by hand: `dw2` in `WorkforcePage.vue`, `ml3` in `legal_entity_file_test.dart`. Delete a patch once its work is joined.
 
 | Patch | Was written on | What it holds | Goes on with |
 |---|---|---|---|
-| `dn3` | `8da086131` | web, part 5 of 6: `keep/HangsOnPage`, `keep/PlansPage` with three new parts (`BackInTime`, `ThingRow`, `WithoutIt`), the words of `enterprise/keep` | the rest of part 5 (what hangs on what, plans for the day something stops, procedures) and part 6 (`set/waves.py`), then two judges |
+| `dn3` | `1d23a71c5` | web, part 5 of 6: the agreements and one agreement (`terms/`: `HoldingStairs`, `PromiseDrawing`, `TermDays`, `TermRows`), `keep/HangsOnPage` and `keep/PlansPage` with `BackInTime`, `ThingRow`, `WithoutIt`; the guards name `HoldingStairs`, `TermRows` and `TermDays` still | the rest of part 5 (what hangs on what, plans for the day something stops, procedures) and part 6 (`set/waves.py`), then two judges |
 | `dw2` | `09da94ffd` | small mends of its first judge: schedules, health, costs, budgets, load (26 lines) | its judging from the beginning: all eight parts are built and none is judged |
 | `ml2` | `336ffecd2` | app, the mending after its second judge: compliance (form, record, requirement, run), governance, a new drawing `kit/draw/lanes.dart` | the list "Judged on 31 December" in `notes/ml2.md`, then the third judging |
 | `ml3` | `a1ef17c0b` | app, part 3 of 4: who may see a company, the file of a company, related parties, the way in of a new company, with four files of tests | the tests of those four files, then part 4 (industries and what they ask), then the judges |
