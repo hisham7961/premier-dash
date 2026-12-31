@@ -71,7 +71,7 @@ const onCurriculum = (act, one) => (act === 'change' ? curriculum(one) : act ===
 .sets { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-5) var(--space-4); }
 .rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--frame-gap); margin: 0; padding: 0; list-style: none; }
 .books { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-3); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .foot p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (min-width: 1100px) { .sets { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } }
 </style>

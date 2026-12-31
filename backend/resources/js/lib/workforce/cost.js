@@ -35,9 +35,12 @@ export const digitsOfLimit = (limit, ...others) => Math.min(6, Math.max(digitsFo
 export const inDollars = (value, decimals) => ({ state: 'ok', value, currency: 'USD', decimals });
 
 /** An amount as it was given, with its currency, for the middle of a sentence. */
-export const written = (amount, currency, locale, decimals = null) => `\u2066${formatDecimal(amount, { decimals: decimals ?? Math.max(2, decimalsOf(withoutNoughts(amount))), locale })} ${currency}\u2069`;
+export const written = (amount, currency, locale, decimals = null) => `\u2066${formatDecimal(amount, { decimals: decimals ?? digitsAsSet(amount), locale })} ${currency}\u2069`;
 
 const withoutNoughts = (amount) => String(amount).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+
+/** How many digits an amount somebody set is told in: as many as it was given, two at least, and no noughts after them. */
+export const digitsAsSet = (amount) => Math.max(2, decimalsOf(withoutNoughts(amount)));
 
 /** What a part of the costs is called: by its name, or else by its number. Null of `of` is what belongs to none. */
 export function calledIn({ of, ...names }, what, t, locale) {
