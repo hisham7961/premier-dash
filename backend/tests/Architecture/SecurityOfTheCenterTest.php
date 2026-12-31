@@ -180,10 +180,23 @@ final class SecurityOfTheCenterTest extends TestCase
         foreach (['proof', 'device', 'look'] as $job) {
             self::assertSame(1, preg_match('/^  '.$job.':\n(.*?)(?=^  [a-z][a-z-]*:\n|\z)/ms', $pipeline, $steps), $job);
             self::assertStringContainsString("\n    needs: proof-world\n", $steps[1]);
+            // Only after the world somebody asked for by hand: a condition that also held without it would let the job run by itself.
+            self::assertMatchesRegularExpression("/^    if: needs\\.proof-world\\.outputs\\.[a-z]+ != '\\[\\]'$/m", $steps[1], $job);
             $left .= $steps[1];
         }
         self::assertSame(substr_count($pipeline, 'upload-artifact'), substr_count($left, 'upload-artifact'));
         self::assertSame(substr_count($left, 'upload-artifact'), preg_match_all('/^          retention-days: [1-5]$/m', $left));
+
+        // And of what: pictures and what was read or measured, never the whole folder, which holds the world and the older release.
+        preg_match_all('/uses: actions\/upload-artifact@v4\n        with:\n          name: .*\n          path: (?:\|\n((?:            .*\n)+)|(.*)\n)/', $left, $kept, PREG_SET_ORDER);
+        self::assertCount(substr_count($left, 'upload-artifact'), $kept);
+        $paths = array_merge(...array_map(static fn (array $one): array => array_map(trim(...), explode("\n", trim($one[1] !== '' ? $one[1] : $one[2]))), $kept));
+        self::assertSame(array_map(static fn (string $path): string => '${{ runner.temp }}/'.$path, [
+            'home/before*/says', 'home/before*/held', 'home/after/*/says', 'home/after/*/held', 'home/found/*.md',
+            'home/before*/pictures', 'home/after/*/pictures', 'home/found/*.jpg', 'home/found/*.png',
+            'device/pictures', 'device/*.md', 'device/*.log', 'device/phone.txt',
+            'looked',
+        ]), $paths);
     }
 
     private function part(string $heading): string
