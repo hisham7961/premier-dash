@@ -644,6 +644,19 @@
       "words": "The four parts of the orders, confirmed, to invoice, quotations and cancelled, each with which days it is of; the third of them says since any day, which is why the days leave the head with it. Seen light in Arabic and dark in English, with the page still in place behind it."
     }
   },
+  "phonesheet:ranking.export": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Taking a ranking out was a bare sheet with a list of file kinds; it is a sheet of the kit with its name, a way to close, the switch for all rows with their number, and then the three kinds of file.",
+      "question": "In which file do I take this ranking away, and with how many of its rows?",
+      "leads": "The switch for all rows with their number, over the three kinds of file"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  },
   "phonesheet:ranking.exportAll": {
     "rethought": {
       "by": "mb0",
@@ -735,6 +748,12 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    }
+  },
+  "phonesheet:ranking.exportAll": {
+    "joined": {
+      "into": "phonesheet:ranking.export",
+      "why": "All rows, with their number, is a switch over the kinds of file in the same sheet, and no sheet of its own."
     }
   }
 }
