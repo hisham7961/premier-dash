@@ -162,6 +162,16 @@
       "what": "اختر شركتين أو أكثر",
       "after": "عرضها",
       "why": "Show pressed with nothing ticked says the same sentence under the companies, tried by hand at a desk in Arabic."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(POST /strategy/companies/\\d+/guard/incidents/\\d+/(take\\?.*holder_id|snooze\\?.*until)|PUT /strategy/companies/\\d+/guard/remedies/\\d+/cost\\?.*amount)",
+      "why": "Give it to somebody and Put it off stand beside the state of an open incident and Write down the cost under each way; all three were filled in and sent by hand on incident 16 in English at a desk, with the same words as before."
+    },
+    {
+      "page": "strategy\\.research$",
+      "what": "^POST /strategy/companies/\\d+/research-report\\?.*format",
+      "why": "Findings as a file stands in the bar beside the company; its window was filled with two days and Excel and sent by hand, and asks for the same file."
     }
   ]
 }
