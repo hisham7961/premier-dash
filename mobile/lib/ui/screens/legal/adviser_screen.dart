@@ -313,7 +313,8 @@ class AdviserScreen extends StatelessWidget {
             if (standings.isEmpty && recordsHere)
               ProseText(t('licence.none'), style: context.type.bodyMedium),
             if (recordsHere) ActRow([_record(context, adviser)]),
-            if (engagements.isNotEmpty) ProseText(t('engagementsNote'), style: small),
+            // It counts most where none is listed: one may be there that this reader cannot open.
+            ProseText(t('engagementsNote'), style: small),
             // No register is asked, so none of it is a confirmation.
             if (saidIn(strings, mapOf(adviser['meta'])['standing_note']) case final note?)
               ProseText(note, style: small),
@@ -386,29 +387,23 @@ class AdviserScreen extends StatelessWidget {
             ? amidLine(t('noEnd', {'date': day(one['valid_from'])}))
             : formats.range('${one['valid_from'] ?? ''}', '${one['valid_until']}'),
       ]),
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProseText(
-            t('shown', {
-              'who': named(one['attested_by']),
-              'date': day(one['attested_at']),
-              'what': isolated('${one['attested_on'] ?? ''}'),
-            }),
-            style: context.type.bodySmall,
-          ),
-          if (one['withdrawn_because'] case final why?)
-            ProseText(t('offBecause', {'why': isolated('$why')}), style: context.type.bodySmall),
-          if (state != 'withdrawn')
-            ActRow([
+      note: [
+        t('shown', {
+          'who': named(one['attested_by']),
+          'date': day(one['attested_at']),
+          'what': isolated('${one['attested_on'] ?? ''}'),
+        }),
+        if (one['withdrawn_because'] case final why?) t('offBecause', {'why': isolated('$why')}),
+      ].join('\n'),
+      beneath: state == 'withdrawn'
+          ? null
+          : ActRow([
               RecordAct.asking(
                 t('takeOff'),
                 () => removeLicenceSheet(strings, auth, adviser, one),
                 quiet: true,
               ),
             ]),
-        ],
-      ),
     );
   }
 

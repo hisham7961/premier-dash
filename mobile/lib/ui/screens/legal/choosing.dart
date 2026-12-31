@@ -14,6 +14,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../kit/act.dart';
+import '../../kit/sheet.dart' show ChoiceRow;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -484,6 +485,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final wanted = _words.trim().toLowerCase();
+    final isPutFirst = !widget.several && wanted.isEmpty && widget.choices.length > _few;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -519,8 +521,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
                 ),
                 null => SingleChildScrollView(
                   child: _found(context, [
+                    // What holds now stands first in a list too long to be seen whole.
+                    if (isPutFirst) ...widget.choices.where(_isChosen),
                     for (final one in widget.choices)
-                      if (one.$2.toLowerCase().contains(wanted)) one,
+                      if (one.$2.toLowerCase().contains(wanted) && !(isPutFirst && _isChosen(one)))
+                        one,
                     ?widget.otherwise,
                   ]),
                 ),
@@ -555,7 +560,6 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   };
 
   Widget _rows(List<Choice> shown) {
-    final colors = PremierColors.of(context);
     final wanted = _words.trim();
 
     if (shown.isEmpty) {
@@ -578,17 +582,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
       child: Column(
         children: [
           for (final one in shown)
-            ListTile(
-              title: Text(isolated(one.$2)),
-              subtitle: one.$3 == null ? null : Text(isolated(one.$3!)),
-              dense: true,
-              minTileHeight: 48,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner)),
-              selected: _isChosen(one),
-              selectedColor: colors.brand,
-              selectedTileColor: colors.brand.withValues(alpha: 0.10),
-              trailing: _isChosen(one) ? const Icon(Signs.check, size: 20) : null,
+            ChoiceRow(
+              isolated(one.$2),
+              about: one.$3 == null ? null : isolated(one.$3!),
+              isOfSeveral: widget.several,
+              isChosen: _isChosen(one),
               onTap: () => _press(one),
             ),
         ],

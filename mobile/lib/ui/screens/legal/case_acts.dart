@@ -2,8 +2,6 @@
 /// next, ties it to a risk or to the decision it contests, and marks its privileged papers.
 library;
 
-import 'package:material_ui/material_ui.dart';
-
 import '../../../data/risks_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -66,21 +64,6 @@ String heardBy(Strings strings, Json one) => switch (one['forum_name']) {
   final name => isolated('$name'),
 };
 
-/// A stage in its own words. The colour only tells a case that is running from one that is not.
-class StageChip extends StatelessWidget {
-  const StageChip(this.one, {super.key});
-
-  final Json one;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    Strings.of(context)('legal.risk.caseStage.${one['stage']}'),
-    tone: one['is_closed'] == true || one['stage'] == 'draft'
-        ? null
-        : toneColor(context, Urgency.info),
-  );
-}
-
 /// What the form of a case offers: the places and the people, and what a case can contest.
 typedef CaseChoices = ({List<Json> places, List<Json> people, List<Json> cases, List<Json> risks});
 
@@ -100,8 +83,37 @@ List<Choice> _contestedCases(Strings strings, List<Json> cases, {Object? except}
     if (one['id'] != except) ('case:${one['id']}', caseName(strings, one), caseKind(strings, one)),
 ];
 
+/// What is seldom put right in a case, or what few people can say at once: it stands behind one line with what it is set to.
+List<AskFold> caseFolds(Strings strings) => [
+  (
+    name: strings('legal.risk.form.inFull'),
+    asks: const {
+      'description',
+      'description_ar',
+      'title',
+      'title_ar',
+    }.difference({strings.isArabic ? 'title_ar' : 'title'}),
+  ),
+  (
+    name: strings('legal.case.form.where'),
+    asks: const {'forum', 'forum_name', 'authority_id', 'jurisdiction_id', 'reference', 'filed_on'},
+  ),
+];
+
+/// The words of a case, its title in the language of the reader first.
+List<FormAsk> caseWords(Strings strings) => [
+  ...bothAsks(strings, 'title', strings('legal.case.form.title'), required: true),
+  ...bothAsks(
+    strings,
+    'description',
+    strings('legal.case.form.about'),
+    required: true,
+    lines: _lines,
+  ),
+];
+
 /// Opens a case as a draft, or corrects the [draft]. [known] is what a new one is already known to
-/// be, such as an objection to the decision on screen.
+/// be, such as an objection to the decision on screen, whose name is [about] then.
 FormSheet caseSheet(
   Strings strings,
   Desk desk,
@@ -109,6 +121,7 @@ FormSheet caseSheet(
   Json? draft,
   Json known = const {},
   String? title,
+  String? about,
 }) {
   final one = draft ?? known;
   const words = [
@@ -149,9 +162,24 @@ FormSheet caseSheet(
     };
   }
 
+  final when = [
+    FormAsk.day(
+      'action_deadline',
+      strings('legal.case.form.deadline'),
+      hint: strings('legal.case.form.deadlineHint'),
+    ),
+    FormAsk.choice(
+      'responsible_user_id',
+      strings('legal.risk.form.responsible'),
+      peopleChoices(choices.people),
+    ),
+  ];
+
   return FormSheet(
     title: title ?? strings(draft == null ? 'legal.case.open' : 'legal.case.form.revise'),
-    body: strings('legal.case.form.intro'),
+    about: draft == null ? about : caseName(strings, draft),
+    follows: strings('legal.case.form.intro'),
+    folds: caseFolds(strings),
     action: strings(draft == null ? 'legal.case.form.save' : 'app.save'),
     held: held,
     asks: (answers) => [
@@ -167,6 +195,7 @@ FormSheet caseSheet(
         worded(sides, (one) => strings('legal.risk.casePosture.$one')),
         required: true,
       ),
+      FormAsk.words('counterparty', strings('legal.case.form.counterparty')),
       if (_contesting.contains(answers['type']))
         FormAsk.choice(
           'contests',
@@ -182,14 +211,10 @@ FormSheet caseSheet(
           hint: strings('legal.case.form.contestsHint'),
           required: true,
         ),
-      ...bothAsks(strings, 'title', strings('legal.case.form.title'), required: true),
-      ...bothAsks(
-        strings,
-        'description',
-        strings('legal.case.form.about'),
-        required: true,
-        lines: _lines,
-      ),
+      // Of a draft the words are there; of a new case they are asked for before the day and the person.
+      ...caseWords(strings).take(draft == null ? 4 : 1),
+      if (draft != null) ...when,
+      if (draft != null) ...caseWords(strings).skip(1),
       FormAsk.choice(
         'forum',
         strings('legal.case.form.forum'),
@@ -198,23 +223,13 @@ FormSheet caseSheet(
       ),
       if (answers['forum'] != null && answers['forum'] != 'between_the_parties')
         FormAsk.words('forum_name', strings('legal.case.form.forumName'), required: true),
-      FormAsk.words('counterparty', strings('legal.case.form.counterparty')),
       FormAsk.words('reference', strings('legal.case.reference')),
-      FormAsk.day(
-        'action_deadline',
-        strings('legal.case.form.deadline'),
-        hint: strings('legal.case.form.deadlineHint'),
-      ),
       FormAsk.choice(
         'jurisdiction_id',
         strings('legal.risk.place'),
         placeChoices(strings, choices.places),
       ),
-      FormAsk.choice(
-        'responsible_user_id',
-        strings('legal.risk.form.responsible'),
-        peopleChoices(choices.people),
-      ),
+      if (draft == null) ...when,
     ],
     send: (answers) async {
       final said = body(answers);
@@ -245,7 +260,8 @@ FormSheet moveCaseSheet(Strings strings, Desk desk, Json one) {
 
   return FormSheet(
     title: strings('legal.case.move.title'),
-    body: strings('legal.case.move.body'),
+    about: caseName(strings, one),
+    follows: strings('legal.case.move.body'),
     action: strings('legal.case.move.save'),
     held: {
       for (final name in const ['reference', 'hearing_on', 'action_deadline']) name: ?one[name],
@@ -315,6 +331,7 @@ FormSheet moveCaseSheet(Strings strings, Desk desk, Json one) {
 
 FormSheet tieRiskSheet(Strings strings, Desk desk, Json one, List<Json> risks) => FormSheet(
   title: strings('legal.case.link.title'),
+  about: caseName(strings, one),
   action: strings('legal.case.link.save'),
   asks: (_) => [
     FormAsk.choice('legal_risk_id', strings('legal.case.link.risk'), [
@@ -344,6 +361,7 @@ FormSheet tieRiskSheet(Strings strings, Desk desk, Json one, List<Json> risks) =
 
 FormSheet contestSheet(Strings strings, Desk desk, Json one, List<Json> cases) => FormSheet(
   title: strings('legal.case.contest.title'),
+  about: caseName(strings, one),
   action: strings('legal.case.contest.save'),
   asks: (_) => [
     FormAsk.choice(
@@ -365,6 +383,7 @@ FormSheet contestSheet(Strings strings, Desk desk, Json one, List<Json> cases) =
 
 FormSheet markPaperSheet(Strings strings, Desk desk, Json one, List<Json> papers) => FormSheet(
   title: strings('legal.case.papers.mark'),
+  about: caseName(strings, one),
   body: strings('legal.case.papers.markBody'),
   action: strings('legal.case.papers.marking'),
   asks: (_) => [
@@ -381,9 +400,9 @@ FormSheet markPaperSheet(Strings strings, Desk desk, Json one, List<Json> papers
 
 FormSheet liftPaperSheet(Strings strings, Desk desk, Json paper) => FormSheet(
   title: strings('legal.case.papers.liftTitle'),
+  about: caseName(strings, paper),
   body: strings('legal.case.papers.liftBody'),
   action: strings('legal.case.papers.lift'),
-  head: [Text(caseName(strings, paper))],
   asks: (_) => [
     FormAsk.words('reason', strings('legal.case.papers.liftReason'), required: true, lines: _lines),
   ],

@@ -127,6 +127,7 @@ class RiskEvidence extends StatelessWidget {
 
     return AskSheet(
       title: word('add'),
+      about: riskTitle(strings, risk),
       action: word('attach'),
       held: {
         'kept': 'filed',

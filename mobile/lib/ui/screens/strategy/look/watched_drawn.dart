@@ -342,7 +342,11 @@ class ListBoard extends StatelessWidget {
       title: lists.isEmpty ? null : words('watch.howLists'),
       child: Builder(
         builder: (context) => PartsBelow(spacing: Space.two, [
-          if (lists.isEmpty) Text(words('watch.noLists'), style: context.type.headlineSmall),
+          if (lists.isEmpty) ...[
+            ProseText(words('watch.noLists'), style: context.type.titleLarge),
+            // Under it nothing is listed as changed: this is why.
+            ProseText(words('watch.nothingFollowed'), style: context.type.bodySmall),
+          ],
           for (final one in lists)
             if (standsOfList(one) case final stands)
               EntryRow(
@@ -441,7 +445,7 @@ class ChangeRow extends StatelessWidget {
             'name': isolated('${change['item']}'),
             'kind': words.said(change['watched']) ?? '',
           }),
-        words('changes.observed', {'when': words.moment(change['observed_at'])}),
+        words('changes.observed', {'when': words.momentInRow(change['observed_at'])}),
         for (final doubt in rowsOf(change['doubts'])) ?words.said(doubt),
       ].join('\n'),
       beneath: tellsStep ? stepOf(words, change) : null,
