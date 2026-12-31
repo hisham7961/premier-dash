@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37269,
-    "web_count": 34229,
+    "count": 37270,
+    "web_count": 34230,
     "handset_count": 23051,
     "keys": [
         "abc.bandCount",
@@ -35714,6 +35714,7 @@
         "workforce.quality.review.toWork",
         "workforce.quality.review.verdict",
         "workforce.quality.review.waitsFor",
+        "workforce.quality.review.wasWith",
         "workforce.quality.review.yours",
         "workforce.quality.rules.addException",
         "workforce.quality.rules.aside",
