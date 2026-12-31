@@ -257,6 +257,51 @@
       "page": "^MineScreen$",
       "what": "^\"(مراجعة النتيجة|Look at it|Review the result)\"$",
       "why": "The button stands on the lime piece for the work that waits longest, and in the menu of every other row beside its other acts."
+    },
+    {
+      "page": "^(DayScreen|MineScreen)$",
+      "what": "^\"?(العمل|المشاريع|المواعيد الدورية|النتائج|الرسائل|مظهري|My work|Projects|Schedules|Results|Messages|My appearance|Chief of Staff)\"?( \\(button\\))?$",
+      "why": "A chip of the row of pages over this one; that page stands with a line of its own in the sheet of all pages, behind the button with the name of the centre."
+    },
+    {
+      "page": "^(DayScreen|MineScreen)$",
+      "what": "^\"رجوع\"$",
+      "why": "The walk came back from fewer pages, for the chips of the row of pages are one button now; the way back stands at the head of each page as before."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^GET /workforce/offices/\\d+/(orders/\\d+(/runs)?|results|messages|costs/of/order/\\d+)\\?.*, by a press$",
+      "why": "What the page of a piece of work asks when a row is pressed. The rows stand in groups by their state now, so the walk pressed another one first; each row leads to its own page as before."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^\"(أحتاج قائمة بما سينفد من المخزون قبل نهاية الشهر\\. [^\"]*|عرض الكل|Show all \\d+)\"( is \"| \\(button\\))",
+      "why": "The state of a row is the name of its group; one press opens all groups, and the number of each stands at its line."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^2026-12-30 \"(Financial analysis|Open a task|Due)\"$",
+      "why": "The date of tomorrow is that of its piece and not said again in each row, which keeps its hour."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^(0 \")?\"?(Waiting for your answer|Declined,? and yours to give to another|Held up,? and you answer for it|Given to you|For you to review)( \\d+)?\"?( \\(button\\)| is \"|$)",
+      "why": "The chips that chose a kind are gone: what is asked of the reader stands on one page under the name of its kind, and a kind that has nothing is not named."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^\"[^\"]+ In review Somebody has to look at the result\\. ",
+      "why": "A row says who made it and since when, under the name of its company; that it is in review is said once by the piece that leads the page."
+    },
+    {
+      "page": "^OrganisationScreen$",
+      "what": "^(كل قسم تحت القسم الذي يتبعه، والمالك فوقها جميعاً\\.|Each stands under the one it belongs to\\. The owner stands over all of them\\.)$",
+      "why": "The page draws it: who is over whom leads as faces under the one they work for, and a department under another is set in beneath it."
+    },
+    {
+      "page": "^OrganisationScreen$",
+      "what": "^(GET /workforce/offices/\\d+/employees\\?.*department=\\d+&page=1, by a press|POST /workforce/offices/\\d+/views\\?.*)$",
+      "why": "The page of a department asks for its employees without a page number where all of them are read at once; which page a view is kept for is whichever the walk stood on when it pressed the mark."
     }
   ],
   "renamed": [
