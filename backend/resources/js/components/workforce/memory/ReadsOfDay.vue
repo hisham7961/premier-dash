@@ -14,10 +14,12 @@ import { useI18n } from '../../../i18n/index.js';
 const props = defineProps({
     /** Lines of `GET knowledge/reads`, the last first. */
     reads: { type: Array, required: true },
+    /** The one the log is narrowed to is named first. */
+    of: { type: Number, default: null },
 });
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.memory.reads.${key}`, values);
-const named = (row) => [...new Map(row.items.filter(({ kind, id }) => kind === 'knowledge' && id !== null).map((one) => [one.id, { ...one, about: one.about ?? t('workforce.memory.list.removed') }])).values()];
+const named = (row) => [...new Map(row.items.filter(({ kind, id }) => kind === 'knowledge' && id !== null).map((one) => [one.id, { ...one, about: one.about ?? t('workforce.memory.list.removed') }])).values()].sort((one, other) => (other.id === props.of) - (one.id === props.of));
 /** What came from a record is no item of the memory, and what stays closed is told by its number alone. */
 const others = (row) => [['records', row.items.filter(({ kind }) => kind !== 'knowledge').length], ['closed', row.items.filter(({ kind, id }) => kind === 'knowledge' && id === null).length]]
     .filter(([, n]) => n > 0).map(([key, n]) => tn(`workforce.memory.reads.${key}`, n, { n: formatNumber(n, { locale: locale.value }) }));
