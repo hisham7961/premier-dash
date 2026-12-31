@@ -240,8 +240,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:ActSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused |
 | ····· | `phone:FormSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused, waiting |
 | r···· | `phone:ActivityScreen` | screen | screens/legal/activity_screen.dart, not reached: no address and no press led to it | empty, waiting |
-| ····· | `phone:legal/ReviewScreen` | screen | screens/legal/advice_screens.dart | empty |
-| ····· | `phone:legal/RequestScreen` | screen | screens/legal/advice_screens.dart |  |
+| r···· | `phone:legal/ReviewScreen` | screen | screens/legal/advice_screens.dart | empty |
+| r···· | `phone:legal/RequestScreen` | screen | screens/legal/advice_screens.dart |  |
 | r···· | `phone:AdviserScreen` | screen | screens/legal/adviser_screen.dart | empty |
 | r···· | `phone:AdvisersScreen` | screen | screens/legal/advisers_screen.dart | empty, waiting |
 | r···· | `phone:legal/AgreementScreen` | screen | screens/legal/agreement_screen.dart | empty |
