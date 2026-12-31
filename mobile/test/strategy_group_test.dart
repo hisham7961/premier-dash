@@ -435,6 +435,29 @@ void main() {
     expect(screen.says('Some figures were missing when it was made.'), isTrue);
   });
 
+  testWidgets('what is not known yet still says what it was', (tester) async {
+    final answer = _answer('group-performance', (answer) {
+      for (final figure in mapOf(rowsOf(answer['data'])[0]['figures']).values) {
+        mapOf(mapOf(figure)['figure'])['metric'] = {
+          'state': 'unavailable',
+          'value': null,
+          'reason': 'not_covered',
+          'detail': 'These days go on after the books.',
+        };
+      }
+    });
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {'$_group/performance': answer},
+    );
+
+    // The first of them is read: what it earned and what it had in hand a year before.
+    expect(screen.says('582,900.000'), isTrue);
+    expect(screen.says('198,120.000'), isTrue);
+    expect(screen.says('688,020.000'), isFalse);
+  });
+
   testWidgets('other days ask again, and days that are not over are a sentence', (tester) async {
     final screen = await _open(
       tester,
