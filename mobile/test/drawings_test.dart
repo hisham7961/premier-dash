@@ -2,6 +2,8 @@
 /// what is not known is not drawn as nothing, and everything drawn can be read as a table.
 library;
 
+import 'dart:math' show max;
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -60,6 +62,22 @@ Future<void> _show(
   await tester.pumpWidget(page(child, language: language, isHeard: isHeard));
   await tester.pump();
 }
+
+/// What the drawing that stands paints.
+List<Invocation> _painted(WidgetTester tester) {
+  final drawn = find.descendant(of: find.byType(Finger), matching: find.byType(CustomPaint)).first;
+  final canvas = TestRecordingCanvas();
+  tester.widget<CustomPaint>(drawn).painter!.paint(canvas, tester.getSize(drawn));
+
+  return [for (final one in canvas.invocations) one.invocation];
+}
+
+/// How many areas are full and fade out, as what was measured is. What was not is hatched.
+int _full(List<Invocation> painted) => [
+  for (final one in painted)
+    if (const {#drawRect, #drawRRect}.contains(one.memberName))
+      if ((one.positionalArguments.last as Paint).shader != null) one,
+].length;
 
 void main() {
   setUpAll(loadTestFonts);
@@ -158,24 +176,26 @@ void main() {
           tester,
           Balance([
             Day('1', d('10.000'), whole: 'January', isEstimate: isEstimate),
-            Day('2', d('20.000'), whole: 'February', isEstimate: isEstimate),
+            Day('2', d('-20.000'), whole: 'February', isEstimate: isEstimate),
           ], says: 'Cash'),
         );
-        final drawn = find
-            .descendant(of: find.byType(Finger), matching: find.byType(CustomPaint))
-            .first;
-        final canvas = TestRecordingCanvas();
-        tester.widget<CustomPaint>(drawn).painter!.paint(canvas, tester.getSize(drawn));
+        final painted = _painted(tester);
 
-        // What was measured is a full area that fades out; what was not is hatched.
-        return [
-          for (final one in canvas.invocations.map((one) => one.invocation))
-            if (one.memberName == #drawRect)
-              if ((one.positionalArguments.last as Paint).shader != null) one,
-        ].length;
+        // The line over an estimate is made of dashes, along a month and where it steps to the next.
+        final longest = [
+          for (final one in painted)
+            if (one.memberName == #drawLine)
+              if (one.positionalArguments case [final Offset from, final Offset to, final Paint ink]
+                  when ink.strokeWidth > 2)
+                (to - from).distance,
+        ].reduce(max);
+        expect(longest, isEstimate ? lessThanOrEqualTo(4.001) : greaterThan(40));
+
+        return _full(painted);
       }
 
-      expect(await filled(isEstimate: false), 1);
+      // One area over nought, and one under it.
+      expect(await filled(isEstimate: false), 2);
       expect(find.text('February'), findsOneWidget);
 
       expect(await filled(isEstimate: true), 0, reason: 'an estimate is filled as if measured');
@@ -186,6 +206,27 @@ void main() {
       expect(find.textContaining(_en('metric.partial')), findsNothing);
     },
   );
+
+  testWidgets('a column that is an estimate is hatched and called one', (tester) async {
+    Future<int> filled({required bool isEstimate}) async {
+      await _show(
+        tester,
+        Columns([
+          Plot('1', d('10.000'), whole: 'January', isEstimate: isEstimate),
+          Plot('2', d('20.000'), whole: 'February', isEstimate: isEstimate),
+        ], says: 'Profit'),
+      );
+
+      return _full(_painted(tester));
+    }
+
+    // The chosen one has the mark of now, so the other one is the one that is full.
+    expect(await filled(isEstimate: false), 1);
+    expect(find.text('February'), findsOneWidget);
+
+    expect(await filled(isEstimate: true), 0, reason: 'an estimate is drawn as if measured');
+    expect(find.text('February · ${_en('metric.estimate')}'), findsOneWidget);
+  });
 
   testWidgets('whoever hears the page has the table at once', (tester) async {
     await _show(tester, Columns(_months(), says: 'Profit', measure: _measure), isHeard: true);
