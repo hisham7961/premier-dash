@@ -37,6 +37,12 @@ Every step of the way back, of stopping it and of the second factor with invente
 - The lines of the parts of the kit that are counted under `shared` (`CompanyChip` and others) are not written here.
 - The lock is drawn only as refused: the pictures have no reader of fingers that waits.
 
-Handed over: RUN 52967061111 (ShellScreen, LockScreen, LoginScreen), still under way when this was written; RUN 52970117544 (the eight pages from the second factor to stopping a recovery). Neither is read yet. In the first, the pages of `Door` start at their top now where the letters are large, and only while somebody writes are they held at the foot.
+Proofs. RUN 52972171945 (`OrdersScreen`) and RUN 52967061111 (`LockScreen`, `LoginScreen`) are worked through; `ShellScreen` came back with no words, for the walk does not take the frame down under its name. RUN 52970117544 (the pages before the app is open) was still under way, but its words will say "gone" for every one of them: `prove.mjs` walks for `guest` only where no page is named. They were taken down here instead, all nine in twenty seconds, and are whole:
 
-RUN 52972171945: `OrdersScreen`, not read yet. The two before it are not read either.
+    DB_DATABASE=pd_mb0 SHOT_TOKENS=…/tokens.json SHOT_DIR=OUT node tools/screens/tour-phone.mjs --serve=8531 --says --pictures --go-on --workers=1 --as=guest --corners=ar-light-phone,ar-dark-phone
+
+(then `OUT/says` into `tmp/design/away/after-design-phone/entrance/says`, and `still.mjs entrance … --phone`). `WayBackScreen` and `StopRecoveryScreen` were not in the walk of the release before, so nothing is held against them.
+
+RUN 52976881062: `SalesScreen`, `CustomersScreen`, `CustomerDetailScreen`, not read yet. What was moved on them on purpose: the views of the customers behind a press at the foot of the black piece; the length of a ranking inside the sheet of its order; the tax behind one row; the four kinds of papers of a customer behind their names; the initials of the rows; the basis of the products of a customer, which is heard only.
+
+The map of the app offers somebody from outside their notices and their settings and nothing else (`legal_outsider_test.dart` reads everything that can be pressed in it); a bar with one place is not repeated in it.
