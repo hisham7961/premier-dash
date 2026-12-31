@@ -938,6 +938,16 @@
       "page": "^ResultScreen$",
       "what": "^العملة: (KWD|غير معروف)$",
       "why": "A column that only repeats the currency of the amount beside it is left to the amount, which is written with its currency."
+    },
+    {
+      "page": "^DayScreen$",
+      "what": "^(The day after it|اليوم الذي يليه|What was set for the day after is not kept\\..*|ما كان محدداً لليوم التالي لا يُحفظ\\..*)$",
+      "why": "Of a day that is over this is one line at the foot of the page now, The day after it: what was set for the day after is not kept, with the way to the schedules named in it; what was finished or failed that day stands under the lead in its place."
+    },
+    {
+      "page": "^MineScreen$",
+      "what": "^\"[^\"]*\\d+ (ديسمبر|Dec) 2026[،,] \\d\\d:\\d\\d[^\"]*\" is \"",
+      "why": "Since when a piece waits stands with its age in days beside the date, for 3 days (28 Dec, 09:01), so the year of a day near enough not to be taken for another is not written; an older one keeps it."
     }
   ],
   "renamed": [
