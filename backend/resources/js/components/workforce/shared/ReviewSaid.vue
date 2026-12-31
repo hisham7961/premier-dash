@@ -51,7 +51,7 @@ const aside = computed(() => (props.review.set_aside === null ? null : word('set
   <article class="said">
     <p v-if="!rest" class="said__head"><StateMark :told="told" /><StateMark v-if="review.severity && review.severity.code !== 'note'" :told="markOf('severity', review.severity)" /></p>
     <div v-if="!rest || review.answers_to" class="said__who">
-      <div v-if="!rest"><span class="said__label">{{ word(isGiven ? 'lookedBy' : 'waitsFor') }}</span><WhoLine :who="review.reviewer" :size="32" /></div>
+      <div v-if="!rest"><span class="said__label">{{ word(isGiven ? 'lookedBy' : review.state.code === 'waiting' ? 'waitsFor' : 'wasWith') }}</span><WhoLine :who="review.reviewer" :size="32" /></div>
       <div v-if="review.answers_to"><span class="said__label">{{ word('answersTo') }}</span><WhoLine :who="review.answers_to" :size="32" /></div>
     </div>
     <SaidLines v-if="remarks.length > 0" :said="remarks" />

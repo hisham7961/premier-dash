@@ -62,7 +62,7 @@ const setAside = () => dialog.ask(read.asked({
   <WorkforcePage :title="review?.order.title ?? t('workforce.quality.pages.review')" :subtitle="review ? saidIn(review.kind, locale) : null">
     <RecordState :resource="asked" :title="word('notThere')" :body="word('notThereBody')">
       <div v-if="review" class="parts">
-        <Gripping form="step" stacked :rows="[224, 200]" :class="{ given: review.verdict }">
+        <Gripping form="step" stacked :beside-first="Boolean(review.verdict)" :rows="[224, 200]" :class="{ given: review.verdict }">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="isolateFigures(word('result', { n: formatNumber(review.result.number, { locale }) }))" :grips="grips">
               <ResultOpens :result="result" :leading="leading" :lines="linesOf(result, figures.known)" :drawn="drawnOf(result, leading)" />
