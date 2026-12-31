@@ -438,6 +438,29 @@ void main() {
       expect(find.text('${answer.rows.first[answer.columns.first.id]}'), findsWidgets);
     });
 
+    testWidgets('a record report says what the words of its rows are, once over them', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        ReportsScreen(auth: auth, filters: filters, opening: 'receivables_ageing'),
+      );
+
+      final answer = ReportAnswer.from(_fixture('report-receivables-ageing'));
+      final columns = HandsetColumns.of(answer.columns);
+      final words = [
+        for (final one in columns.shown)
+          if (one.type == 'text' || one.type == 'dimension') one.name(false),
+      ];
+      expect(words, isNotEmpty);
+      final over = find.byWidgetPredicate(
+        (one) =>
+            one is Text &&
+            [columns.lead!.name(false), ...words].every((name) => '${one.data}'.contains(name)),
+      );
+      expect(over, findsOneWidget);
+    });
+
     testWidgets('a record report shows the money it is about, not only its dates', (tester) async {
       // This is the assertion the test above does not make. It checks the lead column, which
       // is a document number, so it passed in full while the phone drew customer, date, due

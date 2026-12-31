@@ -63,7 +63,7 @@ const lines = computed(() => props.items.map((one) => {
 .days__key { display: inline-flex; align-items: center; gap: var(--space-2); }
 .days__key i { inline-size: 2px; block-size: 12px; background: var(--text); }
 @container (min-width: 38rem) {
-    .days li { grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr); }
-    .days__feet { margin-inline: calc(37.5% + var(--space-2)) calc(25% + var(--space-2)); }
+    .days li { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2fr); }
+    .days__feet { margin-inline: calc((100% - 2 * var(--space-4)) * 4 / 9 + var(--space-4)) calc((100% - 2 * var(--space-4)) * 2 / 9 + var(--space-4)); }
 }
 </style>

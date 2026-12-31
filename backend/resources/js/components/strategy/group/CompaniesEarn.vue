@@ -30,7 +30,7 @@ const shared = computed(() => (companies.value.length > 1 && companies.value.eve
 </script>
 
 <template>
-  <div class="earn" :class="{ 'is-shared': shared }">
+  <div class="earn" :class="{ 'is-shared': shared }" :style="shared ? { '--lines': companies.length } : null">
     <article v-for="one in companies" :key="one.id">
       <header><h3><OpenableName :to="pageOf('/strategy/knowledge', one.id)"><bdi>{{ one.name }}</bdi></OpenableName></h3><p v-if="one.note">{{ one.note }}</p></header>
       <p v-if="one.books.length === 0 && !shared" class="earn__why"><i aria-hidden="true" />{{ isolateFigures(one.why ?? t('strategy.parts.notKnown')) }}</p>
@@ -72,6 +72,11 @@ const shared = computed(() => (companies.value.length > 1 && companies.value.eve
 .earn.is-shared { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), max-content)); justify-content: start; align-content: start; gap: var(--space-4) var(--space-6); }
 .earn__shared { grid-column: 1 / -1; display: grid; justify-items: start; gap: var(--space-2); font-size: var(--type-2); color: var(--text-3); }
 .earn__shared strong { max-inline-size: 40ch; margin-block-end: var(--space-2); font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); color: var(--text); text-wrap: balance; }
+@media (min-width: 1080px) {
+    .earn.is-shared { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); justify-content: stretch; align-content: center; }
+    .earn.is-shared article { grid-column: 1; align-content: start; }
+    .earn__shared { grid-area: 1 / 2 / span var(--lines); align-self: center; }
+}
 .earn__key { display: flex; gap: var(--space-4); font-size: var(--type-1); color: var(--text-3); }
 .earn__key span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .earn__key i { inline-size: 12px; block-size: 12px; border-radius: var(--corner-mark); background: var(--violet-hue); }

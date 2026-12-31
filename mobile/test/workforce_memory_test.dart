@@ -325,12 +325,32 @@ void main() {
       expect(sent(screen, 'POST'), {'kind': 'priority', 'text': 'Cash first.', 'office_id': null});
     });
 
+    testWidgets('what nothing was said about yet begins the form with it', (tester) async {
+      final screen = await preferences(
+        tester,
+        answers: {'POST /workforce/mine/preferences': _done},
+      );
+      final open = find.byWidgetPredicate(
+        (one) => one.key is ValueKey && '${(one.key! as ValueKey).value}'.startsWith('say:'),
+      );
+      final kind = '${(tester.widget(open.last).key! as ValueKey).value}'.substring(4);
+      await tester.ensureVisible(open.last);
+      await tester.tap(open.last);
+      await screen.settle();
+      await screen.enter('What you wish', 'Cash first.');
+      await screen.tap('Save');
+      expect(
+        screen.asked.where((one) => one.method == 'POST').single.body,
+        containsPair('kind', kind),
+      );
+    });
+
     testWidgets('is taken back', (tester) async {
       final screen = await preferences(
         tester,
         answers: {'DELETE /workforce/mine/preferences/1': _done},
       );
-      await screen.actOnRow('Take back');
+      await screen.tap('Take back', first: true);
       await screen.tap('Take back');
       expect(screen.asked.where((one) => one.method == 'DELETE'), hasLength(1));
     });

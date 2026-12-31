@@ -101,7 +101,7 @@ const { opening } = acts.dialog;
           <UiButton v-if="filters.state" size="sm" @click="set({ state: null })">{{ word('showAll') }}</UiButton>
           <UiButton v-else-if="may('add')" size="sm" @click="acts.add()">{{ word('add') }}</UiButton>
         </template>
-        <Gripping v-if="isWhole" class="first" form="step" stacked :wide="8" :rows="[220, 220]">
+        <Gripping v-if="isWhole" form="step" stacked :wide="8" :rows="[220, 220]">
           <template #lead="{ grips }"><HoursOfDay :schedules="rows" :next-is-told="beside === 'next'" :meta="meta" :lit="lit" :grips="grips" @quiet="acts.keepQuiet(meta.quiet_hours)" /></template>
           <template v-if="beside" #beside="{ grips }">
             <MissedTimes v-if="beside === 'missed'" :missed="missed" :grips="grips" />
@@ -110,7 +110,7 @@ const { opening } = acts.dialog;
           </template>
           <ToTurnOn v-if="missed.length > 0 && proposed.length > 0" low :proposed="proposed" :opening="opening" @act="acts.act" />
         </Gripping>
-        <FilterBar v-if="isPhone && !filters.state" class="narrow narrow--under"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
+        <FilterBar v-if="isPhone && !filters.state" class="narrow"><UiField :label="word('state')" for-id="schedules-state"><UiSelect id="schedules-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event || null })" /></UiField></FilterBar>
         <div class="groups" :class="{ 'groups--two': groups.length > 1 }">
           <Tile v-for="{ every, some, key, last, isAll } in groups" :key="every" :wide="12" :title="t(`workforce.ops.form.rhythm.${every}`)">
             <LineRows><ScheduleRow v-for="one in some" :key="one.id" :schedule="one" grouped offers :last-is-usual="key !== null && lastOf(one) === key" :told-why="usualWhy" :told-times="toldTimes" :opening="opening" @act="(what) => acts.act(what, one)" @mouseenter="lit = one.id" @mouseleave="lit = null" /></LineRows>
@@ -129,11 +129,9 @@ const { opening } = acts.dialog;
 <style scoped>
 .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .narrow__bar { flex: 1 1 320px; min-inline-size: 0; }
-.narrow--under { margin-block-end: var(--space-3); }
-.first { margin-block-end: var(--space-3); }
 .groups { display: grid; gap: var(--space-3); align-items: start; }
 .usual { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.note { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 @media (min-width: 1360px) {
     .groups--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* What comes most often stands on one side, everything rarer under each other on the other. */
