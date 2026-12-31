@@ -140,7 +140,7 @@ class RunRows extends StatelessWidget {
               name: words.said(run['kind']) ?? '',
               state: stateNews(context, 'run', run['state'], usual: 'finished'),
               about: [
-                words.line([words.day(run['asked_on']), askedByWhom(words, run['asked_by'])]),
+                words.line([words.dayInRow(run['asked_on']), askedByWhom(words, run['asked_by'])]),
                 ?stepsOf(words, run),
                 ?words.said(run['reason']),
                 if (run['is_exploratory'] == true) words('exploratory'),
