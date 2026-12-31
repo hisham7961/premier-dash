@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'more.dart';
+import 'page/bento.dart' show Sides;
 import 'signs.dart';
 import 'tile.dart';
 
@@ -138,27 +139,41 @@ class ScopeLine extends StatelessWidget {
       children: [
         if (picks.isNotEmpty)
           LayoutBuilder(
-            builder: (context, room) => MoreAside(
-              child: SingleChildScrollView(
-                // Another choice brings the line back to its beginning.
-                key: ValueKey(picks.where(isSet).length),
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    for (final pick in line)
-                      // A long name goes on two lines, and leaves the next choice in sight.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
+            // Where a page has two columns there is height for a second line, and a column's edge is no edge of
+            // the window: all of them stand in sight.
+            builder: (context, room) => MediaQuery.sizeOf(context).width >= Sides.window
+                ? Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final pick in line)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: room.maxWidth),
+                          child: pick,
                         ),
-                        child: pick,
+                    ],
+                  )
+                : MoreAside(
+                    child: SingleChildScrollView(
+                      // Another choice brings the line back to its beginning.
+                      key: ValueKey(picks.where(isSet).length),
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      child: Row(
+                        spacing: 6,
+                        children: [
+                          for (final pick in line)
+                            // A long name goes on two lines, and leaves the next choice in sight.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
+                              ),
+                              child: pick,
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
-            ),
+                    ),
+                  ),
           ),
         for (final note in notes)
           Padding(

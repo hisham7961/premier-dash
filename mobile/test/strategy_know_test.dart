@@ -162,7 +162,7 @@ void main() {
       expect(screen.lines, contains('9 statements to confirm'));
       expect(screen.lines, contains('1 matter where sources disagree'));
       expect(screen.says('0 brands to confirm'), isFalse);
-      expect(screen.lines, contains('Open a second shop in Salmiya'));
+      expect(screen.says('Open a second shop in Salmiya'), isTrue);
       expect(screen.lines, contains('Nothing is written yet.'));
     });
 
@@ -185,6 +185,7 @@ void main() {
 
     testWidgets('shows what a statement rests on', (tester) async {
       final screen = await _open(tester, 'strategy.knowledge');
+      await screen.tap('Retail');
       await screen.tap('What it rests on');
 
       final asked = screen.asked.last;

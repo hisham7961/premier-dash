@@ -33,6 +33,9 @@ String _from(KnowDesk desk, Json fact, Object? day) => desk.words.together([
   if (day is String) Formats(desk.strings.locale.languageCode).date(day),
 ]);
 
+/// A sentence taken into a line: it begins small there, and the line goes on without its full stop.
+String _amid(String? sentence) => amidLine(sentence).replaceFirst(RegExp(r'\.$'), '');
+
 /// The statements, those that wait first.
 class FactList extends StatefulWidget {
   const FactList({super.key, required this.desk, this.start = const {}});
@@ -62,19 +65,76 @@ class _FactListState extends State<FactList> {
 
   /// What it is about, by whose word, how it was found and when.
   String _about(Json one) {
+    final said = widget.desk.words.of(one);
+
+    return widget.desk.words.together([said.title, ...said.notes, _restsOn(one)]);
+  }
+
+  /// By whose word it stands, how it was found and when, as it goes on in a line.
+  String _restsOn(Json one) {
     final (strings, words) = (widget.desk.strings, widget.desk.words);
-    final said = words.of(one);
 
     return words.together([
-      said.title,
-      ...said.notes,
       amidLine(
         words.nameOf('standings', one['is_disputed'] == true ? 'conflicting' : one['standing']),
       ),
-      amidLine(sentenceOf(strings, one['found_as'])),
+      _amid(sentenceOf(strings, one['found_as'])),
       if (one['last_found_on'] case final String day)
         amidLine(strings('strategy.know.says.foundOn', {'day': formatsOf(context).dayInList(day)})),
     ]);
+  }
+
+  /// The statements by the part of the profile they belong to. What most of a part rests on stands once under
+  /// its name, and a row says it only where it rests on something else.
+  Widget _byPart(List<Json> rows, Widget Function(Json row, Widget tile) ticked) {
+    final words = widget.desk.words;
+    final parts = <String, List<Json>>{};
+    for (final one in rows) {
+      parts.putIfAbsent('${one['section']}', () => []).add(one);
+    }
+
+    return PartsBelow(spacing: Space.two, [
+      for (final MapEntry(key: part, value: all) in parts.entries)
+        if (words.nameOf('sections', part) case final name)
+          if (usualOf([for (final one in all) _restsOn(one)]) case final usual)
+            RowPanel(
+              title: name,
+              about: usual == null ? null : atStart(usual),
+              children: [for (final one in all) ticked(one, _row(one, under: name, usual: usual))],
+            ),
+    ]);
+  }
+
+  Widget _row(Json one, {String? under, String? usual}) {
+    final desk = widget.desk;
+    final words = desk.words;
+    final said = words.of(one);
+    final restsOn = _restsOn(one);
+    final about = words.together([
+      if (said.title != under) said.title,
+      ...said.notes,
+      if (restsOn != usual) restsOn,
+    ]);
+
+    return EntryRow(
+      lead: Stone(
+        one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
+        isSettled: one['state'] == 'confirmed',
+      ),
+      name: said.text ?? desk.strings('strategy.parts.notKnown'),
+      state: one['state'] == 'proposed'
+          ? null
+          : NewsMark(
+              words.nameOf('fact_states', one['state']) ?? '',
+              news: one['state'] == 'confirmed' ? News.good : News.calm,
+            ),
+      about: about.isEmpty ? null : atStart(about),
+      goesOn: true,
+      onTap: () => desk.open(
+        context,
+        FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])),
+      ),
+    );
   }
 
   @override
@@ -143,37 +203,10 @@ class _FactListState extends State<FactList> {
         ),
         head: (rows, filters) =>
             filters['state'] == 'conflicts' ? const SizedBox.shrink() : head(rows),
-        together: (rows, filters) =>
-            filters['state'] == 'conflicts' ? ConflictPairs(rows, desk: desk) : null,
-        row: (one) {
-          final said = words.of(one);
-
-          return ticked(
-            one,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.four),
-              child: EntryRow(
-                lead: Stone(
-                  one['is_disputed'] == true ? Word.open : wordOf(one['standing']),
-                  isSettled: one['state'] == 'confirmed',
-                ),
-                name: said.text ?? strings('strategy.parts.notKnown'),
-                state: one['state'] == 'proposed'
-                    ? null
-                    : NewsMark(
-                        words.nameOf('fact_states', one['state']) ?? '',
-                        news: one['state'] == 'confirmed' ? News.good : News.calm,
-                      ),
-                about: _about(one),
-                goesOn: true,
-                onTap: () => desk.open(
-                  context,
-                  FactScreen(auth: desk.auth, filters: desk.filters, id: idOf(one['id'])),
-                ),
-              ),
-            ),
-          );
-        },
+        together: (rows, filters) => filters['state'] == 'conflicts'
+            ? ConflictPairs(rows, desk: desk)
+            : _byPart(rows, ticked),
+        row: (one) => ticked(one, _row(one)),
       ),
     );
   }
@@ -235,7 +268,7 @@ class ConflictPairs extends StatelessWidget {
           words.nameOf('standings', side['standing']),
           ...said.notes,
           amidLine(_from(desk, side, side['last_found_on'])),
-          amidLine(sentenceOf(strings, side['found_as'])),
+          _amid(sentenceOf(strings, side['found_as'])),
         ]),
       ),
       Wrap(
