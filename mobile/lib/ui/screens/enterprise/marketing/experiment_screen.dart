@@ -182,7 +182,7 @@ class _Experiment extends StatelessWidget {
           if (isDrawn)
             InHue(
               (hues) => hues.teal,
-              child: Bars(measure: const Measure(decimals: 2), [
+              child: Bars([
                 for (final group in groups)
                   Bar(
                     isolated('${group['name']}'),

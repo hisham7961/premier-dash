@@ -251,7 +251,6 @@ class NextOfTrial extends StatelessWidget {
 Widget differenceOf(BuildContext context, Json one, {FigureSize size = FigureSize.head}) => Digits(
   Decimal.tryParse('${mapOf(one['measured'])['difference']}'),
   style: size.style(context),
-  decimals: 2,
   signed: true,
 );
 
