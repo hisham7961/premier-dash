@@ -188,7 +188,7 @@ class _CameInLead extends StatelessWidget {
     final (from, to) = filters.window();
     final grain = filters.grain;
 
-    Widget lead(AnalysisResult? found, {bool isComing = false}) {
+    Widget lead(AnalysisResult? found, {bool isComing = false, Widget? missed}) {
       final plots = courseOf(strings, found, 'collections', grain: grain);
 
       return LeadTile(
@@ -203,6 +203,7 @@ class _CameInLead extends StatelessWidget {
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
         says: strings('kpi.collections'),
+        foot: missed,
       );
     }
 
@@ -215,6 +216,7 @@ class _CameInLead extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => lead(null),
+      failed: (context, missed) => lead(null, missed: missed),
       builder: (context, found) => lead(found, isComing: found == null),
     );
   }
@@ -348,22 +350,30 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
               switch (strings.or('deliveries.kinds.${delivery.kind}', delivery.kind)) {
                 final kind => delivery.partner == null ? kind : amidLine(kind),
               },
-            delivery.completedAt != null
-                ? amidLine(
-                    strings('deliveries.completedOn', {
-                      'date': isolated(formats.dayInList(delivery.completedAt)),
-                    }),
-                  )
-                // A cancelled movement is not due on any date. Saying it is promises the reader something that
-                // is not going to happen.
-                : amidLine(
-                    strings(
-                      delivery.state == 'cancel'
-                          ? 'deliveries.wasScheduledFor'
-                          : 'deliveries.scheduledFor',
-                      {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+            // What is not done yet says whether it is ready to go. Where a mark on the row says it, or it is over,
+            // the line does not say it again.
+            if (delivery.completedAt == null &&
+                delivery.state != 'cancel' &&
+                (delivery.isLate || deliveryNews(delivery.state) == News.calm))
+              amidLine(strings.or('deliveries.states.${delivery.state}', delivery.state)),
+            // How many days late it is stands beside its name, and is counted from the day it was due.
+            if (!delivery.isLate || delivery.daysLate == null)
+              delivery.completedAt != null
+                  ? amidLine(
+                      strings('deliveries.completedOn', {
+                        'date': isolated(formats.dayInList(delivery.completedAt)),
+                      }),
+                    )
+                  // A cancelled movement is not due on any date. Saying it is promises the reader something that
+                  // is not going to happen.
+                  : amidLine(
+                      strings(
+                        delivery.state == 'cancel'
+                            ? 'deliveries.wasScheduledFor'
+                            : 'deliveries.scheduledFor',
+                        {'date': isolated(formats.dayInList(delivery.scheduledAt))},
+                      ),
                     ),
-                  ),
           ]),
           state: delivery.isLate
               ? NewsMark(
@@ -444,6 +454,7 @@ class _Moving extends StatelessWidget {
     beside: beside,
     load: _read,
     refused: (context) => _lead(context, null, grip, isRefused: true),
+    failed: (context, missed) => _lead(context, null, grip, isRefused: true, missed: missed),
     builder: (context, found) {
       final oldest = found?.oldest;
       if (found != null && oldest == null) return _lead(context, found, grip);
@@ -467,7 +478,13 @@ class _Moving extends StatelessWidget {
   );
 
   /// The late ones where there are any, all of them otherwise: over a band for each kind.
-  Widget _lead(BuildContext context, _Movements? found, Cuts? grip, {bool isRefused = false}) {
+  Widget _lead(
+    BuildContext context,
+    _Movements? found,
+    Cuts? grip, {
+    bool isRefused = false,
+    Widget? missed,
+  }) {
     final strings = Strings.of(context);
     final late = found?.late ?? 0;
     final isLate = late > 0;
@@ -502,7 +519,7 @@ class _Moving extends StatelessWidget {
             AboveGrip(
               grip,
               child: !isLate
-                  ? null
+                  ? missed
                   : DrawingKey([
                       (strings('deliveries.lateNow'), context.hues.coral.hue),
                       (strings('deliveries.inTime'), context.hues.teal.hue),
@@ -593,6 +610,7 @@ class _KindBands extends StatelessWidget {
                     '${strings.isArabic ? '، ' : ', '}'
                     '${strings('deliveries.lateOf', {'n': formats.count(behind)})}',
                 excludeSemantics: true,
+                onTap: () => onKind(kind),
                 child: InkWell(
                   onTap: () => onKind(kind),
                   borderRadius: BorderRadius.circular(Corner.inner),
@@ -1173,10 +1191,7 @@ class _StockScreenState extends State<StockScreen> {
             ),
           if (isUnread) ...[
             const SizedBox(height: Space.two),
-            Builder(
-              builder: (context) => Text(strings('state.error'), style: context.type.bodyMedium),
-            ),
-            Again(strings('app.retry'), onPressed: _readHeadAgain),
+            Missed(says: strings('state.error'), onAgain: _readHeadAgain),
           ],
           _whatIsCounted(context, own),
         ],
@@ -1429,6 +1444,9 @@ class _StockScreenState extends State<StockScreen> {
       itemBuilder: (context, row) {
         final reserved = Decimal.tryParse(row.reserved);
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+        // Where this reader may see what the stock is worth, a row whose worth is not known says so; where they may
+        // not, it is said once over the rows.
+        final isUnvalued = row.value == null && _counted?['valuation_visible'] != false;
 
         return EntryRow(
           name: row.product,
@@ -1439,7 +1457,7 @@ class _StockScreenState extends State<StockScreen> {
             if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
           ]),
           figureText: ItemPlaces.quantity(formats, row.quantity),
-          beneath: row.value == null && (reserved?.isZero ?? true)
+          beneath: row.value == null && !isUnvalued && (reserved?.isZero ?? true)
               ? null
               : Wrap(
                   alignment: WrapAlignment.spaceBetween,
@@ -1460,7 +1478,9 @@ class _StockScreenState extends State<StockScreen> {
                         currency: row.valueCurrency,
                         decimals: moneyDecimals([row.valueCurrencyDecimals]),
                         style: quiet,
-                      ),
+                      )
+                    else if (isUnvalued)
+                      Text(strings('stock.valueHidden'), style: quiet),
                   ],
                 ),
         );
@@ -1630,6 +1650,7 @@ class _Shelves extends StatelessWidget {
                   if (one.held case final held?) formats.count(held),
                 ].join(strings.isArabic ? '، ' : ', '),
                 excludeSemantics: true,
+                onTap: () => onChoose(one.id),
                 child: RowTouch(
                   padding: const EdgeInsets.symmetric(vertical: Space.two),
                   onTap: () => onChoose(one.id),

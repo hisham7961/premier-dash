@@ -8,8 +8,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -60,66 +59,53 @@ class _Rate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
+    final small = context.type.bodySmall;
 
     final title = strings.isArabic ? rate['title_ar'] ?? rate['title'] : rate['title'];
     final dates = Formats(strings.locale.languageCode)
         .range(rate['from'] as String?, rate['to'] as String?);
     final applies = rate['applies'] as String?;
+    // With large letters the rate stands over its name, which then has the whole line.
+    final isStacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final figure = Text(percentOf(rate['rate']), style: FigureSize.head.style(context));
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        Text(
+          isolated('${title ?? rate['rule_key'] ?? rate['key'] ?? ''}'),
+          style: context.type.titleSmall,
+        ),
+        if (rate['charged_on'] case final Map<dynamic, dynamic> part)
+          ProseText(
+            strings('legal.tax.chargedOnPart', {'part': '${part[strings.isArabic ? 'ar' : 'en']}'}),
+            style: small,
+          ),
+        if (dates != null) Text(dates, style: small),
+        if (rate['pack_version'] != null)
+          Text(
+            strings('legal.tax.fromPack', {'version': isolated('${rate['pack_version']}')}),
+            style: small,
+          ),
+        if (applies == 'unknown')
+          NewsMark(strings('legal.tax.appliesTo.unknown'), news: News.watch)
+        else if (applies != null)
+          Text(strings('legal.tax.appliesTo.$applies'), style: small),
+      ],
+    );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 3,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Text(
-                  isolated('${title ?? rate['rule_key'] ?? rate['key'] ?? ''}'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.text,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Text(
-                percentOf(rate['rate']),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          if (rate['charged_on'] case final Map<dynamic, dynamic> part)
-            ProseText(
-              strings('legal.tax.chargedOnPart', {
-                'part': '${part[strings.isArabic ? 'ar' : 'en']}',
-              }),
-              style: small,
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
+      child: isStacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [figure, words])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.three,
+              children: [
+                ConstrainedBox(constraints: const BoxConstraints(minWidth: 72), child: figure),
+                Expanded(child: words),
+              ],
             ),
-          if (dates != null) Text(dates, style: small),
-          if (rate['pack_version'] != null)
-            Text(
-              strings('legal.tax.fromPack', {'version': isolated('${rate['pack_version']}')}),
-              style: small,
-            ),
-          if (applies != null)
-            Text(
-              strings('legal.tax.appliesTo.$applies'),
-              style: small?.copyWith(
-                color: applies == 'unknown' ? colors.warning : colors.muted,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -58,6 +58,8 @@ WAIT=90 bash $T/sync.sh; [ $? != 3 ] || exit 3
 cd "$W"
 # What others have joined is taken in and looked at before anybody is held up; only the joining itself goes one at a time.
 take_in || exit 3
+# A merge that keeps one side whole takes back everybody's work, and nothing else would say so.
+python3 docs/design/handoff/set/setback.py claude/premier-design-system..HEAD || { echo "Not joined: this merge let others' work go. How it is put right stands at the head of docs/design/handoff/set/setback.py; run this again then."; exit 3; }
 # What the pipeline asks of every joining and one machine answers in seconds: evidence, names of tests, words of codes.
 side=$(mktemp -d); trap 'ended=$?; rm -rf "$side"; echo "PROOF.SH HAS ENDED ($ended)"' EXIT
 (python3 tools/v4/record.py --all 2>&1 | grep -v 'nothing wrong' > "$side/1") &

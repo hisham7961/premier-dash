@@ -183,6 +183,7 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
               button: true,
               label: _t(strings, 'show', {'name': isolated(who.name(strings))}),
               excludeSemantics: true,
+              onTap: () => _goTo(one['id']),
               child: InkWell(
                 onTap: () => _goTo(one['id']),
                 borderRadius: BorderRadius.circular(Corner.pill),
@@ -259,6 +260,7 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
       expanded: _isBeside,
       label: words,
       excludeSemantics: true,
+      onTap: () => setState(() => _isBeside = !_isBeside),
       child: InkWell(
         onTap: () => setState(() => _isBeside = !_isBeside),
         borderRadius: BorderRadius.circular(Corner.small),
@@ -320,6 +322,7 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
       expanded: false,
       label: strings('legal.compliance.showAll', {'n': all}),
       excludeSemantics: true,
+      onTap: () => setState(() => _isWhole = true),
       child: InkWell(
         onTap: () => setState(() => _isWhole = true),
         borderRadius: BorderRadius.circular(Corner.small),
@@ -348,6 +351,7 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
         strings.plural('workforce.people.organisation.team', below),
       ].join(strings.isArabic ? '، ' : ', '),
       excludeSemantics: true,
+      onTap: () => _goTo(one['id']),
       child: Stack(
         children: [
           Portrait(one, press: () => _goTo(one['id']), lines: 2),

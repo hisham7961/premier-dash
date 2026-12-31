@@ -214,11 +214,10 @@ class _Body extends StatelessWidget {
   String _on(Formats formats, String bucket) =>
       formats.bucket(bucket.replaceAll(' ', 'T'), forecast.grain);
 
-  /// The figure, how far it is carried and in what steps, and the way it is done: one line, each behind its own sheet.
+  /// The figure, how far it is carried and in what steps: one line, each behind its own sheet.
   Widget _scope(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final chosen = forecast.methods.where((one) => one.id == method).firstOrNull;
 
     return ScopeLine([
       ScopePick(
@@ -270,32 +269,42 @@ class _Body extends StatelessWidget {
           if (one != null && one != grain) onGrain(one);
         },
       ),
-      ScopePick(
-        label: strings('outlook.method'),
-        value: chosen?.name(arabic) ?? strings('outlook.automatic'),
-        onTap: () async {
-          final one = await showChoiceSheet<String>(
-            context,
-            title: strings('outlook.method'),
-            value: method,
-            choices: [
-              ('', strings('outlook.automatic'), null),
-              for (final option in forecast.methods)
-                (
-                  option.id,
-                  option.name(arabic),
-                  // A method the history is too short for is still offered, with what it would need: that tells the reader
-                  // what to widen the days to.
-                  forecast.observations < option.minimumObservations
-                      ? strings.plural('outlook.needs', option.minimumObservations)
-                      : null,
-                ),
-            ],
-          );
-          if (one != null && one != method) onMethod(one);
-        },
-      ),
+      // Where nothing could be carried forward the way is what may be changed, and no piece below asks for it.
+      if (!forecast.projection.available) _way(context),
     ]);
+  }
+
+  /// The way it is done, beside how far it missed: another one is another error. Left alone, it is the one that missed least.
+  Widget _way(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final chosen = forecast.methods.where((one) => one.id == method).firstOrNull;
+
+    return ScopePick(
+      label: strings('outlook.method'),
+      value: chosen?.name(arabic) ?? strings('outlook.automatic'),
+      onTap: () async {
+        final one = await showChoiceSheet<String>(
+          context,
+          title: strings('outlook.method'),
+          value: method,
+          choices: [
+            ('', strings('outlook.automatic'), null),
+            for (final option in forecast.methods)
+              (
+                option.id,
+                option.name(arabic),
+                // A method the history is too short for is still offered, with what it would need: that tells the reader
+                // what to widen the days to.
+                forecast.observations < option.minimumObservations
+                    ? strings.plural('outlook.needs', option.minimumObservations)
+                    : null,
+              ),
+          ],
+        );
+        if (one != null && one != method) onMethod(one);
+      },
+    );
   }
 
   /// What is to be known of the line itself, in the order it narrows: what was not measured, what has not ended, what
@@ -401,6 +410,8 @@ class _Body extends StatelessWidget {
               const SizedBox(height: Space.two),
               Text(why, style: context.type.bodySmall),
             ],
+            const SizedBox(height: Space.three),
+            Align(alignment: AlignmentDirectional.centerStart, child: _way(context)),
             // The sentence the whole page exists to keep honest.
             if (projection.caveatText(arabic) case final String caveat) ...[
               const SizedBox(height: Space.three),

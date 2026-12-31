@@ -140,6 +140,13 @@ class WaitingRequest extends StatelessWidget {
   }
 }
 
+/// A quantity has places after the point only where it has a part of one, on the page and in its sheets.
+String quantityOf(Object figure, String? unit) {
+  final raw = '$figure';
+  final said = raw.contains('.') ? raw.replaceFirst(RegExp(r'\.?0+$'), '') : raw;
+  return isolated([said, if (unit != null && unit.isNotEmpty) unit].join(' '));
+}
+
 /// What is decided about buying one product, and what waits to be.
 ///
 /// A decision holds for the quantity it was taken for. Where the suggestion has moved since, the page
@@ -231,8 +238,7 @@ class BuyingDecision extends StatelessWidget {
     final (stands, waiting, acts) = (_stands, row.waiting, _acts);
     if (stands == null && waiting == null && acts.isEmpty) return const SizedBox.shrink();
 
-    String quantity(Object figure) =>
-        isolated(['$figure', if (row.unit case final unit? when unit.isNotEmpty) unit].join(' '));
+    String quantity(Object figure) => quantityOf(figure, row.unit);
     // The words with the quantity in them, or those for one that nobody could work out.
     String withQuantity(String key, Object? figure) => figure == null
         ? strings('reorder.${key}Plain')

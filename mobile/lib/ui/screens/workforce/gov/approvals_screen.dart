@@ -97,8 +97,8 @@ class OfficeApprovalsScreen extends StatelessWidget {
               children: [
                 // The server counts those that wait for the reader among them.
                 about.line(isCounted: false),
-                QuietLine(t('othersNote')),
                 RowPanel(
+                  foot: QuietLine(t('othersNote')),
                   children: [
                     if (status != null || asker != null)
                       Padding(

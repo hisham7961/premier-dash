@@ -17,6 +17,8 @@ const Map<String, String> workPhoneEn = {
   'workforce.phone.work.give.everybody': 'Everybody, by name',
 
   // Closing asks once, and says what follows.
+  'workforce.phone.work.around.needs_children': 'It waits for these parts of it',
+  'workforce.phone.work.around.parent_holds_up': 'Part of this work, which waits for it',
   'workforce.phone.work.closeTitle': 'Close this work?',
   'workforce.phone.work.closeBody':
       'Nothing more is expected of it. What was done and its results stay.',
@@ -60,6 +62,8 @@ const Map<String, String> workPhoneAr = {
   'workforce.phone.work.give.everybody': 'الجميع بالأسماء',
 
   // Closing asks once, and says what follows.
+  'workforce.phone.work.around.needs_children': 'ينتظر هذه الأجزاء منه',
+  'workforce.phone.work.around.parent_holds_up': 'جزء من هذا العمل الذي ينتظره',
   'workforce.phone.work.closeTitle': 'هل تريد إغلاق هذا العمل؟',
   'workforce.phone.work.closeBody': 'لا يُنتظر منه شيء بعد ذلك. ويبقى ما تم فيه وتبقى نتائجه.',
   'workforce.phone.work.finishBody':

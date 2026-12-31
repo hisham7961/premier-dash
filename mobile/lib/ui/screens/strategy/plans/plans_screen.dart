@@ -66,6 +66,7 @@ class _PlansScreenState extends State<PlansScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.plans',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -76,72 +77,78 @@ class _PlansScreenState extends State<PlansScreen> {
       _company = company;
 
       return [
-        if (_beside.length > 1)
-          AsyncSection<Json>(
-            key: ValueKey(_beside.join(',')),
-            shape: const LeadShape(),
-            load: () => desk.repository.compared(_beside),
-            builder: (context, compared) => PlansCompared(
-              compared,
-              desk: desk,
-              onClose: () => setState(() => _beside = const []),
-            ),
-          )
-        else
-          // What leads is the whole company's, however the list under it is narrowed.
-          AsyncSection<Json>(
-            shape: const LeadShape(),
-            load: () async {
-              final answer = await _firstPage.of(company, desk.repository.plans, const {}, 1);
-              final hasNone =
-                  rowsOf(answer['data']).isEmpty && mapOf(answer['meta'])['withheld'] != true;
-              if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+        // On a tablet all plans stand beside what leads.
+        Sides([
+          if (_beside.length > 1)
+            AsyncSection<Json>(
+              key: ValueKey(_beside.join(',')),
+              shape: const LeadShape(),
+              load: () => desk.repository.compared(_beside),
+              builder: (context, compared) => PlansCompared(
+                compared,
+                desk: desk,
+                onClose: () => setState(() => _beside = const []),
+              ),
+            )
+          else
+            // What leads is the whole company's, however the list under it is narrowed.
+            AsyncSection<Json>(
+              shape: const LeadShape(),
+              load: () async {
+                final answer = await _firstPage.of(company, desk.repository.plans, const {}, 1);
+                final hasNone =
+                    rowsOf(answer['data']).isEmpty && mapOf(answer['meta'])['withheld'] != true;
+                if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
 
-              return answer;
-            },
-            builder: (context, answer) => _hasNone
-                ? NothingYet(
-                    _t(context, 'none'),
-                    more: desk.mayPrepare ? _t(context, 'beginOnTheWeb') : null,
-                    begins: desk.mayPrepare ? _question(context, desk) : null,
-                  )
-                : PlansLead(rowsOf(answer['data']), desk: desk),
-          ),
-        if (!_hasNone)
-          CenterList(
-            title: _t(context, 'title'),
-            ask: (filters, page) => _firstPage.of(company, desk.repository.plans, filters, page),
-            search: _t(context, 'search'),
-            start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
-            filters: [
-              FormAsk.choice('state', _t(context, 'state'), [
-                for (final one in planStates) (one, _t(context, 'states.$one'), null),
-              ]),
-            ],
-            none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'none'),
-            head: (rows, _) => rows.length < 2
-                ? const SizedBox.shrink()
-                : Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: WordLink.on(
-                      _t(context, 'compare'),
-                      onPressed: () => _choose(context, rows),
-                    ),
-                  ),
-            row: (one) => PlanRow(one, desk: desk),
-            together: (rows, _) => PlansInTime(rows, desk: desk),
-          ),
-        if (desk.mayPrepare && !_hasNone)
-          Tile(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.three,
-              children: [
-                PageNote(_t(context, 'beginOnTheWeb')),
-                ActBar(firm: false, first: _question(context, desk)),
-              ],
+                return answer;
+              },
+              builder: (context, answer) => _hasNone
+                  ? NothingYet(
+                      _t(context, 'none'),
+                      more: desk.mayPrepare ? _t(context, 'beginOnTheWeb') : null,
+                      begins: desk.mayPrepare ? _question(context, desk) : null,
+                    )
+                  : PlansLead(rowsOf(answer['data']), desk: desk),
             ),
-          ),
+          if (!_hasNone)
+            Aside(
+              CenterList(
+                title: _t(context, 'title'),
+                ask: (filters, page) =>
+                    _firstPage.of(company, desk.repository.plans, filters, page),
+                search: _t(context, 'search'),
+                start: {if (planStates.contains(state)) 'state': state!, 'q': ?widget.at['words']},
+                filters: [
+                  FormAsk.choice('state', _t(context, 'state'), [
+                    for (final one in planStates) (one, _t(context, 'states.$one'), null),
+                  ]),
+                ],
+                none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'none'),
+                head: (rows, _) => rows.length < 2
+                    ? const SizedBox.shrink()
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: WordLink.on(
+                          _t(context, 'compare'),
+                          onPressed: () => _choose(context, rows),
+                        ),
+                      ),
+                row: (one) => PlanRow(one, desk: desk),
+                together: (rows, _) => PlansInTime(rows, desk: desk),
+              ),
+            ),
+          if (desk.mayPrepare && !_hasNone)
+            Tile(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  PageNote(_t(context, 'beginOnTheWeb')),
+                  ActBar(firm: false, first: _question(context, desk)),
+                ],
+              ),
+            ),
+        ]),
       ];
     },
   );
