@@ -83,5 +83,13 @@ For whoever has the server: the Arabic for evidence that stands says that it pro
 **Stands:** LawSearchScreen (`/legal/sources?part=looking`, `AS=reader`).
 - Meant: the limits of a day are bars, the others pairs; a site opens on its note, its beginning, who named it and the act to take it off; "For one company" and the two ways to the strategy are rows of one panel at the foot.
 - Not seen: turned off, no site named, the operator's list of only these sites (its test holds), paid research on, the first day.
-**Not begun:** CompanyLawSearchScreen, WhatAppliesScreen, CustomReportScreen, FoundPagesScreen (`?part=found`), PlainPage (`market_pieces.dart`), CenterSettingsScreen.
+**Stands:** CompanyLawSearchScreen (`/legal/sources?part=looking&entity=1`, `TAP='لأجل شركة واحدة'`): `HeldFields` on black, a search of a place gripping in on lime while the reader may ask and it is on.
+- Narrowed and turned off are answers by hand: `SHOT_GIVE="/entities/1/law-research=FILE,/entities/3/law-research=FILE"`, files `cls1.json` and `cls3.json` in `/tmp/premier-v4/tmp/shots/ml0/`. To save its choices the server wants the password again, so they are not in `pd_ml0`; one search that stopped is.
+- Meant, for the reasons: "Yes" is gone, for the subjects searched say it; "Finished" of an errand is the usual state; subject and kind are one line.
+- Not seen: a reader without leave (the answers by hand say he may), the first day.
+**Stands:** WhatAppliesScreen (`/legal/discovery/duties?entity=1`, `3`): `answerBand` of discovery_screen.dart on black, on amber what the rules do not know, each thing once (gathered from the first 25 duties the page reads), then the duties.
+- Meant, for the reasons: "Applies" of a duty has no word, the band says it; the count of what nobody can say is on amber; counts of nought are gone; the reason, the missing facts, the rules and texts are under the row; the duty itself opens by "The duty in full" there; "Due" before a day is gone; "No date" stands in the line under the name; rules that could not be put to it are one line that opens.
+- Not seen: a company that is planned, nobody has gone through it, nothing in the country chosen, rules that stopped, a duty a person added.
+**Not begun:** CustomReportScreen, FoundPagesScreen (`?part=found`), PlainPage (`market_pieces.dart`), CenterSettingsScreen.
 Pictures of several states in one go: a loop over `phone.sh ml0 draw … NAME=a1- TAP=…`, then `sheet.py`. The answers are read with `curl` and a token of `tokens.json` from `/api/v1/legal/…`.
+**KEPT now** (31 December): the five above and ActivityScreen, LawSearchScreen; the next hand-over of one screen asks for all of them.
