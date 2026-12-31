@@ -84,8 +84,10 @@ void main() {
       expect(screen.says('You said it'), isTrue, reason: 'where it is known from');
       expect(screen.says('Nobody has the role Opportunity Scout'), isTrue);
       expect(screen.says('Waits for: What is known of the market'), isTrue);
-      expect(screen.says('It pays nothing.'), isTrue);
       expect(screen.says('No cost: only the built-in engines work'), isTrue);
+      // What bounds it and what it will not do lie under the line that says the cost.
+      await screen.tap('Cost and limits');
+      expect(screen.says('It pays nothing.'), isTrue);
 
       await screen.tap('Send the request');
       expect(sentTo(screen, 'POST', '$_office/projects'), [
