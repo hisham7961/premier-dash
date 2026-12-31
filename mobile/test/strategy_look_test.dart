@@ -226,9 +226,10 @@ void main() {
         'about': ['brand:1'],
       });
       expect(screen.lines, contains('These words would be sent'));
-      expect(screen.says('“cosmetics”: Typed by a person.'), isTrue);
+      // The word, and where it is from under it.
+      expect(screen.lines, containsAllInOrder(['cosmetics', 'Typed by a person']));
       expect(screen.lines, contains('lipstick for 45,000 KWD'));
-      expect(screen.says('At most: Searches (8)'), isTrue);
+      expect(screen.says('At most: searches (8)'), isTrue);
     });
 
     testWidgets('sends what was planned, once, and opens what has begun', (tester) async {

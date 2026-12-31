@@ -521,7 +521,7 @@ class ReadPageScreen extends StatelessWidget {
         const {'price', 'availability'}.contains(_codeOf(fact)) &&
         rowsOf(fact['doubts']).isEmpty &&
         rowsOf(fact['translations']).isEmpty;
-    Widget thing(_Said said, {required bool isFirst}) {
+    Widget thing(_Said said, {required bool isFirst, Widget? foot}) {
       final led = [if (isFirst) ...said.facts.where(isLed)];
 
       return RowPanel(
@@ -530,6 +530,7 @@ class ReadPageScreen extends StatelessWidget {
             : said.name == null
             ? null
             : isolated(said.name!),
+        foot: foot,
         children: [
           for (final fact in said.facts)
             if (!led.contains(fact)) _Fact(fact, usual: usual),
@@ -544,6 +545,31 @@ class ReadPageScreen extends StatelessWidget {
         ],
       );
     }
+
+    // How all of it was read, and the words in the other language: at the foot of the last of what is said.
+    final read = PartsBelow(spacing: Space.two, [
+      ListNote(
+        [
+          if (all > facts.length)
+            _t(context, 'page.firstFacts', {
+              'shown': _count(context, facts.length),
+              'all': _count(context, all),
+            })
+          else
+            _t(context, 'page.factsNote'),
+          if (usual != null && facts.length > 1) _t(context, 'page.usually', {'how': usual}),
+        ].join(' '),
+      ),
+      if (mayTranslate)
+        ActBar(
+          firm: false,
+          first: PageAct(_t(context, 'page.translate'), (_) async {
+            await repository.translate(id, strings.isArabic ? 'ar' : 'en');
+
+            return null;
+          }),
+        ),
+    ]);
 
     Widget doubted(Cuts? grip) => Tile(
       block: (hues) => hues.amber,
@@ -563,30 +589,9 @@ class ReadPageScreen extends StatelessWidget {
         (grip) => _PageLead(one, first: things.firstOrNull, grip: grip),
         doubts.isEmpty ? null : doubted,
       ),
-      for (final (at, said) in things.indexed) thing(said, isFirst: at == 0),
-      if (facts.isEmpty) ListNote(_t(context, 'page.noFacts')),
-      if (mayTranslate)
-        ActBar(
-          firm: false,
-          first: PageAct(_t(context, 'page.translate'), (_) async {
-            await repository.translate(id, strings.isArabic ? 'ar' : 'en');
-
-            return null;
-          }),
-        ),
-      if (facts.isNotEmpty)
-        ListNote(
-          [
-            if (all > facts.length)
-              _t(context, 'page.firstFacts', {
-                'shown': _count(context, facts.length),
-                'all': _count(context, all),
-              })
-            else
-              _t(context, 'page.factsNote'),
-            if (usual != null && facts.length > 1) _t(context, 'page.usually', {'how': usual}),
-          ].join(' '),
-        ),
+      for (final (at, said) in things.indexed)
+        thing(said, isFirst: at == 0, foot: at == things.length - 1 ? read : null),
+      if (facts.isEmpty) Tile(child: ListNote(_t(context, 'page.noFacts'))),
       RowPanel(
         children: [
           FoldRow(

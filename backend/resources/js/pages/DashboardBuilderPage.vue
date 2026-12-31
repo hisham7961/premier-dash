@@ -703,7 +703,7 @@ async function destroy() {
 .start :deep(.tile__foot) { display: flex; align-items: center; gap: var(--space-3); }
 .start__count { margin-inline-end: auto; font-size: var(--type-1); color: var(--text-2); }
 
-.canvas.bench :deep(.bench__piece) { padding: var(--space-3); background: var(--ground); }
+.canvas.bench :deep(.bench__piece) { container-type: inline-size; padding: var(--space-3); background: var(--ground); }
 .canvas__said { flex: 1 1 320px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .canvas__said b { font-weight: var(--weight-name); color: var(--text); }
 .kinds { display: grid; gap: var(--space-1); }
@@ -729,6 +729,8 @@ async function destroy() {
 .grid__cell--h3 { grid-row: span 3; }
 .grid__cell.is-held { opacity: 0.35; }
 .cells-move { transition: transform var(--time-base) var(--spring); }
+/* Between what can be added and the settings of a part, the dashboard itself may be narrower than its window. */
+@container (max-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid__cell--w3 { grid-column: 1 / -1; } }
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid__cell--w3 { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .grid__cell { grid-column: 1 / -1; grid-row: auto; } }
 @media (prefers-reduced-motion: reduce) { .cells-move { transition: none; } }

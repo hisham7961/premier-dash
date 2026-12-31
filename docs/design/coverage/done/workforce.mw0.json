@@ -430,6 +430,29 @@
       }
     }
   },
+  "phone:OfficeSettingsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Which offices are open, does the center work, and what can I do about either?",
+      "leads": "The offices as doors on black: open with the light on while they work, barred in amber or coral while they rest",
+      "why": "Nine equal rows became doors for the four offices there are and a short list for the companies without one, where a press opens it. An office that rests or is off comes first with its reason and the one act it waits for in sight. The switch of the whole center moved from the first place under the doors, on teal; while it is off it comes first on lime. That every office works is drawn and heard, no longer written four times."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:DoorMark": {
+        "words": "Open, shut, barred or a dashed plan, with two leaves for the office of a group; its state stands in words beside it wherever one differs",
+        "looked": "mw0 saw on, off, paused and planned on /workforce/settings"
+      },
+      "phonepart:OfficeDoors": {
+        "words": "The whole door is the press; its sheet says under each act what it brings about, for stopping and turning off bear one name in Arabic",
+        "looked": "mw0 pressed the group and opened Turn off"
+      }
+    }
+  },
   "phone:OrderScreen": {
     "rethought": {
       "by": "mw0",
@@ -556,6 +579,29 @@
       "phonepart:DayHead": "New: the number of the day large, with weekday and month in the quiet beside it, so that no row repeats its date."
     }
   },
+  "phone:TrailScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "Who did what in this office, and when?",
+      "leads": "How many acts there are, and a line of dots for everybody who did them over the days they were done on",
+      "why": "A list that named the same colleague, the same day and the same minute in every row became a drawing and a diary: the drawing narrows the rows by a press on a person or on a day, the rows stand under the number of their day, whoever did several things in a row is named once with the face, and the same act done to several is said once. Six acts or fewer are told on black without a drawing."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TrailScore": {
+        "words": "A dot for each act on the line of whoever did it, the oldest day at the left; a name or a day pressed keeps its acts, pressed again it lets go",
+        "looked": "mw0 pressed a name and the 30th on /workforce/trail?office=1"
+      },
+      "phonepart:TrailDays": {
+        "words": "Day, person, act: each is written once and holds what follows; the hour stands at the end and only where it changes",
+        "looked": "mw0 saw it with 284 acts and as the lead of a young office"
+      }
+    }
+  },
   "phone:WorkScreen": {
     "rethought": {
       "by": "mw0",
@@ -664,6 +710,19 @@
         "words": "The offices are compared in one drawing first; then each has a tile with what needs somebody there and what its day cost.",
         "looked": "mw0 chose all offices at 390, 834 and 1024"
       }
+    }
+  },
+  "phone:workforce/parts/QuestionsScreen": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "question": "What does this step ask, how far am I, and what becomes of it when I press?",
+      "leads": "The question of the step on black, under the line of the steps, with what has come together so far in the ink of that piece",
+      "why": "What becomes of it was read over the first field and was forgotten at the last; it stands over the button that sends now, and before that the button says which question comes next by its name. The button takes the line, the way back stands beside it. A piece of the line that was gone through is pressed and leads back to its question. The title that had come together was black on black in the light theme and is read now."
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
     }
   },
   "phone:workforce/talk/MessagesScreen": {

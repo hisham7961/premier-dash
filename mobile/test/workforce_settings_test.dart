@@ -105,7 +105,8 @@ void main() {
     );
     expect(screen.says('A wrong price list'), isTrue);
 
-    await screen.actOnRow('Let it go on');
+    // What a stopped office waits for stands on it.
+    await screen.tap('Let it go on');
     await screen.tap('Let it go on');
     expect(screen.asked.where((one) => one.method == 'PUT'), isEmpty);
     await screen.enter('Reason', 'Corrected');
@@ -131,7 +132,8 @@ void main() {
       },
     );
 
-    await screen.actOnRow('Open an office');
+    await tester.tap(find.byTooltip('Open an office'));
+    await tester.pumpAndSettle();
     expect(screen.says('Open an office for First Trading?'), isTrue);
     await screen.tap('Open an office');
     expect(sent(screen, 'POST'), {

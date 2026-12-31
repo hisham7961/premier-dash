@@ -26,6 +26,17 @@ export function toldIn(folder) {
     return readdirSync(at).filter((name) => name.endsWith('.json')).sort().map((name) => JSON.parse(readFileSync(join(at, name), 'utf8')));
 }
 
+/**
+ * Every file of a run that says of these pages that they were told: the page's own, and that of each stop which only led to it.
+ * What is to be opened once more is opened only where none of them is left. In the app two shares of a walk can come to a page by a
+ * press at the same time: the first tells it, the second writes down that it was told, and that alone would keep it from being told again.
+ */
+export const filesOf = (told, pages) => [
+    ...pages.map((one) => fileName(one)),
+    ...told.filter(({ led, reader, language, width }) => led && pages.some((one) => one.page === led && one.reader === reader && one.language === language && one.width === width))
+        .map((one) => fileName({ ...one, address: `menu ${one.stop}` })),
+].map((name) => `${name}.json`);
+
 /** Where the repository keeps what the release before the redesign said (`docs/design/coverage/before`). */
 export const BEFORE = fileURLToPath(new URL('../../../docs/design/coverage/before', import.meta.url));
 
