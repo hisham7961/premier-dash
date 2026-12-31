@@ -153,6 +153,11 @@ function given(order) {
 .talk__note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 .talk__foot { margin: 0; }
 .talk--bare .talk__main { gap: var(--space-4); padding: 0; background: none; border-radius: 0; }
+/* The question is written at the foot of the piece, however high what stands beside it makes it. */
+.talk--bare, .talk--bare .talk__with { display: grid; align-items: stretch; }
+.talk--bare .talk__main { grid-template-rows: 1fr; }
+.talk--bare .talk__main > :deep(.asking) { grid-template-rows: 1fr; align-content: stretch; }
+.talk--bare :deep(.asking__turns) { align-content: start; }
 .talk--bare .talk__start p { max-width: 34ch; margin-block-end: var(--space-5); font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .talk__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); justify-items: start; }
 .talk__side section { width: 100%; }
@@ -163,6 +168,11 @@ function given(order) {
 .talk__before { margin: 0; padding: 0; list-style: none; }
 .talk__before button { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; font-size: var(--type-1); text-align: start; color: var(--brand-ink); cursor: pointer; }
 .talk__before span { font-size: var(--type-1); color: var(--text-muted); }
-@container (max-width: 480px) { .talk--bare .talk__start p { font-size: var(--type-4); } }
+@container (max-width: 480px) { /* The question is written at the foot of the piece, however high what stands beside it makes it. */
+.talk--bare, .talk--bare .talk__with { display: grid; align-items: stretch; }
+.talk--bare .talk__main { grid-template-rows: 1fr; }
+.talk--bare .talk__main > :deep(.asking) { grid-template-rows: 1fr; align-content: stretch; }
+.talk--bare :deep(.asking__turns) { align-content: start; }
+.talk--bare .talk__start p { font-size: var(--type-4); } }
 @container (min-width: 820px) { .talk__with:not(.talk__with--alone) { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
 </style>
