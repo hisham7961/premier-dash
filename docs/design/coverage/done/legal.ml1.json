@@ -23,6 +23,9 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     }
   },
   "phone:TaxRegistrationsScreen": {
