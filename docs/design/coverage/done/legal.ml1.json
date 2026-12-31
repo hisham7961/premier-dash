@@ -1,4 +1,17 @@
 {
+  "phone:AmountPartsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "This amount of the control tower: what was added up to it, and may I believe each part?",
+      "leads": "The amount in one whole bar, and under it every part as the step it takes of the same length",
+      "why": "A list of parts under a figure became a stair: the whole on the black piece, each part in the piece that grips into it beginning where the one before it ended, so the largest is seen before a figure is read. Rules, papers and places behind a part stay in sight under it as ways to their pages. Two ends of a range are written, and drawn as nothing"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:FilingAdjustmentsScreen": {
     "rethought": {
       "by": "ml1",
