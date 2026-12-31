@@ -256,7 +256,8 @@ class _EachCompanyState extends State<EachCompany> with Acts {
     final n when scale <= 40 => ExcludeSemantics(
       child: CountDots([(widget.figures.first.label, n, _hue)], says: ''),
     ),
-    final n => ExcludeSemantics(
+    final n => InHue(
+      _hue,
       child: Bullet(value: n.toDouble(), of: scale.toDouble(), high: 8),
     ),
   };
