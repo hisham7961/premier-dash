@@ -109,8 +109,11 @@ class _Gates extends CustomPainter {
       if (stops != null) canvas.drawCircle(stops, 5, Paint()..color = matter.hue);
     }
 
-    RRect post(double x, double top, double high) =>
-        RRect.fromRectAndRadius(Rect.fromLTWH(x, top, 30, high), const Radius.circular(15));
+    // More than half of its width: it is round at both ends.
+    RRect post(double x, double top, double high) => RRect.fromRectAndRadius(
+      Rect.fromLTWH(x, top, 30, high),
+      const Radius.circular(Corner.tile),
+    );
     final first = Paint()..color = ink;
     canvas
       ..drawRRect(post(226, 6, 104), first)
