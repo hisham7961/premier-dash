@@ -45,7 +45,6 @@ class RecordingBar extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
       decoration: BoxDecoration(
         color: PremierColors.of(context).negative.withValues(alpha: 0.12),
-        border: Border.all(color: PremierColors.of(context).negative),
         borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Semantics(
@@ -158,9 +157,6 @@ class TranscriptNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: (odd ? PremierColors.of(context).warning : PremierColors.of(context).info)
             .withValues(alpha: 0.12),
-        border: Border.all(
-          color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
-        ),
         borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Text(
