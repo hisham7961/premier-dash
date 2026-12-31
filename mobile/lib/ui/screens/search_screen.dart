@@ -79,10 +79,14 @@ class SearchScreen extends StatefulWidget {
     required this.filters,
     this.within,
     this.pages = const [],
+    this.term = '',
   });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// What was typed already where the reader comes from.
+  final String term;
 
   /// The pages outside the centers that this reader may open: the tabs and the menu.
   final List<NamedPage> pages;
@@ -121,8 +125,13 @@ class _SearchScreenState extends State<SearchScreen> with FollowsReading<SearchS
   @override
   void initState() {
     super.initState();
-    // The reader came here to type.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+    // The reader came here to type, or did already.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.term.isEmpty) return _focus.requestFocus();
+      _field.text = widget.term;
+      _onChanged(widget.term);
+    });
   }
 
   @override

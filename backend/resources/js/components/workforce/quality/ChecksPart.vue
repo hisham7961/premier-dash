@@ -6,7 +6,11 @@ import DotCount from '../../layout/DotCount.vue';
 import UiButton from '../../UiButton.vue';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ review: { type: Object, required: true } });
+const props = defineProps({
+    review: { type: Object, required: true },
+    /** Nothing else fills the result: the checks that hold are read by name. */
+    named: Boolean,
+});
 defineEmits(['set-aside']);
 
 const { t } = useI18n();
@@ -19,7 +23,7 @@ const held = computed(() => checked.value.filter(({ state }) => state.code !== '
   <section class="tested" :aria-label="t('workforce.quality.checks.title')">
     <h3>{{ t('workforce.quality.checks.title') }}</h3>
     <DotCount v-if="checked.length > 0" :count="held" :of="checked.length" hue="teal" />
-    <CheckRows :checks="review.checks" :aside="aside" />
+    <CheckRows :checks="review.checks" :aside="aside" :named="named" />
     <div v-if="review.may.includes('set_aside')"><UiButton size="sm" @click="$emit('set-aside')">{{ t('workforce.quality.review.asideAct') }}</UiButton></div>
   </section>
 </template>

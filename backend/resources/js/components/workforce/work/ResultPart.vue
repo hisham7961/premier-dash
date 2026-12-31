@@ -37,7 +37,7 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
 <template>
   <Tile :title="title" :period="period" :wide="12">
     <div class="part">
-      <ul v-if="figures.length > 0" class="part__figures">
+      <ul v-if="figures.length > 0" class="part__figures" :style="{ '--row': figures.length > 5 ? Math.ceil(figures.length / 2) : figures.length }">
         <li v-for="one in figures" :key="one.id">
           <span class="part__name">{{ isolateFigures(saidIn(one.label, locale)) }}</span>
           <span class="part__value big"><ResultValue :value="one" /></span>
@@ -64,6 +64,8 @@ const period = computed(() => (usual.value ? isolateFigures(inOneLine([`${word('
 <style scoped>
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .part__figures, .part__sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); gap: var(--space-5) var(--space-6); margin: 0; padding: 0; list-style: none; }
+/* Up to five stand in one row and more in two even ones: none is left alone under the others. */
+.part__figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, calc((100% - (min(var(--row), 6) - 1) * var(--space-6)) / min(var(--row), 6)))), 1fr)); }
 .part__figures li { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
 .part__name { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .part__value { font-size: var(--type-4); font-weight: var(--weight-figure); overflow-wrap: anywhere; }

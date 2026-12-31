@@ -14,7 +14,7 @@ export PATH=/opt/flutter/bin:$PATH DEBIAN_FRONTEND=noninteractive
 mkdir -p $S/{wt,tmp,rows,left,reports,world} $S/tmp/design/{pieces,notes,pairs,away,letters} $S/tmp/machine/{loud,tests/read,notes,told,up} $S/tmp/{wave,word,checks,shots,phone,routes,turns,vite}
 L=$S/tmp/machine/up; say() { printf '%s  %s\n' "$(date -u +%T)" "$*" | tee -a $S/tmp/machine/up.log; }
 part() { local n=$1; shift; ( "$@" > $L/$n.log 2>&1; e=$?; echo $e > $L/$n.end; [ $e = 0 ] && say "$n: done" || say "$n: ENDED WITH $e, see $L/$n.log" ) & }
-stood() { while :; do for n in "$@"; do [ -f $L/$n.end ] || { sleep 2; continue 2; }; done; break; done; for n in "$@"; do [ "$(cat $L/$n.end)" = 0 ] || return 1; done; }
+stood() { local n; while :; do for n in "$@"; do [ -f $L/$n.end ] || { sleep 2; continue 2; }; done; break; done; for n in "$@"; do [ "$(cat $L/$n.end)" = 0 ] || return 1; done; }
 rm -f $L/*.end; cd "$REPO"
 KEYS=("$@")
 

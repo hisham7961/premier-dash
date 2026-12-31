@@ -1,0 +1,94 @@
+{
+  "phone:LockScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why is it shut, and what opens it?",
+      "leads": "The same door with one lime act that asks for the finger or the face",
+      "why": "It asks by itself once and then waits: whoever put the question away sees that nothing was confirmed and presses the one act again. Whoever is not the reader finds the way out quietly at the foot, and nothing of the figures stands behind it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:LoginScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Is this my house, and how do I get in?",
+      "leads": "The letter of the house, written by its own current, and under it the pane with the name, the password and one lime act",
+      "why": "The door says whose house it is before it asks for anything: the greeting and the day stand under the letter, the pane rises from the foot where the thumb is. A refused password is said at the password and the field is taken up again; what concerns all of it, an ended session or no connection, stands over the fields. The language can be changed before anybody is in."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:ShellScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Where am I, whose figures are these, and where is everything else?",
+      "leads": "Four places under the thumb and beside them the map of the whole house; on the map the places and the four centers as blocks of their own colour and light",
+      "why": "A long list of names under each other became a map: the open place is ringed, each big center has the pattern that is its own on the web, what waits in the legal center is told by a dot on the bar and as a number on its block, and the pages stand in two columns under their group. The field at the foot, where the thumb is, finds every page by its name in either language, those inside the centers too with where they stand, and carries the same words on into the records."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.companies": {
+        "words": "Whose figures are shown now leads on black with the company's own mark; the others stand under it with theirs and one press goes over. What adding them up means stands with the choice that adds them up, and not over all of them.",
+        "looked": "mb0 pressed the name at the head of Sales, in both languages and on both grounds"
+      },
+      "phonepart:PlaceBar": {
+        "words": "Four places and the map in a black bar over the foot of the page; the open one is lime. A dot stands on the map while matters wait in the legal center, and whoever hears the page is told how many.",
+        "looked": "mb0 drew it with every place at 390 and at 360 with large letters"
+      },
+      "phonepart:AskDisc": {
+        "words": "The assistant is a round button of its own beside the places and in the rail, so that a question is never behind the map; without the right to ask it is not there.",
+        "looked": "mb0 saw it over the bar of a phone and in the rail of a tablet"
+      },
+      "phonepart:PlaceKey": {
+        "words": "Sign over name, as high as a thumb needs; it tells whether it is chosen and what waits behind it in words as well as in colour.",
+        "looked": "mb0 went from Home to Sales and to the map with it"
+      },
+      "phonepart:WhoseMark": {
+        "words": "The first letter on the company's own colour, the same colour its chip has in every list, so a company is known before its name is read. Several together have a sign and no letter, since none of them leads.",
+        "looked": "mb0 saw it in the head, in the rail and at each row of the sheet"
+      },
+      "phonepart:WhoseKey": {
+        "words": "Whose figures these are stands at the head of every place with its mark and the days; a stroke takes the next company and a press opens all of them.",
+        "looked": "mb0 pressed it at 390; the stroke is held by frame_test.dart in both directions"
+      },
+      "phonepart:Dock": {
+        "words": "From 1024 on the places stand in a rail at the start with the assistant and the company at its foot, and the page has the whole height.",
+        "looked": "mb0 drew it at 1024 in both languages, with the dot on the map"
+      },
+      "phonepart:WaitingCount": {
+        "words": "How many wait, on the block of the center they wait in, in letters of one width; nothing stands there while nothing waits.",
+        "looked": "mb0 opened the map with 83 waiting in the invented data"
+      },
+      "phonepart:CompanySwitch": {
+        "words": "It chooses what the filter chooses, through the same controller, and the page stays where it is. Whoever has one company sees no switch.",
+        "looked": "mb0 opened it from Sales; frame_test.dart chooses with it"
+      }
+    }
+  },
+  "phoneform:login_screen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Two fields named over themselves, filled by the keys of the device and its own store of passwords; the return key goes from the name to the password and from there in. What is wrong is said at the field it belongs to.",
+      "question": "What do I type, and what was wrong with it?",
+      "leads": "The two fields under each other with the one lime act right below them"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    }
+  }
+}

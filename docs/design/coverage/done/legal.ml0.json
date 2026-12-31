@@ -1,0 +1,91 @@
+{
+  "phone:CalendarScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What binds us next, and what passed with nothing done?",
+      "leads": "How far off the chosen day is, over four weeks of days that are the darker the more falls on them",
+      "why": "The list that opened on the oldest of the passed dates became four weeks to be pressed: the next day that holds something is chosen, and all that falls on it lies open beneath. What passed is one figure on coral that opens its months. The months ahead are folded with their counts. The row of the filters is the round button of the black piece. What was checked has no word any more; what is uncertain has one."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WorkingDays": "Weekends and holidays of each place in one fold at the foot, since they are looked at when a year begins"
+    }
+  },
+  "phone:ControlTowerScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Does the law stand well with us today, where does it not, and what of it is mine to do?",
+      "leads": "The breach that is confirmed, with how long ago its day was, on coral, and gripping into it on black every duty of the companies as a dot by how it stands, with the share shown to be met",
+      "why": "The strip of seven counts became the dots of the black piece and their key, so the share, the breaches, what is late and what is near are read in one window. What the reader is asked to do about a breach stands on that breach and is not listed again; the next piece of their own work is on lime with its one act. Ten equal cells of what presses among the companies became lines with their number, late before near, the company said once. A company is a row with its duties as dots, those that owe nothing are one line. An amount without a sum shows each company's own in its place. On a tablet what leads and waits stands on one side and the companies, the work, the readiness and the places beside it."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LeadsOn": "Words that lead on begin on the edge of what they stand under, with their arrow",
+      "phonepart:NeedsYou": "The first piece of the reader's work in full on lime with its act, two more under it, the rest a press away; a work already named on the breach is left out",
+      "phonepart:AcrossCompanies": "Each matter a line behind its number: whole on coral where it is late, a ring in amber where it is near",
+      "phonepart:ShareFold": "A share over its bar, hatched where it is an estimate; opened, each input has a bar of its own",
+      "phonepart:CompaniesOwing": "A company with the share it met, what is late in a word and a dot for each duty; its counts open under it and lead to their duties",
+      "phonepart:DutiesByStanding": "One dot a duty: coral in breach, amber at risk, teal met, a ring where nobody can tell, quiet for the rest",
+      "phonepart:AmountFold": "One amount of one kind; where no sum is made each company's own stands in the row instead of the words that there is none",
+      "phonepart:WorkInHand": "Four registers, each a line with its count that opens on what it counted; the empty ones are one sentence",
+      "phonepart:PlacesInScope": "A place with rules in force has no word for it, one without says so in amber; what the rules reach is drawn as bars in the fold",
+      "phonepart:NotMeasured": "One line that names every figure nobody has, and opens on the reason they share",
+      "phonepart:FoldedFigure": "A row that opens in its place, with a drawing over its whole width whether it is open or not",
+      "phonepart:FoldEnd": "The figure at the end of such a row, with the mark of an estimate under it",
+      "phonepart:FoldSays": "What an amount or a share rests on, as quiet sentences at the head of what opened",
+      "phonepart:PartName": "The name over a few rows inside a fold, quieter than the name of a row",
+      "phonepart:NamedFigure": "A row inside a fold: a name, what it comes to, why there is none, and the way to put it right",
+      "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
+    }
+  },
+  "phone:StatusScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which duties are shown to be met, which are not, and which day comes first?",
+      "leads": "What is confirmed wrong and how many days ago its day was, with the share met gripping into it; where nothing is wrong, the share with the nearest day gripping in",
+      "why": "The strip of five counts under the share became the presses on the black piece, each with the mark its dots have. A row says how far its day is at its end; a reason several duties share stands once over them. Earlier periods, missing pieces and subjects without a rule were three panels and are one of three lines that open. The companies are rows with one count on a scale. On a tablet the duties stand beside what leads."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@status_screen": "Status, subject and day in one sheet, opened from the line over the rows, where each choice stays in sight with its way out",
+      "phonepart:MissingLines": {
+        "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
+        "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
+      }
+    }
+  },
+  "phonepart:ConfirmedFindings": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The first of them leads with how long ago its day was, the others follow in two lines, and what the reader is asked to do about one is written on it under a flag"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:EachCompany": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "The old table became rows: a company has its name, the one count read over all of them as dots or on one scale, and what presses in a word and a shape; its other counts and the way to its own list open under it. In a window the companies stand beside each other with all of it. Those with nothing are one line of names."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  }
+}
