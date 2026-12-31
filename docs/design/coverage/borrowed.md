@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 180 | 871 | 626 |
 | A flow in bands (`flow`) | 52 | 1572 | 1071 |
 | A heading that states the finding (`finding`) | 84 | 148 | 109 |
-| Any of the three | 316 | 1756 of 3810 | 1186 |
+| Any of the three | 316 | 1756 of 3809 | 1186 |
 
 ## Where mending reaches furthest
 
@@ -178,7 +178,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (4 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
-- finding, `screens/purchase_orders_screen.dart:878`: "Your role does not include supplier pricing." (2 lines)
+- finding, `screens/purchase_orders_screen.dart:876`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:197`: "Questions the board has heard" (2 lines)
@@ -212,7 +212,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (83 of 202 lines)
+## Dashboard and analysis (83 of 201 lines)
 
 Built of the new parts, and not finished:
 
@@ -416,7 +416,7 @@ Built of the new parts, and not finished:
 - `part:records/PurchaseOrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:PurchaseOrdersScreen`: flow ×2; first kit/draw/drawing.dart:522
-- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1; first screens/purchase_orders_screen.dart:878
+- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1; first screens/purchase_orders_screen.dart:876
 - `phone:SuppliersScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:SupplierDetailScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:deliveries.allKinds`: flow ×2; first kit/draw/drawing.dart:522
@@ -1469,7 +1469,7 @@ Built of the new parts, and not finished:
 - `part:workforce/work/ResultLead`: paper ×1, flow ×2; first components/charts/ChartFrame.vue:152
 - `part:workforce/work/ResultPart`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:consolidation/GroupCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `phonesheet:ranking.export`: flow ×2; first kit/draw/drawing.dart:522
+- `phonesheet:ranking.exportAll`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:ranking.order`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:AnalysisRanking`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:AnalysisLead`: flow ×2; first kit/draw/drawing.dart:522

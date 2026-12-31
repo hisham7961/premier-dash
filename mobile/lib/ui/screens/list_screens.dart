@@ -257,9 +257,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     // Beside the rows where the window is wide enough for both, and over them where it is not.
     final isBeside = lead != null && wide >= Sides.window;
     final room = pageRoom(context, hasSides: isBeside);
-    // Where no row stands there is no count to stand in the cut corner either: the two pieces are whole then.
-    final leads =
-        lead != null && !isBeside && (_items.isNotEmpty || isWaiting) && Gripping.isFor(context);
+    final leads = lead != null && !isBeside && Gripping.isFor(context);
     final grip = leads ? SheetGrip(wide - room.horizontal) : null;
     final sides = isBeside
         ? EdgeInsetsDirectional.only(end: room.right).resolve(Directionality.of(context))
@@ -818,7 +816,7 @@ Widget _amountOf(BuildContext context, OrderRow order) => Digits(
 
 /// The orders of the days, and what waits to be invoiced since any day gripping into them. The black piece stands from the
 /// first moment; the other keeps its place until its count is there, and leaves where nothing waits.
-class _OrdersAndWaiting extends StatelessWidget {
+class _OrdersAndWaiting extends StatefulWidget {
   const _OrdersAndWaiting({
     required this.auth,
     required this.filters,
@@ -837,12 +835,25 @@ class _OrdersAndWaiting extends StatelessWidget {
   final void Function(OrderRow order) onOpen;
   final VoidCallback onAll;
 
-  Widget _days(Cuts? grip) =>
-      _OrdersLead(auth: auth, filters: filters, total: total, beside: beside, grip: grip);
+  @override
+  State<_OrdersAndWaiting> createState() => _OrdersAndWaitingState();
+}
+
+class _OrdersAndWaitingState extends State<_OrdersAndWaiting> {
+  /// Asked again by hand, after it could not be read.
+  Object? _again;
+
+  Widget _days(Cuts? grip) => _OrdersLead(
+    auth: widget.auth,
+    filters: widget.filters,
+    total: widget.total,
+    beside: widget.beside,
+    grip: grip,
+  );
 
   /// [waiting] grips into the days with its head and holds the rows with its foot.
   Widget _pair(BuildContext context, Widget Function(BuildContext context, Cuts? grip) waiting) {
-    final outer = grip?.bottomEnd;
+    final outer = widget.grip?.bottomEnd;
 
     return Gripping.isFor(context)
         ? Gripping(
@@ -862,25 +873,32 @@ class _OrdersAndWaiting extends StatelessWidget {
     final strings = Strings.of(context);
 
     return Later<api.Page<OrderRow>>(
-      beside: beside,
-      load: () => auth.records.orders({...OrderLens.toInvoice.asked(filters), 'per_page': 1}),
-      refused: (context) => _days(grip),
-      failed: (context, missed) => _pair(
+      beside: _again ?? widget.beside,
+      load: () =>
+          widget.auth.records.orders({...OrderLens.toInvoice.asked(widget.filters), 'per_page': 1}),
+      refused: (context) => _pair(
         context,
         (context, grip) => Tile(
           grip: grip,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               BesideGrip(grip, child: Headline(strings('orders.billing.to invoice'))),
-              AboveGrip(grip, child: missed),
+              Text(strings('state.error'), style: context.type.bodyMedium),
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                grip,
+                child: Again(
+                  strings('app.retry'),
+                  onPressed: () => setState(() => _again = Object()),
+                ),
+              ),
             ],
           ),
         ),
       ),
       builder: (context, found) {
-        if (found != null && found.rows.isEmpty) return _days(grip);
+        if (found != null && found.rows.isEmpty) return _days(widget.grip);
 
         return _pair(context, (context, grip) {
           final oldest = found?.rows.first;
@@ -896,13 +914,17 @@ class _OrdersAndWaiting extends StatelessWidget {
                   if (oldest == null)
                     const Shape(height: 128)
                   else
-                    _Waiting(total: found!.total, oldest: oldest, onOpen: onOpen),
+                    _Waiting(total: found!.total, oldest: oldest, onOpen: widget.onOpen),
                   const SizedBox(height: Space.three),
                   AboveGrip(
                     grip,
                     child: oldest == null
                         ? null
-                        : Act(strings('orders.showThem'), kind: ActKind.main, onPressed: onAll),
+                        : Act(
+                            strings('orders.showThem'),
+                            kind: ActKind.main,
+                            onPressed: widget.onAll,
+                          ),
                   ),
                 ],
               ),
@@ -1036,7 +1058,7 @@ class _OrdersLead extends StatelessWidget {
     final (from, to) = filters.window();
     final grain = filters.grain;
 
-    Widget lead(List<Plot> plots, {bool isComing = false, Widget? missed}) {
+    Widget lead(List<Plot> plots, {bool isComing = false}) {
       final most = plots.isEmpty
           ? null
           : plots.reduce((most, one) => (one.at ?? 0) > (most.at ?? 0) ? one : most);
@@ -1053,19 +1075,17 @@ class _OrdersLead extends StatelessWidget {
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
         says: strings('kpi.order_count'),
-        foot:
-            missed ??
-            (plots.length < 2 || most?.value == null || most!.value == Decimal.zero
-                ? null
-                : Builder(
-                    builder: (context) => ProseText(
-                      strings('orders.most', {
-                        'n': formats.count(most.at),
-                        'when': isolated(most.label),
-                      }),
-                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                    ),
-                  )),
+        foot: plots.length < 2 || most?.value == null || most!.value == Decimal.zero
+            ? null
+            : Builder(
+                builder: (context) => ProseText(
+                  strings('orders.most', {
+                    'n': formats.count(most.at),
+                    'when': isolated(most.label),
+                  }),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              ),
       );
     }
 
@@ -1078,7 +1098,6 @@ class _OrdersLead extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => lead(const []),
-      failed: (context, missed) => lead(const [], missed: missed),
       builder: (context, found) =>
           lead(courseOf(strings, found, 'order_count', grain: grain), isComing: found == null),
     );
@@ -1306,7 +1325,7 @@ class _OwedLead extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    Widget lead(Map<String, dynamic> ages, {bool isComing = false, Widget? missed}) {
+    Widget lead(Map<String, dynamic> ages, {bool isComing = false}) {
       final parts = [
         for (final MapEntry(:key, :value) in ages.entries)
           if (key != 'total') (key, Metric.from(value)),
@@ -1322,7 +1341,6 @@ class _OwedLead extends StatelessWidget {
         matter: (hues) => hues.coral,
         grip: grip,
         isComing: isComing,
-        foot: missed,
         drawing: isComing
             ? const Shape(height: 190)
             : parts.isEmpty
@@ -1357,7 +1375,6 @@ class _OwedLead extends StatelessWidget {
       beside: beside,
       load: () => auth.analytics.finance(filters.query),
       refused: (context) => lead(const {}),
-      failed: (context, missed) => lead(const {}, missed: missed),
       builder: (context, found) => lead(
         mapOf(mapOf(mapOf(found?['data'] ?? found)['working_capital'])['receivables_ageing']),
         isComing: found == null,

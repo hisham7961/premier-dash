@@ -319,7 +319,6 @@ class _Earned extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => const SizedBox.shrink(),
-      failed: (context, missed) => missed,
       builder: (context, found) {
         final plots = courseOf(strings, found, 'operating_profit', grain: grain);
         if (found != null && plots.length < 2) return const SizedBox.shrink();

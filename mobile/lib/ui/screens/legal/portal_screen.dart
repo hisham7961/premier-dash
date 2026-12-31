@@ -580,7 +580,9 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
 
   Widget _log(BuildContext context, Json first) {
     final strings = Strings.of(context);
+    final formats = formatsOf(context);
     final me = _desk.auth.user?.name;
+    final total = (mapOf(first['meta'])['total'] as num?)?.toInt() ?? 0;
 
     return PagedRows(
       first: first,
@@ -588,19 +590,23 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
       row: (row) => LogByDay([row], me: me),
       together: (rows) => rows.isEmpty
           ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                Tile(
-                  title: strings('legal.portal.logged.title'),
-                  about: strings('legal.portal.log'),
-                  rank: Rank.lead,
-                  child: LoggedDays(rows, me: me),
-                ),
-                Tile(child: LogByDay(rows, me: me)),
-              ],
-            ),
+          : Sides.led([
+              Tile(
+                title: strings('legal.portal.logged.title'),
+                about: [
+                  strings('legal.portal.log'),
+                  // The drawing holds the lines read so far, and says so while there are older ones.
+                  if (total > rows.length)
+                    strings('legal.timeline.cut', {
+                      'shown': formats.count(rows.length),
+                      'total': formats.count(total),
+                    }),
+                ].join('\n'),
+                rank: Rank.lead,
+                child: LoggedDays(rows, me: me),
+              ),
+              Tile(child: LogByDay(rows, me: me)),
+            ]),
       empty: Blank(title: strings('legal.adviser.log.none'), sign: _part.sign),
     );
   }
@@ -630,8 +636,10 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     }
 
     return [
-      side('theirs', isMine: false, rank: Rank.lead),
-      if (rows.any((row) => row['brought_by_you'] == true)) side('mine', isMine: true),
+      Sides([
+        side('theirs', isMine: false, rank: Rank.lead),
+        if (rows.any((row) => row['brought_by_you'] == true)) Aside(side('mine', isMine: true)),
+      ]),
     ];
   }
 
