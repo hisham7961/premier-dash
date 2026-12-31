@@ -42,6 +42,8 @@ class NameText extends StatelessWidget {
 
   /// What is set apart within the words, such as a name after its label. It keeps its own way and does not turn the rest.
   static final _apart = RegExp('[\u2066-\u2068][^\u2069]*\u2069');
+  static final _arabic = RegExp('[\u0600-\u06ff]');
+  static const _arabicHeight = 1.35;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
   bool get _runsLeft {
@@ -50,10 +52,19 @@ class NameText extends StatelessWidget {
     return Bidi.detectRtlDirectionality(_letter.hasMatch(own) ? own : name);
   }
 
+  /// Large Latin type is set tight. The tails and the points of Arabic letters reach further down, into the next line.
+  TextStyle? get _style {
+    final style = this.style;
+
+    return (style?.height ?? 2) < _arabicHeight && _arabic.hasMatch(name)
+        ? style!.copyWith(height: _arabicHeight)
+        : style;
+  }
+
   @override
   Widget build(BuildContext context) => Text(
     name,
-    style: style,
+    style: _style,
     maxLines: maxLines,
     overflow: overflow,
     softWrap: softWrap,

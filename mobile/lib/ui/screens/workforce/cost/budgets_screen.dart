@@ -265,7 +265,7 @@ class _InForce extends StatelessWidget {
                 figure: Text(
                   limit!['state'] == 'used_up'
                       ? t('limits.overWord')
-                      : t('limits.leftWord', {'amount': limitSaid(context, limit, limit['left'])}),
+                      : t('limits.leftWord', {'amount': limitWhole(context, limit, limit['left'])}),
                   style: (index == 0 ? FigureSize.head : FigureSize.row).words(context),
                 ),
                 beneath: _bar(context, limit, isNamed: index == 0, saysDay: days.length > 1),
