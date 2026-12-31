@@ -433,18 +433,13 @@ class _Line extends StatelessWidget {
     final value = settled
         ? Text(
             fieldSaid(formats, line['type'], line) ?? '',
-            style: figure
-                ? FigureSize.row.style(context)
-                : context.type.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: figure ? FigureSize.row.style(context) : context.type.titleSmall,
           )
         : Text(
             inLanguage(strings, line['state_label'], line['state_label_ar']) ?? '',
-            style: context.type.bodyMedium?.copyWith(
-              color: line['required'] == true
-                  ? toneColor(context, Urgency.warning)
-                  : context.shades.text3,
-              fontWeight: line['required'] == true ? FontWeight.w600 : null,
-            ),
+            style: line['required'] == true
+                ? context.type.titleSmall?.copyWith(color: toneColor(context, Urgency.warning))
+                : context.type.bodyMedium?.copyWith(color: context.shades.text3),
           );
     final differs = mapOrNull(line['differs_from']);
 

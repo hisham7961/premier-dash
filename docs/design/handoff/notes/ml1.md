@@ -45,6 +45,8 @@
 - Sending is asked about only once the part of the authority is opened, as it was when that part was chosen.
 - Not seen in the running app, only in tests: a decision that waits for this reader, one sent back, an answer nobody could take for a decision, one the legal officer opened, a register that is off. The sheets that make a document and hand one in stand as they were.
 
+**Owed first (the lead, 20:36):** one test each that opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses what the release before could press there; not begun. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
+
 **Next:** FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun.
 - FilingAdjustmentsScreen: the web draws the books as a post with what is put back on one side and what is left out on the other, the act of each under its side, and the first place nobody settled on lime.
 - FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.

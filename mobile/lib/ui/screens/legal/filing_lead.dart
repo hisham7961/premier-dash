@@ -200,10 +200,8 @@ class FilingLead {
                     large(_day(due)),
                     ProseText(
                       away!.text,
-                      style: context.type.bodyMedium?.copyWith(
-                        color: acts.isEmpty ? toneColor(context, away.tone) : null,
-                        fontWeight: away.tone == null ? null : FontWeight.w600,
-                      ),
+                      style: (away.tone == null ? context.type.bodyMedium : context.type.titleSmall)
+                          ?.copyWith(color: acts.isEmpty ? toneColor(context, away.tone) : null),
                     ),
                   ] else if (reference != null)
                     large(named(reference)),
