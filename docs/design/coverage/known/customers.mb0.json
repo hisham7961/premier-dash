@@ -1,0 +1,93 @@
+{
+  "reasons": [
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\".+ (الرصيد المستحق [−\\d].*|0 طلب .+)\" is \".+(عليه|له|KWD)( [\\d,.]+)?\" now",
+      "why": "Every row says the same as before in fewer words: the place and the number of orders on one line, the revenue at the end, and under it what the customer owes, or what is in their favour, in place of a balance due with a minus."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\\S+ KWD \"الرصيد المستحق\"",
+      "why": "The same figure stands under the revenue of its row with one word before it: owes, or, where the balance was below nought, in their favour without the minus. Sorted by what is owed it is the leading figure of the row."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^# نتيجة$|^\\d+ \"نتيجة\" stands under another name",
+      "why": "How many there are is the figure of the list on the black piece, under the name of the view that is chosen, and is not said again over the rows as a number of results."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي$",
+      "why": "The field of the search says by what it searches (name, e-mail, phone, tax number) beside its sign. The words Search by went, since the sign says them."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"(ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي )?(كل العملاء المستوردين|العملاء الذين لديهم).+\" \\(text\\)$",
+      "why": "The field that searches is on the page and is called by what it searches. The sentence about the view that was read out with its name stands under each view in the sheet where one is chosen, and the number of results is the figure on the black piece."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^كل العملاء المستوردين من Odoo لشركاتك، بمن فيهم من ليس لديهم أوامر في الفترة المحددة\\.",
+      "why": "What each view holds stands under its name in the sheet behind Customers: all customers, where one view is chosen from seven. It stood open over the list before, whichever view was read."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"كل العملاء\" is \"العملاء: كل العملاء\" now$|^\"(النشطون في الفترة|لديهم أوامر)\" is \".+\" now$",
+      "why": "The seven views are one pick that says which one is read, and a sheet behind it with each view and what it holds. They were a row of seven buttons to be pushed sideways."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^اختر شريحة لعرض من فيها\\.$",
+      "why": "The segment that may be lost is open when the page is reached, with who is in it, so nobody is told to choose one first. Every other segment opens from its bar."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"(الأفضل|لا يمكن خسارتهم|الأوفياء|إنفاق كبير|يحتاج متابعة|معرَّضون للفقدان|مفقودون|خاملون) \\d+ [\\d.]+[KM] KWD\" \\(button\\)$",
+      "after": "^الشرائح$",
+      "why": "Each segment is one bar of the drawing with its number of customers, and a press opens it. What its customers ordered stands in full over their names once it is open, in place of a rounded sum on eight small buttons."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^0 \"(جدد|وفاء محتمل)\" stands under another name",
+      "after": "^الشرائح$",
+      "why": "Segments with nobody in them are named together in one line, nobody in: new, potential loyalists, and have no bar with a nought."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^1 \"الشركات المعروضة Cedarline Medical Supplies\"$",
+      "why": "On a tablet the company shown is named at the foot of the bar at the side and not a second time in the head of the page. The one was the count on its sign."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(INV|CUST IN|أحدث الطلبات|Recent orders|آخر مرة|Last taken)[^\"]*\" (is \\*-\\d\\d-\\d\\d now|stands under another name: \"(آخر طلب|Last order|آخر مرة|Last taken)\")$",
+      "why": "A day of this year stands in the row of its paper without its year, and one of another year with it. An invoice that is late says since which day it has been late, which is the day it was due; the day it was written stands on the invoice, one press on."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\"INV/\\d{4}/\\d+ \\d{1,2} \\S+ \\d{4} [\\d,.]+ (KWD|SAR)\" \\(button\\)$",
+      "why": "The invoice is a row that opens as before. It is called by its number, since when it is late, its amount and what of it is still open, in place of its number, the day it was written and its amount."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^لم تستحق بعد$|^Not yet due$|^0 KWD \"(لم تستحق بعد|Not yet due|يوماً|1 30 days)\"|^(1|61) \"يوماً\"$",
+      "why": "What is owed is laid out by age, and an age in which nothing is owed has no part of the bar and no line. Here that was not yet due, 1 to 30 and 61 to 90 days, which each said nought; a sum in any of them brings its name back."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^# \\((وحدة غير معروفة|unit not known)\\)$",
+      "after": "^folded$",
+      "why": "Where no product of the list knows its unit this is said once under the list, in its basis, and not behind the quantity of every row. Where only some do not know it, those rows say so."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\"(المنتجات|Products) (كل منتج ورد في فواتير هذا العميل|Every product on this customer's invoices)\\.\" is \"(المنتجات|Products)\" now$",
+      "why": "The products are one of the four kinds of papers of a customer, chosen by name beside orders, invoices and payments. The sentence about them stands at the head of their list once they are chosen."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\"كل الفواتير المسجّلة\" is \"الفواتير\" now$|^\"Every invoice on file\" \\(button\\)$",
+      "after": "^folded$",
+      "why": "Every invoice on file is what the products are read over when they open, and says so as the choice that stands. The other one, the chosen period, is the one that can be pressed."
+    }
+  ]
+}

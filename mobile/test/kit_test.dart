@@ -15,6 +15,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
+import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 import 'fonts.dart';
@@ -613,4 +614,45 @@ void main() {
       expect(tester.getSize(find.byType(Wrap)).width, tester.getSize(find.text('Begin')).width);
     },
   );
+
+  testWidgets('a quiet act beside the cut corner is words that begin where the text begins', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget act(String name) => ActRow([RecordAct(name, () async => null, quiet: true)]);
+    await tester.pumpWidget(
+      host(
+        Gripping(
+          above: (grip) => Tile(
+            rank: Rank.lead,
+            grip: grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                act('Elsewhere'),
+                const Text('Text'),
+                AboveGrip(grip, child: act('Show ended ones too')),
+              ],
+            ),
+          ),
+          below: (grip) => Tile(
+            grip: grip,
+            child: BesideGrip(grip, child: const Text('Head')),
+          ),
+        ),
+        locale: 'en',
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Show ended ones too')).dx,
+      closeTo(tester.getTopLeft(find.text('Text')).dx, 0.5),
+    );
+    expect(tester.widget<Text>(find.text('Show ended ones too')).textAlign, TextAlign.start);
+    expect(tester.widget<Text>(find.text('Elsewhere')).textAlign, TextAlign.center);
+  });
 }

@@ -28,6 +28,7 @@ import Tile from '../../components/layout/Tile.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
+import { useNarrow } from '../../composables/useNarrow.js';
 import { useRecordResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { usePricingActs } from '../../components/legal/crossBorder/usePricingActs.js';
 import { useI18n } from '../../i18n/index.js';
@@ -43,6 +44,7 @@ const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('tax.prepare_calculations'));
 /** It waits for this reader: a draft somebody may prepare further, or approve once they are asked. */
 const isTheirs = computed(() => paper.value.state === 'draft' && (mayWrite.value || (paper.value.approval && auth.can('tax.review_calculations'))));
+const isInHand = useNarrow();
 const maySave = computed(() => auth.can('reports.export') && auth.can('finance.view'));
 const word = (key, values) => t(`legal.crossBorder.pricing.${key}`, values);
 
@@ -104,8 +106,8 @@ const below = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :purpose="word('oneSubtitle')" entity>
-    <template v-if="paper" #actions>
+  <LegalPage parted :title="title" :purpose="word('oneSubtitle')" entity>
+    <template v-if="paper && !isInHand" #actions>
       <UiButton v-if="mayWrite && paper.state !== 'superseded'" size="sm" @click="acts.change(paper)">{{ word('change') }}</UiButton>
       <UiButton v-if="maySave" size="sm" @click="acts.save(paper)">{{ word('file') }}</UiButton>
     </template>
@@ -130,6 +132,11 @@ const below = computed(() => [
           <Tile v-else :title="word('conclusion')" hue="sky"><p class="concluded"><bdi>{{ stated(paper.conclusion) }}</bdi></p></Tile>
         </template>
       </LeadArea>
+      <!-- In a hand the result stands in the first window, and what can be done with the file comes after how it stands. -->
+      <div v-if="isInHand && (maySave || (mayWrite && paper.state !== 'superseded'))" class="doings">
+        <UiButton v-if="mayWrite && paper.state !== 'superseded'" size="sm" @click="acts.change(paper)">{{ word('change') }}</UiButton>
+        <UiButton v-if="maySave" size="sm" @click="acts.save(paper)">{{ word('file') }}</UiButton>
+      </div>
       <NoteLine marked :notes="[inLocale(resource.data.value.meta, 'note', locale)]" />
 
       <Sheet :title="word('argument')">
@@ -181,6 +188,7 @@ const below = computed(() => [
 <style scoped>
 /* The answer is a figure here, written in the unit it was measured in, and so stands as large as one. */
 .result :deep(.area__figure--words) { font-size: var(--figure-lead); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.doings { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .large { margin: 0; font-size: var(--figure-small); font-weight: var(--weight-lead); line-height: var(--leading-head); }
 .says { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .strong { font-weight: var(--weight-name); }
