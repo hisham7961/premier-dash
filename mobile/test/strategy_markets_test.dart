@@ -171,19 +171,21 @@ void main() {
     testWidgets('stand under what they are, and a suggestion says why', (tester) async {
       final screen = await _open(tester, 'strategy.markets');
 
-      expect(screen.lines, contains('4 markets'));
-      expect(screen.lines, contains('Entries: 22, Gaps: 4'));
-      // Nobody wrote anything down for Qatar, and that is no count of nought.
-      expect(screen.lines, contains('Nothing yet, Gaps: 0'));
-      expect(screen.says('Entries: 0'), isFalse);
+      expect(screen.lines, contains('5 markets'));
+      expect(screen.lines, contains('22 entries, 4 gaps'));
+      // Nobody wrote anything down for Muscat, and that is no count of nought.
+      expect(screen.lines, contains('Followed, nothing known yet'));
+      expect(screen.lines, contains('Muscat'));
+      expect(screen.says('0 entries'), isFalse);
       expect(
         screen.lines,
         contains('It belongs to Gulf region like Oman, where the company is or wants to be.'),
       );
       expect(screen.says('Official statistics are not read now.'), isTrue);
       expect(screen.lines, isNot(contains('Japan')));
+      expect(screen.lines, isNot(contains('Türkiye')));
       await screen.tap('1 market set aside');
-      expect(find.byType(ExpansionTile), findsOneWidget);
+      expect(screen.lines, contains('Türkiye'));
     });
 
     testWidgets('are counted only once all of them are here', (tester) async {
@@ -199,7 +201,7 @@ void main() {
         },
       );
       expect(screen.lines, contains('Gulf region'));
-      expect(screen.lines, isNot(contains('4 markets')));
+      expect(screen.lines, isNot(contains('5 markets')));
       expect(screen.lines, contains('Set aside'));
     });
 

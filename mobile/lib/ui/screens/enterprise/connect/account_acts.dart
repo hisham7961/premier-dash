@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/connect_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -209,7 +209,8 @@ class AccountActs {
   /// The first right of an account that has none.
   PageAct give(String label) => askAct(
     label,
-    body: _t('steps.rightOnce'),
+    body: _rights,
+    follows: _t('steps.rightOnce'),
     // Over a record that changed what was typed is not put away to be shown again: it is a key.
     goesOn: true,
     asks: () async =>
@@ -218,10 +219,22 @@ class AccountActs {
     done: _t('right.renewed'),
   );
 
+  /// What to give and what never, once more beside the box the key goes into.
+  String get _rights {
+    final connect = mapOf(connector!['connect']);
+    final reads = listOf(connect['reads']);
+
+    return [
+      if (reads.isNotEmpty) '${_t('provider.tick')}: ${isolated(reads.join(', '))}',
+      '${_t('provider.never')}: ${wordOf(strings, connect, 'wide') ?? _t('provider.neverAll')}',
+    ].join('\n');
+  }
+
   PageAct _right(String key) => askAct(
     _t('account.act.$key'),
     title: _t('right.${key}Title', _name),
-    body: '${_t('right.renewSays')} ${_t('steps.rightOnce')}',
+    body: '${_t('right.renewSays')}\n$_rights',
+    follows: _t('steps.rightOnce'),
     goesOn: true,
     asks: () async =>
         (_) => rightAsks(strings, connector!),
@@ -377,122 +390,147 @@ class SourcesFound extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
 
-    return RowsCard(
+    return RowPanel(
       title: centerSay(strings, 'account.sources'),
-      rows: [
-        for (final one in sources)
-          RowTile(
-            title: isolated('${one['name']}'),
-            chips: [
-              one['held_back_at'] != null
-                  ? StateChip(centerSay(strings, 'account.heldBack'), Signal.warning)
-                  : StateChip(
-                      wordOf(strings, one, 'state_label') ?? '',
-                      const {'found': Signal.warning, 'given': Signal.positive}[one['state']] ??
-                          Signal.none,
-                    ),
-            ],
-            lines: [
-              formats.facts([
-                wordOf(strings, one, 'kind_label'),
-                '${one['currency'] ?? ''}',
-                '${one['zone'] ?? ''}',
-              ]),
-              one['company'] == null ? t('nobody') : isolated(namedOf(strings, one['company'])),
-              wordOf(strings, one, 'held_back_why'),
-            ],
-            acts: [
-              if (listOf(one['may']).contains('give') && one['company'] != null)
-                _give(strings, one),
-              if (listOf(one['may']).contains('take_back'))
-                sureAct(
-                  t('takeBack'),
-                  title: t('takeBackTitle', {'source': isolated('${one['name']}')}),
-                  body: t('takeBackSays', {'company': isolated(namedOf(strings, one['company']))}),
-                  danger: true,
-                  send: () => of.takeSource(one),
-                  done: centerSay(strings, 'phone.taken'),
-                ),
-            ],
-            children: [
-              if (listOf(one['may']).contains('give') && one['company'] == null)
-                ActBar(others: [_give(strings, one)]),
-            ],
-          ),
+      children: [
+        for (final one in sources) SourceEntry(one, of: of, companies: companies),
+        if (sources.isEmpty) Blank(title: centerSay(strings, 'phone.nothingFound'), room: Room.row),
       ],
-      empty: centerSay(strings, 'phone.nothingFound'),
     );
   }
+}
 
-  PageAct _give(Strings strings, Json one) {
+/// One source: what it is, whose it is, and what can be done about that. One that belongs to nobody or is held back says
+/// so in its state; one that was given has only the name of its company.
+class SourceEntry extends StatelessWidget {
+  const SourceEntry(
+    this.one, {
+    super.key,
+    required this.of,
+    required this.companies,
+    this.isTheStep = false,
+  });
+
+  final Json one;
+  final ConnectRepository of;
+  final List<Json> companies;
+
+  /// It is what the page asks for now, and its act the one of the page.
+  final bool isTheStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
-    // The one before stood by the same number: said once, it can be told apart on the same sheet.
-    var alike = <Json>[];
+    final may = listOf(one['may']);
+    final state = wordOf(strings, one, 'state_label');
+    final isHeld = one['held_back_at'] != null;
+    final acts = [
+      if (may.contains('give')) giveSource(strings, of, one, companies),
+      if (may.contains('take_back'))
+        sureAct(
+          t('takeBack'),
+          title: t('takeBackTitle', {'source': isolated('${one['name']}')}),
+          body: t('takeBackSays', {'company': isolated(namedOf(strings, one['company']))}),
+          danger: true,
+          send: () => of.takeSource(one),
+          done: centerSay(strings, 'phone.taken'),
+        ),
+    ];
 
-    return askAct(
-      t(one['company'] == null ? 'give' : 'giveOther'),
-      title: t('whoseTitle', {'source': isolated('${one['name']}')}),
-      action: t('give'),
-      held: {
-        'company_id': '${mapOf(one['company'])['id'] ?? of.company}',
-        'zone': one['zone'] ?? 'Asia/Kuwait',
-        'currency': one['currency'],
-      },
-      asks: () async =>
-          (_) => [
-            FormAsk.choice('company_id', t('company'), [
-              for (final its in companies) ('${its['id']}', namedOf(strings, its), null),
-            ], required: true),
-            FormAsk.words('zone', t('zone'), hint: t('zoneHint'), required: true),
-            FormAsk.words('currency', t('currency'), hint: t('currencyHint')),
-            // One whose account is over goes on where it stopped, so that nothing of it is counted twice.
-            if (alike.any((its) => its['ended_at'] != null))
-              FormAsk.choice('before', t('whichBefore'), [
-                for (final its in alike)
-                  if (its['ended_at'] != null)
-                    (
-                      '${its['id']}',
-                      t('sameAs', {
-                        'source': isolated('${its['name']}'),
-                        'day': isolated(
-                          Formats(strings.isArabic ? 'ar' : 'en').date('${its['ended_at']}'),
-                        ),
-                      }),
-                      null,
-                    ),
-                ('another', t('another'), null),
-              ], required: true)
-            else if (alike.isNotEmpty)
-              FormAsk.choice(
-                'is_another',
-                t('isAnother'),
-                [('yes', centerSay(strings, 'yes'), null), ('no', centerSay(strings, 'no'), null)],
-                hint: '${t('alike')}: ${alike.map((its) => isolated('${its['name']}')).join(', ')}',
-              ),
-          ],
-      send: (answers) async {
-        try {
-          await of.give(
-            one,
-            company: int.parse('${answers['company_id']}'),
-            zone: '${answers['zone']}'.trim(),
-            currency: '${answers['currency'] ?? ''}'.trim().isEmpty
-                ? null
-                : '${answers['currency']}'.trim(),
-            isAnother: answers['is_another'] == 'yes' || answers['before'] == 'another',
-            goesOnFrom: int.tryParse('${answers['before']}'),
-          );
-        } on ApiException catch (cause) {
-          alike = rowsOf(cause.payload['sources']);
-          rethrow;
-        }
-      },
-      done: centerSay(strings, 'phone.given'),
+    return EntryRow(
+      name: isolated('${one['name']}'),
+      about: [
+        if (one['company'] != null)
+          isolated(namedOf(strings, one['company']))
+        else if (one['state'] != 'found')
+          t('nobody'),
+        formatsOf(context).facts([
+          wordOf(strings, one, 'kind_label'),
+          '${one['currency'] ?? ''}',
+          '${one['zone'] ?? ''}',
+        ]),
+        ?wordOf(strings, one, 'held_back_why'),
+      ].join('\n'),
+      state: isHeld
+          ? NewsMark(centerSay(strings, 'account.heldBack'), news: News.watch)
+          : state == null || one['state'] == 'given'
+          ? null
+          : NewsMark(state, news: one['state'] == 'found' && !isTheStep ? News.watch : News.calm),
+      beneath: acts.isEmpty
+          ? null
+          : isTheStep
+          ? ActBar(first: acts.first, others: acts.sublist(1))
+          : ActBar(others: acts, firm: false),
     );
   }
+}
+
+/// The saying of whose a source is.
+PageAct giveSource(Strings strings, ConnectRepository of, Json one, List<Json> companies) {
+  String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'steps.$key', args);
+  // The one before stood by the same number: said once, it can be told apart on the same sheet.
+  var alike = <Json>[];
+
+  return askAct(
+    t(one['company'] == null ? 'give' : 'giveOther'),
+    title: t('whoseTitle', {'source': isolated('${one['name']}')}),
+    action: t('give'),
+    held: {
+      'company_id': '${mapOf(one['company'])['id'] ?? of.company}',
+      'zone': one['zone'] ?? 'Asia/Kuwait',
+      'currency': one['currency'],
+    },
+    asks: () async =>
+        (_) => [
+          FormAsk.choice('company_id', t('company'), [
+            for (final its in companies) ('${its['id']}', namedOf(strings, its), null),
+          ], required: true),
+          FormAsk.words('zone', t('zone'), hint: t('zoneHint'), required: true),
+          FormAsk.words('currency', t('currency'), hint: t('currencyHint')),
+          // One whose account is over goes on where it stopped, so that nothing of it is counted twice.
+          if (alike.any((its) => its['ended_at'] != null))
+            FormAsk.choice('before', t('whichBefore'), [
+              for (final its in alike)
+                if (its['ended_at'] != null)
+                  (
+                    '${its['id']}',
+                    t('sameAs', {
+                      'source': isolated('${its['name']}'),
+                      'day': isolated(
+                        Formats(strings.isArabic ? 'ar' : 'en').date('${its['ended_at']}'),
+                      ),
+                    }),
+                    null,
+                  ),
+              ('another', t('another'), null),
+            ], required: true)
+          else if (alike.isNotEmpty)
+            FormAsk.choice('is_another', t('isAnother'), [
+              ('yes', centerSay(strings, 'yes'), null),
+              ('no', centerSay(strings, 'no'), null),
+            ], hint: '${t('alike')}: ${alike.map((its) => isolated('${its['name']}')).join(', ')}'),
+        ],
+    send: (answers) async {
+      try {
+        await of.give(
+          one,
+          company: int.parse('${answers['company_id']}'),
+          zone: '${answers['zone']}'.trim(),
+          currency: '${answers['currency'] ?? ''}'.trim().isEmpty
+              ? null
+              : '${answers['currency']}'.trim(),
+          isAnother: answers['is_another'] == 'yes' || answers['before'] == 'another',
+          goesOnFrom: int.tryParse('${answers['before']}'),
+        );
+      } on ApiException catch (cause) {
+        alike = rowsOf(cause.payload['sources']);
+        rethrow;
+      }
+    },
+    done: centerSay(strings, 'phone.given'),
+  );
 }
 
 /// The companies a source can be given to: those the center is open for.

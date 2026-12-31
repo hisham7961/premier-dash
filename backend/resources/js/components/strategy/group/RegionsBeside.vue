@@ -9,7 +9,7 @@ import LinesBeside from './LinesBeside.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import { asWritten } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
-import { formatNumber } from '../../../lib/format.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -39,9 +39,10 @@ const countries = computed(() => {
     return names.sort((one, other) => weight(other) - weight(one)).map((name) => ({ key: name, label: name }));
 });
 const share = ({ key }, { of, most }) => (of[key] && most > 0 && numberOf(of[key]) > 0 ? (numberOf(of[key]) / most) * 100 : null);
-/** Whose figures are not there, and of which book only the largest countries are. */
+/** Whose figures are not there, those with one reason in one line, and of which book only the largest countries are. */
+const silent = computed(() => [...Map.groupBy(props.rows.filter(({ state }) => state !== 'told'), (one) => sentenceOf(one.said, locale.value))].map(([why, of]) => `${formatList(of.map((one) => asWritten(props.called(one.company_id))), locale.value)}${of.length > 1 ? `. ${word('forEach')}` : ':'} ${why}`));
 const said = computed(() => [
-    ...props.rows.filter(({ state }) => state !== 'told').map((one) => `${asWritten(props.called(one.company_id))}: ${sentenceOf(one.said, locale.value)}`),
+    ...silent.value,
     ...books.value.filter(({ book }) => book.rows.length === 0).map(({ name }) => `${asWritten(name)}: ${word('noSales')}`),
     ...books.value.filter(({ book }) => book.countries_in_all > book.rows.length).map(({ name, book }) => `${asWritten(name)}: ${word('firstOf', { n: count(book.rows.length), of: count(book.countries_in_all) })}`),
 ]);

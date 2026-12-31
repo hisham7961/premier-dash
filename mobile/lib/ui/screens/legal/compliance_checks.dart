@@ -420,17 +420,17 @@ class _Control extends StatelessWidget {
             if (tests.isNotEmpty) TimeLine([for (final test in tests) _test(context, test)]),
             if (desk.mayWrite)
               ActBar(
-                others: [
-                  PageAct.asking(
-                    word('recordTest'),
-                    (context) => desk.ask(
-                      context,
-                      title: word('recordTest'),
-                      about: said(strings, control, 'title'),
-                      questions: controlTestQuestions(strings, words),
-                      save: (sent) => desk.repository.recordTest(idOf(control['id']), sent),
-                    ),
+                first: PageAct.asking(
+                  word('recordTest'),
+                  (context) => desk.ask(
+                    context,
+                    title: word('recordTest'),
+                    about: said(strings, control, 'title'),
+                    questions: controlTestQuestions(strings, words),
+                    save: (sent) => desk.repository.recordTest(idOf(control['id']), sent),
                   ),
+                ),
+                others: [
                   PageAct.asking(
                     strings('legal.compliance.revise'),
                     (context) => desk.ask(

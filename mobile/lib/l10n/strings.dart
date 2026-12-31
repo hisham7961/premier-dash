@@ -5385,6 +5385,8 @@ const Map<String, String> _en = {
   'legal.taxWork.working.keep': 'Keep this working',
   'legal.taxWork.working.keepBody': 'It is kept as it stands now, with the rules and the records behind it. Nothing that changes later touches it.',
   'legal.taxWork.working.keepSaid': 'The working is kept.',
+  'legal.taxWork.working.noughts': 'Lines with no amount',
+  'legal.taxWork.working.keptNone': 'No working is kept yet.',
   'legal.taxWork.working.kept': 'Kept workings',
   'legal.taxWork.working.keptOn': 'Kept on {on} by {name}.',
   'legal.taxWork.working.keptTitle': '{what}, {period}',
@@ -21331,6 +21333,8 @@ const Map<String, String> _ar = {
   'legal.taxWork.working.keepBody':
       'يُحفظ كما هو الآن مع القواعد والسجلات خلفه، ولا يمسّه أي تغيير لاحق.',
   'legal.taxWork.working.keepSaid': 'حُفظ الاحتساب.',
+  'legal.taxWork.working.noughts': 'سطور بلا مبلغ',
+  'legal.taxWork.working.keptNone': 'لا احتساب محفوظاً بعد.',
   'legal.taxWork.working.kept': 'الاحتسابات المحفوظة',
   'legal.taxWork.working.keptOn': 'حُفظ في {on} بواسطة {name}.',
   'legal.taxWork.working.keptTitle': '{what}، {period}',

@@ -44,7 +44,7 @@ const drawn = computed(() => props.sites.map((one) => {
 .is-down .site__share { color: var(--coral-ink); }
 .site__says, .site__host, .site__about { color: var(--text-3); overflow-wrap: anywhere; }
 .site__lights { display: flex; gap: var(--space-1); align-items: end; block-size: 118px; margin-block: var(--space-3) var(--space-4); }
-.site__lights i { flex: 0 1 28px; block-size: 100%; border-radius: 14px; }
+.site__lights i { flex: 0 1 28px; block-size: 100%; border-radius: var(--corner-pill); }
 .site__lights .is-lit { background: linear-gradient(var(--teal-lit), var(--teal-deep)); }
 .site__lights .is-out { block-size: 28px; background: var(--coral-hue); }
 .site__lights .is-open { background: repeating-linear-gradient(135deg, var(--text-3) 0 1.5px, transparent 1.5px 6px); }

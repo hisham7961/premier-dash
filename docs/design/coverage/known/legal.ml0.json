@@ -1126,6 +1126,62 @@
       "what": "^\"الكيان القانوني خط الأرز الأمريكتين",
       "after": "^الكيان القانوني",
       "why": "The company that is chosen stands under the title of the page with an arrow, without the word Legal entity before it, and opens the same list; what its books lack is said on the page."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"(إضافة شركة|إعدادات الضرائب)\" to /(legal/OnboardingScreen|TaxSettingsScreen)$",
+      "why": "Both are rows of the sheet that the pill with the name of the group opens, under Companies and governance and under Taxes and returns, where they stood before; the walk opened the sheet and did not press them."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"(رقم التصنيف|جهة الإصدار)\" \\(text\\)$",
+      "after": "تسجيل نشاط",
+      "why": "The number in the classification, who issued the licence and what it was checked against lie in one fold of the sheet, 'What can be added later', which names all three; what is written there is sent as before."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "POST /legal/entities/\\d+/activities\\?companies\\[\\]=1 sends .*\"kind\":\"licensed_activity\"",
+      "why": "The walk left the fold 'What can be added later' shut, so the issuer, the classification and what it was checked against were empty and are not sent; written in, they are."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^0 \"(مأخوذة من لا نشاط مؤكَّد ودولتين|لم تُحسم|قواعد لكل منشأة)\"",
+      "why": "A company with no activity on record reads 'Not known' and what that rests on, with the act that records one on lime; the counts of nought beneath it are left out, and a country without rules says so in words in its row."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"1 يناير 2027\" is \"1, الجمعة، 1 يناير 2027, تاريخ اليوم\"",
+      "why": "A day in the calendar is read out with its weekday and with the word that it is today."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^\"ما ينطبق علينا\" is \"ما ينطبق علينا الالتزامات",
+      "why": "A row in the sheet of the pages is read out with the sentence that says what the page is for."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^GET /(dashboard|sales|finance|inventory)\\?companies\\[\\]=1&range=today&tax_basis=excluding_tax",
+      "why": "The four places behind an opened page wait with their questions until the reader comes back to them; this page asks for its own answer when other companies are chosen."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^الحالة$",
+      "why": "The state is the largest word of the black piece at the head and needs no heading that says it is one."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^قوانينها محفوظة في صفحة$",
+      "why": "The sentence led to a list of places at the foot; each country under 'Rules about it' is now itself the row that opens its page."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "^\"الإمارات العربية المتحدة\" is \"الإمارات العربية المتحدة قواعد معتمدة\"",
+      "why": "A country opens from the row that says how far its rules are, so the press is read out with that."
+    },
+    {
+      "page": "^ActivityScreen$",
+      "what": "POST /legal/entities/\\d+/activities\\?companies\\[\\]=1 sends .*\"kind\":\"licensed_activity\"",
+      "why": "The walk left the fold 'What can be added later' shut, so the issuer, the classification and what it was checked against were empty and are not sent; written in, they are."
     }
   ]
 }

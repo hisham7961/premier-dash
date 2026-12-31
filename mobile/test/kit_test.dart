@@ -615,6 +615,23 @@ void main() {
     },
   );
 
+  testWidgets('a step without a day of its own is its words alone, and says that it is to come', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        const TimeLine([
+          Happening('3 October 2026', 'Opened'),
+          Happening('', 'Answered'),
+          Happening('', 'Decided', isNotYet: true),
+        ]),
+      ),
+    );
+
+    final said = [for (final one in tester.widgetList<Text>(find.byType(Text))) one.data];
+    expect(said, ['3 October 2026', 'Opened', 'Answered', 'لم يحدث بعد', 'Decided']);
+  });
+
   testWidgets('a quiet act beside the cut corner is words that begin where the text begins', (
     tester,
   ) async {

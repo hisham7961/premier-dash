@@ -51,24 +51,26 @@ const asks = (step) => props.mayAnswer && step.state.key === 'waits_for_a_yes';
 </script>
 
 <template>
-  <RowList :rows="rows" :class="{ pairs: rows.length > 3 }">
-    <template #within="{ row }">
-      <span v-if="isSaid" class="sr-only">{{ sentenceOf(row.step.state, locale) }}</span>
-      <FoldedPart v-if="row.more.length > 0" :label="word('more')">
-        <ul class="more"><li v-for="one in row.more" :key="one">{{ isolateFigures(one) }}</li></ul>
-      </FoldedPart>
-    </template>
-    <template #acts="{ row }">
-      <template v-if="asks(row.step)">
-        <UiButton size="sm" :loading="busy === row.key" :disabled="busy !== null" @click="$emit('answer', row.step, true)">{{ word('yes') }}</UiButton>
-        <UiButton size="sm" :disabled="busy !== null" @click="$emit('answer', row.step, false)">{{ word('no') }}</UiButton>
+  <div class="work" :class="{ 'work--many': rows.length > 3 }">
+    <RowList :rows="rows">
+      <template #within="{ row }">
+        <span v-if="isSaid" class="sr-only">{{ sentenceOf(row.step.state, locale) }}</span>
+        <FoldedPart v-if="row.more.length > 0" :label="word('more')">
+          <ul class="more"><li v-for="one in row.more" :key="one">{{ isolateFigures(one) }}</li></ul>
+        </FoldedPart>
       </template>
-    </template>
-  </RowList>
+      <template #acts="{ row }">
+        <template v-if="asks(row.step)">
+          <UiButton size="sm" :loading="busy === row.key" :disabled="busy !== null" @click="$emit('answer', row.step, true)">{{ word('yes') }}</UiButton>
+          <UiButton size="sm" :disabled="busy !== null" @click="$emit('answer', row.step, false)">{{ word('no') }}</UiButton>
+        </template>
+      </template>
+    </RowList>
+  </div>
 </template>
 
 <style scoped>
 /* Many pieces of work of one day are read beside each other. */
-@media (min-width: 1000px) { .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); } }
+@media (min-width: 1000px) { .work--many > :deep(ul) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); column-gap: var(--space-7); } }
 .more { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 </style>

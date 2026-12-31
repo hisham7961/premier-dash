@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' as kit;
 import '../../../widgets/forecast.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -18,6 +19,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show today;
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../know/brands_drawn.dart' show leading;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/former.dart';
@@ -27,7 +29,9 @@ import '../parts/said.dart';
 import '../parts/standing_of.dart' show LawCard;
 import '../parts/statement.dart' show AddressLine, webAddress;
 import 'entry_parts.dart';
+import '../parts/words.dart' show PartsBelow;
 import 'market_desk.dart';
+import 'markets_drawn.dart';
 import 'offer_stock.dart';
 
 class MarketsScreen extends StatelessWidget {
@@ -48,11 +52,15 @@ class MarketsScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     parts: (context, desk) => [
-      ProseText(desk.t('list.subtitle')),
-      if (desk.tap(context, '/strategy/expansion') case final compare?)
-        LinkLine(desk.t('list.compare'), compare),
       _Markets(desk, start: start),
-      if (desk.mayFollow) OnTheWeb(desk.t('phone.marketsOnTheWeb')),
+      kit.Tile(
+        padding: kit.Tile.room,
+        child: PartsBelow(spacing: Space.two, [
+          if (desk.tap(context, '/strategy/expansion') case final compare?)
+            kit.EntryRow(name: desk.t('list.compare'), goesOn: true, onTap: compare),
+          if (desk.mayFollow) OnTheWeb(desk.t('phone.marketsOnTheWeb')),
+        ]),
+      ),
     ],
   );
 }
@@ -129,7 +137,7 @@ class _MarketsState extends State<_Markets> {
     final desk = _desk;
 
     return CenterList(
-      title: desk.t('pages.markets'),
+      title: '',
       search: desk.t('list.search'),
       start: widget.start,
       filters: [
@@ -139,10 +147,12 @@ class _MarketsState extends State<_Markets> {
         FormAsk.choice('offer', desk.t('form.offer'), desk.offersWith(widget.start['offer'])),
       ],
       ask: _ask,
+      counted: (_, total) => desk.many('list.count', total),
       none: (_, {required isNarrowed}) =>
           nothingHere(desk.strings, isNarrowed: isNarrowed, otherwise: desk.t('list.none')),
+      firstStep: (_) => const SizedBox.shrink(),
       row: (one) => _row(context, one),
-      together: (rows, _) => _grouped(context, rows),
+      leads: (context, rows, about) => _pieces(context, rows, about.line()),
       notes: (answer) => [
         if (mapOf(answer['meta'])['withheld'] == true)
           desk.strings('strategy.parts.region.withheld'),
@@ -154,7 +164,9 @@ class _MarketsState extends State<_Markets> {
     );
   }
 
-  Widget _grouped(BuildContext context, List<Json> rows) {
+  /// What we know of those that are followed leads, and the first nobody has answered waits beside it. Under the one line
+  /// of the list stand the others: those worth a look, those nothing is known of, and folded what was left.
+  Widget _pieces(BuildContext context, List<Json> rows, Widget line) {
     final desk = _desk;
     List<Json> standing(String state) => [
       for (final one in rows)
@@ -165,93 +177,91 @@ class _MarketsState extends State<_Markets> {
       standing('set_aside'),
       standing('gone'),
     );
-    // Whatever is none of those is looked at. Its region, or that it belongs to none, stands over it.
-    final groups = <String, List<Json>>{};
-    for (final one in rows) {
-      if (suggested.contains(one) || aside.contains(one) || gone.contains(one)) continue;
-      final place = mapOrNull(one['place']);
-      final region = desk.name(place?['region']);
-      groups
-          .putIfAbsent(
-            region.isNotEmpty ? region : desk.t(place == null ? 'list.apart' : 'list.noRegion'),
-            () => [],
-          )
-          .add(one);
-    }
-    final last = [desk.t('list.noRegion'), desk.t('list.apart')];
-    final names = groups.keys.toList()
-      ..sort((one, other) => last.indexOf(one).compareTo(last.indexOf(other)));
+    // Whatever is none of those is looked at.
+    final followed = [
+      for (final one in rows)
+        if (![...suggested, ...aside, ...gone].contains(one)) one,
+    ];
+    final known = followed.where(isKnown).toList();
+    // Where nothing is known of any of them their names lead.
+    final leads = known.isEmpty ? followed : known;
+    final unknown = known.isEmpty
+        ? const <Json>[]
+        : followed.where((one) => !isKnown(one)).toList();
     // Pages that are still to come could add to any of them, so they are counted once all are here.
     final isWhole = _total == rows.length;
-    String counted(String name, String key, int count) => isWhole ? desk.many(key, count) : name;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (suggested.isNotEmpty) ...[
-          _Heading(desk.t('list.suggested'), note: desk.t('list.suggestedNote')),
-          for (final one in suggested) ...[const Divider(), _row(context, one, isSuggested: true)],
-        ],
-        for (final name in names) ...[
-          if (suggested.isNotEmpty || name != names.first) const Divider(),
-          _Heading(
-            isolated(name),
-            note: isWhole ? desk.many('list.count', groups[name]!.length) : null,
-          ),
-          for (final one in groups[name]!) ...[const Divider(), _row(context, one)],
-        ],
-        if (aside.isNotEmpty) ...[
-          const Divider(),
-          Folded(
-            title: counted(desk.t('phone.setAside'), 'list.setAside', aside.length),
-            flush: true,
-            children: [for (final one in aside) _row(context, one)],
-          ),
-        ],
-        if (gone.isNotEmpty) ...[
-          const Divider(),
-          Folded(
-            title: counted(desk.t('phone.gone'), 'list.gone', gone.length),
-            flush: true,
-            children: [for (final one in gone) _row(context, one)],
-          ),
-        ],
-      ],
+    Widget lead(kit.Cuts? grip) =>
+        MarketLanes(leads, desk: desk, count: isWhole ? followed.length : null, grip: grip);
+    Widget first(kit.Cuts? grip) => WorthALook(
+      suggested.first,
+      desk: desk,
+      count: isWhole ? suggested.length : null,
+      grip: grip,
     );
+    Widget folded(String name, String key, List<Json> some) => kit.FoldRow(
+      name: isWhole ? desk.many(key, some.length) : name,
+      within: (context) => PartsBelow(spacing: 0, [for (final one in some) _row(context, one)]),
+    );
+    final head = leads.isEmpty
+        ? suggested.isEmpty
+              ? null
+              : first(null)
+        : leading(context, lead, suggested.isEmpty ? null : first);
+    final rest = PartsBelow(spacing: Space.two, [
+      line,
+      if (suggested.length > 1)
+        kit.RowPanel(
+          title: desk.t('list.alsoSuggested'),
+          children: [for (final one in suggested.skip(1)) _row(context, one)],
+        ),
+      if (unknown.isNotEmpty)
+        kit.RowPanel(
+          title: desk.t('phone.nothingKnown'),
+          children: [for (final one in unknown) _row(context, one)],
+        ),
+      if (aside.isNotEmpty || gone.isNotEmpty)
+        // Asked for alone they stand open.
+        if (head == null)
+          kit.RowPanel(
+            title: desk.t(gone.isEmpty ? 'phone.setAside' : 'phone.gone'),
+            children: [for (final one in rows) _row(context, one)],
+          )
+        else
+          kit.RowPanel(
+            children: [
+              if (aside.isNotEmpty) folded(desk.t('phone.setAside'), 'list.setAside', aside),
+              if (gone.isNotEmpty) folded(desk.t('phone.gone'), 'list.gone', gone),
+            ],
+          ),
+    ]);
+
+    return head == null ? rest : kit.Sides.led([head, rest]);
   }
 
-  Widget _row(BuildContext context, Json one, {bool isSuggested = false}) {
+  /// One that does not lead: what it is, and what speaks for it or why it was left.
+  Widget _row(BuildContext context, Json one) {
     final desk = _desk;
-    final (state, facts) = (wordOf(one['state']), countOfNumber(one['facts']));
-    final isOver = state == 'set_aside' || state == 'gone';
+    final state = wordOf(one['state']);
+    final (isSuggested, isOver) = (state == 'suggested', state == 'set_aside' || state == 'gone');
 
-    return RowTile(
-      title: isolated(desk.name(one)),
-      quiet: isOver,
-      onTap: desk.tap(context, '/strategy/markets/${one['id']}'),
-      lines: [
-        desk.formats.facts([
-          desk.label(one['kind']),
-          desk.label(one['relation']),
-          if (mapOrNull(one['parent']) case final parent?)
-            desk.t('list.within', {'name': named(desk.name(parent))}),
-          desk.label(one['buyers']),
-        ]),
-        leftOutText(desk, one),
+    return kit.EntryRow(
+      name: desk.name(one),
+      about: [
+        ?aboutMarket(desk, one, saysRelation: true),
         if (isSuggested || state == 'gone') ...sentencesOf(desk.strings, one['because']),
-        if (!isOver)
-          desk.formats.facts([
-            facts == 0
-                ? desk.t('list.noFacts')
-                : desk.says(desk.t('list.facts'), desk.count(one['facts'])),
-            desk.says(desk.t('pages.gaps'), desk.count(one['gaps'])),
-          ]),
-      ],
-      children: [
-        if (one['decided_because'] case final String why when state == 'set_aside') QuoteText(why),
-        if (isSuggested && desk.mayFollow)
-          ActBar(firm: false, first: followMarket(desk, one), others: [setMarketAside(desk, one)]),
-      ],
+        if (isKnown(one) && !isOver) knownOf(desk, one),
+      ].join('\n'),
+      onTap: desk.tap(context, '/strategy/markets/${one['id']}'),
+      goesOn: true,
+      beneath: switch (one['decided_because']) {
+        final String why when state == 'set_aside' => QuoteText(why),
+        _ when isSuggested && desk.mayFollow => ActBar(
+          firm: false,
+          first: followMarket(desk, one),
+          others: [setMarketAside(desk, one)],
+        ),
+        _ => null,
+      },
     );
   }
 }
@@ -281,29 +291,6 @@ List<FormAsk> marketFilters(MarketDesk desk, Map<String, String> regions, {Strin
 ];
 
 int countOfNumber(Object? raw) => (raw as num?)?.toInt() ?? 0;
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.title, {this.note});
-
-  final String title;
-  final String? note;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 2,
-      children: [
-        Semantics(
-          header: true,
-          child: ProseText(title, style: Theme.of(context).textTheme.titleSmall),
-        ),
-        if (note case final words?) ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-      ],
-    ),
-  );
-}
 
 class MarketScreen extends StatelessWidget {
   const MarketScreen({

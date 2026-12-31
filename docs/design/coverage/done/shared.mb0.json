@@ -42,6 +42,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "A failed piece was drawn with its name kept and one line with Try again beside it, under the words at large letters. That it names itself only where another part came is held by a test."
     }
   },
   "phonepart:AsyncView": {
@@ -53,6 +58,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The notice of an earlier answer was drawn over the figure it keeps. That a refusal takes the figures away and that a late answer does not win are tests run today; how pale an earlier answer stands was read in the code only."
     }
   },
   "phonepart:BarList": {
@@ -64,6 +74,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with 62, 28 and 10 of a hundred: the bars begin at the right in Arabic and at the left in English, amounts at the end of the name's line, the number of orders beneath."
     }
   },
   "phonepart:ChangeBadge": {
@@ -75,6 +90,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Six drawn beside each other: more sales green, less coral, more cost coral with its arrow up, no movement a dot without colour, points called points, an estimate with its hatched mark. No pill under any."
     }
   },
   "phonepart:ChartReveal": {
@@ -86,6 +106,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Followed frame by frame: 0.70 after a tenth of a second, whole before 600 milliseconds and no frame asked for after that; with movement turned off it was whole in the first frame."
     }
   },
   "phonepart:ChartSweep": {
@@ -97,6 +122,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn on a page set from right to left while it ran: the band was uncovered from the left, as days run, and the cut was gone when it had ended. With movement off there was no cut at all. The course of a business itself was not opened."
     }
   },
   "phonepart:ChoiceMenu": {
@@ -108,17 +138,27 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn alone in a form: a reason of two lines stands whole, of three at 360 with large letters. The filled triangle and bold type of the framework stood beside the other fields; it has the thin arrow and plain letters of the kit now. Its open list was not looked at."
     }
   },
   "phonepart:ClosedPage": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "Instead of a lock and a code it names the page, what is needed for it and who gives it; a page that is turned off says that and nothing of rights."
+      "why": "In place of a code one sentence under a quiet sign says which right is missing and who gives it; a page that is turned off says that and speaks of no rights."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn in English: a quiet lock, Not permitted, and one sentence with the missing right by its name and whom to ask, no code of it. The face of a centre that is turned off was read in the code and not seen."
     }
   },
   "phonepart:ClosedSection": {
@@ -130,6 +170,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen on the limits for registration in both languages: the closed part keeps its name on a piece of its own among the others and says which right it needs and who gives it."
     }
   },
   "phonepart:CompanyChip": {
@@ -141,6 +186,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn on white and on charcoal: a dot in the company's violet, lighter in dark, the name in the second ink, folded under itself at large letters and never cut."
     }
   },
   "phonepart:ExplainNotes": {
@@ -152,6 +202,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One closed line on the tax limits and in the drawing of the parts. Its arrow was thicker than that of the fold right under it on the same page; both are the same now. That it opens and says a sentence once is held by its test."
     }
   },
   "phonepart:FigureRow": {
@@ -163,6 +218,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "What is owed after the deductions: in English beside its amount, in Arabic, where both do not fit, over it, with both beginning at the same edge."
     }
   },
   "phonepart:FigureStrip": {
@@ -174,6 +234,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with five figures: three overdue have three coral dots, a nought is quiet, a long name has its estimate under it from the reader's edge, and the two reasons stand once at the foot."
     }
   },
   "phonepart:ForecastChart": {
@@ -217,6 +282,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen on the closing in English and dark, led by the day of the next filing with how long ago in coral, and on the tax position in Arabic and light, where it says not available, why, and the way to the returns."
     }
   },
   "phonepart:LegalBasis": {
@@ -239,11 +309,16 @@
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "The same four answers wherever a figure is explained, each under a small name, in the direction of its own language, with the caution last and in colour."
+      "why": "The same five answers wherever a figure is explained, those that are known: source, formula, basis of the day, currency, when it is not there; each under a small name, in the direction of its own language, with the caution last and in colour."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Read on two sheets, net invoiced sales in Arabic and what customers owe in English: source, formula, day, currency and when it is missing, each under a small name; of the caution only its first line was in the picture, its words are held by a test."
     }
   },
   "phonepart:MetricDictionaryScope": {
@@ -255,6 +330,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "It has no face. The marks on the sales and the finance page came from it; that a failed dictionary leaves the figures alone, that it is asked once and again for another reader is held by its tests, run today."
     }
   },
   "phonepart:MetricGrid": {
@@ -266,6 +346,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with four figures of which one is long: four lines on one ground in place of four cells, the basis of the cost under them once, the same at 360 with large letters. No page uses it."
     }
   },
   "phonepart:MetricHint": {
@@ -277,6 +362,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen beside costs, gross profit and margin on the finance page, thin and in the third ink. It could be hit on 22 to 26 points only; a touch beside it within its line counts now, by the same means that a test holds for the mark of a piece."
     }
   },
   "phonepart:MetricHintGroup": {
@@ -288,6 +378,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn at the head of Working capital, its sheet with the first of three figures under How these figures are measured. A touch seven points beside the ring opens it since today, which a new test holds; the first try at it did nothing and the test said so."
     }
   },
   "phonepart:MetricText": {
@@ -299,6 +394,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "On the finance page and in the drawings: decimals and KWD in a lighter grey, the hatched square before an estimate, two words where nothing is known, the digits in one order in both languages."
     }
   },
   "phonepart:MetricTile": {
@@ -310,6 +410,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "No page has it, so it was drawn alone: the name at the start and the amount at the end of a line, the estimate marked beneath, Not available in words. Good enough for the tests that keep it; whoever wants a figure on a page takes the kit."
     }
   },
   "phonepart:Missed": {
@@ -337,6 +442,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn as minus 1,204,450.500 KWD: the minus before the digits in Arabic and English, the currency small behind, and in Arabic the whole of it under its name in one piece."
     }
   },
   "phonepart:Notice": {
@@ -348,6 +458,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn as The rate is old with the day under it, amber sign and title on a low piece, in full from the start, legible on white and on charcoal."
     }
   },
   "phonepart:OldNote": {
@@ -359,17 +474,27 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn as five hours old: amber sign, plain ink, the day and the hour. Try again was a link with the arrow of a way onward; it is the button with the turning arrows of every other state now."
     }
   },
   "phonepart:OwnPage": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "The page and its refusal were two frames that jumped. Now the frame stays and only what is under the head changes, and what was typed is there again when the right comes back."
+      "why": "A record looks at its reader's rights for as long as it is open: when the right goes, the reason stands in its place under a head that keeps the way back, and when it is given again the page comes back by itself."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The refusal was drawn under an empty head; a right given back opens the page again by a test run today. The head has no name of the page, only the way back where the page was pushed."
     }
   },
   "phonepart:PanelSkeleton": {
@@ -381,6 +506,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn in both grounds: a black piece with bars where name, figure and note come, a second one with three rows of two lines and their figures, both so quiet that they are not taken for empty fields."
     }
   },
   "phonepart:ProgressBar": {
@@ -392,6 +522,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "62 of a hundred on a pale track, and 30 with a line round the whole where the rest is part of what it says; both from the reader's edge, round at both ends."
     }
   },
   "phonepart:ProseText": {
@@ -403,6 +538,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with an entry number, an amount in KWD and a Latin name inside an Arabic sentence that breaks after the name: all keep their order, and an English sentence alone in the Arabic page has its full stop at its own end."
     }
   },
   "phonepart:RankingPanel": {
@@ -414,6 +554,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Ten customers under two picks and the order, each with place, name, amount, bar and movement in two lines on one scale. It told readers to tap a row also where rows lead nowhere, by the code; that sentence is said only where one opens now."
     }
   },
   "phonepart:ReadingScope": {
@@ -425,6 +570,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "It draws nothing. A test run today chooses another company while an answer is on its way and finds that the old answer is not shown, and another keeps what was typed on a page that stays the reader's."
     }
   },
   "phonepart:RowNotes": {
@@ -436,6 +586,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn under a margin and an exchange difference: the first has the mark of an estimate and what it rests on, the second that no rate is on file. Under the ranking of customers, where every figure is plain, nothing stood."
     }
   },
   "phonepart:ScreenTitle": {
@@ -447,6 +602,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Data Explorer and Reports Centre fold into two even lines beside the buttons of their heads, Financial closing keeps one; nothing ends in dots at 390. Large letters were not looked at here."
     }
   },
   "phonepart:SectionCard": {
@@ -458,17 +618,27 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Round and white in light, charcoal with a lit edge in dark, its name and AlNahda Labs in small at the head and the content straight on it; the mark that explains is a child of the head itself now, so that a thumb finds it."
     }
   },
   "phonepart:SectionedPage": {
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "The pieces of a page come one by one from the head down and keep their places; pulling down asks for all of them again and holds what is there until the answer comes."
+      "why": "Each piece of a page comes and fails by itself. Pulling down asks for all of them again and holds what is there until the answer comes, and a lost connection is said once for all."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The closing of the books and the limits for registration came whole on it, each piece with its own answer. Without a connection one sentence and one press stand for all parts, and that press asks for each of them, by a test run today; the pull itself was not tried by hand."
     }
   },
   "phonepart:Skeleton": {
@@ -480,6 +650,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One bar of 160 points with round ends drawn on the bare page, at the reader's edge, a shade away from its ground and without a word."
     }
   },
   "phonepart:StaleNotice": {
@@ -491,6 +666,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn without a connection in amber and after a failure in red. The press to ask again was a bare word louder than the notice and pushed it into a column of single words at large letters; it is the button of the kit now and follows the words there."
     }
   },
   "phonepart:StateBlock": {
@@ -502,6 +682,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Six states drawn under each other in two languages and at large letters: a sign on a round ground, one short sentence, a second that says what would change it. Only the two that can be asked again have a button."
     }
   },
   "phonepart:StatementView": {
@@ -513,6 +698,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with an income of two accounts and its total: one figure beside each name, the period before in small, KWD once. At 360 with large letters a word of the total broke in its middle; long names stand over their figure now and every word is whole."
     }
   },
   "phonepart:StatusChip": {
@@ -524,6 +714,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Five in one line: Open is a grey word alone, late has a coral ring, soon an amber triangle, done a check, an estimate the hatched square. The line folds at large letters and no word breaks."
     }
   },
   "phonepart:StockItemRow": {
@@ -558,6 +753,22 @@
       "words": "Seen on the first page of the assistant at 390, at 360 with large letters and on a tablet: each thread leaves its question at the middle of its lines and arrives in the act beneath, whichever way the page reads."
     }
   },
+  "phonepart:TimeLine": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "What happened runs down one line, whole as far as it has happened and broken after it; a grey dot is over, the bright one is the last that happened, an open ring is to come. A step without a day is its words alone."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with five invented steps in both languages: grey dots, a bright one for the last, open rings on a broken line. A step without a day left an empty line over its words and a loose dot before Not yet; mended, and a test holds what each step says."
+    }
+  },
   "phonepart:TradingCalendar": {
     "rethought": {
       "by": "mb0",
@@ -583,6 +794,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn with twelve invented days: columns, the last one read out over them, the table one press away. With a single day it says in one line that there is nothing in this period. Not opened on the four pages of strategy and workforce that hold it."
     }
   },
   "phonepart:UprightIcon": {
@@ -594,6 +810,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Four signs drawn in a line for each direction: the eye and the arrow up stand the same in both, the arrows onward and back beside them turn."
     }
   },
   "phonepart:office/SignMark": {
@@ -621,6 +842,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn in English: one small sentence that this cannot be taken in a file, and why. Given nothing it could say in Arabic it left no gap. The pages that use it were not opened at that place."
     }
   },
   "phonesheet:hint.index": {
@@ -634,6 +860,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the sales in both languages. The name of the figure is the title now with a button that closes, which was missing; the key stood at the far left of the Arabic sheet and begins under the name now."
     }
   },
   "phonesheet:list.scopeTitle": {
@@ -683,6 +914,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the sales in Arabic and English: All 29 rows as a switch, then CSV, XLSX and PDF, each a line high enough for a thumb, and a round button to close. No file was asked for."
     }
   },
   "phonesheet:ranking.exportAll": {
@@ -702,6 +938,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened in English on the sales: seven orders with Highest first on black, five lengths of the list in one pill under Show, all of it in a window of 844 without a scroll."
     }
   },
   "phonesheet:stock.allWarehouses": {
@@ -762,13 +1003,18 @@
     "rethought": {
       "by": "mb0",
       "on": "2026-12-31",
-      "why": "A page that is no longer the reader's gives its place to the refusal in the same head, so that no part above it shows an empty tab and what was typed is there when the right comes back.",
+      "why": "One place with two faces: the page, or the refusal under a head with the way back alone, so that nobody looks at old figures they may not read any more.",
       "question": "May I still read this page, and if not, whom do I ask?",
-      "leads": "The page itself; where the right to it is gone, one sentence that says what it needs and who gives it."
+      "leads": "The page itself; where the right to it is gone, one sentence that says what is missing and who gives it."
     },
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Drawn by a test that takes a right away from an open page: the figures go and the refusal comes in their place. The words had promised that what was typed survives this; only a page that stays open keeps it, and the words say that no more."
     }
   }
 }
