@@ -418,7 +418,9 @@ class _DecisionsState extends State<_Decisions> {
     final first = waiting.first;
 
     return Tile(
-      rank: Rank.signal,
+      // Lime is for whoever may take the step. To somebody who only reads, it is a matter of the company like others.
+      rank: widget.forms.desk.mayWrite ? Rank.signal : Rank.usual,
+      block: widget.forms.desk.mayWrite ? null : (hues) => hues.sky,
       grip: grip,
       child: Builder(
         builder: (context) => Column(
