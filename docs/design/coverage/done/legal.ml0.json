@@ -1,4 +1,20 @@
 {
+  "phone:CalendarScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What binds us next, and what passed with nothing done?",
+      "leads": "How far off the chosen day is, over four weeks of days that are the darker the more falls on them",
+      "why": "The list that opened on the oldest of the passed dates became four weeks to be pressed: the next day that holds something is chosen, and all that falls on it lies open beneath. What passed is one figure on coral that opens its months. The months ahead are folded with their counts. The row of the filters is the round button of the black piece. What was checked has no word any more; what is uncertain has one."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WorkingDays": "Weekends and holidays of each place in one fold at the foot, since they are looked at when a year begins"
+    }
+  },
   "phone:ControlTowerScreen": {
     "rethought": {
       "by": "ml0",
@@ -28,6 +44,26 @@
       "phonepart:PartName": "The name over a few rows inside a fold, quieter than the name of a row",
       "phonepart:NamedFigure": "A row inside a fold: a name, what it comes to, why there is none, and the way to put it right",
       "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
+    }
+  },
+  "phone:StatusScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "Which duties are shown to be met, which are not, and which day comes first?",
+      "leads": "What is confirmed wrong and how many days ago its day was, with the share met gripping into it; where nothing is wrong, the share with the nearest day gripping in",
+      "why": "The strip of five counts under the share became the presses on the black piece, each with the mark its dots have. A row says how far its day is at its end; a reason several duties share stands once over them. Earlier periods, missing pieces and subjects without a rule were three panels and are one of three lines that open. The companies are rows with one count on a scale. On a tablet the duties stand beside what leads."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.title@status_screen": "Status, subject and day in one sheet, opened from the line over the rows, where each choice stays in sight with its way out",
+      "phonepart:MissingLines": {
+        "words": "What nobody recorded, inside its line: why it is wanted, which duties it holds up and where it is told",
+        "looked": "ml0 opened the line 'What nobody has recorded' in the test of the page and saw its closed line on 834"
+      }
     }
   },
   "phonepart:ConfirmedFindings": {

@@ -9,11 +9,12 @@
 - `ConfirmedFindings(today:, asked:)`: with the day of the answer the first one leads with how long ago it was. `AcrossCompanies` and `DutiesByStanding` in `tower_parts.dart` serve StatusScreen too.
 - Where another piece is black, `EachCompany(rank: Rank.usual)`: CasesScreen has two black pieces over every company until that is said there.
 
-**Not begun:** StatusScreen, DutyScreen, CalendarScreen. StatusScreen over every company only took the new `EachCompany`.
-- StatusScreen, meant: ConfirmedFindings with `today: _data['today']` over a black piece with the share and `DutiesByStanding`, whose key presses open the list by status (the `FigureStrip` goes); the duties as rows with what differs, the shared reason once; `_Earlier`, MissingPieces, UncoveredSubjects each one line that opens; `_Everyone` as `EachCompany` (its rows come from another address, `entities`, with `id` and not `legal_entity_id`). On a tablet the list beside the lead.
-- DutyScreen, meant: its day large with `LifeLine` or `ReadingLane`, its standing gripping in with the next act on lime, evidence first under it.
-- CalendarScreen, meant: a strip of weeks with the weight of its days, the chosen day open under it, what passed on coral as one line that opens; the filters belong in the row of the pages.
+**Stands:** StatusScreen (`/legal/status`, `?entity=1` for the company with a breach): confirmed breaches on coral with the share gripping in, or the share with the nearest day gripping in; each standing a press on the black piece; the rows in one register whose shared reasons are said once over them. Over every company `EachCompany(grip:)`. MissingLines and UncoveredPlaces (`duty_pieces.dart`) stand inside a FoldRow.
+**Stands:** CalendarScreen (`/legal/calendar`): four weeks on black, the chosen day named over them and open beneath, what passed on coral as one figure that opens a panel, the months folded; the filters are the round button of the black piece (`TAP='tip:Filters'`).
+
+**Not begun:** DutyScreen, LegalPage (the frame itself: its choices take two rows and a sentence over every lead).
+- DutyScreen, meant: how far its day is, large on black, the date under it and `LifeLine` from `period_start` over the evidence to `due_on`; its standing with the reason gripping in, on coral where it was breached or is late, on lime with "Record evidence" where that is what is asked of the reader (then `next` goes, or the act stands twice); evidence, MissingPieces, then one RowPanel of folds that say what lies in them: does it apply, the work and who holds it, somebody's judgement, history. RecordPage has no two columns yet: it wants `hasSides` as LegalPage has it.
 
 Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
 
-**Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen for its companies one by one; not read yet.
+**Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen as it was before it was thought anew; not read yet.
