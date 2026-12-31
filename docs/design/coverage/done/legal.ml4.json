@@ -1,4 +1,31 @@
 {
+  "phone:ProductMarketsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Where is this product sold today, and what is missing where?",
+      "leads": "How many countries buy it with no file in force, and every place as a bar of what was sold there",
+      "why": "Two panels named the same countries twice. They are one piece now: a place a line, teal where its file is in force and coral where not, with what is missing under it. An open recall or report of harm grips into it, and the fold below keeps only what is closed."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SellsWhere": {
+        "words": "The list of sales without a file and the list of files are joined, on one scale, under the name of the product.",
+        "looked": "seen on products 39 (two markets) and 10 (one country without a file)"
+      },
+      "phonepart:SoldRestsOn": {
+        "words": "What the quantities are counted from stood in both panels and is said once, under the pieces it is about.",
+        "looked": "seen under both products"
+      },
+      "phonepart:IngredientRow": {
+        "words": "Stays a name with its share at the end, inside the fold of the composition that says its version.",
+        "looked": "opened by the fold of the composition on product 39"
+      }
+    }
+  },
   "phone:legal/ProductsScreen": {
     "rethought": {
       "by": "ml4",
