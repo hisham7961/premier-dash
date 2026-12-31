@@ -8,7 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/words.dart' show countOf;
@@ -90,6 +90,17 @@ SaidMark saidMark(Strings strings, String of, Object? word) {
 
   return SaidMark(saidIn(strings, word) ?? strings('strategy.parts.notKnown'), signal, icon);
 }
+
+/// The same word as a row of the kit takes it.
+NewsMark markedIn(Strings strings, String of, Object? word) => NewsMark(
+  saidIn(strings, word) ?? strings('strategy.parts.notKnown'),
+  news: switch (_marks[of]![mapOrNull(word)?['code']]?.$1) {
+    Signal.danger => News.critical,
+    Signal.warning => News.watch,
+    Signal.positive => News.good,
+    _ => News.calm,
+  },
+);
 
 /// `90.0` as `90%`, and `92.5` as `92.5%`; null where there is none.
 String? shareSaid(BuildContext context, Object? share) {

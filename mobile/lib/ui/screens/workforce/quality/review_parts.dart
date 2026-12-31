@@ -8,8 +8,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -22,8 +21,38 @@ import '../parts/who.dart';
 import '../workforce_links.dart';
 import 'quality_words.dart';
 
-/// A line of a review: which work, why it is looked at, who made it and who looks. A result an AI looked at is
-/// said to be that.
+/// The title of the work a review is of, in its own direction.
+String titleOfReview(Strings strings, Json review) =>
+    isolated(mapOf(review['order'])['title'] as String? ?? qualitySay(strings, 'review.noTitle'));
+
+/// The name of somebody whose face stands beside it.
+String bareName(Strings strings, Object? said) => switch (Somebody.from(said)) {
+  final who? => isolated(who.name(strings)),
+  null => strings('workforce.parts.nobody'),
+};
+
+/// It waits, and for this one: `u1`.
+bool waitsFor(Json review, String reader) =>
+    mapOf(review['state'])['code'] == 'waiting' && mapOf(review['reviewer'])['id'] == reader;
+
+/// Why nearly every result is looked at. A row says only what is another reason.
+bool _isUsual(Json review) =>
+    mapOf(review['kind'])['code'] == 'due' && mapOf(review['why'])['code'] == 'asked_by_its_risk';
+
+/// The reason nearly all of these have, in words, for the one place where it is said for them.
+String? usualReason(Strings strings, List<Json> reviews) {
+  final one = reviews.where(_isUsual).firstOrNull;
+
+  return one == null
+      ? null
+      : together(strings, [
+          saidIn(strings, one['kind']),
+          if (saidIn(strings, one['why']) case final why?) amidLine(why),
+        ]);
+}
+
+/// A line of a review: which work, who made it and with whom it lies, and its day. Under it only what is out of the
+/// usual: another reason, what was found, that an AI looked at it.
 class ReviewRow extends StatelessWidget {
   const ReviewRow(this.review, {super.key, required this.auth, required this.filters});
 
@@ -34,35 +63,62 @@ class ReviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => qualitySay(strings, 'review.$key', args);
+    String t(String key) => qualitySay(strings, 'review.$key');
     final given = review['given_at'];
-    final waits = mapOf(review['state'])['code'] == 'waiting';
-    final isMine = waits && mapOf(review['reviewer'])['id'] == 'u${auth.user?.id}';
+    final state = mapOf(review['state'])['code'];
+    final verdict = mapOrNull(review['verdict']);
+    final isAccepted = verdict?['code'] == 'accepted';
     final issues = {for (final one in rowsOf(review['findings'])) ?saidIn(strings, one['issue'])};
+    final further = [
+      if (!_isUsual(review))
+        together(strings, [
+          saidIn(strings, review['kind']),
+          if (saidIn(strings, review['why']) case final why?) amidLine(why),
+        ]),
+      if (issues.isNotEmpty) formatsOf(context).list(issues.toList()),
+      for (final one in rowsOf(review['remarks'])) ?saidIn(strings, one),
+    ].where((line) => line.isNotEmpty);
 
-    return RowTile(
-      title: isolated(mapOf(review['order'])['title'] as String? ?? t('noTitle')),
-      onTap: workforceLink(context, review['to'] as String?, auth: auth, filters: filters),
-      chips: [
-        review['verdict'] == null
-            ? saidMark(strings, 'review', review['state'])
-            : saidMark(strings, 'verdict', review['verdict']),
-        if (isMine)
-          Text(
-            t('yours'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+    return EntryRow(
+      name: titleOfReview(strings, review),
+      lead: switch (Somebody.from(review['made_by'])) {
+        final who? => Semantics(
+          label: who.being(strings),
+          child: WhoFace(who, size: 38, isMarked: false),
+        ),
+        null => null,
+      },
+      about: together(strings, [
+        '${t('madeBy')} ${bareName(strings, review['made_by'])}',
+        if (waitsFor(review, 'u${auth.user?.id}'))
+          amidLine(t('yours'))
+        else
+          amidLine(
+            '${t(state == 'withdrawn'
+                ? 'wasWith'
+                : given == null
+                ? 'waitsFor'
+                : 'lookedBy')} '
+            // No face says of the reviewer that it is no person.
+            '${Somebody.from(review['reviewer'])?.isAi ?? true ? nameOrNobody(strings, review['reviewer']) : bareName(strings, review['reviewer'])}',
           ),
-      ],
-      lines: [
-        together(strings, [saidIn(strings, review['kind']), saidIn(strings, review['why'])]),
-        if (issues.isNotEmpty) formatsOf(context).list(issues.toList()),
-        '${t('madeBy')}: ${nameOrNobody(strings, review['made_by'])}',
-        '${t(given == null ? 'waitsFor' : 'lookedBy')}: ${nameOrNobody(strings, review['reviewer'])}',
-        given == null
-            ? t('askedAt', {'when': momentOf(context, review['asked_at'])})
-            : t('givenAt', {'when': momentOf(context, given)}),
-        for (final one in rowsOf(review['remarks'])) saidIn(strings, one),
-      ],
+        if (isAccepted)
+          if (saidIn(strings, verdict) case final word?) amidLine(word),
+      ]),
+      state: verdict != null && !isAccepted
+          ? markedIn(strings, 'verdict', verdict)
+          : state == 'withdrawn'
+          ? markedIn(strings, 'review', review['state'])
+          : null,
+      figureText: dayInRow(context, given ?? review['asked_at']),
+      under: isolated(formatsOf(context).time((given ?? review['asked_at']) as String?)),
+      beneath: further.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final line in further) Text(line, style: context.type.bodySmall)],
+            ),
+      onTap: workforceLink(context, review['to'] as String?, auth: auth, filters: filters),
     );
   }
 }

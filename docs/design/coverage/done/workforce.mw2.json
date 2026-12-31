@@ -124,6 +124,22 @@
       }
     }
   },
+  "phone:QualityScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "How many results wait for a review, which of them are mine, and is the work good?",
+      "leads": "How many wait, with a face for each of them and the reader's own on lime; under it the first of those with Review it",
+      "why": "Four counts in rows became one drawing of every waiting result; the reader's own moved up onto lime with the act; verdicts and what was found joined into one piece with a band; the checks are one sentence on teal while all hold, those that failed come first otherwise"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WaitingResults": "Each result has its place: who made it as a face that opens the review, a bare place for what is only counted"
+    }
+  },
   "phone:ScheduleScreen": {
     "rethought": {
       "by": "mw2",
@@ -370,6 +386,17 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phonepart:ReviewRow": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "why": "Seven lines became two: the work with its day, who made it and with whom it lies. Another reason than the usual one, what was found and that an AI looked stand under it only where they are so"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    }
   },
   "phonepart:SpentParts": {
     "rethought": {

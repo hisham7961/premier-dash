@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('a count of the overview opens the reviews it counts', (tester) async {
     final screen = await open(tester, _pages['quality']!);
-    await screen.tap('Contradictions');
+    await screen.tap('Contradictions 1');
 
     expect(find.byType(ReviewsScreen), findsOneWidget);
     expect(
