@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/page_certainty.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -27,17 +28,12 @@ class PaperFile extends PaperPart {
       said: name(paper),
       children: [
         for (final version in versions)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: FigureRow(
-              start: version['id'] == paper['id']
-                  ? Text('${name(version)}. ${w('versions.open')}.', style: textTheme.titleMedium)
-                  : LinkText(name(version), onTap: desk.intoPaper(context, version['id'])),
-              end: ProseText(
-                w('versions.added', {'date': dayOf(version['recorded_at'])}),
-                style: textTheme.bodySmall,
-              ),
-            ),
+          EntryRow(
+            name: name(version),
+            about: w('versions.added', {'date': dayOf(version['recorded_at'])}),
+            state: version['id'] == paper['id'] ? NewsMark(w('versions.open')) : null,
+            goesOn: version['id'] != paper['id'],
+            onTap: version['id'] == paper['id'] ? null : desk.intoPaper(context, version['id']),
           ),
       ],
     );
@@ -49,25 +45,14 @@ class PaperFile extends PaperPart {
   /// The copies made of it with words taken out, and making another.
   ({String title, String? said, List<Widget> children}) redactedCopies() => (
     title: strings('legal.redaction.copies'),
-    said: null,
+    said: listOf(paper['redacted_copies']).isEmpty ? strings('legal.redaction.noCopies') : null,
     children: [
-      if (listOf(paper['redacted_copies']).isEmpty) line(strings('legal.redaction.noCopies')),
       for (final copy in rowsOf(paper['redacted_copies']))
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LinkText(
-                titleOf(strings, copy) ?? w('nameWithheld'),
-                onTap: desk.intoPaper(context, copy['id']),
-              ),
-              ProseText(
-                strings('legal.redaction.madeOn', {'date': dayOf(copy['made_at'])}),
-                style: textTheme.bodySmall,
-              ),
-            ],
-          ),
+        EntryRow(
+          name: isolated(titleOf(strings, copy) ?? w('nameWithheld')),
+          about: strings('legal.redaction.madeOn', {'date': dayOf(copy['made_at'])}),
+          goesOn: true,
+          onTap: desk.intoPaper(context, copy['id']),
         ),
       if (mayBeRedacted) ...[
         const SizedBox(height: 10),
@@ -238,27 +223,28 @@ class PaperFile extends PaperPart {
             child: Wrap(spacing: 6, runSpacing: 6, children: chips),
           ),
         if (file != null) ...[
-          Fact(
-            w('about.name'),
-            paper['masked'] == true ? w('file.withheld') : isolated('${paper['original_name']}'),
-            quiet: paper['masked'] == true,
-          ),
-          if (paper['bytes'] case final num bytes)
-            Fact(w('about.size'), isolated(formatsOf(context).fileSize(bytes.toInt()))),
-          if (reading?['pages'] case final num pages)
-            Fact(w('about.pages'), formatsOf(context).count(pages)),
-          if (reader != null && wasRead)
-            Fact(
-              w('about.readBy'),
-              w('about.reader', {
-                'name': named(reader),
-                'version': reading?['recogniser_version'] ?? reading?['reader_version'] ?? '',
-              }),
+          Pairs([
+            (
+              w('about.name'),
+              paper['masked'] == true ? w('file.withheld') : isolated('${paper['original_name']}'),
             ),
-          if (reading != null && wasRead) Fact(w('about.readAt'), dayOf(reading['read_at'])),
-          // A file that was removed is not stored in any way.
-          if (paper['encrypted_at_rest'] case final bool sealed)
-            Fact(w('about.storage'), w(sealed ? 'about.sealed' : 'about.unsealed')),
+            if (paper['bytes'] case final num bytes)
+              (w('about.size'), isolated(formatsOf(context).fileSize(bytes.toInt()))),
+            if (reading?['pages'] case final num pages)
+              (w('about.pages'), formatsOf(context).count(pages)),
+            if (reader != null && wasRead)
+              (
+                w('about.readBy'),
+                w('about.reader', {
+                  'name': named(reader),
+                  'version': reading?['recogniser_version'] ?? reading?['reader_version'] ?? '',
+                }),
+              ),
+            if (reading != null && wasRead) (w('about.readAt'), dayOf(reading['read_at'])),
+            // A file that was removed is not stored in any way.
+            if (paper['encrypted_at_rest'] case final bool sealed)
+              (w('about.storage'), w(sealed ? 'about.sealed' : 'about.unsealed')),
+          ]),
           if (paper['sha256'] case final String sum) _Fingerprint(strings, sum),
           if (recognition != null) PageCertainty(recognition),
         ],
@@ -266,8 +252,9 @@ class PaperFile extends PaperPart {
           const SizedBox(height: 6),
           line(w('about.same')),
           for (final other in same)
-            LinkText(
-              titleOf(strings, other) ?? w('nameWithheld'),
+            EntryRow(
+              name: isolated(titleOf(strings, other) ?? w('nameWithheld')),
+              goesOn: true,
               onTap: desk.intoPaper(context, other['id']),
             ),
         ],
@@ -289,30 +276,25 @@ class PaperFile extends PaperPart {
       w('history.other'),
     );
 
+    final rows = rowsOf(paper['access_history']);
+
     return (
       title: w('history.title'),
-      said: null,
+      said: rows.isEmpty
+          ? null
+          : together(strings, [
+              did(rows.first),
+              isolated(formatsOf(context).dateTime('${rows.first['at']}')),
+            ]),
       children: [
-        for (final row in rowsOf(paper['access_history']))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  did(row),
-                  style: textTheme.bodyMedium?.copyWith(color: textTheme.bodyLarge?.color),
-                ),
-                FigureRow(
-                  start: Text(isolated('${row['actor'] ?? ''}'), style: textTheme.bodySmall),
-                  end: Text(
-                    isolated(formatsOf(context).dateTime('${row['at']}')),
-                    style: textTheme.bodySmall,
-                  ),
-                ),
-              ],
+        TimeLine([
+          for (final row in rows)
+            Happening(
+              isolated(formatsOf(context).dateTime('${row['at']}')),
+              did(row),
+              about: isolated('${row['actor'] ?? ''}'),
             ),
-          ),
+        ]),
       ],
     );
   }

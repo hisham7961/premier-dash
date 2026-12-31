@@ -22,3 +22,7 @@ In a block of colour a figure is made inside the `Builder` of the piece: made wi
 **Proofs:** 52870284097 names nothing. 52866154983: its reasons are written; the countries of the companies with nothing counted and the days in the names of the figures are back on the page and want a new proof of EntitiesScreen, CompaniesScreen and EntitiesComparedScreen.
 
 Under load `phone.sh ml3 PORT` says after 150 seconds that it did not come up and goes on all the same: wait for `ask.json.done`, a second start ends the first.
+
+**A record of the law in the app:** `HeldTogether(above, below)` hooks what leads a record and what goes with it into each other where there is room; `HeldPart(grip: …)` is any part that can stand below; lime below is only what this reader can do or settle now. `PaperSlip` (kit/draw/paper.dart) is a strip of the paper with the words read from it, `RecordNote` something to be known that opens another record, `within([...])` what a line opens to. The act at the foot (`RecordPage.next`) is for pages whose act is not on lime. A style taken outside a `HeldPart` has the ink of the page and not of the lime: take it in a `Builder`.
+
+**Proofs still to be read:** 52958989359, 52959410202, 52947793759, and the rest of 52944939770. WritingScreen (with SourceSheet) and DecisionScreen (with its dividend) are as they were before.
