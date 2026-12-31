@@ -18,7 +18,7 @@ const refusal = (status, body) => () => new Response(JSON.stringify(body), { sta
 test('the list says of each item whose it is, what it rests on and that it is out of date', async () => {
     const page = await open('/workforce/memory');
     const said = page.text();
-    for (const line of [/12\s*Company/, /1 waits for approval/, /Department Purchasing/, /Summer buying plan/, /Its source says something else now/, /Under legal hold/, /The text rests on a record that is gone or not open to you/, /Text not open to you/]) assert.match(said, line);
+    for (const line of [/\d+\s*in use/, /12\s*Company/, /1 waits for approval/, /Department Purchasing/, /Summer buying plan/, /Its source says something else now/, /Under legal hold/, /The text rests on a record that is gone or not open to you/, /Text not open to you/]) assert.match(said, line);
     page.close();
 });
 

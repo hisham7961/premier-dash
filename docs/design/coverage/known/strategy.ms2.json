@@ -1,0 +1,19 @@
+{
+  "reasons": [
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^gone figure: 2026-12-04",
+      "why": "The day a paper was changed stands on its row with its version, without the year that everybody knows (dayInList)."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "المعروف لا يكفي بعد لترتيب أي سوق",
+      "why": "The market most is known of leads the lime piece with its share and the least a score needs; how the order is made opens at the foot of the black piece."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^gone word: افتراض$",
+      "why": "That a number is assumed stands in the line under its measure, after the name of the market."
+    }
+  ]
+}
