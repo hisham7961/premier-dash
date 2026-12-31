@@ -453,6 +453,12 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:CasesOverDays": {
+        "words": "a column for each case, the oldest first; a finger on it names the case, its amount and its age",
+        "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
+      }
     }
   },
   "phonepart:CaseTile": {

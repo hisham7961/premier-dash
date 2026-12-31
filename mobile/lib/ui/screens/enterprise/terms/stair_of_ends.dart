@@ -108,10 +108,7 @@ class StairOfEnds extends StatelessWidget {
                               textDirection: strings.isArabic ? TextDirection.rtl : null,
                               textAlign: TextAlign.left,
                               style: at == chosen
-                                  ? style.copyWith(
-                                      color: context.shades.text,
-                                      fontWeight: FontWeight.w600,
-                                    )
+                                  ? context.type.labelLarge?.copyWith(color: context.shades.text)
                                   : style,
                             ),
                           ),
