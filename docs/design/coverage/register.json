@@ -4220,7 +4220,7 @@
 {"id":"phonesheet:ChoiceMenu.build","kind":"sheet","name":"ChoiceMenu.build","file":"widgets/choice_menu.dart","center":"workforce","within":"phone:MoveSheet","on":["MoveSheet"]},
 {"id":"phonesheet:filters.companies","kind":"sheet","name":"filters.companies","file":"widgets/company_switch.dart","center":"entrance","within":"phone:ShellScreen","why":"no press led to it","met":false,"on":["ShellScreen"]},
 {"id":"phonesheet:hint.index","kind":"sheet","name":"hint.index","file":"widgets/metric_hint.dart","center":"shared","onPages":493},
-{"id":"phonesheet:ranking.exportAll","kind":"sheet","name":"ranking.exportAll","file":"widgets/ranking.dart","center":"shared","on":["SalesScreen","FinanceScreen","InventoryScreen"]},
+{"id":"phonesheet:ranking.export","kind":"sheet","name":"ranking.export","file":"widgets/ranking.dart","center":"shared","on":["SalesScreen","FinanceScreen","InventoryScreen"]},
 {"id":"phonesheet:ranking.order","kind":"sheet","name":"ranking.order","file":"widgets/ranking.dart","center":"shared","on":["SalesScreen","FinanceScreen","InventoryScreen"]},
 {"id":"phonetabs:AccountSyncScreen.build","kind":"tabs","name":"SectionedPage","file":"screens/account_sync_screen.dart","center":"settings","within":"phone:AccountSyncScreen","on":["AccountSyncScreen"]},
 {"id":"phonetabs:AlertRulesScreen.build","kind":"tabs","name":"SectionedPage","file":"screens/alert_rules_screen.dart","center":"settings","within":"phone:AlertRulesScreen","on":["AlertRulesScreen"]},
@@ -4394,6 +4394,7 @@
 {"id":"phonepart:Block","kind":"part","name":"Block","file":"kit/page/block.dart","center":"dashboard","why":"no press led to it","met":false,"on":["DashboardScreen","DashboardsScreen"]},
 {"id":"phonepart:HueMark","kind":"part","name":"HueMark","file":"kit/page/block.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":264},
 {"id":"phonepart:Later","kind":"part","name":"Later","file":"kit/page/block.dart","center":"dashboard","why":"it is on no screen that is known","met":false},
+{"id":"phonepart:Missed","kind":"part","name":"Missed","file":"kit/page/block.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":264},
 {"id":"phonepart:Swipe","kind":"part","name":"Swipe","file":"kit/page/decide.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":22},
 {"id":"phonepart:Matters","kind":"part","name":"Matters","file":"kit/page/decide.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":20},
 {"id":"phonepart:Section","kind":"part","name":"Section","file":"kit/page/frame.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":93},
@@ -5616,5 +5617,6 @@
 {"id":"phonesheet:TargetsScreen._create","kind":"sheet","name":"TargetsScreen._create","center":"dashboard","file":"screens/targets_screen.dart","gone":true},
 {"id":"phonesheet:TargetsScreen._edit","kind":"sheet","name":"TargetsScreen._edit","center":"dashboard","file":"screens/targets_screen.dart","gone":true},
 {"id":"phonesheet:CountsCard.SignMark","kind":"sheet","name":"CountsCard.SignMark","center":"workforce","file":"screens/workforce/office/office_pieces.dart","gone":true},
+{"id":"phonesheet:ranking.exportAll","kind":"sheet","name":"ranking.exportAll","center":"shared","file":"widgets/ranking.dart","gone":true},
 {"id":"phonesheet:RankingPanel._metricName","kind":"sheet","name":"RankingPanel._metricName","center":"shared","file":"widgets/ranking.dart","gone":true}
 ]
