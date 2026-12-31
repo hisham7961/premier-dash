@@ -361,7 +361,7 @@ class _Start extends StatelessWidget {
             'closed': isolated('${kinds.length - opened}'),
           }),
           within: (context) =>
-              TermsPanel(start, choices: choices, forTheAdviser: true, isLed: true),
+              TermsPanel(start, choices: choices, isFolded: true, isLed: true),
         ),
       ],
     );
