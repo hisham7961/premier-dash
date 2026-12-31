@@ -401,25 +401,18 @@ class DecidedLead extends StatelessWidget {
 
     if (_isLedByWord) {
       return [
-        Text(standing.label, style: FigureSize.high.style(context).copyWith(height: 1.35)),
+        Text(standing.label, style: FigureSize.high.words(context)),
         if (act['record_state'] == 'drafted') WayMarks(_way),
       ];
     }
     final said = _saidDay(act)!;
 
     return [
-      _named(
-        context,
-        switch (said) {
-          'decided_on' => strings('legal.governance.decidedOn'),
-          'operative_to' => strings('legal.decision.form.to'),
-          _ => strings('legal.decision.form.${takesBack(act) ? 'endsFrom' : 'from'}'),
-        },
-        Text(
-          dayIn(strings, act[said]) ?? '',
-          style: FigureSize.high.style(context).copyWith(height: 1.35),
-        ),
-      ),
+      _named(context, switch (said) {
+        'decided_on' => strings('legal.governance.decidedOn'),
+        'operative_to' => strings('legal.decision.form.to'),
+        _ => strings('legal.decision.form.${takesBack(act) ? 'endsFrom' : 'from'}'),
+      }, Text(dayIn(strings, act[said]) ?? '', style: FigureSize.high.words(context))),
     ];
   }
 

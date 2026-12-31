@@ -36,7 +36,7 @@ const NAMED = 3;
 .held__lines .stretch { min-inline-size: 5px; block-size: 100%; }
 .held__open { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .held__open li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
-.held__open .held__sign { flex: none; inline-size: 12px; block-size: 12px; }
-.held__open span { flex: 0 1 auto; min-width: 0; }
+.held__open .held__sign { flex: none; align-self: start; margin-block-start: var(--space-1); inline-size: 12px; block-size: 12px; }
+.held__open span { flex: 1 1 12rem; min-width: 0; }
 .held__open b { margin-inline-start: auto; font-weight: var(--weight-figure); white-space: nowrap; }
 </style>

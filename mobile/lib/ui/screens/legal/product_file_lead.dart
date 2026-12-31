@@ -104,7 +104,7 @@ class FileAnswer extends StatelessWidget {
                 Text(said('may'), style: context.type.titleSmall),
                 Text(
                   strings('legal.products.file.answer.$selling'),
-                  style: FigureSize.lead.style(context),
+                  style: FigureSize.lead.words(context),
                 ),
                 for (final limit in rowsOf(file['restrictions']))
                   if (limit['in_force'] == true)

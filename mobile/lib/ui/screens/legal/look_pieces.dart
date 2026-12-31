@@ -157,9 +157,9 @@ class LookInFull extends StatelessWidget {
                 else
                   heading,
                 if (isUnfinished(look))
-                  Text(saidOf(strings, look['state']) ?? '', style: FigureSize.high.style(context))
+                  Text(saidOf(strings, look['state']) ?? '', style: FigureSize.high.words(context))
                 else if (isOneSentence(look))
-                  Text(emptyHanded(strings, look), style: FigureSize.high.style(context)),
+                  Text(emptyHanded(strings, look), style: FigureSize.high.words(context)),
                 if (why != null) ProseText(why, style: context.type.bodyLarge),
                 if (before.length > 1) _course(context),
                 for (final finding in rowsOf(look['findings'])) _finding(context, finding),

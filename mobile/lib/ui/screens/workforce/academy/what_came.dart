@@ -109,7 +109,7 @@ class WhatCame extends StatelessWidget {
                         differenceTold(strings, lesson) ?? word('notYet'),
                         style: lesson['difference'] == null
                             ? context.type.headlineMedium?.copyWith(color: context.shades.text2)
-                            : FigureSize.high.style(context),
+                            : FigureSize.high.words(context),
                       ),
                       Quiet(word('difference')),
                     ],

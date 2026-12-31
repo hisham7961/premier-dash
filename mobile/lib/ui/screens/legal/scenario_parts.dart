@@ -11,6 +11,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/tokens.dart' show Space;
+import '../../kit/kit.dart' show Gripping;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show dayOf;
@@ -48,9 +50,12 @@ class CellView extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.row);
+  const _Row(this.row, {this.isPair = false});
 
   final ScenarioRow row;
+
+  /// Its two figures stand under names that are said once over the list.
+  final bool isPair;
 
   @override
   Widget build(BuildContext context) {
@@ -63,19 +68,57 @@ class _Row extends StatelessWidget {
     return PanelRow(
       children: [
         switch (row.beside) {
+          // At its end even where the name takes two lines: at the start stands what is today.
+          final cell? when isPair && Gripping.isFor(context) => Row(
+            spacing: Space.three,
+            children: [
+              Expanded(child: name),
+              CellView(cell, strong: true),
+            ],
+          ),
           final cell? => FigureRow(start: name, end: CellView(cell, strong: true)),
           null => name,
         },
         for (final line in row.under)
           if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
-        for (final (label, cell) in row.lines)
-          FigureRow(
-            start: Text(label, style: theme.textTheme.bodyMedium),
-            end: CellView(cell),
-          ),
+        if (isPair)
+          _Halves([
+            for (final (label, cell) in row.lines)
+              // Whoever hears the row is told which of the two it is.
+              MergeSemantics(
+                child: Semantics(label: label, child: CellView(cell)),
+              ),
+          ])
+        else
+          for (final (label, cell) in row.lines)
+            FigureRow(
+              start: Text(label, style: theme.textTheme.bodyMedium),
+              end: CellView(cell),
+            ),
       ],
     );
   }
+}
+
+/// Two beside each other, each at its side of the row: what is, and what would be.
+class _Halves extends StatelessWidget {
+  const _Halves(this.two);
+
+  final List<Widget> two;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.four,
+    children: [
+      for (final (at, one) in two.indexed)
+        Expanded(
+          child: Align(
+            alignment: at == 0 ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+            child: one,
+          ),
+        ),
+    ],
+  );
 }
 
 /// Rows under one name, and beneath them why a figure is missing, once for all the rows it is
@@ -92,6 +135,21 @@ class ScenarioPanel extends StatelessWidget {
   /// What a table without rows says for itself.
   final String? empty;
   final Widget? more;
+
+  /// The names of the two figures under each of several rows, where they are the same two in every one.
+  static List<String>? _sharedNames(List<ScenarioRow> rows) {
+    final pairs = [
+      for (final row in rows)
+        if (row.lines.isNotEmpty) row.lines,
+    ];
+    if (pairs.length < 2 || pairs.any((lines) => lines.length != 2)) return null;
+    if (pairs.any((lines) => lines.any((line) => line.$2 is! FigureCell))) return null;
+    final names = [for (final line in pairs.first) line.$1];
+
+    return pairs.every((lines) => lines[0].$1 == names[0] && lines[1].$1 == names[1])
+        ? names
+        : null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +175,23 @@ class ScenarioPanel extends StatelessWidget {
       ...table.notes.nonNulls,
     ];
 
+    final names = _sharedNames(rows);
+
     return Panel(
       title: table.title,
       note: table.heading,
       rows: [
+        if (names != null)
+          PanelRow(
+            children: [
+              ExcludeSemantics(
+                child: _Halves([for (final name in names) Text(name, style: small)]),
+              ),
+            ],
+          ),
         for (final row in rows)
-          if (!isTold || !silent.contains(row)) _Row(row),
+          if (!isTold || !silent.contains(row))
+            _Row(row, isPair: names != null && row.lines.length == 2),
         if (rows.isEmpty && empty != null)
           PanelRow(children: [ProseText(empty!, style: Theme.of(context).textTheme.bodyMedium)]),
       ],
