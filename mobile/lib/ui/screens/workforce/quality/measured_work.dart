@@ -260,12 +260,12 @@ class _OnTheirTablesState extends State<OnTheirTables> {
   static const _most = 6;
 
   List<_Task> _tasksOf(Json load) {
-    int many(String key) => load[key] as int? ?? 0;
+    int held(String key) => load[key] as int? ?? 0;
     final (open, late, stuck, review) = (
-      many('open'),
-      many('late'),
-      many('stuck'),
-      many('in_review'),
+      held('open'),
+      held('late'),
+      held('stuck'),
+      held('in_review'),
     );
     final drawn = open > _most ? _most : open;
 
