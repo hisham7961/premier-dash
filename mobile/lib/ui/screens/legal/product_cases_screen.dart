@@ -43,6 +43,8 @@ class ProductRecallsScreen extends StatelessWidget {
 
     return PlainPage(
       title: strings('legal.products.tabs.recalls'),
+      about: said('subtitle'),
+      hasSides: true,
       adding: !auth.may('legal.manage_obligations')
           ? null
           : (
@@ -53,6 +55,7 @@ class ProductRecallsScreen extends StatelessWidget {
             ),
       regions: (context) => [
         FindList(
+          hasSides: true,
           title: said('listed'),
           segments: _segments(strings),
           start: const {'open': '1'},
@@ -109,6 +112,8 @@ class ProductReportsScreen extends StatelessWidget {
 
     return PlainPage(
       title: strings('legal.products.tabs.reports'),
+      about: said('subtitle'),
+      hasSides: true,
       adding: !auth.may('legal.manage_obligations')
           ? null
           : (
@@ -119,6 +124,7 @@ class ProductReportsScreen extends StatelessWidget {
             ),
       regions: (context) => [
         FindList(
+          hasSides: true,
           title: said('listed'),
           segments: _segments(strings),
           start: const {'open': '1'},
