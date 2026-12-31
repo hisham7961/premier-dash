@@ -130,6 +130,35 @@ void main() {
     expect(page.says('Reem Example on'), isFalse, reason: 'who gave it is for the business');
   });
 
+  testWidgets('a report handed over as a file is taken from its row, where a copy may be', (
+    tester,
+  ) async {
+    Json report(int id, {required bool copies}) => {
+      ...given(),
+      'id': id,
+      'kind': 'report',
+      'kind_label': named('A report', 'تقرير'),
+      'subject_id': 40 + id,
+      'copies': copies,
+      'to': null,
+    };
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [report(1, copies: true), report(2, copies: false)],
+          },
+        ),
+        '$_portal/reports/41/file': const <String, dynamic>{},
+      },
+    );
+
+    expect(page.times(en('legal.portal.papers.take')), 1);
+    await page.tap(en('legal.portal.papers.take'));
+    expect(page.asked.map((one) => one.path), contains('$_portal/reports/41/file'));
+  });
+
   testWidgets('a page about the whole entity is offered where it was given by its name', (
     tester,
   ) async {

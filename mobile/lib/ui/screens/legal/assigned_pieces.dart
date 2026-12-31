@@ -358,6 +358,25 @@ class AssignedToYou extends StatelessWidget {
   static bool _isReport(Json one) => '${one['page'] ?? ''}'.startsWith('report:');
   static String? _pathOf(Json one) => one['to'] is String ? Uri.parse('${one['to']}').path : null;
 
+  /// A report that was handed over as a file is taken from its row, where its terms leave a copy.
+  Widget? _report(BuildContext context, Json one, Widget? what) =>
+      one['kind'] != 'report' || one['copies'] != true
+      ? what
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            ?what,
+            ActRow([
+              RecordAct(
+                Strings.of(context)('legal.portal.papers.take'),
+                () => shareFile(context, desk, portalOf(desk).reportFile(idOf(one['subject_id']))),
+                quiet: true,
+              ),
+            ], done: (_) async {}),
+          ],
+        );
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -425,7 +444,7 @@ class AssignedToYou extends StatelessWidget {
           nameOf(strings, one['kind_label']),
           if (terms(one) != usual) terms(one),
         ]),
-        beneath: what(one, hasPurpose: hasPurpose),
+        beneath: _report(context, one, what(one, hasPurpose: hasPurpose)),
         goesOn: way != null,
         onTap: way,
       );
