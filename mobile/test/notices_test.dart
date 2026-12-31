@@ -89,6 +89,12 @@ Future<LegalScreen> _open(
   brightness: brightness,
 );
 
+/// How many rows say this to whoever hears the page: that a notice is unread is a point before its hour.
+int _heardAs(String word) => find
+    .byWidgetPredicate((one) => one is Semantics && one.properties.label == word)
+    .evaluate()
+    .length;
+
 void main() {
   testWidgets('a notice opens the page it is about, and opening it is reading it', (tester) async {
     final page = await _open(
@@ -101,7 +107,8 @@ void main() {
     expect(page.says('2 unread'), isTrue);
     // The day stands once over all that came on it, and a row says the hour.
     expect(page.times('22 Dec'), greaterThan(0));
-    expect(page.times('Unread, 11:15'), 2);
+    expect(page.times('11:15'), 2);
+    expect(_heardAs('Unread'), 2);
 
     await page.tap('A date comes closer');
     expect(page.lines, contains('Duty'));
@@ -113,7 +120,8 @@ void main() {
     await tester.pageBack();
     await page.settle();
     expect(page.says('1 unread'), isTrue);
-    expect(page.times('Unread, 11:15'), 1);
+    expect(page.times('11:15'), 2);
+    expect(_heardAs('Unread'), 1);
     expect(page.asked.where((one) => one.path == _feed), hasLength(1));
   });
 
@@ -279,7 +287,8 @@ void main() {
     );
     expect(page.says('تولّاه مدير تجريبي، 22 ديسمبر 2026'), isTrue);
     expect(page.says('22 ديسمبر'), isTrue);
-    expect(page.times('غير مقروء، 11:15'), 2);
+    expect(page.times('11:15'), 2);
+    expect(_heardAs('غير مقروء'), 2);
     expect(page.driftingFigures(), isEmpty);
     for (final line in page.lines) {
       expect(line, isNot(matches(RegExp('[A-Za-z٠-٩]'))));

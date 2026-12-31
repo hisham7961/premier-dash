@@ -320,7 +320,8 @@ class _Current extends CustomPainter {
         final (from, to) = (place(n, seen.first), place(n, seen.last));
         final line = to - from;
         final (colours, stops) = (<Color>[], <double>[]);
-        for (var k = 0; k < seen.length; k += 5) {
+        // The last one counts whatever the step comes to, or the letter would begin in another colour than its thread ends in.
+        for (final k in {for (var k = 0; k < seen.length; k += 5) k, seen.length - 1}) {
           final gone = place(n, seen[k]) - from;
           final stop = (gone.dx * line.dx + gone.dy * line.dy) / line.distanceSquared;
           stops.add(math.max(stops.lastOrNull ?? 0, stop.clamp(0.0, 1.0)));
@@ -439,6 +440,20 @@ class _Current extends CustomPainter {
       );
     }
     loose(0, math.min(points.length, stem + 3));
+    // The light of the letter comes up along the threads as they close, and does not begin at a line.
+    for (var n = 1; n < _threads; n += 2) {
+      for (var i = 0; i < stem; i++) {
+        final near = 1 - points[i].spread * 2;
+        if (near <= 0 || !isIn(n, i) || !isIn(n, i + 1)) continue;
+        canvas.drawLine(
+          place(n, i),
+          place(n, i + 1),
+          Paint()
+            ..strokeWidth = math.max(0.6, unit * 0.9)
+            ..color = Colors.white.withValues(alpha: near * (isLight ? 0.3 : 0.24)),
+        );
+      }
+    }
     run(stem, behind + 1);
     canvas.restore();
   }
