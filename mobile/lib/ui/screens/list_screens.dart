@@ -48,6 +48,7 @@ class PagedList<T> extends StatefulWidget {
     this.find,
     this.note,
     this.lead,
+    this.leadStands = false,
     this.order,
   });
 
@@ -60,6 +61,9 @@ class PagedList<T> extends StatefulWidget {
   /// What the register opens with, made of what the server says of it: how many there are, and one drawing. The sheet
   /// of rows grips into its foot; in a wide window it stands beside them.
   final Widget Function(BuildContext context, List<T> rows, int total, Cuts? grip)? lead;
+
+  /// Whether [lead] answers of itself and so stands over a register without a row as well.
+  final bool leadStands;
 
   /// How the rows are ordered, said once in the head of their sheet.
   final String? order;
@@ -348,6 +352,11 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         child: ListView(
           padding: pageRoom(context),
           children: [
+            if (widget.lead case final stands?
+                when widget.leadStands && _state == LoadState.empty) ...[
+              Builder(builder: (context) => stands(context, const [], 0, null)),
+              const SizedBox(height: CutCorner.gap),
+            ],
             head,
             if (_state == LoadState.empty) ?widget.above,
             const SizedBox(height: Space.six),

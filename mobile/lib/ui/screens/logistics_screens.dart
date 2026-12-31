@@ -19,12 +19,14 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
+import '../../models/records.dart' as api show Page;
 import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
 import '../widgets/inventory/stock_item_row.dart';
 import '../widgets/metric_hint.dart';
+import '../widgets/primitives.dart' show isolated;
 import 'list_screens.dart';
 import 'record_detail_screens.dart';
 import 'record_news.dart';
@@ -215,6 +217,8 @@ class _CameInLead extends StatelessWidget {
 
 // ---------------------------------------------------------------- deliveries
 
+/// What moves: how many of the movements are late, of each kind, and the one that has been late the longest gripping into
+/// that. The register follows, the latest day first; what is late alone is read from the oldest on.
 class DeliveriesScreen extends StatefulWidget {
   const DeliveriesScreen({super.key, required this.auth});
 
@@ -235,9 +239,17 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
   String? _kind;
   bool _lateOnly = false;
 
+  /// Which reading of the register what leads it belongs to: read again, both are asked for again.
+  Object _reading = Object();
+
   /// A kind this reader may not open is not offered. The server would refuse it, and an
   /// empty list after choosing a filter reads as "there are none".
   bool _allows(String kind) => widget.auth.user?.can(_permissions[kind]!) ?? false;
+
+  Future<void> _open(DeliveryRow delivery) => openPage(
+    context,
+    RecordDetailScreen.delivery(auth: widget.auth, id: delivery.id, title: delivery.name),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -251,6 +263,20 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
         key: ValueKey('${_kind ?? ''}:$_lateOnly'),
         emptyText: strings('deliveries.empty'),
         counts: (context, total) => strings.plural('deliveries.counted', total),
+        order: strings(_lateOnly ? 'deliveries.longestFirst' : 'deliveries.latestFirst'),
+        // Whoever has chosen a kind or what is late has read the piece that leads to them.
+        lead: _kind != null || _lateOnly
+            ? null
+            : (context, rows, total, grip) => _Moving(
+                auth: widget.auth,
+                kinds: offered,
+                beside: _reading,
+                total: total,
+                grip: grip,
+                onOpen: _open,
+                onKind: (kind) => setState(() => _kind = kind),
+                onLate: () => setState(() => _lateOnly = true),
+              ),
         // The kinds were a rail of chips the reader scrolled sideways through, above the first movement. They
         // are one pick now, and what is late is a choice in its own words beside it.
         picks: [
@@ -290,17 +316,21 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
           if (_note(context, meta, 'date_basis_note') case final basis?)
             Caution(title: strings('list.scopeTitle'), body: basis, sign: Signs.period),
         ],
-        fetch: (page) => widget.auth.records.deliveries({
-          'page': page,
-          'per_page': 25,
-          'sort': 'scheduled',
-          'direction': 'desc',
-          // Sent rather than left to the server's default, so the dates on screen and the
-          // dates the list was built from can never be two different things.
-          'date_basis': 'scheduled',
-          if (_kind != null) 'kind': _kind,
-          if (_lateOnly) 'late': 1,
-        }),
+        fetch: (page) {
+          if (page == 1) _reading = Object();
+
+          return widget.auth.records.deliveries({
+            'page': page,
+            'per_page': 25,
+            'sort': 'scheduled',
+            'direction': _lateOnly ? 'asc' : 'desc',
+            // Sent rather than left to the server's default, so the dates on screen and the
+            // dates the list was built from can never be two different things.
+            'date_basis': 'scheduled',
+            if (_kind != null) 'kind': _kind,
+            if (_lateOnly) 'late': 1,
+          });
+        },
         // Whom the movement is for leads; its number, its kind and the day it is due or was done are the quiet
         // line. A movement that is late is the one mark on the row, and one making its way through the
         // warehouse carries none: a register of deliveries drew a chip on every row of it, green for the
@@ -309,16 +339,18 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
           name: delivery.partner ?? delivery.name,
           about: formats.facts([
             if (delivery.partner != null) delivery.name,
-            strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
+            if (_kind == null) strings.or('deliveries.kinds.${delivery.kind}', delivery.kind),
             delivery.completedAt != null
-                ? strings('deliveries.completedOn', {'date': formats.date(delivery.completedAt)})
+                ? strings('deliveries.completedOn', {
+                    'date': isolated(formats.dayInList(delivery.completedAt)),
+                  })
                 // A cancelled movement is not due on any date. Saying it is promises the reader something that
                 // is not going to happen.
                 : strings(
                     delivery.state == 'cancel'
                         ? 'deliveries.wasScheduledFor'
                         : 'deliveries.scheduledFor',
-                    {'date': formats.date(delivery.scheduledAt)},
+                    {'date': isolated(formats.dayInList(delivery.scheduledAt))},
                   ),
           ]),
           state: delivery.isLate
@@ -333,14 +365,293 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
                   news: deliveryNews(delivery.state),
                 ),
           goesOn: true,
-          onTap: () => openPage(
-            context,
-            RecordDetailScreen.delivery(auth: widget.auth, id: delivery.id, title: delivery.name),
-          ),
+          onTap: () => _open(delivery),
         ),
       ),
     );
   }
+}
+
+/// What is known of the movements beside their register: the late ones, the oldest of them, and each kind with its own.
+typedef _Movements = ({
+  int late,
+  DeliveryRow? oldest,
+  List<(String kind, int total, int late)> kinds,
+});
+
+class _Moving extends StatelessWidget {
+  const _Moving({
+    required this.auth,
+    required this.kinds,
+    required this.beside,
+    required this.total,
+    required this.onOpen,
+    required this.onKind,
+    required this.onLate,
+    this.grip,
+  });
+
+  final AuthController auth;
+  final List<String> kinds;
+  final Object beside;
+  final int total;
+  final Cuts? grip;
+  final void Function(DeliveryRow delivery) onOpen;
+  final void Function(String kind) onKind;
+  final VoidCallback onLate;
+
+  Future<_Movements> _read() async {
+    Future<api.Page<DeliveryRow>> ask(Map<String, dynamic> of) => auth.records.deliveries({
+      'page': 1,
+      'per_page': 1,
+      'sort': 'scheduled',
+      'direction': 'asc',
+      'date_basis': 'scheduled',
+      ...of,
+    });
+    final found = await Future.wait([
+      ask({'late': 1}),
+      for (final kind in kinds) ...[
+        ask({'kind': kind}),
+        ask({'kind': kind, 'late': 1}),
+      ],
+    ]);
+
+    return (
+      late: found.first.total,
+      oldest: found.first.rows.firstOrNull,
+      kinds: [
+        for (final (at, kind) in kinds.indexed)
+          (kind, found[1 + at * 2].total, found[2 + at * 2].total),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Later<_Movements>(
+    beside: beside,
+    load: _read,
+    refused: (context) => _lead(context, null, grip, isRefused: true),
+    builder: (context, found) {
+      final oldest = found?.oldest;
+      if (found != null && oldest == null) return _lead(context, found, grip);
+
+      return Gripping.isFor(context)
+          ? Gripping(
+              above: (own) => _lead(context, found, own),
+              below: (own) => _oldest(
+                context,
+                oldest,
+                Cuts(topStart: own.topStart, bottomEnd: grip?.bottomEnd),
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [_lead(context, found, null), _oldest(context, oldest, null)],
+            );
+    },
+  );
+
+  /// The late ones where there are any, all of them otherwise: over a band for each kind.
+  Widget _lead(BuildContext context, _Movements? found, Cuts? grip, {bool isRefused = false}) {
+    final strings = Strings.of(context);
+    final late = found?.late ?? 0;
+    final isLate = late > 0;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: strings(isLate ? 'deliveries.lateNow' : 'deliveries.title'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (found == null && !isRefused) ...[
+              const Shape(height: 46, width: 120, radius: Corner.inner),
+              const SizedBox(height: Space.four),
+              for (final _ in kinds) ...[
+                const Shape(height: 44, radius: Corner.inner),
+                const SizedBox(height: Space.two),
+              ],
+            ] else ...[
+              Figure(
+                Metric(state: MetricState.ok, raw: isLate ? late : total),
+                kind: MetricKind.count,
+                size: FigureSize.lead,
+              ),
+              if (found != null && found.kinds.any((one) => one.$2 > 0)) ...[
+                const SizedBox(height: Space.three),
+                _KindBands(found.kinds, onKind: onKind),
+              ],
+            ],
+            const SizedBox(height: Space.two),
+            AboveGrip(
+              grip,
+              child: !isLate
+                  ? null
+                  : DrawingKey([
+                      (strings('deliveries.lateNow'), context.hues.coral.hue),
+                      (strings('deliveries.inTime'), context.hues.teal.hue),
+                    ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _oldest(BuildContext context, DeliveryRow? oldest, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+
+    return Tile(
+      rank: oldest == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('deliveries.latest'))),
+            if (oldest == null)
+              const Shape(height: 128)
+            else ...[
+              Text(
+                strings.plural('deliveries.daysLate', oldest.daysLate ?? 0),
+                style: context.type.headlineSmall,
+              ),
+              EntryRow(
+                name: oldest.partner ?? oldest.name,
+                about: formats.facts([
+                  if (oldest.partner != null) oldest.name,
+                  strings.or('deliveries.kinds.${oldest.kind}', oldest.kind),
+                  strings('deliveries.scheduledFor', {
+                    'date': isolated(formats.dayInList(oldest.scheduledAt)),
+                  }),
+                ]),
+                goesOn: true,
+                onTap: () => onOpen(oldest),
+              ),
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                grip,
+                child: Act(strings('orders.showThem'), kind: ActKind.main, onPressed: onLate),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A deep band for each kind of movement, all on one scale: how many there are, and at its beginning how many of them are
+/// late. A press narrows the register to the kind.
+class _KindBands extends StatelessWidget {
+  const _KindBands(this.kinds, {required this.onKind});
+
+  final List<(String, int, int)> kinds;
+  final void Function(String kind) onKind;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final most = kinds.fold(1, (most, one) => one.$2 > most ? one.$2 : most);
+    final (late, rest) = (context.hues.coral, context.hues.teal);
+
+    return Semantics(
+      container: true,
+      label: strings('deliveries.byKind'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final (kind, total, behind) in kinds)
+            if (total > 0)
+              Semantics(
+                button: true,
+                label:
+                    '${strings('deliveries.kinds.$kind')}: ${formats.count(total)}'
+                    '${strings.isArabic ? '، ' : ', '}'
+                    '${strings('deliveries.lateOf', {'n': formats.count(behind)})}',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => onKind(kind),
+                  borderRadius: BorderRadius.circular(Corner.inner),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.one,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              strings('deliveries.kinds.$kind'),
+                              style: context.type.bodyMedium,
+                            ),
+                          ),
+                          Text(
+                            formats.count(total),
+                            style: context.type.titleSmall?.copyWith(fontFeatures: tabular),
+                          ),
+                        ],
+                      ),
+                      Once(
+                        builder: (context, far) => FractionallySizedBox(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: (total / most * far).clamp(0.06, 1),
+                          child: Row(
+                            spacing: 2,
+                            children: [
+                              if (behind > 0)
+                                Expanded(
+                                  flex: behind,
+                                  child: _Band(late, words: formats.count(behind)),
+                                ),
+                              if (total > behind)
+                                Expanded(flex: total - behind, child: _Band(rest)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One stretch of a band, with its count written into it where there is one.
+class _Band extends StatelessWidget {
+  const _Band(this.hue, {this.words});
+
+  final HueStep hue;
+  final String? words;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 32,
+    alignment: AlignmentDirectional.centerStart,
+    padding: const EdgeInsets.symmetric(horizontal: Space.two),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: AlignmentDirectional.centerStart,
+        end: AlignmentDirectional.centerEnd,
+        colors: [hue.hue, hue.deep],
+      ),
+      borderRadius: BorderRadius.circular(Corner.mark),
+    ),
+    child: words == null
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(words!, style: context.type.titleSmall?.copyWith(color: hue.on)),
+          ),
+  );
 }
 
 // --------------------------------------------------------------------- stock
