@@ -99,8 +99,9 @@ Future<void> showEvidence(
 );
 
 /// What something rests on, for and against, a row for each: how it is known as a light and in a word, what it says, and
-/// its figure. What it is, from when and what limits it opens under the row. What the reader may not see is named as
-/// missing and not passed over, and words of somebody else's page are a quotation.
+/// its figure. Where all of a side are known in the same way that is said once over them, and no row repeats it. What it
+/// is, from when and what limits it opens under the row. What the reader may not see is named as missing and not passed
+/// over, and words of somebody else's page are a quotation.
 class EvidenceList extends StatelessWidget {
   const EvidenceList(this.evidence, {super.key, this.most = 5, this.actsOf});
 
@@ -135,16 +136,32 @@ class EvidenceList extends StatelessWidget {
               case final own when own.isNotEmpty)
             RowPanel(
               title: t('roles.$role'),
+              about: switch (_agreed(own)) {
+                final standing? => strings('strategy.parts.standing.$standing'),
+                null => null,
+              },
               children: [
                 ShortList([
                   for (final row in own)
-                    _Evidence(row, acts: actsOf?.call(row) ?? const [], isAlone: rows.length == 1),
+                    _Evidence(
+                      row,
+                      acts: actsOf?.call(row) ?? const [],
+                      isAlone: rows.length == 1,
+                      isAgreed: _agreed(own) != null,
+                    ),
                 ], first: most),
               ],
             ),
         if (isWithheld) NewsMark(t('withheld'), sign: Signs.lock, size: TypeStep.one),
       ],
     );
+  }
+
+  /// How all of several are known, where that is the same.
+  static Object? _agreed(List<Map<String, dynamic>> own) {
+    final ways = {for (final row in own) row['standing']};
+
+    return own.length > 1 && ways.length == 1 && ways.single is String ? ways.single : null;
   }
 
   static String _roleOf(Map<String, dynamic> row) =>
@@ -157,20 +174,18 @@ String? webAddress(Object? address) =>
     ? address
     : null;
 
-/// An address somebody can copy. It runs from left to right in either language.
+/// An address somebody can copy. It runs from left to right in either language and stands at the edge the reader begins at.
 class AddressLine extends StatelessWidget {
   const AddressLine(this.address, {super.key});
 
   final String address;
 
   @override
-  Widget build(BuildContext context) => Directionality(
+  Widget build(BuildContext context) => SelectableText(
+    address,
     textDirection: TextDirection.ltr,
-    child: SelectableText(
-      address,
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: PremierColors.of(context).muted),
-    ),
+    textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
   );
 }
 
@@ -195,13 +210,16 @@ String _quoted(String words) =>
     isolated(directionOf(words) == TextDirection.rtl ? '«$words»' : '“$words”');
 
 class _Evidence extends StatelessWidget {
-  const _Evidence(this.row, {required this.acts, required this.isAlone});
+  const _Evidence(this.row, {required this.acts, required this.isAlone, required this.isAgreed});
 
   final Map<String, dynamic> row;
   final List<PageAct> acts;
 
   /// Where nothing else stands beside it, it is open from the start.
   final bool isAlone;
+
+  /// How it is known stands over all of them already.
+  final bool isAgreed;
 
   @override
   Widget build(BuildContext context) {
@@ -236,9 +254,9 @@ class _Evidence extends StatelessWidget {
     return FoldRow(
       isOpen: isAlone,
       name: isQuoted ? _quoted(quote) : isolated(said ?? from ?? kind),
-      lead: PointLight(hueOfGround(standing, context.hues)),
+      lead: isAgreed ? null : PointLight(hueOfGround(standing, context.hues)),
       about: beside(strings, [
-        if (standing != null) strings('strategy.parts.standing.$standing'),
+        if (standing != null && !isAgreed) strings('strategy.parts.standing.$standing'),
         if ((said != null || isQuoted) && from != null) isolated(from),
       ]),
       figure: switch (row['value']) {

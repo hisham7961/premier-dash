@@ -241,6 +241,7 @@ class GapScreen extends StatelessWidget {
                       askingAct(
                         desk.t('market.setAside'),
                         title: desk.t('gap.setAsideTitle'),
+                        about: isolated(gapName(desk, one)),
                         said: desk.t('gap.isSetAside'),
                         reason: true,
                         send: (answers) async {

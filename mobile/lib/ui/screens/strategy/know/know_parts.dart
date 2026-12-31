@@ -110,40 +110,6 @@ Signal signalOfRow(Object? state) => switch (state) {
   _ => Signal.none,
 };
 
-/// What a record is, how it stands, why it was found, and what can be done with it.
-class RecordHead extends StatelessWidget {
-  const RecordHead({
-    super.key,
-    required this.name,
-    this.about,
-    required this.chips,
-    this.why,
-    this.children = const [],
-  });
-
-  final String name;
-  final String? about;
-  final List<Widget> chips;
-  final Object? why;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: isolated(name),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        if (about case final words? when words.isNotEmpty)
-          ProseText(words, style: Theme.of(context).textTheme.bodyMedium),
-        Wrap(spacing: 8, runSpacing: 6, children: chips),
-        SaidLines(why, title: Strings.of(context)('strategy.know.record.why')),
-        ...children,
-      ],
-    ),
-  );
-}
-
 /// Labels with what they say. One that says nothing is left out.
 class FactsCard extends StatelessWidget {
   const FactsCard({super.key, required this.title, required this.facts, this.note});
