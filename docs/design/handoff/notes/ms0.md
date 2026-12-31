@@ -173,7 +173,6 @@
 - `askAct(record:)`, `askingAct(about:)` and `actAsking(about:)` name the thing under the title. Given for the incidents, the money that does not agree, entry papers, gaps, findings, mentions, advice, the pages of a competitor and its matches. The other callers of `askAct` give none yet.
 - `openSheet` sets a title of more than sixty letters smaller. `RecordHead` of `know/know_parts.dart` is gone, nobody used it.
 - For ms2: the values on the cards of PortfolioScreen (`_FactOfOne`) begin in the middle of the line and say the same day in nearly every row; the capital they ask for opens with a card of caution, and the register repeats "Not said".
-- Back: the words of `CenterSwitch` tell of the pill of the pages, not of the switch; those of `filters.title@listing` are older than the sheet.
 
 **Mended on 31 December, after the judge** (joined with e511b9d29)
 
@@ -190,3 +189,12 @@
 - A register of `CenterList` reads its next page as the reader nears its end; the button Load more is there only in lists without a line.
 - A filter that is not set was heard twice ("Kind: Kind"); `ScopePick` says its name once.
 - `python3 at.py`-like looks: `says/*.json` under `tmp/design/away` holds each page before and after with `things` and `presses`; compare there before a reason is written.
+
+**The last of what the judge sent back** (31 December, evening)
+
+- Looked at and left as they stand: `Door` (six on the digital assets, both languages), `CenterSwitch`, WorkspaceScreen (its form has its words), `ProjectLevers` and `Swing` (390 in both grounds, 360 with large letters, 1024), AssetsScreen (its grouping says "Kind" unasked), `ClosedCenter` for a company the center is off for (`/strategy/plans?entity=3`).
+- The words of `CenterSwitch` and `filters.title@listing` tell of what stands now.
+- `askedInSight`: a question whose answers are long names (over 110 letters together) is a field that opens, few as they are; the offers on ExpansionScreen filled the whole sheet of filters. Look: `/strategy/expansion?entity=1` `TAP=filters.title`.
+- PaperScreen on a tablet: what lies behind the figures (`PaperBehind`) stands beside them, where half the window was empty; `_Paper` holds which way is in view, for both pieces. On a phone nothing moved but the order: after the figures as before.
+- Want a judge: `PaperWays`, `PaperBehind`, `ProjectLevers`, `Swing`.
+- "يخص بائعا" wants its tanwin in `backend/lang/ar/strategy_know.php` (two places); it is PHP and was left.
