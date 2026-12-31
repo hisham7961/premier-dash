@@ -160,6 +160,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (tasks.isNotEmpty) ProseText(word('tasksNote'), style: context.type.bodySmall),
               for (final task in tasks) GivenWork(task, words: words),
               if (prepares && !isOver)
                 WordLink.on(give.label, onPressed: () => give.form!(context)),
@@ -191,7 +192,7 @@ class _DecisionScreenState extends State<DecisionScreen> {
             name: word('outcome'),
             about: isWithheld
                 ? words.strings('strategy.parts.region.withheld')
-                : word(isOver ? 'notMeasured' : 'notOver'),
+                : '${word(isOver ? 'notMeasured' : 'notOver')} ${word('outcomeNote')}',
           )
         else if (isWithheld)
           const RegionNotes(isWithheld: true),
