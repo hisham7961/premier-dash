@@ -164,3 +164,14 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - ResultScreen says of which day a value from before is, and every day of what is not known. The web's `resultSays.js` was not looked at for the same.
 - `/tmp/premier-v4/tmp/shots/mw0-both.txt` has the open lines of CountScreen, EmployeeScreen, EmployeesScreen, GiveWorkScreen, OrderScreen, ResultScreen, ResultsScreen, WorkScreen. Most are the chips of the other pages (the reason written for OrganisationScreen fits) and the one button of the filters, whose choices are a pill each. To be looked at, not supposed: "عرض المزيد" on the three lists, "الترتيب حسب" on WorkScreen, the titles of the acts of an employee ("متابعة عمل طارق؟"), the steps of a remark on OrderScreen.
 - `ResultCard`, `ReviewNote` and `OfficeApprovalRow` (`parts/work.dart`) are opened by no page, a test alone draws them.
+
+**Judged in the night of 31 December** (office, tower, day, my work; the department asked about once more):
+
+- `both.sh` of 20:10 with the mended walk: these five pages are whole with the reasons of `known/workforce.mw0.json`, and no save is lost. The app of the release before did not come up on this machine, so there was no look at pictures of before beside after.
+- MineScreen: a result that did not pass its checks says so (`_isUsual`); it was left out for every review.
+- `ChosenCard(isInHead:)`: only the name of a person stands in the head that grips; a state or a room has the whole line under it. The people of a state or a room stand under the word for how they stand (`_byState`); `StandsSo` and `alike` are in `office_pieces.dart`. The card of a room was not seen in a picture after this.
+- Shared: `InSight` (`kit/segments.dart`) draws any line of choices to the chosen one; `FootButton` (`legal/compliance_pieces.dart`) begins at the edge of the text above it. Seen in the office alone, not on the other pages that have it.
+- `EachMinute` and `ops/TimeLine` have no judge: neither was watched at work.
+- The office says "0 of 25 are at work now" and under it "Working 1": the server counts whoever said themselves that they are busy as working, and not as at work.
+- `PagedRows` asks for the next page by itself within 400 points of the end and keeps "Load more" at the foot while there is more; read in the source, not tried on the three lists.
+- `a press on somebody goes to their floor and to them` fails in the app that is up and passes with `flutter test`.

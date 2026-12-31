@@ -61,6 +61,7 @@ class _OfficeScreenState extends State<OfficeScreen> {
     page: 'strategy.office',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       _Office(
         desk: OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject),

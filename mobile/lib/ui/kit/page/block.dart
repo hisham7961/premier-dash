@@ -118,7 +118,11 @@ class Later<T> extends StatefulWidget {
     required this.builder,
     this.refused,
     this.failed,
+    this.missedSays,
   });
+
+  /// What the line of [failed] says where not a rest of the piece is missing but all of it.
+  final String? missedSays;
 
   /// Where it cannot be had: without the room that was kept for it. Without it [builder] stands as it is.
   final WidgetBuilder? refused;
@@ -185,7 +189,7 @@ class _LaterState<T> extends State<Later<T>> {
   Widget build(BuildContext context) => switch ((widget.failed, widget.refused)) {
     (final told?, _) when _hasFailed => told(
       context,
-      Missed(onAgain: _again, isOffline: _isOffline),
+      Missed(onAgain: _again, isOffline: _isOffline, says: widget.missedSays),
     ),
     (_, final without?) when _isRefused => without(context),
     _ => widget.builder(context, _found),

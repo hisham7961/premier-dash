@@ -122,6 +122,80 @@ String sinceInList(BuildContext context, Object? since) => Strings.of(context)(
   {'when': formatsOf(context).momentInList('$since')},
 );
 
+/// [all] as they come, those beside each other of whom [of] says the same taken together.
+List<(String, List<Figure>)> alike(Iterable<Figure> all, String Function(Figure one) of) {
+  final groups = <(String, List<Figure>)>[];
+  for (final one in all) {
+    final said = of(one);
+    if (groups.lastOrNull?.$1 == said) {
+      groups.last.$2.add(one);
+    } else {
+      groups.add((said, [one]));
+    }
+  }
+
+  return groups;
+}
+
+/// A state as its sign and its word, over whoever stands so.
+class StandsSo extends StatelessWidget {
+  const StandsSo(this.sign, this.said, {super.key});
+  final OfficeSign sign;
+  final String said;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.two,
+    children: [
+      SignMark(sign, size: 20),
+      Expanded(child: ProseText(said, style: context.type.titleSmall)),
+    ],
+  );
+}
+
+/// The people of [all] under the word for how they stand, each group once; that all of them are employees, or colleagues,
+/// is said once at the foot.
+Widget _byState(List<Figure> all, OfficeSession session) {
+  final states = <Object?, List<Figure>>{};
+  for (final one in all) {
+    (states[one['state']] ??= []).add(one);
+  }
+  final people = [for (final some in states.values) ...some];
+  final kinds = {for (final one in people) one['being'] == 'ai'};
+  final isKindSaid = people.length > 1 && kinds.length == 1;
+
+  return FirstFew(
+    count: people.length,
+    most: 12,
+    builder: (context, shown, more) {
+      final strings = Strings.of(context);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final (said, some) in alike(
+            people.take(shown),
+            (one) => saidIn(strings, one['said']) ?? '',
+          )) ...[
+            StandsSo(signOf(some.first), said),
+            for (final one in some)
+              PersonTile(
+                one,
+                isStateSaid: true,
+                isKindSaid: isKindSaid,
+                onTap: () => session.choose('${one['id']}'),
+              ),
+          ],
+          if (isKindSaid)
+            QuietWords(officeSay(strings, kinds.single ? 'needs.allAi' : 'needs.allHuman')),
+          ...more,
+        ],
+      );
+    },
+  );
+}
+
 class QuietWords extends StatelessWidget {
   const QuietWords(this.words, {super.key});
   final String words;
@@ -141,6 +215,7 @@ class ChosenCard extends StatelessWidget {
     this.onClose,
     this.rank = Rank.usual,
     this.grip,
+    this.isInHead = false,
   });
 
   final String title;
@@ -152,44 +227,56 @@ class ChosenCard extends StatelessWidget {
   final Rank rank;
   final Cuts? grip;
 
+  /// Whether the name stands in the head that grips into the picture. Beside a number, or where it is long, that head is
+  /// too narrow for it, and it has the whole line under it.
+  final bool isInHead;
+
   @override
   Widget build(BuildContext context) => Tile(
     rank: rank,
     grip: grip,
     child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.three,
-        children: [
-          BesideGrip(
-            grip,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.two,
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: ProseText(title, style: context.type.titleMedium),
-                  ),
-                ),
-                if (count case final many?)
-                  Text(countOf(context, many), style: FigureSize.high.style(context)),
-                if (onClose != null)
-                  Transform.translate(
-                    offset: Offset(Directionality.of(context) == TextDirection.rtl ? -12 : 12, -12),
-                    child: IconButton(
-                      onPressed: onClose,
-                      icon: const Icon(Signs.close, size: 20),
-                      tooltip: officeSay(Strings.of(context), 'close'),
+      builder: (context) {
+        final isBeside = grip?.topStart == null || isInHead;
+        final name = Semantics(
+          header: true,
+          child: ProseText(title, style: context.type.titleMedium),
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  if (isBeside) Expanded(child: name),
+                  if (count case final many?)
+                    Text(countOf(context, many), style: FigureSize.high.style(context)),
+                  if (!isBeside) const Spacer(),
+                  if (onClose != null)
+                    Transform.translate(
+                      offset: Offset(
+                        Directionality.of(context) == TextDirection.rtl ? -12 : 12,
+                        -12,
+                      ),
+                      child: IconButton(
+                        onPressed: onClose,
+                        icon: const Icon(Signs.close, size: 20),
+                        tooltip: officeSay(Strings.of(context), 'close'),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
-          ...children,
-        ],
-      ),
+            if (!isBeside) name,
+            ...children,
+          ],
+        );
+      },
     ),
   );
 }
@@ -219,14 +306,7 @@ class PeopleCard extends StatelessWidget {
     count: people.isEmpty ? null : people.length,
     onClose: onClose,
     grip: grip,
-    children: [
-      if (people.isEmpty)
-        QuietWords(none)
-      else
-        FewRows(isUnderHead: false, [
-          for (final one in people) PersonTile(one, onTap: () => session.choose('${one['id']}')),
-        ], most: 12),
-    ],
+    children: [if (people.isEmpty) QuietWords(none) else _byState(people, session)],
   );
 }
 
@@ -318,10 +398,7 @@ class RoomCard extends StatelessWidget {
               ),
           ],
         ),
-        if (people.isNotEmpty)
-          FewRows(isUnderHead: false, [
-            for (final one in people) PersonTile(one, onTap: () => session.choose('${one['id']}')),
-          ], most: 12),
+        if (people.isNotEmpty) _byState(people, session),
       ],
     );
   }
@@ -393,13 +470,16 @@ class FloorsRow extends StatelessWidget {
       return picture.gatherings.any((one) => rooms.contains(one['room']));
     }
 
-    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => ChoiceChip(
-      avatar: meets ? const Icon(Signs.talk, size: 18) : null,
-      label: Text(words),
-      selected: isHere,
-      showCheckmark: false,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      onSelected: (_) => onTap(),
+    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => InSight(
+      isChosen: isHere,
+      child: ChoiceChip(
+        avatar: meets ? const Icon(Signs.talk, size: 18) : null,
+        label: Text(words),
+        selected: isHere,
+        showCheckmark: false,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        onSelected: (_) => onTap(),
+      ),
     );
     final isHere = !session.showsHouses;
 

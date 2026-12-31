@@ -29,7 +29,15 @@ typedef Settle = Future<void> Function(Json more);
 
 /// A plan before it begins, whole.
 class PlanShown extends StatelessWidget {
-  const PlanShown(this.plan, {super.key, required this.tap, this.title, this.settle, this.correct});
+  const PlanShown(
+    this.plan, {
+    super.key,
+    required this.tap,
+    this.title,
+    this.settle,
+    this.isReadAbove = false,
+    this.lead,
+  });
 
   final Json plan;
   final Tap tap;
@@ -38,8 +46,11 @@ class PlanShown extends StatelessWidget {
   /// Null where the reader may not settle what is missing here.
   final Settle? settle;
 
-  /// Says that something was understood wrongly.
-  final PageAct? correct;
+  /// The page says above it what was understood ([Understood]) and what holds the plan up ([PlanWaits]).
+  final bool isReadAbove;
+
+  /// What stands first and grips into the parts: how a version of a plan ended.
+  final Widget Function(Cuts? grip)? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -53,49 +64,57 @@ class PlanShown extends StatelessWidget {
     }.length;
 
     final hasUnderstood = understood['purpose'] != null || listOf(understood['outside']).isNotEmpty;
-    final (missing, cost) = (rowsOf(plan['missing']), saidOf(strings, plan['cost']));
+    final isHeldTold = isReadAbove && heldParts(plan).isNotEmpty;
+    final missing = [
+      for (final one in rowsOf(plan['missing']))
+        if (!isHeldTold || one['needed'] != true) one,
+    ];
+    final cost = saidOf(strings, plan['cost']);
+
+    final isGripping =
+        lead != null &&
+        steps.isNotEmpty &&
+        listOf(plan['problems']).isEmpty &&
+        Gripping.isFor(context);
+    Widget parts(Cuts? grip) => PlanSteps(
+      plan,
+      grip: grip,
+      title: title ?? t('plan.title'),
+      note: together(strings, [
+        strings.plural('workforce.chief.plan.parts', steps.length),
+        if (people > 0) strings.plural('workforce.chief.plan.people', people),
+      ]),
+      foot: rowsOf(plan['missing']).isEmpty ? t('missing.none') : null,
+      isGapTold: rowsOf(plan['missing']).isNotEmpty,
+      tap: tap,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (listOf(plan['problems']).isNotEmpty)
-          Tile(title: t('plan.cannot'), child: SaidLines(plan['problems'], isInTheWay: true)),
-        // Where it can be said that something was understood wrongly, that is read before the parts made of it.
-        if (hasUnderstood && correct != null)
-          Tile(
-            title: t('understood.title'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                _Understood(plan),
-                ActBar(first: correct, firm: false),
-              ],
-            ),
-          ),
+        if (!isGripping) ?lead?.call(null),
+        if (listOf(plan['problems']).isNotEmpty && !isHeldTold)
+          Tile(title: t('plan.cannot'), child: SaidLines(problemsOf(plan), isInTheWay: true)),
         if (steps.isNotEmpty)
-          PlanSteps(
-            plan,
-            title: title ?? t('plan.title'),
-            note: together(strings, [
-              strings.plural('workforce.chief.plan.parts', steps.length),
-              if (people > 0) strings.plural('workforce.chief.plan.people', people),
-            ]),
-            foot: missing.isEmpty ? t('missing.none') : null,
-            isGapTold: missing.isNotEmpty,
-            tap: tap,
+          if (lead case final first? when isGripping)
+            Gripping(above: first, below: parts)
+          else
+            parts(null),
+        if (steps.isNotEmpty && missing.isNotEmpty)
+          Tile(
+            title: t('missing.title'),
+            child: _Missing(plan, missing, settle: settle, tap: tap),
           ),
-        if (steps.isNotEmpty && missing.isNotEmpty) _Missing(plan, settle: settle, tap: tap),
-        if ((hasUnderstood && correct == null) || steps.isNotEmpty)
+        if ((hasUnderstood && !isReadAbove) || steps.isNotEmpty)
           RowPanel(
             children: [
-              if (hasUnderstood && correct == null)
+              if (hasUnderstood && !isReadAbove)
                 FoldRow(
                   name: t('understood.title'),
                   about: saidOf(strings, understood['purpose']),
                   isAboutKept: false,
-                  within: (_) => _Understood(plan),
+                  within: (_) => Understood(plan),
                 ),
               if (steps.isNotEmpty)
                 FoldRow(
@@ -113,8 +132,8 @@ class PlanShown extends StatelessWidget {
 
 /// What was taken out of a request: what it is about, each part with where that is known from, and what was asked
 /// for and does not happen.
-class _Understood extends StatelessWidget {
-  const _Understood(this.plan);
+class Understood extends StatelessWidget {
+  const Understood(this.plan, {super.key});
 
   final Json plan;
 
@@ -170,20 +189,110 @@ class _Understood extends StatelessWidget {
           ],
         ])
           if (value != null && value.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FactRow(label, value: value),
-                // Where each of it is known from stands beside it.
-                for (final words in from.nonNulls)
-                  if (words.isNotEmpty) QuietLine(words),
-              ],
-            ),
+            _Read(label, value, [
+              for (final words in from.nonNulls)
+                if (words.isNotEmpty) words,
+            ]),
         if (listOf(it['outside']).isNotEmpty)
           SaidLines(it['outside'], title: t('outside'), isInTheWay: true),
       ],
     );
   }
+}
+
+/// One thing that was understood: its name, and what it is with where that is known from under it.
+class _Read extends StatelessWidget {
+  const _Read(this.name, this.value, this.from);
+
+  final String name;
+  final String value;
+  final List<String> from;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(name, style: _quiet(context));
+    final said = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        NameText(value, style: context.type.titleSmall),
+        if (from.isNotEmpty)
+          Text(together(Strings.of(context), amidLines(from)), style: _quiet(context)),
+      ],
+    );
+
+    return MergeSemantics(
+      child: MediaQuery.textScalerOf(context).scale(1) > 1.2
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [label, said])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.three,
+              children: [
+                Expanded(flex: 2, child: label),
+                Expanded(flex: 5, child: said),
+              ],
+            ),
+    );
+  }
+}
+
+/// What was understood in one line: what is wanted, what was taken out of the words, over which days.
+String? understoodInShort(Strings strings, Json plan) {
+  final it = mapOf(plan['understood']);
+  final period = mapOf(it['period'])['range'];
+  final said = [
+    ?saidOf(strings, it['purpose']),
+    for (final one in rowsOf(it['inputs']))
+      if (one['key'] != 'subject') ?saidOf(strings, one),
+    if (period != null) strings.or('range.$period', ''),
+  ].where((words) => words.isNotEmpty);
+
+  return said.isEmpty ? null : together(strings, amidLines(said));
+}
+
+/// Why a plan cannot begin, in the shape every sentence of the server has.
+List<Json> problemsOf(Json plan) => [
+  for (final one in rowsOf(plan['problems']))
+    {'text': one['text'] ?? one['en'], 'text_ar': one['text_ar'] ?? one['ar']},
+];
+
+/// The parts a plan cannot begin without and nobody does.
+List<Json> heldParts(Json plan) => plan['can_begin'] == true
+    ? const []
+    : [
+        for (final one in rowsOf(plan['missing']))
+          if (one['needed'] == true) one,
+      ];
+
+/// What holds a plan up, on lime: why it cannot begin, and each part it needs with who could do it.
+class PlanWaits extends StatelessWidget {
+  const PlanWaits(this.plan, {super.key, required this.settle, required this.tap, this.grip});
+
+  final Json plan;
+  final Settle settle;
+  final Tap tap;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.signal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final title = Headline(chiefSay(Strings.of(context), 'plan.cannot'));
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: title) else title,
+            SaidLines(problemsOf(plan)),
+            _Missing(plan, heldParts(plan), settle: settle, tap: tap, isReasonTold: true),
+          ],
+        );
+      },
+    ),
+  );
 }
 
 /// The parts of a plan on one thread, in the order they begin in: the face of whoever does each, where it stands, and
@@ -469,12 +578,24 @@ class _Step extends StatelessWidget {
 /// The parts of a plan nobody has: which role, why, whether the plan can begin without it, and who could do it
 /// instead. Nothing is given to anybody until somebody presses.
 class _Missing extends StatelessWidget {
-  const _Missing(this.plan, {required this.settle, required this.tap});
+  const _Missing(
+    this.plan,
+    this.missing, {
+    required this.settle,
+    required this.tap,
+    this.isReasonTold = false,
+  });
 
   /// As many are offered by name. Everybody else is found by changing the plan.
   static const _most = 3;
 
   final Json plan;
+
+  /// Those of its missing parts that are told of here.
+  final List<Json> missing;
+
+  /// That the plan cannot begin without them is said above.
+  final bool isReasonTold;
   final Settle? settle;
   final Tap tap;
 
@@ -482,7 +603,6 @@ class _Missing extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => chiefSay(strings, 'missing.$key', args);
-    final missing = rowsOf(plan['missing']);
     final steps = {for (final one in rowsOf(plan['steps'])) one['key']: one};
     final settle = this.settle;
     PageAct settles(String label, Json more) => PageAct.taking(label, (_) => settle!(more));
@@ -518,60 +638,57 @@ class _Missing extends StatelessWidget {
         }),
       ];
 
-      return ActBar(first: first, others: others, firm: false);
+      return ActBar(first: first, others: others, firm: isReasonTold);
     }
 
-    return Tile(
-      title: t('title'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.five,
-        children: [
-          for (final group in groups.values)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.three,
-              children: [
-                ProseText(
-                  [
-                    ?saidOf(strings, group.first['why']),
-                    t(group.first['needed'] == true ? 'needed' : 'goesOn'),
-                    if (rowsOf(group.first['instead']).isEmpty) t('nobody'),
-                  ].join(' '),
-                  style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-                ),
-                if (rowsOf(group.first['ways']).isNotEmpty) WaysOut(group.first['ways'], tap: tap),
-                for (final one in group)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Space.two,
-                    children: [
-                      EntryRow(
-                        name: partTitle(strings, steps[one['step']]),
-                        about: switch (inLanguage(
-                          strings,
-                          mapOf(one['role'])['name'],
-                          mapOf(one['role'])['name_ar'],
-                        )) {
-                          final role? => isolated(role),
-                          null => null,
-                        },
-                      ),
-                      if (settle != null) answers(one),
-                    ],
-                  ),
-              ],
-            ),
-          if (settle != null && canGive.length > 1)
-            ActBar(first: settles(t('all'), const {'take_instead': true}), firm: false),
-          if (canGive.length < missing.length)
-            if (tap('/workforce/employees') case final open?)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(t('hire'), onPressed: open),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.five,
+      children: [
+        for (final group in groups.values)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              ProseText(
+                [
+                  ?saidOf(strings, group.first['why']),
+                  if (!isReasonTold) t(group.first['needed'] == true ? 'needed' : 'goesOn'),
+                  if (rowsOf(group.first['instead']).isEmpty) t('nobody'),
+                ].join(' '),
+                style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
               ),
-        ],
-      ),
+              if (rowsOf(group.first['ways']).isNotEmpty) WaysOut(group.first['ways'], tap: tap),
+              for (final one in group)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    EntryRow(
+                      name: partTitle(strings, steps[one['step']]),
+                      about: switch (inLanguage(
+                        strings,
+                        mapOf(one['role'])['name'],
+                        mapOf(one['role'])['name_ar'],
+                      )) {
+                        final role? => isolated(role),
+                        null => null,
+                      },
+                    ),
+                    if (settle != null) answers(one),
+                  ],
+                ),
+            ],
+          ),
+        if (settle != null && canGive.length > 1)
+          ActBar(first: settles(t('all'), const {'take_instead': true}), firm: false),
+        if (canGive.length < missing.length)
+          if (tap('/workforce/employees') case final open?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(t('hire'), onPressed: open),
+            ),
+      ],
     );
   }
 }
