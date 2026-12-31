@@ -422,19 +422,12 @@ class _DatesState extends State<_Dates> {
         spacing: Space.two,
         children: [
           for (final day in held.days)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Day(day.on, isToday: day.on == today),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final holiday in day.holidays) _Holiday(holiday),
-                      for (final one in day.entries) entry(one),
-                    ],
-                  ),
-                ),
+                _Day(day, isToday: day.on == today),
+                for (final holiday in day.holidays) _Holiday(holiday),
+                for (final one in day.entries) entry(one, far: false),
               ],
             ),
         ],
@@ -785,37 +778,49 @@ class _Holiday extends StatelessWidget {
   }
 }
 
-/// The number of a day over its weekday, beside all that falls on it.
+/// The head of a day in its month: its number, its weekday and, at the end, how far off it is, once for all that falls on
+/// it.
 class _Day extends StatelessWidget {
-  const _Day(this.on, {required this.isToday});
+  const _Day(this.day, {required this.isToday});
 
-  final String on;
+  final DayHeld day;
   final bool isToday;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final left = day.entries.map((one) => one['days_left']).whereType<num>().firstOrNull;
+    final distance = isToday
+        ? strings('legal.when.today')
+        : left == null
+        ? null
+        : howFar(strings, left.toInt());
 
     return Semantics(
       // Read as the date it is: a number and a weekday say nothing by themselves.
-      label: formatsOf(context).date(on),
+      label: [formatsOf(context).date(day.on), ?distance].join(', '),
       excludeSemantics: true,
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(top: Space.two),
-        child: SizedBox(
-          width: MediaQuery.textScalerOf(context).scale(50),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${int.parse(on.substring(8))}', style: context.type.titleLarge),
-              Text(
-                isToday
-                    ? strings('legal.when.today')
-                    : weekdayOf(on, strings.locale.languageCode, short: true),
-                style: context.type.bodySmall,
+        padding: const EdgeInsets.only(top: Space.three),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: Space.three,
+          children: [
+            Text.rich(
+              TextSpan(
+                text: '${int.parse(day.on.substring(8))}',
+                style: context.type.titleLarge,
+                children: [
+                  TextSpan(
+                    text: '  ${weekdayOf(day.on, strings.locale.languageCode)}',
+                    style: context.type.bodySmall,
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            if (distance != null) Text(distance, style: context.type.bodySmall),
+          ],
         ),
       ),
     );
@@ -846,6 +851,14 @@ class _Entry extends StatelessWidget {
     final standing = mapOf(entry['standing']);
     final moment = saidOf(strings, entry['moment']);
     final asksForALook = mapOf(entry['day_off'])['needs_a_look'] == true;
+    final figure = _distance(strings) ?? (far ? moment : null);
+    // Whose date it is, and whether anybody checked it, where that is not as it should be.
+    final rests =
+        entry['on'] != null &&
+            standing['code'] != 'confirmed' &&
+            (asksForALook || standing['code'] != 'uncertain')
+        ? saidOf(strings, standing)
+        : null;
     final said = [
       // Which tax a registration is for takes a permission, and the line names it.
       ?saidOf(strings, entry['withheld_because']),
@@ -865,9 +878,12 @@ class _Entry extends StatelessWidget {
           : isolated(saidOf(strings, entry['title']) ?? saidOf(strings, entry['kind']) ?? ''),
       about: together(strings, [
         saidOf(strings, entry['kind']),
-        if (!far && moment != null) amidLine(moment),
         if (whose && entry['entity'] != null) named(nameOf(strings, entry['entity'])),
         if (entry['jurisdiction'] != null) named(nameOf(strings, entry['jurisdiction'])),
+        // What the day is for it, and what the date rests on, stand together at the end.
+        if (!far && moment != null) amidLine(moment),
+        // Under the figure it would stand with nothing over it, and is not drawn there.
+        if (figure == null && rests != null) amidLine(rests),
       ]),
       // A day somebody checked is as it should be, and has no word.
       state: switch (standing['code']) {
@@ -876,14 +892,8 @@ class _Entry extends StatelessWidget {
         'uncertain' => NewsMark(saidOf(strings, standing) ?? '', news: News.watch),
         _ => null,
       },
-      figureText: _distance(strings) ?? (far ? moment : null),
-      under: together(strings, [
-        if (far && _distance(strings) != null) moment,
-        if (entry['on'] != null &&
-            standing['code'] != 'confirmed' &&
-            (asksForALook || standing['code'] != 'uncertain'))
-          saidOf(strings, standing),
-      ]),
+      figureText: figure,
+      under: together(strings, [if (far && _distance(strings) != null) moment, rests]),
       beneath: said.isEmpty ? null : SmallWords(said),
       goesOn: open != null,
       onTap: open,
