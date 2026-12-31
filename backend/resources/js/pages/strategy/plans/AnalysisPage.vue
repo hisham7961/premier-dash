@@ -128,10 +128,11 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
           </Tile>
         </template>
         <template v-if="wants || isPlaced" #beside="{ grips }">
-          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :needs="needs" :by-place="byPlace" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
+          <PointsWait v-if="wants" :analysis="one" :look="mayLook ? look : null" :lacks="lacks" :needs="needs" :add="add ? () => add(emptyPlace?.key) : null" :looked="one.looked_at ? word('lookedAt', { at: formatDateTime(one.looked_at, locale) }) : null" :may-decide="mayWrite" :grips="grips" @done="again" />
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
+        <Tile v-if="wants && !mayLook && byPlace.length > 0" :title="word('byPlace')" :wide="12"><dl class="wanted"><div v-for="place in byPlace" :key="place.key"><dt>{{ place.name }}</dt><dd>{{ isolateFigures(place.says) }}</dd></div></dl></Tile>
         <Tile v-if="listed.length > 0" :title="word(`points.${kind}`)" :wide="12">
           <template v-if="mayWrite" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
           <PointRows :analysis="one" :points="listed" :change="change" @done="again" />
@@ -151,6 +152,9 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
 </template>
 
 <style scoped>
+.wanted { display: grid; gap: var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
+.wanted dt { font-weight: var(--weight-name); }
+.wanted dd { margin: 0; color: var(--text-2); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .empty { --shape: clamp(160px, 20vw, 280px); --mark: var(--violet-lit); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); block-size: 100%; margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); text-wrap: balance; }
