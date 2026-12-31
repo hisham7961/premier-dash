@@ -363,9 +363,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
 | | `phonetabs:ExpansionSubjectScreen.build` | tabs | in it | |
 | | `phonepart:SubjectAnswers`*, `phonepart:AnswerField`*, `phonepart:SilentPlaces`*, `phonepart:StepMark`*, `phonepart:RiskMarks` | part | in it | |
-| ····· | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
-| | `phonepart:PlacesOfProfit`* | part | in it | |
-| ····· | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
+| r···· | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
+| | `phonepart:EitherWay`*, `phonepart:PlacesOfProfit`* | part | in it | |
+| r···· | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
 | r···· | `phone:FilingScreen` | screen | screens/legal/filing_screen.dart | empty, sending, waiting |
 | r···· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
 | | `phonepart:FilingStairs`*, `phonepart:FilingMarks`* | part | in it | |
@@ -429,7 +429,6 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_PlaceSheet` | sheet | screens/legal/place_acts.dart, not reached: its screen was not opened | empty |
 | r···j | `phone:PortalRoomScreen` | screen | screens/legal/portal_room_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonetabs:PortalRoomScreen.build`* | tabs | in it | |
-| | `phonepart:FiledPaper`* | part | in it | |
 | r···j | `phone:PortalScreen` | screen | screens/legal/portal_screen.dart | empty, refused |
 | r···j | `phone:PortalReportsScreen` | screen | screens/legal/portal_screen.dart, not reached: no address and no press led to it |  |
 | r···j | `phone:PortalPartScreen` | screen | screens/legal/portal_screen.dart | empty |
@@ -551,7 +550,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:WritingScreen._cite` | sheet | screens/legal/letter_writing.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··j | `phonesheet:PortalPartScreen._press` | sheet | screens/legal/portal_screen.dart, on 3 pages |  |
 | ····· | `phonesheet:file` | sheet | screens/legal/pricing_acts.dart, not reached: it is on no screen that is known |  |
-| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 192 pages |  |
+| ····· | `phonesheet:filters.title@searched_list` | sheet | screens/legal/searched_list.dart, on 191 pages |  |
 | ····· | `phonesheet:legal.owners.transfer.body` | sheet | screens/legal/share_transfer.dart, not reached: it is on no screen that is known |  |
 | ····· | `phonesheet:signing_pieces.askOver` | sheet | screens/legal/signing_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phoneform:act_sheet` | form | screens/legal/act_sheet.dart, on 2 pages |  |
