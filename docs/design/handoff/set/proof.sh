@@ -38,6 +38,9 @@ take_in() {
     { printf 'Merge what the other pieces joined into wt/%s\n\n' "$key"; cat $S/attribution.txt; } | git commit -q -F - && echo "taken in: what others joined"
   fi
 }
+trap 'echo "PROOF.SH HAS ENDED ($?)"' EXIT
+# What another machine has pushed comes into the design branch of this one first; where that must wait, it is taken in at the joining.
+WAIT=90 bash $T/sync.sh; [ $? != 3 ] || exit 3
 cd "$W"
 # What others have joined is taken in and looked at before anybody is held up; only the joining itself goes one at a time.
 take_in || exit 3
@@ -81,16 +84,18 @@ fi
 wait; wrong=$(cat "$side"/[1-4])${wrong:-}
 [ -z "$wrong" ] || { echo "Not joined yet. Put this right in wt/$key, commit, and run this again:"; echo "$wrong" | head -90; echo "(tools/v4/delivered.json and tools/v5 name evidence; tools/release/tests_renamed.json tells of new names; families() in backend/tests/Architecture/WordsOfCodesTest.php lists where codes come from)"; exit 4; }
 exec 9> $S/tmp/design.lock; flock -w 540 9 || { echo "Others are joining since nine minutes; try again."; exit 75; }
+HELD=1 bash $T/sync.sh 9>&-; [ $? != 3 ] || exit 3
 take_in || exit 3
 cd $S/wt/design
 [ -z "$(git status --porcelain)" ] || { echo "The lead has something open in wt/design; try again in some minutes."; exit 75; }
 HELD=1 bash $T/join.sh $key || { git merge --abort 2>/dev/null; echo "The joining did not end; tell the lead in your hand-in."; exit 3; }
-bash $T/dship.sh 9>&- || exit 4
+HELD=1 bash $T/dship.sh 9>&- || { ended=$?; [ $ended = 3 ] && exit 3; exit 4; }
 exec 9>&-
 [ -n "$only" ] && exit 0
 node $T/asked.mjs "$pages" || { echo "It is joined and pushed, and nothing is being proven: put these names right and run this again (a page of the web is called CENTER.name, a page of the app by its class, with its folder where two have the same class)."; exit 5; }
 since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
 gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
-for i in $(seq 20); do sleep 5; run=$(gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=5" --jq "[.workflow_runs[]|select(.created_at>=\"$since\")][0].id // empty"); [ -n "$run" ] && break; done
+# A run is called by what was asked, so nobody waits for another's.
+for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
 echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
 echo "RUN ${run:-not found: look with gh api $R/actions/runs}"

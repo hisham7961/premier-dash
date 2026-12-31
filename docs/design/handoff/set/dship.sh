@@ -1,9 +1,11 @@
 #!/bin/bash
 # Push the design branch, after the same guards the V7 branch gets.
 # Usage: dship.sh            (runs in wt/design; pushes to the branch GitHub keeps it under)
+# Where another machine has pushed meanwhile, its work is taken in first (sync.sh) and all of this is asked again, some times over.
 set -euo pipefail
 S=/tmp/premier-v4
 cd "$S/wt/design"
+[ -n "${HELD:-}" ] || { exec 9> $S/tmp/design.lock; flock -w 540 9 || { echo "Others are joining since nine minutes; try again."; exit 75; }; export HELD=1; }
 if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || git diff --name-only --diff-filter=U | grep -q .; then echo "A joining is not finished"; exit 4; fi
 if git grep -nE '^[^@/*{}]*[^@/*{};[:space:]][^@/*{}]*[[:space:]]@(media|container|supports)[ (]' -- 'backend/resources/**.vue' 'backend/resources/**.css'; then echo "A rule of style with @media or @container behind its name cannot be built: the @… comes first, the rule stands in it"; exit 4; fi
 if git grep -nE '^(<<<<<<<|>>>>>>>) |^={7}$' -- . ':!*.lock'; then echo "These lines are what git leaves at a conflict"; exit 4; fi
@@ -22,5 +24,9 @@ sent=$(git rev-parse -q --verify refs/remotes/origin/claude/optimistic-ramanujan
 if [ -x "$S/tools/gitleaks" ] && ! "$S/tools/gitleaks" git --redact --no-banner --config .gitleaks.toml --log-opts="$sent..HEAD" . > "$S/tmp/gitleaks-design.out" 2>&1; then
     echo "THE SCANNER OF SECRETS STOPPED THIS"; tail -5 "$S/tmp/gitleaks-design.out"; exit 4
 fi
-git push -q origin claude/premier-design-system:claude/optimistic-ramanujan-uwm3kg
+if ! git push -q origin claude/premier-design-system:claude/optimistic-ramanujan-uwm3kg 2> "$S/tmp/push.txt"; then
+    [ "${TRIED:=0}" -lt 6 ] || { cat "$S/tmp/push.txt"; echo "Not sent: asked six times"; exit 4; }
+    if grep -qiE 'rejected|fetch first|non-fast-forward|stale info' "$S/tmp/push.txt"; then bash "$S/tools/sync.sh" || exit $?; else tail -2 "$S/tmp/push.txt"; sleep $((3 + TRIED * 5)); fi
+    export TRIED=$((TRIED + 1)); exec bash "$S/tools/dship.sh"
+fi
 git log --oneline -1
