@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 56 | 21 | 36 | 4 |
-| Filters and searches | 141 | 16 | 101 | 0 |
+| Filters and searches | 141 | 15 | 100 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -20,17 +20,17 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 251 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1446 | 2083 | 5 |
+| Parts | 1734 | 1452 | 2089 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2248 | 3895 | 43 |
+| All | 3516 | 2253 | 3900 | 43 |
 
 14 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 192 | 204 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 205 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 272 | 891 | 852 |
+| Legal and compliance (`legal`) | 579 | 271 | 896 | 856 |
 | Strategy (`strategy`) | 77 | 137 | 316 | 436 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
 | Enterprise center (V7) (`enterprise`) | 229 | 73 | 260 | 279 |
