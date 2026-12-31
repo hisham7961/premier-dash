@@ -4,6 +4,66 @@
       "page": "^(StockScreen|InventoryScreen|screens/ProductsScreen)$",
       "what": "POST /analytics/query$|GET /customers/payment-behaviour\\?|GET /analytics/(metrics|dimensions)\\?",
       "why": "Not of this page: the places of the bar lie behind it, and the walk counted what sales and finance asked while they were built under it. The slow payers stand on the finance page and their question is asked when that part is come to."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "-22 \"|\"قارب الانتهاء\" stands under another name: \"المنتهي فعلاً\"|LOT \"LOT 831300\"",
+      "why": "A batch past its day left the list of what expires soon and stands on lime as already expired, with its batch, its day without the year of today and how many days ago it was; the list below counts only those that still have days."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "وحدات قياس لا يُحوَّل بعضها إلى بعض",
+      "why": "Why the quantity on hand is not one sum is said in the server's longer sentence, which names the units too, under Quantity on hand in the fold of what these figures mean."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "قيمة المخزون.*KWD كيف يُحتسب|القيمة التقديرية للمخزون.*KWD كيف يُحتسب",
+      "why": "The mark that explains the figure is a button of its own beside its name, so it no longer repeats the amount as it is pressed; the amount leads the page, and the estimate stands in the fold beside its own mark."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "ما معنى هذه الأرقام؟ كيف تُحتسب هذه الأرقام؟",
+      "why": "The card is a fold with the same name now: it opens on the three figures that explain, the sentence on what is on the shelf, and the mark that tells on hand, reserved and free apart."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "^# نتيجة$|85 \"نتيجة\" stands under another name",
+      "why": "The register counts products by their name: 25 of 85 products, where it said 85 results."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "GET /products\\?companies\\[\\]=1&page=1&per_page=25 is GET /products",
+      "why": "The dearest product leads, so the same register is asked with the order the web's page of products already sent (sort and direction); order by name or cost is one press away."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "^[\\d.]+ KWD \"(CRS|MDR) \\d{4}\"|^\"Crescent [^\"]+ CRS-\\d{4} [\\d.]+ KWD\"",
+      "why": "The first twenty-five are the dearest now and no longer the first by name: these products stand further down the same register, which reads on, and come first again when the order is the name."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "الشركات المعروضة",
+      "why": "On a tablet the company shown stands at the foot of the rail with its mark; pressed there it opens the same companies, all of them and the choice of several."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "^\"بحث\" \\(text\\)$",
+      "why": "The field that finds a product opens over the picks from the pick Search, and stands in the register from then on."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "^GET /(legal/)?products/44\\?",
+      "why": "The walk presses the first row, and that is the dearest product now and no longer the first by name; each row asks for its own product and what the law says of it, as before."
+    },
+    {
+      "page": "^screens/ProductsScreen$",
+      "what": "Examination gloves,? powder free|^\"Medora [^\"]+ MDR-01(54|49|55|47|51|45|52|53) |^\\d\\d \"(Crescent Electrolyte Mix|Crescent Wound Dressing|Medora Antigen Kit|Medora Electrolyte Mix|Medora Iron Tonic) ",
+      "why": "These products are not among the twenty-five dearest and stand further down the same register, each with its code, its price and now its cost; ordered by name they are the first again."
+    },
+    {
+      "page": "^InventoryScreen$",
+      "what": "^\"الشركات المعروضة: Cedarline Medical Supplies\" is",
+      "why": "The head of the stock carries the mark of the company and its name with the days under the title; the same press opens the choice of companies, and what is heard of it is that name."
     }
   ]
 }
