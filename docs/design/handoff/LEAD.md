@@ -4,7 +4,7 @@ The eight workers stopped at 01:25 UTC on 31 December because the week's use of 
 
 ## Two machines since 31 December, 11:45 UTC
 
-The owner asked for it to go much faster, without losing a function or a button, and for a session of its own for it. `SECOND.md` says which machine works on what, how both join into one branch, and how a new machine is made ready by one command (`set/machine.sh`, about a quarter of an hour; the pipeline hands the invented world out). Eight workers at once stays the number over both together.
+The owner asked for it to go much faster, without losing a function or a button, and for a session of its own for it. `SECOND.md` says which machine works on what, how both join into one branch, and how a new machine is made ready by one command (`set/machine.sh`, three quarters of an hour, most of it for the invented world). Eight workers at once stays the number over both together.
 
 ## Taken up again on 31 December
 
