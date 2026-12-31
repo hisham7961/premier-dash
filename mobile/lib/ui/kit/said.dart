@@ -189,10 +189,15 @@ class Blank extends StatelessWidget {
                 Icon(sign, size: 18, color: shades.text3),
                 const SizedBox(width: Space.two + 2),
                 Expanded(
-                  child: Text(
-                    body == null ? title : '$title. $body',
-                    style: context.type.bodyMedium,
-                  ),
+                  child: body == null
+                      ? Text(title, style: context.type.bodyMedium)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: context.type.titleSmall),
+                            Text(body!, style: context.type.bodySmall),
+                          ],
+                        ),
                 ),
                 if (isBeside && does != null) ...[const SizedBox(width: Space.two), does],
               ],
