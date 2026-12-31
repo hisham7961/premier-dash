@@ -1,5 +1,14 @@
 {
   "phonepart:AnswerBand": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The answers of the rules are one band: what applies is whole, what nobody can decide is hatched, so the unknown keeps its place and is never read as none."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
@@ -7,6 +16,15 @@
     }
   },
   "phonepart:ChangeInFull": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A changed text that waits stands in full with how much differs and the way to read it, so the reader acts without opening a list first."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
@@ -30,6 +48,15 @@
     }
   },
   "phonepart:HeldFields": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A field a subject says where law is in force, where it is being prepared and where nobody recorded any, so the gaps of a place are seen in one line."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
