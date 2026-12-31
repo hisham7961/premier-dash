@@ -452,6 +452,122 @@
       "page": "^legal/WorkspaceScreen$",
       "what": "^(المسؤول القانوني|Legal officer)$|^\"(المساعد القانوني|Legal assistant)\" is \"",
       "why": "The officer and the assistant are the two pages of one group in the list of pages, and the press that opens it names the group and the page."
+    },
+    {
+      "page": "^(ExecutiveReviewsScreen|LegalHistoryScreen|legal/OfficerScreen)$",
+      "what": "^\"(مساحة العمل القانونية الذكية|المساعد القانوني|المسؤول القانوني|AI legal workspace|Legal assistant|Legal officer)\" (is \"|\\(button\\))|^(المساعد القانوني|المسؤول القانوني)$",
+      "why": "The group and the page in it are one press now; the assistant and the officer beside each other are rows of the list it opens, each with what it is for."
+    },
+    {
+      "page": "^(ExecutiveReviewsScreen|LegalHistoryScreen|legal/OfficerScreen)$",
+      "what": "^\"(الكيان القانوني|Legal entity) [^\"]*\" is \"",
+      "why": "The company stands under the name of the page and is chosen there; whose books its figures come from is the line at the foot."
+    },
+    {
+      "page": "^ExecutiveReviewsScreen$",
+      "what": "^20\\d\\d \"(حسنًا|الإلغاء)\" stands under another name|^\"(حسنًا|الإلغاء)\" \\(button\\)$|^اختيار التاريخ$",
+      "why": "The days of the review are chosen on the kit's own sheet of days, whose presses are called Choose this day and Cancel."
+    },
+    {
+      "page": "^ExecutiveReviewsScreen$",
+      "what": "^\"طلب مراجعة\"$",
+      "why": "The press that asks for a review stands once, on the lime piece, where the bare list and its frame both had it."
+    },
+    {
+      "page": "^LegalHistoryScreen$",
+      "what": "^\"[^\"]*(طُلب قرار|صدر قرار|حُفظ مستند|A decision was asked for|A decision was made|A document was put on file)[^\"]*\" (is \"|\\(button\\)$)",
+      "why": "A record is its name on the thread of its day, with what happened, how it stands and who did it in one line beneath; its day is said once at the head of all that fell on it."
+    },
+    {
+      "page": "^LegalHistoryScreen$",
+      "what": "^2026-12-28 \"(The day it was recorded here|يوم تسجيله هنا)\" stands|^2026-12-28 \"(A decision was asked for|A decision was made|Owner|صدر قرار|طُلب قرار)\"$",
+      "why": "The day stands once over all records that fell on it; that some are kept under the day they were recorded is said at the foot."
+    },
+    {
+      "page": "^LegalHistoryScreen$",
+      "what": ".",
+      "after": "^.?.?(تكليف مستشار خارجي لكيان|Engage an outside adviser)",
+      "why": "The tour pressed the record that now stands at this place, another decision than before; the engagement of the adviser is a record of the same thread and opens the same sheet with its terms, its days, its adviser and its fingerprint."
+    },
+    {
+      "page": "^LegalHistoryScreen$",
+      "what": "^GET /legal/(advisors|approvals)/\\d+",
+      "why": "Asked for by the sheet of the engagement, which opens from its own record on the thread as before; the tour pressed the record beside it."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^(2026-12-28|23:05) \"(Last run|آخر جولة|بانتظار قرار)\" stands|^آخر جولة$|^\"(Runs|الجولات) [^\"]*\" is \"",
+      "why": "The last run is the first row of the runs, with its hour, how it ended and what it read, and no longer a second time a part of the leave."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^(أنشأ|قرأ|نقل) #$",
+      "why": "What a run read, made and moved is one line under it, with commas between, where each was a line of its own."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^\"(Suggestions|الاقتراحات) [^\"]*\" is \"|^\"(Show all|عرض الكل)\" \\(button\\)$|^GET /legal/entities/1/officer/suggestions",
+      "why": "The suggestions that wait are worked through one after another on the lime piece; the four standings are folds beneath it, each opening on all of its own."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^\"(Decline|Open the run|ارفضه|افتح الجولة|افتح ما يخصه|خذ به)\"$",
+      "why": "The acts of a suggestion stand once, on the piece of the one in hand, with the arrows to the next, where every row repeated the four of them."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^(تحقق هل الكيان مسجّل هناك|قد يكون على الكيان التزام هناك|مرّ موعد استحقاقه ولا شيء في الملف)",
+      "why": "What a suggestion rests on is read with the suggestion itself on the lime piece, once it is its turn by the arrows."
+    },
+    {
+      "page": "^legal/OfficerScreen$",
+      "what": "^GET /workforce/offices/\\d+/orders",
+      "why": "Asked for by the desk of the AI employee, whose page opens from his row here as before; the tour went there by one step fewer."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^(What the review concludes|خلاصة المراجعة)$",
+      "why": "The conclusion stands in large words under the day of the review, which is its head."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^(Step|الخطوة) # : |^\\d \"(Step|الخطوة)[^\"]*\"",
+      "why": "The number of a step stands before its name as a figure, and the word Step is gone."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^(Task|مهمة|اكتملت|Finished|Done|تمّت|تمت)$",
+      "why": "The usual state of a step or of a review has no word on its row; it is said inside the step, and the day it ended says it of the review."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^executives\\.because\\.sales_taxed_abroad$",
+      "why": "The code the server gives as a reason is said in the words of the finding it belongs to."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "(Show all|Show fewer|عرض الكل|عرض أقل)",
+      "why": "A step opens on its first five findings and lets the rest stand in their place; the presses before were counted over lists that are folded into their steps now."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^-?[\\d.]+ KWD \"|^(Cash today|Cash at the end|Lowest cash|Tax going out|النقد|أدنى رصيد نقدي|الضريبة الخارجة|A figure this one is worked out from|أحد الأرقام التي يُحتسب منها)|^\"ما تستند إليه: |^\\d+ \"What it rests on",
+      "why": "The figures a step rests on lie under What it rests on inside that step, each with its day, its worth and why one is missing; the step says how many there are before it is opened."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "(ضريبة|إقرار|تقديم|تجديد|تعديل الدفاتر|فحوص الدفاتر|خطاب|إجراء خارجي|كل مبيعات هذه الفترة|\"(قبل|before|Before)\"|[Tt]ax|[Rr]eturn|[Ll]etter|books)",
+      "why": "It is a finding, a rule or a thing to do of one step, and is read inside that step with the record it leads to; the steps are closed now and show a bead for each thing found."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^\"[^\"]*(مثال|ضريبة|تقديم إقرار|المستحق)[^\"]*\" is \"|^\"[^\"]*(ضريبة|تقديم البيانات)[^\"]*\" to /",
+      "why": "It is a finding or a rule of one step and leads to the same record from inside that step."
+    },
+    {
+      "page": "^ExecutiveReviewScreen$",
+      "what": "^GET /(legal/(inbox|obligations|rule-versions|standing-tasks)|workforce/mine/work-behind)",
+      "why": "Asked for by the page behind a finding of a step, which its row inside the opened step leads to as before."
     }
   ]
 }
