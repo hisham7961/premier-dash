@@ -438,7 +438,7 @@ Built of the new parts, and not finished:
 - `phone:ConversationScreen`: flow ×1, paper ×2; first kit/draw/streams.dart:94
 - `phone:NotificationsScreen`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:assistant.fileRemoveAsk`: paper ×2, flow ×1; first kit/rows.dart:158
-- `phonesheet:ConversationScreen._manage`: paper ×2, flow ×1; first kit/rows.dart:158
+- `phonesheet:assistant.filesTitle`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phonesheet:assistant.delete`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phoneform:assistant_screen`: paper ×2, flow ×1; first kit/rows.dart:158
 - `phonepart:AnswerTurn`: paper ×2; first screens/legal/legal_basis.dart:81
