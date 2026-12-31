@@ -51,3 +51,9 @@ The tour opens at once whatever lies folded on a page, in its sheets and after a
 Your lines are `mobile:…` in `docs/design/coverage/phone.md`; `done/CENTER.KEY.json` and `known/CENTER.KEY.json` as on the web.
 
 **What is left out because it is drawn above is left out only where the drawing stands** (31 December, from the judge of `ml2`: a page of the law lost its days that way, where nothing could be drawn). A row that says nothing of a figure, a day or a state since the lead of the page draws it asks the same question the lead asks before it draws; where the lead draws nothing, the row says it.
+
+**An act may stand at one more place, and never at one less** (31 December, asked by `ms1` for the finds). Where the first piece of a list hands over the one thing that waits, it may be answered there if all of this holds; if one does not, the piece keeps its place and leads to the page of the thing:
+- it is the same act: the same address and body, for the same right, with the same questions first (the reason of a refusal, the window that names what is confirmed); never one touch and done;
+- what the decision rests on stands in the piece itself, as the page of the thing shows it (what was found, where, how sure, what follows from it; of an approval what is approved and for whom), and the page is one press away;
+- the page of the thing has it still, and so has every place where the release before had it.
+Who judges holds the piece beside the page of the thing for this. Each such place is named in the hand-in, for the owner is told of them (`FOR_THE_REPORT.md`).
