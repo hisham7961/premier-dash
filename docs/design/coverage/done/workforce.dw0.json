@@ -610,15 +610,15 @@
   },
   "web:workforce.performance.item": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "How good is the work of this employee, and on how many results does that rest?",
-      "leads": "the measure that speaks for the employee, large, as so many of so many",
-      "why": "Seven tiles and three empty panels became one drawing of the measures on ink with the work and its cost beside it; days, version and beside are pills on the line of the way back, and how each is counted is folded"
+      "leads": "The measure that speaks for the employee, large, as so many of so many, with the others as counts one can see under it",
+      "why": "Of the seven facts beside it five often said that there was none of something, each with a name of its own; now what there is stands by name and what there is none of is said in one paragraph, so that the time of a run and the version are found at once."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
@@ -626,11 +626,7 @@
         "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
       }
     ],
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "Khalid, Noura with version 2 beside version 1, and Hashim of whom nothing is counted: ten rows of a table with three empty boxes under it became counts one can see, 5 of 7 with two hollow pieces. Where nothing is counted the page says that large with the reason for each measure and does not show a row of noughts."
-    }
+    "with": {}
   },
   "web:workforce.person": {
     "rethought": {
