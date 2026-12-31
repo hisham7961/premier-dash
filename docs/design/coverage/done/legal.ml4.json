@@ -1,4 +1,33 @@
 {
+  "phone:AdviserScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "May this person sign anything for us today, and if not, what is missing?",
+      "leads": "The field a signature of theirs counts in, large, over the four steps it rests on with their days; the one step that is missing stands beside it on lime with its act",
+      "why": "The server always sent the fields a signature counts in and the screen never said them. Invitation, confirmation and licence were three panels of sentences; they are steps of one way now, and engagements and licences lie on one measure of days, so a licence that ends before the work is seen."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:AdvisersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who works for us from outside, how much longer, and which of them is waiting for me?",
+      "leads": "The days left of the engagement that ends first, over a lane for every engagement on one measure of days with today's stem through them; what advisers asked us for grips into it on lime",
+      "why": "Four lists of the same rows became one drawing: a person, what for and how long is a lane. The start of an engagement moved from the floating button to the foot of the black piece, what waits for approval has a piece of its own hue, those over are outlines behind one line, and everybody ever invited stands under the step their account is on, so that no row repeats that nobody confirmed it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HoldsAlong": "A lane for each engagement: whole while it stands, hatched before it begins, an outline once it is over"
+    }
+  },
   "phone:CrossBorderScreen": {
     "rethought": {
       "by": "ml4",
@@ -49,7 +78,29 @@
       "phonepart:PlacesBoard": {
         "words": "The answers were chips at the end of grey lines, a subject at a time; now a column is a place and a colour its answer",
         "looked": "ml4, on /legal/expansion/2, /1 and /4 in both languages and grounds, two and three places, a tablet, and 360 with large letters where a field says whose it is"
-      }
+      },
+      "phonesheet:legal.expansion.rulesOn": "The day of the rules was a bordered field between the lead and the answers; it is a pick over the page that says the day in words and opens the wheel of the system"
+    }
+  },
+  "phone:ExpansionSubjectScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does each place answer on this one subject, and what does that answer rest on?",
+      "leads": "The answers beside each other on the black piece, drawn as the subject asks: a field as wide as the share a foreigner may own, costs on one scale, the way out in its days, risks as blocks, taxes as rates, and hatched where nobody looked",
+      "why": "It was one white panel of labels and values for each place. The answers and their reasons are joined in one drawing on top, the places nobody looked into grip in on lime with the form, and what was found, its parts and where it was read stand in one panel, beside it on a tablet; taxes fold by place"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:ExpansionSubjectScreen.build": "Correcting an answer is a quiet act under what was found there, and writing down a missing one is the act of the page, by the name of the place where several are missing",
+      "phonepart:RiskMarks": "It stands over each risk where it is told, while the blocks above count them by how bad they are",
+      "phonepart:SubjectAnswers": "New: it draws a permission, a cost, a requirement, a tax or a risk each in its own way, where all of them were the same grey rows",
+      "phonepart:AnswerField": "New: the place and its answer on one field, whole as far as the share that may be owned and hatched beyond the limit",
+      "phonepart:SilentPlaces": "New: a place without an answer had a panel of its own with one sentence; it is a hatched line with the reason now",
+      "phonepart:StepMark": "New: the number of a step is the same mark in the line of days and in the row that tells of the step"
     }
   },
   "phone:ProductFileScreen": {
@@ -284,6 +335,50 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:CostText": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The figure leads the place on the black piece with its bar, its parts or its range under it, and stands small where the days lead"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HoldLane": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New in the kit: the lane of what holds between two days, whole after today and quiet before it, hatched where it has not begun, an outline where it is over, with the piece of the stem of today that runs through it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:HoldsAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what holds between two days is a lane under its name, with one stem for today; the past half takes no more room than what is ahead, so a licence of ten years does not flatten the weeks that count"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:LinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What was a paragraph over a grey box is one black piece with the link and its copy; what must be known before it is passed on stands under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:NoneYet": {
     "rethought": {
       "by": "ml4",
@@ -311,6 +406,30 @@
       "by": "ml4",
       "on": "2026-12-31",
       "why": "One line from end to end in place of six rows of countries: an end nobody knows is an open mark and says so, the line is whole only once it is settled. The kinds without a document use it in their list as well"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:TextOnFile": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:DigestFact.showLinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The link lies on the black piece with the button that copies it, for that is all the sheet is for; leaving it by the cross, the button or the way back of the phone asks once before the link is lost",
+      "question": "How do I pass this link on before it is gone for good?",
+      "leads": "The link itself on the black piece, with the button that copies it"
     },
     "seen": {
       "by": "ml4",

@@ -192,16 +192,34 @@ class NoticeWords extends StatelessWidget {
           ),
         if (row['needs_answer'] == true)
           ActRow([RecordAct(strings('notifications.takeOn'), takeOn)], done: onTaken),
-        Text(
-          together(strings, [
-            if (unread) strings('notifications.isUnread'),
-            isolated(
-              isUnderDay
-                  ? formats.time('${row['created_at']}')
-                  : formats.dateTime('${row['created_at']}'),
+        // In the list nearly every row is unread, and how many are is said over it: there a point before the hour says so to
+        // whoever sees it, and the word to whoever hears it.
+        Row(
+          spacing: Space.two,
+          children: [
+            if (unread && isUnderDay)
+              Semantics(
+                label: strings('notifications.isUnread'),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: context.hues.lime.ink),
+                ),
+              ),
+            Flexible(
+              child: Text(
+                together(strings, [
+                  if (unread && !isUnderDay) strings('notifications.isUnread'),
+                  isolated(
+                    isUnderDay
+                        ? formats.time('${row['created_at']}')
+                        : formats.dateTime('${row['created_at']}'),
+                  ),
+                ]),
+                style: text.bodySmall?.copyWith(color: colors.subtle),
+              ),
             ),
-          ]),
-          style: text.bodySmall?.copyWith(color: colors.subtle),
+          ],
         ),
       ],
     );

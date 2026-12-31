@@ -1132,10 +1132,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Future<void> _manage() async {
-    await openBareSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
+    final strings = Strings.of(context);
+    await openSheet<void>(
+      context,
+      title: strings('assistant.filesTitle'),
+      about: strings('assistant.filesHint', {'n': '${_limits.perQuestion}'}),
+      fits: true,
       builder: (sheet) => StatefulBuilder(
         builder: (_, redraw) => AttachmentSheet(
           files: _files,
@@ -1791,6 +1793,17 @@ class AnswerTurn extends StatelessWidget {
     final beside = others.firstOrNull;
     final isWhole = leads == null || !Gripping.isFor(context);
 
+    // One more alone is no fold: it would be as high as what it hides.
+    final many = message.sources.length > 4;
+    final shown = many ? message.sources.take(3) : message.sources;
+    final folded = many ? message.sources.skip(3).toList() : const <AnswerSource>[];
+    Widget sourceRow(AnswerSource source) => _SourceRow(
+      source: source,
+      name: citedFrom(strings, message.legal, source.label, source.entityId),
+      auth: auth,
+      filters: filters,
+    );
+
     Widget said([Cuts? grip]) => Tile(
       grip: grip,
       padding: Tile.room.copyWith(top: grip == null ? null : 0),
@@ -1841,23 +1854,22 @@ class AnswerTurn extends StatelessWidget {
 
           if (message.legal case final legal?) LegalBasis(legal, auth: auth, filters: filters),
 
-          if (message.sources.isNotEmpty)
-            FoldRow(
-              name: strings('assistant.readFrom'),
-              figureText: Formats(strings.locale.languageCode).count(message.sources.length),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final source in message.sources)
-                    _SourceRow(
-                      source: source,
-                      name: citedFrom(strings, message.legal, source.label, source.entityId),
-                      auth: auth,
-                      filters: filters,
-                    ),
-                ],
-              ),
+          // What an answer rests on stands open under it. Of many the first are named, and the rest is one press away.
+          if (message.sources.isNotEmpty) ...[
+            Text(
+              strings('assistant.readFrom'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
             ),
+            for (final source in shown) sourceRow(source),
+            if (folded.isNotEmpty)
+              FoldRow(
+                name: strings.plural('legal.governance.more', folded.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final source in folded) sourceRow(source)],
+                ),
+              ),
+          ],
 
           if (facts.isNotEmpty || onRead != null)
             Row(

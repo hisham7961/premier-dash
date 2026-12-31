@@ -89,4 +89,27 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - To look: `/workforce/meetings` (also `?part=past`, `?q=`, `AS=workforce_colleague`), `/workforce/messages?office=1&box=sent`. Not seen in a picture: an inbox in which nothing asks something, a message whose work gave an answer already.
 - For the comparison, no reason is written yet: the count over the meetings where all are drawn; the headings that repeated the chosen tab; the full date of a row under its day; "Planned" and "Ended" in rows where all are so.
 
-**Not begun:** MyAssistantScreen, OfficeApprovalScreen, OfficeApprovalsScreen and what follows them in the piece.
+**MyAssistantScreen and OfficeApprovalsScreen** stand (31 December).
+
+- `talk/assistant_parts.dart` holds the parts of the assistant. `speakWith` and `EarlierTalks` (`talk/talk_with.dart`) open the talk from any page; `TalkWith` is only for the page of an employee now, has its old shape and no words in the register, and `EarlierTalks` neither.
+- The page of the assistant no longer reads `employees/N/talk`: what it needs of it stands in the answer of `assistant` already.
+- A skill is a full bead only when every permission it needs is ticked; one of several gives it a teal edge.
+- To look: `/workforce/assistant?office=1` with `AS=workforce_chief` (has one) and as the owner (none). In review: set `state` of `workforce_deployments` 4 in `pd_mw0`, and back to `active`. Not seen in a picture: nothing waits, nothing to allow, resting, earlier talks, a permission taken away that cancels work (a test holds it).
+- `gov/waiting_for_me.dart`: `WaitingByCenter`, `FirstToDecide`, `AfterIt`. Deciding leads to the page of the request; nothing is decided on the list.
+- The list of the other requests leaves out what waits for the reader. `_others` reads on while a page holds nothing else: with 62 waiting the page used to say that nothing else was asked, though 200 were. It gives no count, for the server counts both together.
+- To look: `/workforce/approvals?office=1`, `TAP='مركز الاستراتيجية'`, `TAP='عرض الكل|قبول اقتراح صاغه المساعد'`, `AS=workforce_colleague` (nothing waits).
+- For the comparison, no reason is written yet: "AI employee" beside title and department of the assistant (its greeting says it), "It needs this for" (heard, and drawn as beads), "Waits for a decision" in rows under "Waits for you".
+
+**OfficeApprovalScreen** stands (31 December).
+
+- `gov/approval_parts.dart`: `AskedLines` sorts what was asked (what leads, what is asked in full); `AskedLead`, `WhoseWord` (lime: this reader can answer; amber: it waits for them and something is in the way; teal: approved; plain: the rest), `AskedInFull`, `WhoDecides`, `WhatHappened`, `MovedSince`. `NamedBeads` and `LevelStairs` serve `gov/evidence.dart` too.
+- The acts stay at the foot; what a yes brings about is said on the lime piece.
+- Mended: `askedValue` knew no `day` and no `days`, so the last day of a lent permission was said to be "nothing". It is said as on the web now; a test holds it.
+- That the work or the lesson changed since it was asked for stands with what is in the way, no longer among what it rests on.
+- `LessonTold(isDrawnAbove: true)` leaves out the figures; `lessonSays` gives their lines.
+- To look: `/workforce/approvals/N?office=1`: 400 work, 391 a version not tested, 395 a budget, 396 a lent permission, 399 a lesson (asked by the reader), 390 approved, 403 turned down, 278 of the law; `TAP='من يحق له البت'`, `TAP='رفض'`.
+- Not seen in a picture: a request that changed while it was read, a version that changes one in force, the plan and the result of a project, taking a request back.
+- For the comparison, no reason is written yet: "Colleague" under each of those who may decide (heard at the face), "It waits for you." (it is the head of the lime piece), facts that are the pair now, the limits as pairs, "Here you see that it waits" where it is decided already.
+- `CostOf` stands on five pages in its old shape and has no words; `LessonFigures`, `LessonThread` and `BetterWay` belong with the lesson.
+
+**Not begun:** EmergencyScreen, GovernanceScreen, TrailScreen, OfficeSettingsScreen, QuestionsScreen, OfficeScreen (keeps its design).

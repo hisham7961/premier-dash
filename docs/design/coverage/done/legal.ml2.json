@@ -385,6 +385,30 @@
       "words": "Sixteen subjects are dots by how often they are looked at, amber where something was found, with the next day once per rhythm. A company never looked at shows sixteen empty rings and nought out of sixteen, which reads as not yet and not as all clear."
     }
   },
+  "phone:PackScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What is in force on this subject, since when, and what is coming?",
+      "leads": "The day the version in force began, over the days of all its versions",
+      "why": "A grey word for the state, a list of versions of five lines each and a list of eight steps stood before the first rule. The day in force leads on black with a bead for each version, the version being prepared grips into it on lime with its next step and how far it has come, and its steps lie folded under that. What most of its rules wait for is said once over them. The versions are a line each at the foot and open in the same place."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RulePairs": "Two rules that may be one duty are one row with the ground it rests on, and the answer under it only while it waits.",
+      "phonepart:VersionEffect": {
+        "words": "What it would change stays a question that is asked: the answer in large words, then a company each with its duties and the tax on its own records.",
+        "looked": "Pressed Work it out on the 2027 version of Wyoming, Arabic light and English dark: none of the companies is there"
+      },
+      "phonepart:VersionInFull": {
+        "words": "One version whole: its step, its rules, what it changes, its cases as marks and those that came out wrong under their rule. The one in force begins with its rules, since its day stands above.",
+        "looked": "Opened versions 38 and 36 of Wyoming and 2026.12 of Kuwait on the phone, the first on a tablet as well"
+      }
+    }
+  },
   "phone:RuleVersionScreen": {
     "rethought": {
       "by": "ml2",
@@ -741,10 +765,14 @@
     }
   },
   "phonepart:ApprovalChip": {
-    "judged": {
-      "by": "judge-ml2",
+    "rethought": {
+      "by": "ml2",
       "on": "2026-12-31",
-      "words": "Decision 19 opened in Arabic light and English dark: the request it led to carries one quiet word at the end of its row, waiting, beside its name and day; coloured only where it was granted, refused or no longer fits what was decided."
+      "why": "One mark for how a decision stands, sign and word together; an approval of an earlier wording turns amber and the line above names the version it was about, so that it is not taken for one of this text."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:AtTheGate": {
@@ -841,6 +869,17 @@
       "by": "judge-ml2",
       "on": "2026-12-31",
       "words": "Ten looks given by hand: a point for the look that found nothing, a gap for the one that failed, today on lime, first and last day at the ends. A quiet week and a missing one cannot be mixed up."
+    }
+  },
+  "phonepart:DateDue": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A day is told with how far it is, both unbroken in one line: coral once it has passed, amber within thirty days, and without a distance where nothing waits for it any more."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:DifferenceLines": {
@@ -1295,6 +1334,17 @@
       "by": "judge-ml2",
       "on": "2026-12-31",
       "words": "Steps to follow stands between the decision and what the entry says, a row a run, and is not there where nobody began any."
+    }
+  },
+  "phonepart:StepsTaken": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The way of a version is a row a step with who took it and when; it lies folded under the count of steps done, and only the one whose turn it is has a mark."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:TryPolicy": {

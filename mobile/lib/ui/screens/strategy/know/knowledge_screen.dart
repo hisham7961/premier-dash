@@ -248,8 +248,11 @@ class ProfileVersions extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.four),
             child: EntryRow(
               name: t('number', {'n': formats.count(shareOf(one['version']))}),
-              about: desk.words.byAndAt(one['made_by'], one['made_at']),
-              under: one['note'] as String?,
+              // What was written about it tells one version from another, so it stands in the row.
+              about: [
+                ?desk.words.byAndAt(one['made_by'], one['made_at']),
+                if (one['note'] case final String note) isolated(note),
+              ].join('\n'),
               goesOn: true,
               onTap: () => desk.open(
                 context,

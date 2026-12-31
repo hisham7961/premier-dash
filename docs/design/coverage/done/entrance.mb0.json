@@ -10,6 +10,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Why first, then the three fields in the order one thinks, the least length under the new one; what failed stood over the fields and nothing written was lost"
     }
   },
   "phone:LockScreen": {
@@ -24,7 +29,12 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The letter fills two thirds and one press under the thumb opens; the refusal says to try again or to come in with the password. The icon in the middle of an empty page is gone"
+    }
   },
   "phone:LoginScreen": {
     "rethought": {
@@ -38,7 +48,12 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Names stay over the two fields, the eye in the second, one lime act; the slogan on a violet band gave way to the greeting and the written letter"
+    }
   },
   "phone:SecondFactorScreen": {
     "rethought": {
@@ -58,6 +73,11 @@
         "words": "The drawing of the two gates, open and shut",
         "looked": "mb0, drawn with the second factor on, off and with no code left"
       }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Two gates say in one drawing what the second step does, open and shut; seven keys are the codes left. The devices were mended here: the act at the end of its row and the moment on one line"
     }
   },
   "phone:SetupScreen": {
@@ -74,6 +94,11 @@
     },
     "with": {
       "phoneform:setup_screen": "One field for the address with its example under it, and connecting on lime"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One field with https already in it and an example under it; a wrong address is said there, and the letter is still an empty outline because nothing is connected"
     }
   },
   "phone:ShellScreen": {
@@ -125,6 +150,11 @@
         "words": "It chooses what the filter chooses, through the same controller, and the page stays where it is. Whoever has one company sees no switch.",
         "looked": "mb0 opened it from Sales; frame_test.dart chooses with it"
       }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Bar, map, search and the switch of companies hold at 390, at 360 with large letters and as a rail at 1024; the company in view leads its sheet on black and says what adding all up leaves in"
     }
   },
   "phone:StopRecoveryScreen": {
@@ -138,6 +168,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Name, password and code on one pane with who it is for said first; the code changes to a recovery code in its place and the act waits until all is there"
     }
   },
   "phone:TwoFactorScreen": {
@@ -151,6 +186,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Six cells with the first one lit, the wrong code said under them, the recovery code one press away; the current stands a part of its way"
     }
   },
   "phone:UnreachedScreen": {
@@ -164,6 +204,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Says that one is still signed in, that it asks again by itself and when it last did; the threads stop before the letter, which is what happened"
     }
   },
   "phone:UpdateScreen": {
@@ -177,6 +222,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The cut letter tells it before a word; the two numbers stand on one height since this judging, the older marked, where a grey line with a dash stood"
     }
   },
   "phone:WayBackScreen": {
@@ -191,7 +241,12 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One wide field for the link with the clipboard inside it, Continue grey until there is something, and beneath it the way for whoever did not ask"
+    }
   },
   "phoneform:login_screen": {
     "rethought": {
@@ -204,6 +259,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The two fields of the way in, tabbed from one to the other, each with its name outside the box so that it is there while one writes"
     }
   },
   "phoneform:way_back_screens": {
@@ -217,6 +277,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The link alone in the first step, and for the stop the same fields as signing in, in the same order; checked filled in and empty in both languages"
     }
   },
   "phonepart:DoorBack": {
@@ -228,6 +293,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Turned with the reading, 44 wide, on the code, the way back and the stop; the words that stood under the act before are heard on it"
     }
   },
   "phonepart:InRecovery": {
@@ -251,6 +321,11 @@
       "by": "mb0",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opens under its question on the page of the code, says whom to ask and that nobody helps themselves, and ends in the one way on: a link for this account"
+    }
   }
 }

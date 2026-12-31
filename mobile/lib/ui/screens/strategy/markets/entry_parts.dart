@@ -40,6 +40,9 @@ class EntryRow extends StatelessWidget {
       ('back', 'payback_months', Metric.from(told['payback_months'])),
     ];
     final state = desk.label(entry['state']) ?? '';
+    // What a plan comes to is worked out and not measured: the word stands beside the name of the figure.
+    String? supposed(Metric metric) =>
+        metric.isEstimate ? amidLine(desk.strings('metric.estimate')) : null;
 
     // The lists it stands in let their rows run from edge to edge.
     return Padding(
@@ -59,16 +62,19 @@ class EntryRow extends StatelessWidget {
         ),
         about: beside(desk.strings, [state, desk.name(entry['market'])]),
         figure: Figure(net, marked: false),
-        under: label('net'),
+        under: beside(desk.strings, [label('net'), ?supposed(net)]),
         beneath: quietly(context, [
           if (held.isNotEmpty) ...[label('heldNow'), ...held],
           for (final (key, which, metric) in others)
             if (metric.isAvailable)
               desk.says(
                 label(key),
-                isolated(
-                  measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}')),
-                ),
+                beside(desk.strings, [
+                  isolated(
+                    measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}')),
+                  ),
+                  ?supposed(metric),
+                ]),
               ),
           for (final note in figureNotes([
             (label('net'), net),

@@ -60,21 +60,6 @@ class DiscoveryScreen extends StatelessWidget {
   );
 }
 
-/// What the four counts of a page leave out, in the order both pages say it.
-List<StripFigure> answerFigures(
-  Strings strings,
-  Json counts, {
-  VoidCallback? Function(String answer)? onTap,
-}) => [
-  for (final key in const [...otherAnswers, 'by_a_person'])
-    StripFigure(
-      strings('legal.applies.counts.$key'),
-      counted(counts[key]),
-      kind: MetricKind.count,
-      onTap: onTap?.call(key),
-    ),
-];
-
 /// How the counts were reached, in the words both pages end with.
 Widget howApplied(Strings strings) => ExplainNotes([
   for (final key in const ['howCounted', 'howSeveral', 'howUnknown', 'howOften'])
@@ -84,7 +69,7 @@ Widget howApplied(Strings strings) => ExplainNotes([
 int _of(Json row, String key) => (row[key] as num?)?.toInt() ?? 0;
 
 /// What the rules answered, drawn, and said to whoever hears the page.
-Widget _band(Strings strings, Json counts, {int? most}) => Semantics(
+Widget answerBand(Strings strings, Json counts, {int? most}) => Semantics(
   label: [
     for (final key in const ['yes', ...otherAnswers])
       '${strings('legal.applies.columns.$key')}: ${_of(counts, key)}',
@@ -232,7 +217,7 @@ class _Everybody extends StatelessWidget {
               strings.plural('legal.applies.ofAll', _of(counts, 'in_all')),
               style: context.type.bodySmall,
             ),
-            _band(strings, counts),
+            answerBand(strings, counts),
             ExcludeSemantics(
               child: FractionallySizedBox(
                 widthFactor: grip == null ? 1 : 0.46,
@@ -450,7 +435,7 @@ class _CutByState extends State<_CutBy> {
                 : '${strings('legal.applies.rules')}: ${strings('legal.tower.hasNoRules')}',
             news: News.watch,
           );
-    final band = _all(counts) > 0 ? _band(strings, counts, most: most) : null;
+    final band = _all(counts) > 0 ? answerBand(strings, counts, most: most) : null;
     void open(Json company) =>
         openDuties(context, widget.auth, widget.filters, company, place: place['id']);
 
@@ -505,7 +490,7 @@ class _CutByState extends State<_CutBy> {
               ),
           ]).ifAny,
           beneath: _all(mapOf(row['counts'])) > 0
-              ? _band(strings, mapOf(row['counts']), most: most)
+              ? answerBand(strings, mapOf(row['counts']), most: most)
               : null,
           goesOn: true,
           onTap: () => openDuties(context, widget.auth, widget.filters, mapOf(row['company'])),
@@ -541,7 +526,7 @@ class _CutByState extends State<_CutBy> {
           key: ValueKey(one.code),
           name: one.title,
           about: _silent(strings, one),
-          beneath: _all(sums[one]!) > 0 ? _band(strings, sums[one]!, most: most) : null,
+          beneath: _all(sums[one]!) > 0 ? answerBand(strings, sums[one]!, most: most) : null,
           within: (context) => _rows([
             for (final line in one.lines) _line(context, strings, line, code: one.code, most: most),
           ]),
@@ -589,7 +574,7 @@ class _CutByState extends State<_CutBy> {
       state: counts == null
           ? NewsMark(strings('legal.industries.reason.${line.research}'), news: News.watch)
           : null,
-      beneath: counts == null ? null : _band(strings, counts, most: most),
+      beneath: counts == null ? null : answerBand(strings, counts, most: most),
       goesOn: true,
       onTap: () => counts == null || code == null
           ? _whatItDoes(context, line.company)

@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 248 | 132 | 0 |
+| Phone sheets | 0 | 247 | 132 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1725 | 1214 | 1982 | 5 |
+| Parts | 1725 | 1241 | 1987 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3504 | 2032 | 3792 | 41 |
+| All | 3504 | 2058 | 3797 | 41 |
 
-9 that the release before had and this one has not.
+10 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 50 | 187 | 198 |
+| Dashboard and analysis (`dashboard`) | 36 | 50 | 188 | 199 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -38,11 +38,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Customers (`customers`) | 8 | 3 | 3 | 5 |
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
-| AI assistant and notices (`assistant`) | 12 | 11 | 16 | 23 |
+| AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 284 | 856 | 843 |
-| Strategy (`strategy`) | 77 | 137 | 277 | 397 |
-| AI workforce and virtual office (`workforce`) | 72 | 114 | 228 | 294 |
+| Legal and compliance (`legal`) | 579 | 283 | 861 | 843 |
+| Strategy (`strategy`) | 77 | 137 | 276 | 396 |
+| AI workforce and virtual office (`workforce`) | 72 | 114 | 250 | 299 |
 | Enterprise center (V7) (`enterprise`) | 229 | 72 | 188 | 255 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 458 | 4 | 999 | 1462 |

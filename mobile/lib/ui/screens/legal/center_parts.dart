@@ -15,19 +15,19 @@ import '../../../data/repositories.dart' show LegalRepository;
 import '../../../data/settings_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/center_settings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice, Figure;
 import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'choosing.dart';
-import 'compliance_pieces.dart' show Folded, RowTile, RowsCard, StateChip;
+import 'compliance_pieces.dart' show Folded;
 import 'form_asks.dart' show byNumber, placeChoices;
 import 'market_pieces.dart' show inTurn;
 import 'paper_pieces.dart';
@@ -72,6 +72,7 @@ class CenterParts extends StatelessWidget {
   Widget build(BuildContext context) => AsyncSection<Json>(
     // Asked for on every visit, because this is where they are decided. The other pages keep it.
     load: () async => filters.legal.parts = await LegalRepository(auth.api).parts(),
+    called: Strings.of(context)('legal.switches.title'),
     rows: 8,
     builder: (context, answer) {
       final strings = Strings.of(context);
@@ -82,62 +83,127 @@ class CenterParts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          _onAndOff(context, strings, parts),
+          // What waits for a second person comes before what stands.
           if (waiting.isNotEmpty)
             WaitingChanges(
               waiting,
               desk: Desk(auth: auth, filters: filters, entity: const {}),
               onDecided: () => _readAgain(context),
             ),
-          _needed(strings, parts),
+          _standing(context, strings, parts),
+          _onAndOff(context, strings, parts),
+          _needed(context, strings, parts),
         ],
       );
     },
   );
 
+  /// How many of those that can be turned off are on: a dot for each.
+  Widget _standing(BuildContext context, Strings strings, List<Json> parts) {
+    final turned = parts.where((part) => part['may_be_turned_off'] == true);
+    final on = turned.where((part) => part['on'] == true).length;
+    if (turned.isEmpty) return const SizedBox.shrink();
+
+    return Tile(
+      title: strings('legal.switches.title'),
+      block: (hues) => hues.teal,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Text(
+              '${strings('legal.switches.on')} '
+              '${strings('kit.step', {'at': on, 'all': turned.length})}',
+              style: FigureSize.high.words(context),
+            ),
+            CountDots(
+              [
+                (strings('legal.switches.on'), on, (hues) => hues.mute),
+                (strings('legal.switches.off'), turned.length - on, (hues) => hues.mute),
+              ],
+              // A ring for one that is off.
+              unsure: const {1},
+              says: strings('legal.switches.title'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Those that are off or about which somebody decided something, then all the others behind one line.
   Widget _onAndOff(BuildContext context, Strings strings, List<Json> parts) {
-    final theme = Theme.of(context);
     String? because(Object? decision) => switch (mapOf(decision)['reason']) {
       null || '' => null,
       final reason => strings('legal.switches.whyRecorded', {'reason': named(reason)}),
     };
+    List<String> decidedOf(Json part) {
+      final decided = mapOf(part['decided']);
 
-    return RowsCard(
-      title: strings('legal.switches.title'),
-      note: strings('legal.switches.intro'),
-      rows: [
-        for (final part in parts)
-          if (part['may_be_turned_off'] == true)
-            RowTile(
-              title: nameOf(strings, part) ?? '${part['key']}',
-              figure: StateChip(
-                strings(part['on'] == true ? 'legal.switches.on' : 'legal.switches.off'),
-                part['on'] == true ? Signal.positive : Signal.none,
-              ),
-              lines: [
-                because(mapOf(part['decided'])['everywhere_because']),
-                for (final one in [
-                  ...rowsOf(mapOf(part['decided'])['places']),
-                  ...rowsOf(mapOf(part['decided'])['entities']),
-                ])
-                  inTurn([
-                    strings(one['on'] == true ? 'legal.switches.onFor' : 'legal.switches.offFor', {
-                      'name': named(nameOf(strings, one)),
-                    }),
-                    because(one),
-                  ]),
-              ],
-              onTap: () => _change(context, part),
-            ),
-      ],
-      foot: [
-        Text(strings('legal.switches.always'), style: theme.textTheme.titleSmall),
-        ProseText(
-          together(strings, [
-            for (final part in parts)
-              if (part['may_be_turned_off'] != true) nameOf(strings, part),
+      return [
+        ?because(decided['everywhere_because']),
+        for (final one in [...rowsOf(decided['places']), ...rowsOf(decided['entities'])])
+          inTurn([
+            strings(one['on'] == true ? 'legal.switches.onFor' : 'legal.switches.offFor', {
+              'name': named(nameOf(strings, one)),
+            }),
+            because(one),
           ]),
-          style: theme.textTheme.bodyMedium,
+      ];
+    }
+
+    final rows = [
+      for (final part in parts)
+        if (part['may_be_turned_off'] == true) (part, decidedOf(part)),
+    ];
+    bool isNews((Json, List<String>) one) => one.$1['on'] != true || one.$2.isNotEmpty;
+    Widget row((Json, List<String>) one) => EntryRow(
+      name: nameOf(strings, one.$1) ?? '${one.$1['key']}',
+      about: one.$2.isEmpty ? null : one.$2.join('\n'),
+      // One that is on for everybody is as usual: the piece over them says how many are.
+      figureText: isNews(one)
+          ? strings(one.$1['on'] == true ? 'legal.switches.on' : 'legal.switches.off')
+          : null,
+      goesOn: true,
+      onTap: () => _change(context, one.$1),
+    );
+    final usual = rows.where((one) => !isNews(one)).toList();
+
+    return RowPanel(
+      children: [
+        for (final one in rows)
+          if (isNews(one)) row(one),
+        if (usual.isNotEmpty)
+          FoldRow(
+            name: strings('legal.switches.turn'),
+            figureText: formatsOf(context).count(usual.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SmallWords([strings('legal.switches.intro')]),
+                for (final one in usual) row(one),
+              ],
+            ),
+          ),
+        FoldRow(
+          name: strings('legal.switches.always'),
+          figureText: formatsOf(context).count(parts.length - rows.length),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.three),
+                child: ProseText(
+                  together(strings, [
+                    for (final part in parts)
+                      if (part['may_be_turned_off'] != true) nameOf(strings, part),
+                  ]),
+                  style: context.type.bodyMedium,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -145,25 +211,42 @@ class CenterParts extends StatelessWidget {
 
   /// What no software supplies: an approved rule, a paid service, an authority's connection, a
   /// qualified person. What is missing comes first, with the parts that wait for it.
-  Widget _needed(Strings strings, List<Json> parts) => RowsCard(
-    title: strings('legal.needs.all'),
-    note: strings('legal.needs.intro'),
-    rows: [
-      for (final (:need, :waiting, :better) in needsOfAll(parts))
-        RowTile(
-          title: saidOf(strings, need['name']) ?? '',
-          chips: [NeedStanding(need)],
-          lines: [
-            ...needSentences(strings, need),
-            strings(waiting.isEmpty ? 'legal.needs.better' : 'legal.needs.waiting', {
-              'parts': together(strings, [
-                for (final part in waiting.isEmpty ? better : waiting) nameOf(strings, part),
-              ]),
-            }),
-          ],
+  Widget _needed(BuildContext context, Strings strings, List<Json> parts) {
+    final needs = needsOfAll(parts).toList();
+    if (needs.isEmpty) return const SizedBox.shrink();
+
+    return RowPanel(
+      children: [
+        FoldRow(
+          name: strings('legal.needs.all'),
+          about: strings('legal.needs.intro'),
+          figureText: formatsOf(context).count(needs.length),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (:need, :waiting, :better) in needs)
+                EntryRow(
+                  name: saidOf(strings, need['name']) ?? '',
+                  about: [
+                    ...needSentences(strings, need),
+                    strings(waiting.isEmpty ? 'legal.needs.better' : 'legal.needs.waiting', {
+                      'parts': together(strings, [
+                        for (final part in waiting.isEmpty ? better : waiting)
+                          nameOf(strings, part),
+                      ]),
+                    }),
+                  ].nonNulls.join('\n'),
+                  beneath: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: NeedStanding(need),
+                  ),
+                ),
+            ],
+          ),
         ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// One part, turned on or off for whomever is named, or what was decided about it taken back.
@@ -316,16 +399,13 @@ class WhatStaysOwed extends StatelessWidget {
           if (inLanguage(strings, note['text'], note['text_ar']) case final words?)
             ProseText(words, style: theme.textTheme.bodySmall),
         if (entities.isNotEmpty)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            margin: EdgeInsets.zero,
+          Tile(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (index, one) in entities.indexed) ...[
-                  if (index > 0) const Divider(),
+                for (final one in entities)
                   _entity(context, strings, one, alone: entities.length == 1, open: open),
-                ],
               ],
             ),
           ),

@@ -53,7 +53,12 @@ class ProseText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    Directionality.of(context) == TextDirection.rtl ? isolateFiguresInProse(text) : text,
+    Directionality.of(context) == TextDirection.rtl
+        // A sentence in Latin letters alone keeps its full stop at its own end.
+        ? !Bidi.hasAnyRtl(text) && RegExp('[A-Za-z]').hasMatch(text)
+              ? isolated(text)
+              : isolateFiguresInProse(text)
+        : text,
     style: style,
     textAlign: textAlign,
   );
@@ -173,6 +178,12 @@ String breakable(String value) {
 
   return '${value.substring(0, at + 1)}\u200b${value.substring(at + 1).replaceAll('.', '.\u200b')}';
 }
+
+/// The same for the name of a site, `rumours-example.example`: it may go on in a second line after a hyphen or a dot, and
+/// never in the middle of a word. A name with a space in it, or a number, stays as it is.
+String breakableSite(String value) => value.contains(RegExp(r'\s'))
+    ? value
+    : value.replaceAllMapped(RegExp(r'([.-])(?=[A-Za-z])'), (end) => '${end[1]}\u200b');
 
 /// An icon whose shape carries its meaning, drawn the same way in both languages.
 ///

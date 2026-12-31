@@ -245,16 +245,17 @@ class _WhenTheyCame extends StatelessWidget {
               style: context.type.headlineMedium,
             ),
             if (came.isNotEmpty) _days(context),
-            if (onAllRead != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Act(
-                  strings('notifications.markRead'),
-                  kind: ActKind.main,
-                  onPressed: onAllRead,
-                ),
-              ),
-            AboveGrip(grip),
+            // Beside the head of the rows, where the foot of this piece would lie empty.
+            AboveGrip(
+              grip,
+              child: onAllRead == null
+                  ? null
+                  : Act(
+                      strings('notifications.markRead'),
+                      kind: ActKind.main,
+                      onPressed: onAllRead,
+                    ),
+            ),
           ],
         );
       },

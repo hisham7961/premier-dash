@@ -132,6 +132,11 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- Words the app said before and nowhere now (`set/unsaid-phone.py`, 31 December, 16:54), on pages that are closed already (`ma0`): `chart.hollow`, `subscriptions.view.growth`, `subscriptions.view.cohorts`, `consolidation.groups.hidePutAway`, `consolidation.groups.showPutAway`, `accountKinds.amount`, `abc.curveTitle`, `abc.curveReading`, `budgets.periodType.month`, `budgets.periodType.quarter`, `budgets.periodType.year`. Of each: where the same is said now, or it goes back. The others were given to the pieces they belong to. `set/calls.py` over the same head: of 1,162 calls of the server the app could make before, none is gone.
+- Sentences that lie on the bare ground between two pieces, on the pages that were built before 16:40 of 31 December.
+- About forty general parts in `mobile/lib/ui/widgets`, `kit/draw/paper.dart` and `kit/draw/streams.dart` have no words in the register and no judge, and belong to no page of another piece (from the judge of `mb0`, 16:35 of 31 December): their words, a look at each where it is used, a judge.
+- `NoticeWords`: "unread" is a word on nearly every row where no day stands over the rows (the inbox of the law).
+- The full year in the quiet line of rows (`dayInList`, `momentInList`), and round presses that carry a tooltip and no key.
 - What the judges of the law name in `_phone.md` (31 December) on the pages that were built before: `isFrame: true` in the frames of the strategy, the workforce and the connected companies, `panel: true` on sections that begin with a black piece, `AsyncSection` without `called:` where a page asks several questions (`grep -rc 'AsyncSection(' mobile/lib/ui/screens`), and a nought that leads on the first day of a house; the centres of finance, home and the strategy first, for `ml2` has both.
 - 21 files of the law's centre measure the foot of an upper piece by hand (`0.46`) where `AboveGrip` is meant (from the notes of `ml2`, not counted again): `grep -rln '0\.46' mobile/lib/ui/screens`.
 - A page that leaves out a fact because it is drawn above (`_phone.md`): a look at the records of the other centres, with an entry of which nothing can be drawn.
