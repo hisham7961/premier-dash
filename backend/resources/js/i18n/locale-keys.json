@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37532,
-    "web_count": 34251,
+    "count": 37535,
+    "web_count": 34254,
     "handset_count": 23590,
     "keys": [
         "abc.bandCount",
@@ -34190,6 +34190,9 @@
         "workforce.office.close",
         "workforce.office.counts.label",
         "workforce.office.counts.nobody",
+        "workforce.office.firstDesk.title",
+        "workforce.office.firstDesk.waits",
+        "workforce.office.firstDesk.what",
         "workforce.office.floors.house",
         "workforce.office.floors.label",
         "workforce.office.floors.meets",

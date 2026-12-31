@@ -211,20 +211,15 @@
   },
   "web:workforce": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Where in this center does my day begin?",
-      "leads": "The first page that is this reader's, the headquarters for whoever may see it, reached without a page between; whoever may see none of it reads who can open it.",
-      "why": "An address of its own that leads on is no page to look at: a page of cards leading to other pages would say again what the row of pages says. Its one sight of its own is the refusal, in one sentence with who can change it."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What do I do first in this center, and where does my day begin?",
+      "leads": "The headquarters, for whoever may see it: on its first day its own rooms stand lit and empty, with the first step on lime in the corner where later whoever needs somebody stands.",
+      "why": "The outline of rooms drawn under a sentence is gone: the server sends the real house from the first day, so the house itself is shown, without a row of noughts, and at 390 the step stands over it. The address still leads on by itself; its own sight is the refusal."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "It leads straight on to the reader's first page. Without the right to the centre it is one gate across a current that stops, the right that is missing by name, and a request to copy; 1440 and 390 looked at."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.approvals": {
@@ -556,27 +551,22 @@
   },
   "web:workforce.office": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Who is at which desk, how do they stand, and does anybody need me?",
-      "leads": "The house itself as wide as the page, with whoever needs somebody on lime in its corner; in the management view everybody stood up by how they stand, a pile of faces for each standing, with the same lime beside it.",
-      "why": "The house, its rooms and the portraits stay as the owner knows them. The management view was a strip of numbers over a table; now the piles show at once where everybody stands and narrow the list when pressed. How many work now is said once and no longer on five plates."
+      "leads": "The house itself as wide as the page, with whoever needs somebody on lime in its corner; on the first day the empty rooms and the first step in that same corner.",
+      "why": "The house, its rooms and the portraits stay as the owner knows them. The first day no longer hides the house behind a sentence: FirstDesk stands where the needs stand later, the bar of counts and the words over an empty floor wait until somebody works there."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The signs of how somebody stands have the colours they have in the model of the house, where the engine paints them: a sign is recognised from the one to the other. The house leads and not a figure."
       }
-    ],
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Looked at again: the plan keeps its design; a press on the plate of the executive office opens it with its two people, a person opens with history and work, the plate of the meeting room says that nobody meets there now. Eight states with their counts stand once under the plan."
-    }
+    ]
   },
   "web:workforce.organisation": {
     "rethought": {
