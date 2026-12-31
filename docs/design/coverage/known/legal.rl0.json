@@ -112,6 +112,11 @@
       "page": "^legal\\.workspace$",
       "what": "^مراجعات المسؤولين$|^يمرّ المختصون على كيان واحد بالترتيب",
       "why": "Whoever may not ask is led to the reviews, where the heading stands with the count of them and the sentence is the note under the list."
+    },
+    {
+      "page": "^legal\\.entity-day$",
+      "what": "^\"اليوم\" \\((date|day)\\)|\"اليوم\" (stands under another name|is \"التاريخ\" now)",
+      "why": "The box for the day is called التاريخ in Arabic: the word it had before is also the one for today, and it stood over a day long past."
     }
   ],
   "renamed": [

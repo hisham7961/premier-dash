@@ -91,7 +91,7 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
           <template #lead="{ grips }">
             <Tile :hue="hueOf(row)" :title="inLocale(row.jurisdiction, 'name', locale)" :wide="12" :grips="grips">
               <AnswerBlock class="verdict" question="permanent_establishment" :answer="row.answer" bare>
-                <div v-if="!row.answer.conclusion" class="step">
+                <div v-if="!row.answer.conclusion" class="asks">
                   <ApprovalStep :approval="row.answer.approval ?? null" :may="mayConclude" :action="t('legal.crossBorder.presence.conclude')" @ask="acts.askConclusion(row.answer, inLocale(row.jurisdiction, 'name', locale))" @carry-out="acts.conclude(row.answer, inLocale(row.jurisdiction, 'name', locale))" />
                 </div>
               </AnswerBlock>
@@ -133,7 +133,7 @@ const hueOf = ({ answer }) => (answer && !answer.conclusion && answer.status ===
 .country { display: grid; gap: var(--space-3); }
 .duties { --table-inset: 0px; --table-ground: transparent; }
 .duties :deep(.findings) { margin-block: calc(-1 * var(--space-3)); }
-.step { margin-block-start: var(--space-4); }
+.asks { margin-block-start: var(--space-4); }
 .again { margin: auto 0 0; padding-block-start: var(--space-5); }
 .files { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

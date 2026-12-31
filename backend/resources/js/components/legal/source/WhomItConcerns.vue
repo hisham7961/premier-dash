@@ -64,7 +64,7 @@ function price(entity) {
       <p v-else class="none">{{ t('legal.change.concernedNone') }}</p>
     </ResourceState>
 
-    <div v-if="asked" class="cost">
+    <div v-if="asked" class="asked">
       <ResourceState :resource="cost" :rows="2">
         <CostOfChange v-if="figure" :figure="figure" :label="t('legal.change.costOf', { name: asWritten(nameOf(asked)) })" :named="rules" />
       </ResourceState>
@@ -79,5 +79,5 @@ function price(entity) {
 .whom__who h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
 .whom__who p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .none { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.cost { margin-block-start: var(--space-3); min-width: 0; }
+.asked { margin-block-start: var(--space-3); min-width: 0; }
 </style>
