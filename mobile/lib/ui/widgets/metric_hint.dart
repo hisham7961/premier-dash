@@ -191,12 +191,12 @@ class MetricHint extends StatelessWidget {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
 
-    return Semantics(
-      button: true,
-      // Named for the figure, so a reader moving through a grid of eight tiles by voice
-      // hears which one each marker explains rather than "button" eight times.
-      label: '${strings('hint.open')} — ${entry.titleIn(strings.locale.languageCode)}',
-      child: _Reach(
+    return _Reach(
+      child: Semantics(
+        button: true,
+        // Named for the figure, so a reader moving through a grid of eight tiles by voice
+        // hears which one each marker explains rather than "button" eight times.
+        label: '${strings('hint.open')} — ${entry.titleIn(strings.locale.languageCode)}',
         child: Tooltip(
           message: strings('hint.open'),
           child: InkResponse(
@@ -252,10 +252,10 @@ class MetricHintGroup extends StatelessWidget {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
 
-    return Semantics(
-      button: true,
-      label: strings('hint.card'),
-      child: _Reach(
+    return _Reach(
+      child: Semantics(
+        button: true,
+        label: strings('hint.card'),
         child: Tooltip(
           message: strings('hint.card'),
           child: InkResponse(
