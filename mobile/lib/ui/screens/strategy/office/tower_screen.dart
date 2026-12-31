@@ -17,7 +17,6 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/compare.dart';
 import '../parts/facts.dart';
-import '../parts/figures.dart' show daysNamed;
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show TowerTile;
