@@ -20,13 +20,39 @@ import 'states.dart';
 /// Shows [child] while [page] is this reader's. What stood on it goes with the right to it; a page that
 /// stays theirs keeps what was typed there.
 class OwnPage extends StatelessWidget {
-  const OwnPage({super.key, required this.auth, required this.page, required this.child});
+  const OwnPage({
+    super.key,
+    required this.auth,
+    required this.page,
+    this.called,
+    required this.child,
+  });
 
   final AuthController auth;
 
   /// By the id both clients know it by.
   final String page;
+
+  /// The name of the page, as a key of the words: what was opened stays in the head when the right to it has gone. A record
+  /// is named by its kind alone, for whose it is belongs to what they may no longer read.
+  final String? called;
   final Widget child;
+
+  static const _records = {
+    'order': 'orders.number',
+    'invoice': 'invoices.number',
+    'payment': 'nav.payments',
+    'delivery': 'nav.deliveries',
+    'product': 'dimension.product',
+    'customer': 'dimension.customer',
+    'supplier': 'dimension.supplier',
+    'purchase-order': 'deliveries.purchaseOrder',
+  };
+
+  Widget? _name(BuildContext context) => switch (called ?? _records[page]) {
+    final String key => ScreenTitle(Strings.of(context)(key)),
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -37,7 +63,7 @@ class OwnPage extends StatelessWidget {
       if (reader == null || reader.opens(page)) return child;
 
       return Scaffold(
-        appBar: HeadBar(),
+        appBar: HeadBar(title: _name(context)),
         body: SectionedPage(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
