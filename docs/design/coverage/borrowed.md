@@ -1953,7 +1953,7 @@ Built of the new parts, and not finished:
 - `part:strategy/guard/GuardianQuestions`: paper ×1; first components/strategy/guard/GuardianQuestions.vue:91
 - `part:strategy/guard/IncidentFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/guard/IncidentLead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:106
+- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:107
 - `part:strategy/know/AssetRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/BroughtTables`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28
