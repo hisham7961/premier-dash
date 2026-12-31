@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37620,
+    "count": 37622,
     "web_count": 34282,
-    "handset_count": 23886,
+    "handset_count": 23888,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -20266,6 +20266,8 @@
         "legal.tax.inYours.body",
         "legal.tax.inYours.title",
         "legal.tax.kindOfSale",
+        "legal.tax.kindsUnder",
+        "legal.tax.kindsUnderOne",
         "legal.tax.lines",
         "legal.tax.linesOfNoKind",
         "legal.tax.linesOfNoKind.one",

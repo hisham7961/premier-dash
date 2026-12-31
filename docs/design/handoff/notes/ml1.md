@@ -79,6 +79,16 @@
 - Meant: the board and the presses under it are one drawing with its key; a state a whole kind shares is said under its name; the reason of the first missing record stands on lime and not again in its row; more than three forms that apply are one line that opens. Lime only for whoever has `tax.prepare_calculations`.
 - Not seen in the running app, only in tests: a reader, a day of the past.
 
+**Stands:** TaxPositionScreen (`/legal/tax-position?entity=1`; the quarter with figures by `TAP='Q1 2027|Q4 2026'` in English, `TAP='الربع 1 2027|الربع 4 2026'` in Arabic, one language to a draw; `entity=6` a company without books): `tax_position_kinds.dart` holds the kinds of sale under their rate, `tax_position_pieces.dart` what is missing (`MissingData(grip:)`), the sales and the taxes of other countries, the reports.
+- Where the books recorded no tax the estimate of the rules leads, as on the web; the net on record is then the first row of what the books recorded. Nothing is added up here: a rate says how many kinds lie under it and not what they come to.
+- Meant: the period is said by the frame; what all kinds under a rate share is said once; more than three kinds under one rate are folded, what was not settled never is; reports that cannot be shown lie under one line with their reason once, and still open; each group of sales taxed abroad opens under its country.
+- `ContestedRules` is a piece on amber now, for all four pages it is on.
+- Not seen in the running app, only in tests: a rate that changed, contested rules, the figures in the reader's own currency, a relief, a credit, an adviser from outside.
+
+**Stands:** AmountPartsScreen (it has no address: `/legal` with `TAP='Legal costs spent|What it is made of'`, or `Potential penalty exposure` for ranges): the whole is one bar, each part a step of it. `Bullet(from:)` takes in `value` where the bar ends and not how long it is.
+- Meant: a step is drawn only where every part has a figure in the money of the whole; ranges and what is unknown are written alone.
+- Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
 
-**Next:** the pages of the last part (TaxPositionScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, AmountPartsScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks`, `ContestedRules` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first.
+**Next:** the pages of the last part (TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen, DealingsScreen, DealingRecordsScreen). `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
