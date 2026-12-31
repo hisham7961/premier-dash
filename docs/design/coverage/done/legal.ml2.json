@@ -761,10 +761,14 @@
     }
   },
   "phonepart:Course": {
-    "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "The findings of ten looks as columns at the foot of the black piece, a gap where a look found nothing and lime for the last one alone; the count above them is that of the last look."
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Every day has its place on the line: a column for an amount, a point for nought, and nothing where it is not known, so that a quiet day and a missing one are told apart; the last is on the signal even when it is nought. In a look it stands right under what the last one found, with its first and last day at its ends, where it used to lie at the foot of the piece without a day."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
     }
   },
   "phonepart:DifferenceLines": {
