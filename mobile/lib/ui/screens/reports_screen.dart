@@ -1143,20 +1143,32 @@ class _RecordList extends StatelessWidget {
       };
     }
 
+    // Words stand in a row without the name of their column. All rows have the names in common: said once over them.
+    bool isWords(ReportColumn column) => column.type == 'text' || column.type == 'dimension';
+    final names = formats.facts([
+      if (lead != null) lead.name(arabic),
+      for (final column in columns.shown)
+        if (column != figure && (column == state || isWords(column))) column.name(arabic),
+    ]);
+
     return Tile(
       rank: Rank.lead,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (figure != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: Text(
-                  figure.name(arabic),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
+            DefaultTextStyle.merge(
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.three,
+                children: [
+                  Expanded(child: Text(names)),
+                  if (figure != null)
+                    Flexible(child: Text(figure.name(arabic), textAlign: TextAlign.end)),
+                ],
               ),
+            ),
             for (final row in rows)
               EntryRow(
                 name: switch (lead) {
@@ -1169,7 +1181,7 @@ class _RecordList extends StatelessWidget {
                     if (column != figure && column != state)
                       // What a total does not add up is not missing from it.
                       if (row['level'] != 'total' || row[column.id] != null)
-                        column.type == 'text' || column.type == 'dimension'
+                        isWords(column)
                             ? said(column, row)
                             : '${column.name(arabic)} ${said(column, row)}',
                 ]),
