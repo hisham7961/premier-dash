@@ -797,8 +797,8 @@ Counts of everything are in `web.md`.
 | ····· | `phone:MoveSheet` | sheet | screens/workforce/people/move_sheet.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:ChoiceMenu.build` | sheet | in it | |
 | | `phonepart:ChangesList`*, `phonepart:ChooserRow` | part | in it | |
-| r···· | `phone:OrganisationScreen` | screen | screens/workforce/people/organisation_screen.dart | empty |
-| r···· | `phone:DepartmentScreen` | screen | screens/workforce/people/organisation_screen.dart | empty |
+| r···j | `phone:OrganisationScreen` | screen | screens/workforce/people/organisation_screen.dart | empty |
+| r···j | `phone:DepartmentScreen` | screen | screens/workforce/people/organisation_screen.dart | empty |
 | r···· | `phone:PeopleScreen` | screen | screens/workforce/people/people_screen.dart | empty, sending, refused |
 | r···· | `phone:PersonScreen` | screen | screens/workforce/people/person_screen.dart | empty |
 | | `phonepart:PersonLead`*, `phonepart:AroundThem`*, `phonepart:MaySayYes`* | part | in it | |

@@ -4551,7 +4551,7 @@
 {"id":"phonepart:FilterButton","kind":"part","name":"FilterButton","file":"screens/filter_sheet.dart","center":"dashboard","onPages":29},
 {"id":"phonepart:InvoiceLines","kind":"part","name":"InvoiceLines","file":"screens/invoice_lines.dart","center":"settings","within":"phone:AccountSyncScreen","on":["AccountSyncScreen"]},
 {"id":"phonepart:AsksBeforeLeaving","kind":"part","name":"AsksBeforeLeaving","file":"screens/legal/act_sheet.dart","center":"legal","onPages":16},
-{"id":"phonepart:NoteBox","kind":"part","name":"NoteBox","file":"screens/legal/act_sheet.dart","center":"legal","onPages":82},
+{"id":"phonepart:NoteBox","kind":"part","name":"NoteBox","file":"screens/legal/act_sheet.dart","center":"legal","onPages":80},
 {"id":"phonepart:RefusalNote","kind":"part","name":"RefusalNote","file":"screens/legal/act_sheet.dart","center":"legal","onPages":254},
 {"id":"phonepart:UnderWay","kind":"part","name":"UnderWay","file":"screens/legal/act_sheet.dart","center":"legal","why":"no press led to it","met":false,"onPages":11},
 {"id":"phonepart:PressField","kind":"part","name":"PressField","file":"screens/legal/act_sheet.dart","center":"legal","onPages":24},
