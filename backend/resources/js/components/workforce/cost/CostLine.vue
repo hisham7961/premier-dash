@@ -64,7 +64,7 @@ const facts = computed(() => [
 .call:has(.more[open]) > :deep(.one__end) { align-self: start; }
 /* The last word of the line; opened, it takes a line of its own with what it tells. */
 .more[open] { flex: 1 1 100%; }
-.more summary { display: inline-flex; align-items: center; min-block-size: 32px; margin-block: -6px; color: var(--text-2); }
+.more summary { display: inline-flex; align-items: center; min-block-size: 32px; margin-block: calc(-1 * var(--space-1)); color: var(--text-2); }
 .more dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; padding-block: var(--space-3) var(--space-1); }
 .more dt { color: var(--text-3); }
 .more dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }

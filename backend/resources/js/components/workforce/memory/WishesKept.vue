@@ -3,6 +3,7 @@
  * What the reader asked of everybody who works for them, on threads that run out from the reader: each wish as its sentence, where it holds, when it was
  * said, and its two acts. Where nothing was said yet the threads end open.
  */
+import OpenThreads from '../../marks/OpenThreads.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import WhoFace from '../shared/WhoFace.vue';
@@ -24,8 +25,6 @@ const emit = defineEmits(['change', 'remove']);
 const { t, locale } = useI18n();
 const word = (key) => t(`workforce.memory.preferences.${key}`);
 const auth = useAuthStore();
-/** From the foot of the face down and out to the edge of the piece, where the kinds stand. */
-const threadTo = (y) => `M 0 0 C 0 ${y}, ${6 + y / 8} ${y}, 100 ${y}`;
 </script>
 
 <template>
@@ -33,7 +32,7 @@ const threadTo = (y) => `M 0 0 C 0 ${y}, ${6 + y / 8} ${y}, 100 ${y}`;
     <p v-if="room && room.n >= room.most" class="kept__full">{{ isolateFigures(room.says) }}</p>
     <div class="kept">
       <WhoFace class="kept__me" :who="{ being: 'human', name: auth.user?.name ?? '' }" :size="72" />
-      <svg v-if="wishes.length === 0 && unsaid > 0" class="kept__threads mirror" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path v-for="n in unsaid" :key="n" :d="threadTo(100 - (unsaid - n) * (56 / unsaid))" /></svg>
+      <OpenThreads v-if="wishes.length === 0 && unsaid > 0" class="kept__threads" :n="unsaid" hue="orchid" />
       <div v-if="wishes.length === 0" class="kept__none">
         <p>{{ word('none') }}</p>
         <slot />
@@ -57,8 +56,9 @@ const threadTo = (y) => `M 0 0 C 0 ${y}, ${6 + y / 8} ${y}, 100 ${y}`;
 </template>
 
 <style scoped>
-.kept__threads { position: absolute; inset-block: 80px 0; inset-inline-start: 36px; inline-size: calc(100% - 36px + var(--space-5)); block-size: calc(100% - 80px); overflow: visible; }
-.kept__threads path { fill: none; stroke: var(--orchid-hue); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.kept__threads { position: absolute; inset-block: 80px 0; inset-inline-start: 36px; inline-size: calc(100% - 36px + var(--space-5)); block-size: calc(100% - 80px); }
+/* Stacked, the piece is as low as its words and has no room to draw in. */
+.gripping:not(.is-gripping) .kept__threads { display: none; }
 .kept { position: relative; container: kept / inline-size; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: start; flex: 1 1 auto; }
 .kept p { margin: 0; overflow-wrap: anywhere; }
 .kept__me { grid-area: 1 / 1; position: relative; z-index: 1; }
@@ -94,7 +94,6 @@ const threadTo = (y) => `M 0 0 C 0 ${y}, ${6 + y / 8} ${y}, 100 ${y}`;
     .kept .is-few .kept__text { font-size: var(--type-4); }
     /* The face stands over them, and the threads come out of its foot. */
     .kept ul { grid-row: 2; }
-    .kept__threads { display: none; }
     .kept__none { grid-area: 2 / 1 / auto / -1; margin: var(--space-4) 0 0; }
 }
 </style>

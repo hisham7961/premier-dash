@@ -72,7 +72,7 @@ const point = (day) => { near.value = day.calls.map(({ id }) => id); };
 .calls__days li { position: relative; display: grid; grid-template-rows: 124px 28px; align-items: end; justify-items: stretch; min-inline-size: 0; }
 .calls button { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: end; gap: calc(var(--space-1) / 2); block-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .calls button > * { flex: none; min-block-size: 4px; }
-.calls__track { grid-area: 1 / 1; align-self: stretch; border-radius: 6px; background: var(--up); }
+.calls__track { grid-area: 1 / 1; align-self: stretch; border-radius: var(--corner-mark); background: var(--up); }
 .is-ahead .calls__track { background: none; box-shadow: inset 0 0 0 1px var(--up); }
 .calls__track { position: relative; }
 .is-now .calls__track::after { content: ''; position: absolute; inset: calc(100% + 2px) 0 auto; block-size: 4px; border-radius: var(--corner-pill); background: var(--text); }
