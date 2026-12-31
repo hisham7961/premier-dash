@@ -371,10 +371,15 @@ class LoggedDays extends StatelessWidget {
 
 /// The lines of the log under the day they were written on, each with the hue of whoever did it.
 class LogByDay extends StatelessWidget {
-  const LogByDay(this.rows, {super.key, required this.me});
+  const LogByDay(this.rows, {super.key, required this.adviser, this.isTheirs = true});
 
   final List<Json> rows;
-  final String? me;
+
+  /// By the name of the account: what they did has the hue of the adviser.
+  final String? adviser;
+
+  /// Whether the adviser is who reads it: then what they did themselves needs no name.
+  final bool isTheirs;
 
   /// What was done several times in a row on one day, with nothing between: one step and each of its hours.
   List<List<Json>> _runs() {
@@ -411,7 +416,7 @@ class LogByDay extends StatelessWidget {
               ),
             ),
           EntryRow(
-            lead: HueMark((hues) => run.first['by'] == me ? hues.orchid : hues.sky, size: 9),
+            lead: HueMark((hues) => run.first['by'] == adviser ? hues.orchid : hues.sky, size: 9),
             name: strings.or(
               'admin.audit.actions.${run.first['action']}',
               strings('legal.adviser.log.other'),
@@ -419,7 +424,7 @@ class LogByDay extends StatelessWidget {
             about: together(strings, [
               nameOf(strings, run.first['area_label']),
               if (run.first['why'] case final why?) strings.or('legal.adviser.log.why.$why', ''),
-              if (run.first['by'] != me) named(run.first['by'] ?? strings('legal.frame.byItself')),
+              if (!isTheirs || run.first['by'] != adviser) named(run.first['by'] ?? strings('legal.frame.byItself')),
               if (run.length > 1) strings.plural('legal.scenario.runs.times', run.length),
               for (final hour in {for (final row in run) formats.time('${row['at'] ?? ''}')})
                 isolated(hour),
