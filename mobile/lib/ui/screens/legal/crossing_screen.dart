@@ -160,93 +160,87 @@ class CrossingScreen extends StatelessWidget {
                   ),
                 ),
               ),
-      ),
-      // What a model suggested waits for a person, before anything that is only read.
-      if (rowsOf(supply['proposals']) case final proposals when proposals.isNotEmpty)
-        RowPanel(
-          title: said('proposals'),
-          about: said('proposalsNote'),
-          children: [
-            for (final one in proposals)
-              EntryRow(
-                name: _summed(strings, one),
-                about: together(strings, [
-                  periodOf(context, one),
-                  if (one['source_note'] != null) named(one['source_note']),
-                ]),
-                beneath: mayWrite
-                    ? ActRow([acts.confirm(one, proposed: true), acts.refuse(one)])
-                    : null,
-              ),
-          ],
-        ),
-      Sides([
-        RowPanel(
-          title: said('says'),
-          foot: mayWrite && (answers.isNotEmpty || description?['is_confirmed'] != true)
-              ? ActRow([_ask(context, supply)])
-              : null,
-          children: [
-            for (final question in listOf(supply['questions']))
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.two),
-                child: AnswerRow(
-                  isBare: true,
-                  question: '$question',
-                  answer: answers.where((one) => one['question'] == question).firstOrNull,
-                ),
-              ),
-            SmallWords([
-              inLanguage(strings, mapOf(supply['meta'])['note'], mapOf(supply['meta'])['note_ar']),
-            ]),
-          ],
-        ),
-        Aside(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              if (duties.isEmpty)
-                NoneYet(said('duties'), said('noDuties'))
-              else
-                RowPanel(
-                  title: said('duties'),
-                  children: [for (final duty in duties) _duty(context, duty)],
-                ),
-              if (rowsOf(supply['products']) case final products when products.isNotEmpty)
-                RowPanel(
-                  title: said('products'),
-                  children: [
-                    for (final product in products)
-                      _product(context, product, mayWrite ? acts.classify(product) : null),
-                  ],
-                ),
-              if (rowsOf(supply['earlier']) case final earlier when earlier.isNotEmpty)
-                FoldedParts([
-                  (
-                    title: said('earlier'),
-                    said: recorded(strings, earlier.length),
-                    children: [
-                      for (final one in earlier)
-                        EntryRow(
-                          name: _summed(strings, one),
-                          about: together(strings, [
-                            provenanceOf(strings, one).words,
-                            periodOf(context, one),
-                            if (one['source_note'] != null) named(one['source_note']),
-                          ]),
-                        ),
-                    ],
+        beneath: [
+          // What a model suggested waits for a person, before anything that is only read.
+          if (rowsOf(supply['proposals']) case final proposals when proposals.isNotEmpty)
+            RowPanel(
+              title: said('proposals'),
+              about: said('proposalsNote'),
+              children: [
+                for (final one in proposals)
+                  EntryRow(
+                    name: _summed(strings, one),
+                    about: together(strings, [
+                      periodOf(context, one),
+                      if (one['source_note'] != null) named(one['source_note']),
+                    ]),
+                    beneath: mayWrite
+                        ? ActRow([acts.confirm(one, proposed: true), acts.refuse(one)])
+                        : null,
                   ),
-                ]),
-              if (mayWrite && description != null && !isMissing)
-                ActRow([
-                  RecordAct.asking(said('correct'), () => _describe(acts, supply), quiet: true),
-                ]),
+              ],
+            ),
+          RowPanel(
+            title: said('says'),
+            foot: mayWrite && (answers.isNotEmpty || description?['is_confirmed'] != true)
+                ? ActRow([_ask(context, supply)])
+                : null,
+            children: [
+              for (final question in listOf(supply['questions']))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.two),
+                  child: AnswerRow(
+                    isBare: true,
+                    question: '$question',
+                    answer: answers.where((one) => one['question'] == question).firstOrNull,
+                  ),
+                ),
+              SmallWords([
+                inLanguage(
+                  strings,
+                  mapOf(supply['meta'])['note'],
+                  mapOf(supply['meta'])['note_ar'],
+                ),
+              ]),
             ],
           ),
-        ),
-      ]),
+          if (duties.isEmpty)
+            NoneYet(said('duties'), said('noDuties'))
+          else
+            RowPanel(
+              title: said('duties'),
+              children: [for (final duty in duties) _duty(context, duty)],
+            ),
+          if (rowsOf(supply['products']) case final products when products.isNotEmpty)
+            RowPanel(
+              title: said('products'),
+              children: [
+                for (final product in products)
+                  _product(context, product, mayWrite ? acts.classify(product) : null),
+              ],
+            ),
+          if (rowsOf(supply['earlier']) case final earlier when earlier.isNotEmpty)
+            FoldedParts([
+              (
+                title: said('earlier'),
+                said: recorded(strings, earlier.length),
+                children: [
+                  for (final one in earlier)
+                    EntryRow(
+                      name: _summed(strings, one),
+                      about: together(strings, [
+                        provenanceOf(strings, one).words,
+                        periodOf(context, one),
+                        if (one['source_note'] != null) named(one['source_note']),
+                      ]),
+                    ),
+                ],
+              ),
+            ]),
+          if (mayWrite && description != null && !isMissing)
+            ActRow([RecordAct.asking(said('correct'), () => _describe(acts, supply), quiet: true)]),
+        ],
+      ),
     ];
   }
 
@@ -332,7 +326,7 @@ class CrossingScreen extends StatelessWidget {
                 ),
                 Text(
                   strings('legal.crossBorder.direction.${supply['direction']}'),
-                  style: context.type.displaySmall,
+                  style: FigureSize.lead.words(context),
                 ),
               ],
             ),

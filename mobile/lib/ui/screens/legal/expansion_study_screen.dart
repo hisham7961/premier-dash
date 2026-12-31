@@ -303,35 +303,41 @@ class _Comparison extends StatelessWidget {
                   desk,
                   about(first, called: strings('legal.expansion.record')),
                 ),
+          beneath: [
+            for (final (group, subjects) in groups)
+              RowPanel(
+                title: strings('legal.expansion.group.$group'),
+                children: [
+                  for (final subject in subjects)
+                    _Subject(
+                      subject,
+                      places: places,
+                      onTap: () => _open(context, comparison, subject),
+                    ),
+                ],
+              ),
+            // Beside the one on the signal the same words would stand twice: that one asks about every place as well.
+            if (mayRecord && (first == null || !compared.any((one) => one['id'] == first['id'])))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                child: ActRow([
+                  RecordAct(strings('legal.expansion.record'), () => _record(context, compared)),
+                ], done: (_) => _recorded(context)),
+              ),
+            WhatFollows(
+              desk: desk,
+              study: study,
+              on: filters.legal.rulesOn,
+              only: chosen,
+              known: advice,
+              led: first?['id'],
+              record: about,
+              recorded: () => _recorded(context),
+            ),
+            _notes(context, strings, comparison, places),
+            if (compared.isNotEmpty) _RulesOnFile(comparison, places: places),
+          ],
         ),
-        for (final (group, subjects) in groups)
-          RowPanel(
-            title: strings('legal.expansion.group.$group'),
-            children: [
-              for (final subject in subjects)
-                _Subject(subject, places: places, onTap: () => _open(context, comparison, subject)),
-            ],
-          ),
-        // Beside the one on the signal the same words would stand twice: that one asks about every place as well.
-        if (mayRecord && (first == null || !compared.any((one) => one['id'] == first['id'])))
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.one),
-            child: ActRow([
-              RecordAct(strings('legal.expansion.record'), () => _record(context, compared)),
-            ], done: (_) => _recorded(context)),
-          ),
-        WhatFollows(
-          desk: desk,
-          study: study,
-          on: filters.legal.rulesOn,
-          only: chosen,
-          known: advice,
-          led: first?['id'],
-          record: about,
-          recorded: () => _recorded(context),
-        ),
-        _notes(context, strings, comparison, places),
-        if (compared.isNotEmpty) _RulesOnFile(comparison, places: places),
       ],
     );
   }
