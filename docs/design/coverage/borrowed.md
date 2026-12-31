@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 190 | 985 | 657 |
 | A flow in bands (`flow`) | 49 | 1529 | 1007 |
-| A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1802 of 3766 | 1154 |
+| A heading that states the finding (`finding`) | 86 | 140 | 101 |
+| Any of the three | 325 | 1802 of 3766 | 1154 |
 
 ## Where mending reaches furthest
 
@@ -133,8 +133,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/PortalPage.vue:102`: "Your signature cannot be taken yet" (1 lines)
 - finding, `pages/legal/PortalReviewPage.vue:192`: "You can no longer answer this" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
-- finding, `pages/legal/RuleVersionPage.vue:134`: "Cases it has to pass" (1 lines)
-- finding, `pages/legal/RuleVersionPage.vue:160`: "{n} versions of it" (1 lines)
+- finding, `pages/legal/RuleVersionPage.vue:129`: "{n} versions of it" (1 lines)
+- finding, `pages/legal/RuleVersionPage.vue:140`: "Cases it has to pass" (1 lines)
+- finding, `pages/legal/RuleVersionPage.vue:166`: "{n} versions of it" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:159`: "Tax on purchases, by what it was declared to be" (1 lines)
@@ -467,7 +468,7 @@ Built of the new parts, and not finished:
 - `web:legal.rule.write`: finding ×1, flow ×1; first pages/legal/WriteRulePage.vue:238
 - `web:legal.guardrail-policy-write`: finding ×1, flow ×1; first pages/legal/GuardrailPolicyForm.vue:234
 - `web:legal.pack`: paper ×1, finding ×1, flow ×1; first components/layout/LeadArea.vue:150
-- `web:legal.rule`: finding ×2, flow ×1; first pages/legal/RuleVersionPage.vue:160
+- `web:legal.rule`: finding ×3, flow ×1; first pages/legal/RuleVersionPage.vue:166
 - `web:legal.change`: paper ×1, flow ×1; first components/legal/source/ReadWords.vue:74
 - `web:legal.taxWorking`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.scenarioCompare`: paper ×1, flow ×1; first pages/legal/ScenarioComparePage.vue:194
@@ -497,7 +498,7 @@ Built of the new parts, and not finished:
 - `web:legal.contractTexts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.product-recalls`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.product-reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
-- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:236
+- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:238
 - `web:legal.industry-coverage`: finding ×1, flow ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.by-country`: paper ×5, flow ×1; first pages/legal/DealingsPage.vue:241
