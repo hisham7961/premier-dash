@@ -16,6 +16,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../parts/coded.dart';
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../strategy_page.dart';
@@ -72,6 +73,16 @@ class _Papers extends StatelessWidget {
     final papers = rowsOf(answer['data']);
     final first = firstPaper(papers);
     final waiting = papers.where((one) => wordOf(one['review']) == 'waiting').length;
+    final toPipeline = desk.tap(context, '/strategy/pipeline');
+    // What is held back from this reader is said by the list; a register without a line has nothing to list.
+    if (papers.isEmpty && mapOf(answer['meta'])['withheld'] != true) {
+      return NothingYet(
+        _t('none'),
+        act: toPipeline == null
+            ? null
+            : Act(_t('toPipeline'), kind: ActKind.main, onPressed: toPipeline),
+      );
+    }
     Widget lead(Cuts? grip) => PapersInTime(papers, desk: desk, first: first, grip: grip);
     Widget next(Cuts? grip) =>
         PaperToRead(first!, desk: desk, others: waiting > 1 ? waiting - 1 : 0, grip: grip);
@@ -110,7 +121,7 @@ class _Papers extends StatelessWidget {
           row: (one) => PaperRow(desk, one),
           together: (rows, _) => PaperRows(rows, desk: desk),
         ),
-        if (desk.tap(context, '/strategy/pipeline') case final open?)
+        if (toPipeline case final open?)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: WordLink.on(_t('toPipeline'), onPressed: open),
