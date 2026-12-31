@@ -1,0 +1,16 @@
+{
+  "phone:screens/BudgetsScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which plan is past what was meant, by how much, and where does its year end?",
+      "leads": "The plan that is over, or close to it, by what was reached in the period that runs, with a capsule for each time the plan fits into it",
+      "why": "Every budget was a grey box of eight figures with a page of caveats between them. The plan that is over leads on black, its year grips into it in the colour of how it ends, and the other plans are one row each with a bar that marks where the plan stands; what a figure rests on, the year and the version open under the row. That a plan is no record is one line under the lead."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  }
+}
