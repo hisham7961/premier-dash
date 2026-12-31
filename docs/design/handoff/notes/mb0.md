@@ -61,7 +61,7 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Not looked at in pictures: these three empty, refused, waiting and offline; the reorder list for one product alone or for a reader who decides nothing; a budget still under way.
 
 ## What if and the notices: what stands
-- `WhatIfScreen` (`what_if_levers.dart`): the levers are tracks, and letting go of one is the question (same address and body as "Run the scenario" sent). One at nought is not sent, but for the volume beside a price. The pictures' client answers no `POST`: to see an answer let `/what-if` through in `isQuestion` of `mobile/test/live_app.dart` for as long as you look, never committed; so the walk sees no answer either, before or now.
+- `WhatIfScreen` (`what_if_levers.dart`): moving a lever asks nothing; "Run the scenario" under the thumb does (`PageBody(doings:)`), as often as it is pressed, and brings the answer into sight. The name of a lever takes it in or out, for the server works out the range of one that is held at nought. An answer goes as soon as a lever, the days or the company change. The pictures' client answers no `POST`: to see an answer let `/what-if` through in `isQuestion` of `mobile/test/live_app.dart` for as long as you look, never committed.
 - `BusinessQuestions` stands after the levers; what each question works with is read on its own page.
 - `NotificationsScreen`: the rows of a page are sorted by when they came and stand under their day (`NoticeWords(isUnderDay: true)`); the points over the days are of the rows read so far. `WaitingAlerts` was not drawn anew nor seen: the invented world has none.
 - Not looked at in pictures: both waiting, refused and offline; a reader who may not see the profit; notices all read; one that waits for an answer.
@@ -78,6 +78,12 @@ The web beside it: `dev.sh` before `xserve.sh`, or its pages have no manifest.
 - Mended then: the seam in the stem of the letter (`kit/draw/current.dart`), both sides of `UpdateScreen` on one height, the devices of `SecondFactorScreen` (act at the end, `formats.momentInList`), the files of a conversation (`openSheet`, acts on the row), unread as a point before the hour, `ProseText` keeps the full stop of a Latin sentence in an Arabic page.
 - Left without a judge: `_AskSheet`, `AnswerOffer`, `LegalBasis`, `InRecovery` (the later steps of the way back), and the general parts of `widgets/`. How they are opened: the round sign on the first piece of the home page; an answer in the workspace of the law; a link that was accepted.
 - What the walk of the release before counted as asked by the assistant and the notices was asked by the places of the bar behind them (`known/assistant.mb0.json`).
+
+## Judged (31 December, evening): sales, customers, stock, supply, forecasts
+- Brought back: the button of a scenario and a lever at nought; "Ordered, not yet received" within the period of the purchases (`_awaitsReceipt`). The stock says what over its rows did not come and asks again (`_readHeadAgain`), keeps the place of the batch past its day, and waits for no warehouse where there is none. The sources of an answer stand open, of more than four the first three.
+- Goes back: `ReorderScreen`, whose bands stand in three rows of choices before the first product.
+- Without a judge: `customers.title`, `stock.allWarehouses` (more than eight warehouses), `stock.sortBy@logistics_screens`, `TradingCalendar`, `CustomerProductsPanel`, `ItemPlaces`, `StockItemRow` (open), and what is `shared`.
+- The proofs of these pages have no reasons yet but for what the bar asked behind them. They are to be read again after the run of this evening: the button, the chip and the shelves have changed since.
 
 ## What is left
 - `OrdersScreen` with nothing in it says so twice ("0 orders" and the sentence), as every `PagedList` does; its refused and waiting states were not looked at in pictures.

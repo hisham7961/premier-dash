@@ -64,4 +64,7 @@ Who judges holds the piece beside the page of the thing for this. Each such plac
 - a section whose first piece is black says `panel: true`, or it comes as white rows;
 - a row in a list says its day without the year that everybody knows: `formats.dayInList`, and `formats.momentInList` where it has an hour (from the judge of `mb0`);
 - a round press with a sign and no words has a key, so that a proof and `phone.sh` can press it and draw the sheet behind it;
+- a sentence never lies on the bare ground between two pieces: it stands at the foot of the piece it speaks of (from the judge of `ms1`); a chosen filter is in sight whole, and a link under a text begins at the text's edge: both come from the kit (`ms1` mends them there);
+- `EntryRow(under:)` draws nothing of `under` where the row has no figure (until `ms1` has mended it in the kit): a note of every version was lost that way, so look at each such row;
+- on a tablet a page stands in two columns from 780: the law has it (`LegalPage(hasSides:)`, `Sides`, `Aside`), and the frame of the strategy takes it from there (`ms1`);
 - a nought leads only where something was counted. Where nothing was ever read, `LeadWord` says that it is not known yet, and the first day of a house (`pd_first`) is where that is seen.

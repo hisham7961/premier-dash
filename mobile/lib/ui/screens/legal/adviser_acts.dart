@@ -126,7 +126,9 @@ Widget licenceSheet(BuildContext page, AuthController auth, Json adviser, Json c
     load: asking.places,
     builder: (context, places) => AskSheet(
       title: t('record'),
+      about: isolated('${adviser['name'] ?? ''}'),
       action: t('save'),
+      mayWait: const {'body_ar'},
       asks: (_) => [
         FormAsk.choice(
           'discipline',
@@ -134,10 +136,10 @@ Widget licenceSheet(BuildContext page, AuthController auth, Json adviser, Json c
           offered(strings, choices['disciplines']),
           required: true,
         ),
+        pickAsk('jurisdiction_id', t('place'), choices: places, required: true),
         FormAsk.words('body', t('body'), required: true),
         FormAsk.words('body_ar', t('bodyAr')),
         FormAsk.words('number', t('numberLabel'), required: true),
-        pickAsk('jurisdiction_id', t('place'), choices: places, required: true),
         FormAsk.day('valid_from', t('from'), required: true),
         FormAsk.day('valid_until', t('until'), hint: t('untilHint')),
         FormAsk.words('attested_on', t('what'), hint: t('whatHint'), lines: 2, required: true),
@@ -247,6 +249,21 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
       ),
     FormAsk.choice('discipline', t('field'), offered(strings, disciplines), required: true),
     FormAsk.words('purpose', t('purpose'), hint: t('purposeHint'), lines: 2, required: true),
+    FormAsk.day(
+      'from',
+      t('from'),
+      required: true,
+      from: dayIn(meta['today'] ?? today()),
+      to: dayIn(meta['latest_end']),
+    ),
+    FormAsk.day(
+      'until',
+      t('until'),
+      hint: t('untilHint', {'date': isolated(formatsOf(page).date(latest))}),
+      required: true,
+      from: dayIn(answers['from'] ?? meta['today'] ?? today()),
+      to: dayIn(meta['latest_end']),
+    ),
     severalAsk(
       'areas',
       t('parts'),
@@ -264,21 +281,6 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
             : t('kindsHint'),
         choices['categories'],
       ),
-    ),
-    FormAsk.day(
-      'from',
-      t('from'),
-      required: true,
-      from: dayIn(meta['today'] ?? today()),
-      to: dayIn(meta['latest_end']),
-    ),
-    FormAsk.day(
-      'until',
-      t('until'),
-      hint: t('untilHint', {'date': isolated(formatsOf(page).date(latest))}),
-      required: true,
-      from: dayIn(answers['from'] ?? meta['today'] ?? today()),
-      to: dayIn(meta['latest_end']),
     ),
     if (!beyond.contains('copies'))
       FormAsk.yes('copies', t('mayCopy'), hint: t('copiesHint'))
@@ -303,8 +305,10 @@ Widget engageSheet(BuildContext page, Desk desk, List<Json> advisers, Json meta)
       if (meta['needs_a_second_person'] == true) t('second'),
     ].join(' '),
     action: t(meta['needs_a_second_person'] == true ? 'ask' : 'act'),
-    held: {'from': meta['today'] ?? today(), 'copies': false},
+    held: {'from': meta['today'] ?? today()},
     asks: asks,
+    // What stays closed unless somebody opens it. Where this reader may not, that is said openly.
+    mayWait: beyond.isEmpty ? const {'opens', 'copies'} : const {},
     settle: (name, answers) {
       // What such an adviser usually reads, to begin from. It is changed like any other answer.
       if (name == 'discipline') {
