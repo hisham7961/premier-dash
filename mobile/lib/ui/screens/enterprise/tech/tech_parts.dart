@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../widgets/primitives.dart';
-import '../../../../models/compliance.dart' show Signal;
+import '../../../../core/money.dart';
 import '../../../../models/json.dart';
+import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart';
 import '../links/match_parts.dart' show saidBy;
 
 String techWord(Strings strings, String key, [Map<String, Object?>? args]) =>
@@ -27,11 +27,6 @@ List<(String, String, String?)> choicesIn(Strings strings, Object? list) => [
 
 String stateOf(Json one) => '${mapOf(one['state'])['value']}';
 
-Widget stateChip(Strings strings, Json one) => StateChip(
-  saidTitle(strings, one['state']),
-  const {'holds': Signal.positive, 'proposed': Signal.warning}[stateOf(one)] ?? Signal.none,
-);
-
 String dayIn(BuildContext context, Object? value) => isolated(formatsOf(context).date('$value'));
 
 /// Who proposed it and who answered.
@@ -47,21 +42,31 @@ List<String> signedBy(BuildContext context, Json one) {
   ];
 }
 
-/// In three cards: what waits, what holds, and what no longer does.
-List<Widget> inHeaps(Strings strings, List<Json> all, Widget Function(Json one) row) => [
-  for (final group in const ['proposed', 'holds', 'over'])
-    if ([
-          for (final one in all)
-            if (group == 'over'
-                ? !const {'proposed', 'holds'}.contains(stateOf(one))
-                : stateOf(one) == group)
-              one,
-        ]
-        case final its when its.isNotEmpty)
-      RowsCard(
-        title: group == 'over'
-            ? techWord(strings, 'endedOnes')
-            : saidTitle(strings, its.first['state']),
-        rows: [for (final one in its) row(one)],
-      ),
-];
+/// How a plan stands: it waits for a yes, it holds, or it no longer does.
+String standingOf(Json one) =>
+    const {'proposed', 'holds'}.contains(stateOf(one)) ? stateOf(one) : 'over';
+
+double? _share(Decimal? percent) =>
+    percent == null ? null : ((double.tryParse('$percent') ?? 0) / 100).clamp(0.0, 1.0);
+
+/// How much is shown, and how much there may be at most, as shares of the whole. Nothing where nobody knows.
+(double?, double?) sharesOf(Metric far) => far.isRange
+    ? (_share(far.lowDecimal), _share(far.highDecimal))
+    : far.isAvailable
+    ? (_share(far.decimal), _share(far.decimal))
+    : (null, null);
+
+/// How far something is of the hundred: "50%", or between what it is, "0 to 60%", and "0–60%" where there is little room.
+String farAs(Metric far, {bool isShort = false, Strings? strings}) {
+  // Without the places nothing stands in: the server keeps six.
+  String plain(Decimal? value) => switch (value?.toString()) {
+    final said? when said.contains('.') => said.replaceFirst(RegExp(r'\.?0+$'), ''),
+    final said => said ?? '',
+  };
+  if (!far.isRange) return isolated('${plain(far.decimal)}%');
+  final (low, high) = (plain(far.lowDecimal), '${plain(far.highDecimal)}%');
+
+  return isShort || strings == null
+      ? isolated('$low\u2013$high')
+      : strings('metric.rangeSpan', {'low': isolated(low), 'high': isolated(high)});
+}

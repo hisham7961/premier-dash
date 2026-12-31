@@ -2337,15 +2337,15 @@
   },
   "web:strategy.decisions": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What waits for me, and what is past its day?",
       "leads": "how many matters wait of each gravity, as a field that narrows the list",
-      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line."
+      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line. Under the first request stands how many wait for an answer, under the first question how many nobody has taken."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:DecisionsPage.view": "What waits, the questions and the requests: three words over one register.",
@@ -2355,11 +2355,6 @@
       "dialog:BoardInbox.doIt": "The question names the matter and what the act does to it.",
       "filter:DecisionList": "How a question stands is a select; how grave it is are presses, since that is asked most.",
       "filter:RequestList": "Whose requests and in which state: two selects in the one bar of the register."
-    },
-    "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Dots by gravity make 128 matters readable at a glance, the gravest stands on lime with its way in, and the list says that more waits than was gathered."
     }
   },
   "web:strategy.health": {

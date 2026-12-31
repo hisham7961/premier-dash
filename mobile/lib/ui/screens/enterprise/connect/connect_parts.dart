@@ -341,15 +341,43 @@ String gapOf(Strings strings, Formats formats, Json hole) {
       : centerSay(strings, 'reading.missingDays', {'from': isolated(from), 'to': isolated(to)});
 }
 
-/// What can be done, each by its word.
-class Ways extends StatelessWidget {
-  const Ways(this.acts, {super.key});
+/// What can be done, each by its word. What the server refused stands under them.
+class Ways extends StatefulWidget {
+  const Ways(this.acts, {super.key, this.asRows = false});
 
   final List<PageAct> acts;
 
+  /// Each on a line of its own, where they are the choices of a piece and not beside something else.
+  final bool asRows;
+
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: Space.four,
-    children: [for (final one in acts) WordLink(one.label, onPressed: () => one.form!(context))],
+  State<Ways> createState() => _WaysState();
+}
+
+class _WaysState extends State<Ways> with Acts {
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (widget.asRows)
+        for (final (nth, one) in widget.acts.indexed)
+          EntryRow(
+            key: ValueKey('way.$nth'),
+            name: one.label,
+            goesOn: true,
+            onTap: busy ? null : () => _ask(one),
+          )
+      else
+        Wrap(
+          spacing: Space.four,
+          children: [
+            for (final one in widget.acts)
+              WordLink(one.label, onPressed: busy ? null : () => _ask(one)),
+          ],
+        ),
+      if (refusals.isNotEmpty) RefusalNote(refusals),
+    ],
   );
+
+  Future<void> _ask(PageAct one) => act(() async => one.form!(context));
 }

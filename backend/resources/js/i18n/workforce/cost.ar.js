@@ -90,7 +90,7 @@ export default {
         inForce: 'سارية', waiting: 'تنتظر الاعتماد', before: 'ميزانيات سابقة', none: 'لا توجد ميزانية سارية. لا يُدفع مقابل شيء إلى أن تُعتمد واحدة.',
         ofOffice: '{amount} على الأكثر من {limit} يجوز للمكتب كله إنفاقها في الشهر', ask: 'طلب ميزانية', askBody: 'لا يُدفع شيء حتى يعتمدها شخص آخر.', askAct: 'إرسال الطلب', asked: 'الميزانية تنتظر الاعتماد.',
         now: 'وضع ميزانية', nowBody: 'تسري فور تأكيدك بكلمة المرور.', nowAct: 'اعتماد الميزانية', set: 'الميزانية سارية.',
-        change: 'تغيير', changeTitle: 'ميزانية جديدة: {name}', changeThis: 'تغيير هذه الميزانية', nowIs: 'الآن {amount}', changeBody: 'تحل محل الميزانية السارية. وما أُنفق يبقى محسوباً.',
+        change: 'تغيير', changeThis: 'تغيير هذه الميزانية', nowIs: 'الآن {amount}', changeBody: 'تحل محل الميزانية السارية. وما أُنفق يبقى محسوباً.',
         states: { waiting: 'تنتظر الاعتماد', in_force: 'سارية', refused: 'رُفضت', withdrawn: 'سُحبت', replaced: 'حلت محلها أخرى', ended: 'انتهت', ran_out: 'انقضى آخر يوم لها' },
         amount: '{amount} {window}', inUsd: '{amount} في الشهر بسعر صرف يوم {day}', pays: 'تدفع إلى: {sources}', paysNothing: 'لا تدفع لأحد. لا عمل مدفوع في هذا الجزء من المكتب.',
         limit: '{unit}: {most} {window}', until: 'حتى {day}', together: 'يعمل في الوقت نفسه {most} على الأكثر', noEnd: 'بلا يوم أخير',

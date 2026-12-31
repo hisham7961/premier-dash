@@ -41,6 +41,58 @@
       "on": "2026-12-31"
     }
   },
+  "phone:KeptScenarioScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What did this scenario come to, and may I still rely on it?",
+      "leads": "The figure that decides, what came of it once its days are over and the middle case before that, on one lane from the careful to the hopeful case with a bead where what came lies",
+      "why": "Thirteen tables of three figures became one lane on the black piece and one panel of lines on its scale; what moves the result most is drawn around the middle case; the row of five buttons went under the thumb, and asking the board or opening its decision onto the answer; what it is for and when what came will be counted grip into the lead"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:KeptScenarioScreen._board": {
+        "words": "Says what the board is shown and who may open it, with the one act; reached from the answer itself",
+        "looked": "read in its source, not opened in the pictures: the act stands on the answer"
+      },
+      "phonesheet:KeptScenarioScreen._forget": {
+        "words": "Names the scenario under its title before it is deleted",
+        "looked": "read in its source, not opened in the pictures: the round button with the bin under the thumb"
+      }
+    }
+  },
+  "phone:QuestionScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What would be left if I changed this price, this budget or these days?",
+      "leads": "Before a try the first thing the question is about, its value now and the box for another; or its accounts, suppliers and what each spends as bars. After it the figure that decides, between its cases",
+      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:QuestionScreen._keep": "Asks for a name, what it is for and whether others may see it; opened by Keep it on the answer, which goes as soon as a value is changed",
+      "phonesheet:QuestionScreen._addPart": "One field for the name of an account or supplier the facts do not know, in place of a field that stood open on the page",
+      "phonepart:LeverRows": {
+        "words": "The levers of the whole or of one part, those seldom needed behind one line that names them",
+        "looked": "seen on every question that was drawn"
+      },
+      "phonepart:LeverRow": {
+        "words": "Name over its value now, the box at the end; under them where letters are large",
+        "looked": "seen at 390 and at 360 with large letters"
+      },
+      "phonepart:TriedBox": {
+        "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
+        "looked": "seen on the lead and in the rows"
+      }
+    }
+  },
   "phone:ViewPage": {
     "rethought": {
       "by": "mn0",
@@ -63,6 +115,28 @@
         "looked": "mn0 drew excellence.improvements and commerce.customers in the running app"
       },
       "phonepart:CoverageLine": "one line under the lead: how whole the data are, on how many sources and until when; it opens on the sources"
+    }
+  },
+  "phonepart:CaseLane": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "One line of an answer from nought: whole as far as every case goes, hatched from the careful to the hopeful one, a stroke at the middle and a bead where what came lies"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ToldBlocks": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "why": "Only the lists an answer rests on and scenarios laid beside each other are still drawn by the blocks of the views; cases, warnings, what moves the result and what is to be known have pieces of their own"
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:enterprise/views/SourceRow": {

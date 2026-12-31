@@ -118,13 +118,15 @@ class ProductRecallScreen extends StatelessWidget {
                     )
                   : null,
             ),
-            CaseFollows(
-              recall,
-              auth: auth,
-              filters: filters,
-              prepare: auth.may('legal.manage_documents')
-                  ? (body) => api.addToRecall(id, 'letters', body)
-                  : null,
+            Aside(
+              CaseFollows(
+                recall,
+                auth: auth,
+                filters: filters,
+                prepare: auth.may('legal.manage_documents')
+                    ? (body) => api.addToRecall(id, 'letters', body)
+                    : null,
+              ),
             ),
             _Texts(
               recall,

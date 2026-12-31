@@ -32,7 +32,7 @@ const lenses = computed(() => [{ key: 'all', label: t('strategy.board.all') }, .
 const operations = computed(() => [every.value, ...(meta.value?.operations ?? []).map(({ key, name }) => ({ value: key, label: saidIn(name, locale.value) }))]);
 const columns = computed(() => ['what', 'state', 'by', 'on', 'yours'].map((key) => ({ key, label: word(key), primary: key === 'what', prose: key === 'what' })));
 const rows = computed(() => found.value.map((one) => ({
-    id: one.id, one, what: one.withheld ? word('withheld') : asWritten(inLocale(one, 'title', locale.value)), operation: saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
+    id: one.id, one, what: one.withheld ? saidIn(one.operation_name, locale.value) : asWritten(inLocale(one, 'title', locale.value)), operation: one.withheld ? word('withheld') : saidIn(one.operation_name, locale.value), state: t(`strategy.board.requests.states.${one.status}`), by: asWritten(one.requested_by?.name) || word('itself'),
     on: formatDate(one.requested_at, locale.value), yours: one.status !== 'pending' ? '' : word(one.may_answer ? 'waitsForYou' : 'waitsForOthers'),
 })));
 const pending = computed(() => rows.value.filter(({ one }) => one.status === 'pending' && !one.withheld));

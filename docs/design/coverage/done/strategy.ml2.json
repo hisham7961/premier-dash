@@ -5,7 +5,7 @@
       "on": "2026-12-31",
       "question": "What did this guardian find when it last looked, and when does it look again?",
       "leads": "How many of its questions found something, over its looks so far as columns",
-      "why": "The next look grips in with the act that asks for one now. Its questions were joined into one group for each outcome, open where something was found, so no outcome is repeated under every question. Settings, earlier looks and how it was set became a line each that opens."
+      "why": "The next look grips in with the act that asks for one now. Its questions were joined into one group for each outcome, and in it those that share their limits stand together with the limits once under them. No drawing stands where the finds are withheld, and one that never looked names no days."
     },
     "seen": {
       "by": "ml2",
@@ -18,7 +18,7 @@
       "on": "2026-12-31",
       "question": "What did the guardians find that is still open, and with which of it do I begin?",
       "leads": "The open incidents of all guardians, a dot each by how grave they are",
-      "why": "Where to begin moved up onto lime and grips into the count, with what may follow from it folded under it. The guardians with nothing open, and those never turned on, joined into one line of names each instead of a row that says the same of all."
+      "why": "Where to begin moved up onto lime and grips into the count, with what may follow from it folded or counted. When most of them look again is said once over the list, what a guardian is for moved to its own page where it has open incidents, and on the first day the lead alone says that nobody looked."
     },
     "seen": {
       "by": "ml2",
@@ -58,7 +58,7 @@
     "rethought": {
       "by": "ml2",
       "on": "2026-12-31",
-      "why": "The questions were one long list with the outcome in each. They stand in one group for each outcome: open where something was found, a line of names where not."
+      "why": "One group for each outcome of the last look, open where something was found; questions with the same limits are joined into one row that says them once."
     },
     "seen": {
       "by": "ml2",
@@ -103,6 +103,17 @@
       "by": "ml2",
       "on": "2026-12-31",
       "why": "The data that were looked at are needed when somebody doubts a finding, so they lie behind one line that says how many sources there are."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:strategy/guard/PartTile": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A matter as another guardian sees it became a row: a light for how grave it is, then the guardian, then its own words, and it opens that guardian."
     },
     "seen": {
       "by": "ml2",
