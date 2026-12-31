@@ -6,6 +6,9 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Of every page
 
+- Named by the last judge of `dw2` (31 December, 14:29): a window that waits on the dark ground shows the bars of its loading shape hardly at all (`.skeleton` in `app.css`, seen on version 5 of a plan, `/workforce/projects/5`); a lighter step on a float would pass. `rh0`, with a look at three windows and three pages in the dark.
+- Proof 52975358576 names fifteen colours (`#5f626e`, `#961624` and others) and a gradient on `workforce.results.item`, spread over the bar and many shared parts at once: pictured while the ground was changing, as the judge reads it. See whether 52981838354 names them again; if it does, the walk waits for the ground to stand still before it looks at the colours.
+- `still.mjs` asked for a part of a page without the page itself (`costs.lines` without `costs`) names the links of the head as gone: ask for the pages of one part together.
 - Windows that end or remove something name it (`about`, `composables/useActedOn.js`, or a name in the title): `python3 set/unnamed.py` lists those that say neither; it is run once at the end.
 - Lime is for what the reader can do. Whoever may only look at a center sees what waits on graphite (`composables/useMayAct.js`, `layout/{Tile,NeedsYou,Register}`; breaches and findings on coral), but for the pages of their own work (`itIsTheirs`). What is left is a step that wants one right among several, `onSignal(can(…))`, looked at as `workforce_manager`, `enterprise_treasurer`, `lawyer`, `preparer`.
 - A class of a page falls on the root of a part that has the same: `node set/leak.mjs . | grep -v nowhere`. The page's class gets another name (`DashboardPage` `.figures` first).
@@ -103,6 +106,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The workforce (`rw0`)
 
+- `dw2` is closed (31 December, 14:29): every line of it passes. Left with it: `workforce.approvals`, and the tests under `components/workforce` and `lib/workforce` (office, plans, studio, ways) that nobody read against the release before.
 - Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
 - The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` and over the tests they changed, before the closing. `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
 - `workforce.approvals`: 57 of 62 waiting requests stand in a fold at its head now. Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` in 52946569958 was seen on the page and its lines were not worked through.
