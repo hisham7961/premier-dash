@@ -133,13 +133,34 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         key: _view,
         fetch: _fetch,
         emptyText: strings('notifications.empty'),
-        above: _waiting.isEmpty ? null : WaitingAlerts(_waiting, auth: widget.auth),
-        lead: (context, _, _, grip) => _WhenTheyCame(
-          unread: _unread,
-          came: _came,
-          onAllRead: _unread > 0 ? _markAllRead : null,
-          grip: grip,
-        ),
+        // Under what leads, and over the words for there being nothing: without it a quiet list reads as a quiet business.
+        above: _waiting.isEmpty || _came.isNotEmpty
+            ? null
+            : WaitingAlerts(_waiting, auth: widget.auth),
+        lead: (context, _, total, grip) {
+          Widget days(Cuts? grip) => _WhenTheyCame(
+            unread: _unread,
+            came: _came,
+            isAll: _came.length >= total,
+            onAllRead: _unread > 0 ? _markAllRead : null,
+            grip: grip,
+          );
+          if (_waiting.isEmpty) return days(grip);
+          final outer = grip?.bottomEnd;
+          Widget waiting(Cuts? grip) => WaitingAlerts(_waiting, auth: widget.auth, grip: grip);
+
+          return Gripping.isFor(context)
+              ? Gripping(
+                  isBeside: false,
+                  above: days,
+                  below: (grip) => waiting(Cuts(topStart: grip?.topStart, bottomEnd: outer)),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [days(null), waiting(null)],
+                );
+        },
         itemBuilder: (context, sent) {
           final row = {...sent, ...?_since[sent['id']]};
           final follow = followNotice(context, row, auth: widget.auth, filters: widget.filters);
@@ -187,16 +208,35 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = NoticeWords(row, isUnderDay: true, takeOn: takeOn, onTaken: onTaken);
+    // What waits for somebody lies on a ground of its own among what was only told, as on the web.
+    final waits = row['needs_answer'] == true;
+    Widget words = NoticeWords(row, isUnderDay: true, takeOn: takeOn, onTaken: onTaken);
+    if (waits) {
+      final buttons = Theme.of(context).outlinedButtonTheme.style ?? const ButtonStyle();
+      words = OutlinedButtonTheme(
+        data: OutlinedButtonThemeData(
+          style: buttons.copyWith(backgroundColor: WidgetStatePropertyAll(context.shades.tile)),
+        ),
+        child: words,
+      );
+    }
 
     return Card(
       clipBehavior: Clip.antiAlias,
+      color: waits ? Ground.raised(context) : null,
+      margin: waits ? const EdgeInsets.symmetric(horizontal: Space.two, vertical: Space.one) : null,
+      shape: waits
+          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner))
+          : null,
       child: onOpen == null
-          ? Padding(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14), child: words)
+          ? Padding(
+              padding: EdgeInsets.symmetric(horizontal: waits ? 10 : 18, vertical: 14),
+              child: words,
+            )
           : InkWell(
               onTap: onOpen,
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
+                padding: EdgeInsetsDirectional.fromSTEB(waits ? 10 : 18, 14, waits ? 0 : 8, 14),
                 child: Row(
                   spacing: 6,
                   children: [
@@ -211,17 +251,22 @@ class _Notice extends StatelessWidget {
 }
 
 /// How many nobody has read yet, over the days they came on: a point for every notice as far as the list was read, in the
-/// colour of how grave it is. Days run from left to right in both languages.
+/// colour of how grave it is, and a plus over a day that had more than are drawn. Days run from left to right in both
+/// languages.
 class _WhenTheyCame extends StatelessWidget {
   const _WhenTheyCame({
     required this.unread,
     required this.came,
+    required this.isAll,
     required this.onAllRead,
     required this.grip,
   });
 
   final int unread;
   final List<({DateTime day, String severity})> came;
+
+  /// Whether the list was read to its end. As long as it was not, the oldest day has more than its points.
+  final bool isAll;
   final VoidCallback? onAllRead;
   final Cuts? grip;
 
@@ -262,6 +307,8 @@ class _WhenTheyCame extends StatelessWidget {
     ),
   );
 
+  static const _most = 24;
+
   Widget _days(BuildContext context) {
     final all = [for (final one in came) one.day]..sort();
     final (last, first) = (all.last, all.first);
@@ -281,13 +328,22 @@ class _WhenTheyCame extends StatelessWidget {
               child: Column(
                 spacing: Space.one,
                 children: [
+                  if ((day == first && !isAll) ||
+                      came.where((one) => one.day == day).length > _most)
+                    Text(
+                      '+',
+                      style: context.type.labelLarge?.copyWith(
+                        color: context.shades.text2,
+                        height: 1,
+                      ),
+                    ),
                   Wrap(
                     spacing: 3,
                     runSpacing: 3,
                     alignment: WrapAlignment.center,
                     verticalDirection: VerticalDirection.up,
                     children: [
-                      for (final one in came.where((one) => one.day == day).take(24))
+                      for (final one in came.where((one) => one.day == day).take(_most))
                         Container(
                           width: 9,
                           height: 9,

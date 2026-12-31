@@ -661,14 +661,14 @@ class _Order extends StatelessWidget {
       pieces: [
         Sides([
           if (missing.isEmpty || isCancelled)
-            _lead(context, items, late, null)
+            _lead(context, items, null)
           else if (Gripping.isFor(context))
             Gripping(
-              above: (grip) => _lead(context, items, late, grip),
+              above: (grip) => _lead(context, items, grip),
               below: (grip) => _missing(context, missing, late, grip),
             )
           else ...[
-            _lead(context, items, late, null),
+            _lead(context, items, null),
             _missing(context, missing, late, null),
           ],
           if (items.isNotEmpty) Aside(_lines(context, items, pricingWithheld)),
@@ -680,7 +680,7 @@ class _Order extends StatelessWidget {
     );
   }
 
-  Widget _lead(BuildContext context, List<_Ordered> items, int? late, Cuts? grip) {
+  Widget _lead(BuildContext context, List<_Ordered> items, Cuts? grip) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
     final orderState = '${data['state'] ?? 'unknown'}';
@@ -755,7 +755,7 @@ class _Order extends StatelessWidget {
                   grip: grip,
                   atRest: switch (data['expected_date']) {
                     final String day =>
-                      '${strings((late ?? 0) > 0 ? 'purchases.wasExpected' : 'purchases.expected')}: ${isolated(formats.date(day))}',
+                      '${strings((daysPast(day) ?? 0) > 0 ? 'purchases.wasExpected' : 'purchases.expected')}: ${isolated(formats.dayInList(day))}',
                     _ => null,
                   },
                 ),
@@ -775,7 +775,8 @@ class _Order extends StatelessWidget {
     final isLate = (late ?? 0) > 0;
 
     return Tile(
-      rank: isLate ? Rank.signal : Rank.usual,
+      // Nothing is asked for here that could be done on this page, so it has the colour of what is late.
+      block: isLate ? (hues) => hues.coral : null,
       grip: grip,
       child: Builder(
         builder: (context) => Column(

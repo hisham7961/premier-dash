@@ -386,31 +386,42 @@ class TimeLine extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 26),
               child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: Row(
+                  spacing: Space.two,
                   children: [
-                    // A step without a day of its own is its words alone.
-                    if (one.day.isNotEmpty || one.state != null || !one.saysSo)
-                      Wrap(
-                        spacing: Space.three,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            one.isNotYet && !one.saysSo
-                                ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
-                                : one.day,
-                            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                          // A step without a day of its own is its words alone.
+                          if (one.day.isNotEmpty || one.state != null || !one.saysSo)
+                            Wrap(
+                              spacing: Space.three,
+                              children: [
+                                Text(
+                                  one.isNotYet && !one.saysSo
+                                      ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
+                                      : one.day,
+                                  style: context.type.bodySmall?.copyWith(
+                                    color: context.shades.text3,
+                                  ),
+                                ),
+                                ?one.state,
+                              ],
+                            ),
+                          ProseText(
+                            one.what,
+                            style: context.type.titleSmall?.copyWith(
+                              color: one.isNotYet ? context.shades.text2 : null,
+                            ),
                           ),
-                          ?one.state,
+                          if (one.about case final about?)
+                            ProseText(about, style: context.type.bodySmall),
                         ],
                       ),
-                    ProseText(
-                      one.what,
-                      style: context.type.titleSmall?.copyWith(
-                        color: one.isNotYet ? context.shades.text2 : null,
-                      ),
                     ),
-                    if (one.about case final about?)
-                      ProseText(about, style: context.type.bodySmall),
+                    if (one.onOpen != null)
+                      Icon(Signs.onward, size: 18, color: context.shades.text3),
                   ],
                 ),
               ),

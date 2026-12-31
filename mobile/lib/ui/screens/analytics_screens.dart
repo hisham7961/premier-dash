@@ -713,7 +713,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                     spacing: Space.three,
                     children: [
                       // With none watched there is nothing to tell apart, and the figure says it alone.
-                      if (watched != null && watched > 0)
+                      if (watched != null && watched > 0) ...[
                         CountDots(
                           [
                             (strings('inventory.coverage'), watched, (hues) => hues.lime),
@@ -725,7 +725,6 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           unsure: const {1},
                         ),
-                      if (watched != null)
                         Text(
                           strings('inventory.coverage', {
                             'covered': watched,
@@ -733,6 +732,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           style: context.type.titleSmall,
                         ),
+                      ],
                       Text(
                         strings('inventory.noThresholdBody', {'n': unwatched}),
                         style: context.type.bodySmall,
