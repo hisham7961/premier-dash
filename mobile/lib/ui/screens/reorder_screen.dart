@@ -201,10 +201,15 @@ class _Body extends StatelessWidget {
         Sides([
           if (first != null && Gripping.isFor(context))
             Gripping(above: lead, below: next)
-          else ...[
+          else if (first != null)
+            // One piece, so that what the list does not do comes after what is decided and not before it.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [lead(null), next(null)],
+            )
+          else
             lead(null),
-            if (first != null) next(null),
-          ],
           if (rest.isNotEmpty)
             Aside(
               RowPanel(
