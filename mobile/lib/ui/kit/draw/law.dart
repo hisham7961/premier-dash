@@ -264,14 +264,15 @@ class _Stem extends Painted {
 
 /// The way of a version to force, a stretch a step: whole where it is done, on the signal where it stands.
 class WayMarks extends StatelessWidget {
-  const WayMarks(this.states, {super.key});
+  const WayMarks(this.states, {super.key, this.high = 12});
 
-  /// Of each step: `done`, `now`, `open`.
+  /// Of each step: `done`, `now`, `open`, or `failed` where it was tried and did not hold.
   final List<String> states;
+  final double high;
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(painter: _Way(context, states), size: const Size(double.infinity, 12));
+      CustomPaint(painter: _Way(context, states), size: Size(double.infinity, high));
 }
 
 class _Way extends Painted {
@@ -299,6 +300,7 @@ class _Way extends Painted {
           ..color = switch (state) {
             'done' => own.hue,
             'now' => hues.lime.hue,
+            'failed' => hues.coral.hue,
             _ => shades.text.withValues(alpha: 0.14),
           },
       );
