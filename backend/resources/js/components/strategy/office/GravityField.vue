@@ -1,6 +1,6 @@
 <script setup>
 /*
- * How many points a brief holds of each gravity, or how many matters wait: a row for each, a dot for each point. A row is pressed and the list below holds that
+ * How many points a brief holds of each gravity, or how many matters wait: a row for each, a dot for each point, and where a dot stands for several it is as many in every row, said once under the last. A row is pressed and the list below holds that
  * gravity alone; pressed once more it holds all of them again.
  */
 import { computed } from 'vue';
@@ -18,14 +18,15 @@ const props = defineProps({
 const chosen = defineModel({ type: String, default: null });
 const { t, locale } = useI18n();
 const rows = computed(() => GRAVITIES.map((key) => ({ key, count: props.counts ? props.counts[key] ?? 0 : props.facts.filter((fact) => gravityOf(fact) === key).length })).filter(({ count }) => count > 0));
+const most = computed(() => Math.max(0, ...rows.value.map(({ count }) => count)));
 </script>
 
 <template>
   <ul class="field">
-    <li v-for="one in rows" :key="one.key">
+    <li v-for="(one, i) in rows" :key="one.key">
       <button type="button" :aria-pressed="chosen === one.key" @click="chosen = chosen === one.key ? null : one.key">
         <span class="field__name"><GravityMark :severity="one.key" aria-hidden="true" />{{ t(`strategy.parts.severity.${one.key}`) }}</span>
-        <DotCount :count="one.count" :hue="GRAVITY_HUES[one.key]" :lines="2" />
+        <DotCount :count="one.count" :hue="GRAVITY_HUES[one.key]" :lines="3" :beside="most" :quiet="i < rows.length - 1" />
         <strong class="num">{{ formatNumber(one.count, { locale }) }}</strong>
       </button>
     </li>

@@ -255,6 +255,56 @@ void main() {
       heard.dispose();
     });
 
+    testWidgets('a sheet lies over both, and what it opens stands beside the list', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1000, 800));
+      await tester.pumpWidget(
+        inTheme(
+          Row(
+            children: [
+              const SizedBox(width: 100, child: Text('rail')),
+              Expanded(
+                child: Panes(
+                  child: Scaffold(
+                    body: Builder(
+                      builder: (list) => TextButton(
+                        onPressed: () => openSheet<void>(
+                          list,
+                          title: 'choices',
+                          fits: true,
+                          builder: (sheet) => TextButton(
+                            onPressed: () {
+                              Navigator.of(sheet).pop();
+                              openPage<void>(sheet, page('record'));
+                            },
+                            child: const Text('on'),
+                          ),
+                        ),
+                        child: const Text('ask'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('rail').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('ask'));
+      await tester.pumpAndSettle();
+      expect(find.text('choices'), findsOneWidget);
+      expect(find.text('rail').hitTestable(), findsNothing);
+      expect(find.text('ask').hitTestable(), findsNothing);
+
+      await tester.tap(find.text('on'));
+      await tester.pumpAndSettle();
+      expect(find.text('choices'), findsNothing);
+      expect(find.text('rail').hitTestable(), findsOneWidget);
+      expect(tester.getSize(find.widgetWithText(Scaffold, 'record')).width, 450);
+      await tester.binding.setSurfaceSize(null);
+    });
+
     testWidgets('a phone has one page', (tester) async {
       await tester.pumpWidget(inTheme(page('list', opens: 'record')));
       await tester.pump();

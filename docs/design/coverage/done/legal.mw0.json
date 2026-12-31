@@ -8,6 +8,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Three dots at the end of each row of my work, away from the thumb that opens the row."
     }
   },
   "phonepart:MomentField": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2026-12-31",
+      "words": "Day and hour in one field with a clock at its end, over the one button that changes the meeting."
     }
   }
 }

@@ -324,13 +324,10 @@ class _FirstRowsState extends State<FirstRows> {
         if (hides)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.four),
-              child: WordLink.folds(
-                '${Strings.of(context)('legal.inbox.showAll')} (${widget.rows.length})',
-                isOpen: _isWhole,
-                onPressed: () => setState(() => _isWhole = !_isWhole),
-              ),
+            child: WordLink.folds(
+              '${Strings.of(context)('legal.inbox.showAll')} (${widget.rows.length})',
+              isOpen: _isWhole,
+              onPressed: () => setState(() => _isWhole = !_isWhole),
             ),
           ),
       ],

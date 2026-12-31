@@ -42,9 +42,9 @@
       "why": "The two figures stand in the words of the fact itself and once more, with their source and days, in what it rests on; the name of the press repeated them and is the name of the fact now."
     },
     {
-      "page": "strategy\\.(briefings|rivalsChanges|warRoom)$",
+      "page": "strategy\\.(briefings|rivalsChanges|warRoom|paper|research|portfolioCompare)$",
       "what": "(\"العروض المحفوظة\" \\(button\\)|\"الشركة\" \\(choice\\))",
-      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes and of the war room; opened by hand at a desk in Arabic."
+      "why": "The star of the kept views and the choice of the company, with all eight, stand in the bar of the briefs, of the changes, of the war room, of a paper, of the research and of the companies compared; opened by hand at a desk in Arabic."
     },
     {
       "page": "strategy\\.(channels|coverage)$",
@@ -88,12 +88,12 @@
     },
     {
       "page": "strategy\\.presenceAdvice$",
-      "what": "(ترك هذه النصيحة|يُحفظ مع القرار لمن يرجع إليه|\"السبب \\*\"|\"اتركها\"|advice/#?\\d*/state .*dropped|advice/#?\\d*/law-link)",
+      "what": "(ترك هذه النصيحة|يُحفظ مع القرار لمن يرجع إليه|\"السبب \\*\"|\"اتركها\"|advice/#?\\d*/state\\b.*dropped|advice/#?\\d*/law-link)",
       "why": "Leaving an advice, its window with the reason, and noting where the law center looked at it stand on both open advices (1 and 19), pressed by hand in Arabic at a desk; the window names the advice now as well."
     },
     {
       "page": "strategy\\.rivalsCompare$",
-      "what": "rival-matches .*refused",
+      "what": "rival-matches\\b.*refused",
       "why": "Not the same stands on each pair of offers and opens the window that asks for the reason, pressed by hand on the first pair in Arabic at a desk; the same verdict is sent with it."
     },
     {
@@ -125,6 +125,53 @@
       "page": "strategy\\.entry$",
       "what": "(None named|لم يُذكر|An offer in writing)",
       "why": "In a hand a line of the plan is its name, amount, months and how it is known; where it is from is read once the line is opened, and at a desk it stands under how it is known as before."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "^PUT /strategy/center/sources/sites/\\d+/standing\\?.*its_terms.*excluded",
+      "why": "Exclude stands in the head of the site and opens the window that asks for the reason; its terms chosen and sent by hand, the same words go to the server."
+    },
+    {
+      "page": "strategy\\.(budget|portfolioCompare)$",
+      "what": "\"[^\"]*(، المركز متوقف عنها|, center off)[^\"]*\"",
+      "after": "مقارنة جنباً إلى جنب|side by side",
+      "why": "The window of the companies beside each other offers those whose center is on and names the others once under them, The center is off for, instead of one box each that can never be ticked."
+    },
+    {
+      "page": "strategy\\.accountability$",
+      "what": "^GET /strategy/companies/\\d+/(decisions/2|board-material|decisions/people)\\?",
+      "why": "The one decision is a link of its row, twice, to its page and to the work on it, where before the whole row was pressed; both addresses were read by hand on the page, and the decision asks these three for itself as before."
+    },
+    {
+      "page": "strategy\\.analyses$",
+      "what": "^POST /strategy/companies/\\d+/analyses\\?.*plan_id",
+      "why": "Strengths and threats is the first of the seven kinds; its window has the name and the plan, filled by hand and sent with the same kind, name and plan."
+    },
+    {
+      "page": "strategy\\.portfolio(Capital|Compare)$",
+      "what": "\"مقارنة جنباً إلى جنب\" \\(button\\)",
+      "why": "Side by side stands in the bar beside the names of the companies, and once more on the page while none is chosen; seen by hand at a desk in Arabic with one, with two and with no company chosen."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "^0 \"(الطلبات المدفوعة|وحدات النص|Paid calls|Tokens)\"",
+      "why": "What each work took is told in one line of what it used; a work without a paid call or a token leaves the nought out, and the adviser still has its 6 calls and 6,600 tokens."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "اختر شركتين أو أكثر",
+      "after": "عرضها",
+      "why": "Show pressed with nothing ticked says the same sentence under the companies, tried by hand at a desk in Arabic."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^(POST /strategy/companies/\\d+/guard/incidents/\\d+/(take\\?.*holder_id|snooze\\?.*until)|PUT /strategy/companies/\\d+/guard/remedies/\\d+/cost\\?.*amount)",
+      "why": "Give it to somebody and Put it off stand beside the state of an open incident and Write down the cost under each way; all three were filled in and sent by hand on incident 16 in English at a desk, with the same words as before."
+    },
+    {
+      "page": "strategy\\.research$",
+      "what": "^POST /strategy/companies/\\d+/research-report\\?.*format",
+      "why": "Findings as a file stands in the bar beside the company; its window was filled with two days and Excel and sent by hand, and asks for the same file."
     }
   ]
 }
