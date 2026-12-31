@@ -69,8 +69,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dl4`: every line has its words, its look and its judge, and wants the last proof. `expansionStudy` some 14,500 px long at 390, its twelve fields in one run; `product-recall` and `product-report` send letters, corrections and recalls: pressed to their end once. `LegalTrail` was not seen on a record of the strategy or of the companies' centre.
 - `legal.risks`: its proof is the longest of all (`coverage/minutes.json`).
 - A record whose address carries no `?entity` can stand under the name of the entity in view: a duty says whose it is, others with `:whose="true"` are looked at. The dialogs and answers of the full assistant, a data room, an agreement, letters and documents once more since `LifeSpan`, `Register` and `AskingTalk` changed.
-- Heads that give the band (`RegisterNarrow`) still to take: `legal/ApprovalsPage`, `EverybodysWorkPage`, `InboxPage`. Space of 120 px inside a tile on the pages of `legal.audit` and the closing.
-- `/legal/entities` at 390: a search box and an act stand before the first figure. `PaperSheets` with `fills` beside a tall neighbour is more than half empty (the papers of `/legal/portal`).
+- Space of 120 px inside a tile on the pages of `legal.audit` and the closing.
+- `PaperSheets` with `fills` beside a tall neighbour is more than half empty (the papers of `/legal/portal`).
 
 ## The strategy (`rs0`)
 

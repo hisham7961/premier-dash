@@ -145,6 +145,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
       :held="cut.length === 0 && list.narrowed.value > 0 ? items.length : total"
       :notes="[elsewhere].filter(Boolean)"
       :exception="late.held > 0 ? late : null"
+      :opening="asked.length > 1 ? 'corner' : 'band'"
       :lenses="lenses"
       :on="filters.due || 'any'"
       @lens="list.set({ due: $event === 'any' ? '' : $event })"
