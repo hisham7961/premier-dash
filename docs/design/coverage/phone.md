@@ -624,8 +624,8 @@ Counts of everything are in `web.md`.
 | r···· | `phone:FindsScreen` | screen | screens/strategy/look/finds_screens.dart | empty, waiting |
 | r···· | `phone:FindScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
 | r···· | `phone:ExclusionsScreen` | screen | screens/strategy/look/finds_screens.dart | empty |
-| ····· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
-| ····· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty, waiting |
+| r···· | `phone:ResearchScreen` | screen | screens/strategy/look/research_screens.dart | empty |
+| r···· | `phone:ResearchRunScreen` | screen | screens/strategy/look/research_screens.dart | empty |
 | ····· | `phone:WatchlistsScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | ····· | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | ····· | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |

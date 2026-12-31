@@ -4,20 +4,20 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 977 | 640 |
-| A flow in bands (`flow`) | 49 | 1525 | 998 |
+| Ruled paper (`paper`) | 190 | 984 | 651 |
+| A flow in bands (`flow`) | 49 | 1531 | 1004 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 324 | 1793 of 3752 | 1135 |
+| Any of the three | 324 | 1802 of 3761 | 1148 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (448 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (448 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (248 lines)
-- paper, `screens/legal/searched_list.dart:762`: a line over each row (235 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (454 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (454 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (254 lines)
+- paper, `screens/legal/searched_list.dart:762`: a line over each row (241 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -92,8 +92,8 @@ A place in a shared part goes from every surface at once.
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (448 lines)
-- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (448 lines)
+- flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (454 lines)
+- flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (454 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -736,7 +736,7 @@ Built of the new parts, and not finished:
 
 And 107 that wait for their redesign.
 
-## Strategy (254 of 375 lines)
+## Strategy (263 of 384 lines)
 
 Built of the new parts, and not finished:
 
@@ -820,6 +820,8 @@ Built of the new parts, and not finished:
 - `phone:FindsScreen`: paper ×2, flow ×2; first screens/legal/searched_list.dart:762
 - `phone:FindScreen`: paper ×2, flow ×4; first kit/rows.dart:158
 - `phone:ExclusionsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:ResearchScreen`: paper ×2, flow ×2; first kit/rows.dart:158
+- `phone:ResearchRunScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:BriefingScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:BriefingsScreen`: paper ×2; first kit/rows.dart:158
 - `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -847,6 +849,7 @@ Built of the new parts, and not finished:
 - `phonesheet:strategy.phone.room.unsettled`: paper ×2, finding ×1, flow ×2; first kit/rows.dart:158
 - `phonesheet:CenterSwitch.t`: paper ×1; first kit/rows.dart:158
 - `phonesheet:makeTitle`: paper ×3, flow ×2; first screens/legal/searched_list.dart:762
+- `phonesheet:look_words.PageAct`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:522
 - `phonesheet:write.title`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonesheet:write.on`: paper ×1; first screens/legal/searched_list.dart:762
@@ -895,6 +898,14 @@ Built of the new parts, and not finished:
 - `phonepart:FoundPlaces`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phonepart:ForAndAgainst`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:WhatPagesSay`: paper ×2; first kit/rows.dart:158
+- `phonepart:WhileUnderWay`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonepart:LatelyFound`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
+- `phonepart:RunRows`: paper ×1; first kit/rows.dart:158
+- `phonepart:SentWords`: paper ×2; first kit/rows.dart:158
+- `phonepart:WordsItMayUse`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonepart:PlannedWords`: paper ×2; first kit/rows.dart:158
+- `phonepart:WayOfRun`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
+- `phonepart:StepsOfRun`: paper ×2; first kit/rows.dart:158
 - `phonepart:EntryPaper`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -919,6 +930,8 @@ Built of the new parts, and not finished:
 - `phonepart:Barred`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:FitField`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:VerdictMark`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:RunPiles`: flow ×2; first kit/draw/drawing.dart:522
+- `phonepart:Beads`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:CenterList`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:522
@@ -933,7 +946,7 @@ Built of the new parts, and not finished:
 - `phonepart:EffectFigures`: paper ×1; first screens/legal/searched_list.dart:762
 - `phonepart:ChangesInTime`: flow ×2, paper ×1; first kit/draw/drawing.dart:522
 
-And 62 that wait for their redesign.
+And 58 that wait for their redesign.
 
 ## AI workforce and virtual office (158 of 286 lines)
 

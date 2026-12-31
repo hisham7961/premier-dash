@@ -479,7 +479,11 @@ void main() {
 
       await screen.tap('Words that were sent');
       final kept = (centerAnswer('research-searches')['data'] as List).cast<Map<String, dynamic>>();
-      expect(screen.lines, contains('Not answered'), reason: 'it is said before anything is opened');
+      expect(
+        screen.lines,
+        contains('Not answered'),
+        reason: 'it is said before anything is opened',
+      );
       for (final at in const [0, 1]) {
         await screen.tap('${kept[at]['words']}');
       }
