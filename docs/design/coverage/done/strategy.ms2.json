@@ -1,4 +1,43 @@
 {
+  "phone:MarketListsPage": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Which markets, gaps or partners are there for the company?",
+      "leads": "The piece its page leads with, at the reading side of a tablet; until it comes, a dark shape of the same height",
+      "why": "A failure of the choices is said once for the page and not in each part, and the pages that stand on it share two columns from 780 points on"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:MarketRecordPage": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "What is this market or this partner to us?",
+      "leads": "The lead of the record it carries: the market with its numbers, at the reading side of a tablet",
+      "why": "The frame waits for the record and the choices together, so that its lead stands whole at once, and lays what follows beside it from 780 points on"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:MarketScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "What do we know of this market, and what do I do about it next?",
+      "leads": "The number that decides, large with its source and its years, the others pressed into its place; with fewer than three numbers, what has to hold there as open rings",
+      "why": "The numbers, the choice of a number and its years were three pieces and are one; the step of the market (follow it, know it better, take it up again) grips into it on lime with what it rests on; an offer opens in its row over a stretch of the prices seen there with ours on it; what several offers lack is said once with their names; the facts of the record, the markets within it and why it is listed are folded at the foot"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:MarketsScreen": {
     "rethought": {
       "by": "ms2",
@@ -6,6 +45,183 @@
       "question": "Which markets do we look at, how much do we know of each, and is there another worth a look?",
       "leads": "Every followed market something is known of as a lane of dots, one for each thing written down and a ring for each gap found there, those where we sell first",
       "why": "The list of regions became lanes on one measure on black; the first suggestion is answered on lime with what speaks for it, the others stand under the line of the list, markets nothing is known of are one piece, and what was set aside is folded with its count. The way to the comparison and what the web keeps are one piece at the foot."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:strategy/markets/ExpansionScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Which market stands in front, and what is missing before we can say so?",
+      "leads": "Every market something is known of on one row of fields, each as wide as what it counts for: filled as the market stands there, hatched where nobody wrote it down",
+      "why": "Eight rows of five quiet lines that all said too little is known became one drawing; markets nothing is known of are named in one line that opens; the market in front grips in on lime with what still has to hold; the cards of numbers became rows by measure on one scale, and each paper draws its money from nought to its lowest"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FrontOne": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The market in front, or the one nearest to a place, with what still has to hold and the way to where it is written down; lime for whoever may write, a usual piece for a reader"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MarketLanes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Every followed market has a lane of dots on one measure, a full one for a thing written down and a ring for a gap, in place of two counts in a row"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MarketLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The name of the market, how we stand to it and its numbers are one black piece; before, a white card named it and three more followed until its figures were read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MarketNext": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The act of a market stands with what it rests on: the reason of a suggestion, what is still to be shown, or why it was set aside"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NumbersBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The cards of one market each became rows by measure: a measure two markets share is drawn on one scale, one a single market has is one row, and who lacks it is said under it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:NumbersRead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "One number is read in full with every source of it and its years, the others are pressed into its place; each had six lines and a choice of its own for the years"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:OfferStock": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What the warehouse holds of an offer opens inside the row of that offer, so that it is looked up only where somebody has opened the offer"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartsLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The order of the markets is read off one row of fields that keep place and hue in every row and in the rose behind the press, so what is missing is seen and no longer said eight times"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PricesSeen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The prices seen in a market are a stretch with their middle and our own price on it; before, five amounts in words had to be held against each other"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ToHold": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What has to hold in a market has an open ring each, for nobody has shown it; it was a run of sentences far down the page"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhyThere": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The question is the name of the black piece and the rose stands in it; what has to hold and the law follow, and the way to the market is under the thumb"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WorthALook": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The first market nobody has answered stands on lime with what speaks for it, so that it is followed or set aside where its reason is read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:Comparison.RowTile": {
+    "joined": {
+      "into": "phonesheet:Comparison.why",
+      "why": "Why a market stands where it does opens from its row in the drawing that leads, and from the piece of the market in front."
+    }
+  },
+  "phonesheet:Comparison.why": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Why does this market stand where it does?",
+      "leads": "The score or why there is none, over the rose of its nine parts",
+      "why": "It took the place of a sheet that said the name of the market twice before the score; relation, assumed parts, what has to hold, the law and the way to the market are all in it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:choose": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Which markets do I want beside each other?",
+      "leads": "The markets by name, those compared now already ticked, with the rule that up to twelve go",
+      "why": "It opens from the pick that stands over the numbers it changes and says there which markets are compared; the way back to all of them stands beside that pick"
     },
     "seen": {
       "by": "ms2",

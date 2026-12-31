@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -96,6 +96,13 @@ const _everyPage = <(String, Map<String, String>)>[
   ('strategy.partner', {'party': '2'}),
 ];
 
+/// The first offer of the market: what is known of it opens under its name.
+String _offer(String locale) {
+  final offer = ((centerAnswer('markets-one-offers')['data'] as List).first as Map)['offer'] as Map;
+
+  return '${locale == 'ar' ? offer['name_ar'] ?? offer['name'] : offer['name']}';
+}
+
 void main() {
   group('every page', () {
     testWidgets('reads from right to left, narrow, with large text and in the dark', (
@@ -173,6 +180,8 @@ void main() {
 
       expect(screen.lines, contains('5 markets'));
       expect(screen.lines, contains('22 entries, 4 gaps'));
+      // Nobody wrote anything down for Qatar, and that is said of a suggestion with its gaps.
+      expect(screen.lines, contains(endsWith('Nothing yet, 0 gaps')));
       // Nobody wrote anything down for Muscat, and that is no count of nought.
       expect(screen.lines, contains('Followed, nothing known yet'));
       expect(screen.lines, contains('Muscat'));
@@ -275,7 +284,8 @@ void main() {
     testWidgets('shows both of two sources that disagree', (tester) async {
       final screen = await _open(tester, 'strategy.market', at: at);
       expect(screen.lines, containsAll(['7.2%', '9%']));
-      expect(screen.times('Two sources disagree'), 2);
+      // Said once, over the two of them.
+      expect(screen.times('Two sources disagree'), 1);
       expect(screen.lines, contains('4,470,000 in 2021, 4,720,000 in 2025.'));
       // Our price is in another currency and there is no rate, so it stands in its own.
       expect(screen.lines, contains('6.000 KWD'));
@@ -286,6 +296,7 @@ void main() {
       tester,
     ) async {
       final plain = await _open(tester, 'strategy.market', at: at);
+      await plain.tap('Years that were measured');
       expect(plain.times('4,720,000'), greaterThanOrEqualTo(3));
       expect(plain.lines, containsAll(['2026', '2027', '2028']));
       expect(plain.lines, contains('No range can be given for these years.'));
@@ -344,7 +355,12 @@ void main() {
     });
 
     testWidgets('says what a number rests on', (tester) async {
-      final fact = ((_data('markets-one')['numbers'] as List).first as Map)['facts'] as List;
+      // The one two sources disagree on is read first.
+      final fact =
+          (_data('markets-one')['numbers'] as List).cast<Map>().firstWhere(
+                (number) => number['sources_disagree'] == true,
+              )['facts']
+              as List;
       final id = (fact.first as Map)['id'];
       final screen = await _open(
         tester,
@@ -390,6 +406,8 @@ void main() {
       final screen = await _open(tester, 'strategy.market', at: at);
       Iterable<Asked> looked() => screen.asked.where((one) => one.path == '$_at/markets/3/stock');
       expect(looked(), isEmpty);
+      await screen.tap(_offer('en'));
+      expect(looked(), isEmpty);
       final offers = screen.lines.where((line) => line == 'Look into the warehouse').length;
       expect(offers, greaterThan(0));
 
@@ -434,6 +452,7 @@ void main() {
           answers: {'$_at/markets/3/stock': stock, '$_at/markets/3/offers': offers},
         );
         expect(screen.says('9.785 OMR'), isTrue);
+        await screen.tap(_offer('en'));
         await screen.tap('Look into the warehouse');
         expect(screen.times(': last read on'), 1);
         expect(screen.says('Was due on 2 May 2027'), isTrue);
@@ -456,6 +475,7 @@ void main() {
         answers: {'$_at/markets/3/stock': stock},
         locale: 'ar',
       );
+      await screen.tap(_offer('ar'));
       await screen.tap('عرض ما في المستودع');
       expect(screen.says('نُظر في 1 من منتجات هذا العرض البالغة 40.'), isTrue);
       expect(screen.says('المخزون: لم تُحدَّث منذ'), isTrue);
@@ -490,8 +510,10 @@ void main() {
         permissions: const ['strategy.view'],
       );
       expect(screen.lines, contains('63.6 of 100'));
+      // Those nothing is known of stand behind one line that names them.
+      await screen.tap('Nothing that counts is known yet of:');
       expect(screen.times('Too little known'), 5);
-      expect(screen.lines, contains('Law: Not looked into'));
+      expect(screen.says('law: not looked into'), isTrue);
       expect(screen.says('0 of 100'), isFalse);
       expect(
         screen.lines,
@@ -501,7 +523,7 @@ void main() {
       );
       expect(screen.says('In front: Kuwait, 63.6 of 100.'), isTrue);
       await tester.tap(
-        find.descendant(of: find.byType(RowTile), matching: find.textContaining('Kuwait')).first,
+        find.descendant(of: find.byType(PartsLead), matching: find.textContaining('Kuwait')).first,
       );
       await screen.settle();
       expect(screen.says('Why Kuwait stands where it does'), isTrue);

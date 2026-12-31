@@ -209,6 +209,27 @@ void main() {
       expect(page.says('18,450.500 KWD'), isTrue);
     });
 
+    testWidgets('where they recorded no tax the figure of the rules leads, as an estimate', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(
+          figures: {
+            'tax_collected': money('0.000'),
+            'tax_paid': money('0.000'),
+            'tax_net': money('0.000'),
+          },
+        ),
+      );
+
+      final lead = page.lines.indexOf('Estimated tax');
+      expect(page.lines[lead + 1], endsWith(' KWD'));
+      expect(page.lines, contains('Estimate'));
+      expect(lead, lessThan(page.lines.indexOf('Tax collected')));
+      expect(page.lines, contains('Net tax on record'), reason: 'the nought is said all the same');
+    });
+
     testWidgets('an estimate is badged and says how much of the period it covers', (tester) async {
       final page = await open(tester, _position());
 

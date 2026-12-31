@@ -254,6 +254,18 @@ void main() {
     expect(screen.says('Never handed to a cheaper model to save money'), isTrue);
   });
 
+  testWidgets('a kind of work that is pressed is told under the rails', (tester) async {
+    final screen = await open(tester, _pages['models']!);
+    // The first kind a model is good enough for is told until another is pressed.
+    expect(screen.says('96.6%'), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('kind:law')));
+    await screen.settle();
+    expect(screen.says('96.6%'), isFalse);
+    expect(screen.says('81.6%'), isTrue);
+    expect(screen.says('0 of 30 cases asked'), isTrue);
+  });
+
   testWidgets('what offices could share is only asked for whoever may change the staff', (
     tester,
   ) async {

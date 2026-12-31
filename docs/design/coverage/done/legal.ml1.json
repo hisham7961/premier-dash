@@ -1,4 +1,23 @@
 {
+  "phone:AmountPartsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "This amount of the control tower: what was added up to it, and may I believe each part?",
+      "leads": "The amount in one whole bar, and under it every part as the step it takes of the same length",
+      "why": "A list of parts under a figure became a stair: the whole on the black piece, each part in the piece that grips into it beginning where the one before it ended, so the largest is seen before a figure is read. Rules, papers and places behind a part stay in sight under it as ways to their pages. Two ends of a range are written, and drawn as nothing"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:AmountPartsScreen.build": {
+        "words": "no choice of parts: the frame of the one answer, which draws it again when pulled",
+        "looked": "ml1 opened it from the overview of the law with costs and with exposure, both languages, a phone and a tablet"
+      }
+    }
+  },
   "phone:FilingAdjustmentsScreen": {
     "rethought": {
       "by": "ml1",
@@ -143,6 +162,41 @@
     },
     "with": {
       "phonepart:CompanyFileLink": "It stands at the foot of the classification in the United States, which is a piece of its own and grips in where no record is missing"
+    }
+  },
+  "phone:TaxPositionScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "What does this period owe in tax, by the books and by the approved rules, and what is missing before I can trust it?",
+      "leads": "The net tax on record, or the estimate of the rules where the books recorded none, over the tax collected on the same scale and what lies between them",
+      "why": "Two strips of equal cells became one drawing of the books against the rules; what is missing left the middle of the page and grips into the lead, on lime where this reader can put it right; the rates came up on sky; twenty kinds of sale stand under the rate they were given, what nobody settled open and first; reports that cannot be shown lie together with their reason once"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsOfSale": {
+        "words": "what was not settled stands open with its reason, the 5% and the nought hold their kinds under themselves",
+        "looked": "ml1 in the quarter before of entity 1, Arabic and English, both grounds"
+      },
+      "phonepart:MissingData": {
+        "words": "each missing thing by name with the books it is missing from, on lime where it leads to where it is put right",
+        "looked": "ml1 on entities 1 and 6"
+      },
+      "phonepart:SalesTaxedAbroad": {
+        "words": "a country with the sales in question at its end, amber where nobody settled it, the taxes of both countries under it",
+        "looked": "ml1 on entity 1, two groups in the Emirates"
+      },
+      "phonepart:TaxesAbroad": {
+        "words": "the return of the other country by its own figures, its documents and the way to its working under it",
+        "looked": "ml1 on entity 1, the Emirates"
+      },
+      "phonepart:TaxReports": {
+        "words": "the reports one can open, and under one line those that cannot be shown now",
+        "looked": "ml1 on entity 1, English on dark"
+      }
     }
   },
   "phone:TaxReconciliationScreen": {
@@ -334,6 +388,17 @@
         "words": "Versions as columns in the order of their days, a line for each payment under the same terms; what a version does not say stays open",
         "looked": "ml1, in the running app in both languages, both grounds, at 360 with large letters and on the tablet; an open place by the test of this page"
       }
+    }
+  },
+  "phonepart:ContestedRules": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Two versions that claim the same days stand on amber, by the name of the rule, with what follows from it: nothing is worked out until one gives way. The bordered notice is gone."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
     }
   },
   "phonepart:CreditsHeld": {

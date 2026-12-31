@@ -75,6 +75,29 @@
       "on": "2026-12-31"
     }
   },
+  "phone:ModelsScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "Which model may do which kind of work, and how sure is that?",
+      "leads": "Every kind of work on one scale, teal from where an answer is good enough, each model a bead where its right answers put it",
+      "why": "The list of three sentences for each kind became rails, and the box that chose a kind is the rail itself. Six rows of not known for a model nobody evaluated became the cases it still wants. Where nothing fits any kind that is said once, large"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ModelLevels": {
+        "words": "Rails with the floor written at its edge and a lock on the kinds never handed down",
+        "looked": "pressed Law and tax on the tablet; a test presses it too"
+      },
+      "phonepart:ModelEvidence": {
+        "words": "The pressed kind on sky: right answers large, time and cost as bars against the dearest model",
+        "looked": "seen for a good, a failing and a never evaluated model"
+      }
+    }
+  },
   "phone:PerformanceOfScreen": {
     "rethought": {
       "by": "mw2",
@@ -148,6 +171,29 @@
     "seen": {
       "by": "mw2",
       "on": "2026-12-31"
+    }
+  },
+  "phone:PreferencesScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What do those who work for me keep to, and what have I not told them yet?",
+      "leads": "The reader's own sentences, large, on a thread that runs out from their face, with where each holds and when it was said",
+      "why": "Cards office by office became one thread in the order of the kinds, a word for one office right after the one for all. Change and Take back stand under each sentence in place of a menu of three points. What nothing was said about is an orchid piece whose open ends begin the form with their kind"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WishesKept": {
+        "words": "A bead on the thread for each sentence, its place and its moment beneath, and how many of forty are kept as a bar at the foot",
+        "looked": "drawn with one wish; the tests read three and a full list"
+      },
+      "phonepart:WishesOpen": {
+        "words": "Each kind nothing was said of with an example of what others ask for",
+        "looked": "pressed Priority: the form came with it chosen, in both languages"
+      }
     }
   },
   "phone:ProjectScreen": {
@@ -355,6 +401,29 @@
       "phonepart:RunningWay": {
         "words": "five discs on a line, dotted behind the clock and behind what waits while they stand still",
         "looked": "stands on the page as it opens; seen for the office and, after The whole installation, for all offices"
+      }
+    }
+  },
+  "phone:workforce/quality/AdviceScreen": {
+    "rethought": {
+      "by": "mw2",
+      "on": "2026-12-31",
+      "question": "What should I change about my AI staff, and what speaks for it?",
+      "leads": "The advice that weighs most by its kind, the one or two people it is about, and what it counts as places under each, over the lime way to its form",
+      "why": "Three lists of grey sentences became one order: a pause first, then work to be moved, then the rest. The counts are drawn. What was carried out is a teal piece after what waits, and leads where a history led to it. Nothing to advise is said once with what was never carried out"
+    },
+    "seen": {
+      "by": "mw2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:AdviceDrawn": {
+        "words": "Two faces with what joins them and the open work of each under it; findings coral, what held teal",
+        "looked": "drawn with answers by hand for moving work, training and specialising"
+      },
+      "phonepart:AdviceFollowed": {
+        "words": "What came of an advice is the name of the row, its kind, reasons and hand beneath; three stand open, older ones fold",
+        "looked": "drawn with one carried out; the test reads ten"
       }
     }
   },

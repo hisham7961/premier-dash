@@ -13,20 +13,122 @@ import '../../../kit/rows.dart' as kit show EntryRow;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
+import '../parts/charts.dart' show CashDip;
 import '../parts/coded.dart';
 import '../parts/lights.dart';
 import '../parts/project.dart';
 import '../parts/said.dart';
-import '../parts/words.dart' show beside;
+import '../parts/words.dart' show PartsBelow, beside;
 import 'market_desk.dart';
 
-/// What it brings in the end stands at its end, how it stands before its name; under it what it needs at its lowest point,
-/// when that is back, and what holds it. None of them approves anything.
+/// How far below and above nought the papers of one currency go, so that those that stand under each other are drawn on
+/// one scale.
+(double, double) reachOf(List<Json> entries, Object? currency) {
+  var (low, high) = (0.0, 0.0);
+  for (final entry in entries) {
+    if (entry['currency'] != currency) continue;
+    for (final key in const ['lowest_cash', 'net_cash']) {
+      final value = shareOf(mapOf(mapOf(entry['told'])[key])['value'])?.toDouble() ?? 0;
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+  }
+
+  return (low, high);
+}
+
+/// Why a figure of a paper is missing, by the figure it is about where that is not all of them.
+List<String> _whyMissing(MarketDesk desk, Json entry) {
+  final told = mapOf(entry['told']);
+
+  return [
+    for (final note in figureNotes([
+      for (final (label, key) in const [
+        ('net', 'net_cash'),
+        ('lowest', 'lowest_cash'),
+        ('back', 'payback_months'),
+      ])
+        (desk.t('entries.$label'), Metric.from(told[key])),
+    ], desk.strings))
+      // The sentence about the money coming back names what it is about itself.
+      note.all || mapOf(mapOf(told['payback_months'])['meta'])['why'] == 'never_within_the_plan'
+          ? note.text
+          : '${desk.names(note.labels)}: ${note.text}',
+  ];
+}
+
+/// Papers under each other in one piece, on one scale for each currency. What all of them lack for the same reason is said
+/// once over them.
+class EntryRows extends StatelessWidget {
+  const EntryRows(
+    this.desk,
+    this.entries, {
+    super.key,
+    this.title,
+    this.foot,
+    this.isWithin = false,
+  });
+
+  final MarketDesk desk;
+  final List<Json> entries;
+  final String? title;
+  final Widget? foot;
+
+  /// They stand on the page of their market, which names it.
+  final bool isWithin;
+
+  @override
+  Widget build(BuildContext context) {
+    final shared = entries.length < 2
+        ? const <String>{}
+        : entries
+              .map((entry) => _whyMissing(desk, entry).toSet())
+              .reduce((one, other) => one.intersection(other));
+
+    return RowPanel(
+      title: title,
+      foot: PartsBelow(spacing: Space.one, [
+        for (final said in [desk.t('entries.isDrawn'), ...shared])
+          ProseText(said, style: context.type.bodySmall),
+        ?foot,
+      ]),
+      children: [
+        for (final entry in entries)
+          EntryRow(
+            desk,
+            entry,
+            reach: reachOf(entries, entry['currency']),
+            isWithin: isWithin,
+            isSaid: shared,
+          ),
+      ],
+    );
+  }
+}
+
+/// A paper as a row: what is left in the end at its end, under it the money from nought to its lowest with a stroke at
+/// what is left, and then what holds it. None of them approves anything.
 class EntryRow extends StatelessWidget {
-  const EntryRow(this.desk, this.entry, {super.key});
+  const EntryRow(
+    this.desk,
+    this.entry, {
+    super.key,
+    this.reach,
+    this.isWithin = false,
+    this.isSaid = const {},
+  });
 
   final MarketDesk desk;
   final Json entry;
+
+  /// Said over all of them already.
+  final Set<String> isSaid;
+
+  /// What those beside it share. Alone it is drawn on its own.
+  final (double, double)? reach;
+
+  /// It stands on the page of its market, which names it.
+  final bool isWithin;
 
   @override
   Widget build(BuildContext context) {
@@ -34,66 +136,67 @@ class EntryRow extends StatelessWidget {
     final held = sentencesOf(desk.strings, entry['in_the_way']);
     final open = (entry['asks_open'] as num?)?.toInt();
     String label(String key) => desk.t('entries.$key');
-    final net = Metric.from(told['net_cash']);
-    final others = [
-      ('lowest', 'lowest_cash', Metric.from(told['lowest_cash'])),
-      ('back', 'payback_months', Metric.from(told['payback_months'])),
-    ];
+    final (net, lowest, back) = (
+      Metric.from(told['net_cash']),
+      Metric.from(told['lowest_cash']),
+      Metric.from(told['payback_months']),
+    );
     final state = desk.label(entry['state']) ?? '';
     // What a plan comes to is worked out and not measured: the word stands beside the name of the figure.
     String? supposed(Metric metric) =>
         metric.isEstimate ? amidLine(desk.strings('metric.estimate')) : null;
+    String figure(String key, String which, Metric metric) => desk.says(
+      label(key),
+      beside(desk.strings, [
+        isolated(measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}'))),
+        ?supposed(metric),
+      ]),
+    );
+    final (least, last) = (shareOf(lowest.raw)?.toDouble(), shareOf(net.raw)?.toDouble());
 
-    // The lists it stands in let their rows run from edge to edge.
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.four),
-      child: kit.EntryRow(
-        name: isolated('${entry['name']}'),
-        lead: PointLight(
-          held.isNotEmpty
-              ? context.hues.amber
-              : switch (signalOfCode(wordOf(entry['state']))) {
-                  Signal.positive => context.hues.teal,
-                  Signal.danger => context.hues.coral,
-                  Signal.warning => context.hues.amber,
-                  Signal.info => context.hues.sky,
-                  Signal.none => null,
-                },
+    return kit.EntryRow(
+      name: isolated('${entry['name']}'),
+      lead: PointLight(
+        held.isNotEmpty
+            ? context.hues.amber
+            : switch (signalOfCode(wordOf(entry['state']))) {
+                Signal.positive => context.hues.teal,
+                Signal.danger => context.hues.coral,
+                Signal.warning => context.hues.amber,
+                Signal.info => context.hues.sky,
+                Signal.none => null,
+              },
+      ),
+      about: beside(desk.strings, [
+        state,
+        if (!isWithin) desk.name(entry['market']),
+        amidLine(
+          desk.t('entries.version', {
+            'n': desk.count(entry['version']),
+            'day': desk.formats.dayInList(entry['changed_at'] as String?),
+          }),
         ),
-        about: beside(desk.strings, [state, desk.name(entry['market'])]),
-        figure: Figure(net, marked: false),
-        under: beside(desk.strings, [label('net'), ?supposed(net)]),
-        beneath: quietly(context, [
+      ]),
+      figure: Figure(net, marked: false),
+      under: beside(desk.strings, [label('net'), ?supposed(net)]),
+      beneath: PartsBelow(spacing: Space.two, [
+        if (least != null && last != null)
+          CashDip(lowest: least, net: last, reach: reach ?? reachOf([entry], entry['currency'])),
+        quietly(context, [
           if (held.isNotEmpty) ...[label('heldNow'), ...held],
-          for (final (key, which, metric) in others)
-            if (metric.isAvailable)
-              desk.says(
-                label(key),
-                beside(desk.strings, [
-                  isolated(
-                    measureOf(which, metric.currency).write(Decimal.tryParse('${metric.raw}')),
-                  ),
-                  ?supposed(metric),
-                ]),
-              ),
-          for (final note in figureNotes([
-            (label('net'), net),
-            for (final (key, _, metric) in others) (label(key), metric),
-          ], desk.strings))
-            note.all ? note.text : '${desk.names(note.labels)}: ${note.text}',
+          if (lowest.isAvailable) figure('lowest', 'lowest_cash', lowest),
+          if (back.isAvailable) figure('back', 'payback_months', back),
+          for (final why in _whyMissing(desk, entry))
+            if (!isSaid.contains(why)) why,
           if (open != null)
             desk.says(
               label('open'),
               open > 0 ? desk.many('entries.openAsks', open) : label('allSettled'),
             ),
-          desk.t('entries.version', {
-            'n': desk.count(entry['version']),
-            'day': desk.day(entry['changed_at']),
-          }),
         ]),
-        onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
-        goesOn: true,
-      ),
+      ]),
+      onTap: desk.tap(context, '/strategy/expansion/${entry['id']}'),
+      goesOn: true,
     );
   }
 }

@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
+import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
@@ -2937,5 +2938,221 @@ class _SeenSteps extends Painted {
       final one = of.steps[at];
       bubble(canvas, one.$4, Offset(x(one.$1), y(one.$2) - 9), widest: size.width);
     }
+  }
+}
+
+/// The prices that were seen there, from the lowest to the highest with the one in the middle cut out of them, and where
+/// ours would stand between them.
+class PricesSeen extends StatelessWidget {
+  const PricesSeen({
+    super.key,
+    required this.low,
+    required this.high,
+    this.middle,
+    this.ours,
+    required this.ends,
+    required this.says,
+  });
+
+  final Decimal low;
+  final Decimal high;
+  final Decimal? middle;
+  final Decimal? ours;
+
+  /// The lowest and the highest, as they are written.
+  final (String, String) ends;
+  final String says;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.type.bodySmall?.copyWith(color: context.shades.text3);
+
+    return Semantics(
+      container: true,
+      label: says,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            SizedBox(
+              height: 24,
+              width: double.infinity,
+              child: CustomPaint(painter: _Seen(this, context)),
+            ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Space.three,
+              children: [
+                Text(ends.$1, style: style),
+                Text(ends.$2, style: style),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Seen extends Painted {
+  _Seen(this.of, super.context)
+    : isTurned = Directionality.of(context) == TextDirection.rtl,
+      ground = Theme.of(context).colorScheme.surface;
+
+  final PricesSeen of;
+  final bool isTurned;
+  final Color ground;
+
+  @override
+  List<Object?> get drawn => [of.low, of.high, of.middle, of.ours, isTurned, ground];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double of1(Decimal amount) => double.parse('$amount');
+    final (low, high) = (of1(of.low), of1(of.high));
+    final ours = of.ours == null ? null : of1(of.ours!);
+    final least = ours == null || ours > low ? low : ours;
+    final most = ours == null || ours < high ? high : ours;
+    double at(double value) {
+      final share = most == least ? 0.5 : (value - least) / (most - least);
+      final along = 4 + share * (size.width - 8);
+
+      return isTurned ? size.width - along : along;
+    }
+
+    final bar = Rect.fromLTRB(at(low) - 4, 6, at(high) + 4, size.height - 6);
+    final seen = isTurned ? Rect.fromLTRB(at(high) - 4, 6, at(low) + 4, size.height - 6) : bar;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(seen, Radius.circular(seen.height / 2)),
+      Paint()..shader = hues.sky.run().createShader(seen),
+    );
+    void post(double value, double wide, double high, Color color) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(at(value), size.height / 2), width: wide, height: high),
+        Radius.circular(wide / 2),
+      ),
+      Paint()..color = color,
+    );
+    if (of.middle case final middle?) post(of1(middle), 2, seen.height, ground);
+    if (ours != null) {
+      post(ours, 10, size.height, ground);
+      post(ours, 6, size.height, hues.violet.hue);
+    }
+  }
+}
+
+/// What a score counts, unrolled: a field for each part, as wide as the part weighs, and in it how the thing stands of a
+/// hundred. A part nothing is known of is hatched whole. A part keeps its place and its hue in every row, and in the rose
+/// that is read behind it.
+class PartFields extends StatelessWidget {
+  const PartFields(this.parts, {super.key, this.high = 30});
+
+  final List<({double weight, double? value})> parts;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size(double.infinity, high), painter: _PartFields(this, context)),
+  );
+}
+
+class _PartFields extends Painted {
+  _PartFields(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final PartFields of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [
+    for (final one in of.parts) ...[one.weight, one.value],
+    isRight,
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const apart = 3.0;
+    final all = of.parts.fold(0.0, (sum, one) => sum + one.weight);
+    if (all <= 0) return;
+    final room = size.width - apart * (of.parts.length - 1);
+    const round = Radius.circular(Corner.mark);
+    var from = 0.0;
+    for (final (index, one) in of.parts.indexed) {
+      final wide = one.weight / all * room;
+      final left = isRight ? size.width - from - wide : from;
+      final field = RRect.fromLTRBR(left, 0, left + wide, size.height, round);
+      if (one.value case final value?) {
+        canvas.drawRRect(field, Paint()..color = hues.track);
+        final tall = math.max(4, size.height * (value / 100).clamp(0, 1));
+        final full = RRect.fromLTRBR(left, size.height - tall, left + wide, size.height, round);
+        canvas.drawRRect(
+          full,
+          Paint()..shader = hueOfPart(index, hues).run().createShader(full.outerRect),
+        );
+      } else {
+        hatch(canvas, field, color: hues.hatch.withValues(alpha: 0.5), step: 6);
+      }
+      from += wide + apart;
+    }
+  }
+}
+
+/// The money of a plan from nought: hatched down to the least there will be, with a stroke at what is left in the end.
+/// [reach] is what all that stand under each other share. It grows the way the page is read.
+class CashDip extends StatelessWidget {
+  const CashDip({super.key, required this.lowest, required this.net, required this.reach});
+
+  final double lowest;
+  final double net;
+  final (double, double) reach;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.five),
+      painter: _CashDip(this, context),
+    ),
+  );
+}
+
+class _CashDip extends Painted {
+  _CashDip(this.of, super.context) : isRight = Directionality.of(context) == TextDirection.rtl;
+
+  final CashDip of;
+  final bool isRight;
+
+  @override
+  List<Object?> get drawn => [of.lowest, of.net, of.reach, isRight];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (low, high) = of.reach;
+    if (high <= low) return;
+    const round = Radius.circular(Corner.mark);
+    double x(double value) {
+      final at = 2 + (value - low) / (high - low) * (size.width - 4);
+
+      return isRight ? size.width - at : at;
+    }
+
+    RRect part(double from, double to, double inset) => RRect.fromLTRBR(
+      math.min(x(from), x(to)),
+      inset,
+      math.max(x(from), x(to)),
+      size.height - inset,
+      round,
+    );
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, size.height / 2 - 1, size.width, size.height / 2 + 1, round),
+      Paint()..color = hues.track,
+    );
+    if (of.lowest < 0) notYet(canvas, part(of.lowest, 0, 5), color: hues.coral.hue);
+    if (of.net > 0) notYet(canvas, part(0, of.net, 5), color: hues.teal.hue);
+    void stroke(double at, Color color, double inset) => canvas.drawRRect(
+      RRect.fromLTRBR(x(at) - 1.5, inset, x(at) + 1.5, size.height - inset, round),
+      Paint()..color = color,
+    );
+    stroke(0, shades.text3, 3);
+    stroke(of.net, shades.text, 0);
   }
 }
