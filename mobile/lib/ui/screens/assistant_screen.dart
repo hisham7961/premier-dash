@@ -118,6 +118,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
           Gripping(
             above: (grip) => _lead(isReady: isReady, grip: grip),
             below: below,
+            // The way to ask comes before what was asked, in a wide window too.
+            isBeside: false,
             share: 0.42,
             deep: 66,
           )
