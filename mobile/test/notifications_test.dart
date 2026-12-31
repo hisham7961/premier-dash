@@ -180,7 +180,7 @@ void main() {
     // are the ones that never break.
     // The register opens with one line that says both: how many are on screen and how many there are.
     expect(
-      find.text(Strings.bound('30 of 42 results')),
+      find.text(Strings.bound('30 of 42 alerts')),
       findsOneWidget,
       reason: 'the line of the register says the server own total',
     );

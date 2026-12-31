@@ -1254,7 +1254,7 @@ class RivalItemScreen extends StatelessWidget {
           strings('strategy.parts.evidence.open'),
           () => showEvidence(
             context,
-            what: '$kind, $day',
+            what: beside(strings, [kind, day]),
             load: () => reader.repository.evidence(rival, 'price', price['id']),
           ),
         ),

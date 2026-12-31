@@ -7,7 +7,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../ui/widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show AskFold, FormAsk;
 import '../../legal/choosing.dart' show severalAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart';
@@ -44,7 +44,9 @@ class ProcessActs {
     required Object? about,
     String? label,
     Json? process,
+    String? record,
     Json held = const {},
+    List<AskFold> folds = const [],
     List<FormAsk> Function(Json answers) of = _nothing,
     required Future<void> Function(Json answers) send,
   }) => askAct(
@@ -52,7 +54,9 @@ class ProcessActs {
     title: _t('$key.title', {
       if (process != null) 'process': isolated(saidIn(strings, process['name'])),
     }),
-    body: _t('$key.means'),
+    record: record,
+    follows: _t('$key.means'),
+    folds: folds,
     action: _t('$key.act'),
     about: about,
     held: held,
@@ -86,7 +90,15 @@ class ProcessActs {
       label: process['stands'] == null ? null : _t('agree.change'),
       process: process,
       held: asAnswers(process, steps),
-      of: (_) => [
+      folds: [
+        (name: _t('agree.fold.way'), asks: const {'name', 'steps', 'starts', 'ends'}),
+        (
+          name: _t(isTold ? 'agree.fold.onTheWay' : 'lines.waiting_or_work'),
+          asks: const {'exits', 'optional', 'repeats', 'loose', 'fails', 'is'},
+        ),
+        (name: _t('agree.fold.who'), asks: const {'teams', 'fixed'}),
+      ],
+      of: (_) => _howLongFirst(isTold, [
         if (isTold) ...[
           FormAsk.words('name', _t('agree.name'), hint: _t('agree.nameHint')),
           rowsAsk(
@@ -164,7 +176,7 @@ class ProcessActs {
           currency: _currency,
         ),
         _why,
-      ],
+      ]),
       send: (answers) => desk.propose({
         'process': process['key'],
         ..._only(answers, const ['name', 'why']),
@@ -173,8 +185,22 @@ class ProcessActs {
     );
   }
 
-  PageAct stop(Json process) =>
-      _ask('stop', about: process['key'], send: (_) => desk.end(mapOf(process['stands'])));
+  /// Of a process our own records show the steps are no question: how long they may take is the first one.
+  static List<FormAsk> _howLongFirst(bool isTold, List<FormAsk> asks) => isTold
+      ? asks
+      : [
+          for (final one in asks)
+            if (one.name == 'agreed') one,
+          for (final one in asks)
+            if (one.name != 'agreed') one,
+        ];
+
+  PageAct stop(Json process) => _ask(
+    'stop',
+    about: process['key'],
+    record: saidIn(strings, process['name']),
+    send: (_) => desk.end(mapOf(process['stands'])),
+  );
 
   /// What the process should come to.
   PageAct aim(Json process) => _ask(
@@ -213,12 +239,17 @@ class ProcessActs {
     }),
   );
 
-  PageAct stopAim(Json target) =>
-      _ask('stopAim', about: target['id'], send: (_) => desk.endAim(target));
+  PageAct stopAim(Json target) => _ask(
+    'stopAim',
+    about: target['id'],
+    record: _aimOf(target),
+    send: (_) => desk.endAim(target),
+  );
 
   PageAct except(Json target) => _ask(
     'except',
     about: target['id'],
+    record: _aimOf(target),
     of: (_) => [
       FormAsk.day('from_day', _t('from'), required: true),
       FormAsk.day('until_day', _t('until'), required: true),
@@ -227,8 +258,21 @@ class ProcessActs {
     send: (answers) => desk.except(target, _only(answers, const ['from_day', 'until_day', 'why'])),
   );
 
-  PageAct exceptNoMore(Json exception) =>
-      _ask('exceptNoMore', about: exception['id'], send: (_) => desk.exceptNoMore(exception));
+  PageAct exceptNoMore(Json target, Json exception) => _ask(
+    'exceptNoMore',
+    about: exception['id'],
+    record: _aimOf(target),
+    send: (_) => desk.exceptNoMore(exception),
+  );
+
+  /// What a target asks, by the name of what is measured.
+  String _aimOf(Json target) {
+    final measure = rowsOf(told['measures'])
+        .where((one) => one['key'] == target['measure'])
+        .firstOrNull;
+
+    return [if (measure != null) titleIn(strings, measure), '${target['says']}'].join(': ');
+  }
 
   PageAct think(Json process) => _ask(
     'think',
@@ -254,6 +298,7 @@ class ProcessActs {
   PageAct evidence(Json thought) => _ask(
     'evidence',
     about: thought['id'],
+    record: isolated('${thought['thought']}'),
     of: (_) => [
       _one('evidence', 'side', const ['for', 'against']),
       noteAsk('said', _t('evidence.said')),
@@ -264,6 +309,7 @@ class ProcessActs {
   PageAct tested(Json thought) => _ask(
     'tested',
     about: thought['id'],
+    record: isolated('${thought['thought']}'),
     of: (_) => [
       _one('tested', 'came', const ['held_up', 'refuted']),
       noteAsk('result', _t('tested.result'), hint: _t('tested.resultHint')),
@@ -271,6 +317,10 @@ class ProcessActs {
     send: (answers) => desk.about(thought, 'result', _only(answers, const ['came', 'result'])),
   );
 
-  PageAct drop(Json thought) =>
-      _ask('drop', about: thought['id'], send: (_) => desk.about(thought, 'drop'));
+  PageAct drop(Json thought) => _ask(
+    'drop',
+    about: thought['id'],
+    record: isolated('${thought['thought']}'),
+    send: (_) => desk.about(thought, 'drop'),
+  );
 }

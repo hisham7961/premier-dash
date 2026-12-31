@@ -101,6 +101,34 @@
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     }
   },
+  "phone:TaxLedgerScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which tax wants its money first, how much of it is left, and by which day?",
+      "leads": "What is left of the tax whose day comes first, over a bar of what was paid of it; its day grips in on lime with the payment to record",
+      "why": "Six lists under one another became one list of taxes, the most urgent first. Its payments, what changed it and what was asked back are read under the tax they are of; what belongs to no tax in the list stands by itself. What being late could cost is one coral piece with the largest charge at its head. Where nothing is known the reason leads, with a ring for each tax"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BalancesOfEvery": {
+        "words": "Every company by itself on black, the first day to pay gripping in, and each tax as one row that leads to its company",
+        "looked": "ml1, by choosing all companies under the name of the page"
+      },
+      "phonepart:TaxInLedger": {
+        "words": "One tax as a row that opens: what is due, paid and left, what the figure rests on, and its acts",
+        "looked": "ml1, by pressing the value added tax of a company with three taxes on record"
+      },
+      "phonepart:RecordsOfTax": {
+        "words": "Payments, changes and refunds of one tax, each kind under its name and none named that is empty",
+        "looked": "ml1, inside the opened tax and under the list for a tax without a row"
+      },
+      "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",

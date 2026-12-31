@@ -114,7 +114,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `workforce.approvals`: Read in 52959847952 that the ways to requests 391 and 392 are there again, and see to the call to `offices/1/now`. `workforce.settings` was asked for again in 53029533045.
 - `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
 - `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
-- `workforce.costs.lines`, `cost/CallsOfMonth` and `ops/WeekOfIt` have no judge yet.
+- `workforce.costs.lines`, `workforce.costs.budgets`, `cost/DaysOfCalls`, `cost/CallsOfMonth` and `ops/WeekOfIt` have no judge yet.
 - `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
 - `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget, `StepsTaken`, `StepsOf`, `VersionChanges`, `AdviceReasons` and the boxes of the messages; not judged are `DivisionPart`, `WaitingForMoney`, `UsedLine`, `TwoResults`, `ResultInWhole`, `WayOfResult`, `MonthsPart`, the dialogs `change`, `ask_for_yes`, `older`, `quality.review.*` and the window that turns a switch on.
 

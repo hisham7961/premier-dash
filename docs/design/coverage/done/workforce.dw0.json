@@ -35,18 +35,13 @@
   },
   "part:workforce/cost/LimitsDrawn": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
-      "why": "The limits of the month share one measure with one line for today; where a page has more to say of one, its name is pressed and that opens under its own bar, as the budgets do."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "why": "The limits of the month share one measure and one line for today; its word hangs on the side that has room, over the bar in the first days and beside it later"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "One white line for today runs through all the bars, so a budget that runs ahead of the month is seen before any figure is read."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "part:workforce/cost/OutlookPart": {
@@ -304,33 +299,28 @@
   },
   "web:workforce.costs.budgets": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "Which budget waits for my yes, and which of those in force runs out before the month?",
-      "leads": "The amount that is asked for, on lime with its share of what the whole office may spend and its three acts, beside every budget in force as a bar against today",
-      "why": "Each budget in force stood twice, as a bar and as a folded card under it; now its name opens what it allows, whom it pays, who decided it and Change and End right under its own bar, so that the whole page is one window; the limits of one run or a day open with it unless they are near their end"
+      "leads": "The amount that is asked for on lime with its share of what the whole office may spend, beside the budgets in force against today",
+      "why": "What the bar says of a budget is not said again when it opens. In a hand the budget that waits begins the page and a new one is asked for at its end, and in the first days of a month the word Today hangs over the bar, where it had been cut off by the edge of the window"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "One window: what waits for a yes stands on lime with its bar within the month of the office and its three acts, the budgets in force beside it on one line of today; Approve opens the whole budget again before the yes"
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.costs.lines": {
     "rethought": {
-      "by": "dw2",
-      "on": "2026-12-30",
-      "question": "Which calls were paid for, on which days, and which of them has no bill yet?",
-      "leads": "The days of the month with each call on its day, as high as what it came to and hatched without a bill, and those with no bill on lime in the corner, one press from the list of them",
-      "why": "The bar in each row was the same bar five times; the calls stand on the days of the month over the list now, a day that is pointed at lights its rows and is told under the drawing, and what nearly all rows share, whom they paid and which research, is one line at the foot"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What did the office pay for on which day, and which call has no bill yet?",
+      "leads": "The days of the month with every call on its day, hatched without a bill, and the calls without one on lime beside them",
+      "why": "The list is read as the drawing is: each day stands once, large, with its calls beside it, so a row says the hour alone and no longer repeats month and year. A month in which nothing was paid leads to the one before it, and a choice that finds nothing says so of the choice and not of the month"
     },
     "seen": {
-      "by": "dw2",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:workforce.cost.lines.billTitle": {
@@ -338,11 +328,6 @@
         "looked": "dw2 as owner, by Enter the bill in the row of the estimated call, Arabic at 1440 and English at 390"
       },
       "filter:LinesPage": "One choice, the kind of amount, on the line over the rows; the block of calls without a bill sets it too, and a month with nothing in it shows no filter."
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "Five calls stand as blocks on thirty-one day tracks, low and as wide as the page, and the one without a bill is lime with its way; the rows give what was paid for, by whom and the amount, and the rest opens by Details"
     }
   },
   "web:workforce.costs.load": {

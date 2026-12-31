@@ -1,6 +1,8 @@
 /// What a version of one subject would change for the reader's companies, once it is asked for.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart';
@@ -13,6 +15,7 @@ import '../../../models/metric.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'cost_of_change.dart';
 
 import 'law_pieces.dart';
@@ -72,6 +75,12 @@ class _EffectState extends State<VersionEffect> with Acts {
     final found = _found;
     final looked = (found?['looked_at'] as num?)?.toInt() ?? 0;
     final moved = rowsOf(found?['moved']);
+    final groups = _alike(moved);
+    // Said once where it is of the same days for all of them.
+    final measure = switch ({for (final one in moved) ?_measure(context, strings, one)}) {
+      final all when all.length == 1 => all.first,
+      _ => null,
+    };
 
     return RowPanel(
       title: strings('legal.law.effect'),
@@ -106,44 +115,79 @@ class _EffectState extends State<VersionEffect> with Acts {
                         : strings('legal.law.effectNobody'),
                     style: looked > 0 ? context.type.bodySmall : context.type.titleMedium,
                   ),
+                  if (measure != null) ProseText(measure, style: context.type.bodySmall),
                 ],
               ),
             ),
           ),
-        for (final one in moved) _company(context, strings, one),
+        for (final alike in groups)
+          _companies(context, strings, alike, measure: measure, isAlone: groups.length == 1),
       ],
     );
   }
 
-  /// One company: what each duty of it does, then what the tax on its own records would have come to.
-  Widget _company(BuildContext context, Strings strings, Json one) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.three),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        NameText(nameOf(strings, one['entity']) ?? '', style: context.type.titleMedium),
-        for (final duty in rowsOf(one['duties'])) _duty(context, strings, duty),
-        if (mapOrNull(one['figure']) case final figure?) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: Space.three, bottom: Space.one),
-            child: ProseText(
-              strings('legal.law.effectMoney', {
-                'period':
-                    formatsOf(context).range(
-                      mapOf(figure['period'])['from'] as String?,
-                      mapOf(figure['period'])['to'] as String?,
-                    ) ??
-                    '',
-              }),
-              style: context.type.bodySmall,
-            ),
-          ),
-          Figure(Metric.from(figure['total']), size: FigureSize.high, signed: true),
-          CostParts(figure),
+  /// Companies the version does the same to stand together: what it does is told once, under all their names.
+  static List<List<Json>> _alike(List<Json> moved) {
+    final groups = <String, List<Json>>{};
+    for (final one in moved) {
+      final does = jsonEncode([
+        for (final duty in rowsOf(one['duties'])) {...duty}..remove('obligation_id'),
+        one['figure'],
+      ]);
+      (groups[does] ??= []).add(one);
+    }
+
+    return groups.values.toList();
+  }
+
+  /// What a figure of these is of: the tax over some days, in words.
+  String? _measure(BuildContext context, Strings strings, Json one) {
+    final figure = mapOrNull(one['figure']);
+    if (figure == null) return null;
+    final period = mapOf(figure['period']);
+
+    return strings('legal.law.effectMoney', {
+      'period': formatsOf(context).range(period['from'] as String?, period['to'] as String?) ?? '',
+    });
+  }
+
+  /// Who they are and what the tax on their own records would have come to, over what each duty of theirs does and how
+  /// that was worked out.
+  Widget _companies(
+    BuildContext context,
+    Strings strings,
+    List<Json> alike, {
+    required String? measure,
+    required bool isAlone,
+  }) {
+    final one = alike.first;
+    final duties = rowsOf(one['duties']);
+    final figure = mapOrNull(one['figure']);
+    final own = _measure(context, strings, one);
+
+    return FoldRow(
+      name: [for (final each in alike) isolated(nameOf(strings, each['entity']) ?? '')].join('\n'),
+      about: duties.isEmpty
+          ? null
+          : formatsOf(context)
+                .list([for (final duty in duties) named(titleIn(strings, mapOf(duty['rule'])))]),
+      isAboutKept: false,
+      isOpen: isAlone,
+      figure: figure == null
+          ? null
+          : Figure(Metric.from(figure['total']), size: FigureSize.head, signed: true),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          if (duties.isNotEmpty)
+            Column(children: [for (final duty in duties) _duty(context, strings, duty)]),
+          if (own != null && own != measure) SmallWords([own]),
+          if (figure != null) CostParts(figure),
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   Widget _duty(BuildContext context, Strings strings, Json duty) {
     String day(Object? value) => isolated(formatsOf(context).date(value as String?));
