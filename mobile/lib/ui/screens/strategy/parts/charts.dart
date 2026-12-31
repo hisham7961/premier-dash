@@ -3097,6 +3097,80 @@ class _PartFields extends Painted {
   }
 }
 
+/// One place over the days, from the left: from the day it was first seen to the last an outline while it is open and whole
+/// where somebody said yes or no to it, and hatched from there to today, for nobody saw it since. It is looked for once a day,
+/// so that a day more is none.
+class PlaceOverDays extends StatelessWidget {
+  const PlaceOverDays({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.today,
+    required this.hue,
+    required this.isOpen,
+    required this.says,
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final DateTime today;
+  final HueStep hue;
+  final bool isOpen;
+
+  /// Whether it was seen up to now.
+  static bool isSeen(DateTime to, DateTime today) => today.difference(to).inDays <= 1;
+
+  /// For whoever hears the page.
+  final String says;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: says,
+    image: true,
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.eight),
+      painter: _PlaceOverDays(this, context),
+    ),
+  );
+}
+
+class _PlaceOverDays extends Painted {
+  _PlaceOverDays(this.of, super.context);
+
+  final PlaceOverDays of;
+
+  @override
+  List<Object?> get drawn => [of.from, of.to, of.today, of.hue, of.isOpen];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final seen = math.max(0, of.to.difference(of.from).inDays) + 1;
+    final since = PlaceOverDays.isSeen(of.to, of.today) ? 0 : of.today.difference(of.to).inDays;
+    final round = Radius.circular(size.height / 2);
+    // A single day keeps the round mark a gap has everywhere.
+    final wide = since == 0
+        ? size.width
+        : (size.width * seen / (seen + since)).clamp(size.height, size.width - Space.four);
+    final place = RRect.fromLTRBR(0, 0, wide, size.height, round);
+    if (since > 0) {
+      notYet(
+        canvas,
+        RRect.fromLTRBR(wide + Space.one, 0, size.width, size.height, round),
+        color: hues.mute.hue,
+      );
+    }
+    canvas.drawRRect(
+      of.isOpen ? place.deflate(2) : place,
+      of.isOpen
+          ? (Paint()
+              ..color = of.hue.hue
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 4)
+          : (Paint()..shader = of.hue.run().createShader(place.outerRect)),
+    );
+  }
+}
+
 /// The money of a plan from nought: hatched down to the least there will be, with a stroke at what is left in the end.
 /// [reach] is what all that stand under each other share. It grows the way the page is read.
 class CashDip extends StatelessWidget {

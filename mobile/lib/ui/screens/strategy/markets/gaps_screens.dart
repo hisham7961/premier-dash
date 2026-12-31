@@ -7,14 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, EntryRow;
+import '../../../kit/rows.dart' as kit show EntryRow;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../know/brands_drawn.dart' show leading;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
-import '../parts/former.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show EvidenceList;
@@ -191,8 +191,6 @@ class GapScreen extends StatelessWidget {
   final FiltersController filters;
   final int id;
 
-  static const _sides = ['asked', 'offered', 'could', 'against'];
-
   @override
   Widget build(BuildContext context) => MarketRecordPage(
     page: 'strategy.gaps',
@@ -200,100 +198,92 @@ class GapScreen extends StatelessWidget {
     filters: filters,
     load: (repository) => repository.gap(id),
     parts: (context, desk, one) {
-      final state = wordOf(one['state']);
-      final offer = mapOrNull(one['offer']);
-      final facts = <(String, String?)>[
-        (
-          desk.t('form.offer'),
-          offer == null ? null : named(nameOf(desk.strings, offer) ?? desk.offer(offer['key'])),
-        ),
-        (desk.t('gap.foundBy'), desk.label(one['found_by'])),
-        (
-          desk.t('gap.seen'),
-          desk.t('gap.seenFrom', {
-            'from': desk.day(one['first_seen_on']),
-            'to': desk.day(one['last_seen_on']),
-          }),
-        ),
-        (desk.t('gap.decided'), desk.byAndAt(one['decided_by'], one['decided_at'])),
-        (
-          desk.strings('strategy.parts.decision.reason'),
-          one['decided_because'] == null ? null : named(one['decided_because']),
-        ),
-        (desk.t('form.note'), one['note'] == null ? null : named(one['note'])),
-      ];
+      final evidence = mapOf(one['evidence']);
+      final rests = rowsOf(evidence['rows']).isNotEmpty;
 
       return [
-        SectionCard(
-          title: isolated(gapName(desk, one)),
-          subtitle: desk.label(one['kind']),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              Align(alignment: AlignmentDirectional.centerStart, child: desk.state(one['state'])),
-              if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-              FormerAnswers(one['answered_before']),
-              if (desk.mayJudge)
-                ActBar(
-                  first: state == 'confirmed'
-                      ? null
-                      : PageAct(desk.t('gap.confirm'), (_) async {
-                          await desk.repository.decideGap(id, 'confirmed');
-
-                          return desk.t('gap.isConfirmed');
-                        }),
-                  others: [
-                    if (state != 'set_aside')
-                      askingAct(
-                        desk.t('market.setAside'),
-                        title: desk.t('gap.setAsideTitle'),
-                        about: isolated(gapName(desk, one)),
-                        said: desk.t('gap.isSetAside'),
-                        reason: true,
-                        send: (answers) async {
-                          await desk.repository.decideGap(
-                            id,
-                            'set_aside',
-                            because: answers['reason'],
-                          );
-
-                          return null;
-                        },
-                      ),
-                  ],
-                ),
-            ],
+        Sides.led([
+          leading(
+            context,
+            (grip) => GapLead(one, desk: desk, grip: grip),
+            (grip) =>
+                GapWord(one, desk: desk, acts: desk.mayJudge ? _acts(desk, one) : null, grip: grip),
           ),
-        ),
-        for (final side in _sides)
-          SectionCard(
-            title: desk.t('gap.$side'),
-            child: sentencesOf(desk.strings, one[side]).isEmpty
-                ? ProseText(desk.t('gap.${side}Unknown'))
-                : SaidLines(one[side]),
-          ),
-        EvidenceList(mapOrNull(one['evidence'])),
-        if (mapOrNull(one['market']) case final market?)
-          RowsCard(
-            title: desk.t('form.market'),
-            rows: [
-              RowTile(
-                title: isolated(desk.name(market)),
-                onTap: desk.tap(context, '/strategy/markets/${market['id']}'),
-              ),
-            ],
-          ),
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (label, value) in facts)
-                if (value != null && value.isNotEmpty) FactRow(label, value: value),
-            ],
-          ),
-        ),
+          GapAnswer(one, desk: desk),
+          if (rests) EvidenceList(evidence),
+          _about(context, desk, one, rests: rests),
+        ]),
       ];
     },
   );
+
+  ActBar _acts(MarketDesk desk, Json one) {
+    final state = wordOf(one['state']);
+
+    return ActBar(
+      first: state == 'confirmed'
+          ? null
+          : PageAct(desk.t('gap.confirm'), (_) async {
+              await desk.repository.decideGap(id, 'confirmed');
+
+              return desk.t('gap.isConfirmed');
+            }),
+      others: [
+        if (state != 'set_aside')
+          askingAct(
+            desk.t('market.setAside'),
+            title: desk.t('gap.setAsideTitle'),
+            about: isolated(gapName(desk, one)),
+            said: desk.t('gap.isSetAside'),
+            reason: true,
+            send: (answers) async {
+              await desk.repository.decideGap(id, 'set_aside', because: answers['reason']);
+
+              return null;
+            },
+          ),
+      ],
+    );
+  }
+
+  /// Where it belongs and how it was found. What it rests on is said here where there is nothing to show.
+  Widget _about(BuildContext context, MarketDesk desk, Json one, {required bool rests}) {
+    final offer = mapOrNull(one['offer']);
+
+    return RowPanel(
+      title: desk.t('phone.aboutGap'),
+      children: [
+        if (mapOrNull(one['market']) case final market?)
+          kit.EntryRow(
+            name: isolated(desk.name(market)),
+            about: desk.t('form.market'),
+            onTap: desk.tap(context, '/strategy/markets/${market['id']}'),
+            goesOn: true,
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: Pairs([
+            if (offer != null)
+              (
+                desk.t('form.offer'),
+                named(nameOf(desk.strings, offer) ?? desk.offer(offer['key'])),
+              ),
+            (
+              desk.t('gap.seen'),
+              desk.t('gap.seenFrom', {
+                'from': desk.day(one['first_seen_on']),
+                'to': desk.day(one['last_seen_on']),
+              }),
+            ),
+            if (one['note'] != null) (desk.t('form.note'), named(one['note'])),
+          ]),
+        ),
+        if (!rests)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: EvidenceList(mapOf(one['evidence'])),
+          ),
+      ],
+    );
+  }
 }
