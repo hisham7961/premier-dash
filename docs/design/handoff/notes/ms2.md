@@ -48,9 +48,17 @@
 
 `/strategy/markets/3` is Oman (most is known), `/1` has one number, `/4` is only suggested, `/22` was set aside. Years are seen with `SHOT_GIVE=markets/3/series=tools/screens/fixtures/strategy/markets-one-series.json` (whole path).
 
-**Next:** PresenceScreen, then SiteScreen (`presence/site_screens.dart`; nothing of them is changed yet). RUN 53056694017 holds the nine pages of the markets and the partners; nobody has read its words.
+**Stands as well:** PresenceScreen (`presence/site_screens.dart`, drawn in `presence/presence_drawn.dart`) and `FindingList` (`presence/finding_pieces.dart`), which SiteScreen shows too.
 
-**Thought for the presence, not built:** the site home answers "does a stranger find us, and what is wrong there": our sites and channels with whether each can be seen lead, the gravest open findings by severity wait beside them; score, posts to look at and advice to decide are three rows that lead on. A site: how often it answered over its days leads (`availability.days` came folded as a list), what is wrong on it waits, then speed, its pages, and those of competitors; `?tab=answers|pages|beside` has to go on working. `FindingList` is used by both and is ours.
+**Settled for the presence**
+- `VisitLights` says how often a site answered and not when: the address of the home knows no days. `SitesFound` holds four sites; those after them say how they answered in "Our sites".
+- `MendFirst(reader, answer:, site:)` is the gravest open finding; it leads to the page of the finding and decides nothing. Lime only with `mayJudge`. It reads `presence/findings` with `state=open` as the web's page does, together with the page (`gravest` in the answer of `load`), and takes `site:` for SiteScreen.
+- The list of findings has severity once at the head of each kind; the days stand there too where all rows of the kind share them. A figure in the Arabic name of a row goes through `isolateFiguresInProse`.
+- Not looked at yet: the page with no site and no channel, one with channels alone, more than four sites, a failed answer of the findings, a reader without `mayJudge`, English in the light.
+
+**Next:** SiteScreen, not begun: its head, its tabs and their parts are as before, only the list of findings in it is new. Thought for it: how often it answered over its days leads (`availability.days`; `VisitsByDay` of `fetch/site_drawn.dart` is near but wants one row for each visit), `MendFirst(site:)` grips into it, then speed, its pages and those of competitors under each other; `?tab=answers|pages|beside` has to go on working. RUN 53056694017 holds the nine pages of the markets and the partners; nobody has read its words.
+
+**For the reasons of PresenceScreen** (no walk was read yet): the sentence under the name of the page is in the sheet of all pages; "Answered", "Open findings", "Last read through" and "Certificate until" as labels gave way to the lights with "100%, of 4 visits", "7 open findings, high" and one line each in "Our sites"; the severity chip of a finding became the head of its kind; the subtitle of the list is behind "What is counted"; "Last look" stands once over the channels where it is the same for all.
 
 **For the reasons of MarketScreen** (no walk was read yet): "Number to show" gave way to pressing a number; "There is no number to show yet" is not said where no years came; "Write something down" stands on the piece of the next step, or under the numbers while a market waits for its answer; the facts of an offer and "Look into the warehouse" open under its row; "Why it is on the list" and the facts of the market are in "About this market"; "Markets within it" is a fold; what is open for several offers stands once under them.
 
