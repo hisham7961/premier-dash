@@ -6,16 +6,17 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal, together;
+import '../../../models/compliance.dart' show together;
 import '../../../models/json.dart';
 import '../../../models/papers.dart' show inLanguage;
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../../../data/enterprise/views_repository.dart';
 import '../../../models/enterprise_view.dart';
-import '../legal/compliance_pieces.dart';
+import '../center/purposes.dart' show purposes;
 import 'enterprise_links.dart';
 import 'enterprise_modules.dart';
 import 'enterprise_page.dart';
@@ -76,6 +77,7 @@ class _AreaScreenState extends State<AreaScreen> {
       asks: _hasPages(filters.enterprise.directory)
           ? (context) => asksOf(context, _question, _question.offered ?? const [])
           : null,
+      hasSides: true,
       regions: _regions,
     ),
   );
@@ -92,17 +94,23 @@ class _AreaScreenState extends State<AreaScreen> {
     final own = areas.where((one) => one['key'] == area).firstOrNull;
     final isReady = own?['state'] == 'ready';
     _question.isAbout(subject.desk.companies);
-    // What the page is about says more than what the whole area is.
-    final about = isReady ? _question.head?.about?.of(strings) : _said(strings, own?['about']);
+    // The areas and the companies stand with the page that speaks of them, and under the first where it tells nothing.
+    final tells = isReady ? _question.view : null;
+    final isFirst = area == enterpriseAreas.first;
 
     return [
-      if (about != null) ProseText(about),
       if (isReady) _pages(subject) else _state(context, strings, subject, own),
-      ?_besides(context, strings),
-      if (area == enterpriseAreas.first) ...[
+      if (isFirst &&
+          (tells == null
+              ? !isReady || (_question.offered?.isEmpty ?? false)
+              : tells == 'tower.areas'))
         _areas(context, strings, areas),
-        _companies(strings, listOf(subject.center['companies']).map(mapOf)),
-      ],
+      if (isFirst &&
+          (tells == null
+              ? !isReady || (_question.offered?.isEmpty ?? false)
+              : tells == 'tower.companies'))
+        _companies(context, strings, listOf(subject.center['companies']).map(mapOf)),
+      ?_besides(context, strings),
     ];
   }
 
@@ -156,20 +164,17 @@ class _AreaScreenState extends State<AreaScreen> {
         ? null
         : enterpriseLink(context, '/enterprise/integrations', auth: auth, filters: filters);
 
-    return Column(
-      spacing: 12,
-      children: [
-        StateBlock(
-          state: LoadState.empty,
-          title: t('emptyTitle'),
-          body: [
-            for (final MapEntry(key: why, value: names) in waits.entries)
-              t(why, {'companies': together(strings, names)}),
-          ].join(' '),
-        ),
-        if (toIntegrations != null)
-          OutlinedButton(onPressed: toIntegrations, child: Text(t('toIntegrations'))),
-      ],
+    return LeadWords(
+      t('emptyTitle'),
+      name: _said(strings, own['title']) ?? '',
+      about: [
+        ?_said(strings, own['about']),
+        for (final MapEntry(key: why, value: names) in waits.entries)
+          t(why, {'companies': together(strings, names)}),
+      ].join('\n'),
+      act: toIntegrations == null
+          ? null
+          : Act(t('toIntegrations'), onPressed: toIntegrations, kind: ActKind.main),
     );
   }
 
@@ -178,12 +183,20 @@ class _AreaScreenState extends State<AreaScreen> {
     final rows = [
       for (final page in pagesWithin(_pageOf(area)))
         if (enterpriseLink(context, page.address, auth: auth, filters: filters) case final open?)
-          RowTile(title: strings(page.label), onTap: open),
+          EntryRow(
+            name: strings(page.label),
+            about: switch (purposes[page.page]) {
+              final said? => strings(said),
+              null => null,
+            },
+            goesOn: true,
+            onTap: open,
+          ),
     ];
 
     return rows.isEmpty
         ? null
-        : RowsCard(title: strings('enterprise.base.area.besides'), rows: rows);
+        : RowPanel(title: strings('enterprise.base.area.besides'), children: rows);
   }
 
   /// The first thing that is missing before something of this company can stand here.
@@ -205,51 +218,70 @@ class _AreaScreenState extends State<AreaScreen> {
     });
   }
 
+  /// The usual state has no word: what is empty or closed says so, and stands first.
   Widget _areas(BuildContext context, Strings strings, List<Map<String, dynamic>> areas) {
-    StateChip chip(Object? state) => switch (state) {
-      'ready' => StateChip(strings('enterprise.base.tower.ready'), Signal.positive),
-      'empty' => StateChip(strings('enterprise.base.tower.empty'), Signal.none),
-      _ => StateChip(strings('enterprise.base.tower.locked'), Signal.none),
-    };
-
-    return RowsCard(
-      title: strings('enterprise.base.tower.areas'),
-      rows: [
+    final others = [
+      for (final isUsual in const [false, true])
         for (final row in areas)
-          if (row['key'] != area)
-            RowTile(
-              title: _said(strings, row['title']) ?? '',
-              chips: [chip(row['state'])],
-              lines: [?_said(strings, row['about'])],
-              onTap: switch (enterpriseModule(_pageOf('${row['key']}'))) {
-                final page? => enterpriseLink(context, page.address, auth: auth, filters: filters),
-                null => null,
-              },
-            ),
+          if (row['key'] != area && (row['state'] == 'ready') == isUsual) row,
+    ];
+
+    return RowPanel(
+      title: strings('enterprise.base.tower.areas'),
+      children: [
+        for (final row in others)
+          () {
+            final open = switch (enterpriseModule(_pageOf('${row['key']}'))) {
+              final page? => enterpriseLink(context, page.address, auth: auth, filters: filters),
+              null => null,
+            };
+
+            return EntryRow(
+              name: _said(strings, row['title']) ?? '',
+              about: _said(strings, row['about']),
+              state: row['state'] == 'ready'
+                  ? null
+                  : NewsMark(
+                      strings(
+                        'enterprise.base.tower.${row['state'] == 'empty' ? 'empty' : 'locked'}',
+                      ),
+                    ),
+              goesOn: open != null,
+              onTap: open,
+            );
+          }(),
       ],
     );
   }
 
-  Widget _companies(Strings strings, Iterable<Map<String, dynamic>> companies) {
-    StateChip chip(Object? state) => switch (state) {
-      'on' => StateChip(strings('enterprise.base.tower.on'), Signal.positive),
-      'stopped' => StateChip(strings('enterprise.base.tower.stopped'), Signal.warning),
-      'off' => StateChip(strings('enterprise.base.tower.off'), Signal.none),
-      _ => StateChip(strings('enterprise.base.tower.locked'), Signal.none),
-    };
+  /// Those it works for first, each with its systems. The others are one line of names for each state.
+  Widget _companies(
+    BuildContext context,
+    Strings strings,
+    Iterable<Map<String, dynamic>> companies,
+  ) {
+    const working = {'on', 'stopped'};
+    final names = <String, List<String>>{};
+    for (final row in companies) {
+      if (working.contains(row['state'])) continue;
+      final word = strings('enterprise.base.tower.${row['state'] == 'off' ? 'off' : 'locked'}');
+      (names[word] ??= []).add(isolated(legalEntityName(strings, row)));
+    }
 
-    return RowsCard(
+    return RowPanel(
       title: strings('enterprise.base.tower.companies'),
-      rows: [
+      children: [
         for (final row in companies)
-          RowTile(
-            title: isolated(legalEntityName(strings, row)),
-            chips: [chip(row['state'])],
-            lines: [
-              // What is closed to this reader says nothing of its systems, which is not the same as none.
-              if (row['sources'] != null) _systems(strings, row),
-            ],
-          ),
+          if (working.contains(row['state']))
+            EntryRow(
+              name: isolated(legalEntityName(strings, row)),
+              about: row['sources'] == null ? null : _systems(strings, row),
+              state: row['state'] == 'stopped'
+                  ? NewsMark(strings('enterprise.base.tower.stopped'), news: News.watch)
+                  : null,
+            ),
+        for (final MapEntry(key: word, value: those) in names.entries)
+          EntryRow(name: word, about: together(strings, those)),
       ],
     );
   }

@@ -1,0 +1,44 @@
+{
+  "phone:AreaScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "What does this area of the companies say now, and does it want anything of me?",
+      "leads": "the one figure or the count that answers the view, drawn beside what is counted in the same measure, with what waits gripping into it on lime",
+      "why": "The state of the data, a paragraph and a list of equal figures stood before the answer. Now the figure leads on black, the first matter that waits is told whole on lime with its way, two figures stand in the colour of their matter, the rest are rows and what is not known is one fold; the areas and the companies stand only with the view about them; on a tablet the lead and what waits are one column and the parts the other."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:EnterprisePage": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Which page of the centre am I on, and of which company?",
+      "leads": "the page of the area itself, one row under its choices",
+      "why": "The frame gives every page of an area two columns from 780, and the choice of which page is read stands before the company, since it is chosen far more often."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with"
+    }
+  },
+  "phone:EnterpriseSettingsScreen": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2026-12-31",
+      "question": "Is the centre on, and for whom?",
+      "leads": "On or off in the largest letters, since when and by whom, with its switch; for how many companies grips into it in teal",
+      "why": "The companies it works for stand first and no more between those that are off, the two lists of ways to other settings are one, each way says what is set there, and the sentence over the first piece went to the sheet of the pages."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2026-12-31"
+    }
+  }
+}
