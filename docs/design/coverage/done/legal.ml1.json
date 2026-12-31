@@ -12,6 +12,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:SupplyKindsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Is it on record for tax and customs what each product is, and which one is still to be said?",
+      "leads": "How many of all products have a kind, a dot for each one: whole where somebody said it, a ring where nobody has; both parts narrow the rows",
+      "why": "The count that stood alone is drawn against all products, and its two parts took the place of the filter that lay in a sheet, which still has them. The first product without a kind grips in on lime with its name, its reference and what the books call it, and is classified there; every other one is classified at the end of its row. A kind nobody confirmed stands open on what it rests on, a confirmed one is a word at the end of its row. In the sheet the day and what it was checked against are folded with what they are set to."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",
@@ -102,6 +115,9 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayToLimit": "the drawing of the lead and of every other row: solid, over the limit and hatched as unknown, all three opened with answers by hand"
     }
   },
   "phone:TreatiesScreen": {
