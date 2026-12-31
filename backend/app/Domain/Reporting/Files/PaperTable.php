@@ -361,19 +361,21 @@ final class PaperTable
                 $this->alike[$index] = $class !== 'num' && mb_strlen($value) <= self::NAME && ($this->alike[$index] ?? $value) === $value ? $value : false;
             }
 
-            // Why there is no figure is a sentence, and may take a second line.
+            // Why there is no figure is a sentence, and may take a second line. It stands where the figure would.
+            $isWhy = $class === 'num';
             $class = match (true) {
                 $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && preg_match(self::A_FIGURE, self::ungrouped((string) preg_replace(self::ABOUT, '$2', $value))) !== 1 => '',
                 $class === '' && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/', $value) === 1 => 'tight',
                 default => $class,
             };
+            $isWhy = $isWhy && $class === '';
             $this->width->cell($index, $class === 'num' ? strip_tags(self::figure($value)) : $value, $class !== '' || ($index === 0 && ! $isGrouped && mb_strlen($value) <= self::NAME));
 
             if ($index > 0 || ! $isGrouped) {
                 $mark = match (true) {
                     $class === 'num' && preg_match('/^[-+]?0(\.0+)?%?$/', $value) === 1 => 'num nil',
                     $class !== 'num' && $index === 0 => trim('first '.$class.(mb_strlen($value) <= self::NAME && preg_match('/^[-+]?\\d[\\d,.]*%?$/', $value) !== 1 ? ' whole' : '')),
-                    default => $class,
+                    default => $isWhy ? 'why' : $class,
                 };
                 // What stands on one line is given nowhere to break.
                 $out .= '<td'.self::classed($mark).'>'.(str_ends_with($mark, 'whole') ? '<bdi>'.e($value).'</bdi>' : self::isolated($value, match ($this->isASum?->__invoke($cells, $index)) {

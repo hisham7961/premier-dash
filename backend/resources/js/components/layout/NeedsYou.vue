@@ -116,7 +116,12 @@ a.needs__row:hover .needs__rowName { text-decoration: underline; }
 .needs__more { margin: 0; font-size: var(--type-1); }
 .needs__more a { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; color: var(--text); font-weight: var(--weight-name); text-decoration: none; }
 .needs__more a:hover { text-decoration: underline; }
-@media (min-width: 1100px) { .needs { grid-column: span 3; } }
+@media (min-width: 1100px) {
+    .needs { grid-column: span 3; }
+    /* Beside what leads it is as tall as that: what it says stands at its foot, at the size of a name. */
+    .needs__nothing { flex-direction: column; align-items: flex-start; justify-content: flex-end; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); color: var(--text); }
+    .needs__nothing :deep(svg) { inline-size: 28px; block-size: 28px; }
+}
 /* Between: under what leads it has the whole row, and what comes after the first stands beside it. */
 @media (min-width: 720px) and (max-width: 1099px) {
     .needs { grid-column: 1 / -1; }

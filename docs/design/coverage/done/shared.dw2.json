@@ -1,0 +1,502 @@
+{
+  "dialog:workforce.gov.acts.endTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "It is asked about the act by name, with what the rule said and why it was set under the title, because the rows lie under the window. What employees may do from then on stands beside the red button.",
+      "question": "Is this the rule I mean, and what may they do without it?",
+      "leads": "The act and what the rule said of it"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Names the act in the question and the rule with its reason under it, asks one reason and says that employees may do it again as far as their level goes"
+    }
+  },
+  "dialog:workforce.gov.acts.grantTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Employee, permissions, what for, how many days and the reason follow the order in which one thinks of lending; one task alone, acts and data are folded. That somebody else decides stands beside the button.",
+      "question": "Who needs which permission, for what and how long?",
+      "leads": "The employee and the permissions"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Employee, permissions, what for, how many days with at most 30 under the field, reason; limits of act and data folded, and that somebody else decides beside Send"
+    }
+  },
+  "dialog:workforce.gov.acts.policyTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What it is about, what holds and why are the three questions of a rule; department, brand, activity and data are behind one line that names them, for left empty they mean the whole office.",
+      "question": "What should nobody here do, or only with an approval?",
+      "leads": "The act the rule is about and what holds for it, side by side"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What it is about and what holds, then the reason; department, brand and data lie under one line that names them, and beside the button from which step on it is in force"
+    }
+  },
+  "dialog:workforce.gov.acts.takeBackTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The name stands in the question and the permissions under it; a reason is wanted, and that work which needs them stops at its next step is said beside the red button.",
+      "question": "Whose permissions end, and what stops with them?",
+      "leads": "The name of the employee in the question"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Omar in the question and View payables under it; one reason, and beside the red button that work which needs it stops at its next step"
+    }
+  },
+  "dialog:workforce.gov.acts.withdrawTitle": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Nothing is asked for: the window names the employee and the permissions of the request and says that nobody decides it any more. The button is black, for nothing that was given is taken away. Seen with a request that was made one's own by the browser.",
+      "question": "Is it this request that nobody should decide any more?",
+      "leads": "The employee and the permissions that were asked for"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Saad and the permission are named under the question, no field at all, and Nobody decides it any more beside a white button, for nothing is lost"
+    }
+  },
+  "dialog:workforce.shell.bar.shownFor": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Company, department and role come before the days, because whom one looks at is decided first; nothing is asked until Show is pressed, and Clear all can be pressed only where something narrows the page.",
+      "question": "Of whom and of which days do I want to see it?",
+      "leads": "The company or department, whom it is about"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Department and role, one under the other, over a page that stays recognisable behind. Small for what it asks, and right so."
+    }
+  },
+  "dialog:workforce.shell.saved.title": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Each kept view says under its name which page it opens and how much of the office, the one that stands on the page now carries a mark, and one whose page is closed stays to be deleted.",
+      "question": "Which of my views do I go to, or keep this one?",
+      "leads": "The views that are kept, by the names their owner gave them"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Three saved views were put in: the one shown now is marked in words, one whose page is closed says so in grey, each has its own small cross. With none saved, a single quiet line stands in their place."
+    }
+  },
+  "filter:KeptPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Words and kind stand open because they are what one searches by; department and employee are behind More options, and the three layers are pressed at the arches of the drawing.",
+      "question": "Where is the thing I remember being told?",
+      "leads": "The field for its words"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Search takes the room, kind stands beside it, department and employee lie behind More; the three layers of the drawing narrow the same list"
+    }
+  },
+  "filter:KnownPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Where to look and not older than stand after the question in the same row, both with an answer already, and are sent with it: nothing is looked up by touching them alone before something is asked.",
+      "question": "Known from where, and how old may it be?",
+      "leads": "Everywhere open to the reader, and no day"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A subject, where to look and how old at most on one row with the press at its end; under it six subjects of this office to begin with instead of an empty box"
+    }
+  },
+  "filter:OfficeBar": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Which office, and what of it, are two pills in the bar: each shows what is chosen, a group names its companies under the row, and an office that rests or was never opened says so in its own option.",
+      "question": "Whose office is this, and how much of it?",
+      "leads": "The name of the office in view"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Company, month and part of the office share one pill beside the search; a long company name keeps its whole length at 1440 and takes up to three lines at 390 without pushing the star away."
+    }
+  },
+  "filter:PreviewPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Who asks and in which language stand beside what is asked, because the words told change with both. They wait for Show, for every look is written into the log.",
+      "question": "Told to whom, and in which language?",
+      "leads": "The reader themself, in the language they read"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "About what, who asks and in which language, in the order one thinks it, with the promise over it that nothing is sent by looking"
+    }
+  },
+  "filter:QuestionForm": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The field of the question is the first and widest thing on the piece and keeps what was asked while the answer stands under it, so that the next question begins from the last one.",
+      "question": "What was this answer an answer to?",
+      "leads": "The words that were asked, still in their field"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The choice of employee or of age narrows only what the answer is made of; the answer stands under the bench and the question stays written in it"
+    }
+  },
+  "filter:ReadsPart": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What it was for and through whom stand on the low black piece beside the number of readings, because the log is only ever read for one of the two; the second is there where more than one employee is.",
+      "question": "Read for what, and by which employee?",
+      "leads": "The number of readings that are left"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What for and through whom stand on the black band beside the count of 133, two of them in one row even in a hand"
+    }
+  },
+  "form:KeptViews": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What would be kept is written over the name in the words of the bar, so that a name is given to something one sees; who else can see it is said under the button.",
+      "question": "What will I find again under this name?",
+      "leads": "The page and what it is narrowed to now, in words"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One name to type, with an example under it, what will be saved named above it and who sees it below the button. As a sheet from the bottom at 390 nothing is cut."
+    }
+  },
+  "form:OfficeSheet": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "It holds the filters this page follows and no other; two days of one's own open under the choice of the days alone, and a span that ends before it begins is told at that field.",
+      "question": "Which part of the office, and since when?",
+      "leads": "The first choice the page follows, with what holds now in it"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The two choices carry their names above and what they stand at inside; clearing them is quieter than showing the result, and both buttons stay reachable by thumb."
+    }
+  },
+  "form:QuestionForm": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "One question with its button leads on black, and the subjects that are kept stand under it to be pressed by whoever has no question yet; once an answer stands they are gone.",
+      "question": "What do I want to know about?",
+      "leads": "The field of the question, with its button in the same row"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One black bench for looking up and for the preview; at 390 the fields stand over each other, the press runs full width and the subjects are pills under it"
+    }
+  },
+  "part:workforce/ClosedOffice": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Seven reasons why no page stands here are told apart by their first sentence, on the window of a page with nothing on it; the settings or one's own offices are the one button, and only for whoever may go there."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "With the centre off, the whole window says so in one large sentence beside a switch that is out, and one button leads to the settings; with no office open to the reader it says who can add the companies. It reads the same at 390 on dark."
+    }
+  },
+  "part:workforce/HeldNote": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "A paused office is a low amber piece and a stopped one coral, over every page of it: since when and the reason somebody gave come before what it means, with the way to where it is lifted. The reason had never been drawn. Seen with an office paused and stopped by an answer put in by the browser."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "A paused office stands on amber and a stopped one on coral, above the tabs: since when, the reason as it was typed, what still can be read, and the way to emergency control. Two lines on a desk, a full piece on a phone."
+    }
+  },
+  "part:workforce/WorkforceCenter": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "One frame decides for all pages of the centre whether an office is open, which choices stand in the bar and whose clock tells the time, so that no page repeats it; while the offices are asked for the bar keeps their place."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The same frame held every page looked at: name, neighbours, office, then the content. While an answer is on its way the frame stays put, and a failure is told in the content alone."
+    }
+  },
+  "part:workforce/WorkforceNav": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The pages of the five groups stand in the row of the frame with the group chosen before them; the part hands over which of them this reader may open and the search of the office, and draws nothing of its own."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Pressing the area opens every page of the centre at once in three columns, two on a phone, under a search; the page one is on is the only filled line. The bar itself shows only the neighbours."
+    }
+  },
+  "part:workforce/memory/KeptElsewhere": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "One's own wishes and what every office may know are kept elsewhere: two names with a line each on a small piece under what waits, so that nobody looks for them among the rows of the office."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Two ways with a line each on what is found there, under the lime one; low, and it grips itself where nothing waits"
+    }
+  },
+  "part:workforce/memory/ReadsOfDay": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The day stands once and each reading is its hour, what was asked and by whom, with the names told running on in lines beside it where they were one under the other. The log takes a third less height."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "What was done leads each hour, or what was asked; six looks at the same eight things are one row that says how often and since when, and a removed text is called so where the row was blank"
+    }
+  },
+  "part:workforce/memory/TermsDrawn": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Kinds with the same terms share one band, the days they hold and then the days their text still stands, hatched where it goes by itself; that a person always decides is three words under the name. Seen with two different terms put in by the browser."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "One teal length that never ends beside a grey rest says for seven kinds at once that nothing is removed by itself, with both spans written large under it"
+    }
+  },
+  "part:workforce/memory/WaitsToBeKept": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "What waits longest is read whole on lime with approve and refuse under it, and the others are names under a line. Nobody has to open the list to decide the first one."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "The one that has waited longest whole on lime, with who said it and when, answered there; the second is only its name under a rule"
+    }
+  },
+  "part:workforce/shared/LeadTile": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Face, state as the largest word, then what is said and the acts, on lime where it waits for its reader. The records open with leads of their own now and no page carries it; seen by itself on both grounds and at 390."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Mounted by itself, for no page carries it: in both languages, on both grounds, at 1440 and 390. The state is the largest word beside the face, the act that is asked for stands dark on the lime, and the same record without a question rests on the plain ground. A gauge fills the place of the figure; at 390 it comes under the acts, and nothing runs over."
+    }
+  },
+  "part:workforce/shared/ResultCard": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "A result in one piece: its name and maker, how much of what it needed was there, what stayed unknown and the review, with its sources folded. Results are read on their own page now and none carries it; it stands on the ground and corner of a piece. Seen by itself."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Mounted by itself, for no page carries it: once with all it can say, once with nearly nothing. The summary, 82% known as a bar and what is missing are read before the review; two sources open for and against beside each other at 1440 and under each other at 390. With no source it now says so in a line where a fold opened on that one sentence, and its act no longer runs across the whole card."
+    }
+  },
+  "part:workforce/shared/ReviewNote": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The verdict with its sign, by whom and when, stands before what was found, and that nobody has looked is a word and no verdict. It is seen only within the card of a result, mounted by itself."
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Its four verdicts and the case of nobody having looked, by itself and within the card of a result, which no page carries. Changes asked for and rejected differ in sign, word and colour, passed stays without a pill, and not reviewed yet is quiet and no verdict. The reviewer and what was found follow the word; at 390 the moment takes a line of its own."
+    }
+  },
+  "tabs:KeptPart.stand": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "In use comes first and seven other standings follow as presses over the rows: the heading of the list takes the name of the pressed one, and what waits has its place on lime above as well.",
+      "question": "Is it in use, does it wait, or is it over?",
+      "leads": "What is in use"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Seven states in one rail on the line of search and kind; what is in use comes first in black, removed and past texts are a press away and none shows a count of nought"
+    }
+  },
+  "tabs:OfficeBar.store.view": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The office drawn or the same office as a manager reads it is a choice of the whole page, so its two pills stand with what can be done in the row of the pages and take no row over the first figure.",
+      "question": "Do I look at the office, or read how it does?",
+      "leads": "The way that is chosen now, the office first"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dw2",
+      "on": "2026-12-31",
+      "words": "Office view and management view stand at the end of the bar on a desk and under the company on a phone, the chosen one filled in both."
+    }
+  }
+}

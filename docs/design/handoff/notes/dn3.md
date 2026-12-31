@@ -34,3 +34,23 @@ Stands (part 4 of 6): `project_plans` (a lane for each project, the projects wit
 - Not looked at: a budget of a department, one that counts pieces, an answer that fails, `processes` and `project_plans` at 768 and 1280.
 - RUN 52873173431: project_plans, project_plan, processes, budgets, budget. Not read yet.
 - RUN 52865607375 read in part: the command bar, the purposes and the texts with their forms have reasons in `known/enterprise.dn3.json`, and the one on the command bar covers every page of dn3 so far. Still to be settled by `still.mjs enterprise '^enterprise\.(creative_themes|supply_rules|cost_rules)$'`: on `creative_themes` the choice "All creatives", the word "Not said" and the columns of the account and the theme for a reader who may not write; on `cost_rules` the word "Holds", and "cloud_hours", a code a person reads.
+
+Stands (part 5 of 6, first half): `agreements` (stairs of what still holds), `agreement` (the promise drawn as its kind has it), `things_we_need` (rings of how long the company can be without each), `plans` (each plan against what the company can bear), `plan` (how soon work goes on and the first three steps).
+
+- Settled: a time a plan promises is teal, what goes over what the company can bear is coral, hatched as long as nobody tried it. The hours grow by hour, day and week. A version that does not hold yet shows only what it changes (`VersionAgainst`). A box of minutes says what it comes to: `reads` of a field, `spanOf` of `useSpans`. An Arabic sentence with a span in it puts it after a colon, for the dual would want another ending.
+- `useApprovalForm` takes what is asked for as its fourth value (`about`).
+- The words `enterprise.keep` are the app's as well: after a change `node tools/v6/phone_words.mjs enterprise/keep`, `dart format`, the manifest.
+- To look at it: `look.mjs` and `kp.mjs` were written anew and lie in `docs/design/handoff/looks/` (copy them to `tmp/shots/dn3/states/`): a plan with `?tried|failed|decide|due|draft|first|waits|over|long|read`, the plans with `?plans-calm|nothing|slow|broken`, the things with `?things-asked|things-first|things-none|things-read`. The older files of states are gone with the machine.
+- Settled: what is pointed at in a list and in its drawing is lit by the keyboard as well: `v-on="toward(…)"` and `v-on="away(…)"` of `lib/pointed.js`. A mark on a scale of time that is laid by `insetInlineStart` is a `span` and never a `bdi`: that one takes the direction of its words and lands on the other side.
+- RUN 52942479560: agreements, agreement; things_we_need, plans, plan. Not read yet. Not looked at in part 5: `room.mjs`, a reader signed in without rights (only answers without acts), the first day of a house on the real databases.
+
+Stands (part 6 of 6): `procedure` (the steps as one road, as broad as the cases that followed it), `procedure.new` and `procedure.writing` (the page as it will be read, or what the new version would change, beside the form). No page of the centre is without a line.
+
+- Settled: a road is full teal where a source tells of its cases, hatched where none does, an outline where the version does not hold; a way around a step is coral (`RoadOfSteps`). Steps held against those in force are drawn by `StepsAgainst` for plans and procedures alike, worked out by `lib/enterprise/written.js`. What a text says that its steps say already is not said again (`besideItsSteps`).
+- The way around a step is a shared drawing (`marks/WayAround`).
+- Settled: what held when is a bar for each version, full until today and hatched after it; pressed, the page shows that day (`WhenItHeld`).
+- Shared: a field of rows with `startsEmpty` lets its only row be taken out again (`RowsField`).
+- `links.test.mjs`: `ProcedurePage` left the list of pages that do not ask, for it asks now.
+- To look at it: `look.mjs` with `pc.mjs?flow|kept|due|draft|flowdraft|waits|then|withheld|none|rule|paper|long|read|broken|slow|refused` on `/enterprise/excellence/procedures/1?entity=1`. Of company 1 number 7 is a draft, 3 waits, the others hold; no source tells of cases.
+- Not looked at: the first day of a house, 1280 wide, a version whose words were taken away.
+- The five older proofs are fetched (`told.sh`), and `still.mjs` over their pages says 108 compared, 37 whole. Most of what it names is the choice of companies and days, which the frame of the release before had on `agreement` and `agreements`. Nothing is settled of it yet.

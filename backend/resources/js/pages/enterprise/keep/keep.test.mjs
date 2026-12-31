@@ -23,7 +23,7 @@ test('what was found is asked about, and what stands says what hangs on it and t
         [`POST ${at}/continuity/decide`]: ({ body }) => { sent.push(body); return told([]); },
     });
     for (const words of ['Found, and not confirmed', 'Wallet', 'Payment gateway', '80', 'of payments taken', 'What hangs on it: Being paid', 'Nothing is named that could take over.', 'Write a plan']) assert.ok(read(page).includes(words), words);
-    await page.click('Confirm');
+    await page.click('Confirm: Wallet');
     page.close();
     assert.deepEqual(sent, [{ is_yes: true, things: [{ id: 1, lock_version: 1 }], ties: [] }]);
 });
@@ -38,6 +38,7 @@ test('what could take over is said with how ready it is, and a thing is connecte
     const sent = [];
     const page = await open('hangs-on', { [`${at}/continuity/things`]: told([thing(3, 'Payment gateway'), thing(4, 'Wallet')], [{ id: 8, lock_version: 1, thing: 3, on: 4, how: 'instead', state: 'stands', readiness: 'named', readiness_title: said('Only named'), because: null }]), [`POST ${at}/continuity/ties`]: ({ body }) => { sent.push(body); return { data: { id: 9 } }; } });
     assert.ok(read(page).includes('Could take over: Wallet (Only named)'));
+    await page.click('More: Payment gateway');
     await page.click('Connect');
     await page.fill('The other', '4');
     await page.click('Connect them');
@@ -47,7 +48,7 @@ test('what could take over is said with how ready it is, and a thing is connecte
 
 test('a plan nobody tried says so, tells what is not agreed, and starts nothing', async () => {
     const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan() } });
-    for (const words of ['Nobody has tried this plan.', '4 hours', 'not agreed', 'Call the carrier', 'within 30 minutes', 'Nothing of it is started from here.', 'Nobody has tried it yet.']) assert.ok(read(page).includes(words), words);
+    for (const words of ['Nobody has tried this plan.', '4 hours', 'not agreed', 'Call the carrier', 'within 30 minutes', 'Nothing of it is started from here.', 'Never tried']) assert.ok(read(page).includes(words), words);
     page.close();
 });
 
@@ -111,4 +112,50 @@ test('a procedure is written as a draft, with its steps, and nothing that was ty
     await page.fire(page.all('form')[0], 'submit');
     page.close();
     assert.deepEqual(sent, [{ kind: 'procedure', title: 'Take back an order', text: 'Send the file to the address below.', because: 'The first one', owner_id: '1', needs: [], steps: [] }]);
+});
+
+test('a day that is over is left again by one press, and what held then is an outline of its own', async () => {
+    const asked = [];
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: ({ query }) => { const on = query.get('on_day'); asked.push(on); return procedure(on ? { on_day: on, holds: 1 } : {}); } });
+    await page.click('Version 1');
+    assert.equal(asked.at(-1), '2025-01-01');
+    assert.ok(read(page).includes('In force on Jan 1, 2025: version 1'));
+    await page.click('Back to today');
+    page.close();
+    assert.equal(asked.at(-1), null);
+});
+
+test('the steps are said once, each with how often it was left out, and one no source tells of says so', async () => {
+    const steps = [{ text: 'Look at the parcel.', is_must: true, activity: 'inspect' }, { text: 'Thank the customer.', is_must: false, activity: null }];
+    const followed = { from: '2026-02-15', to: '2026-05-15', is_known: true, cases: 4, is_all: true, before: 0, counts: [{ key: 'as_written', title: said('As written'), count: 3 }, { key: 'skipped', title: said('A step was left out'), count: 1 }], steps: [{ activity: 'inspect', how: 'skipped', title: said('A step was left out'), count: 1 }], otherwise: [], not_measured: ['Thank the customer.'] };
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: procedure({ followed, versions: [says(2, 'in_force', { steps, summary: 'Look at the parcel.', text: '1. Look at the parcel.\n2. Thank the customer.' })] }) });
+    const words = read(page);
+    for (const one of ['A step was left out: 1', 'May be left out', 'No source tells of it', 'of 4 cases']) assert.ok(words.includes(one), one);
+    assert.equal(words.split('Look at the parcel.').length, 2);
+    page.close();
+});
+
+test('a draft shows what it would change of the version in force, and whoever only reads is offered no step', async () => {
+    const steps = [{ text: 'Look at the parcel.', is_must: true, activity: null }];
+    const versions = [says(3, 'draft', { from: null, review_on: null, decided_by: null, steps: [{ text: 'Weigh it.', is_must: true, activity: null }] }), says(2, 'in_force', { steps })];
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: procedure({ versions, may_keep: false }) });
+    for (const one of ['What it would change', 'Weigh it.', 'New', 'Left out', 'A draft rules nothing.']) assert.ok(read(page).includes(one), one);
+    for (const one of ['Ask for approval', 'Change the draft', 'More']) assert.ok(!page.all('main button, main a').some((its) => its.textContent.trim() === one), one);
+    page.close();
+});
+
+test('its words stand here or in a paper, and only the one that is chosen is sent', async () => {
+    const sent = [];
+    const page = await open('procedures/9/writing', { [`${at}/procedures/choices`]: { data: { people: [], papers: [{ id: 5, title: 'Terms for carriers' }], processes: [], rights: [] } }, [`${at}/procedures/9`]: procedure(), [`POST ${at}/procedures/9/versions`]: ({ body }) => { sent.push(body); return { data: procedure().data }; } });
+    assert.ok(read(page).includes('Nothing differs from the version in force yet.'));
+    await page.fill('Where its words stand', 'paper');
+    await page.fill('Paper', '5');
+    await page.fill('Why this version is written', 'The paper says it');
+    assert.ok(read(page).includes('Terms for carriers'));
+    await page.fire(page.all('form')[0], 'submit');
+    page.close();
+    assert.equal(sent.length, 1);
+    assert.equal(String(sent[0].legal_document_id), '5');
+    assert.equal(sent[0].text ?? null, null);
+    assert.ok(!('says_in' in sent[0]));
 });

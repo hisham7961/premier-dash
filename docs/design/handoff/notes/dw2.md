@@ -130,3 +130,29 @@ The run of the seventh part is 52872238339 (`governance`).
 **Left.** The proofs named under "Left" of the seventh part are still read by nobody, and the words for the parts of `memory` and the shell of the centre are still missing. `settings` says "On" under every office although all of them are.
 
 The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every line has its reason, and it named no fault and no old clothes; 52867873769, 52862220943, 52856827936 and 52850622980 are still to be read.
+
+## 31 December, ninth part: the shell of the centre, the parts of `memory`, the windows of the rules
+
+**Stands now.** An office that rests says so on a low piece over every page (`HeldNote`: amber paused, coral stopped) with since when and why; `state_reason` is the field of the server, `reason` was none. A kept view tells its page and how much of the office, the one in view is marked, and what the next one keeps stands over its name (`KeptViews` takes `shows`, the words of the bar). In `memory`: the answer of `preview` leads with its four measures in a row; `ReadsOfDay` lets the names run on in lines; the terms stand on the piece that leads; `KnownRow` says neither its name nor "a person" twice. The five windows of `useGovernanceActs` were looked at on both grounds and left. Every line of `mine.mjs dw2` has its words; all of them want a judge.
+
+**Settled.** A `Tile` alone in a grid of one column spans four columns of its own making and leaves what stands under it 48 px narrower: a part with a leading `Tile` is a flex column.
+
+**How to look.** `LeadTile`, `ResultCard` and `ReviewNote` are carried by no page (a test and the README hold them): mounted by themselves they stand. Whether they go is for the lead to say.
+
+**Left.** The five proofs were fetched and looked over, and no reason was written. What they name that is a fault and no move: `memory`: the beads of `marks/Arches` open by the mouse and by no key at 390; `quality.reviews`: the dots of `ReviewDays` are 16 px wide at 390, too near each other for a finger. To be asked of the page before a reason is written: `memoryItem`, the acts End, Forget and Hold were not reached by the tour (in the head or on the piece beside), and the fields of the correction that are folded; `memory`, the log opened with 10 rows where it had 25 or 39. `emergency` and `quality`: a first figure under the window, and names of tiles that carry a figure. The leftovers named in the task of this part (`memoryItem` with a short sentence, `preferences` Take back in two lines, the first figure of `publicKnowledge` on a phone and its empty tab, the length of `quality.rules` at 390, the foot of `assistant`, "On" in `settings`) were not begun.
+
+## 31 December, the judge of the shell, the operations and the costs
+
+**Stands now.** A group of schedules says once, under its rows, what their last times share (`isAll` in `SchedulesPage`, never for a danger), and `ScheduleRow` does not repeat a name or a way out. `WeekOfIt` draws the days of a week a schedule comes: in `ToTurnOn` and, where no time has come yet, in `ScheduleTold`. Under `MissedTimes` the tile `ToTurnOn` is `low`: its words and its act. A day with three times or fewer is told larger in `ComingPart`. With no budget in force and none waiting, the first step fills `costs.budgets`.
+
+**Left.** `costs.lines`: `CallsOfMonth` fills half of its window with few calls (`room.mjs`: 52% at 1440, 49% at 1920). `WeekOfIt` wants another judge than its maker. Not opened: `VersionsPart` and the windows `ask_for_yes` and `change` of a project (no project of the invented world offers them), and `LeadTile`, `ResultCard`, `ReviewNote`, which no page carries. The parts of `costs` named by `mine.mjs dw0` still want the words of their maker.
+
+## 31 December, the judge of quality, memory, the rules and the assistant
+
+**Stands now.** Every line of these pages has its judge but `LeadTile`, `ResultCard` and `ReviewNote`, which no page carries. `ReadsOfDay` joins looks at the same things that follow one another (how often, since when) and leads with what was done where nothing was asked; a removed text is called so. `marks/Arches` is a list that the arrow keys walk (`label`, `says` on a bead). `ReviewDays` shows at 390 only days with a review once there are more than eleven. `ReviewList` steps back into the third ink instead of fading. `DotCount most` lets few dots fill a block. `LineRows two` begins neighbours on one line. `AdviceFollowed` alone and `KeptElsewhere` beside the arches fill their block, and the place of what waits in the memory is kept while it is asked for.
+
+**Reasons.** `memory` is worked through against 52941885469; open are two days under "Seen on" and what the form of adding sends (the tour fills what is in sight, and five fields are folded: to be looked at, not guessed). `assistant` has five lines that come of the tour going on to another page. Nobody has written reasons for `quality*`, `models`, `performance.advice`, `memoryItem`, `preferences`, `publicKnowledge`.
+
+## 31 December, the judge of the three parts no page carries
+
+**Stands now.** `LeadTile`, `ResultCard` and `ReviewNote` have their judge: mounted by themselves in both languages, on both grounds, at 1440 and 390. `ResultCard` says in one line that a result rests on nothing yet (no fold for one sentence), and its acts stand in a row as wide as their words. `workforce.parts.result.noEvidence` is read by the app alone now.

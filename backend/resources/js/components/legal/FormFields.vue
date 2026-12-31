@@ -83,6 +83,8 @@ const SHORT = 48;
 const isTicked = (field) => field.type === 'several' && optionsOf(field).length <= TICKED;
 /** These are not one box, so what is wrong with them is said beneath the whole. */
 const isGroup = (field) => ['both', 'bothLong', 'rows'].includes(field.type) || Boolean(field.cards) || isTicked(field);
+/** What a filled box comes to, where its field can say it (`reads`), and what to know before it is filled. */
+const hintOf = (field) => (field.reads && isFilled(field, values.value) ? field.reads(values.value[field.key]) : null) ?? field.hint;
 const idOf = (field) => `${id}-${field.key}`;
 
 /** What stood in a box when the form was opened. One that was filled and says something else now is not saved yet, and is marked. */
@@ -121,6 +123,7 @@ function tick(field, value, on) {
           :required="Boolean(field.required)"
           :of="field.of"
           :add="field.add"
+          :starts-empty="Boolean(field.startsEmpty)"
         />
         <ChoiceCards v-else-if="field.cards" v-model="values[field.key]" class="fields__wide" :class="{ 'fields__cards': optionsOf(field).some(({ body }) => body?.length > SHORT) }" :legend="field.label" :required="Boolean(field.required)" :options="optionsOf(field)" />
         <fieldset v-else-if="isTicked(field)" class="fields__wide several">
@@ -137,7 +140,7 @@ function tick(field, value, on) {
           v-else
           :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
           :label="field.label"
-          :hint="field.hint"
+          :hint="hintOf(field)"
           :error="errors[field.key]"
           :for-id="idOf(field)"
           :required="Boolean(field.required)"

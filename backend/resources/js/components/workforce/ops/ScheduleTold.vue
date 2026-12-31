@@ -2,11 +2,13 @@
 /*
  * What a schedule does, as its sentence, and under it its last times as marks from the oldest to the latest: whole where it was begun, lower where that was later than
  * its time, hatched where it did not happen. The next one stands at their end, still open. The mark that is pressed is told under them, at first the latest.
+ * Before its first time the days of the week it would come on stand in their place.
  */
 import { computed, ref } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiIcon from '../../UiIcon.vue';
+import WeekOfIt from './WeekOfIt.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
@@ -63,6 +65,7 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
         <p v-if="schedule.who" class="said__post"><OpenableLink :to="hereOf(schedule.who.to)"><bdi>{{ inLocale(schedule.who, 'title', locale) }}</bdi></OpenableLink></p>
       </div>
     </div>
+    <WeekOfIt v-if="marks.length === 0" class="said__week" :schedule="schedule" />
     <h3 class="said__head">{{ word('times') }}</h3>
     <p v-if="marks.length === 0" class="said__none">{{ word('noTimes') }}</p>
     <template v-else>
@@ -88,9 +91,12 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
 .said__sentence { max-inline-size: 30ch; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .said__post { margin-block-start: var(--space-1) !important; font-size: var(--type-1); color: var(--text-2); }
 .said__head { margin: auto 0 var(--space-3); padding-block-start: var(--space-5); font-size: var(--type-1); font-weight: var(--weight-text); color: var(--text-2); }
+.said__week { --day-high: 96px; --day-edge: var(--edge); margin-block: auto 0 !important; padding-block-start: var(--space-5) !important; }
 .said__none { font-size: var(--type-3); color: var(--text-2); }
 /* Time runs from left to right in both languages. */
 .said__times { display: flex; align-items: end; gap: var(--space-1); margin: 0; padding: 0; list-style: none; direction: ltr; }
+/* A few of them stand where the reading begins. */
+html[dir='rtl'] .said__times { justify-content: flex-end; }
 .said__times > li { flex: 1 1 0; min-inline-size: 0; max-inline-size: 96px; }
 .said__mark { display: grid; grid-template-rows: 112px auto 18px; justify-items: center; inline-size: 100%; padding: var(--space-1) 0; border: 0; border-radius: var(--corner-small); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); }
 button.said__mark { cursor: pointer; }

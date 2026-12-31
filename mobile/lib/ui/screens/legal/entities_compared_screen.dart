@@ -392,10 +392,14 @@ class _ComparedState extends State<_Compared> with Acts {
             strings('metric.unavailable'),
             style: context.type.bodySmall?.copyWith(color: context.shades.text3),
           ),
-          Text(
-            formats.list([for (final entity in silent) isolated(nameOf(strings, entity) ?? '')]),
-            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-          ),
+          for (final entity in silent)
+            EntryRow(
+              name: isolated(nameOf(strings, entity) ?? ''),
+              about: together(strings, [
+                countryName(strings, entity['country_code']),
+                entity['currency'] as String?,
+              ]),
+            ),
         ],
         if (grip != null) const SizedBox(height: 56),
       ],

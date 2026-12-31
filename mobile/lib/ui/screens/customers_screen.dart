@@ -147,6 +147,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       onTap: () => openSheet<void>(
         context,
         title: strings('customers.title'),
+        fits: true,
         builder: (sheet) => Choices<String>(
           choices: [
             for (final view in _customerViews)

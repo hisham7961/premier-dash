@@ -180,6 +180,7 @@ class _CenterListState extends State<CenterList> {
     await openSheet<void>(
       context,
       title: ask.label,
+      fits: ask.choices.length < 8,
       builder: (sheet) => Choices<String>(
         choices: [
           ('', strings('legal.view.everything'), null),

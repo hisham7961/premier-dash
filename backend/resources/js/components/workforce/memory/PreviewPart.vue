@@ -1,13 +1,13 @@
 <script setup>
 /* What would be told about a question, to oneself or to an employee: the very words, item by item, with what is taken out of them. Looking sends nothing. */
 import { computed, ref } from 'vue';
-import FactList from '../../legal/FactList.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import KnownRow from './KnownRow.vue';
 import QuestionForm from './QuestionForm.vue';
 import UiField from '../../UiField.vue';
 import UiSelect from '../../UiSelect.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
+import { isolateFigures } from '../../figureText.js';
 import { formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useAddressFilters } from '../../../composables/useAddressFilters.js';
@@ -37,10 +37,10 @@ const askers = computed(() => [{ value: '', label: word('self') }, ...(props.met
 const tongues = computed(() => ['ar', 'en'].map((value) => ({ value, label: word(`languages.${value}`) })));
 const counted = (key, n) => tn(`workforce.memory.preview.${key}`, n, { n: formatNumber(n, { locale: locale.value }) });
 const facts = computed(() => [
-    { key: 'count', label: word('count'), value: counted('items', told.value.items.length), sentence: true },
-    { key: 'length', label: word('length'), value: counted('size', told.value.characters), sentence: true },
-    { key: 'class', label: word('class'), value: t(`workforce.memory.preview.classes.${told.value.classification}`), sentence: true },
-    { key: 'names', label: word('names'), value: word(told.value.names_are_taken_out ? 'namesOut' : 'namesIn'), sentence: true },
+    { key: 'count', label: word('count'), value: counted('items', told.value.items.length) },
+    { key: 'length', label: word('length'), value: counted('size', told.value.characters) },
+    { key: 'class', label: word('class'), value: t(`workforce.memory.preview.classes.${told.value.classification}`) },
+    { key: 'names', label: word('names'), value: word(told.value.names_are_taken_out ? 'namesOut' : 'namesIn') },
 ]);
 </script>
 
@@ -50,9 +50,8 @@ const facts = computed(() => [
       <UiField :label="word('who')" for-id="preview-who"><UiSelect id="preview-who" v-model="who" :options="askers" /></UiField>
       <UiField :label="word('language')" for-id="preview-tongue"><UiSelect id="preview-tongue" v-model="tongue" :options="tongues" /></UiField>
     </QuestionForm>
-    <WorkforceRegion v-if="isAsked" :title="word('results')" :resource="shown" :is-empty="() => told.items.length === 0" :empty="told?.why_nothing ? word(`why.${told.why_nothing}`) : word('nothing')">
-      <p class="unsent" role="status">{{ word('notSent') }}</p>
-      <FactList class="facts" :facts="facts" />
+    <WorkforceRegion v-if="isAsked" :title="word('results')" :subtitle="told ? word('notSent') : null" :resource="shown" :is-empty="() => told.items.length === 0" :empty="told?.why_nothing ? word(`why.${told.why_nothing}`) : word('nothing')">
+      <dl class="facts"><div v-for="one in facts" :key="one.key"><dt>{{ one.label }}</dt><dd>{{ isolateFigures(one.value) }}</dd></div></dl>
       <ul class="items">
         <KnownRow v-for="one in told.items" :key="one.key" :known="{ ...one, text: one.as_told, text_ar: null }">
           <p v-if="one.flags.length > 0" class="note note--warns">{{ t('workforce.memory.flagged') }}</p>
@@ -65,11 +64,12 @@ const facts = computed(() => [
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-.unsent { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--type-1); font-weight: 500; color: var(--info-text); background: var(--info-tint); border-radius: var(--radius-sm); }
-.facts { max-width: 46rem; margin-block-end: var(--space-4); }
+.part { display: flex; flex-direction: column; gap: var(--frame-gap); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); margin: 0 0 var(--space-4); }
+.facts dt { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.facts dd { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .items { list-style: none; margin: 0 0 var(--space-4); padding: 0; }
-.note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.note--warns { color: var(--warning-text); }
-.whole { max-height: 32rem; margin: 0; padding: var(--space-4) var(--space-4); overflow: auto; font-family: inherit; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.note { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.note--warns { color: var(--watch); }
+.whole { max-height: 32rem; margin: 0; padding: var(--space-4) var(--space-4); overflow: auto; font-family: inherit; font-size: var(--type-1); line-height: var(--leading-read); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); background: var(--up); border-radius: var(--corner-inner); }
 </style>

@@ -10,6 +10,11 @@
     "seen": {
       "by": "dw2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Sixteen results wait and one sees on whose desk; the reader's own first one is on lime with its act. Then what reviews said and which checks failed. On the first day it says that nothing was reviewed and that this is no praise."
     }
   },
   "web:workforce.quality.rules": {
@@ -29,7 +34,12 @@
         "what": "old clothes",
         "why": "What leads is who has to look, a word on steps; the three numbers stand beside it"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "Who looks at what leads, drawn as steps by risk; the three numbers the office may set stand on teal, and the twenty-one checks by weight under them. In light the piece that leads is black and the page keeps one order."
+    }
   },
   "web:workforce.settings": {
     "rethought": {
@@ -48,7 +58,12 @@
         "what": "old clothes",
         "why": "The answer is which doors are open, not a figure"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "The offices as a corridor of doors beside the one switch of the centre, teal while it is on and lime while it is off. With no company that could have an office the corridor is now drawn as a plan with what is missing under it, where it was an empty line."
+    }
   },
   "web:workforce.trail": {
     "rethought": {
@@ -61,6 +76,11 @@
     "seen": {
       "by": "dp0",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2026-12-31",
+      "words": "281 acts over the score of four people, then the days. The eye goes from the number to who did it to what it was. On the first day two acts stand in the same shape over an outline; a reader without the right is told which right it wants."
     }
   }
 }

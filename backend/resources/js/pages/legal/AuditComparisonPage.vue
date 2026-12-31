@@ -314,6 +314,6 @@ function finished() {
 .span { margin: 0 0 var(--space-2); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.open { min-block-size: var(--reach); padding: 0; font: inherit; font-weight: var(--weight-name); text-align: start; color: var(--text); text-decoration: underline; text-decoration-color: var(--rest-lit); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
+.open { min-block-size: 44px; padding: 0; font: inherit; font-weight: var(--weight-name); text-align: start; color: var(--text); text-decoration: underline; text-decoration-color: var(--rest-lit); text-underline-offset: 4px; background: none; border: 0; cursor: pointer; }
 .about { display: block; font-size: var(--type-0); font-weight: var(--weight-text); color: var(--text-3); }
 </style>

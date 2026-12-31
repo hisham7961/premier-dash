@@ -52,6 +52,6 @@ const across = computed(() => Math.max(2, Math.ceil(Math.max(...columns.value.ma
     .stages li { grid-template-columns: 116px minmax(0, 1fr); align-items: center; }
     .stages__discs { --disc: 14px; max-inline-size: none; }
     .stages__said { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: var(--space-2); min-block-size: 0; padding: 0; border: 0; }
-    .stages__said b { inline-size: 24px; font-size: var(--type-3); }
+    .stages__said b { flex: none; inline-size: 24px; font-size: var(--type-3); }
 }
 </style>

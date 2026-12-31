@@ -26,5 +26,5 @@ const kind = computed(() => (['checks', 'person', 'qualified'].includes(props.re
 
 <style scoped>
 .review { display: grid; gap: var(--space-2); justify-items: start; }
-.review__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-muted); }
+.review__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-3); }
 </style>

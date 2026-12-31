@@ -46,6 +46,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "A dashed field with one button, the kinds that are taken and the 10 MB under it before anything is chosen; seen in the window of a letter on both grounds. It is as high as what it says and does not push the fields away."
     }
   },
   "form:ActDialog": {
@@ -93,6 +98,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Seen on a scanned letter with three pages: Certainty from 61% to 96% is one line, and opened it gives each page its share, no words where there were none. In Arabic the two shares keep their order."
     }
   },
   "part:legal/FactGrid": {
@@ -104,6 +114,11 @@
     "seen": {
       "by": "dl3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "On the day of a company and on a decision its facts fill two and three columns under small labels, a name in the other script keeps its side, and at 390 they stay in pairs. A long name takes a second line and is not cut."
     }
   },
   "part:legal/entity/ClosedAccounts": {

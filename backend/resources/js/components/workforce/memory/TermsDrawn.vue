@@ -10,7 +10,7 @@ import UiIcon from '../../UiIcon.vue';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `[{ kind, name, enters, byRule, stays, forget, goes }]`: the words, and by `byRule` and `goes` whether a rule lets it in and its text goes by itself. */
+    /** `[{ kind, name, enters, never, byRule, stays, forget, goes }]`: the words, and by `never`, `byRule` and `goes` whether no rule may let it in, one does, and its text goes by itself. */
     terms: { type: Array, required: true },
     mayChange: { type: Boolean, default: false },
 });
@@ -29,7 +29,7 @@ const word = (key) => t(`workforce.memory.terms.${key}`);
     <ul>
       <li v-for="one in group.some" :key="one.kind">
         <UiIcon :name="one.byRule ? 'assistant' : 'person'" :size="20" />
-        <p><b>{{ one.name }}</b><span>{{ word('byRule') }}: {{ one.enters }}</span></p>
+        <p><b>{{ one.name }}</b><span><template v-if="!one.never">{{ word('byRule') }}: </template>{{ one.enters }}</span></p>
         <UiButton v-if="mayChange" size="sm" :aria-label="`${word('change')}: ${one.name}`" @click="emit('change', one.kind)">{{ word('change') }}</UiButton>
       </li>
     </ul>

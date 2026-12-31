@@ -53,7 +53,7 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
         <PageAbout v-if="about" :says="about" />
         <!-- The way back to where a record belongs, on the line of what is told of it. -->
         <slot name="way" />
-        <NoteLine v-if="subtitle && stays" class="head__subtitle" :notes="[subtitle].flat()"><template #default="{ note }"><bdi>{{ note }}</bdi></template></NoteLine>
+        <NoteLine v-if="subtitle && stays" class="head__subtitle" :class="{ 'head__subtitle--brief': [subtitle].flat().join(' ').length < 30 }" :notes="[subtitle].flat()"><template #default="{ note }"><bdi>{{ note }}</bdi></template></NoteLine>
         <div class="head__side">
             <!--
                 The scope is not behind `showRange`: a record list has no period to filter, and its rows

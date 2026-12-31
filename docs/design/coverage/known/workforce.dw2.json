@@ -209,6 +209,53 @@
       "page": "^workforce\\.governance$",
       "what": "المكتب.{0,3}\\(choice\\)",
       "why": "The office is chosen in the bar, on this page as on every page of the center"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "(الطبقات الخمس|The five layers)",
+      "why": "The name of the strip of five cells went with the strip: the three layers of the office are arches with presses named by who is told, and the two that are not the office's stand under Kept elsewhere"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "the link to /workforce/(preferences|public-knowledge) was called \"(فتح|Open): ",
+      "why": "The same link to the same page, called by the name written on it; the word Open stood before it as a press of its own"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "\"(الشركة|الأقسام|الموظفون|Company|Departments|Employees) .*(معتمد|in use)",
+      "why": "The press of each layer keeps its figure, its sentence and what waits; that the figure counts what is in use is said once, under the number the three make together in the arches"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "\"(خيارات أخرى|More filters)\"",
+      "why": "At 390 the same press is the round mark of the filters beside the search and is called Filters; department and employee lie behind it as before"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "under": "إضافة إلى الذاكرة|Add to the memory",
+      "what": "إن تُرك فارغاً قرأ القسم|أسماء أخرى، وباللغة الأخرى|مثل فرع واحد أو موسم|\"(من يقرؤه|أسماء أخرى|ينطبق على|لوحظ في|يسري حتى)\"",
+      "why": "Who may read it, other names, where it applies and its two days are asked once in a while: they lie behind the line of the form that names each of them, with their hints"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "under": "سجل الاطلاع|Who was told what",
+      "what": "the column \"(السؤال|الوقت|الشخص|ما قيل)\"",
+      "why": "The log is read by days and is no table: the hour stands first, then what was asked or done with who did it under it, then what was told"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "under": "سجل الاطلاع|Who was told what",
+      "what": "the table \"سجل الاطلاع\" had \\d+ rows",
+      "why": "Looks at the same things that follow one another are one row that says how often and since when; the count of all of them stands on the band over the log"
+    },
+    {
+      "page": "^workforce\\.memory$",
+      "what": "\"الوقت\"",
+      "why": "The day of a look is the heading its looks stand under and is written once for all of them, the hour stands at the start of each; which looks there are depends on what was opened before the log"},
+    {
+      "page": "^workforce\\.memory$",
+      "what": "GET /workforce/offices/1/knowledge/reads\\?companies\\[\\]=1&page=1, by a press",
+      "why": "The pages of the log are turned where it has more than 25 looks; this page asks for nothing twice, so that the log of the same walk is shorter and has one page"
     }
   ],
   "faults": [

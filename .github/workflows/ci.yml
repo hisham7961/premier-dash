@@ -18,6 +18,8 @@
 # them at a time (`docs/design/COVERAGE.md`), and is the one job that leaves files behind, for some days.
 
 name: CI
+# A run asked for by hand is called by what was asked, so that whoever asked finds his own among those of others.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.only, inputs.pages) || '' }}
 
 on:
   # Pushes to a branch with an open pull request are already covered by `pull_request`, so

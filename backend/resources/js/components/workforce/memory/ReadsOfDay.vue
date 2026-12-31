@@ -1,5 +1,8 @@
 <script setup>
-/* Who looked or was told, day by day and the last first: the hour, what was asked, what was told of it, by whom and through whom. An item the reader may not read is counted and not named. */
+/*
+ * Who looked or was told, day by day and the last first: the hour, what was asked (or what it was for, where nothing was asked), what was told of it, by whom and through whom.
+ * The same reader who looks at the same things again right after is one row with how often and since when. An item the reader may not read is counted and not named.
+ */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import { asWritten, inLocale, inOneLine } from '../../../lib/bilingual.js';
@@ -14,25 +17,32 @@ const props = defineProps({
 });
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.memory.reads.${key}`, values);
-const named = (row) => [...new Map(row.items.filter(({ about }) => about).map((one) => [one.id, one])).values()];
+const named = (row) => [...new Map(row.items.filter(({ kind, id }) => kind === 'knowledge' && id !== null).map((one) => [one.id, { ...one, about: one.about ?? t('workforce.memory.list.removed') }])).values()];
 /** What came from a record is no item of the memory, and what stays closed is told by its number alone. */
 const others = (row) => [['records', row.items.filter(({ kind }) => kind !== 'knowledge').length], ['closed', row.items.filter(({ kind, id }) => kind === 'knowledge' && id === null).length]]
     .filter(([, n]) => n > 0).map(([key, n]) => tn(`workforce.memory.reads.${key}`, n, { n: formatNumber(n, { locale: locale.value }) }));
-const by = (row) => inOneLine([word(`purposes.${row.purpose}`), row.by.name ?? t('workforce.memory.item.nobody'), row.through && word('through', { name: asWritten(inLocale(row.through, 'name', locale.value)) })], locale.value);
-const days = computed(() => [...Map.groupBy(props.reads, ({ at }) => todayIn(clockInView(), new Date(at)))].map(([day, rows]) => ({ day, rows })));
+const by = ({ row, times, since }) => inOneLine([row.about && word(`purposes.${row.purpose}`), row.by.name ?? t('workforce.memory.item.nobody'), row.through && word('through', { name: asWritten(inLocale(row.through, 'name', locale.value)) }), times > 1 && tn('workforce.memory.reads.again', times, { n: formatNumber(times, { locale: locale.value }), at: formatTime(since, locale.value) })], locale.value);
+/** What two rows have to share to be one look that went on. */
+const looks = (row) => JSON.stringify([row.purpose, row.about, row.by.name, row.through, row.items.map(({ kind, id }) => [kind, id])]);
+const joined = (rows) => rows.reduce((all, row) => {
+    const last = all.at(-1);
+    if (last && looks(last.row) === looks(row)) { last.times += 1; last.since = row.at; } else all.push({ row, times: 1, since: row.at });
+    return all;
+}, []);
+const days = computed(() => [...Map.groupBy(props.reads, ({ at }) => todayIn(clockInView(), new Date(at)))].map(([day, rows]) => ({ day, rows: joined(rows) })));
 </script>
 
 <template>
   <section v-for="{ day, rows } in days" :key="day" class="day" :aria-label="formatDate(day, locale)">
     <h3><bdi>{{ isolateFigures(formatDate(day, locale)) }}</bdi></h3>
     <ol>
-      <li v-for="row in rows" :key="row.id">
+      <li v-for="{ row, times, since } in rows" :key="row.id">
         <time :datetime="row.at">{{ formatTime(row.at, locale) }}</time>
         <div>
-          <p class="day__asked"><bdi v-if="row.about">{{ row.about }}</bdi><span v-else class="quiet">{{ word('noQuestion') }}</span></p>
-          <p class="quiet"><bdi>{{ isolateFigures(by(row)) }}</bdi></p>
+          <p class="day__asked"><bdi v-if="row.about">{{ row.about }}</bdi><template v-else>{{ word(`purposes.${row.purpose}`) }}</template></p>
+          <p class="quiet">{{ isolateFigures(by({ row, times, since })) }}</p>
         </div>
-        <ul :aria-label="word('items')">
+        <ul class="day__told" :aria-label="word('items')">
           <li v-for="one in named(row)" :key="one.id"><OpenableName :to="`/workforce/memory/${one.id}`"><bdi>{{ one.about }}</bdi></OpenableName></li>
           <li v-for="line in others(row)" :key="line" class="quiet">{{ isolateFigures(line) }}</li>
           <li v-if="row.items.length === 0" class="quiet">{{ word('nothing') }}</li>
@@ -52,6 +62,8 @@ const days = computed(() => [...Map.groupBy(props.reads, ({ at }) => todayIn(clo
 .day p { margin: 0; overflow-wrap: anywhere; }
 .day .day__asked { font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .day ul { grid-column: 2; }
+/* What was told of runs on in lines, one name after the other: a look at everything names many. */
+.day__told { display: flex; flex-wrap: wrap; align-content: start; gap: 0 var(--space-5); }
 .quiet { color: var(--text-3); }
-@media (min-width: 1000px) { .day { grid-template-columns: minmax(140px, 1fr) minmax(0, 6fr); } .day ol > li { grid-template-columns: 3.4em minmax(0, 1.3fr) minmax(0, 1fr); } .day ul { grid-column: 3; } }
+@media (min-width: 1000px) { .day { grid-template-columns: minmax(140px, 1fr) minmax(0, 6fr); } .day ol > li { grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 2.4fr); } .day ul { grid-column: 3; } }
 </style>
