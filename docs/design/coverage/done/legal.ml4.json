@@ -67,7 +67,11 @@
     },
     "with": {
       "phonetabs:ExpansionSubjectScreen.build": "Correcting an answer is a quiet act under what was found there, and writing down a missing one is the act of the page, by the name of the place where several are missing",
-      "phonepart:RiskMarks": "It stands over each risk where it is told, while the blocks above count them by how bad they are"
+      "phonepart:RiskMarks": "It stands over each risk where it is told, while the blocks above count them by how bad they are",
+      "phonepart:SubjectAnswers": "New: it draws a permission, a cost, a requirement, a tax or a risk each in its own way, where all of them were the same grey rows",
+      "phonepart:AnswerField": "New: the place and its answer on one field, whole as far as the share that may be owned and hatched beyond the limit",
+      "phonepart:SilentPlaces": "New: a place without an answer had a panel of its own with one sentence; it is a hatched line with the reason now",
+      "phonepart:StepMark": "New: the number of a step is the same mark in the line of days and in the row that tells of the step"
     }
   },
   "phone:ProductFileScreen": {
