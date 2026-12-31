@@ -461,6 +461,7 @@ class WatchedScreen extends StatelessWidget {
     }) => asksFirst(
       words('item.$label'),
       title: words('item.$label'),
+      about: words.name(one),
       body: words('item.${label}Note'),
       danger: danger,
       asks: asks,

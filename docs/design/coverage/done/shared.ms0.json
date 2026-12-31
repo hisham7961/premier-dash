@@ -2,10 +2,14 @@
   "phonesheet:CenterSwitch.t": {
     "rethought": {
       "by": "ms0",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "why": "It is asked by the switch in the row of a company as well as by the button of the whole center; the switch stays where it stood until the answer is there, and the reason is one field kept with the change",
       "question": "What follows when I turn the center on or off, here or for this company?",
       "leads": "The question by the name of the company, and what follows from the turn right under it"
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   }
 }

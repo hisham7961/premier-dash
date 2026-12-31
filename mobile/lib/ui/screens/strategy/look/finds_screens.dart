@@ -255,6 +255,7 @@ class FindScreen extends StatelessWidget {
               words('find.same'),
               title: words('find.sameTitle', {'name': name}),
               body: words('find.sameNote'),
+              action: words('find.join'),
               done: words('find.isSame'),
               asks: (context, _) => [
                 pickAsk(
