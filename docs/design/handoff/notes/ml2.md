@@ -92,3 +92,4 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - ComplianceAreaScreen: RegistersOfEvery, `compliance_budget.dart`, `_Knowledge`, `_Markets` are the old rows still; its line stays open until they are thought anew.
 - Reasons: DiscoveryScreen has its first six (Arabic lines above all; the English ones are not covered). `still.mjs legal '^(…)$' --phone` over all 29 named about 360 lines on 17 pages; the lines of the others were read as a list and held against no page.
 - Governance on the first day: in "who may sign" a sentence stands over the name of the piece.
+- Handed over: 52968193846 (RulesScreen, DiscoveryScreen, legal/PresenceScreen, SimulatorScreen). Not read, nor the ten proofs before it, but for the list `still.mjs` prints.
