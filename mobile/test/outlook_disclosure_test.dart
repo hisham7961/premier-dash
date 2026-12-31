@@ -232,6 +232,15 @@ void main() {
       }
     }
 
+    /// Opens what lies folded under these words.
+    Future<void> unfold(WidgetTester tester, String words) async {
+      await tester.ensureVisible(find.text(words).first);
+      await tester.tap(find.text(words).first);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     testWidgets('says why there is no error figure rather than printing a dash alone', (
       tester,
     ) async {
@@ -258,6 +267,8 @@ void main() {
     testWidgets('says beside the chart what the fit was moved off', (tester) async {
       await start(_trimmed);
       await open(tester);
+      await unfold(tester, 'Methods considered');
+      await unfold(tester, 'What to know of this line');
 
       expect(
         find.textContaining('Only the 30 consecutive buckets that end this history'),
@@ -271,8 +282,13 @@ void main() {
     testWidgets('and says it in Arabic too', (tester) async {
       await start(_trimmed);
       await open(tester, locale: 'ar');
+      await unfold(tester, 'الطرق التي جرى النظر فيها');
+      await unfold(tester, 'ما يلزم معرفته عن هذا الخط');
 
-      expect(find.textContaining('لا يمكن التركيب إلا على 30 فترة متتالية'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('لا يمكن التركيب إلا على .?30.? فترة متتالية')),
+        findsOneWidget,
+      );
       expect(find.textContaining('تعذّر اختبارها تاريخياً على هذا التاريخ'), findsOneWidget);
     });
 
@@ -297,6 +313,7 @@ void main() {
     testWidgets('a chart with no rings says whether that is calm or unmeasurable', (tester) async {
       await start(_trimmed, adjust: withoutABaseline);
       await open(tester);
+      await unfold(tester, 'What to know of this line');
 
       expect(
         find.textContaining('no typical month to measure an unusual one against'),
@@ -307,6 +324,7 @@ void main() {
     testWidgets('and that sentence is the server\'s Arabic one as well', (tester) async {
       await start(_trimmed, adjust: withoutABaseline);
       await open(tester, locale: 'ar');
+      await unfold(tester, 'ما يلزم معرفته عن هذا الخط');
 
       expect(find.textContaining('فلا شهر معتاد يُقاس عليه'), findsOneWidget);
       expect(find.textContaining('no typical month'), findsNothing);

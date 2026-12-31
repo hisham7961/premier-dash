@@ -51,7 +51,7 @@ const names = (some) => formatList(some.map((one) => asWritten(inLocale(one, 'na
 <template>
   <p v-if="!isChosen" class="part__quiet">{{ word('choose') }}</p>
   <ResourceState v-else :resource="read" :rows="3">
-    <div v-if="answer" class="part">
+    <div v-if="answer" class="answered">
       <p v-if="told === null" class="part__quiet">{{ word('noCompany') }}</p>
       <template v-else>
         <p class="part__of">
@@ -69,7 +69,7 @@ const names = (some) => formatList(some.map((one) => asWritten(inLocale(one, 'na
 </template>
 
 <style scoped>
-.part { display: grid; gap: var(--space-2); min-width: 0; }
+.answered { display: grid; gap: var(--space-2); min-width: 0; }
 .part__of { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); }
 .part__quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>

@@ -1,6 +1,37 @@
 {
   "reasons": [
     {
+      "page": ".+",
+      "what": "^(\"(Control tower|برج التحكم)\" to /(\\S*/)?TowerScreen|\"(Today’s briefing|موجز اليوم)\" to /(\\S*/)?BriefingScreen|\"(Company health|صحة الشركة)\" to /(\\S*/)?HealthScreen|\"(Several companies|عدة شركات)\" to /(\\S*/)?PortfolioScreen|\"(Coverage|التغطية)\" to /(\\S*/)?CoverageScreen|\"(Brands and products|العلامات والمنتجات)\" to /(\\S*/)?BrandsScreen|\"(Onboarding|التعريف بالشركة)\" to /(\\S*/)?OnboardingScreen|\"(Business identity and knowledge|هوية الشركة والمعرفة)\" to /(\\S*/)?KnowledgeScreen|\"(Digital assets|الأصول الرقمية)\" to /(\\S*/)?AssetsScreen|\"(Expansion|التوسع)\" to /(\\S*/)?ExpansionScreen|\"(Markets|الأسواق)\" to /(\\S*/)?MarketsScreen|\"(Gaps|الفجوات)\" to /(\\S*/)?GapsScreen|\"(Digital presence|الحضور الرقمي)\" to /(\\S*/)?PresenceScreen|\"(Channels|القنوات)\" to /(\\S*/)?ChannelsScreen|\"(Reputation|السمعة)\" to /(\\S*/)?ReputationScreen|\"(Brand score|درجة العلامة)\" to /(\\S*/)?BrandScoreScreen|\"(Competitors|المنافسون)\" to /(\\S*/)?RivalsScreen|\"(Comparisons|المقارنات)\" to /(\\S*/)?CompareScreen|\"(Changes at competitors|تغيّرات المنافسين)\" to /(\\S*/)?RivalChangesScreen|\"(Research|البحث)\" to /(\\S*/)?ResearchScreen|\"(Finds|النتائج)\" to /(\\S*/)?FindsScreen|\"(Watchlists|قوائم المتابعة)\" to /(\\S*/)?WatchlistsScreen|\"(Plans|الخطط)\" to /(\\S*/)?PlansScreen|\"(Objectives|الأهداف)\" to /(\\S*/)?ObjectivesScreen|\"(Initiatives|المبادرات)\" to /(\\S*/)?InitiativesScreen|\"(Analyses|التحليلات)\" to /(\\S*/)?AnalysesScreen|\"(Partners and suppliers|الشركاء والموردون)\" to /(\\S*/)?PartnersScreen|\"(Opportunities|الفرص)\" to /(\\S*/)?PipelineScreen|\"(Feasibility papers|دراسات الجدوى)\" to /(\\S*/)?PapersScreen|\"(Uses of capital|أوجه استخدام رأس المال)\" to /(\\S*/)?CapitalOptionsScreen|\"(Guardians|الحرّاس)\" to /(\\S*/)?GuardiansScreen|\"(Incidents|الحالات)\" to /(\\S*/)?IncidentsScreen|\"(Forecasts|التوقعات)\" to /(\\S*/)?ForecastsScreen|\"(Remediation|المعالجة)\" to /(\\S*/)?RemediesScreen|\"(Executive office|المكتب التنفيذي)\" to /(\\S*/)?OfficeScreen|\"(Briefings|الموجزات)\" to /(\\S*/)?BriefingsScreen|\"(War room|غرفة العمليات الاستراتيجية)\" to /(\\S*/)?WarRoomScreen|\"(Decisions|القرارات)\" to /(\\S*/)?DecisionsScreen|\"(Accountability|المساءلة)\" to /(\\S*/)?AccountabilityScreen|\"(Research budget and use|ميزانية البحث واستخدامه)\" to /(\\S*/)?BudgetScreen|\"(Settings and permissions|الإعدادات والصلاحيات)\" to /(\\S*/)?StrategySettingsScreen|\"(Sources and research|المصادر والبحث)\" to /(\\S*/)?SourcesScreen|\"(Strategic workspace|مساحة العمل الاستراتيجية)\" to /(\\S*/)?WorkspaceScreen|\"(Strategy adviser|مستشار الاستراتيجية)\" to /(\\S*/)?OfficerScreen)$",
+      "why": "The pages of the center that stood beside each other in a row stand in one sheet now, under their groups, behind the name of the group at the top of every page. The sheet lists whatever the row listed for this reader, by the same rights, and every other page of the center."
+    },
+    {
+      "page": ".+",
+      "what": "^(\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية|Brands and products|العلامات والمنتجات|Onboarding|التعريف بالشركة|Business identity and knowledge|هوية الشركة والمعرفة|Digital assets|الأصول الرقمية|Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة|Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال|Guardians|الحرّاس|Incidents|الحالات|Forecasts|التوقعات|Remediation|المعالجة|Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة|Research budget and use|ميزانية البحث واستخدامه|Settings and permissions|الإعدادات والصلاحيات|Sources and research|المصادر والبحث|Strategic workspace|مساحة العمل الاستراتيجية|Strategy adviser|مستشار الاستراتيجية)\" \\(button\\)|(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة|مركز الذكاء الاستراتيجي|Strategic Intelligence Center))$",
+      "after": "^(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)$",
+      "why": "The sheet of all pages opens as before; the button is called by the group and the page now, and each page and each group stands in the sheet under the same name."
+    },
+    {
+      "page": ".+",
+      "what": "^\"(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)\" is \"(Overview|نظرة عامة|Our business and brands|أعمالنا وعلاماتنا|Market intelligence|معرفة السوق|Opportunities and strategy|الفرص والاستراتيجية|Business Autopilot|المتابعة الآلية للأعمال|Executive management|الإدارة التنفيذية|AI and administration|الذكاء الاصطناعي والإدارة)( [^\"]*)?\"",
+      "why": "The button that opens the sheet of all pages is called by the group and the page the reader is on, where it was called by the group alone."
+    },
+    {
+      "page": "^(strategy/office/TowerScreen|BriefingScreen|strategy/plans/HealthScreen)$",
+      "what": "^(\"(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية)\" \\(button\\)|(Control tower|برج التحكم|Today’s briefing|موجز اليوم|Company health|صحة الشركة|Several companies|عدة شركات|Coverage|التغطية))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^(strategy/plans/(PlansScreen|PlanScreen)|ObjectivesScreen|strategy/plans/work_part/InitiativesScreen|AnalysesScreen|AnalysisScreen|PipelineScreen|OpportunityScreen|strategy/chances/(PapersScreen|PaperScreen)|CapitalOptionScreen)$",
+      "what": "^(\"(Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال)\" \\(button\\)|(Plans|الخطط|Objectives|الأهداف|Initiatives|المبادرات|Analyses|التحليلات|Partners and suppliers|الشركاء والموردون|Opportunities|الفرص|Feasibility papers|دراسات الجدوى|Uses of capital|أوجه استخدام رأس المال))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^(strategy/office/OfficeScreen|BriefingsScreen|BriefScreen|WarRoomScreen|SessionScreen|strategy/board/(DecisionsScreen|DecisionScreen)|AccountabilityScreen)$",
+      "what": "^(\"(Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة)\" \\(button\\)|(Executive office|المكتب التنفيذي|Briefings|الموجزات|War room|غرفة العمليات الاستراتيجية|Decisions|القرارات|Accountability|المساءلة))$",
+      "why": "The row of the pages of this group: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
       "page": "^(strategy/office/TowerScreen|strategy/cso/OfficerScreen|BriefingsScreen|BriefingScreen|BriefScreen|WarRoomScreen|SessionScreen)$",
       "what": "^\"(العروض المحفوظة حفظ هذا العرض|Saved views Save this view)\" is|^\"(نظرة عامة|الإدارة التنفيذية|Overview|Executive management)\" is ",
       "why": "The kept views are the round sign in the row of the pages and their sheet still keeps the view as it stands; the button of the pages says the name of the group and of the page the reader is in."
@@ -272,13 +303,8 @@
       "why": "One card of the comparison is laid out at a time, with its limits and the way to their item; those of the other cards come with their names."
     },
     {
-      "page": "^strategy/plans/HealthScreen$",
-      "what": "\"عدة شركات\" to /PortfolioScreen",
-      "why": "The page of several companies is one press on in the sheet of all pages, opened from the name of the group under the head."
-    },
-    {
       "page": "^strategy/rivals/CompareScreen$",
-      "what": "(\"المنافسون\" to /RivalsScreen|companies/1/rivals\\?|rival-changes\\?.*weight=material)",
+      "what": "(companies/1/rivals\\?|rival-changes\\?.*weight=material)",
       "why": "The list of the competitors is one press on in the sheet of all pages under the head, and asks its own questions there."
     },
     {
@@ -340,18 +366,13 @@
     {
       "page": "^PipelineScreen$",
       "what": "^\"[^\"]+\" \\(button\\)$",
-      "after": "نطاق العرض.*الدولة",
+      "after": "^(الدولة|Country)$",
       "why": "The countries are the same field in the sheet of the round filter sign beside the pages; its sign no longer says that everything on record is shown."
     },
     {
       "page": "^PipelineScreen$",
       "what": "^\"(نطاق العرض|Shown for) .*\" is ",
       "why": "The choice of the country is the round filter sign in the row of the pages; what is chosen has a line of its own only once something is."
-    },
-    {
-      "page": "^PipelineScreen$",
-      "what": "^\"(برج التحكم|عدة شركات|البحث|النتائج|الأسواق|المقارنات|الأهداف|الحالات|المعالجة|القرارات|دراسات الجدوى)\" to /",
-      "why": "The other pages of the center stand in the sheet of the pages under their groups, and the papers in the same group as the opportunities."
     },
     {
       "page": "^PipelineScreen$",
@@ -372,6 +393,115 @@
       "page": "^PipelineScreen$",
       "what": "^\".*(المعروف مما يُحتسب|الأولوية [\\d.]+ من|of what counts|Priority [\\d.]+ of).*\" is ",
       "why": "The row says its name, its stage and kind, the next step and at its end the priority; the sentence about too little being known is said once under all rows."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\\*-(12-26|03-26|03-27|06-27|09-27)( KWD)? \"(كل ما دخل ناقص|Everything that came in less|النقد المتراكم شهراً بشهر|Cash so far month by month|الأدنى في عند)|^27 KWD \"(النقد المتراكم شهراً بشهر|Cash so far month by month)",
+      "why": "The marks under the drawing of the cash are months with their year, Dec 26, Mar 27, Jun 27, Sep 27, and no days: the drawing stands under the ways with the same months."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^(النقد المتراكم شهراً بشهر|Cash so far,? month by month)",
+      "why": "The words that read the drawing aloud: the lowest month and what it comes to stand over the drawing, and what an amount is made of stands in the fold How it is worked out."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^(الشرط|الناتج|What it is|ما هي|Told over|المدة والعملة|كما خُطط)$",
+      "why": "Headings of the columns of before: a condition says Asked and Met with its figure in the lead, a way says what it is under its name and its months and currency beside it, and that the figures are as planned stands once under the name of the way."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\"(السابق|التالي|The one before|The next one)\" \\(button\\)$",
+      "why": "The ways stand under each other in one list and are not swiped any more, so nothing leads to the one before or the next."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\"?(إجراءات|Actions)\"?( \\(button\\))?$",
+      "why": "The acts of a paper stand open: the opportunity under the state of the version, Take as PDF and Take as Excel under the versions."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^-?[\\d.]+(%| KWD)? \"(الناتج|الطرق جنباً إلى جنب|المال|Comes to|The ways beside each other|Money)\" stands under another name",
+      "why": "The figures of the way that is pressed stand once under its name, each called by what it is with the worse and the better case under it; what was asked for and what it comes to stand in the lead."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\\d{4}-\\d\\d \"المال\" stands under another name|^-?[\\d.]+( KWD)? \"المال\" stands under another name: \"ما وراء الأرقام\"|^-?[\\d.-]+ KWD \"(النقد المتراكم شهراً بشهر|Cash so far month by month) .*stands under another name",
+      "why": "Every month in figures and What would change it most are folds of the piece Behind the figures, and the lowest month and the end of the cash are the sentence over its drawing."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^-?\\d+ KWD \"(Money|Cash in the month|Profit)\"$",
+      "after": "folded",
+      "why": "The months are one fold for the way that is pressed, where they stood open for each way as well: the same amounts are named fewer times."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^-?\\d+ KWD \"(Money|Cash in the month|Profit)\"",
+      "why": "Said once for the way that is pressed and in its months, where it stood under the ways and under the money as well."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^[\\d.-]+( KWD)? \"(في بين و55|في KWD بين KWD و2 KWD|يُقرأ من الدفاتر على مدى أيام|يعدّه شخص على مدى يوماً|حتى|Agree on six articles|The first delivery|Owner|المتوفر|المتوفر shelves|المطلوب|On between and|On KWD between KWD and KWD|Read from the books over days|Counted by a person over days|As of|لم يُحدَّد عدد الأشهر .*)\"",
+      "why": "The measures with their two days, the steps, what is needed and what it rests on are folds of What it takes and one fold at the end, each said once there; the row of the ways and the versions repeated them."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^\"(Oman with one partner|Small packs) .*\" \\(link\\)$",
+      "why": "A row of the list of papers, whose words are shorter now: its verdict stands under its name, and its conditions stand on the paper."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^27 \"(عرض الكل|Show all)\"|^\"(عرض الكل \\(27\\)|Show all 27|عرض أقل)\" \\(button\\)|^عرض الكل \\( # \\)$|^27 KWD .* stands under another name: \"عرض الك|^\"(تجديد الرخصة التجارية|إقرار المستورد الربعي|إقرار المستورد، ملحق المكمّلات|بيان المخزون السنوي|Renew the trade licence|Importer’s quarterly return|Importer’s return, supplements annex) \\((مثال|example)\\)\" \\(link\\)$|^\"Return of tax on sales \\(example\\)\" is",
+      "why": "The duties of the law of that country are one fold in What it takes, with their number at its end; it opens on the first of them and the rest behind Show all."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^GET /strategy/companies/1/opportunities(/board)?\\?",
+      "why": "Asked for by the list of opportunities, which was opened out of the paper; the paper leads to its own opportunity and asks for itself as before."
+    },
+    {
+      "page": "^strategy/chances/PapersScreen$",
+      "what": "^\"?(عوامل التصفية|Filters)\"?( \\(button\\))?$|^\"(تطبيق|إلغاء|مسح)\" \\(button\\)$|^\"الحالة\" is \"الحالة: الحالة\"",
+      "why": "The list is narrowed by its state alone, which is a pick of its own over the rows: it is set at once, so there is no sheet with Apply, Cancel and Clear."
+    },
+    {
+      "page": "^strategy/chances/PapersScreen$",
+      "what": "^\"Night cream in three chains .*\" is",
+      "why": "The row says the same in another order: its state first, then whether what was asked for is met, and the money it needs at its end."
+    },
+    {
+      "page": "^strategy/chances/PapersScreen$",
+      "what": "^POST /strategy/companies/1/views\\?.*\"page\":\"strategy\\.(analyses|opportunities)\".*and sent .*\"page\":\"strategy\\.papers\"",
+      "why": "What is kept is the view of the page the sign stands on, on the papers those of the papers (the sign is given the page by the frame); it was held against what another page of the center sent, for the form is the same on all of them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(فجوة جديدة في السوق: |New gap in the market: |واجهة متجر داخل تطبيق سوق إلكتروني|(أرقام|Figures) 1 |Research 1 |Learned from 1 ).*\" is ",
+      "why": "The row says its name, its stage and its kind, how much is known and the priority at its end; its number and the sentence that too little is known are said once for all rows. A row that is named against another one stands behind Show all."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(جزر الولايات المتحدة النائية|جنوب السودان)\" is ",
+      "after": "^الدولة$",
+      "why": "The list of the countries is the same one with the same names, behind the sign of the filters; the longer name is there beside the shorter it was held against."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(الترتيب|المرحلة|تطبيق)\" is ",
+      "after": "^عوامل التصفية$",
+      "why": "The order and the stage stand over the rows with what they are set to, and are set at once without Apply."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"الأصول الرقمية\" is ",
+      "after": "^الفرص والاستراتيجية$",
+      "why": "The page of the digital assets stands in the sheet of all pages with the sentence of what it is for."
+    },
+    {
+      "page": "^(OpportunityScreen|PipelineScreen)$",
+      "what": "^\"(رجوع|دراسات الجدوى)\"$",
+      "why": "The way back stands at the head and the papers in the sheet of the pages, each once: the tour pressed them more often where every page had its own row of pages."
     }
   ]
 }

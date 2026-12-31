@@ -27,10 +27,18 @@ import '../../models/forecast.dart';
 import '../kit/kit.dart';
 
 class ForecastChart extends StatelessWidget {
-  const ForecastChart({super.key, required this.forecast, this.height = 150});
+  const ForecastChart({
+    super.key,
+    required this.forecast,
+    this.height = 150,
+    this.waitsForFinger = false,
+  });
 
   final Forecast forecast;
   final double height;
+
+  /// The figure over it is the first that is still to come, so it reads no other until a finger is on it.
+  final bool waitsForFinger;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +76,7 @@ class ForecastChart extends StatelessWidget {
           ),
       ],
       high: height,
+      waitsForFinger: waitsForFinger,
       measure: Measure(currency: forecast.currency, decimals: forecast.currencyDecimals),
       says: formats.facts([
         // One that holds estimates alone has nothing measured in it, and is not said to count some.

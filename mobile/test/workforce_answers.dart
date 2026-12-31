@@ -396,3 +396,57 @@ final candidatesAnswer = <String, dynamic>{
     },
   ],
 };
+
+/// `GET organisation`: Huda over Layla over Omar, a department nobody leads, and somebody who has left.
+final organisationAnswer = <String, dynamic>{
+  'data': {
+    'may': ['staff'],
+    'nodes': [
+      {
+        ..._node('u7', 'human', 'Huda', 'هدى', under: null),
+        'title': 'Finance Manager',
+        'title_ar': 'مديرة المالية',
+      },
+      _node('d12', 'ai', 'Layla', 'ليلى', under: 'u7'),
+      _node('d13', 'ai', 'Omar', 'عمر', under: 'd12'),
+    ],
+    'departments': <Object>[],
+    'empty': [
+      {'what': 'nobody_leads', 'department': _treasury, 'who': null},
+    ],
+    'former': {
+      'total': 1,
+      'people': <Object>[],
+      'employees': [
+        {
+          ..._node('d9', 'ai', 'Rami', 'رامي', under: null),
+          'state': 'retired',
+          'until_on': '2026-12-01',
+        },
+      ],
+    },
+  },
+};
+
+Map<String, dynamic> _node(
+  String id,
+  String being,
+  String name,
+  String nameAr, {
+  required String? under,
+}) => {
+  'id': id,
+  'being': being,
+  'name': name,
+  'name_ar': nameAr,
+  'title': null,
+  'title_ar': null,
+  'department': 'Finance',
+  'department_ar': 'المالية',
+  'department_id': 4,
+  'look': const <String, Object>{},
+  'state': being == 'ai' ? 'active' : null,
+  'to': '/workforce/${being == 'ai' ? 'employees' : 'people'}/${id.substring(1)}',
+  'under': under,
+  'line': under == null ? 'to_the_top' : 'named',
+};

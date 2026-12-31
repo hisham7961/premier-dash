@@ -212,6 +212,7 @@ class _Incident extends StatelessWidget {
     final isLive = _live.contains(state);
     final repository = desk.repository;
     final today = Formats.toBusiness(DateTime.now());
+    final record = sentence(context, one['title']);
 
     PageAct press(String how, String done) => pressAct(
       _t(context, how),
@@ -227,6 +228,7 @@ class _Incident extends StatelessWidget {
       Json Function(Json answers)? sent,
     }) => askAct(
       _t(context, how),
+      record: record,
       body: body,
       asks: () async =>
           (_) => asks,
@@ -254,6 +256,7 @@ class _Incident extends StatelessWidget {
       if (isLive) ...[
         askAct(
           _t(context, 'give'),
+          record: record,
           asks: () async {
             final people = await repository.peopleFor(id);
 

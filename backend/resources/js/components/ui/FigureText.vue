@@ -65,11 +65,14 @@ const parts = computed(() => {
     return { whole, after, unit, isTold: props.compact || (/^\D*0$/.test(whole) && /[1-9]/.test(after)), free: props.kind === 'money' && !props.compact ? (after === '' ? '.000' : '0'.repeat(Math.max(0, 4 - after.length))) : '' };
 });
 
+/** The words of a range in their order, its two bounds apart: each stays whole with its currency as long as a line has room for it. */
 const span = computed(() => {
     const range = rangeOf(props.metric);
     const bound = (value) => isolate([written(value, range), range.currency].filter((one) => one && (props.kind === 'money' || one !== range.currency)).join(' '));
 
-    return range && t('metric.rangeSpan', { low: bound(range.low), high: bound(range.high) });
+    return range && t('metric.rangeSpan', { low: '\u0001', high: '\u0002' }).split(/([\u0001\u0002])/).filter((part) => part !== '').map((part) => (
+        part === '\u0001' ? { bound: bound(range.low) } : part === '\u0002' ? { bound: bound(range.high) } : { said: part }
+    ));
 });
 
 /*
@@ -85,7 +88,7 @@ const hue = computed(() => props.tone ?? 'neutral');
     <span class="fig__run num"><span v-if="running !== null" class="sr-only">{{ written(amount) }}</span><span class="fig__digits" :aria-hidden="running === null ? null : 'true'">{{ parts.whole }}<span v-if="parts.after" class="fig__after" :class="{ 'fig__after--told': parts.isTold }">{{ parts.after }}</span><span v-if="parts.unit" :class="{ fig__unit: kind === 'percent' }">{{ parts.unit }}</span><span v-if="parts.free" class="fig__free" :data-free="parts.free" aria-hidden="true" /></span><template v-if="code">{{ ' ' }}<span class="fig__code">{{ code }}</span></template></span>
     <EstimateMark :metric="metric" />
   </span>
-  <span v-else-if="isRange(metric)" class="figures">{{ span }}</span>
+  <span v-else-if="isRange(metric)" class="figures"><template v-for="(part, i) in span" :key="i"><span v-if="part.bound" class="fig__bound">{{ part.bound }}</span><template v-else>{{ part.said }}</template></template></span>
   <span v-else-if="reason" class="fig__none fig__none--why">{{ unavailableText(metric, t, locale) }}</span>
   <span v-else class="fig__none">{{ t('metric.unavailable') }}</span>
 </template>
@@ -100,6 +103,7 @@ const hue = computed(() => props.tone ?? 'neutral');
 }
 /* The digits never break. The code and the mark may drop beneath them where there is no room for all three. */
 .fig__digits { white-space: nowrap; }
+.fig__bound { display: inline-block; max-inline-size: 100%; }
 .fig--positive { color: var(--in); }
 .fig--danger { color: var(--critical); }
 .fig--out { color: var(--out); }

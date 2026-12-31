@@ -47,8 +47,25 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - After a machine was started anew: `service postgresql start; service redis-server start`, or every answer is a 500.
 - To look: employees 5 (leads a department, all measures), 9 and 10 (review others), 14 (suspended, with a reason), 1 (a draft, an officer), `?part=terms|talk|learned|history`; its acts with `TAP='إجراءات|تعليق عمله'`.
 
-DepartmentScreen shows the new rows but was not thought anew.
+**OrganisationScreen and DepartmentScreen** stand (31 December), both in `people/organisation_screen.dart`.
 
-Thought out and not built:
-- OrganisationScreen: who leads which department as faces beside each other, the departments nobody leads (8 of 10 in the example, all with `may: change`) on lime with the act for each, one under another where one stands under another; the closed ones folded; opening and adding quiet at the foot.
-- DepartmentScreen is its record: the name, its lead and manager as faces on black (nobody: lime with the act), its employees by what they are at (`TeamNow` with the figures of that department), its colleagues.
+- OrganisationScreen reads `organisation` beside `departments`, as the web does. `people/org_tree.dart`: `Teams` (who is under whom), `WhoWorksForWhom` (one team at a time), `PlacesToFill`, `FormerOf`. Where the reader may not read it the departments stand alone.
+- `people/departments.dart`: `DepartmentActs` (`change`, `fill`), `DepartmentLead`, `LeadWanted`, `EmptyPlace` (a place nobody has, in the outline of its face), `DepartmentRow`, `FacesOf`. PersonScreen may take `DepartmentRow` for what somebody leads.
+- A press that opens a sheet from a piece of ink or lime goes through a State `with Acts` and gives the context of that State, so that the sheet has the clothes of the page and a failure is said on the piece.
+- `ifMay(ask)` (`team_now.dart`) is null only where the reader may not read; `ifOpen(ask)` is null for whatever went wrong.
+- `EmployeeRow` and `ColleagueRow` take `isOfDepartment`. `Portrait` takes `press`, `size`, `lines`.
+- A sign before a number (`+4`) wants a left-to-right mark before it in Arabic.
+- To look: departments 2 (led), 1 (nobody leads), 10 (under another), 5 (another under it), 24 (nobody works there) and 25 (closed), of which 24 and 25 were added by hand to `pd_mw0`; `AS=workforce_colleague` for a reader who may do nothing (it says REFUSED for an address of the frame and draws all the same); `TAP='سلطان'` goes into a team.
+- Not seen in a picture: the office without any department (a test holds its words), and more than eight in one department.
+- The page of an employee asks for what was measured only by a number it can read in the answer, and stands whole without it: six tests of `workforce_talk_test.dart` hold that.
+
+**PeopleScreen and PersonScreen** stand (31 December).
+
+- PeopleScreen is a wall of faces under the word they said (`_Wall` in `people_screen.dart`). Whoever may take somebody in finds the place after the last on lime; a colleague finds their own word on lime (`standAct`, the same act as on their own page: same address, right and questions). With both, taking in is an outline.
+- Who left is a `FoldedPart` (`legal/paper_pieces.dart`), which asks only once it is opened. `Folded` of `compliance_pieces.dart` keeps its state and asks at once.
+- `people/person_parts.dart`: `PersonLead`, `AroundThem` (everybody once, under all they are to this person; up to three as lines, more as `Portraits`), `MaySayYes`.
+- `WhoFace(hue: context.hues.orchid)` paints the letters of a person where the piece is about them.
+- `hand_over.dart`: the sheet of a person says how much goes over with each answer. Not looked at: what stayed after it (`leftOver`) and the handing over an advice fills in (`handTitle@hand_over~2`), nor `MoveSheet`; they have no words in the register.
+- To look: `/workforce/people` (also `AS=workforce_colleague`), `/workforce/people/34` (leads many), 35, 36 (nothing in hand), 37 (`AS=workforce_colleague`: oneself), 3 (no part here). In `pd_mw0` three of them have said how they stand by hand (`workforce_people`, `standing_at`); with that null for all it is said once over the wall. Somebody who left: `until_on` in the past.
+
+**CallMeetingScreen and MeetingScreen** are not begun. Meetings 1 to 3 are in the example. Calling one may take `SentenceField` and the faces of `WhomPiece` from `work/give_parts.dart`; today it is two steps of form fields with a fold.

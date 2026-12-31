@@ -24,6 +24,7 @@ import { useBooksOf } from '../../composables/useBooks.js';
 import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useQuietColumns } from '../../composables/useQuietColumns.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { inView } from '../../lib/share.js';
 import { inLanguage, knownByNumber, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
@@ -74,15 +75,13 @@ const amounts = computed(() => {
 /** How much of what the last run looked at is still open. Of a year the server sends both over the days of that year. */
 const reach = computed(() => (state.value === 'open' && meta.value.looked_at?.examined > 0 ? Math.min(1, meta.value.total / meta.value.looked_at.examined) : null));
 
-/** The day all of them in view were first found on, where it is one: said once over them and no column. */
-const foundOnce = computed(() => saidByAll(rows.value, (row) => formatDate(row.first_seen_at, locale.value)));
-
-const columns = computed(() => [
+/* The day all of them in view were first found on is said once under them and is no column. */
+const { columns, same } = useQuietColumns(() => [
     { key: 'record', label: t(naming.value), primary: true, prose: true },
     ...(!months.value && rows.value.some((row) => row.date !== null) ? [{ key: 'date', label: t('legal.audit.col.date'), nowrap: true }] : []),
     ...(rows.value.some((row) => row.amount !== null) ? [{ key: 'amount', label: t('legal.audit.col.amount'), numeric: true, share: inView(rows.value, sizeOf, (row) => row.currency), hue: 'amber' }] : []),
-    ...(foundOnce.value === null ? [{ key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true }] : []),
-]);
+    { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true, of: (row) => formatDate(row.first_seen_at, locale.value) },
+], () => rows.value, { least: 2 });
 
 /* An account stands under every year it was found in, and its amount is that of the latest. */
 const foundLater = computed(() => Boolean(filters.value.year) && rows.value.some((row) => (row.affected_periods.at(-1) ?? '') > `${filters.value.year}-12`));
@@ -146,7 +145,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
           <template #cell-amount="{ row }"><MoneyText v-if="row.amount !== null" :value="row.amount" :currency="row.currency" :decimals="row.currency_decimals" /><template v-else>—</template></template>
           <template #cell-first="{ row }">{{ formatDate(row.first_seen_at, locale) }}</template>
         </DataTable>
-        <NoteLine v-if="foundOnce" :notes="[isolateFigures(t('legal.frame.sameForAll', { name: t('legal.audit.col.firstFound'), value: foundOnce }))]" />
+        <NoteLine v-if="same.length > 0" :notes="same.map(isolateFigures)" />
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       </Tile>
 

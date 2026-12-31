@@ -69,7 +69,7 @@ const silences = computed(() => [...new Set(unwritten.value.map((entry) => words
       <div v-if="subjects.length > 0" class="duties__yes">
         <h3 class="duties__stands">{{ t('legal.scenario.applies.yes') }}</h3>
         <section v-for="subject in subjects" :key="subject.key">
-          <h5 v-if="subject.name">{{ subject.name }}</h5>
+          <h4 v-if="subject.name">{{ subject.name }}</h4>
           <ul><li v-for="row in subject.rows" :key="row.key"><b>{{ isolateFigures(nameIn(row.name)) }}</b><span v-for="line in row.says" :key="line">{{ isolateFigures(line) }}</span></li></ul>
         </section>
       </div>
@@ -89,7 +89,7 @@ const silences = computed(() => [...new Set(unwritten.value.map((entry) => words
 <style scoped>
 .duties { display: grid; gap: var(--space-6); font-size: var(--type-1); line-height: var(--leading-body); }
 .duties__stands { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
-.duties h5 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
+.duties h4 { margin: 0 0 var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .duties section + section { margin-block-start: var(--space-5); }
 .duties ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none; }
 .duties li { display: grid; align-content: start; }

@@ -248,10 +248,14 @@ void main() {
       await open(tester);
 
       expect(find.text('Reorder suggestions'), findsOneWidget);
+      // One line under what leads, which no filter can hide; a touch says it in full.
+      await tester.tap(find.textContaining('What this list does not do'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
       expect(find.textContaining('a watch list, not an order'), findsOneWidget);
       expect(find.text('Products examined: 5'), findsOneWidget);
       expect(find.text('Demand projected 6 months ahead'), findsOneWidget);
-      // And the sentence that closes the screen, which no filter can hide.
       expect(find.textContaining('Nothing here writes to Odoo'), findsOneWidget);
     });
 
@@ -337,9 +341,13 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('اقتراحات إعادة الطلب'), findsOneWidget);
-      expect(find.textContaining('قائمة متابعة وليست أمر شراء'), findsOneWidget);
       // Four is a "few" in Arabic, and the sentence has to agree with it.
       expect(find.textContaining('تعذّر تقييم \u20684\u2069 منتجات'), findsOneWidget);
+      await tester.tap(find.textContaining('ما لا تفعله هذه القائمة'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      expect(find.textContaining('قائمة متابعة وليست أمر شراء'), findsOneWidget);
     });
   });
 }

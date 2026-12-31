@@ -17,7 +17,7 @@ import '../parts/coded.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'chance_desk.dart';
-import 'paper_lead.dart' show FootBeside, byItsNumber;
+import 'paper_lead.dart' show FootBeside;
 
 /// Waiting for a yes is azure, approved teal, written on after its approval amber. A draft is an outline.
 HueStep? hueOfPaper(Object? review, Spectrum hues) => switch (wordOf(review)) {
