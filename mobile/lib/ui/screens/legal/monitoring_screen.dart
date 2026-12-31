@@ -251,7 +251,7 @@ class _Watched extends StatelessWidget {
   String? _sharedDay(BuildContext context) {
     final days = {
       for (final row in _those((_) => true))
-        formatsOf(context).date(mapOf(row['last'])['started_at'] as String?),
+        formatsOf(context).dayInList(mapOf(row['last'])['started_at'] as String?),
     };
 
     return days.length == 1 && rows.length > 1 ? days.single : null;
@@ -264,18 +264,31 @@ class _Watched extends StatelessWidget {
     return days.firstOrNull;
   }
 
-  Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) => Tile(
-    grip: grip,
-    child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BesideGrip(grip, child: Semantics(header: true, child: Headline(title))),
-          for (final row in rows) _subject(context, row),
-        ],
+  Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) {
+    final findings = [for (final row in rows) ...rowsOf(mapOf(row['last'])['findings'])];
+    final isNewSaid = findings.length > 1 && findings.every(isWhollyNew);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Semantics(header: true, child: Headline(title))),
+            if (isNewSaid)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one, bottom: Space.two),
+                child: ProseText(
+                  Strings.of(context)('legal.monitoring.allOfItNew'),
+                  style: context.type.bodySmall,
+                ),
+              ),
+            for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   /// The subjects on each rhythm, in the order they came.
   static Map<String, List<Json>> _byRhythm(List<Json> rows) {
@@ -345,7 +358,12 @@ class _Watched extends StatelessWidget {
     ),
   );
 
-  Widget _subject(BuildContext context, Json row, {bool isUnderRhythm = false}) {
+  Widget _subject(
+    BuildContext context,
+    Json row, {
+    bool isUnderRhythm = false,
+    bool isNewSaid = false,
+  }) {
     final strings = Strings.of(context);
     final look = mapOrNull(row['last']);
     final day = look?['started_at'] as String?;
@@ -362,7 +380,7 @@ class _Watched extends StatelessWidget {
                   'date': isolated(formatsOf(context).date(day)),
                 }),
             ]),
-      beneath: look == null || _isClean(look) ? null : LookResult(look),
+      beneath: look == null || _isClean(look) ? null : LookResult(look, isNewSaid: isNewSaid),
       goesOn: true,
       onTap: () => _open(context, '${mapOf(row['subject'])['code']}', row),
     );
@@ -387,34 +405,52 @@ class _Rhythm extends StatelessWidget {
   final String? next;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
-      spacing: Space.three,
-      children: [
-        Expanded(flex: 3, child: Text(name, style: context.type.bodySmall)),
-        Expanded(
-          flex: 5,
-          child: CountDots(
-            [for (final (name, hue, _) in subjects) (name, 1, hue)],
-            unsure: {
-              for (final (at, (_, _, isOpen)) in subjects.indexed)
-                if (isOpen) at,
-            },
-            says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
-          ),
-        ),
-        if (next case final day?)
-          Expanded(
-            flex: 4,
-            child: Text(
-              isolated(formatsOf(context).date(day)),
-              textAlign: TextAlign.end,
-              style: context.type.labelMedium,
+  Widget build(BuildContext context) {
+    final dots = CountDots(
+      [for (final (name, hue, _) in subjects) (name, 1, hue)],
+      unsure: {
+        for (final (at, (_, _, isOpen)) in subjects.indexed)
+          if (isOpen) at,
+      },
+      says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
+    );
+    final often = Text(name, style: context.type.bodySmall);
+    final day = switch (next) {
+      final day? => Text(
+        isolated(formatsOf(context).dayInList(day)),
+        textAlign: TextAlign.end,
+        style: context.type.labelMedium,
+      ),
+      null => null,
+    };
+
+    return MergeSemantics(
+      // In large letters three beside each other would break the day over two lines: its dots go under it.
+      child: MediaQuery.textScalerOf(context).scale(10) > 12
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Row(
+                  spacing: Space.three,
+                  children: [
+                    Expanded(child: often),
+                    ?day,
+                  ],
+                ),
+                dots,
+              ],
+            )
+          : Row(
+              spacing: Space.three,
+              children: [
+                Expanded(flex: 3, child: often),
+                Expanded(flex: 5, child: dots),
+                if (day != null) Expanded(flex: 4, child: day),
+              ],
             ),
-          ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 String _passName(Strings strings, String pass) => switch (pass) {
@@ -557,7 +593,7 @@ class _EarlierState extends State<_Earlier> {
       children: [
         for (final look in cut ? widget.looks.take(_first) : widget.looks)
           EntryRow(
-            name: isolated(formats.date(look['started_at'] as String?)),
+            name: isolated(formats.dayInList(look['started_at'] as String?)),
             figureText: foundBy(look) == 0 ? null : formats.count(foundBy(look)),
             beneath: LookResult(look),
             goesOn: true,

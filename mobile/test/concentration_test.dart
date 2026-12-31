@@ -52,10 +52,22 @@ class _AbcClient extends http.BaseClient {
   final Map<String, dynamic>? abc;
   final List<Uri> asked = [];
 
+  /// What the choices are answered with instead of being named.
+  int? optionsRefused;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
+
+    if (optionsRefused case final status? when path == '/analytics/abc/options') {
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode({'error': 'refused', 'message': 'No.'}))),
+        status,
+        headers: const {'content-type': 'application/json'},
+        request: request,
+      );
+    }
 
     final body = switch (path) {
       '/analytics/abc' => abc ?? _fixture('abc'),
@@ -300,6 +312,25 @@ void main() {
         find.text('Nothing in this period contributed anything to apportion.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('choices that do not come say why, and ask again only where that can help', (
+      tester,
+    ) async {
+      await start();
+      client.optionsRefused = 500;
+      await open(tester);
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(client.asked.any((one) => one.path.endsWith('/analytics/abc')), isFalse);
+
+      client.optionsRefused = 403;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('Arabic names the same things in Arabic', (tester) async {

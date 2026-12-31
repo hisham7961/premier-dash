@@ -8,8 +8,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/filings.dart' show stepsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_pieces.dart' show versionName;
@@ -84,7 +86,21 @@ void _inOrder(LegalScreen page, List<String> words) {
   }
 }
 
+/// Without the marks that set a name or a day apart, as a reader reads it.
+String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 void main() {
+  test('a filing goes five steps, and the one it stands on is not taken yet', () {
+    List<String> at(String? standing) => [for (final step in stepsOf(standing)) step.name];
+
+    expect(at(null), everyElement('open'));
+    expect(at('draft'), ['now', 'open', 'open', 'open', 'open']);
+    expect(at('approved'), ['done', 'done', 'done', 'now', 'open']);
+    expect(at('invalidated'), at('draft'), reason: 'what was signed no longer stands');
+    expect(at('accepted'), everyElement('done'));
+    expect(at('rejected').last, 'bad');
+  });
+
   group('the register', () {
     final rows = [
       filingRow(1, 'draft'),
@@ -100,15 +116,18 @@ void main() {
       _inOrder(page, [
         'Next to hand in',
         '30 Jan 2099',
+        'Prepared',
+        'Answered',
+        'Draft',
         'Example return',
         'October to December 2098',
-        'Every filing',
-        'Version 2',
-        'An amendment has no date of its own',
+        'Open the filing',
+        'Every filing: 3',
+        // All three are the same return to the same authority, which is said over them and in none.
+        'Example return, Example Returns Office',
+        'Version 2, an amendment has no date of its own',
+        plain(const Formats('en').dayInList('2026-04-30')),
         'Accepted by the authority',
-        // The harness reads a line as a person reads it, so the spaces a day is bound with read as
-        // spaces here.
-        '30 Apr 2026',
         'Approving a filing here sends it to nobody.',
       ]);
       expect(page.says('ago'), isFalse, reason: '${page.lines}');
@@ -122,7 +141,7 @@ void main() {
             ? filingRegister([rows.last], {'next': rows.first})
             : filingRegister(rows),
       );
-      await page.tap('Every stage');
+      await page.tap(const Strings(Locale('en'))('filters.title'));
       await page.tap('Accepted by the authority');
 
       expect(page.last(filingsPath).query['status'], 'accepted');
@@ -371,7 +390,6 @@ void main() {
 
     test('a version that was made up says so with its name, wherever it is chosen', () {
       const version = {'title': 'Example return', 'title_ar': 'إقرار مثال', 'version': '2026.1'};
-      String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
       expect(
         plain(versionName(const Strings(Locale('en')), {...version, 'test_only': true})),
@@ -577,7 +595,7 @@ void main() {
       );
       _inOrder(reviewed, [
         'Reviewed, not ready to approve',
-        'What has been signed',
+        'Signing',
         'Review',
         'Signed',
         'Covers the document the filing has now',
@@ -617,7 +635,6 @@ void main() {
       expect(page.says('The figures changed. Make it again.'), isTrue);
       expect(page.says('Make a document'), isTrue);
 
-      await page.tap('Part of the filing');
       await page.tap('The authority');
       expect(page.says('What was approved has changed since'), isTrue, reason: '${page.lines}');
       expect(page.says('It is approved'), isFalse, reason: 'it was, and is not now');

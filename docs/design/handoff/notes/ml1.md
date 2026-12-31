@@ -25,3 +25,29 @@
 **Stands:** TreatyScreen (`/legal/cross-border/treaties/1`; a version opens with `TAP='Example 2020'`): `RatesOverVersions` draws a band for each payment under the same terms, at most three versions, days from left to right in both languages.
 - Meant: withdrawing lies in the fold of the version in force; the steps of the version that waits stand on lime and not again in its fold; relief and note are folded in the form of a version.
 - Not seen in the running app, only in tests: no treaty at all, a version that was checked and one whose approval waits, a withdrawn one. Not seen at all: a treaty without a version, several countries with a treaty, more than twelve nobody looked at, a page without a country.
+
+**Stands:** ThresholdsScreen (`/legal/thresholds?entity=3` as the invented world has it, nothing compared): `limit_pieces.dart` holds `WayToLimit`, the way gone towards a limit, large on the lead and small in every other row. A limit that was passed, one near and one with sales nobody can place are answers by hand: `node tmp/shots/ml1/give.mjs`, then start the app with `SHOT_GIVE="/entities/1/thresholds=…/limits.json,/entities/1/thresholds/forecast=…/limits-forecast.json"` and draw `/legal/thresholds?entity=1`.
+- Meant: lime only for whoever has `tax.manage_registrations`, and not where the company is registered already; “Under the limit” has no word, its share says it; the rule pack stands in "How these figures are worked out"; the way to the registrations stands in the second piece.
+- Not seen in the running app, only in tests: limits left out, no limit at all, a figure withheld, books in another currency, a projection that failed.
+
+**Stands:** SupplyKindsScreen (its address is `/legal/cross-border/classifications?entity=1`; the sheet by `TAP='تصنيف'`): the lead comes from the first answer of the list itself (`FindList(lead:)`), so the question that asked for one row alone is gone. `AS=reader` sees no act and no lime.
+- An act in one more place: the first product without a kind is classified on the lime piece with the same sheet as in the rows; its own row says "Not classified" for as long.
+- Not seen: nothing sold at all, more than 240 products (then a hundred dots), the search with no match.
+
+**Stands:** FilingsScreen (`/legal/filings?entity=1` with five, `entity=2` one without a day, without `entity` a company with none; the sheet by `TAP='فتح إقرار'`; `AS=reader` sees no lime): `filing_stairs.dart` holds `FilingStairs`, the five steps on black, and `FilingMarks`, the same in a row; which step is where says `stepsOf` in `models/filings.dart`, by the status of the register or by the word of the page of a filing (`standingOf`), as the web has it.
+- Meant: what all rows agree on is said once over them (`_Agreed`), so a row is named by its period; the choice of the stage is the round press at the head; the day under a settled filing has the word "Due" and not how far it is.
+- A large Arabic day in a `FittedBox` measures some points too narrow and drops its year: it takes no-break spaces, `softWrap: false` and `overflow: TextOverflow.visible`.
+- Not seen in the running app, only in tests: books that are not chosen, books closed to the reader, a stage with nothing in it. The sheet that opens a filing (`openFilingSheet` in `filing_acts.dart`) stands as it was and was only looked at.
+
+**Stands:** FilingScreen (`/legal/filings/5` a draft, `/4` one whose approval fell, `/3` handed in, `/2` accepted, `/1` rejected and replaced; `?view=authority`, `documents` or `signing` opens that part; `AS=reader` sees no lime): `filing_lead.dart` holds the lead (the word, the five steps with who took each) and what grips into it (the day, or the number of the authority, with the next act). The act left the foot of the screen for the lime piece.
+- Meant: the choice of four parts is gone. What it needs and what it says stand one after the other; documents, signing, the authority (with sending and versions) and the facts fold in `_Kept`, which comes before what the filing says where an address names a part or an answer has to be read. A part of the form that holds settled words alone is one line that opens (`_isPlain`). What the filing has already is one line under what it still needs.
+- `FilingStairs(grip:, atRest:)`: what is read under the steps keeps clear of the corner; the steps themselves run the whole width.
+- Sending is asked about only once the part of the authority is opened, as it was when that part was chosen.
+- Not seen in the running app, only in tests: a decision that waits for this reader, one sent back, an answer nobody could take for a decision, one the legal officer opened, a register that is off. The sheets that make a document and hand one in stand as they were.
+
+**Owed first (the lead, 20:36):** one test each that opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses what the release before could press there; not begun. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
+
+**Next:** FilingAdjustmentsScreen, FilingReportsScreen are as they were; nothing of them was begun.
+- FilingAdjustmentsScreen: the web draws the books as a post with what is put back on one side and what is left out on the other, the act of each under its side, and the first place nobody settled on lime.
+- FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.
+- What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.

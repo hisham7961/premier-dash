@@ -55,6 +55,7 @@ class AnalysisScreen extends StatelessWidget {
     page: 'strategy.analysis',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = PlansDesk(auth, filters, subject);
 

@@ -2,20 +2,15 @@
 /// other versions, and what is asked when somebody else is to say yes.
 library;
 
-import 'package:material_ui/material_ui.dart';
-
 import '../../../../data/enterprise/keep_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/choosing.dart';
-import '../../legal/company_words.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
-import '../links/match_parts.dart' show saidBy;
 
 String keepSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.keep.$key', args);
@@ -36,13 +31,6 @@ String span(Strings strings, Object? minutes) {
 
   return strings.plural('enterprise.keep.lasts.$unit', all ~/ size);
 }
-
-const _signals = {
-  'waiting': Signal.warning,
-  'to_come': Signal.info,
-  'refused': Signal.danger,
-  'in_force': Signal.positive,
-};
 
 Json? versionThat(Json one, String standing) =>
     rowsOf(one['versions']).where((its) => its['standing'] == standing).firstOrNull;
@@ -73,12 +61,14 @@ PageAct askForYes(
   Strings strings, {
   required Object? today,
   required Future<void> Function(Json said) send,
+  String? record,
 }) {
   String t(String key) => keepSay(strings, key);
 
   return askAct(
     t('askDo'),
     title: t('askTitle'),
+    record: record,
     body: t('askMeans'),
     held: {'from': today},
     asks: () async =>
@@ -91,89 +81,9 @@ PageAct askForYes(
   );
 }
 
-/// The steps in their order, each with who does it and in what time.
-class StepsOf extends StatelessWidget {
-  const StepsOf(this.steps, {super.key});
-
-  final List<Json> steps;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, step) in steps.indexed)
-          RowTile(
-            title: '${index + 1}. ${isolated('${step['text']}')}',
-            lines: [
-              if (step['who'] != null || step['within_minutes'] != null)
-                listed(strings, [
-                  if (step['who'] != null) isolated('${step['who']}'),
-                  if (step['within_minutes'] != null)
-                    keepSay(strings, 'within', {'span': span(strings, step['within_minutes'])}),
-                ]),
-              if (step['is_must'] == false) keepSay(strings, 'maySkip'),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
 /// A paper by its title, or that there is one this reader may not open.
 String paperNamed(Strings strings, Json paper) =>
     paper['title'] == null ? keepSay(strings, 'paperClosed') : isolated('${paper['title']}');
-
-/// The versions beside those that stand on the page already.
-class OtherVersions extends StatelessWidget {
-  const OtherVersions(this.versions, {super.key, this.within});
-
-  final List<Json> versions;
-  final Widget Function(Json version)? within;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => keepSay(strings, key, args);
-
-    return Folded(
-      title: t('otherVersions'),
-      flush: true,
-      children: [
-        for (final its in versions)
-          RowTile(
-            title: its['title'] == null
-                ? t('version', {'n': '${its['version']}'})
-                : t('versionNamed', {
-                    'n': '${its['version']}',
-                    'title': isolated('${its['title']}'),
-                  }),
-            chips: [
-              StateChip(
-                saidBy(strings, its['standing_title']) ?? '',
-                _signals[its['standing']] ?? Signal.none,
-              ),
-            ],
-            lines: [
-              if (its['from'] != null)
-                t('span', {
-                  'from': dayIn(strings, its['from']),
-                  'to': its['to'] == null ? t('openEnd') : dayIn(strings, its['to']),
-                }),
-              if (its['written_by'] != null)
-                t('writtenBy', {'name': isolated('${its['written_by']}')}),
-              if (its['decided_by'] != null)
-                t('decidedBy', {'name': isolated('${its['decided_by']}')}),
-              if (its['because'] != null) isolated('${its['because']}'),
-            ],
-            children: [?within?.call(its)],
-          ),
-      ],
-    );
-  }
-}
 
 /// The form of a plan: what it says, in its steps and its times.
 class PlanForm {
@@ -184,8 +94,10 @@ class PlanForm {
 
   String _t(String key) => keepSay(strings, key);
 
+  /// What a plan may be kept without: it stands folded, with what it is set to.
+  static const _mayWait = {'says', 'loses_at_most_minutes', 'papers'};
+
   List<FormAsk> _says(Json offered) => [
-    FormAsk.words('says', _t('says'), hint: _t('saysHint'), lines: 4),
     linesAsk(
       'steps',
       _t('steps'),
@@ -199,10 +111,11 @@ class PlanForm {
       said: (line) => ('${line['text'] ?? ''}', line['who'] as String?),
     ),
     FormAsk.words('back_within_minutes', _t('backWithin'), hint: _t('aimHint'), number: true),
+    noteAsk('because', _t('whyWritten')),
     FormAsk.words('loses_at_most_minutes', _t('losesAtMost'), hint: _t('losesHint'), number: true),
+    FormAsk.words('says', _t('says'), hint: _t('saysHint'), lines: 4),
     if (papersIn(offered) case final papers when papers.isNotEmpty)
       severalAsk('papers', _t('papers'), papers),
-    noteAsk('because', _t('whyWritten')),
   ];
 
   /// A plan for one of [things], or for [thing] where the reader came from it.
@@ -211,6 +124,7 @@ class PlanForm {
     title: _t('planTitle'),
     body: _t('planMeans'),
     action: _t('keepDraft'),
+    mayWait: _mayWait,
     held: {'essential_id': ?thing?.toString()},
     asks: () async {
       final offered = await keep.choices();
@@ -240,8 +154,10 @@ class PlanForm {
 
     return askAct(
       _t(isDraft ? 'changeDraft' : 'newVersion'),
+      record: isolated('${plan['name']}'),
       body: _t('planMeans'),
       action: _t('keepDraft'),
+      mayWait: _mayWait,
       held: held,
       asks: () async {
         final offered = await keep.choices();

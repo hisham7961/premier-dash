@@ -689,6 +689,18 @@ void main() {
       expect(writesOf(page).single.path, endsWith('/compliance-requirements/derivation'));
     });
 
+    testWidgets('an area that is not there says so, and does not ask to try again', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('licences_permits'),
+        answers: {..._areaAnswers(), _area: 404},
+      );
+
+      expect(page.says('It may have been removed, or the link may be old.'), isTrue);
+      expect(page.says('Something went wrong') || page.says('Try again'), isFalse);
+    });
+
     testWidgets('an area the server refuses shows a refusal and none of its words', (tester) async {
       final page = await openLegalScreen(
         tester,

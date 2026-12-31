@@ -11,7 +11,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -21,8 +21,7 @@ import '../../strategy/parts/record.dart' show RecordSection;
 import '../closed_office.dart' show listOfActs;
 import '../cost/cost_parts.dart' show CostOf;
 import '../memory/memory_words.dart' show anywhere;
-import '../parts/amounts.dart';
-import '../parts/asking.dart' show QuietLine, doneOrReadAgain;
+import '../parts/asking.dart' show doneOrReadAgain;
 import '../parts/foot.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
@@ -36,6 +35,7 @@ import '../workforce_page.dart';
 import 'plan_parts.dart';
 import 'plan_words.dart';
 import 'project_acts.dart';
+import 'project_lead.dart';
 
 class ProjectScreen extends StatefulWidget {
   const ProjectScreen(this.project, {super.key, required this.auth, required this.filters});
@@ -66,6 +66,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.projects.item',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -91,10 +92,16 @@ class _ProjectScreenState extends State<ProjectScreen> {
               _foot,
               acts: [for (final (_, act) in acts) act],
               isQuiet: !letsProjectGoOn.contains(acts.firstOrNull?.$1),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: _parts(context, office, chief, project, mapOrNull(told['result'])),
+              child: _whole(
+                context,
+                office,
+                chief,
+                project,
+                mapOrNull(told['result']),
+                // What came of it can still be put otherwise once it is told, but nothing waits for that.
+                isTheirs:
+                    letsProjectGoOn.contains(acts.firstOrNull?.$1) &&
+                    !(acts.first.$1 == 'outcome' && project['outcome'] != null),
               ),
             );
           },
@@ -103,13 +110,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
     },
   );
 
-  List<Widget> _parts(
+  Widget _whole(
     BuildContext context,
     OfficeSubject office,
     ChiefRepository chief,
     Json project,
-    Json? result,
-  ) {
+    Json? result, {
+    required bool isTheirs,
+  }) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => chiefSay(strings, 'project.$key', args);
     VoidCallback? tap(String? link) => _tap(context, link);
@@ -135,148 +143,144 @@ class _ProjectScreenState extends State<ProjectScreen> {
       await SectionedPage.refresh(context);
     }
 
-    return [
-      WhileUnderWay(isOn: project['state'] == 'running'),
-      _now(context, project),
-      if (question != null)
-        QuestionHere(
-          key: ValueKey('${question['key']}-${question['step']}-${question['field']}'),
-          question,
-          send: mayChange ? settle : null,
-        ),
-      if (made != null)
-        made['is_closed_to_you'] == true
-            ? SectionCard(title: t('result'), child: ProseText(t('closed')))
-            : RowsCard(
-                title: t('result'),
-                rows: [
-                  ResultRow(made, tap: tap, isOwn: true),
-                  if (result != null)
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: ResultInWhole(result, tap: tap),
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    Widget lead([Cuts? grip]) =>
+        WhereItStands(project, isTheirs: isTheirs && question == null, tap: tap, grip: grip);
+    // What the lead waits for or is made of grips into it: the question, or who does what.
+    final Widget Function([Cuts? grip])? second = question != null
+        ? ([grip]) => QuestionHere(
+            key: ValueKey('${question['key']}-${question['step']}-${question['field']}'),
+            question,
+            send: mayChange ? settle : null,
+            grip: grip,
+          )
+        : made == null && plan != null
+        ? ([grip]) => PlanSteps(plan, title: t('graph'), tap: tap, grip: grip)
+        : null;
+    final trail = rowsOf(project['trail']);
+    final plans = rowsOf(project['plans']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        WhileUnderWay(isOn: project['state'] == 'running'),
+        Sides([
+          if (second != null && !isWide && Gripping.isFor(context))
+            Gripping(above: lead, below: second)
+          else ...[
+            lead(),
+            if (second != null) second(),
+          ],
+          if (made != null) _result(context, made, result),
+          if (rowsOf(project['led_to']) case final led when led.isNotEmpty) _led(context, led),
+          if (isToRead && plan == null)
+            PlanShown(proposed, tap: tap, title: t('first'), settle: mayChange ? settle : null),
+          if (isToRead && plan != null)
+            RowPanel(
+              children: [
+                FoldRow(
+                  name: t('another'),
+                  about: t('anotherSays', {'n': plan['number']}),
+                  within: (_) => PlanShown(proposed, tap: tap, settle: mayChange ? settle : null),
+                ),
+              ],
+            ),
+          if (plan != null && (made != null || question != null))
+            PlanSteps(plan, title: t('graph'), tap: tap, result: made?['to'] as String?),
+          Aside(_about(context, project)),
+          if (plans.isNotEmpty || trail.isNotEmpty)
+            Aside(
+              RowPanel(
+                children: [
+                  if (plans.isNotEmpty)
+                    FoldRow(
+                      name: t('versions'),
+                      about: together(strings, [
+                        t('version', {'n': plans.first['number']}),
+                        amidLine(stateWord(strings, StateOf.plan, plans.first['state'])),
+                      ]),
+                      isAboutKept: false,
+                      within: (_) => _versions(context, plans),
+                    ),
+                  if (trail.isNotEmpty)
+                    FoldRow(
+                      name: t('trail'),
+                      within: (_) => EventLine(trail, most: 6, tap: tap),
                     ),
                 ],
               ),
-      if (isToRead && plan == null)
-        PlanShown(proposed, tap: tap, title: t('first'), settle: mayChange ? settle : null),
-      if (isToRead && plan != null)
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Folded(
-            title: t('another'),
-            subtitle: QuietLine(t('anotherSays', {'n': plan['number']})),
-            children: [PlanShown(proposed, tap: tap, settle: mayChange ? settle : null)],
+            ),
+          MessagesAbout(
+            {'kind': 'project', 'id': widget.project, 'name': project['title']},
+            office: office,
+            auth: widget.auth,
+            filters: widget.filters,
           ),
-        ),
-      if (plan != null)
-        PlanSteps(plan, title: t('graph'), tap: tap, result: made?['to'] as String?),
-      _about(context, project),
-      if (rowsOf(project['led_to']) case final led when led.isNotEmpty)
-        SectionCard(
-          title: t('led'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              for (final one in led)
-                () {
-                  final words = t(
-                    switch (one['kind']) {
-                      'order' => 'led_order',
-                      'approval' => 'led_approval',
-                      _ => 'led_board',
-                    },
-                    {'n': one['id']},
-                  );
-                  final open = tap(one['to'] as String?);
-
-                  return open == null ? ProseText(words) : LinkLine(words, open);
-                }(),
-            ],
+          CostOf(
+            'project',
+            widget.project,
+            office: office,
+            auth: widget.auth,
+            filters: widget.filters,
           ),
-        ),
-      if (rowsOf(project['trail']) case final trail when trail.isNotEmpty)
-        RowsCard(
-          title: t('trail'),
-          rows: [EventLine(trail, most: 6, tap: tap)],
-        ),
-      _versions(context, project),
-      MessagesAbout(
-        {'kind': 'project', 'id': widget.project, 'name': project['title']},
-        office: office,
-        auth: widget.auth,
-        filters: widget.filters,
-      ),
-      CostOf('project', widget.project, office: office, auth: widget.auth, filters: widget.filters),
-    ];
+        ]),
+      ],
+    );
   }
 
-  /// Where it stands and why, how many of its parts are done, what it waits for, and what was decided.
-  Widget _now(BuildContext context, Json project) {
+  /// The joined result: what it answers in sight, and what that rests on in its place, one press away.
+  Widget _result(BuildContext context, Json made, Json? result) {
+    final strings = Strings.of(context);
+    String t(String key) => chiefSay(strings, 'project.$key');
+    VoidCallback? tap(String? link) => _tap(context, link);
+    if (made['is_closed_to_you'] == true) {
+      return Tile(title: t('result'), child: ProseText(t('closed')));
+    }
+    final answer = rowsOf(result?['answer']);
+
+    return RowPanel(
+      title: t('result'),
+      children: [
+        ResultRow(answer.isEmpty ? made : {...made, 'first_line': null}, tap: tap, isOwn: true),
+        for (final one in answer)
+          if (inLanguage(strings, one['text'], one['text_ar']) case final said?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: ProseText(said, style: context.type.bodyMedium),
+            ),
+        if (result != null)
+          FoldRow(
+            name: strings('workforce.phone.chief.restsOn'),
+            about: strings('workforce.phone.chief.restsOnSays'),
+            isAboutKept: false,
+            within: (_) => ResultInWhole({...result, 'answer': const <Json>[]}, tap: tap),
+          ),
+      ],
+    );
+  }
+
+  /// What it led to: the work, the approval or the decision that came of it.
+  Widget _led(BuildContext context, List<Json> led) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => chiefSay(strings, 'project.$key', args);
-    final may = listOfActs(project);
-    final state = project['state'];
-    final lies = mapOrNull(project['lies_with']);
-    final steps = mapOrNull(project['steps']);
-    final without = (steps?['without'] as num? ?? 0).toInt();
-    final waits = lies != null
-        ? t(lies['kind'] == 'approval' ? 'liesApproval' : 'liesBoard')
-        // Whoever may give the word has the button for it, and is not told that somebody else is waited for.
-        : (state == 'proposed' && may.contains('accept')) ||
-              (state == 'planning' && may.contains('change'))
-        ? null
-        : strings.or('workforce.chief.project.waits.$state', '');
 
-    return SectionCard(
-      title: isolated('${project['title'] ?? ''}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateMark(StateOf.project, state, why: project['why']),
-          ),
-          SinceWhen(since: project['state_at']),
-          if (steps != null) ...[
-            StepsDone(
-              done: (steps['done'] as num?)?.toInt(),
-              known: (steps['all'] as num?)?.toInt(),
+    return RowPanel(
+      title: t('led'),
+      children: [
+        for (final one in led)
+          EntryRow(
+            name: t(
+              switch (one['kind']) {
+                'order' => 'led_order',
+                'approval' => 'led_approval',
+                _ => 'led_board',
+              },
+              {'n': one['id']},
             ),
-            if (without > 0) QuietLine(strings.plural('workforce.chief.list.without', without)),
-          ],
-          if (waits != null && waits.isNotEmpty)
-            ProseText(waits, style: Theme.of(context).textTheme.titleSmall),
-          if (_tap(context, lies?['to'] as String?) case final open?)
-            LinkLine(t(lies!['kind'] == 'approval' ? 'toApproval' : 'toBoard'), open),
-          if (project['note'] case final String note when note.isNotEmpty)
-            ProseText(isolated(note)),
-          for (final key in const ['verdict', 'outcome'])
-            if (mapOrNull(project[key]) case final said?)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  FactRow(t(key), value: saidOf(strings, said) ?? ''),
-                  if (said['note'] case final String note when note.isNotEmpty)
-                    ProseText(isolated(note)),
-                  QuietLine(
-                    t('by', {
-                      'name': nameOrNobody(strings, said['by']),
-                      'when': momentOf(context, said['at']),
-                    }),
-                  ),
-                ],
-              ),
-          WhoLine(
-            project['chief'],
-            size: 36,
-            onTap: _tap(context, Somebody.from(project['chief'])?.to),
+            goesOn: true,
+            onTap: _tap(context, one['to'] as String?),
           ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -290,73 +294,105 @@ class _ProjectScreenState extends State<ProjectScreen> {
     String? person(Object? who) =>
         Somebody.from(who) == null ? null : isolated(Somebody.from(who)!.name(strings));
 
-    return SectionCard(
+    final request = own(project['request']);
+
+    return Tile(
       title: t('about'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (label, value) in <(String, String?)>[
-            (t(isTheirs ? 'request' : 'requestOf'), own(project['request'])),
-            (t('expected'), own(project['expected_outcome'])),
-            (t('due'), day(project['due_on'])),
-            (t('look'), day(project['look_on'])),
-            (t('asked'), person(project['asked_by'])),
-            (t('responsible'), person(project['responsible'])),
-            (chiefSay(strings, 'understood.decides'), saidOf(strings, project['decides'])),
-            (t('priority'), workSay(strings, 'priority.${project['priority'] ?? 'normal'}')),
-            (t('risk'), strings.or('workforce.parts.risk.${project['risk']}', '')),
-            (t('at'), project['at'] == null ? null : momentOf(context, project['at'])),
-          ])
-            if (value != null && value.isNotEmpty) FactRow(label, value: value),
-          // The hour or the event it began by, and the way there.
-          if (mapOrNull(project['came_from']) case final from?)
-            FactRow(
-              t('from'),
-              child: LinkOrWords(
-                saidIn(strings, from['names']) ?? t('fromHeard'),
-                onTap: _tap(context, from['to'] as String?),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            if (request != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  Text(t(isTheirs ? 'request' : 'requestOf'), style: context.type.bodySmall),
+                  ProseText(request, style: context.type.titleMedium),
+                ],
               ),
-            ),
-        ],
+            Pairs([
+              for (final (label, value) in <(String, String?)>[
+                (t('expected'), own(project['expected_outcome'])),
+                (t('due'), day(project['due_on'])),
+                (t('look'), day(project['look_on'])),
+                (t('asked'), person(project['asked_by'])),
+                (t('responsible'), person(project['responsible'])),
+                (chiefSay(strings, 'understood.decides'), saidOf(strings, project['decides'])),
+                (t('priority'), workSay(strings, 'priority.${project['priority'] ?? 'normal'}')),
+                (t('risk'), strings.or('workforce.parts.risk.${project['risk']}', '')),
+                (t('at'), project['at'] == null ? null : momentOf(context, project['at'])),
+              ])
+                if (value != null && value.isNotEmpty) (label, value),
+              // The hour or the event it began by, and the way there.
+              if (mapOrNull(project['came_from']) case final from?)
+                (
+                  t('from'),
+                  LinkOrWords(
+                    saidIn(strings, from['names']) ?? t('fromHeard'),
+                    onTap: _tap(context, from['to'] as String?),
+                  ),
+                ),
+            ]),
+            // Where a plan has parts, the one who follows it stands at the end of them.
+            if (rowsOf(latestPlan(project)['steps']).isEmpty && project['chief'] != null)
+              WhoLine(
+                project['chief'],
+                size: 36,
+                onTap: _tap(context, Somebody.from(project['chief'])?.to),
+              ),
+          ],
+        ),
       ),
     );
   }
 
   /// The versions of the plan, the latest first: who made each and why, and who said yes.
-  Widget _versions(BuildContext context, Json project) {
+  Widget _versions(BuildContext context, List<Json> plans) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => chiefSay(strings, 'project.$key', args);
 
-    return RowsCard(
-      title: t('versions'),
+    return FirstFew(
+      count: plans.length,
       most: 4,
-      rows: [
-        for (final one in rowsOf(project['plans']))
-          RowTile(
-            title: t('version', {'n': one['number']}),
-            onTap: () => openPage<void>(
-              context,
-              PlanVersionScreen(
-                widget.project,
-                idOf(one['number']),
-                auth: widget.auth,
-                filters: widget.filters,
+      builder: (context, shown, more) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in plans.take(shown))
+            EntryRow(
+              name: t('version', {'n': one['number']}),
+              about: [
+                if (one['because'] case final String why when why.isNotEmpty)
+                  t('because', {'why': isolated(why)}),
+                if (one['accepted_as'] != null)
+                  t('acceptedBy.${one['accepted_as']}', {
+                    'name': nameOrNobody(strings, one['accepted_by']),
+                  })
+                else if (Somebody.from(one['by']) case final who?)
+                  t('planned', {'name': isolated(who.name(strings))}),
+              ].join('\n'),
+              beneath: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StateMark(StateOf.plan, one['state']),
+                  SinceWhen(on: one['accepted_at'] ?? one['at']),
+                ],
+              ),
+              goesOn: true,
+              onTap: () => openPage<void>(
+                context,
+                PlanVersionScreen(
+                  widget.project,
+                  idOf(one['number']),
+                  auth: widget.auth,
+                  filters: widget.filters,
+                ),
               ),
             ),
-            chips: [StateMark(StateOf.plan, one['state'])],
-            lines: [
-              if (one['because'] case final String why when why.isNotEmpty)
-                t('because', {'why': isolated(why)}),
-              if (one['accepted_as'] != null)
-                t('acceptedBy.${one['accepted_as']}', {
-                  'name': nameOrNobody(strings, one['accepted_by']),
-                })
-              else if (Somebody.from(one['by']) case final who?)
-                t('planned', {'name': isolated(who.name(strings))}),
-            ],
-            children: [SinceWhen(on: one['accepted_at'] ?? one['at'])],
-          ),
-      ],
+          ...more,
+        ],
+      ),
     );
   }
 }
@@ -388,9 +424,64 @@ class PlanVersionScreen extends StatelessWidget {
         load: () => ChiefRepository(office.desk).version(project, number),
         builder: (context, plan) => PlanShown(
           plan,
+          lead: (grip) => _HowItEnded(plan, grip: grip),
           tap: (link) => anywhere(context, link, auth: auth, filters: filters),
         ),
       ),
     ],
+  );
+}
+
+/// How one version of a plan ended: its state as the largest word, who said so and when, and why it was made.
+class _HowItEnded extends StatelessWidget {
+  const _HowItEnded(this.plan, {this.grip});
+
+  final Json plan;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: switch (plan['state']) {
+      'accepted' => (hues) => hues.teal,
+      'refused' => (hues) => hues.coral,
+      'proposed' || 'asks' => (hues) => hues.sky,
+      _ => null,
+    },
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        String t(String key, Map<String, Object?> args) => chiefSay(strings, 'project.$key', args);
+        final said = plan['accepted_as'];
+        final by = Somebody.from(plan['by']);
+        final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text2);
+        final why = plan['because'] as String?;
+        final last = by == null
+            ? const SizedBox.shrink()
+            : Text(t('planned', {'name': isolated(by.name(strings))}), style: quiet);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            Text(
+              stateWord(strings, StateOf.plan, plan['state']),
+              style: context.type.headlineSmall,
+            ),
+            Text(
+              together(strings, [
+                if (said != null)
+                  t('acceptedBy.$said', {'name': nameOrNobody(strings, plan['accepted_by'])}),
+                momentOf(context, plan['accepted_at'] ?? plan['at']),
+              ]),
+              style: quiet,
+            ),
+            if (why != null && why.isNotEmpty)
+              ProseText(t('because', {'why': isolated(why)}), style: context.type.bodyLarge),
+            if (grip case final cut?) AboveGrip(cut, child: last) else last,
+          ],
+        );
+      },
+    ),
   );
 }

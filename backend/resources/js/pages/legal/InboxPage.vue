@@ -68,6 +68,14 @@ const lenses = computed(() => [
 const HUES = { decision: 'violet', task: 'sky', step_in: 'coral' };
 const asked = computed(() => (meta.value?.kinds ?? []).map((one) => ({ key: one.code, name: said(one, locale.value), held: meta.value.counts[one.code] ?? 0, hue: HUES[one.code] ?? 'graphite' })).filter(({ held }) => held > 0));
 const kind = computed({ get: () => filters.value.kind || null, set: (code) => list.set({ kind: code ?? '' }) });
+/** How many the head counts: what is asked for by its day or its kind has a count of its own there, so all that waits keeps its own beside it. */
+const held = computed(() => {
+    const { due, kind: asksFor } = filters.value;
+    const inView = items.value.length;
+    if (cut.value.length > 0 || list.narrowed.value === 0) return total.value;
+
+    return [due, asksFor].some((code) => code && meta.value.counts[code] === inView) ? total.value : inView;
+});
 /** What comes this week stands in the head under its own name. */
 const soon = computed(() => (asked.value.length > 1 && meta.value?.counts[SOON] !== undefined ? { label: said(meta.value.due_states?.find(({ code }) => code === SOON) ?? {}, locale.value), metric: { state: 'ok', value: meta.value.counts[SOON] } } : null));
 const late = computed(() => ({ key: 'overdue', lens: 'overdue', label: lenses.value.find(({ key }) => key === 'overdue')?.label ?? '', held: meta.value?.counts.overdue }));
@@ -142,7 +150,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && (asking('star
       v-if="answer && (total > 0 || list.narrowed.value > 0)"
       :label="t('legal.inbox.title')"
       :noun="t('legal.inbox.waiting')"
-      :held="cut.length === 0 && list.narrowed.value > 0 ? items.length : total"
+      :held="held"
       :notes="[elsewhere].filter(Boolean)"
       :exception="late.held > 0 ? late : null"
       :opening="asked.length > 1 ? 'corner' : 'band'"

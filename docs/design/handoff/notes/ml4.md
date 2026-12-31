@@ -135,3 +135,25 @@ The proof 53004202477 had not answered.
 - Refused answers were seen on ten pages and three of the portal, and an answer that never came: each says it once with `Try again`. How: `xserve.sh ml4 8601` and a small proxy on 8537 that answers 500 for the addresses a pattern names; the app stays up.
 - `both.sh` walked AdviserScreen, AdvisersScreen, CrossBorderScreen, CrossingScreen, the three of the expansion and EngagementScreen: no way, no act and no save was found lost. What it still counts is mostly a row or a heading that is called otherwise now. ExpansionSubjectScreen opens another subject in the new walk (Import, not Foreign ownership), so everything of Foreign ownership counts as gone; it stands on the page (`TAP='Foreign ownership'`), `Correct this` too.
 - The four files of tests that changed were read against 954a9be3a: nothing is held less firmly.
+- `both.sh` over the products and PackScreen: every save is still sent by a press. The one it names, `POST /legal/packs/#/versions`, was not reached on `/legal/rules/packs/146`, where the walk ended with six presses left; the same form and `New version` send from `/packs/7`. On PackScreen the word `In force` is gone from the rows of rules in force, the usual state; not tried there: the words `The versions` and `Where it stands`.
+- `both.sh` walks as the owner alone: the pages of the portal, ReviewScreen and RequestScreen it does not open. They want the proof.
+- Not done: the portal, ReviewScreen, RequestScreen and AdviserScreen were not changed in this round; the sending of `Engage an adviser` was not pressed through on the page (the form was opened and read, its test sends it); the lines that remain in `still.mjs` of `tmp/here/ml4` have no reasons yet.
+
+**Mended (31 December, 20:35 UTC, the six pages that were left).**
+- PortalPartScreen: in the log what was done several times in a row on one day is one row with how often and each hour (`LogByDay._runs`); a record given to an adviser, one taken back and the words of a document that were shown have their names (the web's words, which the app lacked: they read `something else was recorded`).
+- PortalReportsScreen: the three files are `CSV`, `XLSX` and `PDF` on one line of the lime piece (`RecordAct(short:)`, for the given report alone); whoever hears a button hears the whole of it. Seen on `pd_ml4r`, 390 in both languages and 360 with large letters. The sheet of the filters stays unfolded: it asks for nothing, and `QuestionSheet` keeps every choice in sight there.
+- RequestScreen: the work on a request does not repeat its reason and its day (a test holds both cases). Seen: a request for a closing (`ForClosing`), one to be answered. ReviewScreen: a question still open as the owner sees it, with `Take the question back`; nothing changed.
+- AdviserScreen: a lane that opens an engagement has the arrow of a way on (`HoldsAlong`, for AdvisersScreen too). `Record a standing` is filled in and sent by a test with the fields of the release before; every field that is needed says so. The walk does not send it because it cannot choose a day in the kit's calendar.
+- ExpansionScreen: whole in `still.mjs` with two reasons; both neighbours were seen in the sheet of all pages.
+- PortalPartScreen has 33 lines open in `still.mjs`, mostly days that are headings of the log now; no reasons are written.
+- `phone.sh` draws nothing while a test does not compile: the app waits for it.
+
+**Mended (31 December, 20:50 UTC).**
+- EngagementScreen: its log stands day by day with what was repeated said once (`LogByDay(adviser:, isTheirs: false)`, `LogPart(together:)`); on this page as on the portal orchid is the adviser and sky the business, in the notes too.
+- PackScreen: what several rules of a new version share (no longer in the pack) is said once over them (`_Changes` in `version_in_full.dart`). Seen on `/legal/rules/packs/9`.
+- PortalScreen: a report handed over as a file is taken from its row where its terms leave a copy (`PortalRepository.reportFile`, the address the web reads for it); a test holds both cases.
+- ExpansionStudyScreen: what the comparison leaves open no longer lies on the bare ground, it stands under the fold of the rules (`FoldedParts(foot:)`). A study is at `/legal/expansion/3` or `/2?entity=1`; `/legal/expansion/studies/1` opens the list.
+- Large letters at 360 were seen on ten pages after the changes: nothing is cut or laid over.
+- `legal_cross_border_test.dart` failed over 9720ee74c, one minute before 565503617: `PagedRows` fills a window so tall that nothing scrolls, so the second page is asked there. The page keeps this, a tablet would never come to the rows otherwise.
+- Without words: CostBudget and StatusWord (their page was not reached here). The hues of a given report hang on the English names of the states, for the server sends no code.
+- Next: read the proof of all 23 pages (`told.sh RUN`, `still.mjs legal '^(…)$' --phone --words`), then one with `WINDOWS=all`.

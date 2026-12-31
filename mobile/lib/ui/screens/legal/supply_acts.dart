@@ -185,6 +185,9 @@ class SupplyActs {
         'kind': mapOf(product['classification'])['kind'],
         'basis': mapOf(product['classification'])['basis'],
       },
+      // Today unless somebody says otherwise, and what it was held against.
+      usual: const {'effective_from'},
+      mayWait: const {'checked_against'},
       asks: (_) => [
         _kind('kind', strings('legal.crossBorder.kinds.forTax'), required: true),
         FormAsk.day('effective_from', strings('legal.crossBorder.supply.since'), required: true),

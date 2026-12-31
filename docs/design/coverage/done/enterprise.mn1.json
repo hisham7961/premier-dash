@@ -84,6 +84,127 @@
       }
     }
   },
+  "phone:ProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How is this done here, and is it done so?",
+      "leads": "The steps as one road on black: as full as the cases followed it, a coral way around each step that was left out, hatched where no source tells of it",
+      "why": "The table of ten facts that stood first is a short piece at the foot; steps, summary and text that said the same thing are one road; the draft shows only what it would change; what it wants next (approval, a day to look again, a better version) grips in on lime; the older versions and the choice of a day became one line of time"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WhenItHeld": {
+        "words": "Every version is a bar on one line of time and opens with who wrote it, why and its words; another day is chosen at its foot, which the page read out of a field between the facts before",
+        "looked": "mn1 drew it with procedures 1, 2, 6 and 12 by hand-written answers"
+      },
+      "phonepart:ProcedureChanges": {
+        "words": "Only new, changed and dropped steps and lines against the version in force, where the whole draft was printed again before",
+        "looked": "mn1 drew it with a draft and a waiting version"
+      },
+      "phonepart:HowFollowed": {
+        "words": "The cases as parts of one bar over their four counts, the ones that went otherwise folded under it",
+        "looked": "mn1 drew it at 1024 and 390 with 64 cases"
+      }
+    }
+  },
+  "phone:WriteProcedureScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "How will this read, and what is still missing before I can keep it?",
+      "leads": "The procedure as it will read, growing with every part that is written, its steps already as a road",
+      "why": "One sheet of twelve fields behind an empty page became three parts in the order of thinking (what it is, how it is done, who keeps and reads it), each on a sheet of its own and changed until the draft is kept; the part that is missing stands on lime"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:enterprise/keep/PlanScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "It is gone: what do we do now, who does it, and does the plan work?",
+      "leads": "How soon work goes on, the time until then with each step planted at its minute, and the first three steps large; what the plan wants next grips in under them.",
+      "why": "Eight rows of label and value stood before the first step; now the steps lead and are drawn on the time they have, whoever is called has a piece of their own, a new version shows only what it changes, and owner, days, reason and papers went to one piece at the end with the seldom acts."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FirstHours": {
+        "words": "The hours from the loss to the return, hatched until a trial held, a step that comes too late in coral.",
+        "looked": "mn1, with plans 1, 2, 4 and 5 and answers by hand"
+      },
+      "phonepart:WhatIsDone": {
+        "words": "Name, time and the first three steps on black, the rest behind Show all, which version holds at the foot.",
+        "looked": "mn1, with four and with eight steps"
+      },
+      "phonepart:WhoIsCalled": {
+        "words": "Each who has something to do, once, with the numbers of their steps.",
+        "looked": "mn1, on every plan with steps"
+      },
+      "phonepart:WhatItChanges": {
+        "words": "Only new, changed and left out steps and times stand open; what stays as it is lies folded.",
+        "looked": "mn1, with a draft and with a waiting version by hand"
+      },
+      "phonepart:Trials": {
+        "words": "A trial is a row with the time it took drawn against the promise; what was played and found opens under it.",
+        "looked": "mn1, with a trial that held and one that did not"
+      },
+      "phonepart:VersionsBefore": {
+        "words": "Older versions are rows with their days; who wrote them, who decided and why open under each.",
+        "looked": "mn1, on plan 2 and on a plan that ended"
+      }
+    }
+  },
+  "phone:enterprise/keep/PlansScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Does work go on again before it hurts, and which plan is only a promise?",
+      "leads": "The time of the plan that is latest against what the company can bear, over a lane for each plan with the stroke of how long it can go without the thing; the plan that wants somebody next on lime.",
+      "why": "The rows of seven lines became one drawing of the times against what can be borne, hatched while nobody tried them and coral past the stroke; the act moved from the head to the foot of its list, what all plans share is said once under them, and what has no plan yet has a piece of its own."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BackInTime": {
+        "words": "A lane for each plan up to its promised time, the part past what can be borne coral; a press opens the plan.",
+        "looked": "mn1, by opening the plans at 390 in both languages"
+      },
+      "phonepart:BackInTimeKey": {
+        "words": "The stroke and the hatching are named at the foot of the black piece, beside what grips in.",
+        "looked": "mn1, by opening the plans at 390 in both languages"
+      },
+      "phonepart:HowSoon": {
+        "words": "The black piece of the plans: one time large, four lanes at most, the others behind Show all.",
+        "looked": "mn1, by opening the plans at 390 and on a tablet"
+      },
+      "phonepart:WantedPlan": {
+        "words": "The plan that is due, waits, is a draft or was never tried, with the one way that is next for this reader.",
+        "looked": "mn1, with a version that waits for approval"
+      }
+    }
+  },
+  "phonepart:RoadOfSteps": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Numbered lines became a road drawn along the steps, used by the page, by versions folded under a row and by the form; past seven steps it opens with the first five and unfolds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:Stretches": {
     "rethought": {
       "by": "mn1",

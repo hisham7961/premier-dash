@@ -416,7 +416,7 @@ class GrantRow extends StatelessWidget {
     final acts = _acts(context, state);
 
     final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
-    // Days of the calendar, as the web counts them.
+    // Days of the calendar, by the clock of the office.
     final ends = DateTime.tryParse('${grant['ends_at']}');
     DateTime day(DateTime at) => DateUtils.dateOnly(OfficeTime.of(context).there(at));
     final left = ends == null ? null : day(ends).difference(day(DateTime.now())).inDays;

@@ -153,6 +153,7 @@ class PaperScreen extends StatelessWidget {
     page: 'strategy.paper',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = ChancesRepository(subject.desk);
 

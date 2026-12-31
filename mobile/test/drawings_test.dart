@@ -394,6 +394,14 @@ void main() {
     expect(tester.getSize(find.byType(Strata)).height, 0);
   });
 
+  test('a figure at a mark has the places of its measure at most, and none that it has not', () {
+    const cost = Measure(currency: 'USD', decimals: 4);
+    expect(cost.brief(d('0.015000')), '0.0150');
+    expect(cost.brief(d('2')), '2');
+    expect(cost.brief(d('1740000')), '1.7M');
+    expect(const Measure().brief(d('0.015000')), '0.015000');
+  });
+
   test('a sum of amounts keeps every digit', () {
     expect('${sumOf([d('0.1'), d('0.2'), d('-0.305')])}', '-0.005');
     expect('${sumOf([d('9999999999999999.999'), d('0.001')])}', '10000000000000000.000');

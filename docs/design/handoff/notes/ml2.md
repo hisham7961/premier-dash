@@ -220,3 +220,20 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Seen without a change: DiscoveryScreen, EntitiesScreen, GovernanceScreen, IndustriesScreen, SimulatorScreen, PresenceScreen (Arabic light 390, large letters at 360, English dark tablet), ComplianceRunScreen, WriteRuleScreen (Arabic light 390).
 - New in the proof: the sheet of filters on ProductsScreen is gone (one switch), "Line by line. Nothing is ranked.", "Look again on", the count of a list has its word.
 - On GovernanceScreen the decision chosen on black stands again in the list under it.
+
+**The parts of the days, 31 December (night)**
+- DateDue: the day without the year that runs, then how far off it is. Seen on `/legal/filings?entity=1` (passed, near, settled) and under "Required, and held" on `/legal/controls/licences_permits?entity=1`; Arabic, English, large letters. The rows of dates on the areas, their registers, every company and MonitoringScreen write their day the same way. A test that reads such a day asks `Formats('en').dayInList`, or it fails on New Year's Day (`_listed` in `legal_monitoring_test.dart`).
+- MonitoringScreen: a finding is its words with the figure at the end of the line (`_Counted` in `look_pieces.dart`); where everything found is new, that is said once over the list, else under the finding ("3 of them new"). "x: n, all new" stands now only on the page of one look (`findingLine`).
+- NarrowedBy: with nothing chosen a button with its word; with something chosen a round sign (its name is still "Filters" to whoever hears it), so that a choice stands on the same line. Look: `/legal/sources` with `TAP='filters.title|legal.source.place|United Arab Emirates|filters.apply'`.
+- ApprovalChip of an earlier wording is in the picture: `/legal/documents/contracts/1?entity=1`, Arabic, `TAP='عن النسخة'`, HEIGHT=1900: amber under "about version 1". It wants its judge.
+- `isFrame: true` stands in the frames of the strategy and the workforce as well: offline is said once there. Not drawn offline.
+- GovernanceScreen: the decision on the black piece is chosen by the finger on the drawing, so it stays in the list under it, or the list would move at every touch.
+- New lines in the proof: the years of this year's days in rows, ": 1, all new" of the findings, the word "Filters" after something was chosen.
+
+
+**Closing, 31 December (21:00 on)**
+- IncidentScreen: where a remedy was measured and nothing else waits, what came of it leads the second piece (`_came`, `_whatCame`): "It worked", the figure and its change, on teal; missed on amber, worse on coral. Before, the sentence on how it closes by itself stood there at the size of a lead. Put off, muted, closed with a verdict, measured well and badly were drawn in Arabic light, measured also in English dark, with large letters and on a tablet. These states were written by hand into `pd_ml2` (incidents 2, 5, 71, 6, 7; `both.sh` takes the world of `pd_dcover` and does not see them).
+- "A line between one row and the next, 2 times" in `clothes.md` of the app is on most pages Flutter's own list of years in the calendar (`YearPicker` stands between two `Divider`). Told to the lead. Our own two (the foot of a `RegisterPanel`, `FoldedParts`) are gone.
+- ComplianceAreaScreen: an area with a key nobody knows (404) says it is not here and offers no second try. Other pages of the law over `AsyncSection` that do not catch a 404 still say "Something went wrong".
+- MonitoringScreen: over a fifth of larger letters each rhythm has its name and its day on one line, its dots under it.
+- Drawn without a change: a refused policy (4) and one in force (3), GuardianScreen of the market with a judged incident, the report builder and the evidence with large letters, the evidence in English, GovernanceScreen with large letters in both languages, SimulatorScreen, PresenceScreen and ProductsScreen in the dark. A version of a policy cannot be changed by hand in the database, so an ended one was not drawn.

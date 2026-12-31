@@ -13,25 +13,26 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/registration_limits.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/own_page.dart';
+import '../../widgets/primitives.dart' show ProseText, isolated;
+import '../../widgets/states.dart';
+import 'area_pieces.dart' show LeadsOn, SmallWords, gripped;
+import 'compliance_pieces.dart' show LeadWord;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
-import 'market_pieces.dart';
-import 'paper_pieces.dart' show LinkText;
+import 'limit_pieces.dart';
+import 'market_pieces.dart' show Rights, openAndReturn;
 import 'period_words.dart' show windowText;
 import 'published_rates.dart' show broughtIn;
 import 'risk_words.dart' show amountIn;
+import 'tax_pieces.dart' show basesOf, whyMissing;
 
 class ThresholdsScreen extends StatelessWidget {
   const ThresholdsScreen({super.key, required this.auth, required this.filters});
@@ -46,6 +47,7 @@ class ThresholdsScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    hasSides: true,
     regions: (context, subject) => [
       AsyncSection<Map<String, dynamic>>(
         rows: 4,
@@ -61,21 +63,16 @@ class ThresholdsScreen extends StatelessWidget {
             position: position,
             forecast: forecast,
             forecastFailed: failed,
+            mayRegister: auth.user?.can('tax.manage_registrations') ?? false,
+            onRegistrations: auth.opens(LegalModule.taxRegistrations)
+                ? () => openAndReturn(context, LegalModule.taxRegistrations.screen(auth, filters))
+                : null,
             link: (address) => legalLink(context, address, auth: auth, filters: filters),
           ),
         ),
       ),
       if (auth.user?.closedPart('legal.thresholds', 'forecast') != null)
         ClosedSection(auth: auth, page: 'legal.thresholds', part: 'forecast'),
-      WaysOn([
-        if (auth.opens(LegalModule.taxRegistrations))
-          (
-            title: Strings.of(context)('legal.threshold.openRegistrations'),
-            figure: null,
-            signal: Signal.none,
-            page: () => LegalModule.taxRegistrations.screen(auth, filters),
-          ),
-      ]),
     ],
   );
 }
@@ -121,8 +118,16 @@ class _Limits extends StatelessWidget {
     required this.position,
     required this.forecast,
     required this.forecastFailed,
+    required this.mayRegister,
     required this.link,
+    required this.onRegistrations,
   });
+
+  /// This reader is the one who registers the company.
+  final bool mayRegister;
+
+  /// The registrations on record. Null for a reader they stay closed to.
+  final VoidCallback? onRegistrations;
 
   final Map<String, dynamic> position;
   final Map<String, dynamic>? forecast;
@@ -132,8 +137,6 @@ class _Limits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-
     final data = mapOf(position['data']);
     final meta = mapOf(position['meta']);
     final contested = listOf(data['rules_ambiguous']);
@@ -149,76 +152,90 @@ class _Limits extends StatelessWidget {
     ];
     final leftOut = RegistrationLimit.leftOut(data, strings);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (contested.isNotEmpty) ContestedRules(contested),
-        if (nearest == null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.threshold.none'),
-              body: '${(strings.isArabic ? data['problem_ar'] : null) ?? data['problem'] ?? ''}',
-            ),
-          )
-        else ...[
-          _Nearest(limit: nearest, notes: meta, forecastFailed: forecastFailed, link: link),
-          if (others.isNotEmpty)
-            SectionCard(
-              title: strings('legal.threshold.others'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, limit) in others.indexed) ...[
-                    if (index > 0) const Divider(),
-                    _OtherLimit(limit, link: link),
-                  ],
-                ],
+    final registrations = onRegistrations == null
+        ? null
+        : LeadsOn(strings('legal.threshold.openRegistrations'), onRegistrations);
+    // What the figures rest on, whose books were read and at which rate, once for the page.
+    final notes = ExplainNotes([
+      (strings.isArabic ? books['said_ar'] : null) ?? books['said'],
+      if (nearest?.packVersion case final version?)
+        strings('legal.tax.fromPack', {'version': isolated(version)}),
+      if (nearest != null) ...basesOf(strings, [nearest.figure]),
+      if (books['read_from'] != 'own_entries')
+        strings.plural(
+          'legal.frame.companiesCounted',
+          (data['companies_counted'] as num?)?.toInt() ?? 0,
+        ),
+      if (excluded > 0) strings.plural('legal.frame.companiesExcluded', excluded),
+      if (nearest?.state != LimitState.crossed) meta['crossing_note'],
+      ...?nearest?.method(strings.isArabic),
+      mapOf(forecast?['meta'])['estimate_note'],
+    ]);
+
+    return Sides([
+      if (nearest == null)
+        Tile(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              StateBlock(
+                state: LoadState.empty,
+                title: strings('legal.threshold.none'),
+                body: '${(strings.isArabic ? data['problem_ar'] : null) ?? data['problem'] ?? ''}',
               ),
-            ),
-        ],
-        for (final said in RegistrationLimit.notSaid(data, strings.isArabic))
-          ProseText(said, style: small),
-        if (leftOut.isNotEmpty)
-          SectionCard(
-            title: strings('legal.threshold.leftOut'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, limit) in leftOut.indexed) ...[
-                  if (index > 0) const Divider(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 4,
-                      children: [
-                        Text(isolated(limit.title), style: Theme.of(context).textTheme.bodyLarge),
-                        if (limit.whose case final whose?) Text(whose, style: small),
-                        ProseText(limit.why, style: small),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              ?registrations,
+            ],
           ),
-        ExplainNotes([
-          (strings.isArabic ? books['said_ar'] : null) ?? books['said'],
-          if (books['read_from'] != 'own_entries')
-            strings.plural(
-              'legal.frame.companiesCounted',
-              (data['companies_counted'] as num?)?.toInt() ?? 0,
-            ),
-          if (excluded > 0) strings.plural('legal.frame.companiesExcluded', excluded),
-          meta['crossing_note'],
-          ...?nearest?.method(strings.isArabic),
-          mapOf(forecast?['meta'])['estimate_note'],
-        ]),
-      ],
-    );
+        )
+      else
+        ...gripped(
+          context,
+          above: (grip) => _Nearest(
+            limit: nearest,
+            grip: grip,
+            outlook: forecastFailed
+                ? strings('legal.threshold.outlookFailed')
+                : _outlook(strings, nearest),
+          ),
+          below: (grip) => _Stands(
+            limit: nearest,
+            grip: grip,
+            notes: meta,
+            mayRegister: mayRegister,
+            openDuty: link(nearest.dutyLink),
+            registrations: registrations,
+          ),
+        ),
+      if (contested.isNotEmpty) ContestedRules(contested),
+      if (others.isNotEmpty)
+        Aside(
+          RowPanel(
+            title: strings('legal.threshold.others'),
+            children: [
+              for (final limit in others)
+                _OtherLimit(limit, link: link, saidAbove: nearest?.reason(strings.isArabic)),
+            ],
+          ),
+        ),
+      if (leftOut.isNotEmpty)
+        Aside(
+          RowPanel(
+            title: strings('legal.threshold.leftOut'),
+            children: [
+              for (final limit in leftOut)
+                EntryRow(
+                  name: isolated(limit.title),
+                  about: limit.whose,
+                  beneath: SmallWords([limit.why]),
+                ),
+            ],
+          ),
+        ),
+      if (RegistrationLimit.notSaid(data, strings.isArabic).toList() case final said
+          when said.isNotEmpty)
+        Aside(Tile(child: SmallWords(said))),
+      notes,
+    ]);
   }
 }
 
@@ -291,203 +308,283 @@ String _dayIn(Strings strings, LimitDay day) {
   };
 }
 
-Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
-  Strings.of(context)('legal.threshold.state.${state.name}'),
-  tone: switch (state) {
-    LimitState.crossed => PremierColors.of(context).warning,
-    LimitState.near => PremierColors.of(context).info,
-    _ => null,
-  },
+/// Why nothing was compared, said once: the figure that is missing gives its own reason.
+Iterable<String> _whyNot(Strings strings, RegistrationLimit limit) {
+  final missing = limit.atLeast ? const <String>{} : whyMissing(strings, [limit.figure]);
+
+  return missing.isNotEmpty
+      ? missing
+      : [if (limit.state == LimitState.unknown) ?limit.reason(strings.isArabic)];
+}
+
+String? _shareSaid(Strings strings, RegistrationLimit limit) => switch (limit.share) {
+  null => null,
+  final share => strings(
+    limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed',
+    {
+      'share':
+          '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
+    },
+  ),
+};
+
+String _roomName(Strings strings, RegistrationLimit limit) => strings(
+  'legal.threshold.${limit.over ? 'passedBy' : 'headroom'}${limit.atLeast ? 'AtLeast' : ''}',
 );
 
-/// The limit this business is nearest to, and how near.
+/// The limit this business is nearest to: what it has done, and how far that is on the way to the limit.
 class _Nearest extends StatelessWidget {
-  const _Nearest({
-    required this.limit,
-    required this.notes,
-    required this.forecastFailed,
-    required this.link,
-  });
+  const _Nearest({required this.limit, required this.grip, required this.outlook});
 
   final RegistrationLimit limit;
+  final Cuts? grip;
 
-  /// What the server says about a limit that was reached, and about one that is near.
-  final Map<String, dynamic> notes;
-  final bool forecastFailed;
-  final _Link link;
+  /// When it is projected to be reached, or why nothing is said of that.
+  final String? outlook;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
-
-    final share = limit.share;
-    final outlook = forecastFailed
-        ? strings('legal.threshold.outlookFailed')
-        : _outlook(strings, limit);
     final window = Formats(strings.locale.languageCode).range(limit.windowFrom, limit.windowTo);
-    // The server words one refusal for the figure and for the limit; the figure has said it already.
-    final saidByFigure = !limit.atLeast && figureNotes([('', limit.figure)], strings).isNotEmpty;
-    final said = switch (limit.state) {
-      LimitState.crossed => notes['crossing_note'] as String?,
-      LimitState.near => notes['near_note'] as String?,
-      _ => saidByFigure ? null : limit.reason(strings.isArabic),
-    };
+    final share = _shareSaid(strings, limit);
 
-    Widget line(String label, Widget value) => FigureRow(
-      start: Text(label, style: theme.textTheme.bodyMedium),
-      end: value,
-    );
-
-    return LeadFigure(
-      label: _measured(strings, limit),
-      metric: limit.figure,
-      kind: _kindOf(limit),
-      answer: [
-        if (share != null)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              ProgressBar(percent: share, tone: limit.over ? colors.warning : null),
-              ProseText(
-                strings(
-                  limit.atLeast ? 'legal.threshold.shareAtLeast' : 'legal.threshold.shareUsed',
-                  {
-                    'share':
-                        '${Formats(strings.locale.languageCode).decimal(Decimal.tryParse(share.toStringAsFixed(1)), places: 1)}%',
-                  },
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
-              ),
-            ],
-          ),
-        if (limit.atLeast) ProseText(_apart(strings, limit), style: small),
-        if (outlook != null)
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ProseText(outlook, style: small),
-              if (limit.outlook.month != null || limit.outlook.monthsExamined != null)
-                StatusChip(strings('metric.estimate')),
-            ],
-          ),
-      ],
-      scope: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 6,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
+    return Tile(
+      title: isolated(limit.title(strings.isArabic) ?? ''),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            Text(isolated(limit.title(strings.isArabic) ?? ''), style: theme.textTheme.titleMedium),
-            _stateChip(context, limit.state),
+            if (_whose(strings, limit) case final whose?) SmallWords([whose]),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Text(_measured(strings, limit), style: context.type.bodyMedium),
+                if (limit.state == LimitState.unknown && !limit.atLeast)
+                  LeadWord(strings('legal.threshold.state.unknown'))
+                else
+                  Figure(limit.figure, kind: _kindOf(limit), size: FigureSize.lead),
+                if (share != null) ProseText(share, style: context.type.titleMedium),
+              ],
+            ),
+            WayToLimit(
+              limit,
+              high: 52,
+              sign: Wrap(
+                spacing: Space.one,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.end,
+                children: [
+                  Text(strings('legal.threshold.limit'), style: context.type.bodySmall),
+                  Figure(limit.limit),
+                ],
+              ),
+            ),
+            if (limit.room case final room?)
+              EntryRow(name: _roomName(strings, limit), figure: Figure(room)),
+            SmallWords([
+              if (limit.atLeast) _apart(strings, limit),
+              ..._whyNot(strings, limit),
+              _converted(strings, limit),
+              if (window != null) '${strings('legal.threshold.windowLabel')}: $window',
+            ]),
+            if (outlook case final said?)
+              Wrap(
+                spacing: Space.two,
+                runSpacing: Space.one,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ProseText(said, style: context.type.bodyMedium),
+                  if (limit.outlook.month != null || limit.outlook.monthsExamined != null)
+                    NewsMark(strings('metric.estimate')),
+                ],
+              ),
+            if (grip != null) AboveGrip(grip),
           ],
         ),
-        if (_whose(strings, limit) case final whose?) ProseText(whose, style: small),
-        const SizedBox(height: 2),
-        line(strings('legal.threshold.limit'), MetricText(limit.limit, strong: true)),
-        if (limit.room case final room?)
-          line(
-            strings(
-              'legal.threshold.${limit.over ? 'passedBy' : 'headroom'}${limit.atLeast ? 'AtLeast' : ''}',
-            ),
-            MetricText(room, strong: true),
-          ),
-        if (window != null)
-          line(
-            strings('legal.threshold.windowLabel'),
-            Text(window, style: theme.textTheme.bodyMedium?.copyWith(color: colors.text)),
-          ),
-        for (final day in limit.days(strings.isArabic)) ...[
-          line(strings('legal.threshold.${day.key}'), switch (day.metric) {
-            final metric? => MetricText(metric, strong: true),
-            _ => ProseText(
-              _dayIn(strings, day),
-              style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
-            ),
-          }),
-          // Why it may have been an earlier day, or what else is known of it.
-          if (day.on != null && day.why != null) ProseText(day.why!, style: small),
-        ],
-        if (link(limit.dutyLink) case final open?)
-          LinkText(strings('legal.threshold.openDuty'), onTap: open),
-        if (limit.packVersion != null)
-          Text(
-            strings('legal.tax.fromPack', {'version': isolated(limit.packVersion!)}),
-            style: small,
-          ),
-        if (_converted(strings, limit) case final at?) ProseText(at, style: small),
-        if (said != null) ProseText(said, style: small),
-      ],
+      ),
     );
   }
 }
 
-class _OtherLimit extends StatelessWidget {
-  const _OtherLimit(this.limit, {required this.link});
+/// How it stands and the days that hang on it, with the way to the duty. On the signal where somebody has to look and
+/// this reader is the one who registers.
+class _Stands extends StatelessWidget {
+  const _Stands({
+    required this.limit,
+    required this.grip,
+    required this.notes,
+    required this.mayRegister,
+    required this.openDuty,
+    required this.registrations,
+  });
 
   final RegistrationLimit limit;
-  final _Link link;
+  final Cuts? grip;
+
+  /// What the server says about a limit that was reached, and about one that is near.
+  final Map<String, dynamic> notes;
+  final bool mayRegister;
+  final VoidCallback? openDuty;
+  final Widget? registrations;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
+    final days = limit.days(strings.isArabic);
+    final isRegistered = days.any((day) => day.key == 'registeredSince');
+    final isUrgent =
+        days.any((day) => day.key == 'lastDay' && day.on != null) ||
+        !isRegistered && const {LimitState.crossed, LimitState.near}.contains(limit.state);
+    // The day that counts now is the last of them, and stands large.
+    final counts = switch (days.lastOrNull) {
+      final day? when day.key == 'lastDay' || day.key == 'registeredSince' => day,
+      _ => null,
+    };
+    final before = [
+      for (final day in days)
+        if (day != counts) day,
+    ];
+    final isKnown = limit.state != LimitState.unknown;
+    final isSignal = isUrgent && mayRegister;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          FigureRow(
-            start: Text(
-              isolated(limit.title(strings.isArabic) ?? ''),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.text,
-                fontWeight: FontWeight.w500,
+    return Tile(
+      rank: isSignal ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                strings(
+                  isKnown || counts == null
+                      ? 'legal.threshold.state.${limit.state.name}'
+                      : 'legal.threshold.${counts.key}',
+                ),
               ),
             ),
-            end: _stateChip(context, limit.state),
-          ),
-          if (_whose(strings, limit) case final whose?) ProseText(whose, style: small),
-          ProseText(_measured(strings, limit), style: small),
-          FigureRow(
-            start: Text(strings('legal.threshold.figure'), style: theme.textTheme.bodyMedium),
-            end: MetricText(limit.figure, strong: true, kind: _kindOf(limit)),
-          ),
-          if (limit.atLeast) ProseText(_apart(strings, limit), style: small),
-          FigureRow(
-            start: Text(strings('legal.threshold.limit'), style: theme.textTheme.bodyMedium),
-            end: MetricText(limit.limit),
-          ),
-          for (final day in limit.days(strings.isArabic))
-            if (day.on != null)
-              FigureRow(
-                start: Text(
-                  strings('legal.threshold.${day.key}'),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                end: Text(
-                  _dayIn(strings, day),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
-                ),
+            if (before.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final day in before) ..._rowsOf(context, strings, day)],
               ),
-          if (link(limit.dutyLink) case final open?)
-            LinkText(strings('legal.threshold.openDuty'), onTap: open),
-          for (final said in [
-            limit.reason(strings.isArabic),
+            if (counts != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  if (isKnown)
+                    Text(strings('legal.threshold.${counts.key}'), style: context.type.bodyMedium),
+                  ProseText(
+                    _dayIn(strings, counts),
+                    style: counts.on == null
+                        ? context.type.bodyLarge
+                        : FigureSize.head.words(context),
+                  ),
+                  if (counts.on != null) SmallWords([counts.why]),
+                ],
+              ),
+            SmallWords([
+              switch (limit.state) {
+                LimitState.crossed => notes['crossing_note'] as String?,
+                LimitState.near => notes['near_note'] as String?,
+                _ => null,
+              },
+            ]),
+            if (openDuty case final open?)
+              Act(
+                strings('legal.threshold.openDuty'),
+                kind: isSignal ? ActKind.main : ActKind.usual,
+                onPressed: open,
+              ),
+            ?registrations,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A day of a limit as a row, with why it may have been another beneath it.
+List<Widget> _rowsOf(BuildContext context, Strings strings, LimitDay day) => [
+  EntryRow(
+    name: strings('legal.threshold.${day.key}'),
+    figure: day.metric == null ? null : Figure(day.metric!),
+    figureText: day.metric == null && day.on != null ? _dayIn(strings, day) : null,
+    beneath: day.metric != null
+        ? null
+        : SmallWords([day.on == null ? _dayIn(strings, day) : day.why]),
+  ),
+];
+
+/// Another limit: its figure on the same way, small. What hangs on it opens beneath, and stands open where it was passed.
+class _OtherLimit extends StatelessWidget {
+  const _OtherLimit(this.limit, {required this.link, required this.saidAbove});
+
+  final RegistrationLimit limit;
+  final _Link link;
+
+  /// Why the limit that leads was not compared, which is not said twice.
+  final String? saidAbove;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final days = limit.days(strings.isArabic);
+    final reason = limit.reason(strings.isArabic);
+    final isKnown = limit.state != LimitState.unknown;
+
+    return FoldRow(
+      name: isolated(limit.title(strings.isArabic) ?? ''),
+      about: _whose(strings, limit),
+      isOpen: limit.state == LimitState.crossed,
+      state: limit.state == LimitState.under
+          ? null
+          : NewsMark(
+              strings('legal.threshold.state.${limit.state.name}'),
+              news: isKnown ? News.watch : News.calm,
+            ),
+      figure: limit.figure.isAvailable ? Figure(limit.figure, kind: _kindOf(limit)) : null,
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          WayToLimit(limit),
+          // Its share, and beside it what the server concluded, which the share alone does not say.
+          Wrap(
+            spacing: Space.three,
+            children: [
+              if (_shareSaid(strings, limit) case final share?)
+                ProseText(share, style: context.type.bodySmall),
+              if (limit.state == LimitState.under)
+                Text(strings('legal.threshold.state.under'), style: context.type.bodySmall),
+            ],
+          ),
+          if (!isKnown && reason != saidAbove) SmallWords([reason]),
+        ],
+      ),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          EntryRow(name: strings('legal.threshold.limit'), figure: Figure(limit.limit)),
+          for (final day in days)
+            if (day.on != null) ..._rowsOf(context, strings, day),
+          SmallWords([
+            _measured(strings, limit),
+            if (limit.atLeast) _apart(strings, limit),
+            if (isKnown || reason == saidAbove) reason,
             _converted(strings, limit),
             _outlook(strings, limit),
-          ])
-            if (said != null) ProseText(said, style: small),
+          ]),
+          if (link(limit.dutyLink) case final open?)
+            LeadsOn(strings('legal.threshold.openDuty'), open),
         ],
       ),
     );

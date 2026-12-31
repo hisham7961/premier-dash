@@ -130,6 +130,35 @@ void main() {
     expect(page.says('Reem Example on'), isFalse, reason: 'who gave it is for the business');
   });
 
+  testWidgets('a report handed over as a file is taken from its row, where a copy may be', (
+    tester,
+  ) async {
+    Json report(int id, {required bool copies}) => {
+      ...given(),
+      'id': id,
+      'kind': 'report',
+      'kind_label': named('A report', 'تقرير'),
+      'subject_id': 40 + id,
+      'copies': copies,
+      'to': null,
+    };
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [report(1, copies: true), report(2, copies: false)],
+          },
+        ),
+        '$_portal/reports/41/file': const <String, dynamic>{},
+      },
+    );
+
+    expect(page.times(en('legal.portal.papers.take')), 1);
+    await page.tap(en('legal.portal.papers.take'));
+    expect(page.asked.map((one) => one.path), contains('$_portal/reports/41/file'));
+  });
+
   testWidgets('a page about the whole entity is offered where it was given by its name', (
     tester,
   ) async {
@@ -484,12 +513,19 @@ void main() {
         'First Trading Company W.L.L.',
         en('legal.portal.reports.take'),
         en('legal.portal.reports.takeNote'),
-        en('legal.compliance.report.take', {'format': 'CSV'}),
-        en('legal.compliance.report.take', {'format': 'PDF'}),
+        'CSV',
+        'PDF',
         'Office lease',
       ]),
       isTrue,
     );
+    // The piece says what they are, and whoever hears a button alone is told the whole of it.
+    for (final format in ['CSV', 'PDF']) {
+      expect(
+        find.bySemanticsLabel(en('legal.compliance.report.take', {'format': format})),
+        findsOneWidget,
+      );
+    }
     // What most of the lines share stands under them, and only the one that differs says its own.
     expect(page.reads(['Hosting agreement', 'Expires on 1 Mar']), isTrue);
     expect(page.lines.where((one) => one.contains('licences and permits')), hasLength(1));
@@ -502,6 +538,7 @@ void main() {
     page = await open(takes: false);
     expect(page.lines, isNot(contains(en('legal.portal.reports.take'))));
     expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+    expect(page.lines, isNot(contains('CSV')));
     expect(
       page.reads([
         'First Trading Company W.L.L.',
@@ -942,6 +979,9 @@ void main() {
           'data': [
             for (final (at, action) in const [
               'advisor.request_opened',
+              'advisor.assigned',
+              'advisor.assignment_ended',
+              'legal.document.words_read',
               'legal.task.opened',
               'legal.document.recorded',
               'legal.document.downloaded',
@@ -957,7 +997,7 @@ void main() {
                 'why': null,
               },
           ],
-          'meta': {'total': 5, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+          'meta': {'total': 8, 'per_page': 50, 'current_page': 1, 'last_page': 1},
         },
       },
     );
@@ -994,6 +1034,12 @@ void main() {
 
       expect(page.says(en('legal.timeline.cut', {'shown': '14', 'total': '46'})), isTrue);
       expect(page.lines, contains('12'), reason: 'more dots than there is room for are counted');
+      expect(
+        page.times(en('admin.audit.actions.legal.document.downloaded')),
+        2,
+        reason: 'what was done again and again on one day stands once, with how often',
+      );
+      expect(page.says('12 times'), isTrue);
     },
   );
 

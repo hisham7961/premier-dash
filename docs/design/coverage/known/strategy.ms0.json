@@ -1836,11 +1836,6 @@
     },
     {
       "page": "^strategy/board/DecisionScreen$",
-      "what": "^(إبقاء الأمور كما هي خيار قائم دائماً|Leaving things as they are is always one of them)\\.$",
-      "why": "Leaving things as they are stands in every list of options as a row of its own with an outline for its light, so the sentence that announced it went."
-    },
-    {
-      "page": "^strategy/board/DecisionScreen$",
       "what": "^(المال|احتماله وأثره|How likely, how grave|لم يُذكر أي هدف|None was named|The rent goes up \\((الاحتمال|likely): .*)$|^\\d \"How likely how grave\"",
       "why": "An option opens to its account: the money as its cases in figures, what can go wrong with how likely and how grave it is beside its name, and what nobody named in one line at the end; option A counter inside a pharmacy was opened."
     },
@@ -2370,6 +2365,291 @@
       "page": "^strategy/office/OfficeScreen$",
       "what": "في الموجز نقاط أخرى|في الموجز نقطة أخرى",
       "why": "How many points more the brief has stands under Show all of the question that is chosen, one question at a time; the walk opened the first alone."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "without \"(سجلات ا\"|[^\"]*(كما ورد|الأهداف والحدود|آخر من المركز|As it says|Goals and limits|part of the center))",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "A fact stands under the name of its part, Goals and limits or Another part of the center, which every row said once more before; the row itself keeps what is said, its day and where it was read. That it was told in words needs no word of its own beside the words."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^(كما ورد|As it says)$",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "As it says stood where a fact has no figure. A fact told in words is its own name now and nothing stands in the place of a figure; one that nobody knows still says so."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"?(عرض الكل \\(80\\)|عرض أقل|Show all \\(80\\)|Show less)\"?( |$)",
+      "after": "^(الحقائق|Facts)( |$)",
+      "why": "The eighty facts lie in the folds of their parts with the number of each, and Show all stands inside a part that is long: Another part of the center, 67. Closing the fold is what Show less did."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"[^\"]*\" is \"(جزء آخر من المركز|Another part of the center) 67\" now",
+      "after": "^(الحقائق|Facts)$",
+      "why": "The new competitors, the change of the profile and the opportunity that was turned down are among the 67 facts of Another part of the center, found under Show all of that fold, whose name carries their number."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(ما هو غير معروف|What is not known)[^\"]*\" is \"[^\"]* 5\" now",
+      "after": "^(النقاط المفتوحة|Open points)$",
+      "why": "The five things that are not known stand in a fold that carries their number, and the first of them stands on the lime with the act that gives it to somebody; the sentences opened with the list before."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(ما رصده المركز أو أقسامه، والأيام التي يتعلق بها\\.|What the center or its parts observed)",
+      "after": "^(على ماذا تقوم|What it rests on)$",
+      "why": "What signs are is said in the fold that holds them, above the first. This opportunity has none, and its row says that: no sign, a person wrote it down."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(المقيس|Measured)$",
+      "after": "^(العمل والنتيجة|Work and outcome)$",
+      "why": "Measured stood over a column in which every day said Not yet. The word stands under the figure of a day that was measured; a day still to come says Not yet in that place."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^(الأسباب والقرارات كما كُتبت في يومها\\.|Reasons and decisions as they were written on the day\\.)$",
+      "after": "^(العمل والنتيجة|Work and outcome)$",
+      "why": "What the reviews hold is said above the first of them. Here nobody has looked back yet, and that sentence stands in its place in the fold What was agreed and what came of it."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"(عرض الكل \\(22\\)|عرض أقل|Show all \\(22\\)|Show less)\" ",
+      "after": "^(على ماذا تقوم|What it rests on)( |$)",
+      "why": "The 22 things the law wants first are a fold of their own under the law of the country, with their number on it and Show all inside; closing the fold is what Show less did."
+    },
+    {
+      "page": "^OpportunityScreen$",
+      "what": "^\"(دراسات الجدوى|Feasibility papers) [^\"]*Oman with one partner[^\"]*\" is \"Oman with one partner",
+      "after": "^(دراسات الجدوى|Feasibility papers)$",
+      "why": "The paper is a row of its own under the name of the part: its name first, then its version, whether what was asked for is reached, and the money it needs. That each version stays as it was written is said once under the name of the part."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^2026-11-17 \"(تم|Done)\" stands under another name: \"Owner\"",
+      "after": "^(عرض المزيد|Load more)$",
+      "why": "The day of a piece of work stands beside who asked for it, and that it was done is the hue of its mark and the word of the state over it, no longer a word before the day."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^POST /strategy/companies/1/board-sessions/4/words\\?companies\\[\\]=1 sends .*\"voice\":\"finance\"\\} and sent .*\"voice\":\"strategy\"",
+      "why": "Each of the eight voices has Put it into words inside its fold and sends its own name. The voices that speak for an option stand first now, so the first one that is opened is finance and no longer strategy."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^(إجراءات|Actions)$",
+      "after": "^(إجراءات|Actions)$",
+      "why": "Actions was a sheet of two: Write an opportunity stands on the page now, under the piece that waits, and Search now inside the row that says when the center last looked for opportunities."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^(لا يوجد ما يطابق المحدد أعلاه\\.|Nothing matches what is chosen above\\.)$",
+      "after": "^(الأسئلة التي طُرحت|Questions that were asked)",
+      "why": "The walk went on to the page of the decisions from here and narrowed its list to nothing; that sentence stands there still under a list that is narrowed to nothing."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"[^\"]*(المعروف مما يُحتسب 35% فقط|Only 35% of what counts is known)",
+      "after": "^folded$",
+      "why": "The few of each stage that were shown first are rows of the one list now, twenty-five at a time as the reader goes down. That too little is known for a place is said once under the rows, for it holds for nearly all of them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"[^\"]*(مكتشفة|Discovered|KWD، بنقص 16)[^\"]*\" is |without \"(مكتشفة|Discovered)",
+      "after": "^(عرض الكل \\(⁨92⁩\\)|Show all \\(⁨92⁩\\))$",
+      "why": "Most opportunities were only just discovered and have no score yet: the stage carries that word with its number 92 in the piece that leads, the list says once why they have no place, and a row says only what differs from that."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(الترتيب|Order)( [^\"]*)?\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)$",
+      "why": "By priority, by the day that is due or by the newest: the order is the last pick over the list of all opportunities, beside the stage, the search and the kind, and offers the same three."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(ما نتج عنها|What came of it) [^\"]*Fewer shops[^\"]*\" is |^\"(ما نتج عنها|What came of it) [^\"]*\" is \"(التوسع|Expand)",
+      "after": "^(ما تعلمناه|What we learned)$",
+      "why": "What an opportunity taught stands in the fold What we learned: how it came out, the reason, the decision and the lesson, each on a line of its own, with the way to the opportunity over them."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /strategy/companies/1/opportunities/board\\?companies\\[\\]=1&words=",
+      "why": "The stages lead the page and are counted over all opportunities, so they are asked for once. Words that are typed narrow the list under them, which is asked with the same words."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^GET /strategy/companies/1/opportunities\\?companies\\[\\]=1&page=2&stage=open",
+      "why": "The next twenty-five are fetched as the reader nears the end of the list, by the same address; the button for it stands only where they did not come."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "without \"(الدور على|Its turn is)[^\"]*\"",
+      "after": "^(طلبات الاعتماد|Approvals)$",
+      "why": "Whose turn it is stands beside the state of the request, Waiting, you, and needs no words before the name."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "without \"(منخفض|Low)\"",
+      "after": "^(الأسئلة|Questions)$",
+      "why": "How grave a question is stands in its row where it is more than low. Low is the usual one and has no word; the piece What waits still counts how many are low and narrows the list to them."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "now, without \"(يت|م)\"$",
+      "after": "^(الأسئلة|Questions)$",
+      "why": "The name of the question stands whole in its row; both tellings of the walk are cut after the same number of letters, and the state now follows it in another order."
+    },
+    {
+      "page": "^strategy/board/DecisionsScreen$",
+      "what": "^\"(غرفة العمليات الاستراتيجية|War room)\"$",
+      "why": "The war room is one of the pages of this group and stood in the row of each of its three parts; it is in the sheet of all pages behind the name of the group, once."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^\"(ثم|ثم بعده|Then|After that) (القرارات|Decisions)\" is ",
+      "after": "^(ثم|ثم بعده|Then|After that)$",
+      "why": "What a brief begins with is chosen from the same list in the sheet of its days and hour; Decisions is one of the list still, and the walk took another one of it this time."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs/74/report\\?.*\"csv\"\\} and sent .*\"pdf\"",
+      "why": "The brief is written out in each of its formats from the sheet of its acts; the walk pressed PDF first before and presses CSV first now, and both are rows of that sheet."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs/74/tasks\\?",
+      "why": "Giving a point of the brief to somebody sends the same words, person and day as before; the walk fills in the person and the day of that sheet now, which it left open before."
+    },
+    {
+      "page": "^BriefingScreen$",
+      "what": "^(16:51|2026-12-31|2026-12-30) \"(كُتب في|Written|عن|About)",
+      "why": "When the brief was written, by schedule and in which version, and the day it is about stand once, in the fold What the brief rests on and in the piece that leads; the old page said them over each of its parts."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(إدخال التاريخ|Enter Date)$|^\"(التبديل إلى التقويم|Switch to calendar|إدخال التاريخ|Enter Date)\" ",
+      "after": "^(كما في يوم|As of)$",
+      "why": "The day of a brief is chosen in the calendar of the kit, where a press on the day and Take this day do it; the box in which the day was typed was a second face of the picker of the system."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^POST /strategy/companies/1/office/briefs\\?.*\"weekly\"\\} and sent .*\"daily\"",
+      "why": "The kinds of a brief are rows and the press on one has it written, as of the day chosen above them or today; the walk pressed weekly first, and daily with a day is sent from the same sheet."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^(2026-11-30 \"(الموجز الشهري|The monthly brief)|2026-12-11 \"(يُتوقع نفاد النقد|Cash))",
+      "why": "Each brief is one row of the list with its kind, its days and its state; the row names its last day once where the old one said it in its title and again under it."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^\"(التعريف بالشركة|Onboarding)\" is \"(أعمالنا وعلاماتنا|Our business and brands)",
+      "why": "The button of the pages says the group together with the page the reader is in, and opens the sheet in which every page of the group stands."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(لم يتحرك شيء في الخطط في هذه الأيام\\.|Nothing moved in the plans in these days\\.)$",
+      "why": "It is the answer to the question Where do the plans stand, and is said as soon as the sign of the target is pressed on the black piece of that meeting; the walk opened the first question of an earlier meeting alone."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(أحد تقاريري المكتملة|One of my finished reports)( [^\"]*)?\" \\(button\\)$",
+      "after": "^(أرفق تقريراً|Attach a report)",
+      "why": "The finished reports stand in the sheet as rows at once and one press attaches one, where a field had to be opened, a report chosen and the same words pressed again; the words of the field stand under the name of the sheet."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(أرفق تقريراً|Attach a report)\"$",
+      "why": "The sheet has no second button of this name: the press on a report attaches it. The button that opens the sheet stands with the reports of the meeting as before."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^(20\\.8%|2026-12-2[89]) \"(الإيراد منخفض|متأخر Pharmacies there that ordered|Pearl Bay Trading Co لم يطلب منذ يوماً|انتهى في)\"$",
+      "why": "The point was printed under each of the questions it answers, all six one below the other; one question is open at a time now, so it is in sight once with its figure and its day. When a meeting ended stands in its row among the earlier ones."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"(تابع: (تأخر 100\\.0% من عمليات التسليم|الإيراد منخفض 20\\.8%)|الإيراد منخفض 20\\.8% مرتفع 29 ديسمبر 2026)\"$",
+      "why": "The same point under a second question, with its own Follow up: it stands there still when the sign of that question is pressed, and is counted once for the question that is open."
+    },
+    {
+      "page": "^strategy/office/OfficeScreen$",
+      "what": "^\"لماذا تغيّر الأداء؟ المالية هذا ما أظهرته الدفاتر[^\"]*\" is \"",
+      "why": "The question, who answers it and what the answer comes to are the heading of the black piece; the row under it is read by its point, how grave it is and its day alone."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\"(الصفحات العامة والقوائم المجانية|Public pages and free lists) (مجاني|Free) [^\"]*\" \\(link\\)$",
+      "why": "The panel of every source together, taken for one press: each source is a row of its own under Sources now, with its state and when it was last used, and opens on its calls, its failures and its cost."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^\"(النسخ والمحاولات وحالات الفشل هذا الشهر حالات فشل: 0|Copies, tries and failures this month Failures: 0)\" is ",
+      "why": "That nothing failed is the usual state and is said inside the fold among its figures; as soon as something failed the number stands under the name of the fold without opening it."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^0 \"(من|of)\"$",
+      "why": "What was taken of each kind stands at the end of its row, and what was taken today opens under it with the rest; a nought said in both the panel and its fold is said in one of them."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^2026-12-3[01] \"(آخر قراءة|Last read)\"$",
+      "why": "The state of each source and when it was last read stand in one line under its name, in What the brief rests on; before, the day stood in a line of its own under a word for the state."
+    },
+    {
+      "page": "^BriefScreen$",
+      "what": "^POST /analytics/query$",
+      "why": "Asked by the pages of the money and the customers that a point leads to, which draw more than they did; the brief itself asks what it asked."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^\"(السابق|التالي|The one before|The next one)\"( \\(button\\)$| is \")",
+      "why": "The options lay behind each other and were leafed through; all of them stand under each other on one scale now, and each opens where it stands. The words that are left are those of the calendar."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^2 \"(من|of)\"( stands under another name|$)",
+      "why": "Which of the options one was looking at, second of two: the options stand under each other now, so there is no place to count."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^(مرفوضة|Refused|Turned down)$",
+      "after": "^(النسخ|Versions)",
+      "why": "The state of a version begins the line under its number, before the day it was sent and who answered."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^\"(الجلسات |Meetings |ما خلص إليه المجلس |What the board concluded )[^\"]*\" is \"(فتح الجلسة كاملة|الجلسات 1|Open the whole meeting|Meetings 1)\" now$",
+      "why": "What the board concluded is the blue piece under the lead, and its round corner opens the meeting; the meetings are a fold with their number, each a row that leads to its own page."
+    },
+    {
+      "page": "^strategy/board/DecisionScreen$",
+      "what": "^the link to /SessionScreen was called \"(الجلسات|Meetings) ",
+      "why": "The link opens the same meeting and is called by what it does; the panel of all the meetings was read as one link before."
+    },
+    {
+      "page": "^(BriefScreen|strategy/office/OfficeScreen)$",
+      "what": "^\"(ما الخطوة؟|What should come of it\\?)( (مهمة|سؤال يحتاج إلى قرار)| [^\"]*)?\"( \\(button\\)$| is \")",
+      "after": "تابع|Follow up",
+      "why": "Whether it becomes a task or a question to decide stands as two parts of one switch in the sheet, both in sight, where a field had to be opened for them; the same questions follow either of them."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^\"(الإعدادات والصلاحيات|Settings and permissions)\" is \"(الذكاء الاصطناعي والإدارة الإعدادات والصلاحيات|AI and administration Settings and permissions)\" now$",
+      "why": "The button at the head is called by the group and the page now, and opens the sheet of all pages, where the settings are the chosen one."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^\\S+ \"(حُسب في عن|Worked out over)\" stands under another name: ",
+      "why": "When it was worked out and over which days stand in one line at the foot of the black piece, without the year that everybody knows; the tour takes the same days down by the nearest words of a row."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^\"(المنافسون|Rivals|Competitors) [^\"]*\"( to /(\\S*/)?RivalsScreen| is \"(المنافسون|Rivals|Competitors)\" now)",
+      "why": "The row leads to the competitors as before and is called by its name; that no page of theirs was read in these days, and when the last one was, stands under it. Opened by hand over seven days, under Not known yet."
     }
   ]
 }

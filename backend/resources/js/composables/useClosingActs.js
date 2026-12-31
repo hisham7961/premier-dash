@@ -6,6 +6,7 @@
  */
 import { closing as api, legal } from '../api/endpoints.js';
 import { isDecidedOnThePeriod } from '../lib/closing.js';
+import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
 
 /** What each waiting decision is called when it is signed, and what signing it says. */
@@ -27,8 +28,11 @@ const TAKEN_BACK = {
 
 /** @param one a ref of the period as the page has it */
 export function useClosingActs(one) {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const word = (key) => t(`legal.closing.signing.${key}`);
+
+    /** Which period it is done to, under the name of the act: the page lies under the window. */
+    const its = () => inLocale(one.value, 'name', locale.value);
 
     const signature = () => [
         { key: 'qualification', type: 'text', label: word('standing'), hint: word('standingHint'), required: true, wide: true },
@@ -46,6 +50,7 @@ export function useClosingActs(one) {
 
         return {
             title: nameOf(waiting.stage),
+            about: its(),
             action: nameOf(waiting.stage),
             body: [word(firstOfTwo ? 'yearBody' : SIGNED_AS[waiting.stage][1]), effect(waiting.stage)].filter(Boolean).join(' '),
             fields: signature(),
@@ -60,6 +65,7 @@ export function useClosingActs(one) {
 
     const turnDown = (waiting) => ({
         title: downName(waiting.stage),
+        about: its(),
         action: downName(waiting.stage),
         body: word(staysApproved(waiting.stage) ? 'refuseReopeningBody' : 'sendBackBody'),
         fields: reason(word(staysApproved(waiting.stage) ? 'whyRefuse' : 'whyBack')),
@@ -69,8 +75,9 @@ export function useClosingActs(one) {
     });
 
     /** `about` is what the signature was put to. */
-    const takeBack = (id, about) => ({
+    const takeBack = (id, about, what = its()) => ({
         title: word('takeBack'),
+        about: what,
         action: word('takeBack'),
         body: t(TAKEN_BACK[about]),
         danger: true,
@@ -78,5 +85,5 @@ export function useClosingActs(one) {
         send: ({ reason: why }) => legal.takeBackApproval(id, why),
     });
 
-    return { nameOf, downName, sign, turnDown, takeBack, signature, reason };
+    return { nameOf, downName, its, sign, turnDown, takeBack, signature, reason };
 }

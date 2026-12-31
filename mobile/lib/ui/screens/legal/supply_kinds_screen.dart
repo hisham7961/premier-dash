@@ -8,16 +8,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show RowTile, StateChip;
+import 'area_pieces.dart' show LeadCount, LeadPress, PartLead, SmallWords, gripped;
 import 'dated_records.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -43,25 +41,36 @@ class SupplyKindsScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       entity: true,
+      hasSides: true,
       regions: (context, subject) {
         final api = CrossBorderRepository(auth.api, subject.entityId);
+        // The product that waits on the signal, whose row does not ask the same again.
+        Object? waiting;
 
         return [
-          AsyncSection<Json>(
-            load: () => api.classifications({'per_page': 1}),
-            panel: true,
-            rows: 1,
-            builder: (context, answer) => LeadFigure(
-              label: said('lead'),
-              metric: counted(mapOf(answer['meta'])['classified']),
-              kind: MetricKind.count,
-              scope: [ProseText(said('note'), style: Theme.of(context).textTheme.bodySmall)],
-            ),
-          ),
           FindList(
-            title: said('title'),
+            hasSides: true,
             hint: said('search'),
             ask: api.classifications,
+            lead: (context, rows, meta) {
+              final total = ((meta['total'] as num?)?.toInt() ?? 0);
+              final first = auth.may('legal.manage_obligations')
+                  ? rows.where((row) => mapOrNull(row['classification']) == null).firstOrNull
+                  : null;
+              waiting = first?['product_id'];
+
+              return total == 0
+                  ? const []
+                  : gripped(
+                      context,
+                      above: (grip) =>
+                          _Known(((meta['classified'] as num?)?.toInt() ?? 0), total, grip: grip),
+                      below: first == null
+                          ? null
+                          : (grip) =>
+                                _Next(first, grip: grip, auth: auth, entity: subject.entityId),
+                    );
+            },
             filters: (_) => [
               FormAsk.choice('only', said('show'), [
                 ('unclassified', said('unclassified'), null),
@@ -73,8 +82,14 @@ class SupplyKindsScreen extends StatelessWidget {
               ('only', _) => said('unclassified'),
               _ => null,
             },
+            title: said('title'),
             none: (_) => said('none'),
-            row: (row, _) => _Kind(row, auth: auth, entity: subject.entityId),
+            row: (row, _) => _Kind(
+              row,
+              auth: auth,
+              entity: subject.entityId,
+              isWaiting: row['product_id'] == waiting,
+            ),
           ),
         ];
       },
@@ -82,62 +97,182 @@ class SupplyKindsScreen extends StatelessWidget {
   }
 }
 
-class _Kind extends StatelessWidget {
-  const _Kind(this.product, {required this.auth, required this.entity});
+/// Its reference, and what the books call it.
+String _inBooks(Strings strings, Json product) {
+  final books = '${product['books_type'] ?? ''}';
+
+  return inTurn([
+    if (product['reference'] != null) isolated('${product['reference']}'),
+    if (books.isNotEmpty)
+      '${strings('legal.crossBorder.kinds.inBooks')}: ${strings.or('legal.crossBorder.kinds.books.$books', books)}',
+  ]);
+}
+
+/// How many of the products have a kind: a dot for each, whole where somebody said what it is and a ring where nobody
+/// has. Both parts narrow the rows.
+class _Known extends StatelessWidget {
+  const _Known(this.known, this.total, {required this.grip});
+
+  final int known;
+  final int total;
+  final Cuts? grip;
+
+  /// More dots than this cannot be told apart.
+  static const _most = 240;
+
+  static HueStep _sky(Spectrum hues) => hues.sky;
+  static HueStep _mute(Spectrum hues) => hues.mute;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.kinds.$key');
+    final rows = ListNarrowing.of(context);
+
+    Widget part(String only, int count, HueStep Function(Spectrum) hue) {
+      final isChosen = rows.narrowed['only'] == only;
+
+      return LeadPress(
+        said(only),
+        formatsOf(context).count(count),
+        hue: hue,
+        isChosen: isChosen,
+        onTap: () => rows.narrow({'only': isChosen ? '' : only}),
+      );
+    }
+
+    return PartLead(
+      title: said('lead'),
+      grip: grip,
+      answer: LeadCount(
+        known,
+        of: strings('legal.centre.ofAll', {'n': formatsOf(context).count(total)}),
+      ),
+      beneath: [
+        if (total <= _most)
+          CountDots(
+            [(said('classified'), known, _sky), (said('unclassified'), total - known, _mute)],
+            unsure: const {1},
+            says: said('lead'),
+          )
+        else
+          InHue(_sky, child: ShareDots(known / total * 100, says: said('lead'))),
+        Wrap(
+          spacing: Space.two,
+          runSpacing: Space.two,
+          children: [part('classified', known, _sky), part('unclassified', total - known, _mute)],
+        ),
+        SmallWords([said('note')]),
+      ],
+    );
+  }
+}
+
+/// The first product nobody has said the kind of, asked where it stands.
+class _Next extends StatelessWidget {
+  const _Next(this.product, {required this.grip, required this.auth, required this.entity});
 
   final Json product;
+  final Cuts? grip;
   final AuthController auth;
   final int entity;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.crossBorder.supply.notClassified'))),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                NameText(isolated('${product['name']}'), style: context.type.titleLarge),
+                SmallWords([_inBooks(strings, product)]),
+              ],
+            ),
+            Act(
+              strings('legal.crossBorder.supply.classify'),
+              kind: ActKind.main,
+              onPressed: () => _classify(context, SupplyActs(context, auth, entity), product),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _classify(BuildContext context, SupplyActs acts, Json product) async {
+  final done = await showSheet<Object>(context, acts.classify(product).sheet!());
+  if (done != null && context.mounted) await SectionedPage.refresh(context);
+}
+
+/// A product. One without a kind is asked at its end; one that has it opens on what that rests on, and stands open while
+/// nobody has confirmed it.
+class _Kind extends StatelessWidget {
+  const _Kind(this.product, {required this.auth, required this.entity, required this.isWaiting});
+
+  final Json product;
+  final AuthController auth;
+  final int entity;
+
+  /// It stands on the signal already.
+  final bool isWaiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final acts = SupplyActs(context, auth, entity);
     final mayWrite = auth.may('legal.manage_obligations');
+    final name = isolated('${product['name']}');
     final kind = mapOrNull(product['classification']);
-    final confirmed = kind?['is_confirmed'] == true;
-    final (:words, :signal) = provenanceOf(strings, kind ?? const {});
-    final books = '${product['books_type'] ?? ''}';
 
-    return RowTile(
-      title: isolated('${product['name']}'),
-      lines: [
-        inTurn([
-          if (product['reference'] != null) isolated('${product['reference']}'),
-          if (books.isNotEmpty)
-            '${strings('legal.crossBorder.kinds.inBooks')}: ${strings.or('legal.crossBorder.kinds.books.$books', books)}',
-        ]),
-        if (kind == null)
-          strings('legal.crossBorder.supply.notClassified')
-        else ...[
-          strings('legal.crossBorder.kinds.restsOnIt', {'basis': named(kind['basis'])}),
-          if (kind['legal_source_version_id'] == null) strings('legal.crossBorder.kinds.noText'),
-          periodOf(context, kind),
+    if (kind == null) {
+      return EntryRow(
+        name: name,
+        about: _inBooks(strings, product),
+        figure: !mayWrite || isWaiting
+            ? Text(strings('legal.crossBorder.supply.notClassified'), style: context.type.bodySmall)
+            : WordLink(
+                strings('legal.crossBorder.supply.classify'),
+                onPressed: () => _classify(context, acts, product),
+              ),
+      );
+    }
+
+    final confirmed = kind['is_confirmed'] == true;
+    final (:words, signal: _) = provenanceOf(strings, kind);
+
+    return FoldRow(
+      name: name,
+      about: _inBooks(strings, product),
+      figureText: strings('legal.crossBorder.moves.${kind['kind']}'),
+      state: confirmed ? null : NewsMark(words, news: News.watch),
+      isOpen: !confirmed,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          SmallWords([
+            strings('legal.crossBorder.kinds.restsOnIt', {'basis': named(kind['basis'])}),
+            if (kind['legal_source_version_id'] == null) strings('legal.crossBorder.kinds.noText'),
+            periodOf(context, kind),
+          ]),
+          if (mayWrite)
+            ActRow([
+              if (!confirmed) acts.confirmKind(kind, about: named(product['name'])),
+              acts.classify(product),
+            ], done: (_) => SectionedPage.refresh(context)),
         ],
-      ],
-      chips: [
-        if (kind != null) ...[
-          StateChip(strings('legal.crossBorder.moves.${kind['kind']}'), Signal.none),
-          if (!confirmed) StateChip(words, signal),
-        ],
-      ],
-      // Most have no kind yet, and a button under each would weigh more than what the rows say.
-      action: mayWrite && kind == null
-          ? (
-              strings('legal.crossBorder.supply.classify'),
-              () async {
-                final done = await showSheet<Object>(context, acts.classify(product).sheet!());
-                if (done != null && context.mounted) await SectionedPage.refresh(context);
-              },
-            )
-          : null,
-      children: [
-        if (mayWrite && kind != null)
-          ActRow([
-            if (!confirmed) acts.confirmKind(kind, about: named(product['name'])),
-            acts.classify(product),
-          ], done: (_) => SectionedPage.refresh(context)),
-      ],
+      ),
     );
   }
 }

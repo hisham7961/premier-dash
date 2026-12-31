@@ -637,7 +637,7 @@ class ResultPart extends StatelessWidget {
 }
 
 /// A table for a hand: each row by its first column with its first figure at the end and the others under it. A column
-/// nobody knows a row of is named once with its reason, and one that only repeats a currency is left to the amounts.
+/// nobody knows a row of, for one reason, is named once with it, and one that only repeats a currency is left to the amounts.
 class _TableRows extends StatelessWidget {
   const _TableRows(this.table, this.result, {this.tap});
 
@@ -653,7 +653,8 @@ class _TableRows extends StatelessWidget {
     bool isUntold(Json column) =>
         rows.length > 1 &&
         column['kind'] == 'figure' &&
-        rows.every((row) => row[column['key']] is Map && !isKnownIn(row[column['key']]));
+        rows.every((row) => row[column['key']] is Map && !isKnownIn(row[column['key']])) &&
+        {for (final row in rows) mapOf(row[column['key']])['unknown']}.length == 1;
     bool isCurrency(Json column) =>
         column['kind'] == 'text' &&
         rows.any((row) => row[column['key']] != null) &&

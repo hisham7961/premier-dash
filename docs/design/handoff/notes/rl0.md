@@ -122,3 +122,16 @@
 - The three reasons with `"what": "."` and the exceptions for `late` of `closing.period`, `jurisdiction` and `entity` had been settled before; `calendar` has no mark of the old clothes in seven windows.
 - The reasons of `documents`, `letter`, `sources`, `filing.form`, `pack` and `product-recall` were held against the open page, with the windows they speak of, and hold.
 - The merge 836ba871b: all it had set back stands again. Another hand had joined the same before this piece did (`65d61a85c`); each file of that merge was compared three ways, and nothing is missing in the joined head.
+
+**Judged once more (31 December, 20:20):** `jurisdiction`, `monitoring`, `governance`, `calendar`, `closing.period`, `agreement`, `related-party`, `pricing-file`, `rule`, `documents`, `document`, in both languages and grounds, as owner and as `reader`; the first five beside the release before in pictures. 53021637128, 53024841549 and 53017586611 are worked through: `still.mjs legal` names nothing, and what 53014469416 called gone on `closing.period` was read on the page, word for word. Mended:
+- `closing.period`: every window that asks, signs, sends back, opens again, undoes, removes or takes back names the month, the step, the paper or what is missing (`about`, `its()` of `useClosingActs`).
+- `documents`: where a view holds nothing its state says what was looked for; at a desk the head with that name is not there then.
+- `agreement`, `document`: the corner is lime only for whoever may act; what an agreement lacks is amber for a reader.
+- Every file of the app in `c49974341` was held against the joined head: no line it brought is missing. The import taken out of `talk_with.dart` is named nowhere in the file.
+- 53028611592 (`closing.period`, `monitoring`) began before these changes to the windows.
+
+**Judged once more (31 December, 20:50):** `inbox`, `inbox.everybody`, `approvals`, `cases`, `calendar`, `legalHistory`, `workspace`, `closing.period` and `documents`, beside the release before, in both languages and grounds. Mended:
+- `inbox`, `inbox.everybody`, `documents`: where what is chosen has a count of its own in the head, the head keeps the count of them all. "Waiting for you" said 5 while 62 waited, and "To check 14" stood twice beside itself. Other registers of the house do the same (`/customers?view=dormant`: Customers 36, Dormant 36): theirs is `rh0`'s.
+- `documents`: where no paper in view has an end, the column of ends is not there.
+- 53028611592 is read. `monitoring` is whole. On `closing.period` it names five lines of the window that asks to close without something (Arabic, desk): the press failed for the walk under Figures; the window was opened beside the release before and holds all five. No reason; the page is asked again.
+- The five reasons of 20:12 were held against the open pages (`agreement`, `related-party`, `pricing-file`, `rule` 101, `documents`) and hold. In the app the two of `RisksScreen` (the folds of its form) and `ApprovalsScreen` (what a request is about leads its sheet) were seen in the app and hold.
