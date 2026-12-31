@@ -1265,7 +1265,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:legal/FileChoice` | part | components/legal/FileChoice.vue, on 5 pages |  |
 | rs··j | `part:legal/FileField` | part | components/legal/FileField.vue, on 266 pages |  |
 | rs··j | `part:legal/FilterBar` | part | components/legal/FilterBar.vue, on 119 pages |  |
-| rs··j | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 144 pages |  |
+| rs··j | `part:legal/FoldedPart` | part | components/legal/FoldedPart.vue, on 145 pages |  |
 | rs··j | `part:legal/FormFields` | part | components/legal/FormFields.vue, on 266 pages |  |
 | rs··j | `part:legal/HiddenByOpening` | part | components/legal/HiddenByOpening.vue, on 29 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `part:legal/LegalBasis` | part | components/legal/LegalBasis.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |

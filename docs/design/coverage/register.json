@@ -2135,7 +2135,7 @@
 {"id":"part:legal/FileField","kind":"part","name":"FileField","file":"components/legal/FileField.vue","center":"shared","onPages":266},
 {"id":"part:legal/FilterBar","kind":"part","name":"FilterBar","file":"components/legal/FilterBar.vue","center":"shared","onPages":119},
 {"id":"part:legal/FindingRows","kind":"part","name":"FindingRows","file":"components/legal/FindingRows.vue","center":"legal","on":["legal.crossing-document","legal.crossing-class","legal.presence","legal.related-parties","legal.tax"]},
-{"id":"part:legal/FoldedPart","kind":"part","name":"FoldedPart","file":"components/legal/FoldedPart.vue","center":"shared","onPages":144},
+{"id":"part:legal/FoldedPart","kind":"part","name":"FoldedPart","file":"components/legal/FoldedPart.vue","center":"shared","onPages":145},
 {"id":"part:legal/FormFields","kind":"part","name":"FormFields","file":"components/legal/FormFields.vue","center":"shared","onPages":266},
 {"id":"part:legal/HiddenByOpening","kind":"part","name":"HiddenByOpening","file":"components/legal/HiddenByOpening.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":29},
 {"id":"part:legal/LeftOut","kind":"part","name":"LeftOut","file":"components/legal/LeftOut.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.controls.module","legal.technology.module","legal.controls","legal.technology"]},
