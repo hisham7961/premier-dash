@@ -1,0 +1,24 @@
+{
+  "phonepart:FootBar": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Draws what follows over the button, and gives a page that is there to be sent one lime button over the whole line; a record keeps its acts as they were"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SaysItsActs": {
+    "rethought": {
+      "by": "mw0",
+      "on": "2026-12-31",
+      "why": "Takes one line of what the first act brings about beside the acts of the record, so that a page that is there to be sent says it where the thumb is"
+    },
+    "seen": {
+      "by": "mw0",
+      "on": "2026-12-31"
+    }
+  }
+}
