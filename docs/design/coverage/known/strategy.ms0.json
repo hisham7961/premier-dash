@@ -910,6 +910,42 @@
       "page": "^RivalScreen$",
       "what": "^GET /strategy/companies/\\d+/rival-changes\\?\\S*per_page=3",
       "why": "The record asks for the last three changes of the competitor it is about; the other three are those of the page of all competitors."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(اعتراضات لم تُحسم|الإنفاق الإعلاني لكل عميل جديد|الطرود العائدة|الطرود المرسلة|الطرود المسلّمة|الطرود المفقودة|الطلبات المنسوبة لكل مئة نقرة|العائد الذي تذكره المنصات|المبيعات لكل وحدة إنفاق إعلاني|المحصّل من العملاء عبر مزوّدي الدفع|المسترد من الاعتراضات|المعاد إلى العملاء|تكلفة ألف ظهور|تكلفة الطرد|تكلفة الطلب المنسوب للمنصات|تكلفة النقرة|خسائر الاعتراضات|رسوم الاعتراضات|رسوم تحصيل المدفوعات|طرود ذُكر سعر توصيلها|طرود مسلّمة ذُكر عدد محاولاتها|طرود مسلّمة ذُكرت مدتها|طلبات تنسبها المنصات إلى نفسها|عدد المبالغ المعادة|عدد المدفوعات المستلمة|قيمة المدفوعات المعترض عليها|ما تتقاضاه شركات التوصيل|مبيعات تنسبها المنصات إلى نفسها|متوسط أيام التوصيل|مجموع أيام الطرود في الطريق|محاولات الدفع|محجوز على البطاقات ولم يُسحب|محصّل ذُكرت رسومه|محصّل لم يدخل في أي تحويل بعد|مدفوعات فشلت|مدفوعات مُعترض عليها|مسلّمة من المحاولة الأولى|نسبة الإعلان من مبيعات المتاجر|نسبة التسليم من المحاولة الأولى|نسبة الرسوم من المحصّل|نسبة الطرود العائدة|نسبة الطرود المسلّمة|نسبة المدفوعات الفاشلة|نقد حصّلته شركات التوصيل|نقد سلّمته شركات التوصيل|نقد ما زال لدى شركات التوصيل|نقد مستحق عند التسليم)\" \\(button\\)",
+      "after": "الرقم$",
+      "why": "The list of figures holds all 150 of before under the same names, with a search over it. It is drawn as far as it is scrolled, so the tour took these down as words of the list and not as its buttons; both tellings were laid beside each other and no name is missing."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^عوامل التصفية$|^\"(تطبيق|مسح)\" \\(button\\)",
+      "after": "^عوامل التصفية",
+      "why": "The state stands as a pick over the rows and is set at one press without Apply; the search beside it is emptied in its own sheet."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^اختيار التاريخ$",
+      "after": "حتى$",
+      "why": "A day is picked in the calendar of the app, headed by the question it answers, Until, in place of the window of the system."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(يتغير بنسبة|يبلغ مقداراً)\" \\(button\\)",
+      "after": "المطلوب أن$",
+      "why": "The field What it should do opens on its three answers, grow so many times, change by a share, reach an amount, seen when it was opened by hand; the tour took down nothing of that sheet."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(الإلغاء|حسنًا)\" \\(button\\)|^20[34]\\d \"(الإلغاء|حسنًا)\" stands under",
+      "after": "حتى",
+      "why": "The calendar has the words of the app, Pick this day and Cancel, in place of those of the system; the years are the same list."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(عدد المدفوعات المستلمة|نسبة الرسوم من المحصّل)\" is ",
+      "after": "الرقم$",
+      "why": "Both figures stand in the same list under the same names; the tour took them down as words of the list and held them against their neighbours."
     }
   ]
 }
