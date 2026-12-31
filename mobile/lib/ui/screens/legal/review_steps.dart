@@ -278,6 +278,8 @@ class _Figures extends StatelessWidget {
 
     // Said on every line only where the lines differ.
     final engines = {for (final one in figures) engineOf(strings, one['engine'])};
+    // Of one company all of them, it is said once over them.
+    final books = {for (final one in figures) mapOf(one['company'])['name']};
     final notes = figureNotes(
       [for (final one in figures) (nameOfOne(one), Metric.from(one['amount']))],
       strings,
@@ -289,8 +291,10 @@ class _Figures extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, one) in figures.indexed) ...[
-            if (index > 0) const Divider(),
+          if (books.length == 1)
+            if (books.first case final whose?)
+              SmallWords([countedOf(strings, said('book'), '$whose')]),
+          for (final one in figures)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 9),
               child: Column(
@@ -307,7 +311,7 @@ class _Figures extends StatelessWidget {
                   for (final line in [
                     saidOf(strings, one['about']),
                     if (engines.length > 1) engineOf(strings, one['engine']),
-                    if (mapOf(one['company'])['name'] case final whose?)
+                    if (mapOf(one['company'])['name'] case final whose? when books.length > 1)
                       countedOf(strings, said('book'), '$whose'),
                     saidOf(strings, one['basis']),
                   ].nonNulls)
@@ -315,7 +319,6 @@ class _Figures extends StatelessWidget {
                 ],
               ),
             ),
-          ],
           for (final note in notes) ...[
             const SizedBox(height: 6),
             if (!note.all)

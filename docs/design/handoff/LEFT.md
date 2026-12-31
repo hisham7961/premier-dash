@@ -6,6 +6,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Of every page
 
+- At 390 the bar of the law and of the contracts takes 0.042 to 0.048 of the 0.05 that may move on eight of nine pages measured (the last judge of `rl0`): its pills wrap when the names in them arrive. They keep one line, or the room of two, from the start; any small move of a page's own goes over the limit until then. `rh0`, together with the next line.
 - At 390 the name of a record that wraps pushes everything under the bar down when it arrives: 0.026 for two lines, 0.051 for three (`legal.rule`, `legal.entity`, just over the 0.05 allowed; from the last judge of `rl0`). The bar holds the room of two lines until the name is known, or the link that opens the page brings the name along. `rh0`, for the head of a record alone; measured with `standstill.mjs` before and after.
 - Named by the last judge of `dw2` (31 December, 14:29): a window that waits on the dark ground shows the bars of its loading shape hardly at all (`.skeleton` in `app.css`, seen on version 5 of a plan, `/workforce/projects/5`); a lighter step on a float would pass. `rh0`, with a look at three windows and three pages in the dark.
 - Proof 52975358576 names fifteen colours (`#5f626e`, `#961624` and others) and a gradient on `workforce.results.item`, spread over the bar and many shared parts at once: pictured while the ground was changing, as the judge reads it. See whether 52981838354 names them again; if it does, the walk waits for the ground to stand still before it looks at the colours.
@@ -79,7 +80,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The law (`rl0`)
 
-- All its pages have passed (31 December); eight want one look after what their shared parts became: `approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
+- All its pages have passed (31 December); the eight that wanted a look after their shared parts changed (`approvals calendar cases inbox inbox.everybody legalHistory reviews workspace`) had it at 18:00, and their pictures come with the proof. Every proof of the law up to 52999082696 is worked through: what it named has its reason or stands on the page.
 - `dl3`, `dl1`, `dl4`: every page stands and wants its last proof; what was asked for is in `notes/rl0.md` ("Handed over"). Read against the release before by hand on 31 December (every register, in English, all words of the page): what was missing is said in other words or joined, and nothing was lost.
 - `dl1`: first figure of the filing pages up to 940 px down in a hand. They are led by a day, a word or a drawing: where the proof says `late`, their line gets the exception.
 - `dl0`: Arabic words of the server on English pages (`legal_advisers.php`) are the server's and stay.

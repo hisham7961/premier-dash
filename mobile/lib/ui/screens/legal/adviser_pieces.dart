@@ -177,13 +177,10 @@ class TermsPanel extends StatelessWidget {
     );
 
     return Tile(
-      title: strings(
-        forTheAdviser
-            ? 'legal.portal.scope'
-            : isOver
-            ? 'legal.adviser.scopeWas'
-            : 'legal.adviser.scope',
-      ),
+      // To the adviser it is told in a fold that carries its name.
+      title: forTheAdviser
+          ? null
+          : strings(isOver ? 'legal.adviser.scopeWas' : 'legal.adviser.scope'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,

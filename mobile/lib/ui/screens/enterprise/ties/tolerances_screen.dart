@@ -195,23 +195,17 @@ class _MayPassState extends State<_MayPass> {
               onChoose: (at) => setState(() => _picked = '${kinds[at]['key']}'),
             ),
             const SizedBox(height: Space.two),
-            // Under each other at the beginning of the line: what grips in takes the end of it.
-            FractionallySizedBox(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: grip == null ? 1 : 0.5,
-              // As high as what grips in, or a name alone would let the gates run into its edge.
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    NameText(titleIn(strings, chosen), style: context.type.titleSmall),
-                    if (passes != null)
-                      MetricText(Metric.from(passes), style: context.type.titleMedium)
-                    else if (set.isNotEmpty)
-                      ProseText(t('smallestCoin'), style: context.type.bodySmall),
-                  ],
-                ),
+            AboveGrip(
+              grip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NameText(titleIn(strings, chosen), style: context.type.titleSmall),
+                  if (passes != null)
+                    MetricText(Metric.from(passes), style: context.type.titleMedium)
+                  else if (set.isNotEmpty)
+                    ProseText(t('smallestCoin'), style: context.type.bodySmall),
+                ],
               ),
             ),
           ],
