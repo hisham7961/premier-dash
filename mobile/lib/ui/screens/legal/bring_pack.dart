@@ -18,6 +18,8 @@ import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../theme/app_theme.dart';
+import '../../kit/mark.dart' show News;
+import '../../kit/said.dart' show Caution, StateLine;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'law_pieces.dart';
@@ -133,7 +135,13 @@ class _BringPackState extends State<BringPack> with Acts {
 
     return [
       if (pack['test_only'] == true)
-        Caution(strings('legal.law.invented'), strings('legal.law.inventedMeans')),
+        StateLine([
+          Caution(
+            title: strings('legal.law.invented'),
+            body: strings('legal.law.inventedMeans'),
+            news: News.calm,
+          ),
+        ], inFull: true),
       Fact(
         strings('legal.law.pack'),
         together(strings, [named(titleIn(strings, pack)), named(nameOf(strings, read['place']))]),
