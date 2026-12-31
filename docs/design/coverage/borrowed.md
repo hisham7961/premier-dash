@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 199 | 951 | 579 |
-| A flow in bands (`flow`) | 46 | 1457 | 929 |
+| Ruled paper (`paper`) | 199 | 951 | 582 |
+| A flow in bands (`flow`) | 46 | 1457 | 932 |
 | A heading that states the finding (`finding`) | 83 | 137 | 98 |
-| Any of the three | 328 | 1746 of 3713 | 1057 |
+| Any of the three | 328 | 1746 of 3713 | 1060 |
 
 ## Where mending reaches furthest
 
@@ -17,7 +17,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (389 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (389 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (218 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (199 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (202 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (97 lines)
@@ -30,8 +30,8 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/streams.js:31`: a shape with edges that curve (33 lines)
 - paper, `components/strategy/RowsByKind.vue:47`: .kinds--pairs section + section has a line of its own (30 lines)
 - flow, `components/Threads.vue:51`: a shape with edges that curve (30 lines)
-- paper, `screens/legal/paper_pieces.dart:851`: a line between one row and the next (29 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
+- paper, `screens/legal/paper_pieces.dart:851`: a line between one row and the next (28 lines)
 - finding, `components/strategy/know/DecideChosen.vue:28`: "{n} wait for your word" (27 lines)
 - paper, `components/workforce/plan/MissingPart.vue:74`: .gaps li has a line of its own (27 lines)
 - paper, `components/strategy/rivals/MatchRows.vue:68`: .match:not(.is-waiting) + .match:not(.is-waiting) has a line of its own (26 lines)
@@ -595,6 +595,8 @@ Built of the new parts, and not finished:
 - `part:legal/products/CaseList`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/CaseWork`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:legal/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:158
+- `phone:legal/AgreementsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:ApprovalsScreen`: finding ×1, paper ×1; first screens/legal/approvals_screen.dart:157
 - `phone:CalendarScreen`: paper ×2; first kit/rows.dart:158
 - `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -612,6 +614,7 @@ Built of the new parts, and not finished:
 - `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:CorrespondenceScreen`: paper ×3, flow ×2; first screens/legal/paper_pieces.dart:851
+- `phone:DataRoomsScreen`: paper ×2, flow ×2; first kit/rows.dart:158
 - `phone:legal/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:522
 - `phone:DocumentScreen`: paper ×2, flow ×2; first screens/legal/paper_pieces.dart:851
@@ -692,7 +695,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:522
 
-And 119 that wait for their redesign.
+And 116 that wait for their redesign.
 
 ## Strategy (235 of 361 lines)
 
