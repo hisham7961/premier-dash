@@ -319,7 +319,17 @@ class ReadySheet<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T known) builder;
 
   @override
-  Widget build(BuildContext context) => AsyncSection<T>(load: load, rows: 4, builder: builder);
+  Widget build(BuildContext context) => LayoutBuilder(
+    // The form keeps to the room of the sheet, and its act stands under the thumb however much it asks.
+    builder: (_, room) => AsyncSection<T>(
+      load: load,
+      rows: 4,
+      builder: (context, known) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: room.maxHeight),
+        child: builder(context, known),
+      ),
+    ),
+  );
 }
 
 /// Said in the place of a form that has nothing to offer: what is missing, and where it is recorded.

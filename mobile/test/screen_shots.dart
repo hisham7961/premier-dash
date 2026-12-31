@@ -1199,7 +1199,7 @@ void main() {
         after: (tester) async {
           await tester.tap(find.byIcon(Signs.sparkle));
           await tester.pumpAndSettle();
-          await tester.tap(find.byType(ActionChip).first);
+          await tester.tap(find.text(theme.locale == 'ar' ? 'حلّل هذا' : 'Analyse this'));
           await tester.pumpAndSettle();
         },
       );

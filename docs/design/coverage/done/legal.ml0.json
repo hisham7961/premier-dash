@@ -114,6 +114,34 @@
       "phonepart:CountedRows": "The first four of what was counted, the others after one press, and how many the answer does not list"
     }
   },
+  "phone:CustomReportScreen": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What does this report say for its days, and may I take the file?",
+      "leads": "One figure of the report drawn on black: its months as columns, or its largest rows as round bodies; the file it is made for grips in on lime",
+      "why": "The days stood alone on black over facts, the figures lay in a list of labels below and the file waited in a bar at the foot. Now one figure is chosen, drawn and put at the end of every row, the others open under the row, the file is taken from the first window and what the report is made of stands behind its rows"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:remove": "Names the report under its title before it is deleted, since the page lies under the sheet",
+      "phonepart:ReportOnShow": {
+        "words": "Holds which figure is chosen, for the drawing and the rows alike; with one row all its figures stand on black, with the first 200 of more the days lead",
+        "looked": "opened from the list of reports, five invented reports, one of each shape"
+      },
+      "phonepart:ReportFile": {
+        "words": "The kind of file large on lime with the press that takes it, and for a program its schema; without the right the reason stands there and nothing is lime",
+        "looked": "opened with a PDF, an XLSX, a CSV and an XML report"
+      },
+      "phonepart:AboutReport": {
+        "words": "What it shows, whose figures, who put it together and who opens it in one piece, with changing and deleting it",
+        "looked": "at the foot of each report, beside it on the tablet"
+      }
+    }
+  },
   "phone:DutyScreen": {
     "rethought": {
       "by": "ml0",
@@ -339,6 +367,41 @@
         "looked": "ml0, by its press, in Arabic at 390"
       },
       "phonepart:StagesOnWay": "Three stages on one line, the one the page is about the largest"
+    }
+  },
+  "phone:PlainPage": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What is on this list behind a page of the law, what in it wants me first, and how do I put one more on it?",
+      "leads": "The black piece of the list with what is in force or open in it; where nothing is recorded yet, the same black piece says what its first one would be",
+      "why": "The act that adds was a pill floating over the state and the arrow of a row; it has the foot of the page to itself now and the rows go out under it. On a tablet the rows moved beside what leads. A list with nothing in it no longer opens on a sign and the words nothing here: it says on black what would be the first and what the page is for, and the act turns lime for as long"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:PlainPage._add": "Opened by the act at the foot; a long form keeps to the room of the sheet with Save under the thumb, where the report of harm ran over the edge before; what was made opens by itself, or a word says that it is saved",
+      "phonesheet:filters.title@market_pieces": "The rarer choices of a list as one sheet with one press that applies them; the choice most readers use stays over the rows and is not in it",
+      "phonetabs:PlainPage.ThumbBar": "One act over the width of the foot, 50 high, bone while the list has rows and lime while it has none; not there for a reader who adds nothing",
+      "phonepart:NothingRecorded": {
+        "words": "Tells the page around it that the list is bare: large words on black, what the page is for in small ones under them",
+        "looked": "ml0, with an answer by hand that holds no party, in both languages and on the tablet"
+      }
+    }
+  },
+  "phone:ReadySheet": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "question": "What do I have to choose from before I can answer?",
+      "leads": "The form itself, once its choices are there; until then its rows in outline",
+      "why": "Gives the form it waits for the room of the sheet and no more, so that twelve questions scroll and the act beneath them stays whole"
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
     }
   },
   "phone:RiskScreen": {

@@ -149,6 +149,53 @@
       "page": "^CalendarScreen$",
       "what": "^\"?(أعمالي|الموافقات|المتابعة|My work|Approvals|Monitoring)\"?( \\(button\\))?$|^(gone: )?GET /(legal/(inbox|standing-tasks)|workforce/mine/work-behind)\\?",
       "why": "The pages of the centre are in the list the row of pages opens, by their groups; the ones beside the calendar stood in a second row before, and the tour pressed them there."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\\d+ \"(بعد يوماً|بعد أيام|منذ أيام|منذ يوماً)\"",
+      "why": "How many days off a day is stands once beside the name of that day, over all that falls on it, in the four weeks and in an opened month; it was repeated in the row of every record of the same day."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^ينتهي$",
+      "under": "ما فات موعده",
+      "why": "What a day means for a record that passed (it ends, it is due) is the last of the line under its name now and no word of its own at the end of the row."
+    },
+    {
+      "page": "^DutyScreen$",
+      "what": "^الأدلة$",
+      "why": "Where a duty has no evidence at all and the page asks for it, that stands once, on the lime piece with the press that adds it; the empty piece called Evidence under it is not drawn beside it. With a piece on file it is there with its name."
+    },
+    {
+      "page": "^DutyScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "A word that passes at the foot when a record of another company than the chosen one is opened (of_entity.dart says it still) and is gone after some seconds, so the tour reads it in one walk and not in the next."
+    },
+    {
+      "page": "^DutyScreen$",
+      "what": "^مستند، #$",
+      "under": "ما ينقص",
+      "why": "The kind and the day of a piece of evidence stand in the line under its name together with what became of it, and are read there with it."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\\d+ \"(In days|days ago)\"",
+      "why": "In days and days ago stand once beside the name of the day they count to, over all that falls on it; they were repeated in the row of every record of the same day."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^\"(إبلاغ مجموعة العيادات|كشف حساب بنك المثال|إقرار الأرقام|تحديد ما يجوز|اعتماد شروط عمل|نقل فرصة إلى مرحلتها|Statement of Example Bank|Customs clearance by|Two people release a payment)[^\"]*\" is \"",
+      "why": "The row of this record is read without how far off its day is, which the head of the day says over all its records; what the day is for it and what the date rests on are the last of its line."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^(Target|Due)$",
+      "why": "Target and Due say what the day is for a record: they are the last of the line under its name, and no word of their own at the end of the row, where the day alone stands."
+    },
+    {
+      "page": "^CalendarScreen$",
+      "what": "^Show all #$",
+      "why": "An opened month shows every day it holds, so the press for the rest of them is gone with the rest."
     }
   ]
 }

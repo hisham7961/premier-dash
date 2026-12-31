@@ -188,7 +188,9 @@ class SourcesCard extends StatelessWidget {
   const SourcesCard(this.sources, {super.key, required this.title, this.note});
 
   final List<Json> sources;
-  final String title;
+
+  /// None where the line it lies behind says it.
+  final String? title;
   final String? note;
 
   /// The server's words for a source stand inside sentences too, so they begin small. Here they begin a row.
