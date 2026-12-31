@@ -1139,17 +1139,17 @@ class _StockScreenState extends State<StockScreen> {
   /// not listed under an item has no recorded position, which is not the same as holding none.
   Widget _whatIsCounted(BuildContext context, Cuts? grip) {
     final said = _counted == null ? null : _note(context, _counted!, 'scope_note');
-    final title = Strings.of(context)('list.scopeTitle');
+    final strings = Strings.of(context);
 
     return AboveGrip(
       grip,
       child: said == null
           ? null
           : WordLink(
-              title,
+              strings('list.scopeTitle'),
               onPressed: () => openSheet<void>(
                 context,
-                title: title,
+                title: strings('list.scopeTitle'),
                 fits: true,
                 builder: (sheet) => ProseText(said, style: sheet.type.bodyMedium),
               ),
@@ -1375,15 +1375,22 @@ class _StockScreenState extends State<StockScreen> {
       emptyText: strings(_expiredOnly ? 'stock.noneExpired' : 'stock.lotsEmpty'),
       leadWaits: true,
       lead: (context, rows, total, grip) => _whenItEnds(context, rows, total, grip),
-      fetch: (page) => widget.auth.records.lots({
-        'page': page,
-        'per_page': 25,
-        'sort': 'expiry',
-        'direction': 'asc',
-        if (_expiredOnly) 'expired_only': 1,
-        if (_query.isNotEmpty) 'search': _query,
-        ..._companyScope,
-      }),
+      fetch: (page) async {
+        if (page == 1) _isLotsRead = false;
+        try {
+          return await widget.auth.records.lots({
+            'page': page,
+            'per_page': 25,
+            'sort': 'expiry',
+            'direction': 'asc',
+            if (_expiredOnly) 'expired_only': 1,
+            if (_query.isNotEmpty) 'search': _query,
+            ..._companyScope,
+          });
+        } finally {
+          _isLotsRead = true;
+        }
+      },
       counts: (context, total) => strings.plural('stock.batchesCounted', total),
       picks: _picks(context),
       // The list is in the order of their days, so how far off the day is is the figure of the row, and how much of it
@@ -1409,6 +1416,9 @@ class _StockScreenState extends State<StockScreen> {
     );
   }
 
+  /// Whether the batches were answered for: until then their line of days is drawn as its shape.
+  bool _isLotsRead = false;
+
   /// The next batch to go out of date, and every batch read so far on the line of the days.
   Widget _whenItEnds(BuildContext context, List<LotRow> rows, int total, Cuts? grip) {
     final strings = Strings.of(context);
@@ -1423,6 +1433,8 @@ class _StockScreenState extends State<StockScreen> {
     String on(int days) => formats.dayInList(
       next?.expiryDate?.add(Duration(days: days - next.daysRemaining!)).toIso8601String(),
     );
+
+    if (next == null && _isLotsRead) return _head(context, grip: grip, AboveGrip(grip));
 
     return _head(
       context,
