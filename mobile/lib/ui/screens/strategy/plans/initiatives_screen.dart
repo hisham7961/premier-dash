@@ -66,6 +66,7 @@ class _InitiativesScreenState extends State<InitiativesScreen> {
     page: 'strategy.initiatives',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = PlansDesk(widget.auth, widget.filters, subject);
 

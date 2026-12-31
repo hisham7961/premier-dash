@@ -424,9 +424,64 @@ class PlanVersionScreen extends StatelessWidget {
         load: () => ChiefRepository(office.desk).version(project, number),
         builder: (context, plan) => PlanShown(
           plan,
+          lead: (grip) => _HowItEnded(plan, grip: grip),
           tap: (link) => anywhere(context, link, auth: auth, filters: filters),
         ),
       ),
     ],
+  );
+}
+
+/// How one version of a plan ended: its state as the largest word, who said so and when, and why it was made.
+class _HowItEnded extends StatelessWidget {
+  const _HowItEnded(this.plan, {this.grip});
+
+  final Json plan;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: switch (plan['state']) {
+      'accepted' => (hues) => hues.teal,
+      'refused' => (hues) => hues.coral,
+      'proposed' || 'asks' => (hues) => hues.sky,
+      _ => null,
+    },
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        String t(String key, Map<String, Object?> args) => chiefSay(strings, 'project.$key', args);
+        final said = plan['accepted_as'];
+        final by = Somebody.from(plan['by']);
+        final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text2);
+        final why = plan['because'] as String?;
+        final last = by == null
+            ? const SizedBox.shrink()
+            : Text(t('planned', {'name': isolated(by.name(strings))}), style: quiet);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            Text(
+              stateWord(strings, StateOf.plan, plan['state']),
+              style: context.type.headlineSmall,
+            ),
+            Text(
+              together(strings, [
+                if (said != null)
+                  t('acceptedBy.$said', {'name': nameOrNobody(strings, plan['accepted_by'])}),
+                momentOf(context, plan['accepted_at'] ?? plan['at']),
+              ]),
+              style: quiet,
+            ),
+            if (why != null && why.isNotEmpty)
+              ProseText(t('because', {'why': isolated(why)}), style: context.type.bodyLarge),
+            if (grip case final cut?) AboveGrip(cut, child: last) else last,
+          ],
+        );
+      },
+    ),
   );
 }

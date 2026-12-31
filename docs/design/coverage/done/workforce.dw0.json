@@ -229,20 +229,15 @@
   },
   "web:workforce.approvals": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "How much waits for my word, and what is first",
-      "leads": "All that waits, a dot for each, by the center it comes from",
-      "why": "The number and its centers became a drawing, the first request grips in on lime, and two lists became one as wide as the page"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What waits for my word, from which center, and what do I decide first?",
+      "leads": "How many wait for this reader on ink, a dot for each by the center it comes from; the oldest of them grips in on lime with Decide",
+      "why": "57 of 62 waiting requests lay in a fold between the head and a list that began with the newest of everything. The one list under the head opens on them now, narrowed by center, and one press turns it into every request with its state, so each stands once."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-31",
-      "words": "62 wait: the figure, a row of dots for each center with its oldest, the first on lime with its act, four after it, and the other 57 in a fold at the head of the page. Nobody has to look for their own requests among two hundred. With nothing waiting it is one line."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.approvals.one": {
@@ -603,20 +598,15 @@
   },
   "web:workforce.people": {
     "rethought": {
-      "by": "dw0",
-      "on": "2026-12-30",
-      "question": "Which of my colleagues is here today, and who carries what?",
-      "leads": "The colleagues as a wall of large faces, each with how they stand today and the work they carry; how they stand together is told beside it.",
-      "why": "Before, a table with seven columns, of which three were empty for most rows. A person is recognised by the face and the name, so the wall is the page, and what had been a heading is a word with the person it holds of."
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Who of us is in this office, what is each one's part, and who works for whom?",
+      "leads": "Their number, and whoever leads the office with a line that comes down on everybody who works for them",
+      "why": "Four equal faces each said the name of the same manager; the line says it now and the name is written only where nobody of the office stands over somebody. In a hand the line runs down beside the team. Whoever has left stands without lines, with the last day."
     },
     "seen": {
-      "by": "dw0",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dw0",
-      "on": "2026-12-30",
-      "words": "Four colleagues side by side with letters large, their part and their manager. As none has said how they stand it is one line under them, no second list of the same names. Behind the press: nobody has left yet."
+      "by": "rw0",
+      "on": "2026-12-31"
     }
   },
   "web:workforce.performance": {
@@ -736,27 +726,28 @@
   },
   "web:workforce.quality.item": {
     "rethought": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31",
       "question": "May this result count, and if somebody has said so already: what did they say and why?",
-      "leads": "The result as it speaks for itself, its first figure large on ink with its checks as dots at its foot",
-      "why": "The verdict stood under 4,900 px of result; it grips into the result now, on lime with its form where it is this reader's, else as the largest word in the hue of what was said, with what was found. The table of figures became figures in their parts, the notices fold behind their count, and what is not known stands once by its reason."
+      "leads": "The result on ink with its first figure and one drawing of its rows; the verdict grips into it, on lime with its form while it is this reader's, else as the largest word",
+      "why": "A long result stood 5,970 px tall in a review, every part and table under the other: its parts share one piece and are read one at a time, a table of them too. While a verdict is awaited the checks stand with the result; once given they join what is told of the review. One or two reasons for what is not known stand beside the result, more of them in columns under it."
     },
     "seen": {
-      "by": "dw2",
+      "by": "rw0",
       "on": "2026-12-31"
-    },
-    "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "On review 9 the form of the verdict takes the lime beside a result that says in one line how the models do, with six dots for its checks and the one remark in words; the five kinds of work stand open at 390. On a review that was given Accepted is the largest word, on teal, beside the figure it was said about, and on a phone it comes before its result"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "On a phone a review that was given is led by its verdict, a word, and the figure of the result comes under it"
       }
-    ]
+    ],
+    "with": {
+      "dialog:workforce.quality.review.asideTitle": {
+        "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
+        "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
+      }
+    }
   },
   "web:workforce.results": {
     "rethought": {
