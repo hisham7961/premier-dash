@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 190 | 972 | 634 |
-| A flow in bands (`flow`) | 48 | 1520 | 990 |
+| Ruled paper (`paper`) | 190 | 973 | 636 |
+| A flow in bands (`flow`) | 49 | 1522 | 992 |
 | A heading that states the finding (`finding`) | 85 | 140 | 101 |
-| Any of the three | 323 | 1787 of 3742 | 1125 |
+| Any of the three | 324 | 1789 of 3751 | 1128 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1046 lines)
 - flow, `kit/draw/drawing.dart:522`: a shape with edges that curve (445 lines)
 - flow, `kit/draw/drawing.dart:523`: a shape with edges that curve (445 lines)
-- paper, `kit/rows.dart:158`: a line between one row and the next (242 lines)
+- paper, `kit/rows.dart:158`: a line between one row and the next (244 lines)
 - paper, `screens/legal/searched_list.dart:762`: a line over each row (235 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (160 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -188,6 +188,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/strategy/parts/charts.dart:756`: a shape with edges that curve (15 lines)
 - finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
+- flow, `screens/workforce/people/org_tree.dart:392`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/skills/skill_drawings.dart:200`: a shape with edges that curve (4 lines)
 
 ## Entrance (14 of 56 lines)
@@ -927,7 +928,7 @@ Built of the new parts, and not finished:
 
 And 62 that wait for their redesign.
 
-## AI workforce and virtual office (156 of 277 lines)
+## AI workforce and virtual office (158 of 286 lines)
 
 Built of the new parts, and not finished:
 
@@ -1009,6 +1010,8 @@ Built of the new parts, and not finished:
 - `phone:workforce/ops/TowerScreen`: paper ×3; first kit/rows.dart:158
 - `phone:EmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phone:EmployeesScreen`: paper ×1; first screens/legal/searched_list.dart:762
+- `phone:OrganisationScreen`: paper ×1, flow ×1; first kit/rows.dart:158
+- `phone:DepartmentScreen`: paper ×2; first kit/rows.dart:158
 - `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:158
 - `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:158
@@ -1036,6 +1039,7 @@ Built of the new parts, and not finished:
 - `phonepart:HeldLines`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:workforce/people/TermsPanel`: paper ×1; first kit/rows.dart:158
 - `phonepart:EmployeesList`: paper ×1; first screens/legal/searched_list.dart:762
+- `phonepart:WhoWorksForWhom`: flow ×1; first screens/workforce/people/org_tree.dart:392
 - `phonepart:BookShelf`: flow ×2; first kit/draw/drawing.dart:522
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
@@ -1043,7 +1047,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:158
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:522
 
-And 45 that wait for their redesign.
+And 44 that wait for their redesign.
 
 ## Enterprise center (V7) (115 of 255 lines)
 
