@@ -175,22 +175,8 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
       ),
     );
 
-    return [
-      if (rows.isEmpty)
-        _nothing(
-          context,
-          strings(_view.isEmpty ? 'legal.products.first.openNone' : 'legal.view.nothing'),
-          whose: whose,
-        )
-      else
-        ...gripped(
-          context,
-          above: (grip) =>
-              _first(context, account, rows.first, grip, whose: whose, hidesRule: rule != null),
-          // One product alone needs no second piece: what the order rests on stands at its foot.
-          below: rows.length == 1 && widget.entity == null ? null : rest,
-        ),
-      if (rows.isEmpty || (rows.length == 1 && widget.entity == null)) SmallWords(foot),
+    // What sells with no file: on a tablet it takes the room under the shorter of the two that lead.
+    final unopened = [
       if (without != null)
         RowPanel(
           title: strings('legal.products.first.unopened'),
@@ -208,6 +194,27 @@ class _ProductsToSeeToState extends State<ProductsToSeeTo> {
             for (final row in rowsOf(without['rows'])) _row(context, account, row, scale: scale),
           ],
         ),
+    ];
+
+    return [
+      if (rows.isEmpty)
+        _nothing(
+          context,
+          strings(_view.isEmpty ? 'legal.products.first.openNone' : 'legal.view.nothing'),
+          whose: whose,
+        )
+      else
+        ...gripped(
+          context,
+          above: (grip) =>
+              _first(context, account, rows.first, grip, whose: whose, hidesRule: rule != null),
+          // One product alone needs no second piece: what the order rests on stands at its foot.
+          below: rows.length == 1 && widget.entity == null ? null : rest,
+          beneath: rows.length == 1 && widget.entity == null
+              ? [SmallWords(foot), ...unopened]
+              : unopened,
+        ),
+      if (rows.isEmpty) ...[SmallWords(foot), ...unopened],
     ];
   }
 

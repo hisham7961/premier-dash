@@ -45,6 +45,7 @@ class AdvisersScreen extends StatelessWidget {
     filters: filters,
     entity: true,
     several: true,
+    hasSides: true,
     follows: const {ViewPart.form},
     regions: (context, subject) {
       final desk = deskOf(subject, auth, filters);
