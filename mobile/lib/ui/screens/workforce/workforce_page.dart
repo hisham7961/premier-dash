@@ -253,6 +253,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
             load: _offices,
             rows: 4,
             panel: true,
+            isFrame: true,
             builder: (context, _) => _within(context),
           ),
   );
