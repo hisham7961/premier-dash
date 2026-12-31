@@ -37,6 +37,17 @@
 - **For the lead:** `enterprise_keep.minutes` has no Arabic words where a request says how soon a plan has it back (server, request 447): the key is printed. Not of the app.
 - Not looked at: a matter somebody has already or that is put off, a request at 1024.
 
+**Stands (part 5 of 5, three of its six pages):** `MatchesScreen`, `MatchScreen`, `ThingScreen` (`enterprise/links/`).
+
+- `two_sides.dart`: `SidesMark` (two circles, closer the surer), `Compared` (a thread for each value: torn, shared, or told by one side alone), `FaceToFace`. `QuestionInHand` of `match_parts.dart` is one question on lime with yes and no, for the list and for a thing.
+- `CenterList(title: '', leads:)` draws the whole register, `row` is empty then; `about.narrow({'kind': ''})` takes a narrowing back.
+- **For the owner:** the first question of the list and the open question of a thing are answered where they stand, with the same address, sheet and reason as on the page of the question. What a yes moves is told only on that page, one press away.
+- **To look at it:** `/enterprise/matches?entity=1`, `/enterprise/matches/5905?entity=1` (differs), `7004` (the same name), `/enterprise/things/10?entity=1` (seven records), `1918` (two open questions).
+- **Expect in a proof:** the sentence of the list stands in the sheet of all pages; "Is X the same as Y" of a row is the two names; "This one" and "The other one" are the two sides of one piece, a heading only where a side has several records; "Choose those that do not belong" is gone while something is ticked; "Take back" stands under its decision and no longer behind a mark.
+- Not looked at: a question that has its answer, a side that is not shown, a thing with decisions or joined into another, several ticked questions in a picture (the test ticks and sends them), a failed answer.
+
+**Not begun:** `QuestionsScreen`, `ConflictScreen`, `AuthorityScreen` (`enterprise/trust/`). The web: changes as lanes of one source each over the same days with what is usual dashed, the first contradiction or change on lime; a contradiction as two amounts on one scale with the answers as choices on lime; the kinds of data as threads to the sources that count for them (`enterprise/threads.dart` has `Threads`). The invented business has no contradiction (`trust/conflicts` is empty), 41 or so changes, and no approved source: a conflict wants an answer by hand.
+
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 
 **To look at it:** `node tmp/shots/mn0/views.mjs` (in `/tmp/premier-v4`) prints every view with its kinds of blocks and keys. `/enterprise/AREA?view=KEY` opens one; KEY is the whole name (`supply.lots`).

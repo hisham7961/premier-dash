@@ -687,8 +687,9 @@ void main() {
     expect(page.says('Accounts with a role: 1 of 2.'), isTrue);
 
     await page.tap('Partner account');
-    expect(page.lines, isNot(contains('Stock valuation')), reason: 'that is an asset');
-    await page.tap('Owner or partner current account');
+    expect(page.says('What Loan received means.'), isTrue);
+    expect(page.says('What Stock valuation means.'), isFalse, reason: 'that is an asset');
+    await page.tap('What Owner or partner current account means.');
     expect(_written(page).single.path, '/admin/account-roles/310');
     expect(_written(page).single.body, {'role': 'owner_current_account'});
 
@@ -697,6 +698,14 @@ void main() {
     await page.tap('No role');
     expect(_written(page).last.path, '/admin/account-roles/320');
     expect(_written(page).last.body, {'role': null});
+
+    // The same from the side of the role: pressed on the board, it is offered the accounts that can take it.
+    await page.tap('Owner or partner current account');
+    expect(page.says('Give “Owner or partner current account” to'), isTrue);
+    expect(page.says('Liabilities, Loan received'), isTrue, reason: 'the role it would lose');
+    await page.tap('Bank facility');
+    expect(_written(page).last.path, '/admin/account-roles/320');
+    expect(_written(page).last.body, {'role': 'owner_current_account'});
 
     // The accounts of books kept here have no role, and are marked on this page all the same.
     await page.tap('Kept By Hand');

@@ -13,6 +13,20 @@
     },
     "with": {}
   },
+  "phone:GapScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Is this really missing, who says so and what speaks against it, and do I confirm it or set it aside?",
+      "leads": "The name of what is missing with what is asked for and what speaks against it on one black piece, and the place itself over its days: a ring stretched from the first day it was seen to the last, hatched up to today",
+      "why": "Four grey boxes of one sentence each stood under the two buttons, so that one judged before reading. Both sides now stand over the answer, which grips into them on lime and says how sure it is; what we could offer and what others offer share one piece, the market and the facts one at the foot, and what it rests on is said there where nothing is kept"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:GapsScreen": {
     "rethought": {
       "by": "ms2",
@@ -169,6 +183,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:GapAnswer": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: what we could offer over what is offered already, two boxes of the page before in one, since each only means something beside the other"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:GapLanes": {
     "rethought": {
       "by": "ms2",
@@ -180,11 +205,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:GapLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the name, both sides at the same size and the days of the gap, so that nobody confirms what they have not read the other side of"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:GapRow": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "A gap in two lines, its mark, name, state, market and day; its two sides stand under it only where they differ from those of the others of its kind"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapSide": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one side of a gap under its name with every sentence of it, or the words that nobody wrote anything there"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:GapWord": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: how the gap stands, how sure it is and the two answers in one piece; lime only while it waits and this reader may judge"
     },
     "seen": {
       "by": "ms2",
@@ -295,6 +353,17 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The order of the markets is read off one row of fields that keep place and hue in every row and in the rose behind the press, so what is missing is seen and no longer said eight times"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PlaceOverDays": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the mark of a gap stretched over the days it was seen, open until somebody judged it, hatched where nobody has seen it since"
     },
     "seen": {
       "by": "ms2",
