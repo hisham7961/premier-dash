@@ -136,6 +136,11 @@
       "page": "^(OrdersScreen)$",
       "what": "^POST /analytics/query$|^GET /analytics/(metrics|dimensions)\\?companies\\[\\]=1&range=last_30_days",
       "why": "What the sales page asks for its ranking. The orders are opened over it, and the walk counts for them whatever it was still asking; the ranking asks when the reader comes to it."
+    },
+    {
+      "page": "^(SalesScreen|OrdersScreen)$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
     }
   ]
 }
