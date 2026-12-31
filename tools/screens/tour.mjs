@@ -31,7 +31,8 @@
  *   --clothes         with --says: look on each page for what is not of the design system (`tour/clothes.mjs`)
  *   --round           with --says: press what stands round every page on the first page that is opened
  *   --like=FOLDER     open the addresses another run took down there, and what the router has besides
- *   --go-on           leave out what stands in `SHOT_DIR/says` already: a run may be stopped and taken up again
+ *   --go-on           leave out what stands in `SHOT_DIR/says` already: a run may be stopped and taken up again. A page that was
+ *                     only looked at is still to be pressed, unless it says --go-on=all
  *   --presses=90      how often one page is pressed with --says
  *   --now=TIME        the time it is, for the server and for the browser: `2026-12-28T06:00:00Z`
  *   --letters=FOLDER  the letters of the font server, from a folder with `fonts.css`, where no page may ask outside
@@ -156,7 +157,7 @@ async function visit(lane, view, options) {
     const isHeld = (view.state ?? 'ordinary') !== 'ordinary';
     const kept = SAYS ? join(isHeld ? HELD : SAYS, `${fileName(view)}.json`) : null;
     // A page that was only looked at is still to be pressed.
-    const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept) && !(flags.press && !isHeld && JSON.parse(readFileSync(kept, 'utf8')).look);
+    const isThere = Boolean(flags['go-on']) && kept !== null && existsSync(kept) && !(flags.press && flags['go-on'] !== 'all' && !isHeld && JSON.parse(readFileSync(kept, 'utf8')).look);
     const kind = [view.reader, view.language, view.width, view.page].join(' ');
     const most = !SAYS ? undefined : { ...(view.most ?? (met.has(kind) ? AGAIN : MOST)), ...(flags.presses ? { presses: Number(flags.presses) } : {}) };
     met.add(kind);
@@ -216,6 +217,16 @@ function goingOn(link, from) {
     return `${link}${link.includes('?') ? '&' : '?'}entity=${entity}`;
 }
 
+/** What another run took down for one reader, by the address: in this window where it came to it, and in any other where it did not. */
+function likeIn(reader, { language, width }) {
+    const isHere = (one) => one.language === language && one.width === width;
+
+    return new Map(LIKE.filter((one) => one.reader === reader).sort((a, b) => isHere(a) - isHere(b)).map((one) => [one.address, one]));
+}
+
+/** What took long is begun with, so that nobody waits for one page at the end. */
+const longestFirst = (one, other) => (other.seconds ?? 0) - (one.seconds ?? 0);
+
 /** The first window of one reader: every address there is, and every one that the opened pages lead to. */
 async function find(reader, wanted = fits) {
     const who = await me(reader);
@@ -223,8 +234,7 @@ async function find(reader, wanted = fits) {
     if (who?.is_owner === true) owners.add(reader);
     const route = await first(reader);
     // The same records as another run opened, whatever this one would have chosen, and what the router has besides.
-    const isHere = (one) => one.language === WINDOWS[0].language && one.width === WINDOWS[0].width;
-    const like = LIKE ? [...new Map(LIKE.filter((one) => one.reader === reader).sort((a, b) => isHere(a) - isHere(b)).map((one) => [one.address, one])).values()] : null;
+    const like = LIKE ? [...likeIn(reader, WINDOWS[0]).values()].sort(longestFirst) : null;
     const seen = (one) => ({ ...one, reader, ...WINDOWS[0] });
     const queue = [];
     const judged = new Map();
@@ -346,7 +356,12 @@ async function tour() {
 
     const opened = views.filter((view) => view.opened);
     const again = ({ address, page, name, reader, from }) => ({ address, page, name, reader, found: from });
-    await through(WINDOWS.slice(1).flatMap((window) => opened.map((view) => ({ ...again(view), ...window }))), visit);
+    await through(WINDOWS.slice(1).flatMap((window) => {
+        // How far each page is gone through is what the other run did in the same window.
+        const like = new Map(LIKE ? readers.map((reader) => [reader, likeIn(reader, window)]) : []);
+
+        return opened.map((view) => ({ ...again(view), ...window, ...(({ most, seconds }) => ({ most, seconds }))(like.get(view.reader)?.get(view.address) ?? {}) }));
+    }).sort(longestFirst), visit);
 
     if (STATES.length > 0) {
         const once = [...new Map(opened.filter(({ reader }) => reader !== 'guest').map((view) => [`${view.reader} ${view.page}`, again(view)])).values()];

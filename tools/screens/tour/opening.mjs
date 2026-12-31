@@ -337,7 +337,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             // Which of them hold what a press in them has changed, by the same places.
             const changed = new Set();
             const beginAnew = async () => { opened.length = 0; changed.clear(); await arrive(); };
-            const frame = [reader, width].join(' ');
+            const frame = [reader, ...(says ? [language] : []), width].join(' ');
             const within = framed.has(frame) || name.startsWith('outside.') ? ['main', '[role="dialog"]'] : ['body'];
             framed.add(frame);
             const openers = within.flatMap((part) => OPENERS.map((one) => `${part} ${one}`)).join(', ');

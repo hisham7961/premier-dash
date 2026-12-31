@@ -9,6 +9,7 @@
 # What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
 # whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
 #   PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'      (in your own tree)
+bash /tmp/premier-v4/tools/again.sh --asked $PPID && exec bash /tmp/premier-v4/tools/again.sh bash "$0" "$@"   # it answers within four minutes, done or not
 set -uo pipefail
 S=/tmp/premier-v4; T=$S/tools; R=repos/hisham7961/premier-dash
 if [ "${1:-}" = --wait ]; then
