@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37181,
-    "web_count": 34216,
+    "count": 37183,
+    "web_count": 34218,
     "handset_count": 22942,
     "keys": [
         "abc.bandCount",
@@ -33768,6 +33768,8 @@
         "workforce.memory.preview.whole",
         "workforce.memory.preview.why.employee_may_not_look",
         "workforce.memory.reads.about",
+        "workforce.memory.reads.again.one",
+        "workforce.memory.reads.again.other",
         "workforce.memory.reads.at",
         "workforce.memory.reads.by",
         "workforce.memory.reads.closed.one",
