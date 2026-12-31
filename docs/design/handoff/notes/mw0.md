@@ -157,3 +157,10 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - A choice of a year in the calendar has two hairlines of the system; `clothes.md` counts them on every page that asks for a day (PeopleScreen, TrailScreen).
 - Not seen by the judge: laying something before a meeting (`meeting.parts.write`), what stayed after handing over (`leftOver`), a version that changes one in force, an emergency with an office stopped.
 
+
+**Judged late on 31 December** (organisation, department, and the parts in them; the walk of `both.sh` of 19:03 to 19:26 is what is meant by "the walk"):
+
+- Closed: OrganisationScreen, DepartmentScreen. OrderScreen tells a piece that is awaited and a part at once only once (`AroundIt.groupsOf`), the open question only where it is answered, and what is not there yet as a line each.
+- ResultScreen says of which day a value from before is, and every day of what is not known. The web's `resultSays.js` was not looked at for the same.
+- `/tmp/premier-v4/tmp/shots/mw0-both.txt` has the open lines of CountScreen, EmployeeScreen, EmployeesScreen, GiveWorkScreen, OrderScreen, ResultScreen, ResultsScreen, WorkScreen. Most are the chips of the other pages (the reason written for OrganisationScreen fits) and the one button of the filters, whose choices are a pill each. To be looked at, not supposed: "عرض المزيد" on the three lists, "الترتيب حسب" on WorkScreen, the titles of the acts of an employee ("متابعة عمل طارق؟"), the steps of a remark on OrderScreen.
+- `ResultCard`, `ReviewNote` and `OfficeApprovalRow` (`parts/work.dart`) are opened by no page, a test alone draws them.

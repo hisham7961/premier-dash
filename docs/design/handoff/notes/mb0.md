@@ -156,3 +156,12 @@ The map of the app offers somebody from outside their notices and their settings
 - `ScopeLine` makes a `Choice` as high as the pick beside it (48).
 - `both.sh mb0 supply '^(…)$'` was asked for and waited behind another walk of the machine; whoever goes on asks it for supply, stock and sales first.
 - Not begun: `OutlookScreen`, `ReorderScreen`, `WhatIfScreen`, `SecondFactorScreen`. How a page goes quickly: lay the things of both walks beside each other (`away/before-phone/says`, `away/after-design-phone/CENTER/says`, file `owner.PAGE.ar.phone.json`: `things`, and `presses` with their `path`), then the lines of `still.mjs`.
+
+## Closing (31 December, 19:25 on): held against the release before with `both.sh`
+- Whole by the walk of here (Arabic, owner, phone; every open line gone or with an exact reason): `ReorderScreen`, `WhatIfScreen`, `DeliveriesScreen`, `PurchaseOrdersScreen`, `PurchaseOrderDetailScreen`, `SuppliersScreen`, `SupplierDetailScreen`, `StockScreen`, `InventoryScreen`, `ProductsScreen`. `BudgetsScreen` was asked for by a name the walk does not know (`screens/BudgetsScreen`).
+- `OutlookScreen` had 100 open lines, all behind the choice of the way: it stood fourth in the line of picks, out of the window at 390. It stands on the sky piece beside how far it missed now, and in the line only where nothing could be carried forward. `SecondFactorScreen` showed all 132 devices; six and "Show all" now (`ShortList`). Both were walked before the change: walk them again.
+- `ConcentrationScreen` (centre of `ma0`) has one line left: 18 "above the rank of", behind the choice of the balance owed.
+- `quantityOf` (`planning_decisions.dart`) is the one way a quantity of the reorder list is written, on the page, in a decision, a request and its sheet.
+- Seen: reorder with a request that waits, for a reader who decides nothing, for one product, with "Decide not to"; what if without its levers. `tmp/shots/mb0/reorder-{waits,reads,one,can}.json` with `GIVEN=/analytics/reorder=FILE`; the second factor by `menu:app.settings TAP='secondFactor.settingsTitle'`, what if by `menu:nav.whatIf`.
+- `FigureFade` and `PanelReveal` were used by no page and no test, and are gone. `MetricTile` and `MetricGrid` stand on no page either, but tests hold them.
+- `tmp/shots/mb0/chain.sh` walks what is left one centre after another (sales, customers, assistant); `st.sh CENTER PAGES` prints every open line. Stop the app (`phone.sh mb0 stop`) while a walk runs: the compiler is killed for lack of memory.

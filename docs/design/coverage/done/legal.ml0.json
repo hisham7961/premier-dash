@@ -939,6 +939,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ConditionTree": {
+    "rethought": {
+      "by": "ml0",
+      "on": "2026-12-31",
+      "why": "Each condition of a rule begins with a bead: filled in teal where it is met, in grey where it is not, an amber ring where nobody has recorded it, with what it came to and why under the sentence. Conditions inside one another step in by the width of a bead; the boxed state and the ruled lines at the side are gone. The rule of a risk uses it too and has no tree of its own any more."
+    },
+    "seen": {
+      "by": "ml0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ConfirmedFindings": {
     "rethought": {
       "by": "ml0",

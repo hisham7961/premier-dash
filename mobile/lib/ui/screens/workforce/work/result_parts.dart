@@ -133,7 +133,9 @@ String _aboutFigure(BuildContext context, Json one, {bool withDay = true}) {
   return together(strings, [
     if (one['estimated'] == true) _t(strings, 'estimated'),
     if (mapOrNull(one['was']) case final was? when isKnownIn(was))
-      '${_t(strings, 'before')} ${resultValue(context, was)}',
+      // A value from before is of a day of its own.
+      '${_t(strings, 'before')} ${resultValue(context, was)}'
+          '${was['as_of'] == null ? '' : ' (${dayOf(context, was['as_of'])})'}',
     if (withDay)
       if (one['as_of'] case final day?) '${_t(strings, 'asOf')} ${dayOf(context, day)}',
     if (mapOrNull(one['said']) case final said?) inLanguage(strings, said['text'], said['text_ar']),
@@ -349,7 +351,7 @@ class ResultCounts extends StatelessWidget {
 class ResultUntold extends StatelessWidget {
   const ResultUntold(this.untold, {super.key});
 
-  final List<({String why, List<String> names, String? day})> untold;
+  final List<({String why, List<String> names, List<String> days})> untold;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +365,8 @@ class ResultUntold extends StatelessWidget {
             name: one.why,
             about: together(strings, [
               ...one.names,
-              if (one.day case final day?) '${_t(strings, 'asOf')} ${dayOf(context, day)}',
+              if (one.days.isNotEmpty)
+                '${_t(strings, 'asOf')} ${[for (final day in one.days) dayOf(context, day)].join(strings.isArabic ? '، ' : ', ')}',
             ]),
           ),
       ],

@@ -182,16 +182,16 @@ void main() {
   testWidgets(
     'a room that was assigned says what cannot be prevented, and hands over what may go',
     (tester) async {
-      Json paper(int id, String title, {int? left}) => {
+      Json paper(int id, String title, {int? left, bool opens = true}) => {
         'id': id,
         'title': title,
         'title_ar': null,
         'version': 1,
         'issued_on': null,
         'downloads_left': left,
-        'opens': true,
+        'opens': opens,
       };
-      Future<LegalScreen> enter({required bool takes}) => _start(
+      Future<LegalScreen> enter({required bool takes, List<Json>? papers}) => _start(
         tester,
         page: '/legal/portal/rooms/3?entity=1',
         answers: {
@@ -202,7 +202,8 @@ void main() {
               'purpose': 'To consider a loan',
               'closes_at': '2027-01-20T20:59:59Z',
               'may_take_copies': takes,
-              'documents': [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
+              'documents':
+                  papers ?? [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
             },
             'meta': {
               'limits': worded('Whoever opens a paper can photograph it.', 'يمكن تصويره.'),
@@ -219,6 +220,7 @@ void main() {
           en('legal.portal.room.before'),
           'Whoever opens a paper can photograph it.',
           'Every opening is recorded.',
+          en('legal.portal.tabs.papers'),
           'Trade licence',
           'Version 1',
           '2 copies left',
@@ -238,7 +240,8 @@ void main() {
         page.reads([
           'Whoever opens a paper can photograph it.',
           'Every opening is recorded.',
-          en('legal.portal.room.inABrowser'),
+          en('legal.portal.tabs.papers'),
+          en('legal.portal.room.allInABrowser'),
           'Trade licence',
           'Version 1',
           '2 copies left',
@@ -248,7 +251,35 @@ void main() {
         isTrue,
       );
       expect(page.times(en('legal.portal.papers.take')), 0);
-      expect(page.times(en('legal.portal.room.inABrowser')), 1);
+      expect(page.times(en('legal.portal.room.allInABrowser')), 1);
+      expect(page.times(en('legal.portal.room.inABrowser')), 0);
+
+      // One that cannot be opened now says so and offers nothing; one whose copies are gone is still read on the web.
+      page = await enter(
+        takes: true,
+        papers: [
+          paper(11, 'Trade licence', left: 2, opens: false),
+          paper(12, 'Bank statement', left: 0),
+        ],
+      );
+      expect(
+        page.reads([
+          'Trade licence',
+          'Version 1',
+          '2 copies left',
+          en('legal.portal.room.shut'),
+          'Bank statement',
+          'Version 1',
+          en('legal.portal.room.noneLeft'),
+          en('legal.portal.room.inABrowser'),
+        ]),
+        isTrue,
+      );
+      expect(page.times(en('legal.portal.papers.take')), 0);
+
+      // A room with nothing in it says that, under the name of what would stand there.
+      page = await enter(takes: true, papers: const []);
+      expect(page.reads([en('legal.portal.tabs.papers'), en('legal.portal.room.empty')]), isTrue);
     },
   );
 

@@ -521,7 +521,7 @@
     {
       "page": "^workforce\\.results\\.item$",
       "what": "^(الربحية — (المصروفات التشغيلية|صافي الربح)|Profitability — (Operating expenses|Net profit))$",
-      "why": "A row of the Financial summary, of which six are in sight: Show all 25 under that table opens it. Two tables of this result carry the same words on that act and the tour pressed the first alone; pressed in the browser, both rows stand in both summaries"
+      "why": "A row of the Financial summary, of which six are in sight and three in a small window: Show all 25 under that table opens it. Two tables of this result carry the same words on that act and the tour pressed the first alone; pressed in the browser, both rows stand in both summaries"
     },
     {
       "page": "^workforce\\.results\\.item$",
