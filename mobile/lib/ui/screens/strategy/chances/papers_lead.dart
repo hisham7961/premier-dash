@@ -51,8 +51,8 @@ Json? firstPaper(List<Json> papers) {
 
 /// A sheet with its corner folded away: whole in the hue of its state, an outline while it is a draft, with a check once
 /// it was approved.
-class PaperSheet extends StatelessWidget {
-  const PaperSheet(this.review, {super.key, this.high = 28});
+class StudyMark extends StatelessWidget {
+  const StudyMark(this.review, {super.key, this.high = 28});
 
   final Object? review;
   final double high;
@@ -276,7 +276,7 @@ class _PapersInTimeState extends State<PapersInTime> {
                       ),
                       Positioned(
                         left: at,
-                        child: PaperSheet(one['review'], high: high),
+                        child: StudyMark(one['review'], high: high),
                       ),
                     ],
                   );
@@ -410,7 +410,7 @@ class PaperRow extends StatelessWidget {
 
     return EntryRow(
       name: isolated('${one['name']}'),
-      lead: PaperSheet(one['review'], high: 24),
+      lead: StudyMark(one['review'], high: 24),
       about: beside(desk.strings, [
         desk.label(one['review']),
         if (verdict != null && verdict != usual?.verdict) amidLine(verdict),
