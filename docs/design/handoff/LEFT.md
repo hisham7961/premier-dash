@@ -132,6 +132,7 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- Words the app said before and nowhere now (`set/unsaid-phone.py`, 31 December, 16:54), on pages that are closed already (`ma0`): `chart.hollow`, `subscriptions.view.growth`, `subscriptions.view.cohorts`, `consolidation.groups.hidePutAway`, `consolidation.groups.showPutAway`, `accountKinds.amount`, `abc.curveTitle`, `abc.curveReading`, `budgets.periodType.month`, `budgets.periodType.quarter`, `budgets.periodType.year`. Of each: where the same is said now, or it goes back. The others were given to the pieces they belong to. `set/calls.py` over the same head: of 1,162 calls of the server the app could make before, none is gone.
 - Sentences that lie on the bare ground between two pieces, on the pages that were built before 16:40 of 31 December.
 - About forty general parts in `mobile/lib/ui/widgets`, `kit/draw/paper.dart` and `kit/draw/streams.dart` have no words in the register and no judge, and belong to no page of another piece (from the judge of `mb0`, 16:35 of 31 December): their words, a look at each where it is used, a judge.
 - `NoticeWords`: "unread" is a word on nearly every row where no day stands over the rows (the inbox of the law).
