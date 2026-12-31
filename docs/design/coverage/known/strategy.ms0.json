@@ -2606,7 +2606,7 @@
     },
     {
       "page": "^strategy/board/DecisionScreen$",
-      "what": "^\"(السابق|التالي|Previous|Next)\"( \\(button\\)$| is \")",
+      "what": "^\"(السابق|التالي|The one before|The next one)\"( \\(button\\)$| is \")",
       "why": "The options lay behind each other and were leafed through; all of them stand under each other on one scale now, and each opens where it stands. The words that are left are those of the calendar."
     },
     {
@@ -2629,6 +2629,27 @@
       "page": "^strategy/board/DecisionScreen$",
       "what": "^the link to /SessionScreen was called \"(الجلسات|Meetings) ",
       "why": "The link opens the same meeting and is called by what it does; the panel of all the meetings was read as one link before."
+    },
+    {
+      "page": "^(BriefScreen|strategy/office/OfficeScreen)$",
+      "what": "^\"(ما الخطوة؟|What should come of it\\?)( (مهمة|سؤال يحتاج إلى قرار)| [^\"]*)?\"( \\(button\\)$| is \")",
+      "after": "تابع|Follow up",
+      "why": "Whether it becomes a task or a question to decide stands as two parts of one switch in the sheet, both in sight, where a field had to be opened for them; the same questions follow either of them."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^\"(الإعدادات والصلاحيات|Settings and permissions)\" is \"(الذكاء الاصطناعي والإدارة الإعدادات والصلاحيات|AI and administration Settings and permissions)\" now$",
+      "why": "The button at the head is called by the group and the page now, and opens the sheet of all pages, where the settings are the chosen one."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^\\S+ \"(حُسب في عن|Worked out over)\" stands under another name: ",
+      "why": "When it was worked out and over which days stand in one line at the foot of the black piece, without the year that everybody knows; the tour takes the same days down by the nearest words of a row."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "what": "^\"(المنافسون|Rivals|Competitors) [^\"]*\"( to /(\\S*/)?RivalsScreen| is \"(المنافسون|Rivals|Competitors)\" now)",
+      "why": "The row leads to the competitors as before and is called by its name; that no page of theirs was read in these days, and when the last one was, stands under it. Opened by hand over seven days, under Not known yet."
     }
   ]
 }
