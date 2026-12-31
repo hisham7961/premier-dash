@@ -186,6 +186,7 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - Mended: `DuePosts` lies down as rows once letters are larger than a fifth over the usual (words broke inside themselves, and it ran over); a policy every operation of a lane meets is said once over them (`guardrail_gate.dart`); a contract row takes one line fewer; without a template the button that writes one is the main one.
 - To look: a text of six articles is `/legal/sources/113` with `TAP='legal.source.read|اقرأ النص الجديد'`; why an operation would be refused `/legal/guardrails?entity=1` with `TAP='ستُرفض'`; a new rule `/legal/rules/packs/64?version=38` with `TAP='legal.law.writeRule|legal.law.stepNext'`.
 - Back: IncidentScreen (`ms2`), the old page: a column of label and value before the figure. The web leads with what was found over the course of the figure.
+- Handed over: 53017146867 (the seven and GuardrailsScreen), not read.
 - Not judged: ApprovalChip (not seen drawn), IndustriesScreen, MonitoringScreen, legal/GovernanceScreen, PackScreen (not of this part).
 
 **IncidentScreen, 31 December (night)** stands (`strategy/guard/incident_screen.dart`, `remedies_part.dart`; it was of `ms2`, whose paper says so now).
