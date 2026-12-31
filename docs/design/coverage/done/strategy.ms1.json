@@ -38,6 +38,20 @@
       "on": "2026-12-31"
     }
   },
+  "phone:CoverageScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "How much of what I follow is really seen?",
+      "leads": "How many were seen on time of all that is followed, over a line of marks for each standing",
+      "why": "The six counts became lines of marks, and a touch on one is the filter that stood as a strip of tabs; what nobody can open grips into it on lime with Look now; last success and next visit became a lane of days; what is only suggested or rests stands apart, what it took is folded, and the two ways out share one panel"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:EffectScreen": {
     "rethought": {
       "by": "ms1",
@@ -270,6 +284,34 @@
         "looked": "ms1 drew the list of competitors and looked at the first four rows"
       }
     }
+  },
+  "phone:WatchlistScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "What is on this list, and when was each thing last seen?",
+      "leads": "The followed things on their days up to now, calm until the next visit was due and amber since",
+      "why": "The list and its things were two cards and are one piece with the acts at its foot; the first suggestion is answered beside it on lime, the others under it; the ten rules and what is no longer followed are folds, with the pages read of those allowed in sight"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:WatchlistsScreen": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "question": "Is everything on my lists looked at, and what moved outside?",
+      "leads": "Each list with a mark for every thing on it by how that stands",
+      "why": "Four lines of figures under each list became its marks; the list the center fills waits on lime with its number instead of a second panel; pages read are one fold for all lists; a change shows the step of its price and opens what it rests on under itself"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    },
+    "with": {}
   },
   "phone:strategy/fetch/SiteScreen": {
     "rethought": {
@@ -608,6 +650,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ListBoard": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The lists of somebody on one black piece, each with the marks of its things from the worst on, so that a list with gaps shows before it is opened"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:LookAgain": {
     "rethought": {
       "by": "ms1",
@@ -817,6 +870,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:StandLines": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "A standing to a line with a mark for each thing in it: the count is seen before it is read, and the line is wide enough for a thumb to choose it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:StepsOfRun": {
     "rethought": {
       "by": "ms1",
@@ -855,6 +919,17 @@
       "by": "ms1",
       "on": "2026-12-31",
       "why": "Each visit is a stone on its day from the left to the right in both languages, full, coral, or low and grey; the day under the finger says in words what came of it"
+    },
+    "seen": {
+      "by": "ms1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WatchedRow": {
+    "rethought": {
+      "by": "ms1",
+      "on": "2026-12-31",
+      "why": "The row of a followed thing in place of the tile with chips: its standing is the mark in front, its last visit a lane of days, and seen on time has no word"
     },
     "seen": {
       "by": "ms1",
