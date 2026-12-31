@@ -7,6 +7,7 @@ import '../../../../data/workforce/history.dart';
 import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show Acts, RefusalNote;
 import '../../legal/compliance_pieces.dart' show FootButton, RowsCard;
@@ -74,11 +75,27 @@ class _EventsState extends State<_Events> with Acts {
     });
   });
 
+  Map<String, List<Json>> _byDay(BuildContext context) {
+    final days = <String, List<Json>>{};
+    for (final event in _events) {
+      (days[dayOf(context, event['at'])] ??= []).add(event);
+    }
+
+    return days;
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      EventLine(_events, most: _events.length, tap: widget.tap),
+      // The day stands once over all that happened on it.
+      for (final MapEntry(key: day, value: events) in _byDay(context).entries) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, Space.four, 16, 0),
+          child: Semantics(header: true, child: Text(day, style: context.type.titleSmall)),
+        ),
+        EventLine(events, most: events.length, tap: widget.tap, isOfItsDay: true),
+      ],
       if (refusals.isNotEmpty) RefusalNote(refusals),
       if (_more)
         FootButton(
