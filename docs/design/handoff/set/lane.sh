@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # lane.sh NAME 'WHAT IT IS' LANES KEY…   writes the workflow of one lane (pieces one after another) into the scratchpad as w-NAME.js, called design-lane-NAME
-out=/tmp/claude-0/s/381345764997/scratchpad/w-$1.js; name=$1; what=$2; lanes=$3; shift 3
+out=/tmp/claude-0/s/970630486655/scratchpad/w-$1.js; name=$1; what=$2; lanes=$3; shift 3
 python3 /tmp/premier-v4/tools/wave.py "$out" "$lanes" "$@" || exit 1
 N=$name W=$what python3 - "$out" <<'P'
 import os, sys

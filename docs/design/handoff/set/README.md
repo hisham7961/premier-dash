@@ -4,7 +4,7 @@ Each says at its head how it is asked. `KEY` is a piece, `RUN` a run on GitHub, 
 
 | To | Script |
 |---|---|
-| make the machine anew | `after-world.sh`, `mkdesign.sh`, `finish-tree.sh`, `fresh.sh`, `ready.sh` with `ready.php` |
+| make the machine anew | `after-world.sh`, `mkdesign.sh`, `finish-tree.sh`, `fresh.sh`, `ready.sh` with `ready.php`, `swap.sh` (six gigabytes more, on the disk); `mem.py` says who holds the memory |
 | see a tree without a build | `dev.sh KEY PORT` (web, from its source), `phone.sh KEY PORT` (the app), `xserve.sh KEY PORT` (what is built), `before.sh` (the release before, port 8400) |
 | take pictures | `snap.mjs` (named pages in named corners, `--sheet` for one picture of all), `sheet.py`, `pair.py`, `pairs.mjs` (before and after for the owner), `seen.py RUN` (out of a proof) |
 | run what a change touches | `near.mjs` (web), `near-phone.py` (app), `t.sh DB PATHS` (server); all of it on GitHub over each new head: `whole.py` |
