@@ -313,7 +313,8 @@ class AdviserScreen extends StatelessWidget {
             if (standings.isEmpty && recordsHere)
               ProseText(t('licence.none'), style: context.type.bodyMedium),
             if (recordsHere) ActRow([_record(context, adviser)]),
-            if (engagements.isNotEmpty) ProseText(t('engagementsNote'), style: small),
+            // It counts most where none is listed: one may be there that this reader cannot open.
+            ProseText(t('engagementsNote'), style: small),
             // No register is asked, so none of it is a confirmation.
             if (saidIn(strings, mapOf(adviser['meta'])['standing_note']) case final note?)
               ProseText(note, style: small),
