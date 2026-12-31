@@ -85,6 +85,46 @@
       "page": "strategy\\.partners$",
       "what": "POST /strategy/companies/#?\\d*/partners",
       "why": "The site of a new partner is folded under what may be added, with its hint, so the walk leaves it empty; the name, the role, the countries and why are sent as before, and an address goes with them once it is filled in."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "(ترك هذه النصيحة|يُحفظ مع القرار لمن يرجع إليه|\"السبب \\*\"|\"اتركها\"|advice/#?\\d*/state .*dropped|advice/#?\\d*/law-link)",
+      "why": "Leaving an advice, its window with the reason, and noting where the law center looked at it stand on both open advices (1 and 19), pressed by hand in Arabic at a desk; the window names the advice now as well."
+    },
+    {
+      "page": "strategy\\.rivalsCompare$",
+      "what": "rival-matches .*refused",
+      "why": "Not the same stands on each pair of offers and opens the window that asks for the reason, pressed by hand on the first pair in Arabic at a desk; the same verdict is sent with it."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "(\"مقارنة بعروضنا\" to /strategy/comparisons|\"إيقاف المتابعة\" \\(button\\))",
+      "why": "In a hand both stand behind What else can be done, the mark beside the one act of the page; opened by hand at 390 on competitor 6."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "\"(الشركة|Company)\" does not offer \"(شركة خط الأرز لتجارة المستلزمات|Cedarline Medical Supplies)",
+      "why": "The closed choice of the bar says two companies, side by side in a hand, where it wrote out the first two names; both can be chosen in the window it opens and head their figures on the page."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "(أين تبيع|Where they sell|بحسب البلد، في دفاتر|by country, in each)",
+      "why": "Where no company has figures of the chosen days and where they sold has none for that same reason, what leads says it once for both; with days that are over the countries stand there as before."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "(الصفحات المقروءة يومياً|Pages read by day|صفحات مجانية قُرئت|Free pages read|تكلفة البحث في كل يوم|Cost of research by day)",
+      "why": "On the first days of a month without a page read or an amount spent the empty drawing of the days gives way to one sentence that says so; it is drawn from the first page or amount on."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "(النسخ والمحاولات وحالات الفشل|Copies, tries and failures|أُجيب من نسخ محفوظة|Answered from copies|محاولات متكررة|Repeated tries|صفحات رفضت القراءة|Pages that refused|\"(حالات فشل|Failures)\")",
+      "why": "Those of the four that are at nought are named together in one line under the kinds of work, None this month, and one that is more has its figure and its heading as before."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "(None named|لم يُذكر|An offer in writing)",
+      "why": "In a hand a line of the plan is its name, amount, months and how it is known; where it is from is read once the line is opened, and at a desk it stands under how it is known as before."
     }
   ]
 }

@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (widget.settings case final settings?) DoorLanguages(auth: auth, settings: settings),
         Text(strings('auth.private')),
         // An address runs from left to right in either language, and stands after its name.
-        Text('${strings('settings.server')}: \u2066${auth.serverBase ?? '—'}\u2069'),
+        Text(serverLine(context, auth.serverBase)),
       ],
       child: AutofillGroup(
         child: Column(

@@ -70,7 +70,7 @@ class _UnreachedScreenState extends State<UnreachedScreen> {
             'when': isolated(formatsOf(context).time(_last.toUtc().toIso8601String())),
           }),
         ),
-        Text('${strings('settings.server')}: \u2066${widget.auth.serverBase ?? '—'}\u2069'),
+        Text(serverLine(context, widget.auth.serverBase)),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

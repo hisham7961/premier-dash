@@ -19,11 +19,13 @@ import { foldAtWidth } from '../../lib/foldAtWidth.js';
 import { useFilterBar } from '../../composables/useNarrowing.js';
 import { useI18n } from '../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     /** How many of the filters behind the button narrow the list now. */
     hidden: { type: Number, default: 0 },
     /** Lets go of everything the bar is narrowed to, given while it is narrowed to something. */
     clear: { type: Function, default: null },
+    /** On a phone the bar is its button alone, though its controls would hold in one line: the page has a place for a button and none for a row. */
+    slim: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -62,11 +64,13 @@ function isUnread(input) {
     return pen.measureText(input.placeholder).width > input.clientWidth - parseFloat(drawn.paddingInlineStart) - parseFloat(drawn.paddingInlineEnd);
 }
 const room = foldAtWidth();
+const phone = globalThis.matchMedia?.('(max-width: 640px)') ?? null;
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
 function measure() {
     const el = bar.value;
     // What the reader has opened stands under the line on a phone, and is no reason to fold it away again.
     if (!el?.clientWidth || isOpen.value || more.value?.open) return;
+    if (props.slim && phone?.matches) { isFolded.value = true; return; }
     if (isFolded.value) { if (room.hasRoom(el.clientWidth)) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;

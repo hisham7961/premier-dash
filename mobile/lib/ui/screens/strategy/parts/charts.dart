@@ -3156,3 +3156,69 @@ class _CashDip extends Painted {
     stroke(of.net, shades.text, 0);
   }
 }
+
+/// A column for each month, from left to right in both languages: violet for what comes in, coral for what goes out,
+/// hatched where nobody has more than an assumption.
+class MonthLane extends StatelessWidget {
+  const MonthLane(
+    this.amounts, {
+    super.key,
+    required this.months,
+    required this.most,
+    required this.isIn,
+    required this.isAssumed,
+  });
+
+  /// By the number of their month. Nought is the start itself.
+  final Map<int, double> amounts;
+  final int months;
+
+  /// The largest amount of all lanes that are held against each other.
+  final double most;
+  final bool isIn;
+  final bool isAssumed;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size(double.infinity, Space.six),
+      painter: _MonthLane(this, context),
+    ),
+  );
+}
+
+class _MonthLane extends Painted {
+  _MonthLane(this.of, super.context);
+
+  final MonthLane of;
+
+  @override
+  List<Object?> get drawn => [of.amounts.toString(), of.months, of.most, of.isIn, of.isAssumed];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final wide = size.width / (of.months + 1);
+    final gap = math.min(2.0, wide / 4);
+    canvas.drawRect(
+      Rect.fromLTRB(0, size.height - 1, size.width, size.height),
+      Paint()..color = hues.track,
+    );
+    if (of.most <= 0) return;
+    final hue = of.isIn ? hues.violet.hue : hues.coral.hue;
+    for (final MapEntry(key: month, value: amount) in of.amounts.entries) {
+      if (amount == 0 || month > of.months) continue;
+      final high = math.max(3.0, amount.abs() / of.most * size.height);
+      final column = RRect.fromLTRBAndCorners(
+        month * wide,
+        size.height - high,
+        (month + 1) * wide - gap,
+        size.height,
+        topLeft: const Radius.circular(2),
+        topRight: const Radius.circular(2),
+      );
+      of.isAssumed
+          ? notYet(canvas, column, color: hue)
+          : canvas.drawRRect(column, Paint()..color = hue);
+    }
+  }
+}

@@ -192,6 +192,7 @@ Json secretsIn(Json answers) => {
 String? endIn(Json answers) =>
     '${answers['ends_at'] ?? ''}'.isEmpty ? null : '${answers['ends_at']}';
 
+/// A key to be typed in, in the clothes of the other fields of its form: its name is never cut.
 class SecretField extends StatelessWidget {
   const SecretField({
     super.key,
@@ -211,24 +212,13 @@ class SecretField extends StatelessWidget {
   final bool hasLines;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    obscureText: !hasLines,
-    maxLines: hasLines ? 5 : 1,
-    autocorrect: false,
-    enableSuggestions: false,
-    // A keyboard that learns what is typed would keep it.
-    enableIMEPersonalizedLearning: false,
-    keyboardType: hasLines ? TextInputType.multiline : TextInputType.visiblePassword,
-    textDirection: TextDirection.ltr,
+  Widget build(BuildContext context) => WordsField(
+    label: label,
     onChanged: onChanged,
-    decoration: InputDecoration(
-      labelText: label,
-      alignLabelWithHint: hasLines,
-      helperText: hint,
-      helperMaxLines: 4,
-      errorText: error,
-      errorMaxLines: 4,
-    ),
+    hint: hint,
+    error: error,
+    lines: hasLines ? 5 : 1,
+    isSecret: true,
   );
 }
 
@@ -236,6 +226,7 @@ class SecretField extends StatelessWidget {
 PageAct sureAct(
   String label, {
   String? title,
+  String? record,
   String? body,
   bool danger = false,
   Object? about,
@@ -244,6 +235,7 @@ PageAct sureAct(
 }) => askAct(
   label,
   title: title ?? label,
+  record: record,
   body: body,
   danger: danger,
   about: about,
