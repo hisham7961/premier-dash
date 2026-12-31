@@ -361,6 +361,22 @@
       "page": "^workforce\\.performance\\.item$",
       "what": "^GET /workforce/(offices/\\d+/(search|layout|layout/choices|layout/draft|room-sets|departments|now)|mine/look)\\?.*, by a press$",
       "why": "The tour followed the first thing the search of the office found into the virtual office, which asks for its rooms. The search opens from the round sign beside the pages here and finds the same; in this window nothing was pressed in it"
+    },
+    {
+      "page": "^workforce\\.emergency$",
+      "what": "^هل تريد الإيقاف: البحث في الويب لهذه الشركة|^\"لن تُقرأ في هذه الأثناء تغييرات القوانين",
+      "after": "خط الأرز",
+      "why": "Pressed by hand in both releases: Turn off at this company opens the same window with the same question, the same line to be read first and the reason. In this one window the tour did not get to it"
+    },
+    {
+      "page": "^workforce\\.trail$",
+      "what": "^\"العروض المحفوظة\" \\(button\\)$|^GET /workforce/(offices/\\d+/(search|now)|mine/look)\\?.*, by a press$",
+      "why": "The star at the end of the pages opens the kept views and the round sign beside it searches the office; the English window and the narrow ones pressed both, and in this one the tour had left the page"
+    },
+    {
+      "page": "^workforce\\.emergency$",
+      "what": "^\"لن تُقرأ في هذه الأثناء تغييرات القوانين في الصفحات العامة\\.\"",
+      "why": "The line to be read first stands in the windows of both switches of research, pressed by hand; the tour opened one of the two in this window and so met it once less"
     }
   ],
   "faults": [
