@@ -471,11 +471,7 @@ class _Changes extends StatelessWidget {
     return EntryRow(
       name: isolated(titleIn(strings, row) ?? ''),
       about: saidOf(strings, row['kind']),
-      figure: NewsMark(
-        saidOf(strings, row['change']) ?? '',
-        news: mapOf(row['change'])['code'] == 'removed' ? News.watch : News.calm,
-        isQuiet: true,
-      ),
+      figure: saysHow ? _said(strings, row) : null,
       beneath: own.isEmpty
           ? null
           : Padding(
