@@ -20,6 +20,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/budgets.dart';
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../state/app_state.dart';
 import '../widgets/primitives.dart';
 import '../kit/kit.dart';
@@ -376,7 +377,10 @@ class _Lead extends StatelessWidget {
                     Capsules(share, pace: _paceOf(one), says: _ofPlan(strings, one)!, high: 40),
                     const SizedBox(height: Space.one),
                     Text(
-                      formats.facts([_ofPlan(strings, one), _elapsed(strings, one.window)]),
+                      formats.facts([
+                        _ofPlan(strings, one),
+                        amidLine(_elapsed(strings, one.window)),
+                      ]),
                       style: quiet,
                     ),
                   ] else if (_elapsed(strings, one.window) case final String said)

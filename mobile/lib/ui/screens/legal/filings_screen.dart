@@ -61,7 +61,7 @@ class _FilingsScreenState extends State<FilingsScreen> {
       several: true,
       follows: const {ViewPart.place, ViewPart.form},
       stillTakes: StillTakes.filed,
-      floatingAction: auth.may('tax.prepare_returns')
+      mainAct: auth.may('tax.prepare_returns')
           ? MainButton(strings('legal.filing.open.title'), () => _register.currentState?.open)
           : null,
       regions: (context, subject) {

@@ -31,6 +31,7 @@ import 'paper_pieces.dart';
 import 'portal_acts.dart';
 import 'portal_lists.dart';
 import 'portal_pieces.dart';
+import 'portal_room_screen.dart';
 import 'searched_list.dart' show PagedRows;
 
 /// An adviser turns to another business that engaged them. Nothing that was chosen or read for the
@@ -383,21 +384,16 @@ class PortalReportsScreen extends StatelessWidget {
     return Scaffold(
       appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
       body: SectionedPage(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            RecordHead(title: nameOf(strings, desk.entity) ?? ''),
-            ReportsPanel(
-              ComplianceDesk(
-                auth: desk.auth,
-                filters: desk.filters,
-                workspace: LegalModule.controls,
-                entity: desk.entity,
-              ),
-              begins: begins,
-            ),
-          ],
+        padding: pageRoom(context, hasSides: true),
+        child: ReportsPanel(
+          ComplianceDesk(
+            auth: desk.auth,
+            filters: desk.filters,
+            workspace: LegalModule.controls,
+            entity: desk.entity,
+          ),
+          begins: begins,
+          isGiven: true,
         ),
       ),
     );
@@ -497,16 +493,31 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
             hasSides: true,
             below: _add == null ? 28 : 28 + MediaQuery.paddingOf(context).bottom,
           ),
-          child: AsyncSection<Json>(
-            key: _section,
-            load: _load,
-            rows: 5,
-            panel: true,
-            builder: (context, read) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: _list(context, read),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              // Whoever is engaged by more than one business reads here whose list it is.
+              if ((_desk.auth.user?.engagements.length ?? 0) > 1)
+                ScopeLine([
+                  ScopePick(
+                    label: strings('legal.portal.which'),
+                    value: isolated(nameOf(strings, _desk.entity) ?? ''),
+                    onTap: null,
+                  ),
+                ]),
+              AsyncSection<Json>(
+                key: _section,
+                load: _load,
+                rows: 5,
+                panel: true,
+                builder: (context, read) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: _list(context, read),
+                ),
+              ),
+            ],
           ),
         ),
       ),

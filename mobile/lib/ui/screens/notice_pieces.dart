@@ -10,14 +10,14 @@ import '../../models/papers.dart';
 import '../../models/reader_pages.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import 'account_pieces.dart';
 import 'account_sync_screen.dart';
 import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
 import 'legal/act_sheet.dart';
-import 'legal/compliance_pieces.dart' show LinkLine, RowsCard;
+import 'legal/compliance_pieces.dart' show LinkLine;
 import 'legal/legal_links.dart';
 import 'legal/paper_pieces.dart';
 import 'odoo_accounts_screen.dart';
@@ -226,24 +226,35 @@ class NoticeWords extends StatelessWidget {
   }
 }
 
-/// The alerts this person does not get yet, one line for the companies of each account, and what they
-/// wait for. It stands above the notices, because without it a quiet list reads as a quiet business.
+/// The alerts this person does not get yet, a few lines for the companies of each account, and what they wait for. It
+/// stands before the notices, because without it a quiet list reads as a quiet business.
 class WaitingAlerts extends StatelessWidget {
-  const WaitingAlerts(this.waiting, {super.key, required this.auth});
+  const WaitingAlerts(this.waiting, {super.key, required this.auth, this.grip});
 
   /// `meta.waiting` of the list of notices.
   final List<Json> waiting;
   final AuthController auth;
+  final Cuts? grip;
 
   @override
-  Widget build(BuildContext context) => RowsCard(
-    title: Strings.of(context)('notifications.waiting.title'),
-    rows: [for (final one in waiting) _row(context, one)],
+  Widget build(BuildContext context) => Tile(
+    block: (hues) => hues.amber,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          BesideGrip(grip, child: Headline(Strings.of(context)('notifications.waiting.title'))),
+          for (final one in waiting) _account(context, one),
+          if (grip?.bottomEnd != null) AboveGrip(grip, child: null),
+        ],
+      ),
+    ),
   );
 
-  Widget _row(BuildContext context, Json one) {
+  Widget _account(BuildContext context, Json one) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     final names = [for (final alert in rowsOf(one['alerts'])) nameOf(strings, alert) ?? ''];
     // Only somebody who may open the page of that account is told its name.
     final account = mapOrNull(one['account']);
@@ -251,27 +262,24 @@ class WaitingAlerts extends StatelessWidget {
         ? null
         : accountLink(context, '/admin/sync?connection=${account['id']}', auth);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          ProseText(
-            inLanguage(strings, one['message'], one['message_ar']) ?? '',
-            style: text.bodyMedium,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        ProseText(
+          inLanguage(strings, one['message'], one['message_ar']) ?? '',
+          style: context.type.bodyMedium,
+        ),
+        ProseText(
+          strings('notifications.waiting.which', {'names': formatsOf(context).list(names)}),
+          style: context.type.bodySmall,
+        ),
+        if (follow != null)
+          LinkLine(
+            strings('notifications.waiting.open', {'name': named(account?['name'])}),
+            follow,
           ),
-          ProseText(
-            strings('notifications.waiting.which', {'names': formatsOf(context).list(names)}),
-            style: text.bodySmall,
-          ),
-          if (follow != null)
-            LinkLine(
-              strings('notifications.waiting.open', {'name': named(account?['name'])}),
-              follow,
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

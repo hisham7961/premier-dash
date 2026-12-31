@@ -291,7 +291,8 @@ class _HeadPill extends StatelessWidget {
             child: SizedBox(
               height: 44,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 13),
+                // A name on three lines keeps clear of the edge of the pill.
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: Space.one),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 7,

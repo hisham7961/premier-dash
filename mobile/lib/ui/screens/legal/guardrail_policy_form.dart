@@ -148,10 +148,12 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
             _t(draft.posture == 'block' ? 'thenOwner' : 'thenSomebody'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+        Act(
+          _t('propose'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy,
           onPressed: busy ? null : _propose,
-          child: Text(_t('propose'), textAlign: TextAlign.center),
         ),
       ],
     ),

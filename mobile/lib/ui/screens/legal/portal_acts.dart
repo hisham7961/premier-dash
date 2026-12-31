@@ -149,6 +149,8 @@ Widget askForSheet(BuildContext page, Desk desk, {Json? about}) {
       title: t('title'),
       body: about == null ? t('body') : t('about', {'what': named(subjectName(strings, about))}),
       action: t('act'),
+      // Left alone it goes to whoever engaged them, and no closing waits for it.
+      mayWait: const {'asked_of', 'closing_period_id'},
       asks: (_) => [
         FormAsk.choice(
           'kind',
