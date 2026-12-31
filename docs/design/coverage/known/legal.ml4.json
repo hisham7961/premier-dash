@@ -185,6 +185,21 @@
       "page": "^CrossingScreen$",
       "what": "^(غير مدوَّن: ما الذي ينتقل|Not recorded: What moves|ما الذي ينتقل، بلد التخزين، بلد الإرسال، بلد الوصول|What moves, Stored in, Sent from, Sent to)$",
       "why": "Each of the four is named where it belongs and says not known there: both ends of the way, what moves and where it is stored under it."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^أين وصل$",
+      "why": "How far a version is on its way is the row 8 of 8 steps of the way are done in the piece of that version, which opens on the eight steps with their names."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^ساري$",
+      "why": "That the version is in force is said over the day that leads the page, In force from, and beside its row under Versions."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": " سارية .*حالة واحدة\" is \".* حالة واحدة\" now",
+      "why": "The state all rules of a version share is said once at the head of its rules or over the day it is in force from; a rule that stands otherwise still carries its own."
     }
   ]
 }
