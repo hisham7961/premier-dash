@@ -121,11 +121,6 @@
       "why": "The first and the last day of the changes are picked in the calendar of the app, with its own words, in place of the window of the system; the years are its list. The days told as not to be pressed are those of another calendar, of the task made out of a change, which begins with today."
     },
     {
-      "page": "^(ExclusionsScreen|CoverageScreen)$",
-      "what": "^(\"[^\"]*(المركز متوقف عنها|خط الأرز للتجارة م\\.م\\.ح)\" \\(button\\)|الشركة)$",
-      "why": "The names in the sheet that changes the company, which the frame of the centre has on every page: the tour opened it once, from the finds this time, and it lists the same companies there."
-    },
-    {
       "page": "^RivalChangesScreen$",
       "what": "^\"(Changes at competitors|تغيّرات المنافسين)\" is \"(Changes|التغييرات)\" now",
       "why": "The press of the row of the pages is gone with that row; the name of the page stands at its head, and Changes is the first of its three parts, as before."
@@ -175,22 +170,6 @@
       "page": "WatchlistScreen",
       "what": "^(صفحات هذا الشهر|Pages this month)$",
       "why": "The count stands on the line of the rules of the list with its whole sentence, 'Pages read this month: 4 of 400', and the short label over the same sentence went."
-    },
-    {
-      "page": "WatchlistScreen",
-      "what": "^\"(اللغة|Language)\" is \"(ما يمكن إضافته لاحقاً|What can be added later)",
-      "after": "متابعة شيء جديد|Follow something",
-      "why": "In the sheet that follows something new the language lies with the priority, the hours between visits and who looks after it in the fold 'What can be added later', which names all of them on its line."
-    },
-    {
-      "page": "WatchlistScreen",
-      "what": "/watched/(3|4)(/look)?\\?companies\\[\\]=1(, by a press)?$",
-      "why": "What needs somebody stands first in the list, so the tour opens the page that is closed to us (5) and asks for it to be looked at again there, and no longer the one that stood first before; each row leads to its own page with 'Look now' on it."
-    },
-    {
-      "page": "WatchlistScreen",
-      "what": "^GET /strategy/companies/\\d+/presence(/score)?\\?[^ ]*, by a press$",
-      "why": "These belong to the presence of the company, which the tour reached from this page over the row of the pages of the centre; that row is the sheet behind the button at the head now, with Score in it."
     },
     {
       "page": "ResearchScreen",
@@ -512,6 +491,43 @@
       "page": "^ResearchRunScreen$",
       "what": "^12 \\\"(الخطوات المنجزة من|عرض الكل|Steps done of|Show all)\\\" stands under another name",
       "why": "That all twelve steps are done is what Finished says; how many are done is said while some are left. The steps themselves are in sight, six searches and the pages that were read, each piece with its count."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\\\"(الترتيب|Order)( الأكثر ملاءمة أولاً| Best first| Best match first)?\\\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)",
+      "why": "The order is the last pick over the list, past the edge of a narrow screen until the line is pushed along; pressed by hand it opens Newest first and Best match first, and asks the same."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^0 \\\"(مُستبعد|Left out|Ruled out)\\\"$",
+      "why": "How many finds are ruled out stands on the choice above the list, and the rows that are ruled out lie together under that heading, so the word is not said on each row as well."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^GET /strategy/companies/\\d+/finds\\?companies\\[\\]=\\d+&page=1&search=[^&]+, by a press$",
+      "why": "What is looked for is asked when the word is sent from the sheet of Search, with the same words to the same address."
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(التغييرات|Changes)$|^(لا يُعاد كتابة شيء فيها|Nothing in it is written again)\\.$|^(لم يتغير منذ أول مشاهدة|It has not changed since it was first seen)\\.$",
+      "why": "The list of the changes stands where there is one, with its note. Without any the lead says it once: that it has not changed since the first look where a value was seen, that nothing was read yet where none was."
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^10 \\\"(الصفحات وعمليات البحث حتى الآن المتوقع شهرياً نحو من الصفحات|Pages and searches so far expected a month about pages)\\\" stands under another name",
+      "why": "How many pages a month are expected stands in the sentence on how often its page is read, When we look, as part of the same thought."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^(اسمه كما تكتبه الصفحة|Its name as the page writes it)\\.$|^\\\"(هذا المنتج وحده من الصفحة|Only this product of the page)\\\" \\(text\\)$",
+      "after": "^(متابعة شيء جديد|Follow something new)",
+      "why": "To follow one product of a page alone is an answer that can wait: it is the first name on the line What can be added later in the same form, and the field with its note opens there."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^PUT /strategy/companies/\\d+/watchlists/2\\?companies\\[\\]=\\d+ sends \\{\\\"about\\\":\\\"company\\\",\\\"countries\\\":\\[\\\"KW\\\"\\],\\\"follows_suggestions\\\":false,",
+      "why": "The form of the list opens with what is kept, and this list takes no suggestions (false in the records). The walk turned the switch on before it saved in the release before and left it as it was here; the switch stands in the form as before."
     }
   ]
 }
