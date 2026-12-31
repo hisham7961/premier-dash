@@ -19,6 +19,63 @@
       "page": "^OrdersScreen$",
       "what": "^GET /customers/payment-behaviour\\?",
       "why": "The page of the orders never asked this: it was the list of late payers on the page of the money, which the walk had come from and which was still being answered. That page asks it as before."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"(الطلبات المؤكدة|متوسط الطلب) .+\" is \"كيف يُحتسب هذا الرقم؟ — (طلبات البيع المؤكدة|متوسط قيمة الطلب)\" now",
+      "why": "The confirmed orders and the average order are read as figures of their own piece now, with currency, tax and change beside them; the press beside each opens the same explanation and is called by that alone. Before, the whole tile was the press and the figure was read out as part of its name."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^وحدات قياس لا يُحوَّل بعضها إلى بعض$",
+      "why": "Units sold is one row that says not available, and opens on why: the quantities are recorded in units that do not convert into one another and so are not added up, with the names of those units after it. The short form of the same reason stood open before."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^هذا الرقم غير مشمول بصلاحيات دورك$",
+      "why": "For a reader who may not see the units sold, the row says not available and opens on: you do not have permission to see this figure. It is the same refusal, one press under the row instead of open on the page."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(نوفمبر|ديسمبر|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)$",
+      "why": "When sales happen is drawn as a month under its weekdays, each column headed by the short name of its day, and a day that is touched is read with its date. The full names of the days and months were the labels at the edges of the old grid."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"العدد (10|5)\" \\(button\\)$",
+      "why": "How many rows a ranking shows is chosen in the sheet behind the pick of its order, under the heading Count with the same five lengths (5, 10, 20, 50, 100). It has no press of its own beside the two picks any more."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^POST /analytics/query/export sends .+\"limit\":10,.+ and sent .+\"limit\":5,",
+      "why": "The export asks for the ranking as it stands on the page. The walk of the release before had shortened the list to five before it exported; this one had left it at ten, since the length is chosen in the sheet of the order."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\S+ \"(NordMed|Vitalis|Medora|Crescent|Zenith|جديد)[^\"]*\"$|^(NordMed|Vitalis|Medora|Crescent|Zenith) ",
+      "after": "^(المنتج|عدد الطلبات)$",
+      "why": "The ten products with the most were read before; the walk had turned the ranking to lowest first by the time it grouped by product here, and so read the other end of the same 77 products. Highest first is what the page opens with, and both ends are one pick apart."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^405 \"HTTP\"$|^HTTP #$",
+      "after": "^CSV$",
+      "why": "An export that is refused without words of the server says that it did not work and offers it again. The number of the protocol is not for the reader; the tour answers every export with a refusal."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^30 \"آخر يوماً\"$",
+      "why": "The period stands on its own press in the head, called the last 30 days, and is read as the name of that press. At large letters it was read a second time as a figure of the page before."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^POST /analytics/query$|^GET /analytics/(metrics|dimensions)\\?",
+      "why": "The two catalogues of the analysis and its ranking are asked by the page of the sales, which lay under the orders in the walk of the release before and was still being answered. The orders ask for their own days alone, and the sales ask for theirs as before."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^GET /orders/\\d+\\?companies\\[\\]=1, by a press$|^the link to /RecordDetailScreen was called \"S\\d+ ",
+      "why": "An order opens from its row as before. The first row that can be pressed on this page is the order that has waited longest to be invoiced, named by its customer and its day, and the walk opens that one instead of the newest."
     }
   ]
 }
