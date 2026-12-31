@@ -255,7 +255,6 @@ Counts of everything are in `web.md`.
 | | `phonesheet:ApprovalsScreen._open`, `phonesheet:Queue._open` | sheet | in it | |
 | | `phonepart:WaitedBand`* | part | in it | |
 | ····· | `phone:PortalRoomScreen` | screen | screens/legal/assigned_pieces.dart, not reached: no address and no press led to it | empty |
-| | `phonesheet:AssignedPart._ask` | sheet | in it | |
 | | `phonetabs:PortalRoomScreen.build` | tabs | in it | |
 | r···· | `phone:CalendarScreen` | screen | screens/legal/calendar_screen.dart | empty, refused |
 | | `phonepart:WorkingDays` | part | in it | |
@@ -338,8 +337,8 @@ Counts of everything are in `web.md`.
 | | `phonesheet:BeingWritten.RowPanel`, `phonesheet:Register.add` | sheet | in it | |
 | rs··· | `phone:LoadedSheet` | sheet | screens/legal/duty_pieces.dart, not reached: its screen was not opened | empty, refused |
 | r···· | `phone:DutyScreen` | screen | screens/legal/duty_screen.dart | empty, sending, refused |
-| ····· | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty, waiting |
-| | `phonepart:AssignedPart` | part | in it | |
+| r···· | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty |
+| | `phonepart:Exchange`*, `phonepart:AssignedPart` | part | in it | |
 | r···· | `phone:EntitiesComparedScreen` | screen | screens/legal/entities_compared_screen.dart | empty, sending, refused |
 | r···· | `phone:EntitiesScreen` | screen | screens/legal/entities_screen.dart | empty |
 | | `phonepart:CompanyOverview`* | part | in it | |
