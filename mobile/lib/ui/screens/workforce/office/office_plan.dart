@@ -39,15 +39,15 @@ class OfficePlan extends StatelessWidget {
         spacing: 12,
         children: [
           for (final floor in floors)
-            _Sheet(session, floor, isOfHouse: at == null, wide: box.maxWidth, near: near),
+            _Floor(session, floor, isOfHouse: at == null, wide: box.maxWidth, near: near),
         ],
       ),
     );
   }
 }
 
-class _Sheet extends StatelessWidget {
-  const _Sheet(
+class _Floor extends StatelessWidget {
+  const _Floor(
     this.session,
     this.floor, {
     required this.isOfHouse,
