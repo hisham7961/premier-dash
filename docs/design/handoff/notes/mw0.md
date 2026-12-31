@@ -57,3 +57,4 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - A sign before a number (`+4`) wants a left-to-right mark before it in Arabic.
 - To look: departments 2 (led), 1 (nobody leads), 10 (under another), 5 (another under it), 24 (nobody works there) and 25 (closed), of which 24 and 25 were added by hand to `pd_mw0`; `AS=workforce_colleague` for a reader who may do nothing (it says REFUSED for an address of the frame and draws all the same); `TAP='سلطان'` goes into a team.
 - Not seen in a picture: the office without any department (a test holds its words), and more than eight in one department.
+- The page of an employee asks for what was measured only by a number it can read in the answer, and stands whole without it: six tests of `workforce_talk_test.dart` hold that.
