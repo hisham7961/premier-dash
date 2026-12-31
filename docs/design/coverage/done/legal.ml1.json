@@ -129,6 +129,25 @@
       "phonepart:LatenessPanels": "The panels of each late tax are one coral block now: the largest charge first, and under each tax its rules with the days they count"
     }
   },
+  "phone:TaxRegisterScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which credits, provisions or losses count now, which one waits for me, and what does it rest on?",
+      "leads": "What the register comes to over its entries by the year they are of, whole where one counts and hatched where it waits; for the results the way from each loss through what every year used of it",
+      "why": "Three lists by standing with every sentence of every entry open became a drawing, the one entry that waits with its reason and its steps on lime, and rows named by their year that open. The tax all entries share is said once. The schedule of the losses is drawn, and its five figures a year open under the drawing. What no longer counts is folded with how many there are, and an empty register offers its first entry on the piece that says it is empty"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldBackAbroad": {
+        "words": "Which days and whose books are picks on one line instead of two boxes; a country is a row with what was held back there, its documents open under it and putting them on the register stays in sight",
+        "looked": "ml1, on the credits of a company with nothing held back in the quarter; countries with documents in legal_tax_ledger_test.dart"
+      }
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",
@@ -267,6 +286,17 @@
       "by": "ml1",
       "on": "2026-12-31",
       "why": "Two panels became one: what was applied, what is left and what was not used, then each credit with its state and its reasons, and the limits; the way to the register stands at its foot."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:DocumentHeldBack": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A document is a row with the tax held back at its end, and under it the day, the customer and the amount it was taken from, instead of a small table with a frame of its own"
     },
     "seen": {
       "by": "ml1",
