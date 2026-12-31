@@ -209,6 +209,14 @@ class _Stands extends StatelessWidget {
     final left = on == null ? null : daysUntil(on);
     // Both days are told where both are set.
     final after = due == null || _isDue ? null : _looksAgain;
+    final told = [
+      if (left != null && due != null && asked['due_is_set_by_law'] == true)
+        strings('legal.compliance.due.setByLaw'),
+      if (left != null && after != null)
+        strings('legal.compliance.requirement.nextReview', {
+          'date': isolated(formatsOf(context).date(after)),
+        }),
+    ];
 
     return Tile(
       rank: _isDue && desk.mayWrite ? Rank.signal : Rank.usual,
@@ -237,23 +245,16 @@ class _Stands extends StatelessWidget {
                       ? 'legal.compliance.requirement.nextReviewOn'
                       : 'legal.compliance.requirement.dueOn',
                 ),
-                about: left == null && again != null ? farOff(strings, daysUntil(again)) : null,
+                about: left != null
+                    ? isolated(formatsOf(context).date(on!))
+                    : again != null
+                    ? farOff(strings, daysUntil(again))
+                    : null,
               ),
             ),
             if (left != null) ...[
               LeadWord(farOff(strings, left)),
-              ProseText(
-                [
-                  isolated(formatsOf(context).date(on!)),
-                  if (due != null && asked['due_is_set_by_law'] == true)
-                    strings('legal.compliance.due.setByLaw'),
-                  if (after != null)
-                    strings('legal.compliance.requirement.nextReview', {
-                      'date': isolated(formatsOf(context).date(after)),
-                    }),
-                ].join('\n'),
-                style: context.type.bodyMedium,
-              ),
+              if (told.isNotEmpty) ProseText(told.join('\n'), style: context.type.bodyMedium),
             ],
             if (desk.mayWrite) _acts(strings),
           ],

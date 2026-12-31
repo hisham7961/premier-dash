@@ -27,7 +27,6 @@ import '../parts/put_to_rest.dart';
 import '../parts/who.dart';
 import '../work/give_work.dart' show giveWork;
 import '../workforce_page.dart';
-import 'office_people.dart' show StandsSo, alike;
 import 'office_pieces.dart';
 import 'office_words.dart';
 
@@ -131,6 +130,7 @@ class _FigureCardState extends State<FigureCard> {
           rank: Rank.lead,
           grip: widget.grip,
           onClose: widget.session.close,
+          isInHead: true,
           children: [
             Builder(
               builder: (context) => Column(

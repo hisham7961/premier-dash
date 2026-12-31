@@ -12,6 +12,22 @@
       "on": "2026-12-31"
     }
   },
+  "phone:SupplyKindsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Is it on record for tax and customs what each product is, and which one is still to be said?",
+      "leads": "How many of all products have a kind, a dot for each one: whole where somebody said it, a ring where nobody has; both parts narrow the rows",
+      "why": "The count that stood alone is drawn against all products, and its two parts took the place of the filter that lay in a sheet, which still has them. The first product without a kind grips in on lime with its name, its reference and what the books call it, and is classified there; every other one is classified at the end of its row. A kind nobody confirmed stands open on what it rests on, a confirmed one is a word at the end of its row. In the sheet the day and what it was checked against are folded with what they are set to."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
+    }
+  },
   "phone:TaxRegistrationsScreen": {
     "rethought": {
       "by": "ml1",
@@ -89,6 +105,60 @@
     "seen": {
       "by": "ml1",
       "on": "2026-12-31"
+    }
+  },
+  "phone:ThresholdsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "How near is this company to a limit at which it has to register, and by which day?",
+      "leads": "What the business has done at the size of an answer over the way to the limit: violet up to the limit, coral past it, hatched where nobody can say, the limit on a stem across it",
+      "why": "The label and value rows of the nearest limit became the way gone towards it. How it stands grips in with the last day to register large, on lime only for whoever registers companies, with the way to the duty under it. The other limits are the same way in small with their share, and open on their days; one that was passed stands open. The rule pack and the methods went into one fold at the foot; the link to the registrations left its own list for the piece it belongs to."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayToLimit": "the drawing of the lead and of every other row: solid, over the limit and hatched as unknown, all three opened with answers by hand"
+    }
+  },
+  "phone:TreatiesScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "With which countries is a treaty in force on record, which has nobody looked at, and what waits before the next rates count?",
+      "leads": "The count over a drawing: the country it is seen from, a whole way to each one with a treaty in force, a hatched way where it is not in force, and the countries nobody looked at without a way",
+      "why": "The list of pairs that said nobody has looked in six of seven rows became the drawing, and a country at the end of a way opens its treaty. The choice of the country moved into the frame. The version that waits grips in on lime and leads to its treaty, and the register gives each treaty with its rates in force"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:TreatyWays": {
+        "words": "The ways from one country to the others, with the names nobody looked at as outlines under them; more than twelve of these fold",
+        "looked": "ml1, in the running app in both languages, both grounds, at 360 with large letters and on the tablet; the press on a country by the test of this page"
+      }
+    }
+  },
+  "phone:TreatyScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which rates does this treaty give, since when, and what will change with the version that waits?",
+      "leads": "The rates from version to version, a band for each payment: whole while in force, hatched while a draft, with article and terms once over both",
+      "why": "Two equal cards that repeated article and terms became one drawing in which 5% beside 4% is seen at once. The step that waits stands on lime right under it, and every version as it was read, with its text, relief, notes and withdrawal, opens in the list of versions"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RatesOverVersions": {
+        "words": "Versions as columns in the order of their days, a line for each payment under the same terms; what a version does not say stays open",
+        "looked": "ml1, in the running app in both languages, both grounds, at 360 with large letters and on the tablet; an open place by the test of this page"
+      }
     }
   },
   "phonepart:CreditsHeld": {

@@ -13,6 +13,26 @@
     },
     "with": {}
   },
+  "phone:HangsOnScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Which of the things we need hurts first when it is gone, and what holds then?",
+      "leads": "the shortest time the company can go without a thing, over a line of time from an hour to a year for those missed first",
+      "why": "One long list of nine lines a thing became a drawing and rows. The time without each is drawn on one scale, coral where nothing holds; what the center asks about, or the first thing nothing holds for, grips in on lime with its answer. The things stand by how much they matter, which is said once as the name of the piece, and what is known of one opens under its row with its plan, its risk and its acts."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "exceptions": [],
+    "with": {
+      "phonepart:HoursWithout": {
+        "words": "the time without each on one line from an hour to a year, the body as large as what goes through it, a ring where nobody said how much",
+        "looked": "drawn on the phone, its four soonest at first and all of them after a press"
+      }
+    }
+  },
   "phone:ImprovementScreen": {
     "rethought": {
       "by": "mn1",
@@ -39,6 +59,106 @@
       "question": "How much is missing, and does anybody follow it?",
       "leads": "The difference, large, over the sum that was expected: what is there solid azure, what is missing hatched coral",
       "why": "Eleven rows of labels became the figure with its bar and two pairs; who follows it, whom it waits for or until when nothing is late grips in as one sentence with its act; where it was seen and what it rests on were two pieces and are one"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PriceRulesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What did we say of our prices, where does it hold, and does one of it wait for somebody?",
+      "leads": "the rules in force, a lane for each store: its least prices as dots, how far a price may differ along one line",
+      "why": "Three lists by state became two pieces by matter, least prices in money and shares a price may differ by, each with the act that says one more at its foot. The rule that waits grips into the lead on lime with its reason and the way to its approval; the store is narrowed by a press on its lane; why, who and the end of a rule lie under its row, those that are over in one fold."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:StoresOfRules": {
+        "words": "every rule in force set out by the store it is about, full where it holds and an outline where it is only asked for",
+        "looked": "drawn on the phone with rules given by hand, a lane pressed and let go"
+      }
+    }
+  },
+  "phone:enterprise/keep/PlanScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "It is gone: what do we do now, who does it, and does the plan work?",
+      "leads": "How soon work goes on, the time until then with each step planted at its minute, and the first three steps large; what the plan wants next grips in under them.",
+      "why": "Eight rows of label and value stood before the first step; now the steps lead and are drawn on the time they have, whoever is called has a piece of their own, a new version shows only what it changes, and owner, days, reason and papers went to one piece at the end with the seldom acts."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FirstHours": {
+        "words": "The hours from the loss to the return, hatched until a trial held, a step that comes too late in coral.",
+        "looked": "mn1, with plans 1, 2, 4 and 5 and answers by hand"
+      },
+      "phonepart:WhatIsDone": {
+        "words": "Name, time and the first three steps on black, the rest behind Show all, which version holds at the foot.",
+        "looked": "mn1, with four and with eight steps"
+      },
+      "phonepart:WhoIsCalled": {
+        "words": "Each who has something to do, once, with the numbers of their steps.",
+        "looked": "mn1, on every plan with steps"
+      },
+      "phonepart:WhatItChanges": {
+        "words": "Only new, changed and left out steps and times stand open; what stays as it is lies folded.",
+        "looked": "mn1, with a draft and with a waiting version by hand"
+      },
+      "phonepart:Trials": {
+        "words": "A trial is a row with the time it took drawn against the promise; what was played and found opens under it.",
+        "looked": "mn1, with a trial that held and one that did not"
+      },
+      "phonepart:VersionsBefore": {
+        "words": "Older versions are rows with their days; who wrote them, who decided and why open under each.",
+        "looked": "mn1, on plan 2 and on a plan that ended"
+      }
+    }
+  },
+  "phone:enterprise/keep/PlansScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "Does work go on again before it hurts, and which plan is only a promise?",
+      "leads": "The time of the plan that is latest against what the company can bear, over a lane for each plan with the stroke of how long it can go without the thing; the plan that wants somebody next on lime.",
+      "why": "The rows of seven lines became one drawing of the times against what can be borne, hatched while nobody tried them and coral past the stroke; the act moved from the head to the foot of its list, what all plans share is said once under them, and what has no plan yet has a piece of its own."
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BackInTime": {
+        "words": "A lane for each plan up to its promised time, the part past what can be borne coral; a press opens the plan.",
+        "looked": "mn1, by opening the plans at 390 in both languages"
+      },
+      "phonepart:BackInTimeKey": {
+        "words": "The stroke and the hatching are named at the foot of the black piece, beside what grips in.",
+        "looked": "mn1, by opening the plans at 390 in both languages"
+      },
+      "phonepart:HowSoon": {
+        "words": "The black piece of the plans: one time large, four lanes at most, the others behind Show all.",
+        "looked": "mn1, by opening the plans at 390 and on a tablet"
+      },
+      "phonepart:WantedPlan": {
+        "words": "The plan that is due, waits, is a draft or was never tried, with the one way that is next for this reader.",
+        "looked": "mn1, with a version that waits for approval"
+      }
+    }
+  },
+  "phonepart:Stretches": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "Lengths on one line, whole, hatched or an outline with marks across, so that money said, read and confirmed and hours a plan takes are told apart by one drawing in the whole centre."
     },
     "seen": {
       "by": "mn1",

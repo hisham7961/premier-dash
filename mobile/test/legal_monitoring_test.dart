@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -148,6 +149,10 @@ Future<LegalScreen> _open(
   brightness: brightness,
 );
 
+/// The day as a row says it: its year only where that is not the one that runs.
+String _listed(String day) =>
+    const Formats('en').dayInList(day).replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 void main() {
   testWidgets('the page counts the subjects where something was found, and names what was missed', (
     tester,
@@ -194,12 +199,12 @@ void main() {
         'Subjects where something was found',
         '1',
         // They were looked at on one day, so it is said once and not in every row.
-        'Out of 5 that are watched, last on 22 Dec 2026',
+        'Out of 5 that are watched, last on ${_listed('2026-12-22')}',
       ]),
       isTrue,
     );
     // Each rhythm with the day it comes round next.
-    expect(page.reads(['Every day', '23 Dec 2026']), isTrue);
+    expect(page.reads(['Every day', _listed('2026-12-23')]), isTrue);
     expect(
       page.reads([
         '1 look did not finish',
@@ -214,8 +219,10 @@ void main() {
         'What it found',
         'Missing invoices',
         'Every week',
-        'Confirmed orders with no invoice: 12, 3 of them new',
-        'Goods received with no bill: 2, all new',
+        'Confirmed orders with no invoice\n3 of them new',
+        '12',
+        'Goods received with no bill\nAll of them new',
+        '2',
       ]),
       isTrue,
     );
@@ -323,11 +330,16 @@ void main() {
     expect(page.reads(['Books it read', 'First company']), isTrue);
     expect(page.says('Paid research'), isFalse, reason: 'this look could not have asked a model');
     expect(
-      page.reads(['Earlier looks', 'The latest 2 of 61 looks.', '15 Dec 2026', 'Nothing found']),
+      page.reads([
+        'Earlier looks',
+        'The latest 2 of 61 looks.',
+        _listed('2026-12-15'),
+        'Nothing found',
+      ]),
       isTrue,
     );
 
-    await page.tap('15 Dec 2026');
+    await page.tap(_listed('2026-12-15'));
     expect(page.says('No notice was written.'), isTrue);
     await page.tester.pageBack();
     await page.settle();
@@ -416,7 +428,10 @@ void main() {
     expect(page.last(_runs).query, containsPair('subject', 're_evaluation'));
     expect(page.reads(['What it found', '2 statuses were worked out again and moved']), isTrue);
     expect(page.reads(['Why it ran', 'A rule was put in force or taken back']), isTrue);
-    expect(page.reads(['21 Dec 2026', 'Every status was worked out again and none moved']), isTrue);
+    expect(
+      page.reads([_listed('2026-12-21'), 'Every status was worked out again and none moved']),
+      isTrue,
+    );
   });
 
   testWidgets('a notice about a look opens on its subject, for the entity it names', (
@@ -517,7 +532,10 @@ void main() {
       }
     }
 
-    expect(page.reads(['طلبات مؤكدة بلا فاتورة: 12، منها 3 جديدة', 'أمر واحد تعذّر فحصه']), isTrue);
+    expect(
+      page.reads(['طلبات مؤكدة بلا فاتورة\nمنها 3 جديدة', '12', 'أمر واحد تعذّر فحصه']),
+      isTrue,
+    );
     sound();
 
     await page.tap('الفواتير الناقصة');

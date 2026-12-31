@@ -53,8 +53,8 @@ import { faultOf, isSaid, READ_IN, textsOf, vocabulary } from './tour/words.mjs'
 
 const MOBILE = join(BACKEND, '../mobile');
 const FLUTTER = process.env.FLUTTER ?? [...(process.env.PATH ?? '').split(delimiter), '/opt/flutter/bin'].map((folder) => join(folder, 'flutter')).find(existsSync) ?? stop('No flutter is on the path. FLUTTER says where it is.');
-/** A page that nothing more is heard of for this long is given up. One that was given longer (`TOUR_MINUTES`) is waited for as long. */
-const PATIENCE = Math.max(5, Number(process.env.TOUR_MINUTES ?? 0) + 1) * 60_000;
+/** A page that nothing more is heard of for this long is given up: longer than the walk stays on one by itself (`TOUR_MINUTES` in `live_says.dart`), or all that was told of it would be lost. */
+const PATIENCE = Math.max(5, Number(process.env.TOUR_MINUTES ?? 12) + 3) * 60_000;
 
 const order = asked(['phone', 'large', 'tablet'], 3);
 const { flags, corners, states, workers, only, out, base, tokens, people, readers, fits } = order;

@@ -19,6 +19,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/thresholds_screen.dart';
 
@@ -163,6 +164,8 @@ void main() {
       ]);
       expect(page.lines, containsAllInOrder(['VAT registration', 'Limit reached']));
       expect(page.lines, containsAllInOrder(['Limit', '375,000.000 KWD']));
+      // Which rules it was read in stands with how the figures are worked out.
+      await page.tap('How these figures are worked out');
       expect(page.lines, contains('From rule pack 2026.01'));
     });
 
@@ -184,7 +187,7 @@ void main() {
       final page = await open(tester, _position());
 
       expect(page.says('Taxable turnover'), isTrue);
-      expect(page.lines, contains('Turnover, the last 12 months'));
+      expect(page.lines, contains('Taxable turnover, the last 12 months'));
     });
 
     testWidgets('prints the window as one run, in the reader’s own words for a date', (
@@ -200,10 +203,14 @@ void main() {
 
     testWidgets('and the others are beneath it, each with its own state', (tester) async {
       final page = await open(tester, _position());
-      final rest = page.lines.skip(page.lines.indexOf('Other limits')).toList();
+      List<String> rest() => page.lines.skip(page.lines.indexOf('Other limits')).toList();
 
-      expect(rest, containsAllInOrder(['Small business relief', 'Under the limit']));
-      expect(rest, containsAllInOrder(['612,300.000 KWD', 'Limit', '1,000,000.000 KWD']));
+      expect(rest(), containsAllInOrder(['Small business relief', '612,300.000 KWD']));
+      expect(rest(), contains('61.2% of the limit'));
+      // What the limit is and what hangs on it opens beneath the row.
+      await page.tap('Small business relief');
+      expect(rest(), containsAllInOrder(['Limit', '1,000,000.000 KWD']));
+      expect(rest(), contains('Turnover, the last 12 months'));
     });
   });
 
@@ -326,7 +333,8 @@ void main() {
       expect(page.says('375,000.000 KWD'), isTrue);
       expect(page.lines, contains('Not compared'));
       expect(page.says('of the limit'), isFalse);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey('way.gone')), findsNothing);
+      expect(find.byKey(const ValueKey('way.open')), findsOneWidget, reason: 'hatched as unknown');
       expect(page.times(reason), 1);
     });
 
@@ -348,7 +356,8 @@ void main() {
       expect(page.says('375,000.000 KWD'), isTrue, reason: 'the law itself is public');
       expect(page.lines, contains('Not compared'));
       expect(page.says('Limit reached'), isFalse);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey('way.gone')), findsNothing);
+      expect(find.byKey(const ValueKey('way.open')), findsOneWidget, reason: 'hatched as unknown');
       expect(page.times('finance.view'), 1);
     });
   });
@@ -392,6 +401,45 @@ void main() {
           '20 Jul 2026',
           'Open the duty to register',
         ]),
+      );
+    });
+
+    testWidgets('waits on the signal for whoever registers the company, and for nobody else', (
+      tester,
+    ) async {
+      Future<ActKind?> kindFor(List<String> permissions, {String? since}) async {
+        await openLegalScreen(
+          tester,
+          LegalModule.thresholds,
+          answers: {
+            '/legal/entities/1/thresholds': _position([
+              _limit({
+                'passed': day,
+                'duty': duty,
+                if (since != null) 'registered': {'since': since},
+              }),
+            ]),
+            '/legal/entities/1/thresholds/forecast': _quiet,
+          },
+          permissions: permissions,
+        );
+
+        return tester.widget<Act>(find.widgetWithText(Act, 'Open the duty to register')).kind;
+      }
+
+      expect(
+        await kindFor(['legal.view', 'finance.view', 'tax.manage_registrations']),
+        ActKind.main,
+      );
+      expect(await kindFor(['legal.view', 'finance.view']), ActKind.usual);
+      expect(
+        await kindFor([
+          'legal.view',
+          'finance.view',
+          'tax.manage_registrations',
+        ], since: '2026-07-01'),
+        ActKind.usual,
+        reason: 'registered already',
       );
     });
 
@@ -654,6 +702,7 @@ void main() {
       ),
       isTrue,
     );
+    await page.tap('Another registration');
     expect(page.lines, contains('Each amount is brought in at the rate of its own day.'));
     expect((await open(tester, _position(), forecast: _quiet)).says('That rate is'), isFalse);
   });

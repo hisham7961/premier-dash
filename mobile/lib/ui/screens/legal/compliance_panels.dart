@@ -166,10 +166,10 @@ class _Registrations extends StatelessWidget {
                   said(strings, row['jurisdiction'], 'name'),
                   said(strings, row, 'authority'),
                   if (row['registered_on'] case final String on)
-                    '${amidLine(strings('legal.compliance.registration.from'))} ${isolated(formats.date(on))}',
+                    '${amidLine(strings('legal.compliance.registration.from'))} ${isolated(formats.dayInList(on))}',
                 ]),
                 if (row['ends_on'] case final String on)
-                  '${strings('legal.compliance.registration.until')} ${isolated(formats.date(on))}'
+                  '${strings('legal.compliance.registration.until')} ${isolated(formats.dayInList(on))}'
                 else
                   strings('legal.compliance.registration.noEnd'),
               ].where((line) => line.isNotEmpty).join('\n'),
@@ -195,7 +195,7 @@ class _Parties extends StatelessWidget {
 
     String verified(Json row) => together(strings, [
       row['verified_by'],
-      if (row['verified_at'] case final String at) formats.date(at),
+      if (row['verified_at'] case final String at) formats.dayInList(at),
     ]);
 
     final parties = rowsOf(file['parties']);
@@ -262,7 +262,7 @@ class _Parties extends StatelessWidget {
                       'n': formats.count(countOf(row['version'])),
                     }),
                     if (row['expires_on'] case final String on)
-                      '${strings('legal.compliance.registration.until')} ${isolated(formats.date(on))}'
+                      '${strings('legal.compliance.registration.until')} ${isolated(formats.dayInList(on))}'
                     else
                       strings('legal.compliance.registration.noEnd'),
                   ]),

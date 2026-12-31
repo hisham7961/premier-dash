@@ -1561,8 +1561,14 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Interest of 1,134.247 as an estimate, 100,000 still owed and what the file lacks on lime with Attach a proof, all in the first window of a hand; correcting the terms, a proof, an entry, its removal by name and the tax were opened in Arabic, dark at 390 and light at 1440."
-    }
+      "words": "The interest of the quarter leads and what it lacks stands in the corner: lime with its act for whoever may attach a proof, amber without one for a reader. The lit part of the row leads to the list of the same company."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What an agreement cost this period is read of an agreement: its kind, its name and the other side stand over the amount, which on a phone in English puts it at 374 px, nine lower than the tour wants it."
+      }
+    ]
   },
   "web:legal.agreements": {
     "rethought": {
@@ -1830,9 +1836,9 @@
       "part:legal/documents/DocumentVersions": "Its versions, the newest first."
     },
     "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Days left stand large over the span of the paper, and the lime beside it names the one thing still to check. What the file says is laid against its own passage, page and line; long side column accepted."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "A government letter as reader in both grounds: its kind stands over the withheld title and the file says how it was read; what waits to be settled is lime only for whoever may settle it."
     }
   },
   "web:legal.documents": {
@@ -1850,7 +1856,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Thirty-six papers, fourteen to check and the one that has ended on coral, all before the search. Whoever may not read the titles sees a list of contracts, letters and statements, each with title withheld under it, and no longer one name ten times over."
+      "words": "Thirty-five papers with what they want as beads, fourteen to check and one that ended; where a view holds nothing the window names what was looked for, also when the state is changed behind More filters."
     }
   },
   "web:legal.entities": {
@@ -2267,7 +2273,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Three entries of Cedarline Trading that do not agree, over both accounts for sales, purchases and receipts; Related parties is lit in the row and stands nowhere a second time, seen in English light and Arabic dark."
+      "words": "Three entries that do not agree lead over both sides of the books, for party 1 and party 2 of the second company; the declaration is lime only where it can be confirmed; the list is reached by the lit part of the row."
     }
   },
   "web:legal.settings": {
