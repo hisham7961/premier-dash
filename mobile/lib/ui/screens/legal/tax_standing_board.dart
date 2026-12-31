@@ -17,7 +17,17 @@ import 'expansion_board.dart' show besideEach;
 import 'paper_pieces.dart' show QuoteText;
 import 'tax_standing_acts.dart';
 
-enum Settled { concluded, indicated, unsaid }
+enum Settled {
+  concluded,
+  indicated,
+  unsaid;
+
+  String words(Strings strings) => switch (this) {
+    concluded => strings('legal.taxRegister.standing.concluded'),
+    indicated => strings('legal.taxRegister.standing.indicated'),
+    unsaid => strings('legal.taxRegister.standing.unsaid'),
+  };
+}
 
 Settled settledIn(Json answer) {
   if (mapOrNull(answer['conclusion']) != null) return Settled.concluded;
@@ -88,14 +98,10 @@ class StandingBoard extends StatelessWidget {
               spacing: Space.four,
               runSpacing: Space.one,
               children: [
-                for (final (stand, key) in const [
-                  (Settled.concluded, 'concluded'),
-                  (Settled.indicated, 'indicated'),
-                  (Settled.unsaid, 'unsaid'),
-                ])
+                for (final stand in Settled.values)
                   if (answers.where((one) => settledIn(one) == stand).length case final count
                       when count > 0 || stand == Settled.concluded)
-                    _Key(stand, strings('legal.taxRegister.standing.$key'), count),
+                    _Key(stand, stand.words(strings), count),
               ],
             ),
           ],
@@ -132,10 +138,7 @@ class BoardField extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: isChosen,
-      label: [
-        name,
-        strings('legal.taxRegister.standing.${settled.name}'),
-      ].join(strings.isArabic ? '، ' : ', '),
+      label: [name, settled.words(strings)].join(strings.isArabic ? '، ' : ', '),
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(
