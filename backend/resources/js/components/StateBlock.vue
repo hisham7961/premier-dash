@@ -79,7 +79,7 @@ const isLead = computed(() => props.leads || isOnPage.value);
 const ofRegister = inject('register.nothing', null);
 if (ofRegister) watch(isWhole, (is) => { ofRegister.value = is; });
 /** What leads: the title that was given, else the first sentence of what is told, with the rest of it under it. */
-const says = computed(() => (isWhole.value && [null, told()].includes(props.title) && told() && (isLine.value || props.state === 'empty') ? firstSentence(told()) : [isLine.value && !isWhole.value ? null : titled(), told()]));
+const says = computed(() => (isWhole.value && [null, told()].includes(props.title) && told() && (isLine.value || props.state === 'empty') ? firstSentence(told()) : isLine.value && !isWhole.value ? [null, told() || props.title] : [titled(), told()]));
 const isLong = computed(() => (says.value[0] ?? '').length > 58);
 const outline = computed(() => (room.value !== null && isWholeWindow.value && ['empty', 'off'].includes(props.state) ? props.shape ?? shapeOf(globalThis.location?.pathname ?? '') : 'none'));
 /** The acts of the page come here where nothing else is offered: the place is asked once it stands. */
