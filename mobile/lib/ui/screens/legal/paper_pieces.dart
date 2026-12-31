@@ -966,23 +966,33 @@ class QuoteText extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
 
-    return Container(
-      margin: const EdgeInsets.only(top: 2),
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 0, 2),
-      decoration: BoxDecoration(
-        border: BorderDirectional(start: BorderSide(color: context.shades.edge, width: 2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
-        children: [
-          Text(
-            isolateFiguresInProse(quote),
-            textDirection: directionOf(quote),
-            style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
-          ),
-          if (place case final words?) ProseText(words, style: theme.textTheme.bodySmall),
-        ],
+    // The line stands at the edge the quote begins at, whichever way the page is read.
+    return Directionality(
+      textDirection: directionOf(quote),
+      child: Container(
+        margin: const EdgeInsets.only(top: 2),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 0, 2),
+        decoration: BoxDecoration(
+          border: BorderDirectional(start: BorderSide(color: context.shades.edge, width: 2)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            Text(
+              isolateFiguresInProse(quote),
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
+            ),
+            if (place case final words?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Directionality(
+                  textDirection: Directionality.of(context),
+                  child: ProseText(words, style: theme.textTheme.bodySmall),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

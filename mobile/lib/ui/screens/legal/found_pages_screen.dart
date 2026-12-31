@@ -237,7 +237,7 @@ class _FoundState extends State<_Found> {
                   if (_waits) SmallWords([strings('legal.source.nobodySaid')]),
                 ],
               ),
-              if (near.isNotEmpty)
+              if (near.isNotEmpty) ...[
                 InHue(
                   (hues) => hues.amber,
                   child: DaysAround(
@@ -255,8 +255,16 @@ class _FoundState extends State<_Found> {
                     says: strings('legal.lawSearch.one.effective'),
                     today: strings('legal.when.today'),
                   ),
-                )
-              else
+                ),
+                // A day beyond the first pages could be nearer than these.
+                if (!_isAll)
+                  SmallWords([
+                    strings('legal.inbox.firstOnly', {
+                      'shown': formatsOf(context).count(_rows.length),
+                      'total': formatsOf(context).count(_total),
+                    }),
+                  ]),
+              ] else
                 CountDots([
                   (
                     _w('states.${widget.state}'),

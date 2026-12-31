@@ -84,3 +84,10 @@
 - `audit.check`: how pressing the check is has its colour only while something is open.
 - Seen and left: a name of three lines at 390 moves what is under the bar by 0.051 when it comes (rule, entity); it is the bar of every page.
 - 53006794665, 53006906260, 53004039988, 53004305496 had no answer yet; asked since: 53008588381 (rule, entity), 53008661979 (audit.check); the three reasons with `"what": "."` in `legal.dl2.json` wait for the third of them.
+
+**Judged once more (31 December, 18:00):** `inbox`, `inbox.everybody`, `approvals`, `calendar`, `cases`, `legalHistory`, `reviews`, `workspace`, `enterprise.agreement`, the first page, `dashboards` while a board is made, arranged, set and deleted, and `ReadInItsPaper` with five clauses (the answer written into the browser), each beside the release before but for the last two. Mended:
+- `reviews`: what was found open is dots and what nobody could tell is rings, under the conclusion; the lead keeps its place while it comes (it moved 0.27 at 390, 0.047 now).
+- `dashboards`: where the settings of a part stand open and the board is under 640 wide it has two columns; the presses over a part never leave its card (`DashboardWidget`).
+- `ReadInItsPaper`: several names in one clause are joined by `inOneLine`.
+- A board made in Arabic from a pattern is given the Arabic name of the pattern as its English one, as in the release before (`create()` of `DashboardBuilderPage`): what is sent is left to the lead.
+- Of the reasons in `closing.rl0.json` and `legal.rl0.json` those of audit, approvals, taxPosition, calendar, expansion, filing.form, workspace, cases, inbox and sources were held against the open page again and hold. The six proofs of the evening had no answer yet.

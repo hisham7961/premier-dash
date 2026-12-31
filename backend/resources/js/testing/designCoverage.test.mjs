@@ -16,7 +16,7 @@ import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfa
 import { comparedAll, explainedHere, written } from '../../../../tools/screens/compare.mjs';
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
-import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
+import { fileName, filesOf, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
 import { itinerary } from '../../../../tools/screens/tour/pages.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
 import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
@@ -288,6 +288,15 @@ test('a page that a press leads to is told under its own name, and the press say
     const record = recordOf(stopped([{ path: [], asks: [], layer: 'page', classes: ['CashFlowScreen'], tree: handset() }, { path: ['Plan an amount'], asks: [], told: 'elsewhere', form: 'page PlanScreen', classes: ['PlanScreen'] }]), 'phone');
     assert.equal(record.presses[0].to, '/PlanScreen');
     assert.deepEqual(record.forms, ['page CashFlowScreen']);
+});
+
+test('a page that is opened once more is taken out of the run whole, with every stop that only led to it', () => {
+    const at = (page, width, more = {}) => ({ address: `/${page}`, page, stop: page, reader: 'owner', language: 'ar', width, things: [], ...more });
+    const led = (stop, page, width) => ({ stop, led: page, reader: 'owner', language: 'ar', width });
+    const told = [at('CallMeetingScreen', 'large'), led('CallMeetingScreen', 'CallMeetingScreen', 'large'), led('CallMeetingScreen', 'CallMeetingScreen', 'tablet'), led('Meetings', 'MeetingsScreen', 'large')];
+    // What the windows beside it say, and the stops of other pages, stay: they are not opened again.
+    assert.deepEqual(filesOf(told, [told[0]]), ['owner.CallMeetingScreen.ar.large.json', 'owner.menu-CallMeetingScreen.ar.large.json']);
+    assert.deepEqual(filesOf(told, []), []);
 });
 
 test('what the release before said is kept small and comes back as it was', () => {

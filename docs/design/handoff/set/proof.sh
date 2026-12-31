@@ -35,7 +35,7 @@ if [ "${1:-}" = --kept ]; then
   ask; exit 0
 fi
 only=; [ "${1:-}" = --join ] && { only=yes; shift; }
-key=$1; pages=${2:-}; W=$S/wt/$key
+key=$1; pages=${*:2}; W=$S/wt/$key   # said as one word or as several
 [ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,13p "$0"; exit 2; }
 [ -z "$(git -C "$W" status --porcelain)" ] || { echo "Commit first; this is open in wt/$key:"; git -C "$W" status --short | head; exit 4; }
 take_in() {

@@ -18,6 +18,7 @@ import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
+import 'first_page.dart';
 import 'plans_words.dart';
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
@@ -47,6 +48,9 @@ class _AnalysesScreenState extends State<AnalysesScreen> {
   /// The kind the finger holds: it is read in the lead, and the list under it has no other.
   late String? _kind = analysisKinds.contains(widget.at['kind']) ? widget.at['kind'] : null;
 
+  /// What leads and the list under it both begin with the first page of all that are in use.
+  final _firstPage = FirstPage();
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.analyses',
@@ -54,18 +58,19 @@ class _AnalysesScreenState extends State<AnalysesScreen> {
     filters: widget.filters,
     regions: (context, subject) {
       final desk = PlansDesk(widget.auth, widget.filters, subject);
+      final company = subject.desk.at('');
 
       return [
         // What leads is of all that are in use, however the list under it is narrowed.
         AsyncSection<Json>(
           shape: const LeadShape(),
-          load: () => desk.repository.analyses(const {}, 1),
+          load: () => _firstPage.of(company, desk.repository.analyses, const {}, 1),
           builder: (context, answer) => _first(context, rowsOf(answer['data']), desk),
         ),
         CenterList(
           key: ValueKey(_kind),
           title: _t(context, 'title'),
-          ask: desk.repository.analyses,
+          ask: (filters, page) => _firstPage.of(company, desk.repository.analyses, filters, page),
           start: {
             'kind': ?_kind,
             if (widget.at['state'] == 'ended' || widget.at['state'] == 'all')
