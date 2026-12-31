@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 176 | 941 | 718 |
-| A flow in bands (`flow`) | 57 | 2317 | 1643 |
+| Ruled paper (`paper`) | 176 | 944 | 721 |
+| A flow in bands (`flow`) | 57 | 2317 | 1646 |
 | A heading that states the finding (`finding`) | 87 | 157 | 118 |
-| Any of the three | 320 | 2397 of 3871 | 1677 |
+| Any of the three | 320 | 2397 of 3871 | 1680 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1246 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1246 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:167`: a line between one row and the next (376 lines)
+- paper, `kit/rows.dart:167`: a line between one row and the next (379 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -1583,8 +1583,11 @@ Built of the new parts, and not finished:
 - `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:186
 - `phone:CatalogueScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ConnectScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:HoldersScreen`: paper ×1, flow ×2; first kit/rows.dart:167
+- `phone:KeepingScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:ProviderScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:SeenPage`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:167
@@ -1643,7 +1646,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:167
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 68 that wait for their redesign.
+And 65 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
