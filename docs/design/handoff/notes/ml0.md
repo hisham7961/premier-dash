@@ -20,7 +20,7 @@
 - `uncoveredIn(places)`: a place in which every subject has a rule is not named among those without one.
 - In a test a press on something that is now a round button is still `LegalScreen.tap(label)`: it looks for the words of a Tooltip too.
 
-Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a narrowed country with long words, a company that is only planned with its note over the lead, a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
+Look at it: `drawn.sh ml0 OUT.jpg '/legal' ar-light-390,en-dark-390 HEIGHT=2400`. Not seen: the first day (`pd_first`), a company that is only planned with its note over the lead, a tower with nothing confirmed wrong, the folds of the shares and the amounts opened.
 
 **Proof 52963962109** (31 December): ControlTowerScreen, and StatusScreen as it was before it was thought anew; not read yet.
 **Proof 52967100323** (31 December): StatusScreen, CalendarScreen as they stand now; not read yet. 52963962109 was still queued.
@@ -28,3 +28,4 @@ Meant, for the reasons: “Checked” beside a date is gone, since it is the usu
 Also meant: the company and the period are no longer in a row of their own; the group and the page are named once; the sentence about the books is at the foot; “Kuwait” is gone from the subjects without a rule where each of its subjects has one.
 Kept in `pd_ml0`: two decisions about the tax ledger of company 1 that ml0 made up to see `RegisterAtRest` (the database does not let a decision be deleted); the register itself is on again.
 For whoever has the server: the Arabic for evidence that stands says that it proves the duty was met, also on evidence that shows it was not (duty 12).
+**Proof 52972015023** (31 December): DutyScreen, and StatusScreen and TaxPositionScreen under the changed frame; not read yet.
