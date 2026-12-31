@@ -179,16 +179,16 @@ Counts of everything are in `web.md`.
 | ····· | `phone:screens/_AskSheet` | sheet | screens/ask_sheet.dart, not reached: its screen was not opened | empty, sending, refused, waiting |
 | | `phonesheet:AskAboutButton.showAskSheet` | sheet | in it | |
 | | `phoneform:ask_sheet` | form | in it | |
-| ····· | `phone:AttachmentSheet` | sheet | screens/assistant_files.dart, not reached: its screen was not opened | empty, refused |
+| rs··· | `phone:AttachmentSheet` | sheet | screens/assistant_files.dart, not reached: its screen was not opened | empty, refused |
 | | `phonepart:PageCertainty`* | part | in it | |
-| ····· | `phone:AssistantScreen` | screen | screens/assistant_screen.dart | loading, error, forbidden, offline, old, empty |
-| ····· | `phone:ConversationScreen` | screen | screens/assistant_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused, waiting |
+| r···· | `phone:AssistantScreen` | screen | screens/assistant_screen.dart | loading, error, forbidden, offline, old, empty |
+| r···· | `phone:ConversationScreen` | screen | screens/assistant_screen.dart | loading, error, forbidden, offline, old, empty, sending, refused, waiting |
 | r···· | `phone:NotificationsScreen` | screen | screens/notifications_screen.dart | empty, waiting |
 | | `phonepart:WaitingAlerts`* | part | in it | |
-| ····· | `phonesheet:assistant.fileRemoveAsk` | question | screens/assistant_screen.dart, on 2 pages |  |
-| ····· | `phonesheet:ConversationScreen._manage` | sheet | screens/assistant_screen.dart, on 2 pages |  |
-| ····· | `phonesheet:assistant.deleteAsk` | question | screens/assistant_screen.dart, on 2 pages |  |
-| ····· | `phoneform:assistant_screen` | form | screens/assistant_screen.dart, on 2 pages |  |
+| rs··· | `phonesheet:assistant.fileRemoveAsk` | question | screens/assistant_screen.dart, on 2 pages |  |
+| rs··· | `phonesheet:ConversationScreen._manage` | sheet | screens/assistant_screen.dart, on 2 pages |  |
+| rs··· | `phonesheet:assistant.delete` | question | screens/assistant_screen.dart, on 2 pages |  |
+| rs··· | `phoneform:assistant_screen` | form | screens/assistant_screen.dart, on 2 pages |  |
 
 ## Legal: audit and closing (30 lines, 10 surfaces within them)
 
@@ -229,7 +229,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (206 lines, 240 surfaces within them)
+## Legal and compliance (206 lines, 238 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -510,7 +510,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
 | | `phonepart:UncoveredSubjects` | part | in it | |
 | r···· | `phone:legal/WorkspaceScreen` | screen | screens/legal/workspace_screen.dart | empty, sending, refused, waiting |
-| | `phonepart:Streams`*, `phonepart:QuestionBox`*, `phonepart:StreamedQuestions`* | part | in it | |
+| | `phonepart:QuestionBox`* | part | in it | |
 | r···j | `phone:WriteRuleScreen` | screen | screens/legal/write_rule_screen.dart | empty, sending, refused |
 | | `phonesheet:legal.law.addCondition`*, `phonesheet:legal.law.addLook`, `phonesheet:legal.law.caseOf` | sheet | in it | |
 | | `phonepart:ConditionEditor`*, `phonepart:RuleSoFar`* | part | in it | |
