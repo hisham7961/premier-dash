@@ -176,7 +176,11 @@ void main() {
             'escalated': true,
           }),
           waiting(
-            {'id': 5, 'what': both('Financial summary', 'الملخص المالي')},
+            {
+              'id': 5,
+              'what': both('Financial summary', 'الملخص المالي'),
+              'actor': {'id': 7, 'name': 'Example buyer'},
+            },
             {'release': false, 'override': false, 'correct': false, 'own': true},
           ),
           waiting({
@@ -203,7 +207,7 @@ void main() {
     expect(
       page.reads([
         'Financial summary',
-        'Example clerk\nSince 18 Dec 2026, 14:38\nSomebody else has to answer',
+        'Example buyer\nSince 18 Dec 2026, 14:38\nSomebody else has to answer',
       ]),
       isTrue,
     );
