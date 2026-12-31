@@ -23,6 +23,7 @@ import 'document_screen.dart';
 import 'form_asks.dart' show today;
 import 'holds_along.dart';
 import 'paper_pieces.dart';
+import 'portal_lists.dart' show LogByDay;
 
 class EngagementScreen extends StatelessWidget {
   const EngagementScreen({super.key, required this.desk, required this.id});
@@ -69,6 +70,7 @@ class _Engagement {
 
   bool get _stands => one['state'] == 'standing';
   Json get _meta => mapOf(one['meta']);
+  String? get _adviser => mapOf(one['adviser'])['name'] as String?;
   bool _can(String permission) => desk.auth.user?.can(permission) ?? false;
 
   static bool _isOpen(Json row) => row['state'] == 'open';
@@ -151,7 +153,8 @@ class _Engagement {
             children: [
               LogPart(
                 load: (page) => engagementsOf(desk).log(idOf(one['id']), page: page),
-                row: (row) => adviserLogTile(strings, row),
+                row: (row) => LogByDay([row], adviser: _adviser, isTheirs: false),
+                together: (rows) => LogByDay(rows, adviser: _adviser, isTheirs: false),
               ),
             ],
           ),
@@ -561,7 +564,7 @@ class _Note extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
-            child: HueMark(isTheirs ? (hues) => hues.sky : (hues) => hues.amber),
+            child: HueMark((hues) => isTheirs ? hues.orchid : hues.sky),
           ),
           Expanded(
             child: Column(
