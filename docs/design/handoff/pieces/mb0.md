@@ -25,3 +25,9 @@ What to watch:
 On the pages of the way in (`login_screen`, `way_back_screens`) the names of the fields stand inside the boxes and go away once something is written: `NamedField` keeps them over the box, as on the pages of one's own access. The parts of an account (`AccountHealthChip`, `CarryOver`, the key of an authenticator) wear the new clothes already, and the pages of synchronising, of comparing and of the accounts stand on old cards around them.
 
 What was seen since (30 December): in an answer of the assistant the blocks that are whole reports come after all others (`assistant_screen.dart`, where the blocks of an answer are laid out, and `ConversationScreen`), as on the web: the sentence that answers is not read under a page of figures.
+
+**Words said before and nowhere now (31 December).** For each: say in what words and where the page tells the same now (look at the page), or it goes back. The piece is not closed before this is done.
+- `suppliers.committedNote`, `ordersCount`, `lifetimeCommitted`, `periodCommitted`, `periodBilled`, `periodPaid`, `openCommitments`, `awaitingReceipt`, `recentBills`: nine of one page, the names of its figures.
+- `purchases.receiptStatus`; `whatIf.changePercent`, `run`, `breakEvenTitle`; `products.trend`; `segments.selectHint`; `explorer.nothingYet`, `nothingYetBody`; `exports.starting`; `auth.lead`.
+
+`calls.py` (every call of the server the app could make before) and `unsaid-phone.py /tmp/premier-v4/wt/before .` are run in the tree of the piece before it is closed.
