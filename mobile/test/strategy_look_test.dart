@@ -960,6 +960,9 @@ void main() {
 
     testWidgets('a change shows what it rests on', (tester) async {
       final screen = await _open(tester, 'watchlists');
+      await screen.tap(
+        screen.lines.firstWhere((line) => line.contains('went from') || line.contains('4.000')),
+      );
       await screen.tap('What it rests on');
 
       expect(screen.timesRead('$_at/watch-changes/1'), 1);

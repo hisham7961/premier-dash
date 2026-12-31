@@ -57,27 +57,36 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
     regions: (context, subject) {
       final words = LookWords(context);
       final repository = LookRepository(subject.desk);
-      final toCoverage = centerTap(
-        context,
-        '/strategy/coverage',
-        auth: widget.auth,
-        filters: widget.filters,
-      );
+      final toCoverage = _to(context, '/strategy/coverage');
 
       return [
-        ProseText(words('watch.subtitle')),
         AsyncSection<Json>(
           load: () => naming(subject.desk, repository.watchlists(), 'lists'),
           rows: 5,
           panel: true,
+          called: words('watch.lists'),
           builder: (context, answer) => _lists(context, subject, repository, answer),
         ),
         _changes(words, subject, repository),
-        if (toCoverage != null) LinkLine(words('pages.coverage'), toCoverage),
+        if (toCoverage != null)
+          RowPanel(
+            children: [
+              EntryRow(
+                name: words('pages.coverage'),
+                about: words('coverage.subtitle'),
+                goesOn: true,
+                onTap: toCoverage,
+              ),
+            ],
+          ),
       ];
     },
   );
 
+  VoidCallback? _to(BuildContext context, String address) =>
+      centerTap(context, address, auth: widget.auth, filters: widget.filters);
+
+  /// The lists somebody made lead, a mark for each thing on them. What the center would follow waits beside them until somebody says so.
   Widget _lists(
     BuildContext context,
     StrategySubject subject,
@@ -87,83 +96,138 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
     final words = LookWords(context);
     final meta = mapOf(answer['meta']);
     final lists = rowsOf(answer['data']);
-    List<Widget> rows({required bool ofTheCenter}) => [
-      for (final one in lists)
-        if ((one['is_the_centers'] == true) == ofTheCenter) _list(context, words, meta, one),
-    ];
-    final suggested = rows(ofTheCenter: true);
+    final suggested = lists.where((one) => one['is_the_centers'] == true).toList();
+    final own = lists.where((one) => one['is_the_centers'] != true).toList();
+    List<(String, String, int)> stands(Json one) => standsOf(words, [
+      for (final state in rowsOf(meta['stands']))
+        {...state, 'count': mapOf(one['stands'])[state['code']]},
+    ]);
+    final may = widget.auth.user?.can(mayWatch) ?? false;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: words('watch.lists'),
-          empty: words('watch.noLists'),
-          rows: rows(ofTheCenter: false),
-          foot: [
-            if (widget.auth.user?.can(mayWatch) ?? false)
-              ActBar(
-                firm: false,
-                first: WatchForms(words, subject.desk, meta).ofList(
-                  words('watch.newList'),
-                  title: words('watch.newList'),
-                  action: words('watch.makeList'),
-                  done: words('watch.madeList'),
-                  send: repository.makeList,
-                ),
-              ),
+    return PartsBelow(spacing: Space.two, [
+      leading(
+        context,
+        (grip) => ListBoard(
+          own,
+          standsOfList: stands,
+          to: (one) => _to(context, '/strategy/watchlists/${one['id']}'),
+          foot: may
+              ? ActBar(
+                  firm: own.isEmpty,
+                  first: WatchForms(words, subject.desk, meta).ofList(
+                    words('watch.newList'),
+                    title: words('watch.newList'),
+                    action: words('watch.makeList'),
+                    done: words('watch.madeList'),
+                    send: repository.makeList,
+                  ),
+                )
+              : null,
+          grip: grip,
+        ),
+        suggested.isEmpty
+            ? null
+            : (grip) =>
+                  _suggested(context, words, suggested.first, stands(suggested.first), may, grip),
+      ),
+      for (final one in suggested.skip(1))
+        RowPanel(
+          children: [
+            EntryRow(
+              name: words.name(one),
+              about: standsSaid(words, stands(one)),
+              goesOn: true,
+              onTap: _to(context, '/strategy/watchlists/${one['id']}'),
+            ),
           ],
         ),
-        if (suggested.isNotEmpty)
-          RowsCard(
-            title: words('watch.suggested'),
-            note: words('watch.suggestedSubtitle'),
-            rows: suggested,
-          ),
-      ],
-    );
+      if (lists.any((one) => (shareOf(one['items']) ?? 0) > 0))
+        RowPanel(
+          children: [
+            FoldRow(
+              name: words('watch.use'),
+              about: words('watch.usedNow'),
+              within: (context) => Padding(
+                padding: const EdgeInsets.only(bottom: Space.three),
+                child: PartsBelow(spacing: Space.three, [
+                  for (final one in lists)
+                    if ((shareOf(one['items']) ?? 0) > 0)
+                      PartsBelow([
+                        Text(words.name(one), style: context.type.titleSmall),
+                        Text(words.pages(one), style: context.type.bodySmall),
+                      ]),
+                ]),
+              ),
+            ),
+          ],
+        ),
+    ]);
   }
 
-  RowTile _list(BuildContext context, LookWords words, Json meta, Json one) {
-    final stands = mapOf(one['stands']);
-    final hasItems = (shareOf(one['items']) ?? 0) > 0;
+  /// What the center would follow. Lime only while something on it waits for this reader.
+  Widget _suggested(
+    BuildContext context,
+    LookWords words,
+    Json one,
+    List<(String, String, int)> stands,
+    bool may,
+    Cuts? grip,
+  ) {
+    final waits = stands.where((stand) => stand.$1 == 'suggested').firstOrNull;
+    final open = _to(context, '/strategy/watchlists/${one['id']}');
 
-    return RowTile(
-      title: words.name(one),
-      chips: stateChips(context, 'list', one['state']),
-      onTap: centerTap(
-        context,
-        '/strategy/watchlists/${one['id']}',
-        auth: widget.auth,
-        filters: widget.filters,
+    return Tile(
+      rank: may && waits != null && open != null ? Rank.signal : Rank.usual,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(grip, child: Text(words.name(one), style: context.type.titleSmall)),
+          if (waits != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: Space.three,
+              children: [
+                Digits(Decimal.tryParse('${waits.$3}'), style: FigureSize.lead.style(context)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: Text(waits.$2, style: context.type.titleMedium),
+                  ),
+                ),
+              ],
+            )
+          else if (stands.isNotEmpty)
+            Text(standsSaid(words, stands), style: context.type.titleMedium)
+          else
+            Text(words.counted('watch.items', one['items']), style: context.type.titleMedium),
+          Text(words('watch.suggestedSubtitle'), style: context.type.bodySmall),
+          ?stateNews(context, 'list', one['state'], usual: 'watched'),
+          if (one['paused_because'] != null) Text(_pausedBecause(words, one)),
+          if (open != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                words.strings('strategy.phone.look.openList'),
+                kind: ActKind.main,
+                onPressed: open,
+              ),
+            ),
+        ]),
       ),
-      lines: [
-        words.line([
-          words.about(one),
-          words.counted('watch.items', one['items']),
-          if (mapOrNull(one['owner']) case final owner?)
-            words('watch.ownedBy', {'name': words.name(owner)}),
-        ]),
-        words.formats.list([
-          // In the order the server names the states in.
-          for (final state in rowsOf(meta['stands']))
-            if ((shareOf(stands[state['code']]) ?? 0) > 0)
-              words('run.each', {
-                'what': words.said(state) ?? '',
-                'n': words.count(stands[state['code']]),
-              }),
-        ]),
-        if (hasItems)
-          words.line([
-            words.pages(one),
-            if (words.moment(one['changed_at']) case final moment?)
-              words('watch.lastChange', {'when': moment}),
-          ]),
-        if (one['paused_because'] != null) _pausedBecause(words, one),
-      ],
     );
   }
+
+  Widget _changed(BuildContext context, LookRepository repository, List<Json> changes) => RowPanel(
+    children: [
+      for (final change in changes)
+        ChangeRow(
+          change,
+          repository: repository,
+          onOpen: _to(context, '/strategy/watched/${change['item_id']}'),
+        ),
+    ],
+  );
 
   Widget _changes(LookWords words, StrategySubject subject, LookRepository repository) {
     final named = namesOf(subject.desk);
@@ -193,8 +257,8 @@ class _WatchlistsScreenState extends State<WatchlistsScreen> with NamedByItsList
           ),
         ),
       ],
-      row: (change) =>
-          ChangeTile(change, repository: repository, auth: widget.auth, filters: widget.filters),
+      row: (change) => _changed(context, repository, [change]),
+      together: (rows, _) => _changed(context, repository, rows),
       none: (_, {required isNarrowed}) => words(
         namesOf(subject.desk, 'lists')['rows'] == 0 ? 'watch.nothingFollowed' : 'watch.noChanges',
       ),

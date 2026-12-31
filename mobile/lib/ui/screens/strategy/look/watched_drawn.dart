@@ -13,7 +13,9 @@ import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/charts.dart';
 import '../parts/said.dart';
+import '../parts/statement.dart';
 import '../parts/words.dart' show PartsBelow;
+import '../rivals/rivals_changed.dart' show sentenceRow;
 import 'look_words.dart';
 
 Stood stoodOf(Json item) => Stood.of('${codeOf(item['stands'])}');
@@ -275,6 +277,181 @@ class CannotBeSeen extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: WordLink.on(words.strings('strategy.phone.look.itsPage'), onPressed: open),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A mark for each thing on a list, by how it stands and from what is worst on.
+class StoodMarks extends StatelessWidget {
+  const StoodMarks(this.stands, {super.key});
+
+  final List<(String, String, int)> stands;
+
+  static const _most = 40;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 4,
+    runSpacing: 4,
+    children: [
+      for (final code in [
+        for (final (code, _, count) in stands)
+          for (var at = 0; at < count; at++) code,
+      ].take(_most))
+        StoodMark(Stood.of(code), size: 26),
+    ],
+  );
+}
+
+/// Each standing of a list with its number, in one line.
+String standsSaid(LookWords words, List<(String, String, int)> stands) => words.formats.list([
+  for (final (_, name, count) in stands) words('run.each', {'what': name, 'n': words.count(count)}),
+]);
+
+/// The lists beside each other: a mark for each thing on them, so that a list with gaps is seen before it is opened.
+class ListBoard extends StatelessWidget {
+  const ListBoard(
+    this.lists, {
+    super.key,
+    required this.standsOfList,
+    required this.to,
+    this.foot,
+    this.grip,
+  });
+
+  final List<Json> lists;
+  final List<(String, String, int)> Function(Json list) standsOfList;
+  final VoidCallback? Function(Json list) to;
+
+  /// What makes another one.
+  final Widget? foot;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: lists.isEmpty ? null : words('watch.howLists'),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          if (lists.isEmpty) Text(words('watch.noLists'), style: context.type.headlineSmall),
+          for (final one in lists)
+            if (standsOfList(one) case final stands)
+              EntryRow(
+                name: words.name(one),
+                // The reason says it as well, where there is one.
+                state: one['paused_because'] == null
+                    ? stateNews(context, 'list', one['state'], usual: 'watched')
+                    : null,
+                about: [
+                  standsSaid(words, stands),
+                  words.line([
+                    // The whole company is what a list is about unless it says so.
+                    if (codeOf(one['about']) != 'company') words.about(one),
+                    if (mapOrNull(one['owner']) case final owner?)
+                      words('watch.ownedBy', {'name': words.name(owner)}),
+                  ]),
+                  if (words.moment(one['changed_at']) case final moment?)
+                    words('watch.lastChange', {'when': moment}),
+                  if (one['paused_because'] != null)
+                    words('watch.pausedBecause', {'because': isolated('${one['paused_because']}')}),
+                ].where((said) => said.isNotEmpty).join('\n'),
+                figure: Text(
+                  words.counted('watch.items', one['items']),
+                  style: context.type.titleSmall,
+                ),
+                beneath: stands.isEmpty ? null : StoodMarks(stands),
+                goesOn: to(one) != null,
+                onTap: to(one),
+              ),
+          ?foot,
+          if (grip != null) AboveGrip(grip!),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The step an amount took, or null where what changed is no amount of one currency.
+Widget? stepOf(LookWords words, Json change) {
+  final (was, now) = (shareOf(change['before']), shareOf(change['now']));
+  if (was == null || now == null || change['currency'] == null) return null;
+  String said(Object? value) => words.value({...change, 'value': value, 'said': null}) ?? '$value';
+
+  return WasNow(
+    now: now.toDouble(),
+    was: was.toDouble(),
+    nowSays: said(change['now']),
+    wasSays: said(change['before']),
+    names: (
+      words.strings('strategy.phone.rivals.now'),
+      words.strings('strategy.phone.rivals.before'),
+    ),
+  );
+}
+
+/// What changed: the sentence of it, the step where it is an amount, and when it was seen. The rest of what is known of it, and what it
+/// rests on, open under it.
+class ChangeRow extends StatelessWidget {
+  const ChangeRow(this.change, {super.key, required this.repository, this.onOpen});
+
+  final Json change;
+  final LookRepository repository;
+
+  /// To what it changed at. On its own page that would lead nowhere.
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = LookWords(context);
+    final sentence = sentenceOf(words.strings, change['said']) ?? words.said(change['kind']) ?? '';
+    final names = listOf(change['names']);
+    final said = [
+      if (words.day(change['published_on']) case final day?)
+        words('changes.published', {'day': day}),
+      if (words.day(change['happened_on']) case final day?) words('changes.happened', {'day': day}),
+      if (words.moment(change['seen_before_at']) case final moment?)
+        words('changes.before', {'when': moment}),
+      if (names.length > 1) words('changes.names', {'names': words.names(names)}),
+    ];
+
+    return FoldRow(
+      name: sentenceRow(words.strings, sentence),
+      state: stateNews(context, 'weight', change['weight'], usual: 'minor'),
+      about: [
+        if (onOpen != null && change['item'] != null)
+          words('changes.at', {
+            'name': isolated('${change['item']}'),
+            'kind': words.said(change['watched']) ?? '',
+          }),
+        words('changes.observed', {'when': words.moment(change['observed_at'])}),
+        for (final doubt in rowsOf(change['doubts'])) ?words.said(doubt),
+      ].join('\n'),
+      beneath: stepOf(words, change),
+      within: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.three),
+        child: PartsBelow(spacing: Space.one, [
+          for (final one in said) Text(one, style: context.type.bodySmall),
+          Wrap(
+            spacing: Space.three,
+            children: [
+              WordLink.on(
+                words.strings('strategy.parts.evidence.open'),
+                onPressed: () => showEvidence(
+                  context,
+                  load: () => repository.evidenceOf(idOf(change['id'])),
+                  what: sentence,
+                ),
+              ),
+              if (onOpen case final open?)
+                WordLink.on(words.strings('strategy.phone.look.itsPage'), onPressed: open),
+            ],
+          ),
         ]),
       ),
     );
