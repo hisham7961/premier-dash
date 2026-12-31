@@ -8887,7 +8887,11 @@ const Map<String, String> _en = {
   'legal.risk.nobodyRecordedIt': 'Nobody has recorded an amount for it.',
   'legal.risk.showAll': 'Show all {n}',
   'legal.risk.changeHandling': 'Change where it stands',
-  'legal.risk.form.more': 'Add the country, the duty, the amount and the plan',
+  'legal.risk.form.inFull': 'Its words in full, in both languages',
+  'legal.risk.form.origin': 'Where it comes from, and since when',
+  'legal.risk.form.basis': 'How sure it is, and what it belongs to',
+  'legal.risk.form.cost': 'What it may cost',
+  'legal.risk.form.closing': 'The plan, and what closes it',
   'legal.risk.nobodyHasIt': 'nobody is dealing with it yet',
 
   'metric.basis.penalty_rules_in_force':
@@ -25024,7 +25028,11 @@ const Map<String, String> _ar = {
   'legal.risk.nobodyRecordedIt': 'لم يسجّل أحد مبلغاً لها.',
   'legal.risk.showAll': 'عرض الكل ({n})',
   'legal.risk.changeHandling': 'تغيير حالته',
-  'legal.risk.form.more': 'إضافة الدولة والالتزام والمبلغ والخطة',
+  'legal.risk.form.inFull': 'الوصف كاملاً باللغتين',
+  'legal.risk.form.origin': 'مصدرها ومتى اكتُشفت',
+  'legal.risk.form.basis': 'مدى التأكد منها وما تتبعه',
+  'legal.risk.form.cost': 'ما قد تكلّفه',
+  'legal.risk.form.closing': 'الخطة وما يلزم للإغلاق',
   'legal.risk.nobodyHasIt': 'لا أحد يعالجها بعد',
 
   'metric.basis.penalty_rules_in_force':
