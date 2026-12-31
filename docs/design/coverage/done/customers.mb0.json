@@ -14,7 +14,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "Opened on one who owes: the balance by its age on black, two overdue invoices on lime with the number to copy beside them, then ten orders as dots on their line since the first. The four kinds of papers share one row of names under it."
+      "words": "What Delta Care owes by age first, then four invoices late on lime with the number to call beside the press that copies it, then the orders since the first day on one line; the papers wait behind their names."
     }
   },
   "phone:CustomersScreen": {
@@ -32,7 +32,7 @@
     "judged": {
       "by": "judge-mb0",
       "on": "2026-12-31",
-      "words": "57 customers with the largest as a bubble among bubbles, and one press turns drawing, order and figure of the rows from what they bought to what they owe. The field for a name stands open over the rows; the segments are one press away at the foot of the black piece."
+      "words": "Fifty-seven customers as bodies as large as what they bought, the largest lit with its name; Bought and Owe turn drawing, order and figures at once, and what each owes stands under what they bought."
     }
   },
   "phonepart:CustomerProductsPanel": {
@@ -60,6 +60,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Delta Care pays 24.7 days after the day it falls due, said large and in coral, on a line from four days before to 59 after, with a dot for each of six invoices; what is not counted stands beneath."
     }
   },
   "phonepart:SegmentBars": {
@@ -71,6 +76,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen in both languages: fifty-five customers as dots under their segment, the row that is read lifted, coral for those who may be lost; segments with nobody in them are named in one sentence."
     }
   },
   "phonepart:SegmentCard": {
@@ -82,6 +92,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Champions in the violet of the matter: how lately, how often and how much as five dots each beside what was measured and the grade it falls in, and at its foot that it describes the past and is no opinion on credit."
     }
   },
   "phonepart:SegmentRulesPanel": {
@@ -93,6 +108,11 @@
     "seen": {
       "by": "mb0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Closed at the foot of the segments, under the customers of the one that was picked, so the rule never stands between the count and the people it is about."
     }
   },
   "phonesheet:customers.title": {
