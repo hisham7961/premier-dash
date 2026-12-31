@@ -229,3 +229,11 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - `isFrame: true` stands in the frames of the strategy and the workforce as well: offline is said once there. Not drawn offline.
 - GovernanceScreen: the decision on the black piece is chosen by the finger on the drawing, so it stays in the list under it, or the list would move at every touch.
 - New lines in the proof: the years of this year's days in rows, ": 1, all new" of the findings, the word "Filters" after something was chosen.
+
+
+**Closing, 31 December (21:00 on)**
+- IncidentScreen: where a remedy was measured and nothing else waits, what came of it leads the second piece (`_came`, `_whatCame`): "It worked", the figure and its change, on teal; missed on amber, worse on coral. Before, the sentence on how it closes by itself stood there at the size of a lead. Put off, muted, closed with a verdict, measured well and badly were drawn in Arabic light, measured also in English dark, with large letters and on a tablet. These states were written by hand into `pd_ml2` (incidents 2, 5, 71, 6, 7; `both.sh` takes the world of `pd_dcover` and does not see them).
+- "A line between one row and the next, 2 times" in `clothes.md` of the app is on most pages Flutter's own list of years in the calendar (`YearPicker` stands between two `Divider`). Told to the lead. Our own two (the foot of a `RegisterPanel`, `FoldedParts`) are gone.
+- ComplianceAreaScreen: an area with a key nobody knows (404) says it is not here and offers no second try. Other pages of the law over `AsyncSection` that do not catch a 404 still say "Something went wrong".
+- MonitoringScreen: over a fifth of larger letters each rhythm has its name and its day on one line, its dots under it.
+- Drawn without a change: a refused policy (4) and one in force (3), GuardianScreen of the market with a judged incident, the report builder and the evidence with large letters, the evidence in English, GovernanceScreen with large letters in both languages, SimulatorScreen, PresenceScreen and ProductsScreen in the dark. A version of a policy cannot be changed by hand in the database, so an ended one was not drawn.
