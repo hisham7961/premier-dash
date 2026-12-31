@@ -29,4 +29,14 @@ const put = (name, end, body) => { writeFileSync(`${dir}/${name}.json`, JSON.str
 for (const its of Object.values(all)) put(`ex-${its.id}`, `/experiments/${its.id}`, { data: { decision: null, ...its } });
 const rows = Object.values(all).map(({ decision, ...its }) => its);
 put('ex-all', '/experiments', { data: rows, meta: { total: rows.length, current_page: 1, last_page: 1, per_page: 25 } });
+given.push(`/creative-themes=${dir}/themes.json`);
 console.log(given.join(','));
+// The themes: a text once for each form and account, as a platform tells them.
+const forms = [
+    ['شحن مجاني لكل طلب فوق مئة', 'متجر الرياض', ['image', 'image', 'video'], 'الشحن'], ['شحن مجاني لكل طلب فوق مئة', 'متجر جدة', ['image'], 'الشحن'],
+    ['هدية مع أول طلب', 'متجر الرياض', ['video', 'carousel'], 'الهدية'], ['وصل الجديد لهذا الموسم', 'متجر الرياض', ['image', 'video', 'video', 'collection'], null],
+    ['وصل الجديد لهذا الموسم', 'متجر جدة', ['image'], null], ['خصم نهاية الأسبوع', 'متجر جدة', ['image', 'words'], 'السعر'], [null, 'متجر جدة', [null], null],
+];
+let count = 0;
+const creatives = forms.flatMap(([headline, account, its, theme]) => its.map((format) => ({ source: account === 'متجر جدة' ? 4 : 3, account, key: `k${count += 1}`, headline, format, theme })));
+writeFileSync(`${dir}/themes.json`, JSON.stringify({ data: creatives, themes: ['الشحن', 'الهدية', 'السعر'], meta: { total: creatives.length, current_page: 1, last_page: 1, per_page: 25 } }));

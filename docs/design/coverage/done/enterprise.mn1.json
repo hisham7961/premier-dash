@@ -143,6 +143,19 @@
       }
     }
   },
+  "phone:ThemesScreen": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "question": "What do our ads talk about, in our own words, and which text has nobody said anything about?",
+      "leads": "How many creatives carry a word of the company, each of them a dot in the hue of its word, those without one as rings",
+      "why": "The same text came back once for each picture, film and account, each with its own button; now a text is one row with its forms, the row is the press, and the text that most creatives without a word share stands on lime with the sheet that gives it to all of them"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
   "phone:WriteProcedureScreen": {
     "rethought": {
       "by": "mn1",
@@ -231,6 +244,17 @@
       "by": "mn1",
       "on": "2026-12-31",
       "why": "Numbered lines became a road drawn along the steps, used by the page, by versions folded under a row and by the form; past seven steps it opens with the first five and unfolds"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SpanLane": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2026-12-31",
+      "why": "A difference that was four rows of figures is one lane around nought: whole by chance, hatched where only observed, grey where it holds nought, an outline where too few people were in it"
     },
     "seen": {
       "by": "mn1",

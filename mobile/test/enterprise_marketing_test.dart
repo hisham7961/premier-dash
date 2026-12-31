@@ -200,4 +200,55 @@ void main() {
       'theme': 'Price',
     });
   });
+
+  testWidgets('a word for a text goes to all that carry it, account by account', (tester) async {
+    Map<String, Object?> one(int source, String key) => {
+      'source': source,
+      'account': 'Account $source',
+      'key': key,
+      'headline': 'One text',
+      'format': 'image',
+      'theme': null,
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ThemesScreen(auth: auth, filters: filters),
+      permissions: _writing,
+      answers: {
+        '$_at/creative-themes': {
+          'data': [one(4, 'k1'), one(4, 'k2'), one(5, 'k3')],
+          'themes': <String>[],
+          'meta': _meta,
+        },
+        'PUT $_at/creative-themes': {
+          'data': {
+            'changed': 1,
+            'themes': <String>['Price'],
+          },
+        },
+      },
+    );
+
+    await screen.tap('Give a theme');
+    await screen.enter('Theme', 'Price');
+    await screen.send('Save');
+    expect(
+      [
+        for (final sent in screen.asked)
+          if (sent.method == 'PUT') sent.body,
+      ],
+      [
+        {
+          'source': 4,
+          'creatives': ['k1', 'k2'],
+          'theme': 'Price',
+        },
+        {
+          'source': 5,
+          'creatives': ['k3'],
+          'theme': 'Price',
+        },
+      ],
+    );
+  });
 }
