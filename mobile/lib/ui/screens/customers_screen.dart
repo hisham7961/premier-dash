@@ -68,6 +68,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
     'suppliers',
   ];
   String _customerView = 'all';
+
+  /// What they are measured by: what they bought in the period, or what they owe today. It sets the size of the bodies,
+  /// the order of the rows and the figure a row leads with, all three at once.
+  bool _byBalance = false;
   String? _chosen;
 
   @override
@@ -96,41 +100,30 @@ class _CustomersScreenState extends State<CustomersScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: HeadBar(
-        title: ScreenTitle(strings('customers.title')),
-        actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
+    return PopScope(
+      // The way back leads from the segments to the customers first: they are two sides of one page.
+      canPop: _view == 'list',
+      onPopInvokedWithResult: (left, _) => left ? null : setState(() => _view = 'list'),
+      child: Scaffold(
+        appBar: HeadBar(
+          title: ScreenTitle(strings('customers.title')),
+          actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
+        ),
+        body: _view == 'segments' ? _segmentsView(context) : _listView(context),
       ),
-      body: _view == 'segments' ? _segmentsView(context) : _listView(context),
     );
   }
 
-  /// Which of the two questions this screen answers: who the customers are, or what kinds of customer there are.
-  /// It stands on the register's own line with the rest of the picks, so the screen opens on customers and not
-  /// on controls.
-  Widget _viewPick(BuildContext context) {
+  /// The other side of this page: who the customers are, or what kinds of customer there are. Two choices need no sheet;
+  /// the one that is not shown stands at the foot of the black piece.
+  Widget _otherSide(BuildContext context) {
     final strings = Strings.of(context);
+    final other = _view == 'list' ? 'segments' : 'list';
 
-    return ScopePick(
-      label: strings('list.view'),
-      value: _view == 'segments' ? strings('segments.viewSegments') : strings('segments.viewList'),
-      sign: Signs.layers,
-      onTap: () => openSheet<void>(
-        context,
-        title: strings('list.view'),
-        fits: true,
-        builder: (sheet) => Choices<String>(
-          choices: [
-            ('list', strings('segments.viewList'), null),
-            ('segments', strings('segments.viewSegments'), strings('segments.selectHint')),
-          ],
-          chosen: _view,
-          onChoose: (value) {
-            Navigator.of(sheet).pop();
-            setState(() => _view = value);
-          },
-        ),
-      ),
+    return WordLink.on(
+      strings(other == 'segments' ? 'segments.viewSegments' : 'segments.viewList'),
+      sign: other == 'segments' ? Signs.layers : null,
+      onPressed: () => setState(() => _view = other),
     );
   }
 
@@ -185,114 +178,83 @@ class _CustomersScreenState extends State<CustomersScreen> {
           return StateBlock(state: LoadState.empty, body: strings('segments.empty'));
         }
 
-        final members = _chosen == null
-            ? const <ScoredCustomer>[]
-            : segmentation.inSegment(_chosen!);
-        final chosenLabel = segmentation.segments
-            .where((row) => row.id == _chosen)
-            .map((row) => row.labelText(arabic))
-            .firstOrNull;
+        // Whoever may be lost comes first: they are the ones a call can still bring back.
+        final here = segmentation.segments.where((row) => row.customers > 0);
+        final chosen =
+            here.where((row) => row.id == _chosen).firstOrNull ??
+            here.where((row) => SegmentBars.mayBeLost.contains(row.id)).firstOrNull ??
+            here.firstOrNull;
+        final coverage = segmentation.coverage;
 
-        return ListView(
-          padding: pageRoom(context),
-          children: [
-            // The way back to the register stands where every other pick of this screen stands.
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.three),
-              child: ScopeLine([_viewPick(context)]),
-            ),
-            SectionCard(
-              // Not "Segments" again: the chip above already says which view this is, and
-              // a card headed with the same word tells the reader nothing twice.
-              title: strings('segments.distribution'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        Widget lead(Cuts? grip) => LeadTile(
+          name: strings('segments.distribution'),
+          about: strings('segments.coverage', {
+            'scored': formats.count(coverage.scored),
+            'withOrders': formats.count(coverage.withOrders),
+          }),
+          metric: Metric(state: MetricState.ok, raw: coverage.scored),
+          kind: MetricKind.count,
+          matter: (hues) => hues.orchid,
+          grip: grip,
+          drawing: SegmentBars(
+            segmentation: segmentation,
+            chosen: chosen?.id,
+            onChoose: (value) => setState(() => _chosen = value),
+          ),
+          foot: _otherSide(context),
+        );
+        Widget named(Cuts? grip) => _OneSegment(row: chosen!, coverage: coverage, grip: grip);
+
+        return PageBody(
+          pieces: [
+            if (chosen == null)
+              lead(null)
+            else if (Gripping.isFor(context))
+              Gripping(above: lead, below: named)
+            else ...[
+              lead(null),
+              named(null),
+            ],
+            if (chosen != null)
+              RowPanel(
+                title: strings('segments.inSegment', {'segment': chosen.labelText(arabic)}),
                 children: [
-                  SegmentBars(
-                    segmentation: segmentation,
-                    chosen: _chosen,
-                    onChoose: (value) => setState(() => _chosen = value),
-                  ),
-                  SegmentRulesPanel(segmentation: segmentation),
-                ],
-              ),
-            ),
-            if (chosenLabel != null) ...[
-              const SizedBox(height: 12),
-              SectionCard(
-                title: strings('segments.inSegment', {'segment': chosenLabel}),
-                child: Column(
-                  children: [
-                    for (final member in members)
-                      InkWell(
-                        onTap: () => openPage(
-                          context,
-                          CustomerDetailScreen(
-                            auth: widget.auth,
-                            filters: widget.filters,
-                            id: member.id,
-                            title: member.name ?? '',
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.baseline,
-                                textBaseline: TextBaseline.alphabetic,
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      isolated(member.name ?? '—'),
-                                      style: Theme.of(context).textTheme.titleSmall,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  MoneyText(
-                                    member.revenue,
-                                    currency: member.currency,
-                                    decimals: moneyDecimals([member.currencyDecimals]),
-                                    style: Theme.of(context).textTheme.bodyMedium,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              // The two measurements behind the first two scores. The scores
-                              // themselves are not repeated here: three bare digits need a
-                              // legend, and the figures they came from do not.
-                              Text(
-                                formats.facts([
-                                  member.daysSinceOrder == 0
-                                      ? strings('segments.orderedToday')
-                                      : strings.plural('segments.daysAgo', member.daysSinceOrder, {
-                                          'count': formats.count(member.daysSinceOrder),
-                                        }),
-                                  strings.plural('customers.ordersCount', member.orders, {
-                                    'count': formats.count(member.orders),
-                                  }),
-                                ]),
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: PremierColors.of(context).muted,
-                                  fontSize: TypeStep.zero,
-                                ),
-                              ),
-                            ],
-                          ),
+                  for (final member in segmentation.inSegment(chosen.id))
+                    EntryRow(
+                      name: member.name ?? '—',
+                      // The two measurements behind the first two scores. The scores themselves are not repeated
+                      // here: three bare digits need a legend, and the figures they came from do not.
+                      about: member.daysSinceOrder == 0
+                          ? strings('segments.orderedToday')
+                          : strings.plural('segments.daysAgo', member.daysSinceOrder, {
+                              'count': formats.count(member.daysSinceOrder),
+                            }),
+                      under: strings.plural('customers.ordersCount', member.orders, {
+                        'count': formats.count(member.orders),
+                      }),
+                      figure: MoneyText(
+                        member.revenue,
+                        currency: member.currency,
+                        decimals: moneyDecimals([member.currencyDecimals]),
+                        style: EntryRow.figureStyle(context),
+                      ),
+                      goesOn: true,
+                      onTap: () => openPage(
+                        context,
+                        CustomerDetailScreen(
+                          auth: widget.auth,
+                          filters: widget.filters,
+                          id: member.id,
+                          title: member.name ?? '',
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ] else
-              Padding(
-                padding: const EdgeInsets.only(top: Space.three),
-                child: Text(
-                  strings('segments.selectHint'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
+            Tile(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+              child: SegmentRulesPanel(segmentation: segmentation),
+            ),
           ],
         );
       },
@@ -304,40 +266,59 @@ class _CustomersScreenState extends State<CustomersScreen> {
   Widget _lead(BuildContext context, List<CustomerRow> rows, int total, Cuts? grip) {
     final strings = Strings.of(context);
     final (from, to) = widget.filters.window();
+    final canSeeBalances = widget.auth.user?.can('finance.view_receivables') ?? false;
     final drawn = [
       for (final one in rows.take(12))
-        if (one.revenue.isAvailable && double.parse('${one.revenue.decimal}') > 0) one,
+        if (_measured(one).isAvailable && double.parse('${_measured(one).decimal}') > 0) one,
     ];
-    final first = drawn.firstOrNull?.revenue;
+    final first = drawn.firstOrNull == null ? null : _measured(drawn.first);
 
     return LeadTile(
       name: strings('customers.view.$_customerView'),
       about: Formats(strings.locale.languageCode).range('$from', '$to'),
       metric: Metric(state: MetricState.ok, raw: total),
       kind: MetricKind.count,
-      matter: (hues) => hues.orchid,
+      matter: _byBalance ? (hues) => hues.coral : (hues) => hues.orchid,
       grip: grip,
-      drawing: drawn.length < 3
+      drawing: !canSeeBalances && drawn.length < 3
           ? null
-          : Bodies(
-              [
-                for (final one in drawn)
-                  Body(one.name, one.revenue.decimal!, onOpen: () => _openCustomer(one)),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (canSeeBalances)
+                  Segments<bool>(
+                    isWide: true,
+                    choices: [
+                      (false, strings('customers.bought')),
+                      (true, strings('customers.owe')),
+                    ],
+                    chosen: _byBalance,
+                    onChoose: (value) {
+                      if (value == _byBalance) return;
+                      setState(() => _byBalance = value);
+                      _reload();
+                    },
+                  ),
+                if (drawn.length >= 3)
+                  Bodies(
+                    [
+                      for (final one in drawn)
+                        Body(one.name, _measured(one).decimal!, onOpen: () => _openCustomer(one)),
+                    ],
+                    says: strings(_byBalance ? 'customers.owing' : 'customers.bodies', {
+                      'n': drawn.length,
+                    }),
+                    measure: Measure(currency: first!.currency, decimals: first.displayDecimals),
+                    high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 140,
+                  ),
               ],
-              says: strings('customers.bodies', {'n': drawn.length}),
-              measure: Measure(currency: first!.currency, decimals: first.displayDecimals),
-              high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 168,
             ),
-      foot: drawn.length < 3
-          ? null
-          : Builder(
-              builder: (context) => Text(
-                strings('customers.bodies', {'n': drawn.length}),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-              ),
-            ),
+      foot: _otherSide(context),
     );
   }
+
+  Metric _measured(CustomerRow customer) => _byBalance ? customer.openBalance : customer.revenue;
 
   Future<void> _openCustomer(CustomerRow customer) => openPage(
     context,
@@ -360,63 +341,86 @@ class _CustomersScreenState extends State<CustomersScreen> {
       counts: (context, total) => strings.plural('customers.counted', total),
       // Finding one of them is what most readers come for: the field stands open over the picks. What the chosen view
       // leaves out is said under them as long as it leaves anything out.
-      find: FindField(
-        controller: _search,
-        says: strings('customers.searchPlaceholder'),
-        onSubmitted: _onSearch,
-      ),
-      picks: [_viewPick(context), _whichPick(context)],
+      find: FindField(controller: _search, says: strings('customers.find'), onSubmitted: _onSearch),
+      picks: [_whichPick(context)],
       note: _customerView == 'all' ? null : strings('customers.viewNote.$_customerView'),
-      order: strings('customers.byRevenue'),
+      order: strings(_byBalance ? 'customers.byBalance' : 'customers.byRevenue'),
       lead: _lead,
       fetch: (page) => widget.auth.records.customers({
         'page': page,
         'per_page': 25,
-        'sort': 'revenue',
+        'sort': _byBalance ? 'balance' : 'revenue',
         'direction': 'desc',
         'view': _customerView,
         if (_term.isNotEmpty) 'search': _term,
         ...widget.filters.query,
       }),
-      // The name leads, where they are and how many orders they placed are the quiet line, and what they
-      // bought stands as the figure with what they still owe under it: the register is sorted by revenue, so
-      // the figure the order is by is the figure the eye follows down the column.
-      itemBuilder: (context, customer) => EntryRow(
-        lead: Initial(customer.name, hue: (hues) => hues.orchid),
-        name: customer.name,
-        about: formats.facts([
-          ?customer.place(formats),
-          strings.plural('customers.ordersCount', customer.orders, {
-            'count': formats.count(customer.orders),
-          }),
-        ]),
-        figure: Figure(customer.revenue, style: EntryRow.figureStyle(context)),
-        // What is still owed is a second figure, and a second figure beside the first takes the name's room:
-        // a register of companies with two-word names was reading two words to a line. It has its own line
-        // under the row, named, where it is read rather than squinted at.
-        beneath: canSeeBalances && customer.openBalance.isAvailable
-            ? Wrap(
-                spacing: Space.one + 1,
-                children: [
-                  Text(
-                    strings('customers.openBalance'),
-                    style: context.type.bodySmall?.copyWith(
-                      fontSize: TypeStep.zero,
-                      color: context.shades.text3,
-                    ),
-                  ),
-                  Figure(
-                    customer.openBalance,
-                    style: context.type.bodySmall?.copyWith(
-                      fontSize: TypeStep.zero,
-                      color: context.shades.text3,
-                    ),
-                    marked: false,
-                  ),
-                ],
-              )
-            : null,
-        onTap: () => _openCustomer(customer),
+      // The name and the figure the rows are ordered by; under them where they are, how many orders they placed, and
+      // the other of the two figures. Who owes nothing has no word about it.
+      itemBuilder: (context, customer) {
+        final other = _byBalance ? customer.revenue : customer.openBalance;
+        final isSaid = canSeeBalances && other.isAvailable && double.parse('${other.decimal}') != 0;
+
+        // No letter before the name: a company of three words keeps its line for it.
+        return EntryRow(
+          name: customer.name,
+          about: formats.facts([
+            ?customer.place(formats),
+            strings.plural('customers.ordersCount', customer.orders, {
+              'count': formats.count(customer.orders),
+            }),
+          ]),
+          figure: Figure(_measured(customer), style: EntryRow.figureStyle(context)),
+          under: isSaid
+              ? strings(_byBalance ? 'customers.boughtFor' : 'customers.owes', {
+                  'amount': formats.money(other.decimal, decimals: other.displayDecimals ?? 3),
+                })
+              : null,
+          goesOn: true,
+          onTap: () => _openCustomer(customer),
+        );
+      },
+    );
+  }
+}
+
+/// The segment that is open: what it means and what its customers ordered, on the colour its dots have over it.
+class _OneSegment extends StatelessWidget {
+  const _OneSegment({required this.row, required this.coverage, this.grip});
+
+  final SegmentTotal row;
+  final SegmentCoverage coverage;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      block: SegmentBars.hueOf(row.id),
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(row.labelText(strings.isArabic))),
+            Text(row.descriptionText(strings.isArabic), style: context.type.bodyMedium),
+            NameAndFigure(
+              least: 120,
+              way: Directionality.of(context),
+              children: [
+                Text(strings('segments.revenue'), style: context.type.bodySmall),
+                MoneyText(
+                  row.revenue,
+                  currency: coverage.currency,
+                  decimals: moneyDecimals([coverage.currencyDecimals]),
+                  style: context.type.titleLarge,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

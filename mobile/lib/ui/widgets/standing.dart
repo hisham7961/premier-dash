@@ -15,7 +15,7 @@ import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/segmentation.dart';
-import '../../theme/app_theme.dart';
+import '../kit/kit.dart' hide Figure;
 import 'primitives.dart';
 
 /// A band written the way it reads: "up to 30", "over 1,000, up to 5,000", "241 and over".
@@ -293,11 +293,11 @@ class PaymentCard extends StatelessWidget {
   }
 }
 
-/// The distribution, as one tappable row per segment: name, bar, count, revenue.
+/// The distribution: a line to a segment, and in it one dot for each customer, in the colour of what the segment asks for.
 ///
-/// The rows keep the rule table's order rather than being sorted by size. The table runs from
-/// the best customers to the lost ones, which is a story, and rows that stay put between
-/// reads are far easier to scan than rows that reshuffle whenever somebody crosses a line.
+/// The lines keep the rule table's order rather than being sorted by size. The table runs from the best customers to the
+/// lost ones, which is a story, and lines that stay put between reads are far easier to scan than lines that reshuffle
+/// whenever somebody crosses a line. A segment nobody is in is named once, under them.
 class SegmentBars extends StatelessWidget {
   const SegmentBars({
     super.key,
@@ -310,126 +310,115 @@ class SegmentBars extends StatelessWidget {
   final String? chosen;
   final ValueChanged<String?> onChoose;
 
+  /// Those a call can still bring back, the most valuable of them first.
+  static const mayBeLost = {'cannot_lose', 'at_risk', 'needs_attention'};
+
+  /// More of them than this in one segment are a bar and no field of dots.
+  static const _dots = 60;
+
+  static HueStep Function(Spectrum hues) hueOf(String id) => switch (id) {
+    'cannot_lose' || 'at_risk' => (hues) => hues.coral,
+    'needs_attention' => (hues) => hues.amber,
+    'lost' || 'hibernating' => (hues) => hues.mute,
+    _ => (hues) => hues.orchid,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
     final arabic = strings.isArabic;
-    final currency = segmentation.coverage.currency;
-    // Segment revenue is folded into the currency the thresholds are declared in, so one
-    // precision answers for the whole panel. Three before, which is the dinar's.
-    final places = moneyDecimals([segmentation.coverage.currencyDecimals]);
-
-    final widest = segmentation.segments.fold<int>(
+    final shades = context.shades;
+    final most = segmentation.segments.fold<int>(
       0,
       (most, row) => row.customers > most ? row.customers : most,
     );
+    final none = [
+      for (final row in segmentation.segments)
+        if (row.customers == 0) row.labelText(arabic),
+    ];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        for (final row in segmentation.segments)
+          if (row.customers > 0)
+            Semantics(
+              button: true,
+              selected: row.id == chosen,
+              label:
+                  '${row.labelText(arabic)}: ${strings.plural('segments.customers', row.customers, {'count': formats.count(row.customers)})}',
+              excludeSemantics: true,
+              onTap: () => onChoose(row.id),
+              child: Material(
+                color: row.id == chosen ? Ground.raised(context) : const Color(0x00000000),
+                borderRadius: BorderRadius.circular(Corner.small),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onChoose(row.id),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.two, vertical: Space.two),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.one,
+                      children: [
+                        Row(
+                          spacing: Space.two,
+                          children: [
+                            Expanded(
+                              child: Text(row.labelText(arabic), style: context.type.titleSmall),
+                            ),
+                            Text(
+                              formats.count(row.customers),
+                              style: context.type.titleSmall?.copyWith(fontFeatures: tabular),
+                            ),
+                          ],
+                        ),
+                        InHue(
+                          hueOf(row.id),
+                          child: Builder(
+                            builder: (context) => most > _dots
+                                ? Bullet(
+                                    value: row.customers.toDouble(),
+                                    of: most.toDouble(),
+                                    high: 8,
+                                  )
+                                : Wrap(
+                                    spacing: 4,
+                                    runSpacing: 4,
+                                    children: [
+                                      for (var at = 0; at < row.customers; at++)
+                                        SizedBox.square(
+                                          dimension: 10,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: InHue.of(context).hue,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        for (final line in [
+          if (none.isNotEmpty)
+            strings('segments.nobodyIn', {'segments': none.join(arabic ? '، ' : ', ')}),
           strings('segments.windowNote', {
             'start': formats.date(segmentation.windowStart),
             'end': formats.date(segmentation.windowEnd),
           }),
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
-        ),
-        const SizedBox(height: 10),
-        for (final row in segmentation.segments)
-          InkWell(
-            onTap: row.customers == 0 ? null : () => onChoose(row.id == chosen ? null : row.id),
-            borderRadius: BorderRadius.circular(Corner.inner),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(
-                color: row.id == chosen
-                    ? PremierColors.of(context).brand.withValues(alpha: 0.08)
-                    : null,
-                borderRadius: BorderRadius.circular(Corner.inner),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          row.labelText(arabic),
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: row.customers == 0 ? colors.muted : null,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        formats.count(row.customers),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: row.customers == 0 ? colors.muted : null,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      // Still abbreviated. `MoneyFormat.compact` says of itself that it is
-                      // "only ever for display beside the exact value" and there is no exact
-                      // value on this row, which is the other half of FLT-011 — but this Row
-                      // sits inside a horizontally unbounded box, so neither `Flexible` nor
-                      // a `FittedBox` can be put around the figure without the layout failing
-                      // to resolve (both were tried and both hang `standing_test`). Widening
-                      // the row properly is a layout change, not a formatting one. What is
-                      // fixed is the falsity: the abbreviation now rounds at the cut instead
-                      // of dropping what is past it, so `23.9M` is the figure it abbreviates.
-                      MoneyText(
-                        row.revenue,
-                        currency: currency,
-                        decimals: places,
-                        compact: true,
-                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  ProgressBar(
-                    percent: widest == 0 || row.customers == 0
-                        ? 0
-                        : (row.customers / widest * 100).clamp(2, 100).toDouble(),
-                    height: 6,
-                  ),
-                ],
-              ),
-            ),
+        ])
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.two, Space.two, Space.two, 0),
+            child: Text(line, style: context.type.bodySmall?.copyWith(color: shades.text2)),
           ),
-        const SizedBox(height: 10),
-        Text(
-          strings('segments.coverage', {
-            'scored': formats.count(segmentation.coverage.scored),
-            'withOrders': formats.count(segmentation.coverage.withOrders),
-          }),
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero),
-        ),
-        if (segmentation.coverage.noConvertibleRevenue > 0)
-          Text(
-            strings.plural('segments.excludedRevenue', segmentation.coverage.noConvertibleRevenue, {
-              'count': formats.count(segmentation.coverage.noConvertibleRevenue),
-            }),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontSize: TypeStep.zero,
-            ),
-          ),
-        if (segmentation.coverage.noContactRecord > 0)
-          Text(
-            strings.plural('segments.excludedContact', segmentation.coverage.noContactRecord, {
-              'count': formats.count(segmentation.coverage.noContactRecord),
-            }),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontSize: TypeStep.zero,
-            ),
-          ),
-        const SizedBox(height: 8),
-        _Caveat(strings('segments.caveat')),
       ],
     );
   }
@@ -483,6 +472,28 @@ class SegmentRulesPanel extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 4),
+        for (final line in [
+          if (segmentation.coverage.noConvertibleRevenue > 0)
+            strings.plural('segments.excludedRevenue', segmentation.coverage.noConvertibleRevenue, {
+              'count': formats.count(segmentation.coverage.noConvertibleRevenue),
+            }),
+          if (segmentation.coverage.noContactRecord > 0)
+            strings.plural('segments.excludedContact', segmentation.coverage.noContactRecord, {
+              'count': formats.count(segmentation.coverage.noContactRecord),
+            }),
+          strings('segments.caveat'),
+        ])
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              line,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontSize: TypeStep.zero,
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         for (var score = 5; score >= 1; score -= 1)
           Padding(
