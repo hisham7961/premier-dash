@@ -15,6 +15,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show Clipboard;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
@@ -25,11 +26,10 @@ import '../../models/papers.dart';
 import '../../models/recovery.dart';
 import '../../models/user_admin.dart' show PasswordPolicy;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
-import '../widgets/states.dart';
 import 'access_pieces.dart';
+import 'door.dart';
 import 'legal/act_sheet.dart';
 
 /// Back to the front door, without what it said before.
@@ -227,203 +227,312 @@ class _WayBackScreenState extends State<WayBackScreen> with Acts {
     onPopInvokedWithResult: (popped, _) {
       if (!popped) _leave();
     },
-    child: _Page(
-      title: Strings.of(context)('recover.title'),
-      step: (_behind != null, _enrolment != null, _done != null),
-      children: switch ((_looked, _unreached, _done, _enrolment, _behind)) {
-        (false, _, _, _, _) => const [PanelSkeleton(rows: 2, panel: false, scrollable: false)],
-        (_, final cause?, _, _, _) => [
-          StateBlock(
-            state: cause.isOffline ? LoadState.offline : LoadState.error,
-            onRetry: () {
-              setState(() => _looked = false);
-
-              return _goOn();
-            },
-          ),
-        ],
-        (_, _, final done?, _, _) => _codes(context, done),
-        (_, _, _, final one?, _) => _authenticator(context, one),
-        (_, _, _, _, {'works_now': true} && final one) => _entry(context, one),
-        (_, _, _, _, final one?) => _early(context, one),
-        _ => _asksForLink(context),
-      },
-    ),
+    child: switch ((_looked, _unreached, _done, _enrolment, _behind)) {
+      (false, _, _, _, _) => _asksForLink(context, isComing: true),
+      (_, final cause?, _, _, _) => _notReached(context, cause),
+      (_, _, final done?, _, _) => _codes(context, done),
+      (_, _, _, final one?, _) => _authenticator(context, one),
+      (_, _, _, _, {'works_now': true} && final one) => _entry(context, one),
+      (_, _, _, _, final one?) => _early(context, one),
+      _ => _asksForLink(context),
+    },
   );
+
+  Widget _door(
+    BuildContext context, {
+    required String asks,
+    required double reach,
+    required List<Widget> children,
+    String? says,
+    int? step,
+    bool isNamed = true,
+    List<Widget> foot = const [],
+  }) => Door(
+    // The first page is called so itself.
+    head: _back(context, Strings.of(context)(isNamed ? 'recover.title' : 'app.name')),
+    steps: step == null ? null : (step, 3),
+    reach: reach,
+    asks: asks,
+    says: says,
+    foot: foot,
+    child: _Column(children),
+  );
+
+  /// What was refused, where it is about none of the fields.
+  List<Widget> _said([String? at]) => [
+    if (refusals.isNotEmpty && at == null)
+      DoorSays(refusals.join('\n'), isWrong: !(refused?.isOffline ?? false)),
+  ];
 
   // ─── What each step shows ───
 
-  List<Widget> _asksForLink(BuildContext context) {
+  Widget _notReached(BuildContext context, ApiException cause) {
     final strings = Strings.of(context);
 
-    return [
-      TextField(
-        controller: _link,
-        minLines: 2,
-        maxLines: 4,
-        autocorrect: false,
-        enableSuggestions: false,
-        keyboardType: TextInputType.url,
-        textDirection: TextDirection.ltr,
-        onChanged: (_) => setState(() => _wrongLink = null),
-        decoration: InputDecoration(
-          labelText: strings('recover.link'),
-          helperText: strings('recover.linkBody'),
-          helperMaxLines: 3,
-          errorText: switch (_wrongLink) {
+    return _door(
+      context,
+      asks: strings('session.unreachedTitle'),
+      says: explain(cause).join('\n'),
+      reach: 0.27,
+      children: [
+        Act(
+          strings('app.retry'),
+          sign: Signs.sync,
+          kind: ActKind.main,
+          isWide: true,
+          onPressed: () {
+            setState(() => _looked = false);
+            _goOn();
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _asksForLink(BuildContext context, {bool isComing = false}) {
+    final strings = Strings.of(context);
+    final isEmpty = _link.text.trim().isEmpty;
+
+    return _door(
+      context,
+      isNamed: false,
+      asks: strings('recover.title'),
+      says: strings('recover.linkBody'),
+      reach: isEmpty ? 0.27 : 0.42,
+      foot: [_notMine(strings)],
+      children: [
+        ..._said(),
+        NamedField(
+          strings('recover.link'),
+          wrong: switch (_wrongLink) {
             'elsewhere' => strings('recover.elsewhere'),
             null => null,
             _ => strings('recover.notALink'),
           },
-          errorMaxLines: 4,
+          child: TextField(
+            controller: _link,
+            enabled: !isComing,
+            minLines: 2,
+            maxLines: 4,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.url,
+            textDirection: TextDirection.ltr,
+            textAlign: readersEdge(context),
+            onChanged: (_) => setState(() => _wrongLink = null),
+            decoration: InputDecoration(
+              suffixIcon: isEmpty
+                  ? IconButton(
+                      tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
+                      onPressed: isComing ? null : _paste,
+                      icon: const Icon(Signs.checked),
+                    )
+                  : null,
+            ),
+          ),
         ),
-      ),
-      RefusalNote(refusals),
-      _Go(strings('recover.next'), busy: busy, onPressed: _link.text.trim().isEmpty ? null : _open),
-      _notMine(strings),
-    ];
+        Act(
+          strings('recover.next'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy || isComing,
+          onPressed: isEmpty ? null : _open,
+        ),
+      ],
+    );
   }
 
-  List<Widget> _early(BuildContext context, Json behind) {
+  /// The link was copied out of a message: one touch brings it here.
+  Future<void> _paste() async {
+    final held = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';
+    if (!mounted || held.isEmpty) return;
+    setState(() {
+      _wrongLink = null;
+      _link.text = held;
+    });
+  }
+
+  /// The hour leads, and for whoever holds the account and asked for nothing the way to stop it is as near as the other.
+  Widget _early(BuildContext context, Json behind) {
     final strings = Strings.of(context);
-    final when = isolated(formatsOf(context).dateTime('${behind['usable_from']}'));
 
-    return [
-      Semantics(
-        liveRegion: true,
-        child: ProseText(
-          strings('recover.early', {'when': when}),
-          style: Theme.of(context).textTheme.bodyLarge,
+    return _door(
+      context,
+      asks: strings('recover.worksFrom'),
+      reach: 0.42,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            isolated(formatsOf(context).dateTime('${behind['usable_from']}')),
+            style: context.type.headlineMedium,
+          ),
         ),
-      ),
-      ProseText(strings('recover.stay')),
-      RefusalNote(refusals),
-      OutlinedButton(onPressed: busy ? null : _lookAgain, child: Text(strings('recover.look'))),
-      _notMine(strings),
-    ];
+        Text(strings('recover.early'), style: context.type.bodyLarge),
+        ..._said(),
+        Row(
+          spacing: Space.two,
+          children: [
+            Expanded(
+              child: Act(
+                strings('recover.look'),
+                kind: ActKind.bone,
+                isWide: true,
+                isUnderWay: busy,
+                onPressed: _lookAgain,
+              ),
+            ),
+            Expanded(child: Act(strings('recover.notMe'), isWide: true, onPressed: _toStop)),
+          ],
+        ),
+        _Quiet(strings('recover.stay')),
+      ],
+    );
   }
 
-  List<Widget> _entry(BuildContext context, Json behind) {
+  Widget _entry(BuildContext context, Json behind) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final policy = PasswordPolicy.from(mapOf(behind['password_policy']));
     final filled =
         _password.text.isNotEmpty &&
         (!_choosesPassword || (_again.text.isNotEmpty && _number.text.trim().isNotEmpty));
+    final atNumber = _about(refused, 'spoken_number', refusals);
+    final atPassword = _about(refused, 'password', refusals);
 
-    return [
-      ProseText(
-        strings('recover.lead', {'name': named(behind['name'])}),
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-      _SignsInAs(behind['signs_in_as']),
-      NoteBox(lines: [strings('recover.where')]),
-      if (_choosesPassword)
-        TextField(
-          controller: _number,
-          keyboardType: TextInputType.number,
-          autocorrect: false,
-          textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: strings('recover.number'),
-            helperText: strings('recover.numberHint'),
-            helperMaxLines: 3,
+    return _door(
+      context,
+      step: 0,
+      asks: strings('recover.stepPassword'),
+      says: strings('recover.lead', {'name': named(behind['name'])}),
+      reach: 0.52,
+      foot: [
+        Text(
+          strings('recover.until', {'when': isolated(formats.dateTime('${behind['expires_at']}'))}),
+        ),
+        _notMine(strings),
+      ],
+      children: [
+        _SignsInAs(behind['signs_in_as']),
+        if (_choosesPassword)
+          NamedField(
+            strings('recover.number'),
+            help: strings('recover.numberHint'),
+            wrong: atNumber,
+            child: TextField(
+              controller: _number,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              autocorrect: false,
+              textDirection: TextDirection.ltr,
+              textAlign: readersEdge(context),
+              style: const TextStyle(fontFeatures: tabular),
+              onChanged: (_) => setState(() {}),
+            ),
           ),
-        ),
-      SecretField(
-        controller: _password,
-        label: strings(_choosesPassword ? 'recover.newPassword' : 'recover.password'),
-        fills: _choosesPassword ? AutofillHints.newPassword : AutofillHints.password,
-        hint: _choosesPassword
-            ? formats.list([
-                for (final rule in policy.describe()) strings(rule, {'n': '${policy.minLength}'}),
-              ])
-            : null,
-        onChanged: (_) => setState(() {}),
-      ),
-      if (_choosesPassword)
         SecretField(
-          controller: _again,
-          label: strings('recover.again'),
-          fills: AutofillHints.newPassword,
-          error: _different ? strings('recover.different') : null,
-          onChanged: (_) => setState(() => _different = false),
+          controller: _password,
+          label: strings(_choosesPassword ? 'recover.newPassword' : 'recover.password'),
+          fills: _choosesPassword ? AutofillHints.newPassword : AutofillHints.password,
+          hint: _choosesPassword
+              ? formats.list([
+                  for (final rule in policy.describe()) strings(rule, {'n': '${policy.minLength}'}),
+                ])
+              : null,
+          error: atPassword,
+          onChanged: (_) => setState(() {}),
         ),
-      RefusalNote(refusals),
-      _Go(strings('recover.next'), busy: busy, onPressed: filled ? _begin : null),
-      ProseText(
-        strings('recover.until', {'when': isolated(formats.dateTime('${behind['expires_at']}'))}),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      _notMine(strings),
-    ];
+        if (_choosesPassword)
+          SecretField(
+            controller: _again,
+            label: strings('recover.again'),
+            fills: AutofillHints.newPassword,
+            error: _different ? strings('recover.different') : null,
+            onChanged: (_) => setState(() => _different = false),
+          ),
+        ..._said(atNumber ?? atPassword),
+        // Before the link is used up: afterwards there is no picture to scan any more.
+        _Quiet(strings('recover.where')),
+        Act(
+          strings('recover.next'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy,
+          onPressed: filled ? _begin : null,
+        ),
+      ],
+    );
   }
 
-  List<Widget> _authenticator(BuildContext context, Json enrolment) {
+  Widget _authenticator(BuildContext context, Json enrolment) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
+    final isEmpty = _code.text.trim().isEmpty;
+    // Whatever the server has against this step it has against the code.
+    final atCode = refused?.status == 422 && refusals.isNotEmpty ? refusals.join('\n') : null;
 
-    return [
-      Semantics(liveRegion: true, child: ProseText(strings('recover.add'), style: text.bodyLarge)),
-      AuthenticatorKey(enrolment),
-      CodeField(
-        controller: _code,
-        label: strings('recover.code'),
-        hint: strings('recover.codeHint'),
-        onChanged: (_) => setState(() {}),
-        onDone: () => _code.text.trim().isEmpty ? null : _finish(),
-      ),
-      RefusalNote(refusals),
-      _Go(
-        strings('recover.finish'),
-        busy: busy,
-        onPressed: _code.text.trim().isEmpty ? null : _finish,
-      ),
-      ProseText(
-        strings('recover.before', {
-          'when': isolated(formatsOf(context).dateTime('${enrolment['expires_at']}')),
-        }),
-        style: text.bodySmall,
-      ),
-    ];
+    return _door(
+      context,
+      step: 1,
+      asks: strings('recover.stepApp'),
+      says: strings('recover.add'),
+      reach: 0.6 + 0.2 * _code.text.length / CodeField.length,
+      foot: [
+        Text(
+          strings('recover.before', {
+            'when': isolated(formatsOf(context).dateTime('${enrolment['expires_at']}')),
+          }),
+        ),
+      ],
+      children: [
+        AuthenticatorKey(enrolment),
+        CodeField(
+          controller: _code,
+          label: strings('recover.code'),
+          hint: strings('recover.codeHint'),
+          error: atCode,
+          onChanged: (_) => setState(() {}),
+          onDone: () => isEmpty ? null : _finish(),
+        ),
+        ..._said(atCode),
+        Act(
+          strings('recover.finish'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy,
+          onPressed: isEmpty ? null : _finish,
+        ),
+      ],
+    );
   }
 
-  List<Widget> _codes(BuildContext context, Json done) {
+  Widget _codes(BuildContext context, Json done) {
     final strings = Strings.of(context);
     final meta = mapOf(done['meta']);
     final given = mapOf(done['data']);
 
-    return [
-      Semantics(
-        liveRegion: true,
-        child: ProseText(
-          inLanguage(strings, meta['message'], meta['message_ar']) ?? '',
-          style: Theme.of(context).textTheme.bodyLarge,
+    return _door(
+      context,
+      step: 2,
+      asks: strings('recover.stepCodes'),
+      says: inLanguage(strings, meta['message'], meta['message_ar']),
+      reach: 1,
+      children: [
+        RecoveryCodes(
+          [for (final one in listOf(given['recovery_codes'])) '$one'],
+          note: strings('recover.keepLead'),
+          onCopied: () => setState(() => _copied = true),
         ),
-      ),
-      RecoveryCodes(
-        [for (final one in listOf(given['recovery_codes'])) '$one'],
-        note: strings('recover.keepLead'),
-        onCopied: () => setState(() => _copied = true),
-      ),
-      _SignsInAs(given['signs_in_as']),
-      if (_warned && !_copied)
-        Semantics(
-          liveRegion: true,
-          child: NoteBox(tone: Urgency.warning, lines: [strings('recover.uncopied')]),
-        ),
-      _Go(strings('recover.back'), busy: false, onPressed: _leave),
-    ];
+        _SignsInAs(given['signs_in_as']),
+        if (_warned && !_copied) DoorSays(strings('recover.uncopied')),
+        Act(strings('recover.back'), kind: ActKind.main, isWide: true, onPressed: _leave),
+      ],
+    );
   }
 
-  Widget _notMine(Strings strings) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
-      onPressed: () => openPage<void>(context, StopRecoveryScreen(auth: widget.auth)),
-      child: Text(strings('recover.notMe')),
-    ),
-  );
+  void _toStop() => openPage<void>(context, StopRecoveryScreen(auth: widget.auth));
+
+  Widget _notMine(Strings strings) =>
+      Act(strings('recover.notMe'), kind: ActKind.plain, onPressed: _toStop);
 }
 
 // ─── Stopping it ───
@@ -488,70 +597,104 @@ class _StopRecoveryScreenState extends State<StopRecoveryScreen> with Acts {
     if (_answer case final answer?) {
       final meta = mapOf(answer['meta']);
 
-      return _Page(
-        title: t('title'),
-        step: true,
-        children: [
-          Semantics(
-            liveRegion: true,
-            child: ProseText(
-              inLanguage(strings, meta['message'], meta['message_ar']) ?? '',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ),
-          if (mapOf(answer['data'])['stopped'] == true) ProseText(t('after')),
-          _Go(
+      return Door(
+        // The house is whole again.
+        head: _back(context, t('title')),
+        asks: inLanguage(strings, meta['message'], meta['message_ar']) ?? '',
+        says: mapOf(answer['data'])['stopped'] == true ? t('after') : null,
+        child: Semantics(
+          liveRegion: true,
+          child: Act(
             strings('recover.back'),
-            busy: false,
+            kind: ActKind.main,
+            isWide: true,
             onPressed: () => _toSignIn(context, widget.auth),
           ),
-        ],
+        ),
       );
     }
 
-    return _Page(
-      title: t('title'),
-      children: [
-        ProseText(t('lead'), style: Theme.of(context).textTheme.bodyLarge),
-        TextField(
-          controller: _name,
-          autofillHints: const [AutofillHints.username],
-          autocorrect: false,
-          textDirection: TextDirection.ltr,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: t('name'),
-            floatingLabelBehavior: nameGoes(context),
-          ),
-        ),
-        SecretField(controller: _password, label: t('password'), onChanged: (_) => setState(() {})),
-        if (_byRecoveryCode)
-          TextField(
-            controller: _code,
+    final at = {
+      for (final field in const ['email', 'password', 'code', 'recovery_code'])
+        field: ?_about(refused, field, refusals),
+    };
+
+    return Door(
+      head: _back(context, strings('app.name')),
+      // Somebody else is under way in it, and is held where they are.
+      reach: 0.52,
+      asks: t('title'),
+      says: t('lead'),
+      foot: [Text(t('neither'))],
+      child: _Column([
+        NamedField(
+          t('name'),
+          wrong: at['email'],
+          child: TextField(
+            controller: _name,
+            autofillHints: const [AutofillHints.username],
+            textInputAction: TextInputAction.next,
             autocorrect: false,
+            enableSuggestions: false,
             textDirection: TextDirection.ltr,
+            textAlign: readersEdge(context),
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: t('recoveryCode'),
-              floatingLabelBehavior: nameGoes(context),
-            ),
-          )
-        else
-          CodeField(controller: _code, label: t('code'), onChanged: (_) => setState(() {})),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: () => setState(() {
-              _byRecoveryCode = !_byRecoveryCode;
-              _code.clear();
-            }),
-            child: Text(t(_byRecoveryCode ? 'useCode' : 'useRecovery')),
           ),
         ),
-        RefusalNote(refusals),
-        _Go(t('send'), busy: busy, onPressed: _filled ? _stop : null),
-        ProseText(t('neither'), style: Theme.of(context).textTheme.bodySmall),
-      ],
+        SecretField(
+          controller: _password,
+          label: t('password'),
+          error: at['password'],
+          onChanged: (_) => setState(() {}),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_byRecoveryCode)
+              NamedField(
+                t('recoveryCode'),
+                wrong: at['recovery_code'],
+                child: TextField(
+                  key: const ValueKey('recovery'),
+                  controller: _code,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textDirection: TextDirection.ltr,
+                  textAlign: readersEdge(context),
+                  onChanged: (_) => setState(() {}),
+                ),
+              )
+            else
+              CodeField(
+                key: const ValueKey('code'),
+                controller: _code,
+                label: t('code'),
+                error: at['code'],
+                onChanged: (_) => setState(() {}),
+              ),
+            // The other proof, under the first.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink(
+                t(_byRecoveryCode ? 'useCode' : 'useRecovery'),
+                onPressed: () => setState(() {
+                  _byRecoveryCode = !_byRecoveryCode;
+                  _code.clear();
+                }),
+              ),
+            ),
+          ],
+        ),
+        if (refusals.isNotEmpty && at.isEmpty)
+          DoorSays(refusals.join('\n'), isWrong: !(refused?.isOffline ?? false)),
+        Act(
+          t('send'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy,
+          onPressed: _filled ? _stop : null,
+        ),
+      ]),
     );
   }
 }
@@ -581,29 +724,27 @@ class _LostBothState extends State<LostBoth> {
       children: [
         Semantics(
           expanded: _shown,
-          child: TextButton(
+          child: Act(
+            strings('auth.lostBoth'),
+            kind: ActKind.plain,
+            isWide: true,
+            after: _shown ? Signs.up : Signs.down,
             onPressed: () => setState(() => _shown = !_shown),
-            child: Text(strings('auth.lostBoth'), textAlign: TextAlign.center),
           ),
         ),
-        if (_shown)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 2, 0, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                ProseText(strings('auth.lostBothBody')),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton(
-                    onPressed: () => openPage<void>(context, WayBackScreen(auth: widget.auth)),
-                    child: Text(strings('auth.recoveryLink')),
-                  ),
-                ),
-              ],
-            ),
+        if (_shown) ...[
+          Text(
+            strings('auth.lostBothBody'),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
           ),
+          const SizedBox(height: Space.three),
+          Act(
+            strings('auth.recoveryLink'),
+            sign: Signs.link,
+            isWide: true,
+            onPressed: () => openPage<void>(context, WayBackScreen(auth: widget.auth)),
+          ),
+        ],
       ],
     );
   }
@@ -622,80 +763,75 @@ class InRecovery extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        children: [
-          OutlinedButton(
-            onPressed: () => openPage<void>(context, WayBackScreen(auth: auth)),
-            child: Text(strings('auth.recoveryLink')),
-          ),
-          TextButton(
-            onPressed: () => openPage<void>(context, StopRecoveryScreen(auth: auth, name: name)),
-            child: Text(strings('auth.stopRecovery')),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Act(
+          strings('auth.recoveryLink'),
+          sign: Signs.link,
+          isWide: true,
+          onPressed: () => openPage<void>(context, WayBackScreen(auth: auth)),
+        ),
+        Act(
+          strings('auth.stopRecovery'),
+          kind: ActKind.plain,
+          isWide: true,
+          onPressed: () => openPage<void>(context, StopRecoveryScreen(auth: auth, name: name)),
+        ),
+      ],
     );
   }
 }
 
 // ─── What they are drawn with ───
 
-/// A page for somebody without a session: one column, no wider than it reads well.
-class _Page extends StatelessWidget {
-  const _Page({required this.title, required this.children, this.step});
+/// The way back to the page before, with the name of what is under way.
+Widget _back(BuildContext context, String title) => DoorBack(
+  says: Strings.of(context)('kit.back'),
+  title: title,
+  onBack: () => Navigator.of(context).maybePop(),
+);
 
-  final String title;
+/// What was refused about one field, by its name among the errors or by a problem that is called after it.
+String? _about(ApiException? cause, String field, List<String> refusals) {
+  if (cause == null || refusals.isEmpty) return null;
+  final problems = listOf(cause.payload['problems']);
+  final isIt =
+      cause.errors.containsKey(field) || problems.any((one) => '$one'.startsWith('${field}_'));
+
+  return isIt ? refusals.join('\n') : null;
+}
+
+class _Column extends StatelessWidget {
+  const _Column(this.children);
+
   final List<Widget> children;
 
-  /// Which part of the way it shows. Each begins at its top, wherever the one before was left.
-  final Object? step;
-
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: HeadBar(title: ScreenTitle(title)),
-    body: SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          key: ValueKey(step),
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                for (final child in children)
-                  if (child is! RefusalNote || child.reasons.isNotEmpty) child,
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.four,
+    children: children,
   );
 }
 
-/// The button a step ends with.
-class _Go extends StatelessWidget {
-  const _Go(this.label, {required this.busy, required this.onPressed});
+/// What is to be known beside the fields.
+class _Quiet extends StatelessWidget {
+  const _Quiet(this.words);
 
-  final String label;
-  final bool busy;
-
-  /// Null while there is not enough to go on.
-  final VoidCallback? onPressed;
+  final String words;
 
   @override
-  Widget build(BuildContext context) => FilledButton(
-    onPressed: busy ? null : onPressed,
-    child: busy
-        ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-        : Text(label, textAlign: TextAlign.center),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.two,
+    children: [
+      Icon(Signs.info, size: 18, color: context.shades.text3),
+      Expanded(
+        child: Text(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+      ),
+    ],
   );
 }
 
@@ -706,15 +842,24 @@ class _SignsInAs extends StatelessWidget {
   final Object? name;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Row(
+      spacing: Space.three,
       children: [
-        Text(Strings.of(context)('recover.signsInAs'), style: text.bodySmall),
-        SelectableText(isolated('${name ?? ''}'), style: text.titleMedium),
+        Initial('${name ?? ''}', size: 40),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                Strings.of(context)('recover.signsInAs'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+              SelectableText(isolated('${name ?? ''}'), style: context.type.titleMedium),
+            ],
+          ),
+        ),
       ],
-    );
-  }
+    ),
+  );
 }

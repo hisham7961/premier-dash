@@ -60,7 +60,8 @@ class LifeLine extends StatelessWidget {
     final days = math.max(1, to.difference(from).inDays);
     double at(DateTime day) => (day.difference(from).inDays / days).clamp(0, 1);
 
-    return ExcludeSemantics(
+    // The lane is a drawing. The two days under it are words, and are heard.
+    return MergeSemantics(
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: Column(
@@ -82,10 +83,13 @@ class LifeLine extends StatelessWidget {
                 ),
               ),
             ),
+            // Neither takes the other's room: in large letters each of them breaks inside its own half.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: Space.three,
               children: [
-                Expanded(
+                Flexible(
                   child: Text(
                     starts,
                     textDirection: words,
@@ -93,7 +97,9 @@ class LifeLine extends StatelessWidget {
                     style: small,
                   ),
                 ),
-                Text(ends, textDirection: words, style: small),
+                Flexible(
+                  child: Text(ends, textDirection: words, textAlign: TextAlign.right, style: small),
+                ),
               ],
             ),
           ],

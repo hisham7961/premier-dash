@@ -19,20 +19,20 @@
   },
   "web:workforce.quality.rules": {
     "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
+      "by": "dw2",
+      "on": "2026-12-31",
       "question": "Who has to look at a result before it counts, and what does each of them go through?",
       "leads": "For each risk, the kinds of work that ask for the same reviewer, on four steps from the checks alone to a qualified person",
       "why": "Fifteen cells of which twelve said the same became six statements on steps, with the share that is drawn said once for each risk; the three numbers stand large on a block beside them; twenty-one checks with a word in every row stand by what it means when one fails, and whether one may be set aside is said once over those it is true of"
     },
     "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
+      "by": "dw2",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "What leads is who has to look, a word on steps; the three numbers stand beside it"
+        "why": "Who has to look at what is the answer, drawn as steps for each risk; the three numbers of the rules stand on teal after it."
       }
     ],
     "judged": {

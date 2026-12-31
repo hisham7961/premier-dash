@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../state/app_state.dart';
-import '../../../widgets/primitives.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../../state/app_state.dart';
+import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../memory/memory_words.dart' show anywhere;

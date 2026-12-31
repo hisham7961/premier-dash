@@ -687,6 +687,40 @@ class _EndButton extends StatelessWidget {
   );
 }
 
+/// What may be done about one row of a list, behind a mark at its end.
+class ActsMark extends StatefulWidget {
+  const ActsMark(this.acts, {super.key});
+
+  final List<PageAct> acts;
+
+  @override
+  State<ActsMark> createState() => _ActsMarkState();
+}
+
+class _ActsMarkState extends State<ActsMark> with Acts {
+  Future<void> _choose() async {
+    final chosen = await _chosenOf(context, widget.acts);
+    if (chosen == null || !mounted) return;
+    if (chosen.form case final ask?) {
+      await act(() async => ask(context));
+
+      return;
+    }
+
+    await act(() async {
+      final said = await chosen.press!(context);
+      if (chosen.changes && mounted) await settledOn(context, said is String ? said : null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: Strings.of(context)('legal.compliance.actions'),
+    icon: Icon(Signs.moreDown, size: 20, color: PremierColors.of(context).muted),
+    onPressed: _choose,
+  );
+}
+
 /// One line of a list: its name, what tells it from the others, and where it stands. One that opens
 /// says so with a chevron.
 class RowTile extends StatelessWidget {

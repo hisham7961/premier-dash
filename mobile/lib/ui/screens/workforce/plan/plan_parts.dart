@@ -17,10 +17,10 @@ import '../../strategy/parts/words.dart' show countOf;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
 import '../parts/who.dart';
 import '../work/work_words.dart' show Tap, isBlank;
 import 'plan_words.dart';
-import '../parts/ways_out.dart';
 
 /// Settles something of a plan: what `known` takes with it. It throws where it is refused.
 typedef Settle = Future<void> Function(Json more);

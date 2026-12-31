@@ -199,6 +199,42 @@
       "page": "^(SessionScreen|strategy/board/DecisionScreen)$",
       "what": "^\"(The whole calculation|الحساب كاملاً): ",
       "why": "The whole calculation stands inside the opened row of its option, which carries the name, so the line under it says only what it opens."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^\"(End the plan|إنهاء الخطة)\"",
+      "why": "Ending a plan belongs to the whole plan and not to its version, so it stands behind the button Actions for whoever may approve."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^(لا تُتابع بعد ذلك|السبب|\"السبب\"|يُحفظ مع القرار|هذا مطلوب أولاً)",
+      "after": "إنهاء الخطة",
+      "why": "The window that ends a plan still says this and still asks for the reason; it is opened from Actions now, not by a button on the page."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\"",
+      "why": "The state of the plans is a pill of its own over the list, so no window of filters is opened for one choice."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^\"البحث في الخطط\"",
+      "why": "The search is the first pill over the list of plans and opens its field when it is pressed."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "^\"(درجة الثقة: |Confidence: )",
+      "why": "How sure the score is stands as a line in the piece that leads, and why is said in the fold How it is counted."
+    },
+    {
+      "page": "^strategy/plans/HealthScreen$",
+      "what": "^\"(ممَّ تتكون النتيجة|What the score is made of)\"",
+      "why": "The parts of the score are rows of their own under this title and need no press to be seen; each opens to what it is made of."
+    },
+    {
+      "page": "^StrategySettingsScreen$",
+      "what": "^\"(تشغيل|Turn on)\"",
+      "why": "A company is turned on by the switch in its row, which asks first as the button did."
     }
   ]
 }
