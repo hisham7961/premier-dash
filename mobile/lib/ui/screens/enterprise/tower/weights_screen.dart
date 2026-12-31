@@ -1,19 +1,26 @@
 /// The weights behind the scores of the tower: what counts how much, who changed it and why. Other weights are proposed
 /// on the web, where the password is asked for again.
+///
+/// What makes the health of a company is weighed otherwise for each kind of company, out of the same areas: those lie
+/// under each other on the piece that leads, an area in one colour through all of them. Every other score is a row with
+/// its own band, and opens to its parts.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../data/enterprise/tower_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
+import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/company_words.dart' show dayIn;
-import '../../legal/compliance_pieces.dart';
+import '../../legal/legal_links.dart' show legalLink;
+import '../../strategy/parts/charts.dart' show hueOfPart;
 import '../enterprise_page.dart';
 
 class WeightsScreen extends StatelessWidget {
@@ -31,57 +38,342 @@ class WeightsScreen extends StatelessWidget {
       AsyncSection<List<Json>>(
         key: ValueKey('${subject.desk}'),
         rows: 6,
+        panel: true,
         load: TowerRepository(subject.desk).weights,
-        builder: (context, scores) => _Weights(scores),
+        builder: (context, scores) => _Weights(
+          scores,
+          opens: (request) => legalLink(
+            context,
+            '/strategy/decisions/requests/$request?entity=${subject.companies.single['id']}',
+            auth: auth,
+            filters: filters,
+          ),
+        ),
       ),
     ],
   );
 }
 
+String _named(Strings strings, Json one) =>
+    '${strings.isArabic ? one['name_ar'] ?? one['name'] : one['name']}';
+
+int _weightOf(Json part) => (double.tryParse('${part['weight']}') ?? 0).round();
+
 class _Weights extends StatelessWidget {
-  const _Weights(this.scores);
+  const _Weights(this.scores, {required this.opens});
 
   final List<Json> scores;
+
+  /// The way to the request that would change weights.
+  final VoidCallback? Function(Object request) opens;
+
+  static const _kinds = 'tower.health.';
+  static const _first = 'tower.priority';
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => strings('enterprise.tower.$key', args);
-    String named(Json one) =>
-        '${strings.locale.languageCode == 'ar' ? one['name_ar'] ?? one['name'] : one['name']}';
+    if (scores.isEmpty) return Tile(child: Blank(title: strings('enterprise.tower.noScores')));
+
+    final alike = scores.where((one) => '${one['key']}'.startsWith(_kinds)).toList();
+    final kinds = alike.length > 1 ? alike : const <Json>[];
+    final others = [
+      for (final one in scores)
+        if (!kinds.contains(one)) one,
+    ];
+    final waiting = [
+      for (final one in scores)
+        if (one['proposal'] != null) one,
+    ];
+    final next = waiting.isNotEmpty ? (Cuts? grip) => _waiting(context, waiting, grip) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        ProseText(scores.isEmpty ? t('noScores') : t('weightsSay')),
-        for (final one in scores)
-          RowsCard(
-            title: named(one),
-            note: [
-              t('version', {'version': one['version']}),
-              t('least', {'percent': isolated('${one['least_coverage']}%')}),
-            ].join('. '),
-            head: [
-              for (final part in rowsOf(one['parts']))
-                FactRow(named(part), value: '${part['weight']}'),
-            ],
-            foot: [
-              if (one['proposal'] != null)
-                ProseText(
-                  t('waits', {'by': isolated('${mapOf(one['proposal'])['by'] ?? t('somebody')}')}),
+        if (kinds.isEmpty)
+          ?next?.call(null)
+        else if (next != null && Gripping.isFor(context))
+          Gripping(
+            above: (grip) => _Kinds(kinds, grip: grip),
+            below: next,
+          )
+        else ...[
+          _Kinds(kinds),
+          ?next?.call(null),
+        ],
+        if (others.isNotEmpty) _others(context, others),
+      ],
+    );
+  }
+
+  /// Other weights hold once another person has approved them: that waits on lime where this reader can open it.
+  Widget _waiting(BuildContext context, List<Json> waiting, Cuts? grip) {
+    final strings = Strings.of(context);
+    final ways = [
+      for (final one in waiting)
+        switch (mapOf(one['proposal'])['approval_id']) {
+          final Object id => opens(id),
+          null => null,
+        },
+    ];
+
+    return Tile(
+      rank: ways.any((way) => way != null) ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.approval.changes.title'))),
+            for (final (at, one) in waiting.indexed) ...[
+              Text(_named(strings, one), style: FigureSize.head.words(context)),
+              SmallWords([
+                strings('enterprise.tower.waits', {
+                  'by': isolated(
+                    '${mapOf(one['proposal'])['by'] ?? strings('enterprise.tower.somebody')}',
+                  ),
+                }),
+              ]),
+              if (ways[at] case final way?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(
+                    strings('enterprise.tower.openRequest'),
+                    kind: at == 0 ? ActKind.main : ActKind.usual,
+                    onPressed: way,
+                  ),
                 ),
-              for (final its in rowsOf(one['history']))
-                ProseText(
-                  t('changed', {
-                    'version': its['version'],
-                    'by': isolated('${its['by'] ?? t('somebody')}'),
-                    'when': dayIn(strings, its['since']),
-                    'why': isolated('${its['because']}'),
-                  }),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Every other score in words, the heaviest of its parts first; what decides which matter comes first stands open.
+  Widget _others(BuildContext context, List<Json> others) {
+    final strings = Strings.of(context);
+    final same = _sameOf(strings, others);
+    final order = [
+      ...others.where((one) => one['key'] == _first),
+      ...others.where((one) => one['key'] != _first),
+    ];
+
+    return RowPanel(
+      foot: SmallWords([?same, strings('enterprise.tower.weightsSay')]),
+      children: [
+        for (final one in order)
+          FoldRow(
+            name: _named(strings, one),
+            about: _weighed(strings, [
+              for (final part in rowsOf(one['parts'])) (_named(strings, part), _weightOf(part)),
+            ]),
+            isAboutKept: false,
+            isOpen: one['key'] == _first,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                InHue(
+                  (hues) => hues.violet,
+                  child: Bars([
+                    for (final part in rowsOf(one['parts']))
+                      Bar(_named(strings, part), Decimal.tryParse('${part['weight']}')),
+                  ], measure: const Measure(decimals: 0)),
+                ),
+                SmallWords([if (same == null) _standing(strings, one), ..._changes(strings, one)]),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String _weighed(Strings strings, List<(String, int)> parts) => [
+  for (final (part, weight) in parts)
+    strings('enterprise.tower.partWeight', {'part': part, 'weight': weight}),
+].join(strings.isArabic ? '، ' : ', ');
+
+/// From how much of its weights on a score is told, and in which version they stand.
+String _standing(Strings strings, Json one) => [
+  strings('enterprise.tower.version', {'version': one['version']}),
+  strings('enterprise.tower.least', {'percent': isolated('${one['least_coverage']}%')}),
+].join('. ');
+
+/// What all of them say alike, which is said once under them.
+String? _sameOf(Strings strings, List<Json> scores) {
+  final said = {for (final one in scores) _standing(strings, one)};
+
+  return said.length == 1 ? said.single : null;
+}
+
+List<String> _changes(Strings strings, Json one) => [
+  for (final its in rowsOf(one['history']))
+    strings('enterprise.tower.changed', {
+      'version': its['version'],
+      'by': isolated('${its['by'] ?? strings('enterprise.tower.somebody')}'),
+      'when': dayIn(strings, its['since']),
+      'why': isolated('${its['because']}'),
+    }),
+];
+
+typedef _Part = ({HueStep Function(Spectrum hues) hue, int weight, String name});
+
+/// What counts how much as one band, each part as wide as its weight, with the weight written in it.
+class _Band extends StatelessWidget {
+  const _Band(this.parts, {this.held, this.onHold});
+
+  final List<_Part> parts;
+
+  /// The part the finger holds: the others step back.
+  final String? held;
+  final ValueChanged<String>? onHold;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: [for (final part in parts) '${part.name} ${part.weight}']
+        .join(Strings.of(context).isArabic ? '، ' : ', '),
+    excludeSemantics: true,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(Corner.inner),
+      child: Row(
+        spacing: Space.one / 2,
+        children: [
+          for (final part in parts)
+            if (part.weight > 0)
+              Expanded(
+                flex: part.weight,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onHold == null ? null : () => onHold!(part.name),
+                  child: AnimatedOpacity(
+                    duration: Time.quick,
+                    opacity: held == null || held == part.name ? 1 : 0.3,
+                    child: ColoredBox(
+                      color: part.hue(context.hues).hue,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: Space.two),
+                        child: Text(
+                          '${part.weight}',
+                          textAlign: TextAlign.center,
+                          style: context.type.labelLarge?.copyWith(
+                            color: part.hue(context.hues).on,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The health of a company by its kind: the same areas weighed otherwise, each kind on its own band.
+class _Kinds extends StatefulWidget {
+  const _Kinds(this.kinds, {this.grip});
+
+  final List<Json> kinds;
+  final Cuts? grip;
+
+  @override
+  State<_Kinds> createState() => _KindsState();
+}
+
+class _KindsState extends State<_Kinds> {
+  String? _held;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    title: Strings.of(context)('enterprise.tower.kinds'),
+    grip: widget.grip,
+    child: Builder(builder: _within),
+  );
+
+  Widget _within(BuildContext context) {
+    final strings = Strings.of(context);
+    // The areas in the order of the kind that has most of them, so that one keeps its colour and its place.
+    final areas = <String, String>{};
+    for (final kind in [
+      ...widget.kinds,
+    ]..sort((a, b) => rowsOf(b['parts']).length - rowsOf(a['parts']).length)) {
+      for (final part in rowsOf(kind['parts'])) {
+        areas.putIfAbsent('${part['key']}', () => _named(strings, part));
+      }
+    }
+    final order = areas.keys.toList();
+    List<_Part> partsOf(Json kind) => [
+      for (final (at, key) in order.indexed)
+        for (final part in rowsOf(kind['parts']))
+          if (part['key'] == key)
+            (hue: (hues) => hueOfPart(at, hues), weight: _weightOf(part), name: areas[key]!),
+    ];
+    final same = _sameOf(strings, widget.kinds);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        Drawing(
+          says: strings('enterprise.tower.kinds'),
+          readout: same == null ? null : SmallWords([same]),
+          rows: [
+            for (final kind in widget.kinds)
+              (
+                _named(strings, kind),
+                _weighed(strings, [for (final part in partsOf(kind)) (part.name, part.weight)]),
+              ),
+          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Wrap(
+                spacing: Space.three,
+                runSpacing: Space.one,
+                children: [
+                  for (final (at, key) in order.indexed)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.one,
+                      children: [
+                        HueMark((hues) => hueOfPart(at, hues)),
+                        Text(
+                          areas[key]!,
+                          style: context.type.labelMedium?.copyWith(
+                            color: _held == areas[key] ? context.shades.text : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+              for (final kind in widget.kinds)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    Text(_named(strings, kind), style: context.type.titleSmall),
+                    _Band(
+                      partsOf(kind),
+                      held: _held,
+                      onHold: (name) => setState(() => _held = _held == name ? null : name),
+                    ),
+                    if (same == null) SmallWords([_standing(strings, kind)]),
+                    if (_changes(strings, kind) case final changes when changes.isNotEmpty)
+                      SmallWords(changes),
+                  ],
                 ),
             ],
           ),
+        ),
+        if (widget.grip case final grip?) AboveGrip(grip),
       ],
     );
   }
