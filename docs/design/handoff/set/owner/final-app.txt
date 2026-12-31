@@ -1,0 +1,24 @@
+app-home|tab:0|ar-dark-390|التطبيق|اللوحة الرئيسية
+app-finance|tab:2|ar-light-390|التطبيق|المالية
+app-cash|/cash-flow|ar-dark-390|التطبيق|التدفق النقدي
+app-sales|tab:1|en-light-390|التطبيق|المبيعات
+app-product|/products/79|ar-light-390|التطبيق|منتج واحد وما يُباع منه
+app-stock|tab:3|ar-dark-390|التطبيق|المخزون
+app-order|/orders/7|ar-light-390|التطبيق|طلب واحد
+app-insights|menu:nav.insights|ar-dark-390|التطبيق|ما يستحق الانتباه
+app-legal|/legal|ar-light-390|التطبيق|مركز القانون
+app-entity|/legal/entities/1|ar-dark-390|التطبيق|ملف شركة
+app-guardrails|/legal/guardrails|ar-light-390|التطبيق|الضوابط
+app-risks|/legal/risks|ar-dark-390|التطبيق|المخاطر والغرامات
+app-documents|/legal/documents|ar-light-390|التطبيق|المستندات والعقود
+app-tax|/legal/tax-position|en-dark-390|التطبيق|الموقف الضريبي
+app-strategy|/strategy|ar-dark-390|التطبيق|مركز الاستراتيجية
+app-warroom|/strategy/war-room|ar-light-390|التطبيق|غرفة القرار
+app-markets|/strategy/markets|ar-dark-390|التطبيق|الأسواق
+app-office|/workforce|ar-light-390|التطبيق|المكتب الافتراضي
+app-employee|/workforce/employees/1|ar-dark-390|التطبيق|موظف ذكي
+app-academy|/workforce/academy|ar-light-390|التطبيق|الأكاديمية
+app-costs|/workforce/costs|ar-dark-390|التطبيق|التكاليف
+app-enterprise|/enterprise|ar-light-390|التطبيق|الشركات المترابطة
+app-commerce|/enterprise/commerce|ar-dark-390|التطبيق|التجارة الإلكترونية
+app-signin|start:signedOut|ar-dark-390|التطبيق|الدخول

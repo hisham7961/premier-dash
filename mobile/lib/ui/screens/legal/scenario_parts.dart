@@ -97,8 +97,23 @@ class ScenarioPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
     final rows = [...table.rows, ?table.total];
+    // Rows that hold nothing but that their figure is missing are named together, and not one under another.
+    final silent = [
+      for (final row in rows)
+        if (row.beside != null && row.missing != null && row.under.isEmpty && row.lines.isEmpty)
+          row,
+    ];
+    final isTold = silent.length > 1;
+    final why = whyMissing(reading, rows, said: {?said, ...table.said});
     final notes = [
-      ...whyMissing(reading, rows, said: {?said, ...table.said}),
+      if (isTold)
+        if ([
+              for (final row in silent)
+                if (!why.any((note) => note.contains(named(row.what)))) named(row.what),
+            ]
+            case final names when names.isNotEmpty)
+          reading.strings('legal.scenario.notKnownOf', {'lines': reading.formats.list(names)}),
+      ...why,
       ...table.notes.nonNulls,
     ];
 
@@ -106,7 +121,8 @@ class ScenarioPanel extends StatelessWidget {
       title: table.title,
       note: table.heading,
       rows: [
-        for (final row in rows) _Row(row),
+        for (final row in rows)
+          if (!isTold || !silent.contains(row)) _Row(row),
         if (rows.isEmpty && empty != null)
           PanelRow(children: [ProseText(empty!, style: Theme.of(context).textTheme.bodyMedium)]),
       ],

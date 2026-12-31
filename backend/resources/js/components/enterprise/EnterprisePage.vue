@@ -23,7 +23,7 @@ provide('page.named', true);
 <template>
   <PageBody>
     <PageHeader :title="title" :subtitle="subtitle">
-      <template #way><LegalTrail :whose="whose" :within="within" /></template>
+      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <StoppedWork />

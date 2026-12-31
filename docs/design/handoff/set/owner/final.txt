@@ -1,0 +1,61 @@
+home|/|ar-dark-1440|الرئيسية والمال|الصفحة الأولى
+insights|/insights|en-light-1440|الرئيسية والمال|ما يستحق النظر اليوم
+decisions|/insights/decisions|ar-light-1440|الرئيسية والمال|قرارات الإدارة
+statistics|/statistics|ar-dark-1440|الرئيسية والمال|الإحصاءات والمستكشف
+finance|/finance|ar-light-1440|الرئيسية والمال|المالية
+consolidation|/finance/consolidation|ar-dark-1440|الرئيسية والمال|القوائم المجمّعة
+cash-flow|/cash-flow|ar-dark-1440|الرئيسية والمال|التدفق النقدي
+budgets|/budgets|ar-light-1440|الرئيسية والمال|الموازنات
+targets|/targets|en-dark-1440|الرئيسية والمال|الأهداف
+sales|/sales|ar-light-1440|التجارة|المبيعات
+customers|/customers|en-light-1440|التجارة|العملاء
+products|/products|ar-dark-1440|التجارة|المنتجات
+stock|/stock|ar-light-1440|التجارة|المخزون
+reorder|/reorder|ar-dark-1440|التجارة|ما يجب طلبه
+outlook|/outlook|ar-dark-1440|التجارة|التوقعات
+what-if|/what-if|en-light-1440|التجارة|ماذا لو
+legal|/legal|ar-dark-1440|القانون والامتثال|غرفة القانون
+entities|/legal/entities|ar-light-1440|القانون والامتثال|الشركات
+entity|/legal/entities/1|ar-dark-1440|القانون والامتثال|سجل شركة
+calendar|/legal/calendar|ar-light-1440|القانون والامتثال|المواعيد القانونية
+risks|/legal/risks?entity=1|ar-dark-1440|القانون والامتثال|المخاطر
+cases|/legal/cases?entity=1|en-light-1440|القانون والامتثال|القضايا
+documents|/legal/documents?entity=1|ar-light-1440|القانون والامتثال|الوثائق
+tax-position|/legal/tax-position?entity=1|ar-dark-1440|القانون والامتثال|الموقف الضريبي
+closing|/legal/closing?entity=1|ar-light-1440|القانون والامتثال|الإقفال
+simulator|/legal/simulator/3|en-dark-1440|القانون والامتثال|محاكي القرار
+cross-border|/legal/cross-border?entity=1|ar-dark-1440|القانون والامتثال|عبر الحدود
+strategy|/strategy|ar-dark-1440|الاستراتيجية|برج الاستراتيجية
+plans|/strategy/plans|ar-light-1440|الاستراتيجية|الخطط
+decide|/strategy/decisions|ar-dark-1440|الاستراتيجية|القرارات
+markets|/strategy/markets|en-light-1440|الاستراتيجية|الأسواق
+portfolio|/strategy/portfolio|ar-dark-1440|الاستراتيجية|المحفظة
+war-room|/strategy/war-room|ar-dark-1440|الاستراتيجية|غرفة الأزمات
+partners|/strategy/partners|ar-light-1440|الاستراتيجية|الشركاء
+workforce|/workforce|ar-light-1440|القوى العاملة|المكتب
+tower|/workforce/tower|ar-dark-1440|القوى العاملة|برج المتابعة
+employee|/workforce/employees/1|ar-light-1440|القوى العاملة|موظف
+studio|/workforce/studio|en-dark-1440|القوى العاملة|الاستوديو
+academy|/workforce/academy|ar-light-1440|القوى العاملة|الأكاديمية
+quality|/workforce/quality|ar-dark-1440|القوى العاملة|الجودة
+costs|/workforce/costs|ar-dark-1440|القوى العاملة|التكاليف
+enterprise|/enterprise?entity=1|ar-dark-1440|التكاملات|مركز الشركات المتصلة
+commerce|/enterprise/commerce?entity=1|ar-light-1440|التكاملات|المتاجر
+marketing|/enterprise/marketing?entity=1|en-dark-1440|التكاملات|التسويق
+money|/enterprise/money?entity=1|ar-dark-1440|التكاملات|طريق المال
+matches|/enterprise/matches?entity=1|ar-light-1440|التكاملات|مطابقة السجلات
+excellence|/enterprise/excellence?entity=1|ar-dark-1440|التكاملات|التميّز
+agreements|/enterprise/agreements?entity=1|ar-light-1440|التكاملات|الاتفاقيات
+signin|/login|ar-dark-1440|الدخول والإعدادات|تسجيل الدخول
+settings|/settings|ar-light-1440|الدخول والإعدادات|الإعدادات
+users|/admin/users|ar-dark-1440|الدخول والإعدادات|المستخدمون
+integrations|/admin/integrations|en-light-1440|الدخول والإعدادات|التكاملات في الإدارة
+assistant|/assistant|ar-dark-1440|الدخول والإعدادات|المساعد
+home-hand|/|ar-dark-390|في اليد|الصفحة الأولى على هاتف
+finance-hand|/finance|ar-light-390|في اليد|المالية على هاتف
+legal-hand|/legal|ar-dark-390|في اليد|غرفة القانون على هاتف
+strategy-hand|/strategy|ar-dark-390|في اليد|برج الاستراتيجية على هاتف
+workforce-hand|/workforce|ar-light-390|في اليد|المكتب على هاتف
+enterprise-hand|/enterprise?entity=1|ar-dark-390|في اليد|الشركات المتصلة على هاتف
+integrations-hand|/admin/integrations|ar-light-390|في اليد|التكاملات على هاتف
+customers-hand|/customers|en-light-390|في اليد|العملاء على هاتف

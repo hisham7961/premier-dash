@@ -122,6 +122,8 @@ function weight({ metric, tone }) {
     color: var(--text-3);
 }
 .strip__why { padding: var(--space-3) var(--space-5); border-block-start: 1px solid var(--line); }
+/* On a piece the line and the words under it keep to the edges of the figures. */
+:is(.tile, .on-paper) .strip__why { margin-inline: var(--space-4); padding-inline: 0; }
 .strip__about { font-weight: var(--weight-word); color: var(--text); }
 .strip__about::after { content: ':'; }
 

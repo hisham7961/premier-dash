@@ -1,0 +1,214 @@
+diff --git a/backend/resources/js/components/workforce/WorkforcePage.vue b/backend/resources/js/components/workforce/WorkforcePage.vue
+index 4a054367e..7302f4142 100644
+--- a/backend/resources/js/components/workforce/WorkforcePage.vue
++++ b/backend/resources/js/components/workforce/WorkforcePage.vue
+@@ -14,6 +14,8 @@ const props = defineProps({
+     subtitle: { type: String, default: null },
+     /** Whose record is open, beside the way back from it. */
+     whose: { type: String, default: null },
++    /** One of several pages under one title, whose parts stand in a row over it: the first of them is the way back, which is not said twice. */
++    isPart: { type: Boolean, default: false },
+     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */
+     within: { type: Object, default: null },
+ });
+@@ -23,7 +25,7 @@ provide('table.named', computed(() => ({ 'aria-label': props.title })));
+ <template>
+   <PageBody>
+     <PageHeader :title="title" :subtitle="subtitle">
+-      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /><slot name="narrow" /></template>
++      <template #way><LegalTrail v-if="!isPart" :whose="whose" :within="within" :title="title" /><slot name="narrow" /></template>
+       <template #actions><slot name="actions" /></template>
+     </PageHeader>
+     <slot />
+diff --git a/backend/resources/js/components/workforce/ops/HealthOf.vue b/backend/resources/js/components/workforce/ops/HealthOf.vue
+index c3f8b7e90..a1636cabe 100644
+--- a/backend/resources/js/components/workforce/ops/HealthOf.vue
++++ b/backend/resources/js/components/workforce/ops/HealthOf.vue
+@@ -69,7 +69,7 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
+     </Gripping>
+ 
+     <TileGrid>
+-      <Tile :title="word('work')" :wide="5">
++      <Tile :title="word('work')" :wide="now.tools.length > 0 ? 5 : 7">
+         <div class="open">
+           <p><strong class="num">{{ count(now.work.open) }}</strong><span>{{ word('open') }}</span></p>
+           <p v-if="now.work.overdue > 0" class="is-late"><strong class="num">{{ count(now.work.overdue) }}</strong><span>{{ word('overdue') }}</span></p>
+@@ -81,10 +81,12 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
+           <div v-if="now.work.waits_for_a_budget > 0"><dt>{{ word('money') }}</dt><dd class="num">{{ count(now.work.waits_for_a_budget) }}</dd></div>
+         </dl>
+       </Tile>
+-      <SkillsUsed :tools="now.tools" :wide="7" />
+-      <Tile :title="word('runs')" :wide="12">
++      <SkillsUsed v-if="now.tools.length > 0" :tools="now.tools" :wide="7" />
++      <!-- Where no skill was used that is one more thing said of the runs, and no empty piece beside the work. -->
++      <Tile :title="word('runs')" :wide="now.tools.length > 0 ? 12 : 5">
+       <dl class="told">
+         <div v-for="[key, value, bad] in told" :key="key"><dt>{{ word(key) }}</dt><dd :class="{ bad }"><span v-if="typeof value === 'number'" class="num">{{ count(value) }}</span><template v-else>{{ isolateFigures(value) }}</template></dd></div>
++        <div v-if="now.tools.length === 0"><dt>{{ word('tools') }}</dt><dd>{{ word('noTools') }}</dd></div>
+       </dl>
+       <!-- What there is none of is said in one line and takes no row each. -->
+       <p v-if="noughts.length > 0" class="noughts">{{ word('noughts', { names: formatList(noughts.map(([key]) => word(key)), locale) }) }}</p>
+@@ -129,5 +131,5 @@ const rules = computed(() => [{ key: 'what', label: word('what') }, { key: 'done
+ .told { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4) var(--space-6); }
+ .told dd { font-size: var(--type-3); line-height: var(--leading-head); }
+ .told .bad { color: var(--coral-ink); }
+-.noughts { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
++.noughts { margin: auto 0 0; padding-block-start: var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+ </style>
+diff --git a/backend/resources/js/components/workforce/ops/RunningWay.vue b/backend/resources/js/components/workforce/ops/RunningWay.vue
+index 85a92c6c4..bd65901cb 100644
+--- a/backend/resources/js/components/workforce/ops/RunningWay.vue
++++ b/backend/resources/js/components/workforce/ops/RunningWay.vue
+@@ -74,11 +74,12 @@ const stops = computed(() => {
+ .way__places .is-taken { border-color: var(--lime-hue); background: var(--lime-hue); }
+ @container way (max-width: 619px) {
+     .way ol { grid-template-columns: minmax(0, 1fr); padding-block-start: 0; }
+-    .way li { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0 0 var(--space-4); }
++    .way li { grid-template-columns: auto minmax(0, 1fr); padding: 0 0 var(--space-5); }
++    .way__says { padding-block-start: var(--space-2); }
+     .way li:last-child { padding: 0; }
+     .way__disc { min-inline-size: 64px; block-size: 64px; }
+     .way__disc b { font-size: var(--type-5); }
+-    .way li:not(:last-child)::before { inset-block: calc(50% + 32px) calc(32px - 50%); inset-inline: 29px auto; inline-size: 6px; block-size: auto; }
++    .way li:not(:last-child)::before { inset-block: 64px 0; inset-inline: 29px auto; inline-size: 6px; block-size: auto; }
+     .way li.is-broken::before { background: repeating-linear-gradient(180deg, var(--hue) 0 6px, transparent 6px 14px); }
+ }
+ </style>
+diff --git a/backend/resources/js/components/workforce/ops/ScheduleNext.vue b/backend/resources/js/components/workforce/ops/ScheduleNext.vue
+index b47219caa..b1a07c035 100644
+--- a/backend/resources/js/components/workforce/ops/ScheduleNext.vue
++++ b/backend/resources/js/components/workforce/ops/ScheduleNext.vue
+@@ -28,7 +28,7 @@ const ground = computed(() => {
+ 
+     return { hue: { on: isDue.value ? 'amber' : 'sky', paused: 'amber', stopped: 'coral' }[stands.value] ?? 'graphite' };
+ });
+-const title = computed(() => (stands.value !== 'on' ? t(`workforce.parts.states.schedule.${stands.value}`) : isDue.value ? t('workforce.ops.health.due') : word('next')));
++const title = computed(() => (stands.value !== 'on' ? t(`workforce.parts.states.schedule.${stands.value}`) : isDue.value ? t('workforce.ops.health.dueOne') : word('next')));
+ const next = computed(() => {
+     if (!props.schedule.next_there) return null;
+     const { day, hour } = partsOf(props.schedule.next_there);
+diff --git a/backend/resources/js/components/workforce/ops/ScheduleTold.vue b/backend/resources/js/components/workforce/ops/ScheduleTold.vue
+index adf7aff1f..16d4a17b7 100644
+--- a/backend/resources/js/components/workforce/ops/ScheduleTold.vue
++++ b/backend/resources/js/components/workforce/ops/ScheduleTold.vue
+@@ -91,6 +91,8 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
+ .said__none { font-size: var(--type-3); color: var(--text-2); }
+ /* Time runs from left to right in both languages. */
+ .said__times { display: flex; align-items: end; gap: var(--space-1); margin: 0; padding: 0; list-style: none; direction: ltr; }
++/* A few of them stand where the reading begins. */
++html[dir='rtl'] .said__times { justify-content: flex-end; }
+ .said__times > li { flex: 1 1 0; min-inline-size: 0; max-inline-size: 96px; }
+ .said__mark { display: grid; grid-template-rows: 112px auto 18px; justify-items: center; inline-size: 100%; padding: var(--space-1) 0; border: 0; border-radius: var(--corner-small); background: none; color: var(--text-2); font: inherit; font-size: var(--type-1); line-height: var(--leading-body); }
+ button.said__mark { cursor: pointer; }
+diff --git a/backend/resources/js/components/workforce/ops/SkillsUsed.vue b/backend/resources/js/components/workforce/ops/SkillsUsed.vue
+index 589aa3a67..d4478a55d 100644
+--- a/backend/resources/js/components/workforce/ops/SkillsUsed.vue
++++ b/backend/resources/js/components/workforce/ops/SkillsUsed.vue
+@@ -1,7 +1,6 @@
+ <script setup>
+ /* The skills that were used in this time, most used first: a bar for how often, its failures and refusals as parts of their own, and how long one takes. */
+ import { computed } from 'vue';
+-import NothingYet from '../../legal/NothingYet.vue';
+ import Tile from '../../layout/Tile.vue';
+ import { formatDateTime, formatNumber } from '../../../lib/format.js';
+ import { inOneLine, saidIn } from '../../../lib/bilingual.js';
+@@ -28,8 +27,7 @@ const rows = computed(() => [...props.tools].sort((a, b) => b.used - a.used).map
+ 
+ <template>
+   <Tile :title="word('tools')" :wide="wide">
+-    <NothingYet v-if="tools.length === 0" :text="word('noTools')" />
+-    <ul v-else class="used">
++    <ul class="used">
+       <li v-for="one in rows" :key="one.skill">
+         <p class="used__name"><bdi>{{ one.name }}</bdi></p>
+         <p class="used__count"><b class="num">{{ count(one.used) }}</b>{{ ' ' }}<span class="sr-only">{{ word('used') }}</span></p>
+diff --git a/backend/resources/js/i18n/workforce/cost.ar.js b/backend/resources/js/i18n/workforce/cost.ar.js
+index bc96c1ec1..e48cc8ff4 100644
+--- a/backend/resources/js/i18n/workforce/cost.ar.js
++++ b/backend/resources/js/i18n/workforce/cost.ar.js
+@@ -114,7 +114,7 @@ export default {
+     },
+     lines: {
+         days: 'أيام الشهر', open: 'بلا فاتورة بعد', usualSource: 'نوع البحث {name} ما لم يُذكر غيره.',
+-        noun: 'طلبات مدفوعة', details: 'التفاصيل', proof: 'ما يثبته', usual: 'ما لم يُذكر غيره دُفع إلى {name}.', hatched: 'العمود المخطط مبلغ لم يصل حسابه بعد.',
++        noun: 'طلبات مدفوعة', details: 'التفاصيل', proof: 'ما يثبته', usual: 'ما لم يُذكر غيره دُفع إلى {name}.', hatched: 'العمود المخطَّط مبلغ لم تصل فاتورته بعد.',
+         subtitle: 'كل طلب إلى نموذج أو مصدر مدفوع مرة واحدة، والأحدث أولاً.', none: 'لم يُدفع مقابل شيء في هذا الشهر.', state: 'نوع المبلغ', anyState: 'كلها',
+         states: { charged: 'محاسَب عليه', estimated: 'تقديري', held: 'محجوز' },
+         only: '{what} فقط: {name}', all: 'عرض كل الطلبات',
+diff --git a/backend/resources/js/i18n/workforce/ops.ar.js b/backend/resources/js/i18n/workforce/ops.ar.js
+index e874cec61..2ffc68438 100644
+--- a/backend/resources/js/i18n/workforce/ops.ar.js
++++ b/backend/resources/js/i18n/workforce/ops.ar.js
+@@ -125,7 +125,7 @@ export default {
+         runs: 'التشغيل', going: 'جارٍ الآن', waiting: 'في الانتظار', waitingSince: 'أقدمها منذ {when}', ended: 'انتهى', failed: 'فشل', again: 'أُعيدت المحاولة', taken: 'استؤنف بعد توقف', half: 'ينتهي نصفها خلال', most: 'ينتهي 95 من كل 100 خلال', nothingEnded: 'لم ينته شيء', tokens: 'وحدات النماذج', pages: 'الصفحات المقروءة',
+         places: { zero: 'لا يتسع المكان لأي تشغيل.', one: 'يتسع المكان لتشغيل واحد في المرة.', two: 'يتسع المكان لتشغيلين في الوقت نفسه.', few: 'يتسع المكان لـ {n} تشغيلات في الوقت نفسه.', many: 'يتسع المكان لـ {n} تشغيلاً في الوقت نفسه.', other: 'يتسع المكان لـ {n} تشغيل في الوقت نفسه.' }, givesWay: 'التطبيق مشغول، فتفسح له القوى العاملة وتعمل واحداً تلو الآخر.',
+         work: 'العمل', open: 'مفتوح', overdue: 'متأخر', money: 'ينتظر ميزانية', oldest: 'الأطول وقوفاً', offices: 'المكاتب', jobs: 'مهام في قائمة الانتظار', notKnown: 'غير معروف',
+-        way: 'مسار العمل', clockShort: 'ساعة الخادم', rhythm: 'المواعيد والأحداث', on: 'مواعيد مفعّلة', due: 'حلّ موعدها ولم تبدأ', missedShort: 'فات', heard: 'أحداث وردت', heardWaiting: 'أحداث تنتظر', clock: 'ساعة الخادم والنماذج', neverLooked: 'لم تنظر قط', models: 'نماذج الذكاء الاصطناعي',
++        way: 'مسار العمل', clockShort: 'ساعة الخادم', rhythm: 'المواعيد والأحداث', on: 'مواعيد مفعّلة', due: 'حلّ موعدها ولم تبدأ', dueOne: 'حلّ موعده ولم يبدأ', missedShort: 'فات', heard: 'أحداث وردت', heardWaiting: 'أحداث تنتظر', clock: 'ساعة الخادم والنماذج', neverLooked: 'لم تنظر قط', models: 'نماذج الذكاء الاصطناعي',
+         tools: 'المهارات', tool: 'المهارة', used: 'استُخدمت', refused: 'رُفضت', took: 'تستغرق', lastUsed: 'آخر استخدام', noTools: 'لم تُستخدم أي مهارة في هذه المدة.', otherTool: 'مهارة أخرى', ms: '{n} مللي ثانية', underASecond: 'أقل من ثانية', seconds: { one: 'ثانية واحدة', two: 'ثانيتان', few: '{n} ثوانٍ', many: '{n} ثانية', other: '{n} ثانية' }, minutes: { zero: 'أقل من دقيقة', one: 'دقيقة واحدة', two: 'دقيقتان', few: '{n} دقائق', many: '{n} دقيقة', other: '{n} دقيقة' },
+         done: 'ما يحدث عند حدوث خلل', doneSays: 'القواعد المعمول بها هنا', what: 'ما يحدث', does: 'ما يُتخذ', byItself: 'تلقائياً', asked: 'من يُسأل', whom: { nobody: 'لا أحد', responsible: 'المسؤول عن العمل', reviewer: 'المراجع', manager: 'المدير', whoever_sets_budgets: 'من يضع الميزانيات', whoever_may_stop: 'من يملك إيقاف الموظف' },
+     },
+diff --git a/backend/resources/js/i18n/workforce/ops.en.js b/backend/resources/js/i18n/workforce/ops.en.js
+index e3eb4e373..560eece0a 100644
+--- a/backend/resources/js/i18n/workforce/ops.en.js
++++ b/backend/resources/js/i18n/workforce/ops.en.js
+@@ -126,7 +126,7 @@ export default {
+         runs: 'Runs', going: 'Going on now', waiting: 'Waiting', waitingSince: 'the oldest since {when}', ended: 'Ended', failed: 'Failed', again: 'Tried again', taken: 'Taken up after a stop', half: 'Half end within', most: '95 of 100 end within', nothingEnded: 'Nothing ended', tokens: 'Tokens used', pages: 'Pages read',
+         places: { one: 'One run at a time has room here.', other: '{n} runs at a time have room here.' }, givesWay: 'The application is busy, so the workforce makes room and works one by one.',
+         work: 'Work', open: 'Open', overdue: 'Late', money: 'Waits for a budget', oldest: 'Has stood longest', offices: 'Offices', jobs: 'Jobs in the queue', notKnown: 'Not known',
+-        way: 'The way of the work', clockShort: 'Clock of the server', rhythm: 'Schedules and events', on: 'Schedules on', due: 'Due and not begun', missedShort: 'Missed', heard: 'Events heard of', heardWaiting: 'Events that wait', clock: 'Clock of the server and AI models', neverLooked: 'Never', models: 'AI models',
++        way: 'The way of the work', clockShort: 'Clock of the server', rhythm: 'Schedules and events', on: 'Schedules on', due: 'Due and not begun', dueOne: 'Due and not begun', missedShort: 'Missed', heard: 'Events heard of', heardWaiting: 'Events that wait', clock: 'Clock of the server and AI models', neverLooked: 'Never', models: 'AI models',
+         tools: 'Skills', tool: 'Skill', used: 'Used', refused: 'Refused', took: 'Takes', lastUsed: 'Last used', noTools: 'No skill was used in this time.', otherTool: 'Another skill', ms: '{n} ms', underASecond: 'less than a second', seconds: { one: '{n} second', other: '{n} seconds' }, minutes: { one: '{n} minute', other: '{n} minutes' },
+         done: 'What happens when something goes wrong', doneSays: 'The rules that hold here', what: 'What happens', does: 'What is done', byItself: 'By itself', asked: 'Who is asked', whom: { nobody: 'nobody', responsible: 'whoever answers for the work', reviewer: 'the reviewer', manager: 'the manager', whoever_sets_budgets: 'whoever sets budgets', whoever_may_stop: 'whoever may stop the employee' },
+     },
+diff --git a/backend/resources/js/pages/workforce/cost/BudgetsPage.vue b/backend/resources/js/pages/workforce/cost/BudgetsPage.vue
+index b09dfce10..ccc2f7f3c 100644
+--- a/backend/resources/js/pages/workforce/cost/BudgetsPage.vue
++++ b/backend/resources/js/pages/workforce/cost/BudgetsPage.vue
+@@ -86,7 +86,7 @@ async function send(body) {
+ </script>
+ 
+ <template>
+-  <WorkforcePage :title="t('workforce.cost.pages.budgets')" :subtitle="say('subtitle')">
++  <WorkforcePage is-part :title="t('workforce.cost.pages.budgets')" :subtitle="say('subtitle')">
+     <template v-if="mayAsk" #actions><UiButton variant="primary" :loading="opening === 'begin'" @click="begin()">{{ say(how.words) }}</UiButton></template>
+     <CostTabs />
+     <ResourceState :resource="budgets" :rows="5">
+diff --git a/backend/resources/js/pages/workforce/cost/LinesPage.vue b/backend/resources/js/pages/workforce/cost/LinesPage.vue
+index 65502795a..17f2a19bb 100644
+--- a/backend/resources/js/pages/workforce/cost/LinesPage.vue
++++ b/backend/resources/js/pages/workforce/cost/LinesPage.vue
+@@ -74,7 +74,7 @@ const bill = (row) => dialog.ask({
+ </script>
+ 
+ <template>
+-  <WorkforcePage :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
++  <WorkforcePage is-part :title="t('workforce.cost.pages.lines')" :subtitle="say('subtitle')">
+     <MonthPicker v-if="list.meta.value || isComing" bar :period="list.meta.value?.period ?? null" @choose="(month) => list.set({ month })" />
+     <CostTabs />
+     <Register :label="t('workforce.cost.pages.lines')" :noun="say('noun')" :held="list.meta.value?.total ?? null" opening="across" :coming="isComing" :stands="348" :exception="open" @lens="(state) => list.set({ state })">
+diff --git a/backend/resources/js/pages/workforce/cost/LoadPage.vue b/backend/resources/js/pages/workforce/cost/LoadPage.vue
+index d37ccb460..ced030247 100644
+--- a/backend/resources/js/pages/workforce/cost/LoadPage.vue
++++ b/backend/resources/js/pages/workforce/cost/LoadPage.vue
+@@ -48,7 +48,7 @@ const begun = computed(() => (next.value.length === now.value.waiting ? now.valu
+ </script>
+ 
+ <template>
+-  <WorkforcePage :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
++  <WorkforcePage is-part :title="t('workforce.cost.pages.load')" :subtitle="say('subtitle')">
+     <CostTabs />
+     <ResourceState :resource="load" :rows="6">
+       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 260]" @retry="again" /></template>
+diff --git a/backend/resources/js/pages/workforce/ops/SchedulePage.vue b/backend/resources/js/pages/workforce/ops/SchedulePage.vue
+index 765921758..15d331476 100644
+--- a/backend/resources/js/pages/workforce/ops/SchedulePage.vue
++++ b/backend/resources/js/pages/workforce/ops/SchedulePage.vue
+@@ -82,6 +82,7 @@ const times = computed(() => one.value.before.map((turn) => ({ ...turn, last: {
+ .about { display: grid; gap: var(--space-4) var(--space-6); }
+ .about > div { display: grid; gap: var(--space-2); align-content: start; }
+ .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
++.note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+ .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; line-height: var(--leading-body); }
+ .facts dt { font-size: var(--type-1); color: var(--text-3); }
+ .facts dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); overflow-wrap: anywhere; }

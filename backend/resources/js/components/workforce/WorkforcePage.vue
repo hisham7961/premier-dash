@@ -16,6 +16,8 @@ const props = defineProps({
     whose: { type: String, default: null },
     /** What only the record knows of the list it belongs to, as `LegalTrail` takes it. */
     within: { type: Object, default: null },
+    /** The row of parts under the title names the page this one belongs to. */
+    parted: { type: Boolean, default: false },
 });
 provide('table.named', computed(() => ({ 'aria-label': props.title })));
 </script>
@@ -23,7 +25,7 @@ provide('table.named', computed(() => ({ 'aria-label': props.title })));
 <template>
   <PageBody>
     <PageHeader :title="title" :subtitle="subtitle">
-      <template #way><LegalTrail :whose="whose" :within="within" :title="title" /><slot name="narrow" /></template>
+      <template #way><LegalTrail :whose="whose" :within="within" :title="title" :parted="parted" /><slot name="narrow" /></template>
       <template #actions><slot name="actions" /></template>
     </PageHeader>
     <slot />
