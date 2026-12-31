@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' hide Asked;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/holders_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
 
 import 'enterprise_screen.dart';
@@ -204,5 +205,72 @@ void main() {
       tester.widgetList<Tile>(find.byType(Tile)).where((one) => one.rank == Rank.signal),
       isEmpty,
     );
+  });
+
+  testWidgets('a kind somebody cut is in sight with its days, and is changed from its row', (
+    tester,
+  ) async {
+    final told = _copy(_told['keeping']);
+    final rows = told['data'] as List;
+    for (final row in rows) {
+      row.addAll(<String, dynamic>{'days': null, 'whose': null, 'chosen': null, 'chosen_by': null});
+    }
+    final orders = rows.firstWhere((one) => one['dataset'] == 'orders') as Map;
+    orders.addAll(<String, dynamic>{
+      'days': 730,
+      'whose': 'company',
+      'chosen': 730,
+      'chosen_by': 'Noor',
+      'chosen_at': '2026-12-20T08:00:00Z',
+    });
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => KeepingScreen(auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 6000),
+      answers: {
+        '$_at/keeping': told,
+        'PUT $_at/keeping/orders': {'data': <String, Object>{}},
+      },
+    );
+    expect(screen.says('1 kind ends'), isTrue);
+    expect(screen.says('730 days'), isTrue);
+    expect(screen.says('Chosen by Noor'), isTrue);
+    for (final row in rows.where((one) => one['dataset'] == 'charges')) {
+      expect(find.text('${row['name']}'), findsNothing);
+      await screen.tap('Money');
+      expect(find.byKey(const ValueKey('kind.charges')), findsOneWidget);
+    }
+
+    await screen.tap('${orders['name']}');
+    await screen.enter('Days', '365');
+    await screen.enter('Why', 'A year is enough');
+    await screen.send('Save');
+    final sent = screen.asked.where((one) => one.method == 'PUT').single;
+    expect(
+      (sent.path, '${sent.body}'),
+      ('$_at/keeping/orders', '{days: 365, why: A year is enough}'),
+    );
+  });
+
+  testWidgets('where nobody chose an end everything is kept, and a person can be forgotten', (
+    tester,
+  ) async {
+    final told = _copy(_told['keeping']);
+    for (final row in told['data'] as List) {
+      row.addAll(<String, dynamic>{'days': null, 'whose': null, 'chosen': null, 'chosen_by': null});
+    }
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => KeepingScreen(auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 6000),
+      answers: {'$_at/keeping': told},
+    );
+    expect(find.text('Without an end'), findsOneWidget);
+    expect(screen.says('Stays in any case'), isTrue);
+    await tester.tap(find.widgetWithText(FilledButton, 'Forget a person'));
+    await screen.settle();
+    expect(screen.says('This cannot be undone.'), isTrue);
   });
 }
