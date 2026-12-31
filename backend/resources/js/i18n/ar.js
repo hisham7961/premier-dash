@@ -13501,6 +13501,7 @@ export default {
         howCalculated: 'كيف يُحتسب هذا الرقم؟',
     },
     look: {
+        station: { done: 'تمّ', now: 'الآن', late: 'يحتاج إلى انتباه', ahead: 'لم يحن بعد', unknown: 'غير معروف' },
         perOrder: 'متوسط الطلب', lines: 'الأصناف', byLine: 'المبيعات حسب الفئة', byCountry: 'المبيعات حسب الدولة', byPerson: 'المبيعات حسب المندوب', activeByMonth: 'العملاء النشطون عبر الزمن',
         noName: 'بلا تصنيف', others: 'أخرى', betweenCompanies: 'بين الشركات', beforeWas: 'قبلها', ours: 'لنا', owed: 'علينا', dot: 'كل نقطة {n}', times: 'مرات بلوغ المستهدف', remains: 'من كل 100 مفوترة بقي', collected: 'المحصَّل',
         cash30: 'مسار النقد، 30 يوماً', lowest: 'أدنى رصيد متوقع', invoicedCollected: 'المفوتر والمحصَّل', invoiced: 'المفوتر', whereWent: 'أين ذهبت كل 100', cost: 'التكلفة', spent: 'المصروفات', left: 'بقي ربحاً',
