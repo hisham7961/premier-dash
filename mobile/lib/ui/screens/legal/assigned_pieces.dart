@@ -112,19 +112,23 @@ class _AssignedPartState extends State<AssignedPart> {
           }),
         ),
       ]);
-      Widget row(Json one) => FoldRow(
+      String about(Json one) => together(strings, [
+        nameOf(strings, one['kind_label']),
+        if (!_isLive(one))
+          amidLine(nameOf(strings, one['state_label']) ?? '')
+        else if (!isUsual(one))
+          terms(one),
+      ]);
+      String? sameIn(List<Json> heap) =>
+          heap.map(about).toSet().length == 1 ? about(heap.first) : null;
+      // [heap] is the one it stands in, whose purpose and terms are said over it.
+      Widget row(Json one, {List<Json>? heap}) => FoldRow(
         name: _nameOf(strings, one),
         state: one['state'] == 'standing' || !_isLive(one)
             ? null
             : NewsMark(nameOf(strings, one['state_label']) ?? ''),
-        about: together(strings, [
-          nameOf(strings, one['kind_label']),
-          if (!_isLive(one))
-            amidLine(nameOf(strings, one['state_label']) ?? '')
-          else if (!isUsual(one))
-            terms(one),
-        ]),
-        beneath: one['purpose'] is String
+        about: heap != null && sameIn(heap) != null ? null : about(one),
+        beneath: heap == null && one['purpose'] is String
             ? NameText('${one['purpose']}', style: context.type.bodyMedium)
             : null,
         within: (context) => Column(
@@ -150,6 +154,7 @@ class _AssignedPartState extends State<AssignedPart> {
                     () => whySheet(
                       strings,
                       title: t('takeBack'),
+                      about: _nameOf(strings, one),
                       body: t('takeBackBody'),
                       send: (why) =>
                           engagementsOf(widget.desk).takeAssignedBack(_id, idOf(one['id']), why),
@@ -178,7 +183,26 @@ class _AssignedPartState extends State<AssignedPart> {
               padding: const EdgeInsets.symmetric(vertical: Space.three),
               child: ProseText(t(_open ? 'none' : 'noneStands')),
             ),
-          if (live.isNotEmpty) ShortList([for (final one in live) row(one)], first: 5),
+          if (live.isNotEmpty)
+            ShortList(
+              _inHeaps(
+                context,
+                live,
+                (one) => one,
+                (one, {required hasPurpose}) => row(
+                  one,
+                  heap: hasPurpose
+                      ? null
+                      : [
+                          for (final other in live)
+                            if (other['purpose'] == one['purpose']) other,
+                        ],
+                ),
+                same: sameIn,
+              ),
+              first: 4,
+              says: strings('statistics.showAll', {'n': live.length}),
+            ),
           if (live.where(isUsual).firstOrNull case final one?)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.two),
@@ -275,6 +299,48 @@ Widget _assignSheet(BuildContext page, Desk desk, Json engagement, Json meta) {
   );
 }
 
+/// Those that were given for the same thing stand together at one line, which says once what for, and under it what else
+/// holds for each of them ([same]).
+List<Widget> _inHeaps<T>(
+  BuildContext context,
+  Iterable<T> all,
+  Json? Function(T one) givenAs,
+  Widget Function(T one, {required bool hasPurpose}) row, {
+  String? Function(List<T> heap)? same,
+}) {
+  final heaps = <Object, List<T>>{};
+  for (final one in all) {
+    (heaps[givenAs(one)?['purpose'] ?? Object()] ??= []).add(one);
+  }
+
+  return [
+    for (final MapEntry(key: purpose, value: heap) in heaps.entries)
+      if (heap.length == 1)
+        row(heap.single, hasPurpose: true)
+      else
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: BorderDirectional(start: BorderSide(color: context.shades.edge, width: 2)),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: Space.three),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NameText('$purpose', style: context.type.bodyMedium),
+                  if (same?.call(heap) case final held?)
+                    ProseText(held, style: context.type.bodySmall),
+                  ShortList([for (final one in heap) row(one, hasPurpose: false)]),
+                ],
+              ),
+            ),
+          ),
+        ),
+  ];
+}
+
 // ─── For the adviser ───
 
 /// A page of the center that an engagement opens: its name, its address on the web, and the way there.
@@ -350,45 +416,6 @@ class AssignedToYou extends StatelessWidget {
     // A heap is one line of the list and several things to open.
     String all(int count) => strings('statistics.showAll', {'n': count});
 
-    /// Those that were given for the same thing stand together at one line, which says once what for.
-    List<Widget> inHeaps<T>(
-      Iterable<T> all,
-      Json? Function(T one) givenAs,
-      Widget Function(T one, {required bool hasPurpose}) row,
-    ) {
-      final heaps = <Object, List<T>>{};
-      for (final one in all) {
-        (heaps[givenAs(one)?['purpose'] ?? Object()] ??= []).add(one);
-      }
-
-      return [
-        for (final MapEntry(key: purpose, value: heap) in heaps.entries)
-          if (heap.length == 1)
-            row(heap.single, hasPurpose: true)
-          else
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.two),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    start: BorderSide(color: context.shades.edge, width: 2),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: Space.three),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      NameText('$purpose', style: context.type.bodyMedium),
-                      for (final one in heap) row(one, hasPurpose: false),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-      ];
-    }
-
     Widget row(Json one, {required bool hasPurpose}) {
       final way = _wayTo(context, desk, one);
 
@@ -424,7 +451,11 @@ class AssignedToYou extends StatelessWidget {
                 child: ProseText(t('assigned.nothing')),
               ),
             if (records.isNotEmpty)
-              ShortList(inHeaps(records, (one) => one, row), first: 4, says: all(records.length)),
+              ShortList(
+                _inHeaps(context, records, (one) => one, row),
+                first: 4,
+                says: all(records.length),
+              ),
           ],
         ),
         if (pages.isNotEmpty)
@@ -433,7 +464,8 @@ class AssignedToYou extends StatelessWidget {
             about: t('pages.body'),
             children: [
               ShortList(
-                inHeaps(
+                _inHeaps(
+                  context,
                   [
                     // Those given for something come first.
                     for (final isGiven in const [true, false])
