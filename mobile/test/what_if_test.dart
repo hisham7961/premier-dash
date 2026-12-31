@@ -52,11 +52,17 @@ class _WhatIfClient extends http.BaseClient {
   /// What the levers are answered with instead of being named.
   int? leversRefused;
 
+  /// What a scenario is answered with instead of being worked out.
+  int? runRefused;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
 
+    if (request.method == 'POST' && path == '/analytics/what-if' && runRefused != null) {
+      return _reply(request, {'error': 'server_error', 'message': 'It did not work.'}, runRefused!);
+    }
     if (request.method == 'POST' && path == '/analytics/what-if') {
       posted.add(jsonDecode((request as http.Request).body) as Map<String, dynamic>);
       return _reply(request, _fixture('what-if'));
@@ -395,6 +401,31 @@ void main() {
 
       expect(find.text('Not permitted'), findsOneWidget);
       expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a scenario that could not be run says why beside the press that runs it again', (
+      tester,
+    ) async {
+      await start();
+      client.runRefused = 500;
+      await open(tester);
+
+      final lever = find.byTooltip('Purchase cost: one step less');
+      await tester.ensureVisible(lever);
+      await tester.tap(lever);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Run the scenario'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('It did not work.'), findsOneWidget);
+      expect(client.posted, isEmpty);
+
+      client.runRefused = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('It did not work.'), findsNothing);
+      expect(client.posted, hasLength(1));
     });
 
     testWidgets('the cash card refuses to look dated', (tester) async {

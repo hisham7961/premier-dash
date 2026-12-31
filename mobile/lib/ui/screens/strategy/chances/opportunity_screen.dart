@@ -58,6 +58,7 @@ class _OpportunityScreenState extends State<OpportunityScreen> {
     page: 'strategy.opportunity',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = ChancesRepository(subject.desk);
 

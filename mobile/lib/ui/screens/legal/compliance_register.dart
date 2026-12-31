@@ -382,7 +382,7 @@ class _RegisterCardState extends State<RegisterCard> {
             said(strings, record, 'status_label'),
         ]),
         for (final (at, one) in dates.indexed)
-          '${one.name} ${isolated(formats.date(one.on))}'
+          '${one.name} ${isolated(formats.dayInList(one.on))}'
               '${at == 0 || isOver ? '' : '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}'}',
         if (dates.isEmpty && record['known_at'] != null)
           '${strings('legal.compliance.date.known_at')} '

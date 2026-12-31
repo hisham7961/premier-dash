@@ -81,22 +81,8 @@ class NeedsSomebody extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.two,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        officeSay(strings, 'needs.title'),
-                        style: context.type.titleMedium,
-                      ),
-                    ),
-                  ),
-                  Text(countOf(context, people.length), style: FigureSize.high.style(context)),
-                ],
-              ),
+              // How many they are is said where all of them are asked for.
+              child: Headline(officeSay(strings, 'needs.title')),
             ),
             for (final (said, some) in alike(
               people.take(shown),
@@ -119,37 +105,6 @@ class NeedsSomebody extends StatelessWidget {
       ),
     );
   }
-}
-
-/// [all] as they come, those beside each other of whom [of] says the same taken together.
-List<(String, List<Figure>)> alike(Iterable<Figure> all, String Function(Figure one) of) {
-  final groups = <(String, List<Figure>)>[];
-  for (final one in all) {
-    final said = of(one);
-    if (groups.lastOrNull?.$1 == said) {
-      groups.last.$2.add(one);
-    } else {
-      groups.add((said, [one]));
-    }
-  }
-
-  return groups;
-}
-
-/// A state as its sign and its word, over whoever stands so.
-class StandsSo extends StatelessWidget {
-  const StandsSo(this.sign, this.said, {super.key});
-  final OfficeSign sign;
-  final String said;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: Space.two,
-    children: [
-      SignMark(sign, size: 20),
-      Expanded(child: ProseText(said, style: context.type.titleSmall)),
-    ],
-  );
 }
 
 /// How everybody in view stands: a line for each state, with its sign, the faces of whoever stands so, and how many

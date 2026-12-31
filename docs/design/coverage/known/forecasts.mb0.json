@@ -100,6 +100,83 @@
       "page": "^WhatIfScreen$",
       "what": "^POST /analytics/what-if sends \\{\"assumptions\":\\[\\{\"change_percent\":\"0\",\"lever\":\"selling_price\"\\},\\{\"change_percent\":\"0\",\"lever\":\"sales_volume\"\\}\\]",
       "why": "The same request with another step of the lever: the first of the nine chips was minus twenty, the lever on its line begins at nought and goes a step with each press of less or more."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "تحتاج .*(فترات|فترة) مقيس",
+      "why": "How many measured periods a way needs stands under its name in the sheet of the ways, for every length of a period. The walk opened that sheet once, by the day; by the week, month and quarter the same sheet says the number of that length."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"(الفترة نفسها من الدورة السابقة|تكرار آخر قيمة) — تحتاج (104|فترتين)",
+      "why": "The name of the way and what it needs are two lines of one choice in the sheet of the ways: the name to be picked, and needs so many measured periods beneath it."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "الفترة الأخيرة لم تكتمل بعد[،]? فهي خارج التاريخ|الفترة الأخيرة لم تكتمل بع…",
+      "why": "The days along the foot of the drawing are fewer, so that they can be read at 340 points; every day of the line is read under the finger and stands with its figure in the table behind As a table."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^[\\d.]+(%| KWD) \"(المتوسط المتحرك|التنعيم الأسّي|الاتجاه الخطي|الاتجاه مع الموسمية المستخدمة|الطلب المتقطّع)",
+      "why": "How far each way missed stands with its bar behind Ways considered and their number, one line that opens. The walk opened it for six periods ahead; for three the same line opens on the misses of three."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^الاتجاه مع الموسمية \\(المستخدمة\\)$",
+      "after": "فترات قادمة$",
+      "why": "Which way was used is said beside How this was made, by its name, and marked again among the ways considered; the walk did not open those two lines a second time for three periods."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^(كل فترة قادمة تساوي آخر فترة مقاسة|يُقاس الموسم أولاً|[17] \"(كل فترة قادمة|يُقاس الموسم أولاً))",
+      "why": "How a way works, with its version, is the text behind How this was made, the line that carries the name of the way; it opens for whichever way and length is chosen."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^لا يُرسم مدى: هذا التاريخ",
+      "after": "^أسبوعي",
+      "why": "That no range is drawn, for want of a measured error, stands behind How this was made in the place where the range is explained otherwise."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^3 \"(كل رقم هو الخطأ في الإجمالي|لا يُرسم نطاق)|^4 \"الفترات المقيسة\"",
+      "why": "What the error is an error in, why no band is drawn and how many periods were measured are three lines behind How this was made; opened, they say the number for the length that is chosen."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^المسجَّل # KWD$|^\\d+(\\.\\d+)? KWD \"المسجَّل KWD\"",
+      "why": "What was recorded on a day is read under the finger on the drawing and in its table; at rest the drawing repeats no single day, and the days out of the usual have rows of their own with what was recorded."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"(يومي \\(تلقائي\\)|تلقائي)\"",
+      "why": "The length of a period is one pick that names what holds now, by the day; its sheet has automatic with the length it comes to beside it, by day, week, month, quarter and year."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^(2|6|16|4) \"تعذّر اختبارها تاريخياً",
+      "why": "The reason why ways could not be tested is the same for all of them and is said once over their list, not under each."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^48317\\.691 KWD \"الاتجاه مع الموسمية المستخدمة\"",
+      "why": "How far the way in use missed leads the piece beside the drawing and stands once more among the ways considered; it was told in a third place before."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^GET /analytics/forecast\\?.*by a press$",
+      "why": "The same question is asked from the picks over the drawing: how far ahead, the length of a period and the way each open a sheet with all their choices, and the walk pressed them there one after another."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^[\\d.]+ KWD \"الفعلي منذ بداية العام\" stands under another name: \"نهاية العام بهذه الوتيرة\"",
+      "why": "Of a year that is over, what was reached and where it ends at this pace are one figure and are said once, as the end of the year; where the two differ both stand with their names."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^2027-01-(01|31) \"غير معروف\" is 2027-01 now",
+      "why": "A whole month is called by its name, January 2027, and no longer by its first and its last day; any other stretch still has its two days."
     }
   ]
 }

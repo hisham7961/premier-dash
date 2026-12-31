@@ -34,6 +34,11 @@
       "page": "^SecondFactorScreen$",
       "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
       "why": "Not of this page: they are asked by sales and finance, which lie behind it in the bar, when those parts are come to."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^(\"عرض الكل \\(132\\)\"|132 \"عرض الكل\")",
+      "why": "The six devices used last stand there and the press under them names all 132; opened, the list ends with the press that closes it again."
     }
   ],
   "renamed": [
