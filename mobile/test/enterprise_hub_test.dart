@@ -618,11 +618,233 @@ void main() {
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
-    await tester.tap(find.byTooltip('Actions').first);
-    await screen.settle();
+    for (final words in [
+      'Open',
+      'Tells of: Orders',
+      'Turned away in the last 7 days',
+      '12',
+      'messages were turned away',
+      'Store of invention went quiet',
+      'Close for good',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    // The only address stands open, with what can be done with it.
     await screen.tap('Pause');
+    expect(screen.says('Nobody is let in until you open it again'), isTrue);
     await screen.send('Pause');
     final sent = screen.asked.lastWhere((one) => one.path.endsWith('/state')).body! as Map;
     expect(sent, {'state': 'paused', 'lock_version': 2});
+  });
+
+  Map<String, dynamic> door(int id, String name, {Map<String, dynamic>? hook, List<String>? may}) =>
+      {
+        'source': {'id': id, 'name': name},
+        'tells': [_w('commerce.orders', 'Orders'), _w('commerce.products', 'Products')],
+        'may': may ?? <Object>[],
+        'hook': hook == null
+            ? null
+            : {
+                'id': id + 1,
+                'state': _w('open', 'Open'),
+                'why_not': null,
+                'lock_version': 2,
+                'before_until': null,
+                'last_at': '2026-12-20T08:00:30Z',
+                'is_quiet': false,
+                'refused': <Object>[],
+                'may': <Object>[],
+                ...hook,
+              },
+      };
+  Map<String, dynamic> message(int id, String state, String said, {List<String> may = const []}) =>
+      {
+        'id': id,
+        'kind': 'orders/create',
+        'state': _w(state, said),
+        'why': state == 'set_aside'
+            ? _w('not_there', 'The source has nothing under this number')
+            : null,
+        'dataset': _w('orders', 'Orders'),
+        'key': 'INV-$id',
+        'is_withheld': false,
+        'tries': state == 'set_aside' ? 3 : 0,
+        'next_at': null,
+        'read': state == 'done'
+            ? [
+                {..._w('new', 'New'), 'count': 2},
+              ]
+            : <Object>[],
+        'received_at': '2026-12-${id + 10}T08:00:30Z',
+        'may': may,
+        'source': {'id': 3, 'name': 'Store of invention'},
+      };
+  Map<String, dynamic> messages(List<Map<String, dynamic>> all, [int? total]) => {
+    'data': all,
+    'meta': {
+      'current_page': 1,
+      'last_page': 1,
+      'total': total ?? all.length,
+      'states': [
+        _w('waiting', 'Waits for its turn'),
+        _w('done', 'Done'),
+        _w('set_aside', 'Set aside'),
+      ],
+    },
+  };
+
+  testWidgets('what was set aside is one press away and is worked off once more from its row', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MessagesScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/hooks': {
+          'refused_days': 7,
+          'data': [
+            door(3, 'Store of invention', hook: const {}),
+            door(5, 'Courier of invention', hook: const {'last_at': null}),
+          ],
+        },
+        '$_at/messages': messages([
+          message(9, 'done', 'Done'),
+          message(8, 'set_aside', 'Set aside', may: ['again']),
+          message(7, 'done', 'Done'),
+          message(6, 'done', 'Done'),
+        ]),
+        'POST $_at/messages/8/again': {'data': <String, Object>{}},
+      },
+    );
+    for (final words in [
+      'What came',
+      'Set aside 1',
+      'Done 3',
+      'What is in the way',
+      'message was set aside',
+      'Orders INV-8',
+      'The source has nothing under this number',
+      'orders/create',
+      'New: 2',
+      'State: Done',
+      'Source: Store of invention',
+      '4 messages',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+
+    await screen.tap('Look at those set aside');
+    final asked = screen.asked.lastWhere((one) => one.path.endsWith('/messages'));
+    expect(asked.query['state'], 'set_aside');
+    // The threads still show all that came.
+    expect(screen.says('Done 3'), isTrue);
+
+    await screen.tap('Work it off once more');
+    expect(screen.says('Work this message off once more'), isTrue);
+    await screen.enter('Why', 'It was restored there');
+    await screen.send('Work it off once more');
+    final sent = screen.asked.lastWhere((one) => one.path.endsWith('/messages/8/again')).body;
+    expect(sent, {'why': 'It was restored there'});
+  });
+
+  testWidgets('a link names the state, and a reader without the right is given no act', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) =>
+          MessagesScreen(auth: auth, filters: filters, start: const {'state': 'set_aside'}),
+      permissions: _view,
+      answers: {
+        '$_at/hooks': {
+          'refused_days': 7,
+          'data': [door(3, 'Store of invention', hook: const {})],
+        },
+        '$_at/messages': messages([message(8, 'set_aside', 'Set aside')]),
+      },
+    );
+    final asked = screen.asked.firstWhere((one) => one.path.endsWith('/messages'));
+    expect(asked.query['state'], 'set_aside');
+    expect(screen.says('The source has nothing under this number'), isTrue);
+    for (final words in ['Work it off once more', 'Pause', 'Close for good', 'on a wider screen']) {
+      expect(screen.says(words), isFalse, reason: words);
+    }
+  });
+
+  testWidgets('an address that waits for its secret says so first, and a paused one is opened', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MessagesScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/hooks': {
+          'refused_days': 7,
+          'data': [
+            door(
+              3,
+              'Store of invention',
+              hook: {
+                'state': _w('paused', 'Paused'),
+                'why_not': _w('source_taken_away', 'The source was taken away'),
+                'before_until': '2026-12-21T08:00:00Z',
+                'may': ['open', 'close'],
+              },
+            ),
+            door(
+              5,
+              'Bank of invention',
+              hook: {
+                'state': _w('waits', 'Waits for its secret'),
+                'last_at': null,
+                'may': ['secret'],
+              },
+            ),
+            door(6, 'Courier of invention', may: ['make']),
+          ],
+        },
+        '$_at/messages': messages([]),
+        'PUT $_at/hooks/4/state': {'data': <String, Object>{}},
+      },
+    );
+    for (final words in [
+      'No message came yet.',
+      'Bank of invention waits for its secret',
+      'nothing is let in at its address',
+      'on a wider screen',
+      'Courier of invention can tell by itself',
+      'No address yet',
+      'Paused',
+      'The source was taken away',
+      'None yet',
+    ]) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    await tester.ensureVisible(find.textContaining('Store of invention').first);
+    await tester.tap(find.textContaining('Store of invention').first);
+    await screen.settle();
+    expect(screen.says('The secret before holds until'), isTrue);
+    expect(screen.says('Tells of: Orders'), isTrue);
+    await screen.tap('Open again');
+    await screen.send('Open again');
+    final sent = screen.asked.lastWhere((one) => one.path.endsWith('/hooks/4/state')).body;
+    expect(sent, {'state': 'open', 'lock_version': 2});
+  });
+
+  testWidgets('before any source can tell the page says so once', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MessagesScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/hooks': {'refused_days': 7, 'data': <Object>[]},
+        '$_at/messages': messages([]),
+      },
+    );
+    expect(screen.says('None of the sources of this company can tell by itself.'), isTrue);
+    expect(screen.says('Until then everything comes by reading.'), isTrue);
+    expect(screen.says('No message came yet.'), isFalse);
   });
 }

@@ -891,7 +891,7 @@ Counts of everything are in `web.md`.
 | ····· | `phone:_Sheet` | gone | screens/workforce/office/office_plan.dart |  |
 | ····· | `phonesheet:CountsCard.SignMark` | gone | screens/workforce/office/office_pieces.dart |  |
 
-## Enterprise center (V7) (62 lines, 81 surfaces within them)
+## Enterprise center (V7) (62 lines, 83 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -932,8 +932,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:EventDays`*, `phonepart:EventRow`*, `phonepart:HubHealth` | part | in it | |
 | r···· | `phone:FollowsScreen` | screen | screens/enterprise/hub/follows_screen.dart | empty, sending, refused |
 | | `phonepart:KindsSetOff`* | part | in it | |
-| ····· | `phone:enterprise/hub/MessagesScreen` | screen | screens/enterprise/hub/messages_screen.dart | empty, refused |
-| | `phonepart:DoorTile`* | part | in it | |
+| r···· | `phone:enterprise/hub/MessagesScreen` | screen | screens/enterprise/hub/messages_screen.dart | empty, refused, waiting |
+| | `phonepart:ThreadsAtDoors`*, `phonepart:DoorLane`*, `phonepart:NextAtDoors`* | part | in it | |
 | r···· | `phone:HangsOnScreen` | screen | screens/enterprise/keep/hangs_on_screen.dart | empty |
 | | `phonepart:HoursWithout`* | part | in it | |
 | r···· | `phone:enterprise/keep/PlanScreen` | screen | screens/enterprise/keep/plan_screen.dart, not reached: no address and no press led to it | empty, waiting |
