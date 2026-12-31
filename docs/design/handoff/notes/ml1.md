@@ -49,8 +49,11 @@
 - An act at one more place: what the lime piece names is recorded there with the same sheet as in its row (an unanswered rule, or the figure the rule of a place asks for). Where nobody but an approved rule helps, the piece is amber and has no act. Unlike the web the first one this reader can answer goes before one that waits for somebody else.
 - Not seen in the running app, only in tests: what the law at home makes of a profit taxed abroad, a reader.
 
+**Stands:** FilingReportsScreen (`/legal/filings/reports?entity=1` with Odoo's books, `entity=6` a company with its own, `entity=4` a planned one without; the sheet by `TAP='تركيب تقرير'`): the drafts of returns lie as sheets in one folder (`FiledPaper` of the kit), hatched along their edge because making one files nothing; the statements grip in, or the working papers where there are none.
+- Meant: whose books these are stands in the corner of the lead; the sentence about the report centre and its formats stands once, at the foot of the last list; a report that cannot be run says why under its name.
+- Not seen: a role to which none of them is open, a report that cannot be run (only in the test), a reader.
+
 **Owed first (the lead, 20:36):** one test each that opens TaxStandingScreen and TaxRegistrationsScreen with an answer and presses what the release before could press there; not begun. The state of a limit stands beside its share again (ThresholdsScreen). The order in `legal_tax_position_test.dart` was turned round to the page by f93023dba, though the lead had asked for the page to give way: to be decided by the lead.
 
-**Next:** FilingReportsScreen.
-- FilingReportsScreen: the web leads with the drafts of returns as hatched sheets, the statements and the working papers beside them by name.
+**Next:** every page of this part stands. The proofs named in the last hand-in are to be read.
 - What the web says of these pages: `docs/design/pages/legal.md`, lines 188 to 192. The proof of the pages before (53030648697) still ran at the end of this hand and was not read.

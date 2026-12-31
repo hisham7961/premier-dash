@@ -22,6 +22,20 @@
       }
     }
   },
+  "phone:FilingReportsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which paper can these books be printed as for an authority, and what is each of them worth?",
+      "leads": "The drafts of returns as sheets lying in one folder, each hatched along its edge because making it files nothing, and in the corner whose books they are made from",
+      "why": "Three equal panels of rows became one folder with the statements from the books gripping into it and the working papers after them; the sentence about the report centre left the bare ground for the foot of the last list, and the way to a company's own statements is a row"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phone:FilingScreen": {
     "rethought": {
       "by": "ml1",
